@@ -1,0 +1,6 @@
+fal_key.txt
+output/
+refs/*
+!refs/.gitkeep
+__pycache__/
+.venv/
