@@ -1915,13 +1915,36 @@ local function weaponUse(e, item, ps, w)
 	if n % nth ~= 0 then
 		return
 	end
-	local idx = (math.floor(n / nth) - 1) % #acts + 1
-	local S = ctxPlayer(e, item, ps, w)
-	if acts[idx][1] == "show" and #acts > 1 then
-		runAct(S, acts[idx])
-		idx = idx % #acts + 1
+	-- passi: ogni "show" va insieme alla prossima azione vera (quelli in fondo con la prima)
+	local steps = e.wSteps
+	if not steps then
+		steps = {}
+		local pend = {}
+		for _, a in ipairs(acts) do
+			if a[1] == "show" then
+				table.insert(pend, a)
+			else
+				table.insert(pend, a)
+				table.insert(steps, pend)
+				pend = {}
+			end
+		end
+		if #steps == 0 then
+			steps = { pend }
+		elseif #pend > 0 then
+			for i = #pend, 1, -1 do
+				table.insert(steps[1], 1, pend[i])
+			end
+		end
+		e.wSteps = steps
 	end
-	if runAct(S, acts[idx]) and n == nth then
+	local step = steps[(math.floor(n / nth) - 1) % #steps + 1]
+	local S = ctxPlayer(e, item, ps, w)
+	local ok = false
+	for _, a in ipairs(step) do
+		ok = runAct(S, a) or ok
+	end
+	if ok and n == nth then
 		title(S, S.from + UP * 2)
 	end
 end
