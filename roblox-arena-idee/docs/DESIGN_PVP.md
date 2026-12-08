@@ -143,9 +143,13 @@ Richiesta dell'utente: "oggetti che hanno particolari scenari se ci sono altri o
 ## Progressi — `Server/Progress.luau`
 - Monete: fine turno (10 + 5 per KO + 60/40/25 podio) e Diario (+5 alla prima volta di ogni voce).
 - Diario: solo le proprie voci, solo etichette dell'archivio (mai il testo scritto).
-- Negozio: le 11 mosse finali di Eclipse Blade; Eclipse gratis, le altre 150–500. Si spendono solo
-  monete del gioco (niente Robux, niente acquisti).
-- Salvataggio: DataStore `ArenaIdee_v1`, ripiego di sessione; una lettura fallita non sovrascrive.
+- Negozio: le 11 mosse finali di Eclipse Blade; Eclipse gratis, le altre 150–500, pagate in monete del gioco.
+  Sezione STORE (Robux) solo estetica/economia, id dei prodotti vuoti (`Config.Products`): nessun acquisto
+  possibile finché il proprietario non li crea. Mai pay-to-win, mai popup dopo una sconfitta, mai timer finti,
+  niente casse a pagamento, una sola moneta.
+- Salvataggio: DataStore `ArenaIdee_v2` con blocco di sessione (legge una volta `ArenaIdee_v1`); una lettura
+  fallita non sovrascrive.
+- Ritenzione (tutorial, missioni, eventi, squadre, killcam, classifiche): vedi HANDOFF, sezione Ritenzione.
 
 ## Proposta
 

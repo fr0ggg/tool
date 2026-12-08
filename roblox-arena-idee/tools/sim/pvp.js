@@ -181,6 +181,7 @@ hook('Event', (a) => {
   else if (kind === 'kill') { tally.kills++; log.push(`${t}s  KO  ${d.killer || '(vuoto)'} -> ${d.victim}  [${d.what || ''}]${d.assist ? ' assist ' + d.assist : ''}${d.void ? ' (caduta)' : ''}`); }
   else if (kind === 'idea') { tally.ideas++; if (VERBOSE) log.push(`${t}s  idea  ${d.who}: ${d.label}`); }
   else if (kind === 'results') { tally.results = d; }
+  else if (kind === 'killcam') { log.push(`${t}s  KILLCAM ${d.text} (${d.sub})`); }
 });
 hook('Fx', (a) => { tally.fx.set(a[0], (tally.fx.get(a[0]) || 0) + 1); });
 
@@ -725,6 +726,42 @@ if (flag('--teams')) {
   console.log('SQUADRE: fine turno, ' + log.filter((l) => /TEAM|DRAW/.test(l)).slice(-2).join(' | '));
   left = 100; while (g('Round').get('phase') !== 'lobby' && left-- > 0) run0(0.5);
   console.log('SQUADRE: in lobby attiva=' + T.get('active'));
+  console.log(`ERRORI non catturati: ${errors.size}`);
+  for (const [m, e] of errors) console.log(`  x${e.n} ${m}`);
+  const ws = B.out.warns.filter((w) => String(w).includes('[ArenaIdee]'));
+  console.log(`ERRORI segnalati dal gioco ([ArenaIdee]): ${ws.length}`);
+  for (const w of ws.slice(0, 10)) console.log('  ' + w);
+  process.exit(errors.size || ws.length ? 1 : 0);
+}
+// ------------------------------------------------------------ --killcam: giocata migliore e classifiche
+if (flag('--killcam')) {
+  const K = g('KillCam'); K.set('debug', true);
+  let left = 9000, ph = '';
+  let seen = null;
+  while (left-- > 0) {
+    ph = g('Round').get('phase');
+    guard(() => env.frame(DT)); walk(DT);
+    if (ph === 'round' && left % 4 === 0) for (const p of players) guard(() => act(p));
+    if (ph === 'round') seen = K.get('best') ? B.call(K.get('best')) : seen;
+    if (ph === 'results') break;
+  }
+  const b = B.call(K.get('best'));
+  const out = [];
+  out.push('giocata: ' + (b ? b.get('killer') + ' ' + b.get('what') + ' punti ' + b.get('score') + ' fotogrammi ' + b.get('path').arr.length : 'nessuna'));
+  run0(10);
+  const kc = log.filter((l) => /killcam/i.test(l)).length;
+  out.push('evento killcam ai client: ' + log.filter((l) => /KILLCAM/.test(l)).slice(-1).join(''));
+  // classifiche
+  const ps = g('players').get(players[0]); ps.set('loaded', true);
+  guard(() => B.call(K.get('addWin'), ps));
+  run0(0.2);
+  guard(() => B.call(K.get('refreshBoards')));
+  run0(0.2);
+  const top = (id) => { let t; guard(() => { t = B.call(K.get('top'), id); }); return t ? t.arr.map((r) => r.get('name') + ':' + r.get('value')).join(' ') : '-'; };
+  out.push('classifiche: disc [' + top('disc') + '] first [' + top('first') + '] wins [' + top('wins') + ']');
+  for (const w of B.out.warns.filter((w) => /KillCam/.test(String(w)))) console.log('WARN ' + w);
+  console.log('fase ' + g('Round').get('phase') + ' clock ' + env.clock.toFixed(1) + ' ' + log.slice(-4).join(' / '));
+  for (const l of out) console.log('KILLCAM: ' + l);
   console.log(`ERRORI non catturati: ${errors.size}`);
   for (const [m, e] of errors) console.log(`  x${e.n} ${m}`);
   const ws = B.out.warns.filter((w) => String(w).includes('[ArenaIdee]'));

@@ -182,6 +182,15 @@ come sopra: creature che si allontanano, armi, coppie già prese da una combo pr
   (esplosione + 25 punti a testa, ogni coppia ogni 10 s), vincitore = somma punti ("RED TEAM WINS!"/"DRAW!").
   Bonus amici: +10% monete a fine turno per ogni amico nel server (max +30%). Contorno rosso/blu nel client.
   `Config.Tutorial` (spento nei test del simulatore, tranne `--tutorial`). Test: `pvp.js --teams --players 5`.
+- 15 [fatto in sim]: `Server/KillCam.luau`. Posizioni dei combattenti ogni 0.2 s (ultimi 4 s); a ogni KO punteggio
+  (KO di fila entro 4 s = DOUBLE/TRIPLE..., +50 in FINAL RUSH); risultati = podio 8 s + KillCam 5 s
+  (`ResultsTime` 13): "PLAY OF THE ROUND: <nome>" con fantasmi al neon che rifanno i movimenti, camera che segue,
+  lampo al KO (solo etichetta dell'idea). Classifiche OrderedDataStore: `ArenaIdee_Discoveries`,
+  `ArenaIdee_FirstDiscoveries` (nuovo campo profilo `firsts`), `ArenaIdee_Wins_<settimana>`; tre cartelloni
+  in lobby (22 studs dietro lo spawn), aggiornati ogni 120 s. Test: `pvp.js --killcam --players 3`.
+  Il simulatore ora ha anche OrderedDataStore/GetSortedAsync e Players:GetPlayerByUserId.
 
 ## Prossimo passo
+Provare in Studio, nell'ordine: tutorial (profilo nuovo), portale JOIN ARENA, pannello missioni in lobby,
+KillCam a fine turno, cartelloni, Team Arena (Config.TeamEvery = 1 per provarla subito), STORE (deve dire SOON).
 Riempire `tools/comportamenti/mano.txt` per le voci più popolari; più combo per categoria; rifinitura (bilanciamento firme, più firme per voci popolari).

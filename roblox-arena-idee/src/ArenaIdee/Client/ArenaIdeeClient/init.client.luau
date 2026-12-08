@@ -791,3 +791,121 @@ local function updateAuras()
 	task.delay(1, updateAuras)
 end
 task.delay(1, updateAuras)
+
+---------------------------------------------------------------------
+-- KILLCAM: "fantasmi" rifanno gli ultimi secondi della giocata migliore
+---------------------------------------------------------------------
+local killcamOn = false
+local function playKillcam(d)
+	if killcamOn or type(d.path) ~= "table" or #d.path < 2 then
+		return
+	end
+	killcamOn = true
+	local cam = workspace.CurrentCamera
+	local folder = Instance.new("Folder")
+	folder.Name = "KillCam"
+	folder.Parent = workspace
+	local ghosts = {}
+	local victims = {}
+	for _, v in ipairs(type(d.victims) == "table" and d.victims or {}) do
+		victims[v] = true
+	end
+	for _, f in ipairs(d.path) do
+		for name in pairs(type(f.pos) == "table" and f.pos or {}) do
+			if not ghosts[name] then
+				local g = Instance.new("Part")
+				g.Name = name
+				g.Anchored = true
+				g.CanCollide = false
+				g.CanQuery = false
+				g.Size = Vector3.new(2, 5, 1.2)
+				g.Material = Enum.Material.Neon
+				g.Transparency = 0.35
+				g.Color = name == d.killer and Color3.fromRGB(255, 215, 80) or (victims[name] and Color3.fromRGB(255, 70, 70) or Color3.fromRGB(200, 200, 220))
+				local bb = Instance.new("BillboardGui")
+				bb.Size = UDim2.new(6, 0, 1, 0)
+				bb.StudsOffset = Vector3.new(0, 4, 0)
+				bb.AlwaysOnTop = true
+				local tl = Instance.new("TextLabel")
+				tl.Size = UDim2.new(1, 0, 1, 0)
+				tl.BackgroundTransparency = 1
+				tl.TextScaled = true
+				tl.Font = Enum.Font.GothamBold
+				tl.TextColor3 = g.Color
+				tl.TextStrokeTransparency = 0.3
+				tl.Text = name
+				tl.Parent = bb
+				bb.Parent = g
+				g.Parent = folder
+				ghosts[name] = g
+			end
+		end
+	end
+	local function posAt(name, t)
+		local prev, nxt = nil, nil
+		for _, f in ipairs(d.path) do
+			local p = f.pos and f.pos[name]
+			if p then
+				if f.dt <= t then
+					prev = { f.dt, p }
+				elseif not nxt then
+					nxt = { f.dt, p }
+				end
+			end
+		end
+		if prev and nxt then
+			local k = (t - prev[1]) / math.max(0.01, nxt[1] - prev[1])
+			return prev[2]:Lerp(nxt[2], math.clamp(k, 0, 1))
+		end
+		return (prev and prev[2]) or (nxt and nxt[2])
+	end
+	local length = d.path[#d.path].dt
+	local dur = tonumber(d.dur) or 5
+	local speed = math.max(0.4, length / math.max(1, dur - 1)) -- un filo al rallentatore
+	if Ui and Ui.announce then
+		Ui.announce({ text = d.text or "PLAY OF THE ROUND", sub = d.sub, style = "legend" })
+	end
+	local oldType = cam.CameraType
+	cam.CameraType = Enum.CameraType.Scriptable
+	local start = os.clock()
+	local boomed = false
+	local conn
+	conn = game:GetService("RunService").RenderStepped:Connect(function()
+		local t = (os.clock() - start) * speed
+		for name, g in pairs(ghosts) do
+			local p = posAt(name, math.min(t, length))
+			if p then
+				g.CFrame = CFrame.new(p)
+			end
+		end
+		local kp = ghosts[d.killer] and ghosts[d.killer].Position
+		if kp then
+			local goal = CFrame.lookAt(kp + Vector3.new(14, 10, 14), kp)
+			cam.CFrame = cam.CFrame:Lerp(goal, 0.12)
+		end
+		if not boomed and t >= (tonumber(d.koAt) or length) then
+			boomed = true
+			if Juice then
+				Juice.flash(Color3.new(1, 1, 1), 0.3, 0.25)
+				Juice.sound("bigExplosion")
+			end
+			for name, g in pairs(ghosts) do
+				if victims[name] then
+					g.Transparency = 0.8
+				end
+			end
+		end
+		if os.clock() - start >= dur then
+			conn:Disconnect()
+			folder:Destroy()
+			cam.CameraType = (oldType == Enum.CameraType.Scriptable) and Enum.CameraType.Custom or oldType
+			killcamOn = false
+		end
+	end)
+end
+
+R.Event.OnClientEvent:Connect(function(name, d)
+	if name == "killcam" and type(d) == "table" then
+		pcall(playKillcam, d)
+	end
+end)

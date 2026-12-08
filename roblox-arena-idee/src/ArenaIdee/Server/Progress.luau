@@ -135,6 +135,7 @@ local function sanitize(d)
 	out.rounds = num(d.rounds, 0)
 	out.lastLogin = num(d.lastLogin, 0)
 	out.wotdDay = num(d.wotdDay, 0)
+	out.firsts = num(d.firsts, 0)
 	out.codes = {}
 	if type(d.codes) == "table" then
 		for k, v in pairs(d.codes) do
@@ -243,6 +244,7 @@ local function plain(d)
 		products = d.products,
 		lastLogin = d.lastLogin,
 		wotdDay = d.wotdDay,
+		firsts = d.firsts,
 		codes = d.codes,
 	}
 end
@@ -561,6 +563,9 @@ local function tryFirstEver(ps, id, label, r)
 		end)
 		if ok and mine then
 			firstBy[id] = ps.name
+			if ps.data then
+				ps.data.firsts = (ps.data.firsts or 0) + 1
+			end
 			if G.Round then
 				G.Round.event("announce", { text = "FIRST EVER DISCOVERY!", sub = ps.name .. " found " .. tostring(label), style = "legend" })
 			end

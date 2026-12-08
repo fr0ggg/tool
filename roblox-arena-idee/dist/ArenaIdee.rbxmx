@@ -1,7 +1,7 @@
 <roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
   <External>null</External>
   <External>nil</External>
-  <Item class="Script" referent="RBX180">
+  <Item class="Script" referent="RBX181">
     <Properties>
       <string name="Name">ArenaIdee</string>
       <ProtectedString name="Source"><![CDATA[--[[
@@ -106,7 +106,7 @@ Arena.build(G)
 -- moduli facoltativi (se ci sono): aspetto dei modificatori, firme, mossa finale, progressi,
 -- comportamenti unici per voce (Behaviors + Shared/Comportamenti), combinazioni (Combos + CombosPlus), abilita' dei livelli,
 -- tutorial, missioni, eventi
-for _, name in ipairs({ "ModVisual", "Signatures", "Progress", "Finisher", "Legends", "Behaviors", "Combos", "CombosPlus", "Abilities", "Tutorial", "Missions", "Events", "Shop", "Teams" }) do
+for _, name in ipairs({ "ModVisual", "Signatures", "Progress", "Finisher", "Legends", "Behaviors", "Combos", "CombosPlus", "Abilities", "Tutorial", "Missions", "Events", "Shop", "Teams", "KillCam" }) do
 	local m = serverFolder:FindFirstChild(name)
 	if m then
 		local ok, mod = pcall(require, m)
@@ -27302,6 +27302,124 @@ local function updateAuras()
 	task.delay(1, updateAuras)
 end
 task.delay(1, updateAuras)
+
+---------------------------------------------------------------------
+-- KILLCAM: "fantasmi" rifanno gli ultimi secondi della giocata migliore
+---------------------------------------------------------------------
+local killcamOn = false
+local function playKillcam(d)
+	if killcamOn or type(d.path) ~= "table" or #d.path < 2 then
+		return
+	end
+	killcamOn = true
+	local cam = workspace.CurrentCamera
+	local folder = Instance.new("Folder")
+	folder.Name = "KillCam"
+	folder.Parent = workspace
+	local ghosts = {}
+	local victims = {}
+	for _, v in ipairs(type(d.victims) == "table" and d.victims or {}) do
+		victims[v] = true
+	end
+	for _, f in ipairs(d.path) do
+		for name in pairs(type(f.pos) == "table" and f.pos or {}) do
+			if not ghosts[name] then
+				local g = Instance.new("Part")
+				g.Name = name
+				g.Anchored = true
+				g.CanCollide = false
+				g.CanQuery = false
+				g.Size = Vector3.new(2, 5, 1.2)
+				g.Material = Enum.Material.Neon
+				g.Transparency = 0.35
+				g.Color = name == d.killer and Color3.fromRGB(255, 215, 80) or (victims[name] and Color3.fromRGB(255, 70, 70) or Color3.fromRGB(200, 200, 220))
+				local bb = Instance.new("BillboardGui")
+				bb.Size = UDim2.new(6, 0, 1, 0)
+				bb.StudsOffset = Vector3.new(0, 4, 0)
+				bb.AlwaysOnTop = true
+				local tl = Instance.new("TextLabel")
+				tl.Size = UDim2.new(1, 0, 1, 0)
+				tl.BackgroundTransparency = 1
+				tl.TextScaled = true
+				tl.Font = Enum.Font.GothamBold
+				tl.TextColor3 = g.Color
+				tl.TextStrokeTransparency = 0.3
+				tl.Text = name
+				tl.Parent = bb
+				bb.Parent = g
+				g.Parent = folder
+				ghosts[name] = g
+			end
+		end
+	end
+	local function posAt(name, t)
+		local prev, nxt = nil, nil
+		for _, f in ipairs(d.path) do
+			local p = f.pos and f.pos[name]
+			if p then
+				if f.dt <= t then
+					prev = { f.dt, p }
+				elseif not nxt then
+					nxt = { f.dt, p }
+				end
+			end
+		end
+		if prev and nxt then
+			local k = (t - prev[1]) / math.max(0.01, nxt[1] - prev[1])
+			return prev[2]:Lerp(nxt[2], math.clamp(k, 0, 1))
+		end
+		return (prev and prev[2]) or (nxt and nxt[2])
+	end
+	local length = d.path[#d.path].dt
+	local dur = tonumber(d.dur) or 5
+	local speed = math.max(0.4, length / math.max(1, dur - 1)) -- un filo al rallentatore
+	if Ui and Ui.announce then
+		Ui.announce({ text = d.text or "PLAY OF THE ROUND", sub = d.sub, style = "legend" })
+	end
+	local oldType = cam.CameraType
+	cam.CameraType = Enum.CameraType.Scriptable
+	local start = os.clock()
+	local boomed = false
+	local conn
+	conn = game:GetService("RunService").RenderStepped:Connect(function()
+		local t = (os.clock() - start) * speed
+		for name, g in pairs(ghosts) do
+			local p = posAt(name, math.min(t, length))
+			if p then
+				g.CFrame = CFrame.new(p)
+			end
+		end
+		local kp = ghosts[d.killer] and ghosts[d.killer].Position
+		if kp then
+			local goal = CFrame.lookAt(kp + Vector3.new(14, 10, 14), kp)
+			cam.CFrame = cam.CFrame:Lerp(goal, 0.12)
+		end
+		if not boomed and t >= (tonumber(d.koAt) or length) then
+			boomed = true
+			if Juice then
+				Juice.flash(Color3.new(1, 1, 1), 0.3, 0.25)
+				Juice.sound("bigExplosion")
+			end
+			for name, g in pairs(ghosts) do
+				if victims[name] then
+					g.Transparency = 0.8
+				end
+			end
+		end
+		if os.clock() - start >= dur then
+			conn:Disconnect()
+			folder:Destroy()
+			cam.CameraType = (oldType == Enum.CameraType.Scriptable) and Enum.CameraType.Custom or oldType
+			killcamOn = false
+		end
+	end)
+end
+
+R.Event.OnClientEvent:Connect(function(name, d)
+	if name == "killcam" and type(d) == "table" then
+		pcall(playKillcam, d)
+	end
+end)
 ]]></ProtectedString>
         </Properties>
         <Item class="ModuleScript" referent="RBX43">
@@ -33141,7 +33259,7 @@ return Ui
         </Item>
       </Item>
     </Item>
-    <Item class="Folder" referent="RBX93">
+    <Item class="Folder" referent="RBX94">
       <Properties>
         <string name="Name">Server</string>
       </Properties>
@@ -39930,11 +40048,349 @@ return Ideas
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="Folder" referent="RBX78">
+      <Item class="ModuleScript" referent="RBX61">
+        <Properties>
+          <string name="Name">KillCam</string>
+          <ProtectedString name="Source"><![CDATA[--[[
+	KILLCAM + CLASSIFICHE (testi in inglese)
+	  PLAY OF THE ROUND: durante il turno si registrano le posizioni dei combattenti (ogni 0.2 s, ultimi 4 s).
+	  A ogni KO si calcola un punteggio (KO di fila entro 4 s, bonus FINAL RUSH): la giocata migliore del turno
+	  viene rimandata a tutti 8 s (dopo il podio) dopo l'inizio dei risultati, per 5 s, come "fantasmi" che rifanno i movimenti
+	  ("PLAY OF THE ROUND: %s"). Si mostra solo l'etichetta dell'idea, mai il testo scritto.
+	  CLASSIFICHE (OrderedDataStore): Discoveries (voci dell'indice), First Discoveries, Weekly Wins
+	  (una tabella per settimana UTC). Tre cartelloni in lobby, aggiornati ogni 120 s.
+]]
+
+local KillCam = {}
+local G
+
+local SNAP = 0.2
+local KEEP = 4
+local STREAK = 4
+local DELAY = 8
+local SHOW = 5
+local BOARD_EVERY = 120
+local TOP = 10
+
+local frames = {} -- { t, pos = { [name] = Vector3 } }
+local best = nil
+local streaks = {} -- ps -> { n, t }
+
+local boards = {} -- id -> OrderedDataStore
+local boardGuis = {}
+local nameCache = {}
+local lastSent = {} -- ps -> { disc, first }
+
+local function now()
+	return G.now()
+end
+
+local function snapshot()
+	if not G.Round or G.Round.phase ~= "round" then
+		return
+	end
+	local f = { t = now(), pos = {} }
+	for _, ps in pairs(G.players) do
+		local u = ps.unit
+		if ps.inRound and u and u.alive and u.root then
+			f.pos[ps.name] = u.root.Position
+		end
+	end
+	frames[#frames + 1] = f
+	while #frames > 0 and now() - frames[1].t > KEEP do
+		table.remove(frames, 1)
+	end
+end
+
+function KillCam.reset()
+	frames = {}
+	best = nil
+	streaks = {}
+end
+
+-- da Round, a ogni KO di un combattente
+function KillCam.onKO(kps, victim, label)
+	if not kps or not victim then
+		return
+	end
+	local t = now()
+	local s = streaks[kps]
+	if s and t - s.t <= STREAK then
+		s.n = s.n + 1
+		s.t = t
+		s.victims[#s.victims + 1] = victim.name
+	else
+		s = { n = 1, t = t, start = t, victims = { victim.name } }
+		streaks[kps] = s
+	end
+	local score = s.n * 100 + ((G.Round and G.Round.finale) and 50 or 0)
+	if best and score <= best.score then
+		return
+	end
+	-- copia degli ultimi secondi, solo per chi c'entra
+	local who = { [kps.name] = true }
+	for _, v in ipairs(s.victims) do
+		who[v] = true
+	end
+	local path = {}
+	local t0 = frames[1] and frames[1].t or t
+	for _, f in ipairs(frames) do
+		local p = {}
+		for name in pairs(who) do
+			p[name] = f.pos[name]
+		end
+		path[#path + 1] = { dt = f.t - t0, pos = p }
+	end
+	local names = { "KO", "DOUBLE KO", "TRIPLE KO", "QUAD KO", "RAMPAGE" }
+	best = {
+		score = score,
+		killer = kps.name,
+		color = kps.color,
+		victims = s.victims,
+		label = label,
+		what = names[math.min(#names, s.n)],
+		path = path,
+		koAt = t - t0,
+	}
+end
+
+function KillCam.best()
+	return best
+end
+
+function KillCam.play()
+	local b = best
+	if not b or #b.path < 2 then
+		if KillCam.debug then
+			warn("[KillCam] niente da mostrare")
+		end
+		return false
+	end
+	G.after(DELAY, function()
+		if G.Round and G.Round.phase ~= "results" then
+			return
+		end
+		local sub = b.what .. (b.label and b.label ~= "" and (" with " .. b.label) or "")
+		for _, p in ipairs(game:GetService("Players"):GetPlayers()) do
+			G.Remotes.Event:FireClient(p, "killcam", {
+				text = "PLAY OF THE ROUND: " .. b.killer,
+				sub = sub,
+				killer = b.killer,
+				color = b.color,
+				victims = b.victims,
+				path = b.path,
+				koAt = b.koAt,
+				dur = SHOW,
+			})
+		end
+	end, "killcam")
+	return true
+end
+
+---------------------------------------------------------------------
+-- classifiche
+---------------------------------------------------------------------
+local function weekKey()
+	if G.Missions then
+		return G.Missions.weekKey()
+	end
+	local ok, t = pcall(os.time)
+	return math.floor((math.floor((ok and t or 0) / 86400) + 3) / 7)
+end
+
+local function store(id)
+	if id == "wins" then
+		local k = "ArenaIdee_Wins_" .. tostring(weekKey())
+		if not boards[k] then
+			pcall(function()
+				boards[k] = game:GetService("DataStoreService"):GetOrderedDataStore(k)
+			end)
+		end
+		return boards[k]
+	end
+	return boards[id]
+end
+
+local function uid(ps)
+	local ok, id = pcall(function()
+		return ps.player.UserId
+	end)
+	return ok and tonumber(id) or 0
+end
+
+-- vittoria (solo giocatori veri)
+function KillCam.addWin(ps)
+	if not ps or not G.isRealPlayer(ps.player) then
+		return
+	end
+	local ds = store("wins")
+	if ds then
+		task.spawn(function()
+			pcall(function()
+				ds:IncrementAsync(tostring(uid(ps)), 1)
+			end)
+		end)
+	end
+end
+
+-- indice e prime scoperte: si scrive solo se cambiati
+function KillCam.push(ps)
+	if not ps or not ps.data or not G.isRealPlayer(ps.player) or not ps.loaded then
+		return
+	end
+	local d = ps.data
+	local last = lastSent[ps] or {}
+	local key = tostring(uid(ps))
+	if boards.disc and last.disc ~= d.count then
+		last.disc = d.count
+		pcall(function()
+			boards.disc:SetAsync(key, d.count or 0)
+		end)
+	end
+	if boards.first and last.first ~= (d.firsts or 0) then
+		last.first = d.firsts or 0
+		pcall(function()
+			boards.first:SetAsync(key, d.firsts or 0)
+		end)
+	end
+	lastSent[ps] = last
+	nameCache[key] = ps.name
+end
+
+local function nameOf(key)
+	if nameCache[key] then
+		return nameCache[key]
+	end
+	local n = nil
+	pcall(function()
+		n = game:GetService("Players"):GetNameFromUserIdAsync(tonumber(key))
+	end)
+	nameCache[key] = n or ("Player " .. key)
+	return nameCache[key]
+end
+
+function KillCam.top(id)
+	local ds = store(id)
+	if not ds then
+		return {}
+	end
+	local out = {}
+	local okTop, errTop = pcall(function()
+		local pages = ds:GetSortedAsync(false, TOP)
+		local page = pages:GetCurrentPage()
+		for i, row in ipairs(page) do
+			out[i] = { name = nameOf(row.key), value = row.value }
+		end
+	end)
+	if not okTop and KillCam.debug then
+		warn("[KillCam] top: " .. tostring(errTop))
+	end
+	return out
+end
+
+local BOARDS = {
+	{ id = "disc", title = "DISCOVERIES" },
+	{ id = "first", title = "FIRST DISCOVERIES" },
+	{ id = "wins", title = "WEEKLY WINS" },
+}
+
+local function buildBoards()
+	if not G.Map or not G.Map.lobbySpawn then
+		return
+	end
+	local base = G.Map.lobbySpawn.Position
+	for i, b in ipairs(BOARDS) do
+		local part = Instance.new("Part")
+		part.Name = "Board_" .. b.id
+		part.Anchored = true
+		part.CanCollide = false
+		part.Size = Vector3.new(10, 12, 0.6)
+		part.Color = Color3.fromRGB(30, 28, 50)
+		part.Material = Enum.Material.SmoothPlastic
+		local pos = base + Vector3.new((i - 2) * 13, 6, -22)
+		part.CFrame = CFrame.lookAt(pos, Vector3.new(base.X, pos.Y, base.Z))
+		local sg = Instance.new("SurfaceGui")
+		sg.Face = Enum.NormalId.Front
+		sg.CanvasSize = Vector2.new(400, 480)
+		sg.LightInfluence = 0
+		local title = Instance.new("TextLabel")
+		title.Size = UDim2.new(1, 0, 0.14, 0)
+		title.BackgroundTransparency = 1
+		title.Font = Enum.Font.FredokaOne
+		title.TextScaled = true
+		title.TextColor3 = Color3.fromRGB(255, 215, 90)
+		title.Text = b.title
+		title.Parent = sg
+		local rows = {}
+		for r = 1, TOP do
+			local l = Instance.new("TextLabel")
+			l.Size = UDim2.new(0.92, 0, 0.082, 0)
+			l.Position = UDim2.new(0.04, 0, 0.15 + (r - 1) * 0.084, 0)
+			l.BackgroundTransparency = 1
+			l.Font = Enum.Font.GothamBold
+			l.TextScaled = true
+			l.TextXAlignment = Enum.TextXAlignment.Left
+			l.TextColor3 = Color3.new(1, 1, 1)
+			l.Text = ""
+			l.Parent = sg
+			rows[r] = l
+		end
+		sg.Parent = part
+		part.Parent = G.World or workspace
+		boardGuis[b.id] = rows
+	end
+end
+
+function KillCam.refreshBoards()
+	for _, ps in pairs(G.players) do
+		pcall(KillCam.push, ps)
+	end
+	for _, b in ipairs(BOARDS) do
+		local rows = boardGuis[b.id]
+		if rows then
+			local top = KillCam.top(b.id)
+			for r = 1, TOP do
+				local e = top[r]
+				rows[r].Text = e and (r .. ". " .. e.name .. "  " .. tostring(e.value)) or ""
+			end
+		end
+	end
+end
+
+function KillCam.init(g)
+	G = g
+	G.KillCam = KillCam
+	pcall(function()
+		local dss = game:GetService("DataStoreService")
+		boards.disc = dss:GetOrderedDataStore("ArenaIdee_Discoveries")
+		boards.first = dss:GetOrderedDataStore("ArenaIdee_FirstDiscoveries")
+	end)
+	local function snapLoop()
+		pcall(snapshot)
+		G.after(SNAP, snapLoop, "killcam")
+	end
+	G.after(SNAP, snapLoop, "killcam")
+	G.after(0.6, function()
+		pcall(buildBoards)
+	end, "classifiche")
+	local function boardLoop()
+		task.spawn(function()
+			pcall(KillCam.refreshBoards)
+		end)
+		G.after(BOARD_EVERY, boardLoop, "classifiche")
+	end
+	G.after(5, boardLoop, "classifiche")
+end
+
+return KillCam
+]]></ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="Folder" referent="RBX79">
         <Properties>
           <string name="Name">Kinds</string>
         </Properties>
-        <Item class="ModuleScript" referent="RBX61">
+        <Item class="ModuleScript" referent="RBX62">
           <Properties>
             <string name="Name">aura</string>
             <ProtectedString name="Source"><![CDATA[-- AURA: zona attorno a te che ferisce i nemici (o cura gli alleati). Con time <= 1 e' un'onda unica.
@@ -40000,7 +40456,7 @@ end
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX62">
+        <Item class="ModuleScript" referent="RBX63">
           <Properties>
             <string name="Name">beam</string>
             <ProtectedString name="Source"><![CDATA[-- BEAM: raggio continuo dalla mano verso dove miri, per qualche secondo.
@@ -40089,7 +40545,7 @@ end
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX63">
+        <Item class="ModuleScript" referent="RBX64">
           <Properties>
             <string name="Name">bomb</string>
             <ProtectedString name="Source"><![CDATA[-- BOMB: esplosivo lanciato con miccia (o appiccicoso, o a grappolo).
@@ -40190,7 +40646,7 @@ end
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX64">
+        <Item class="ModuleScript" referent="RBX65">
           <Properties>
             <string name="Name">buff</string>
             <ProtectedString name="Source"><![CDATA[-- BUFF: potenzia chi lo usa (e con x.team anche gli alleati vicini).
@@ -40296,7 +40752,7 @@ end
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX65">
+        <Item class="ModuleScript" referent="RBX66">
           <Properties>
             <string name="Name">build</string>
             <ProtectedString name="Source"><![CDATA[-- BUILD: una struttura sul campo con la sua vita: muro, torretta, gabbia, torre, rampa, fortino,
@@ -40460,7 +40916,7 @@ end
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX66">
+        <Item class="ModuleScript" referent="RBX67">
           <Properties>
             <string name="Name">force</string>
             <ProtectedString name="Source"><![CDATA[-- FORCE: attira o respinge: calamita, aspirapolvere, vento, respinta, vortice, gravita'.
@@ -40530,7 +40986,7 @@ end
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX67">
+        <Item class="ModuleScript" referent="RBX68">
           <Properties>
             <string name="Name">melee</string>
             <ProtectedString name="Source"><![CDATA[-- MELEE: arma da mischia. Colpisce chi e' davanti (arco) o tutto attorno (spin).
@@ -40571,7 +41027,7 @@ end
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX68">
+        <Item class="ModuleScript" referent="RBX69">
           <Properties>
             <string name="Name">mount</string>
             <ProtectedString name="Source"><![CDATA[-- MOUNT: ci sali sopra e lo guidi (il client manda la direzione con il remote "Steer").
@@ -40797,7 +41253,7 @@ end
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX69">
+        <Item class="ModuleScript" referent="RBX70">
           <Properties>
             <string name="Name">move</string>
             <ProtectedString name="Source"><![CDATA[-- MOVE: mobilita'. Lo scatto, il rampino e i salti li fa il client (e' lui che muove il suo
@@ -40896,7 +41352,7 @@ end
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX70">
+        <Item class="ModuleScript" referent="RBX71">
           <Properties>
             <string name="Name">shield</string>
             <ProtectedString name="Source"><![CDATA[-- SHIELD: bolla, scudo frontale, cupola per la squadra, specchio che rimanda i colpi.
@@ -41018,7 +41474,7 @@ end
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX71">
+        <Item class="ModuleScript" referent="RBX72">
           <Properties>
             <string name="Name">shoot</string>
             <ProtectedString name="Source"><![CDATA[-- SHOOT: spara proiettili dalla bocca dell'arma.
@@ -41118,7 +41574,7 @@ end
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX72">
+        <Item class="ModuleScript" referent="RBX73">
           <Properties>
             <string name="Name">strike</string>
             <ProtectedString name="Source"><![CDATA[-- STRIKE: colpo dove miri, dall'alto o dal terreno: fulmine, cerchio, spuntoni, geyser, linea,
@@ -41360,7 +41816,7 @@ end
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX73">
+        <Item class="ModuleScript" referent="RBX74">
           <Properties>
             <string name="Name">summon</string>
             <ProtectedString name="Source"><![CDATA[-- SUMMON: evoca alleati che combattono per te.
@@ -41431,7 +41887,7 @@ end
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX74">
+        <Item class="ModuleScript" referent="RBX75">
           <Properties>
             <string name="Name">throw</string>
             <ProtectedString name="Source"><![CDATA[-- THROW: lanci l'oggetto stesso (rimbalza, si pianta, torna indietro, rotola...).
@@ -41516,7 +41972,7 @@ end
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX75">
+        <Item class="ModuleScript" referent="RBX76">
           <Properties>
             <string name="Name">transform</string>
             <ProtectedString name="Source"><![CDATA[-- TRANSFORM: ti trasforma per un po': gigante, minuscolo, fantasma, pietra, bestia, robot,
@@ -41624,7 +42080,7 @@ end
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX76">
+        <Item class="ModuleScript" referent="RBX77">
           <Properties>
             <string name="Name">trap</string>
             <ProtectedString name="Source"><![CDATA[-- TRAP: trappole a terra che scattano quando passa un nemico.
@@ -41777,7 +42233,7 @@ end
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX77">
+        <Item class="ModuleScript" referent="RBX78">
           <Properties>
             <string name="Name">uproot</string>
             <ProtectedString name="Source"><![CDATA[-- UPROOT: la cosa esce dal terreno davanti a te, la sollevi sopra la testa e la scagli.
@@ -41873,7 +42329,7 @@ end
           </Properties>
         </Item>
       </Item>
-      <Item class="ModuleScript" referent="RBX79">
+      <Item class="ModuleScript" referent="RBX80">
         <Properties>
           <string name="Name">Legends</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -42284,7 +42740,7 @@ return Legends
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX80">
+      <Item class="ModuleScript" referent="RBX81">
         <Properties>
           <string name="Name">Missions</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -42637,7 +43093,7 @@ return Missions
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX81">
+      <Item class="ModuleScript" referent="RBX82">
         <Properties>
           <string name="Name">ModVisual</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -42931,7 +43387,7 @@ return ModVisual
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX82">
+      <Item class="ModuleScript" referent="RBX83">
         <Properties>
           <string name="Name">Models</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -43164,7 +43620,7 @@ return Models
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX83">
+      <Item class="ModuleScript" referent="RBX84">
         <Properties>
           <string name="Name">Npc</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -43864,7 +44320,7 @@ return Npc
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX84">
+      <Item class="ModuleScript" referent="RBX85">
         <Properties>
           <string name="Name">Progress</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -44004,6 +44460,7 @@ local function sanitize(d)
 	out.rounds = num(d.rounds, 0)
 	out.lastLogin = num(d.lastLogin, 0)
 	out.wotdDay = num(d.wotdDay, 0)
+	out.firsts = num(d.firsts, 0)
 	out.codes = {}
 	if type(d.codes) == "table" then
 		for k, v in pairs(d.codes) do
@@ -44112,6 +44569,7 @@ local function plain(d)
 		products = d.products,
 		lastLogin = d.lastLogin,
 		wotdDay = d.wotdDay,
+		firsts = d.firsts,
 		codes = d.codes,
 	}
 end
@@ -44430,6 +44888,9 @@ local function tryFirstEver(ps, id, label, r)
 		end)
 		if ok and mine then
 			firstBy[id] = ps.name
+			if ps.data then
+				ps.data.firsts = (ps.data.firsts or 0) + 1
+			end
 			if G.Round then
 				G.Round.event("announce", { text = "FIRST EVER DISCOVERY!", sub = ps.name .. " found " .. tostring(label), style = "legend" })
 			end
@@ -44806,7 +45267,7 @@ return Progress
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX85">
+      <Item class="ModuleScript" referent="RBX86">
         <Properties>
           <string name="Name">Projectiles</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -45167,7 +45628,7 @@ return Projectiles
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX86">
+      <Item class="ModuleScript" referent="RBX87">
         <Properties>
           <string name="Name">Round</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -45396,6 +45857,9 @@ function Round.onKill(u, killer)
 		end
 		kps.koStreak = (kps.koStreak or 0) + 1
 		kps.lastKO = now
+		if G.KillCam then
+			pcall(G.KillCam.onKO, kps, victim, u.killedBy or what)
+		end
 	end
 	-- assist
 	local assistNames = {}
@@ -45514,6 +45978,9 @@ function Round.startCountdown()
 			end
 		end
 	end
+	if G.KillCam then
+		G.KillCam.reset()
+	end
 	-- turno a squadre? (Teams decide e cambia la "team" delle unita')
 	if G.Teams then
 		pcall(G.Teams.assign)
@@ -45600,6 +46067,12 @@ function Round.startResults()
 	local teamText, teamSub = nil, nil
 	if G.Teams then
 		teamText, teamSub = G.Teams.resultText()
+	end
+	if G.KillCam then
+		if winner and not teamText and (winner.points or 0) > 0 then
+			pcall(G.KillCam.addWin, winner)
+		end
+		pcall(G.KillCam.play)
 	end
 	if teamText then
 		event("announce", { text = teamText, sub = teamSub, style = "win" })
@@ -45700,7 +46173,7 @@ return Round
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX87">
+      <Item class="ModuleScript" referent="RBX88">
         <Properties>
           <string name="Name">Shop</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -45960,7 +46433,7 @@ return Shop
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX88">
+      <Item class="ModuleScript" referent="RBX89">
         <Properties>
           <string name="Name">Signatures</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -47727,7 +48200,7 @@ return Signatures
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX89">
+      <Item class="ModuleScript" referent="RBX90">
         <Properties>
           <string name="Name">Stats</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -47932,7 +48405,7 @@ return Stats
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX90">
+      <Item class="ModuleScript" referent="RBX91">
         <Properties>
           <string name="Name">Teams</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -48203,7 +48676,7 @@ return Teams
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX91">
+      <Item class="ModuleScript" referent="RBX92">
         <Properties>
           <string name="Name">Tutorial</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -48479,7 +48952,7 @@ return Tutorial
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX92">
+      <Item class="ModuleScript" referent="RBX93">
         <Properties>
           <string name="Name">Ultimates</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -49138,11 +49611,11 @@ return Ultimates
         </Properties>
       </Item>
     </Item>
-    <Item class="Folder" referent="RBX179">
+    <Item class="Folder" referent="RBX180">
       <Properties>
         <string name="Name">Shared</string>
       </Properties>
-      <Item class="ModuleScript" referent="RBX135">
+      <Item class="ModuleScript" referent="RBX136">
         <Properties>
           <string name="Name">Archivio</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -49343,7 +49816,7 @@ end
 return Archivio
 ]]></ProtectedString>
         </Properties>
-        <Item class="ModuleScript" referent="RBX94">
+        <Item class="ModuleScript" referent="RBX95">
           <Properties>
             <string name="Name">Modificatori</string>
             <ProtectedString name="Source"><![CDATA[--[[
@@ -49429,11 +49902,11 @@ return {
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="Folder" referent="RBX133">
+        <Item class="Folder" referent="RBX134">
           <Properties>
             <string name="Name">Oggetti</string>
           </Properties>
-          <Item class="ModuleScript" referent="RBX95">
+          <Item class="ModuleScript" referent="RBX96">
             <Properties>
               <string name="Name">00_Base</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: le idee piu' classiche (anche esempio del formato per gli altri file)
@@ -49472,7 +49945,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX96">
+          <Item class="ModuleScript" referent="RBX97">
             <Properties>
               <string name="Name">10_Armi</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Armi (bianche, da tiro, da fuoco, esplosivi, scudi e armature, armi d'assedio)
@@ -49641,7 +50114,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX97">
+          <Item class="ModuleScript" referent="RBX98">
             <Properties>
               <string name="Name">11_Animali</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Animali (animali veri: domestici, fattoria, selvatici, uccelli, rettili, mare, insetti, preistoria)
@@ -49849,7 +50322,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX98">
+          <Item class="ModuleScript" referent="RBX99">
             <Properties>
               <string name="Name">12_Fantasy</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Fantasy (mitologia, creature fantastiche, horror, magia, streghe e maghi)
@@ -50010,7 +50483,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX99">
+          <Item class="ModuleScript" referent="RBX100">
             <Properties>
               <string name="Name">13_Edifici</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Edifici (case, torri, monumenti, strutture, giostre, arredo urbano, luoghi come poteri)
@@ -50157,7 +50630,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX100">
+          <Item class="ModuleScript" referent="RBX101">
             <Properties>
               <string name="Name">14_Veicoli</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Veicoli (auto, camion, cantiere, treni, carri armati, bici, barche, aerei, slitte, carrelli)
@@ -50306,7 +50779,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX101">
+          <Item class="ModuleScript" referent="RBX102">
             <Properties>
               <string name="Name">15_Natura</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Natura (piante, rocce, acqua, meteo, elementi, terreni, spazio, stagioni e ore del giorno)
@@ -50469,7 +50942,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX102">
+          <Item class="ModuleScript" referent="RBX103">
             <Properties>
               <string name="Name">16_Cibo</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Cibo e bevande (frutta, verdura, piatti italiani, fast food, dolci, ingredienti, condimenti, bibite)
@@ -50632,7 +51105,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX103">
+          <Item class="ModuleScript" referent="RBX104">
             <Properties>
               <string name="Name">17_Casa</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Casa (mobili, cucina, bagno, pulizie, luci, elettronica di casa, giardino)
@@ -50815,7 +51288,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX104">
+          <Item class="ModuleScript" referent="RBX105">
             <Properties>
               <string name="Name">18_Oggetti</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Oggetti di tutti i giorni (attrezzi, scuola e ufficio, vestiti e accessori,
@@ -50986,7 +51459,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX105">
+          <Item class="ModuleScript" referent="RBX106">
             <Properties>
               <string name="Name">19_Sport_Musica_Tech</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Sport e tech (sport e giochi, musica e arte, tecnologia e fantascienza)
@@ -51158,7 +51631,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX106">
+          <Item class="ModuleScript" referent="RBX107">
             <Properties>
               <string name="Name">20_Persone</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Persone (mestieri, personaggi generici, famiglia, folle)
@@ -51351,7 +51824,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX107">
+          <Item class="ModuleScript" referent="RBX108">
             <Properties>
               <string name="Name">21_Poteri</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Poteri (verbi, abilita', mosse, concetti ed emozioni: cose che non sono oggetti)
@@ -51496,7 +51969,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX108">
+          <Item class="ModuleScript" referent="RBX109">
             <Properties>
               <string name="Name">22_Spazio</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Spazio e fantascienza (pianeti, stelle, astronauti, astronavi, alieni, robot, armi del futuro)
@@ -51652,7 +52125,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX109">
+          <Item class="ModuleScript" referent="RBX110">
             <Properties>
               <string name="Name">23_Horror</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Horror e feste (Halloween senza paura vera: zucche, cose infestate, cimitero, mostri,
@@ -51836,7 +52309,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX110">
+          <Item class="ModuleScript" referent="RBX111">
             <Properties>
               <string name="Name">24_Mare</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Mare e avventura (spiaggia e gonfiabili, creature e cose del mare, pirati,
@@ -51988,7 +52461,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX111">
+          <Item class="ModuleScript" referent="RBX112">
             <Properties>
               <string name="Name">25_Lavoro</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Lavoro e fattoria (officina e fai da te, cantiere, fattoria, giardino,
@@ -52137,7 +52610,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX112">
+          <Item class="ModuleScript" referent="RBX113">
             <Properties>
               <string name="Name">26_Storia</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Storia e miti (preistoria, mondo antico, medioevo, miti e leggende di tutto il mondo)
@@ -52314,7 +52787,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX113">
+          <Item class="ModuleScript" referent="RBX114">
             <Properties>
               <string name="Name">27_Parole</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Parole e azioni (verbi, parole da gamer, scuola, corpo, feste, saluti e parole astratte che i ragazzi scrivono)
@@ -52505,7 +52978,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX114">
+          <Item class="ModuleScript" referent="RBX115">
             <Properties>
               <string name="Name">28_Musica</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Musica e arte (strumenti di ogni tipo, generi musicali e balli come poteri, palco e spettacolo,
@@ -52686,7 +53159,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX115">
+          <Item class="ModuleScript" referent="RBX116">
             <Properties>
               <string name="Name">29_Scuola</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Scuola e negozi (cancelleria e banco, aula e prof, materie come poteri, palestra e mensa,
@@ -52841,7 +53314,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX116">
+          <Item class="ModuleScript" referent="RBX117">
             <Properties>
               <string name="Name">30_Giochi</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Giochi e luna park (giochi da tavolo, giocattoli, parco giochi, luna park, sala giochi e videogiochi)
@@ -52998,7 +53471,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX117">
+          <Item class="ModuleScript" referent="RBX118">
             <Properties>
               <string name="Name">31_Meteo</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Meteo ed elementi (fenomeni del tempo, venti, incantesimi degli elementi, stagioni e ore del giorno,
@@ -53192,7 +53665,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX118">
+          <Item class="ModuleScript" referent="RBX119">
             <Properties>
               <string name="Name">32_Citta</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Città e mestieri (strada e traffico, arredo urbano, mezzi di città,
@@ -53351,7 +53824,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX119">
+          <Item class="ModuleScript" referent="RBX120">
             <Properties>
               <string name="Name">33_Buffo</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Corpo e cose buffe (parti del corpo come superpoteri, emozioni, azioni sciocche, scherzi e invenzioni strampalate)
@@ -53504,7 +53977,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX120">
+          <Item class="ModuleScript" referent="RBX121">
             <Properties>
               <string name="Name">34_Piatti</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Piatti del mondo (Giappone, Cina e Asia, India, Medio Oriente e Africa, Europa,
@@ -53664,7 +54137,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX121">
+          <Item class="ModuleScript" referent="RBX122">
             <Properties>
               <string name="Name">35_Viaggi</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Viaggi e vacanze (aeroporto e aereo, valigie, albergo, spiaggia e villaggio turistico,
@@ -53825,7 +54298,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX122">
+          <Item class="ModuleScript" referent="RBX123">
             <Properties>
               <string name="Name">36_Supereroi</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Supereroi e cattivi (eroi e alleati, superpoteri, gadget dell'eroe, mosse eroiche,
@@ -53985,7 +54458,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX123">
+          <Item class="ModuleScript" referent="RBX124">
             <Properties>
               <string name="Name">37_Scienza</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Scienza e laboratorio (chimica ed elementi, fisica e forze, biologia e microbi,
@@ -54143,7 +54616,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX124">
+          <Item class="ModuleScript" referent="RBX125">
             <Properties>
               <string name="Name">38_Fiabe</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Fiabe e leggende (motivi delle fiabe classiche di pubblico dominio e creature del folklore di tutto il mondo)
@@ -54341,7 +54814,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX125">
+          <Item class="ModuleScript" referent="RBX126">
             <Properties>
               <string name="Name">39_Computer</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Computer e internet (pezzi del pc, tasti e scorciatoie, rete, social, virus e guai informatici)
@@ -54492,7 +54965,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX126">
+          <Item class="ModuleScript" referent="RBX127">
             <Properties>
               <string name="Name">40_Moda</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Moda e vestiti (scarpe, vestiti, cappelli, accessori, gioielli, trucco, capelli, cucito e sfilate)
@@ -54639,7 +55112,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX127">
+          <Item class="ModuleScript" referent="RBX128">
             <Properties>
               <string name="Name">41_Giardino</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Giardino e orto (attrezzi da giardinaggio, irrigazione, prato e decorazioni,
@@ -54806,7 +55279,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX128">
+          <Item class="ModuleScript" referent="RBX129">
             <Properties>
               <string name="Name">42_Pulizie</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Pulizie e bagno (attrezzi e prodotti per pulire, bucato, bagno e cura di se', spazzatura e rifiuti)
@@ -54969,7 +55442,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX129">
+          <Item class="ModuleScript" referent="RBX130">
             <Properties>
               <string name="Name">43_Insetti</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Insetti e bestiole (formiche e termiti, coleotteri, blatte e cimici, mosche e zanzare,
@@ -55134,7 +55607,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX130">
+          <Item class="ModuleScript" referent="RBX131">
             <Properties>
               <string name="Name">44_Robot</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Robot e macchine (robot di casa e di servizio, robot animali, robot da sfida,
@@ -55296,7 +55769,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX131">
+          <Item class="ModuleScript" referent="RBX132">
             <Properties>
               <string name="Name">45_Attrezzi</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Attrezzi e fai da te (chiavi e pinze, seghe e utensili elettrici, viti e colle,
@@ -55461,7 +55934,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX132">
+          <Item class="ModuleScript" referent="RBX133">
             <Properties>
               <string name="Name">46_Meme</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Meme e leggende del web (creepypasta, meme virali, archetipi da gioco online).
@@ -55492,7 +55965,7 @@ return {
             </Properties>
           </Item>
         </Item>
-        <Item class="ModuleScript" referent="RBX134">
+        <Item class="ModuleScript" referent="RBX135">
           <Properties>
             <string name="Name">Ultimate</string>
             <ProtectedString name="Source"><![CDATA[--[[
@@ -55572,7 +56045,7 @@ return U
           </Properties>
         </Item>
       </Item>
-      <Item class="ModuleScript" referent="RBX136">
+      <Item class="ModuleScript" referent="RBX137">
         <Properties>
           <string name="Name">Colori</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -55618,7 +56091,7 @@ return {
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX137">
+      <Item class="ModuleScript" referent="RBX138">
         <Properties>
           <string name="Name">Combos</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -55708,7 +56181,7 @@ return {
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX138">
+      <Item class="ModuleScript" referent="RBX139">
         <Properties>
           <string name="Name">CombosPlus</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -55902,11 +56375,11 @@ return {
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="Folder" referent="RBX158">
+      <Item class="Folder" referent="RBX159">
         <Properties>
           <string name="Name">Comportamenti</string>
         </Properties>
-        <Item class="ModuleScript" referent="RBX139">
+        <Item class="ModuleScript" referent="RBX140">
           <Properties>
             <string name="Name">Animali</string>
             <ProtectedString name="Source"><![CDATA[-- Comportamenti: Animali (308 voci). GENERATO da tools/comportamenti/genera.py: modifica
@@ -56224,7 +56697,7 @@ return {
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX140">
+        <Item class="ModuleScript" referent="RBX141">
           <Properties>
             <string name="Name">Armi</string>
             <ProtectedString name="Source"><![CDATA[-- Comportamenti: Armi (128 voci). GENERATO da tools/comportamenti/genera.py: modifica
@@ -56362,7 +56835,7 @@ return {
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX141">
+        <Item class="ModuleScript" referent="RBX142">
           <Properties>
             <string name="Name">Base</string>
             <ProtectedString name="Source"><![CDATA[-- Comportamenti: Base (27 voci). GENERATO da tools/comportamenti/genera.py: modifica
@@ -56399,7 +56872,7 @@ return {
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX142">
+        <Item class="ModuleScript" referent="RBX143">
           <Properties>
             <string name="Name">Casa</string>
             <ProtectedString name="Source"><![CDATA[-- Comportamenti: Casa (156 voci). GENERATO da tools/comportamenti/genera.py: modifica
@@ -56565,7 +57038,7 @@ return {
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX143">
+        <Item class="ModuleScript" referent="RBX144">
           <Properties>
             <string name="Name">Cibo</string>
             <ProtectedString name="Source"><![CDATA[-- Comportamenti: Cibo (267 voci). GENERATO da tools/comportamenti/genera.py: modifica
@@ -56842,7 +57315,7 @@ return {
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX144">
+        <Item class="ModuleScript" referent="RBX145">
           <Properties>
             <string name="Name">Edifici</string>
             <ProtectedString name="Source"><![CDATA[-- Comportamenti: Edifici (252 voci). GENERATO da tools/comportamenti/genera.py: modifica
@@ -57104,7 +57577,7 @@ return {
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX145">
+        <Item class="ModuleScript" referent="RBX146">
           <Properties>
             <string name="Name">Elementi</string>
             <ProtectedString name="Source"><![CDATA[-- Comportamenti: Elementi (392 voci). GENERATO da tools/comportamenti/genera.py: modifica
@@ -57506,7 +57979,7 @@ return {
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX146">
+        <Item class="ModuleScript" referent="RBX147">
           <Properties>
             <string name="Name">Fiabe</string>
             <ProtectedString name="Source"><![CDATA[-- Comportamenti: Fiabe (296 voci). GENERATO da tools/comportamenti/genera.py: modifica
@@ -57812,7 +58285,7 @@ return {
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX147">
+        <Item class="ModuleScript" referent="RBX148">
           <Properties>
             <string name="Name">Mare</string>
             <ProtectedString name="Source"><![CDATA[-- Comportamenti: Mare (124 voci). GENERATO da tools/comportamenti/genera.py: modifica
@@ -57946,7 +58419,7 @@ return {
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX148">
+        <Item class="ModuleScript" referent="RBX149">
           <Properties>
             <string name="Name">Meme</string>
             <ProtectedString name="Source"><![CDATA[-- Comportamenti: Meme (143 voci). GENERATO da tools/comportamenti/genera.py: modifica
@@ -58099,7 +58572,7 @@ return {
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX149">
+        <Item class="ModuleScript" referent="RBX150">
           <Properties>
             <string name="Name">Moda</string>
             <ProtectedString name="Source"><![CDATA[-- Comportamenti: Moda (120 voci). GENERATO da tools/comportamenti/genera.py: modifica
@@ -58229,7 +58702,7 @@ return {
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX150">
+        <Item class="ModuleScript" referent="RBX151">
           <Properties>
             <string name="Name">Mostri</string>
             <ProtectedString name="Source"><![CDATA[-- Comportamenti: Mostri (281 voci). GENERATO da tools/comportamenti/genera.py: modifica
@@ -58520,7 +58993,7 @@ return {
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX151">
+        <Item class="ModuleScript" referent="RBX152">
           <Properties>
             <string name="Name">Oggetti</string>
             <ProtectedString name="Source"><![CDATA[-- Comportamenti: Oggetti (554 voci). GENERATO da tools/comportamenti/genera.py: modifica
@@ -59084,7 +59557,7 @@ return {
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX152">
+        <Item class="ModuleScript" referent="RBX153">
           <Properties>
             <string name="Name">Parole</string>
             <ProtectedString name="Source"><![CDATA[-- Comportamenti: Parole (165 voci). GENERATO da tools/comportamenti/genera.py: modifica
@@ -59259,7 +59732,7 @@ return {
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX153">
+        <Item class="ModuleScript" referent="RBX154">
           <Properties>
             <string name="Name">Persone</string>
             <ProtectedString name="Source"><![CDATA[-- Comportamenti: Persone (290 voci). GENERATO da tools/comportamenti/genera.py: modifica
@@ -59559,7 +60032,7 @@ return {
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX154">
+        <Item class="ModuleScript" referent="RBX155">
           <Properties>
             <string name="Name">Spazio</string>
             <ProtectedString name="Source"><![CDATA[-- Comportamenti: Spazio (125 voci). GENERATO da tools/comportamenti/genera.py: modifica
@@ -59694,7 +60167,7 @@ return {
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX155">
+        <Item class="ModuleScript" referent="RBX156">
           <Properties>
             <string name="Name">Strumenti</string>
             <ProtectedString name="Source"><![CDATA[-- Comportamenti: Strumenti (527 voci). GENERATO da tools/comportamenti/genera.py: modifica
@@ -60231,7 +60704,7 @@ return {
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX156">
+        <Item class="ModuleScript" referent="RBX157">
           <Properties>
             <string name="Name">Tech</string>
             <ProtectedString name="Source"><![CDATA[-- Comportamenti: Tech (543 voci). GENERATO da tools/comportamenti/genera.py: modifica
@@ -60784,7 +61257,7 @@ return {
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX157">
+        <Item class="ModuleScript" referent="RBX158">
           <Properties>
             <string name="Name">Veicoli</string>
             <ProtectedString name="Source"><![CDATA[-- Comportamenti: Veicoli (255 voci). GENERATO da tools/comportamenti/genera.py: modifica
@@ -61050,7 +61523,7 @@ return {
           </Properties>
         </Item>
       </Item>
-      <Item class="ModuleScript" referent="RBX159">
+      <Item class="ModuleScript" referent="RBX160">
         <Properties>
           <string name="Name">Config</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -61064,7 +61537,7 @@ Config.LobbyTime = 15 -- secondi di intervallo in lobby tra un turno e l'altro
 Config.CountdownTime = 3 -- 3-2-1 prima della partita
 Config.RoundTime = 180 -- durata della partita (tutti contro tutti)
 Config.FinaleTime = 30 -- ultimi secondi (FINAL RUSH): punti doppi, ricariche a meta'
-Config.ResultsTime = 8 -- schermata dei risultati
+Config.ResultsTime = 13 -- risultati: podio 8 s + KillCam 5 s
 Config.FirstLobbyTime = 8 -- il primo intervallo dopo l'avvio del server (piu' corto)
 
 -- punti
@@ -61193,7 +61666,7 @@ return Config
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX160">
+      <Item class="ModuleScript" referent="RBX161">
         <Properties>
           <string name="Name">Costo</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -61251,7 +61724,7 @@ return Costo
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX161">
+      <Item class="ModuleScript" referent="RBX162">
         <Properties>
           <string name="Name">Elementi</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -61298,7 +61771,7 @@ return Elementi
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX162">
+      <Item class="ModuleScript" referent="RBX163">
         <Properties>
           <string name="Name">Leggende</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -61355,11 +61828,11 @@ return Leggende
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="Folder" referent="RBX173">
+      <Item class="Folder" referent="RBX174">
         <Properties>
           <string name="Name">Modelli</string>
         </Properties>
-        <Item class="ModuleScript" referent="RBX163">
+        <Item class="ModuleScript" referent="RBX164">
           <Properties>
             <string name="Name">Armi</string>
             <ProtectedString name="Source"><![CDATA[--[[
@@ -63557,7 +64030,7 @@ return R
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX164">
+        <Item class="ModuleScript" referent="RBX165">
           <Properties>
             <string name="Name">Creature1</string>
             <ProtectedString name="Source"><![CDATA[--[[
@@ -66316,7 +66789,7 @@ return R
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX165">
+        <Item class="ModuleScript" referent="RBX166">
           <Properties>
             <string name="Name">Creature2</string>
             <ProtectedString name="Source"><![CDATA[--[[
@@ -69917,7 +70390,7 @@ return R
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX166">
+        <Item class="ModuleScript" referent="RBX167">
           <Properties>
             <string name="Name">Elenco</string>
             <ProtectedString name="Source"><![CDATA[--[[
@@ -70077,7 +70550,7 @@ return {
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX167">
+        <Item class="ModuleScript" referent="RBX168">
           <Properties>
             <string name="Name">Grandi</string>
             <ProtectedString name="Source"><![CDATA[--[[
@@ -72325,7 +72798,7 @@ return R
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX168">
+        <Item class="ModuleScript" referent="RBX169">
           <Properties>
             <string name="Name">Grandi2</string>
             <ProtectedString name="Source"><![CDATA[--[[
@@ -75128,7 +75601,7 @@ return R
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX169">
+        <Item class="ModuleScript" referent="RBX170">
           <Properties>
             <string name="Name">Kit</string>
             <ProtectedString name="Source"><![CDATA[--[[
@@ -75511,7 +75984,7 @@ return Kit
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX170">
+        <Item class="ModuleScript" referent="RBX171">
           <Properties>
             <string name="Name">Oggetti1</string>
             <ProtectedString name="Source"><![CDATA[--[[
@@ -77789,7 +78262,7 @@ return R
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX171">
+        <Item class="ModuleScript" referent="RBX172">
           <Properties>
             <string name="Name">Oggetti2</string>
             <ProtectedString name="Source"><![CDATA[--[[
@@ -79701,7 +80174,7 @@ return R
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX172">
+        <Item class="ModuleScript" referent="RBX173">
           <Properties>
             <string name="Name">Oggetti3</string>
             <ProtectedString name="Source"><![CDATA[--[[
@@ -83664,7 +84137,7 @@ return R
           </Properties>
         </Item>
       </Item>
-      <Item class="ModuleScript" referent="RBX174">
+      <Item class="ModuleScript" referent="RBX175">
         <Properties>
           <string name="Name">Normalize</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -83896,7 +84369,7 @@ return Normalize
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX175">
+      <Item class="ModuleScript" referent="RBX176">
         <Properties>
           <string name="Name">Parser</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -84282,7 +84755,7 @@ return Parser
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX176">
+      <Item class="ModuleScript" referent="RBX177">
         <Properties>
           <string name="Name">Rarita</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -84414,7 +84887,7 @@ return Rarita
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX177">
+      <Item class="ModuleScript" referent="RBX178">
         <Properties>
           <string name="Name">Suoni</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -84477,7 +84950,7 @@ return {
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX178">
+      <Item class="ModuleScript" referent="RBX179">
         <Properties>
           <string name="Name">Tipi</string>
           <ProtectedString name="Source"><![CDATA[--[[

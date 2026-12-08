@@ -9,7 +9,7 @@ Config.LobbyTime = 15 -- secondi di intervallo in lobby tra un turno e l'altro
 Config.CountdownTime = 3 -- 3-2-1 prima della partita
 Config.RoundTime = 180 -- durata della partita (tutti contro tutti)
 Config.FinaleTime = 30 -- ultimi secondi (FINAL RUSH): punti doppi, ricariche a meta'
-Config.ResultsTime = 8 -- schermata dei risultati
+Config.ResultsTime = 13 -- risultati: podio 8 s + KillCam 5 s
 Config.FirstLobbyTime = 8 -- il primo intervallo dopo l'avvio del server (piu' corto)
 
 -- punti

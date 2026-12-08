@@ -671,7 +671,17 @@ class Env {
       }
       return [env.dataStores[name]];
     };
-    M['DataStoreService.GetOrderedDataStore'] = M['DataStoreService.GetDataStore'];
+    M['DataStoreService.GetOrderedDataStore'] = (env, s, a) => {
+      env.dataStores = env.dataStores || {};
+      const name = 'ordered:' + String(a[0]);
+      if (!env.dataStores[name]) {
+        const ds = new Instance(env, 'OrderedDataStore');
+        ds.name = String(a[0]);
+        ds.data = new Map();
+        env.dataStores[name] = ds;
+      }
+      return [env.dataStores[name]];
+    };
     M['DataStore.GetAsync'] = (env, s, a) => [dsCopy(s.data.get(String(a[0])))];
     M['DataStore.SetAsync'] = (env, s, a) => { s.data.set(String(a[0]), dsCopy(a[1])); return []; };
     M['DataStore.RemoveAsync'] = (env, s, a) => { const o = s.data.get(String(a[0])); s.data.delete(String(a[0])); return [o]; };
@@ -683,6 +693,15 @@ class Env {
       if (v !== undefined) s.data.set(key, dsCopy(v));
       return [dsCopy(v === undefined ? s.data.get(key) : v)];
     };
+    M['DataStore.GetSortedAsync'] = (env, s, a) => {
+      const asc = !!a[0], size = a[1] || 50;
+      const rows = [...s.data].filter(([, v]) => typeof v === 'number').sort((x, y) => (asc ? x[1] - y[1] : y[1] - x[1])).slice(0, size);
+      const pages = new Instance(env, 'DataStorePages');
+      pages.rows = rows;
+      return [pages];
+    };
+    for (const k of ['GetAsync', 'SetAsync', 'RemoveAsync', 'IncrementAsync', 'UpdateAsync', 'GetSortedAsync']) M['OrderedDataStore.' + k] = M['DataStore.' + k];
+    M['DataStorePages.GetCurrentPage'] = (env, s) => [LuaTable.fromArray(s.rows.map(([k, v]) => { const t = new LuaTable(); t.set('key', k); t.set('value', v); return t; }))];
     M['UserInputService.IsKeyDown'] = () => [false];
     M['UserInputService.GetFocusedTextBox'] = () => [undefined];
     A['Players.LocalPlayer'] = { get: (s) => s.env.localPlayer };

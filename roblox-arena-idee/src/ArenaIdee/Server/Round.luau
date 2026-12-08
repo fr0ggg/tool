@@ -224,6 +224,9 @@ function Round.onKill(u, killer)
 		end
 		kps.koStreak = (kps.koStreak or 0) + 1
 		kps.lastKO = now
+		if G.KillCam then
+			pcall(G.KillCam.onKO, kps, victim, u.killedBy or what)
+		end
 	end
 	-- assist
 	local assistNames = {}
@@ -342,6 +345,9 @@ function Round.startCountdown()
 			end
 		end
 	end
+	if G.KillCam then
+		G.KillCam.reset()
+	end
 	-- turno a squadre? (Teams decide e cambia la "team" delle unita')
 	if G.Teams then
 		pcall(G.Teams.assign)
@@ -428,6 +434,12 @@ function Round.startResults()
 	local teamText, teamSub = nil, nil
 	if G.Teams then
 		teamText, teamSub = G.Teams.resultText()
+	end
+	if G.KillCam then
+		if winner and not teamText and (winner.points or 0) > 0 then
+			pcall(G.KillCam.addWin, winner)
+		end
+		pcall(G.KillCam.play)
 	end
 	if teamText then
 		event("announce", { text = teamText, sub = teamSub, style = "win" })
