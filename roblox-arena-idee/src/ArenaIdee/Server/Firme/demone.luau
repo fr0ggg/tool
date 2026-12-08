@@ -1,7 +1,7 @@
 -- DEMONE (stella B): il demone si abbassa in volo e punta il dito: sotto il nemico si accende, fiamma
 -- dopo fiamma, un cerchio di fuoco. Dal cerchio partono tre catene ardenti che afferrano chi c'e' dentro
--- e lo tengono fermo mentre brucia. Poi il demone batte le ali due volte, sale in alto e dal cerchio
--- si alza una colonna di fiamme fino al cielo che sbalza tutti in aria. Il cerchio si spegne in fumo.
+-- e lo tengono fermo mentre brucia. Poi il demone batte le ali due volte, sale in alto e sotto chi e'
+-- incatenato si alza una colonna di fiamme fino al cielo che sbalza tutti in aria. Il cerchio si spegne in fumo.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local FIRE = Color3.fromRGB(255, 110, 30)
@@ -122,6 +122,10 @@ return function(G, S)
 				if not (me.alive and S.alive(rec)) then
 					done()
 					return
+				end
+				-- la colonna parte sotto chi e' incatenato (le catene lo seguono)
+				if held[1] and held[1].alive then
+					center = S.ground(G.pos(held[1]))
 				end
 				S.warn(center, R, 0.65, Color3.fromRGB(255, 220, 80))
 				S.say(model, "FWOOOSH!", c, 0.8)

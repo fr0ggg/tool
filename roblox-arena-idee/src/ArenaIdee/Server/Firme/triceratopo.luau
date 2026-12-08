@@ -107,6 +107,7 @@ return function(G, S)
 						if model.Parent then
 							S.pose(model, leg, CFrame.new(), 0.08)
 							S.fx("thud", { pos = me.pos + f * h * 0.5, r = 2 })
+							S.show("props", me.pos + f * h * 0.5, { c = DUST, n = 5, mode = "cube" })
 						end
 					end, "pestone")
 					S.say(model, "TUM!", DUST, 0.3)

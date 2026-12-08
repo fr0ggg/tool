@@ -129,6 +129,12 @@ return function(G, S)
 								end
 							end
 							S.show("label", C + UP * 5, { tx = hits > 0 and "SBRAN!" or "MANCATA!", c = CLAW })
+							-- tre graffi rossi per terra, uno per raptor
+							for i = 1, #pack do
+								local d = rot(base, angles[(i - 1) % 3 + 1])
+								local mark = S.part({ size = Vector3.new(0.35, 0.08, 3.4), cf = CFrame.lookAt(C + UP * 0.06 + d * 1.2, C + UP * 0.06 - d) * CFrame.Angles(0, 0.35 * (i - 2), 0), color = CLAW, neon = true, life = 1.6 })
+								S.fade(mark, 1.4)
+							end
 							S.fx("bite", { model = leader.model, pos = C })
 						end)
 					end },

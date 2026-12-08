@@ -94,7 +94,7 @@ return function(G, S)
 				S.show("label", p + UP * (h + 3), { tx = "DRIIIN!", c = BELL })
 				local _, list = S.hit(u, p + UP * 2, 11, 4 * k, { knock = 25, stun = 1, fx = item.fx, bag = rec })
 				for i = 1, #list do
-					S.show("glyphs", list[i].u, { tx = "♪", c = BELL, mode = "spin", dur = 1 })
+					S.show("glyphs", list[i].u, { tx = "DRIN", c = BELL, mode = "spin", dur = 1 })
 				end
 			end },
 			-- 3) il balzo: la bici si abbassa, poi salta sul nemico
