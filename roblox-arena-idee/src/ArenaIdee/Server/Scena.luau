@@ -46,11 +46,14 @@
 	             S.spin(obj, giri, tempo)  S.grow(model, da, a, tempo)  S.fade(obj, tempo)  S.remove(obj, dopo)
 	  testi      S.say(cosa, "MUUU!", colore, tempo)   fumetto sopra un modello/parte/posizione (solo testi del gioco)
 	  colpi      S.hit(u, pos, raggio, danno, { fx, knock, stun })     area
+	             S.hitOne(u, bersaglio, danno, opts)                    un solo bersaglio
+	             S.sweep(u, a, b, raggio, danno, opts, visti)           tratto percorso (cose veloci)
 	             S.cone(u, da, dir, portata, gradi, danno, opts)        cono
 	             S.line(u, a, b, largo, danno, opts)                    linea
 	             S.boom(u, pos, raggio, danno, opts)                    esplosione (con effetto)
 	             S.status(bersaglio, "stun"/"freeze"/"burn"/"slow"/"sleep"/"confuse"..., secondi)
 	             S.shoot(u, { pos, vel, dmg, radius, gravity, visual, fx, onHit })  proiettile
+	  creature   S.hold(me, secondi) ferma una creatura durante una mossa   S.release(me)
 	  alleati    S.summon(u, item, { pos, hp, dmg, speed, atk, life, scale, model, rec })  ritorna l'alleato
 	  avviso     S.warn(pos, raggio, secondi, colore)   S.mul(item) moltiplicatore dei modificatori (danni base x S.mul)
 	  idea       S.owner(rec) unita' del creatore   S.alive(rec)   S.realPlayer(u) (nil per i bot)
@@ -688,6 +691,34 @@ function S.hit(u, pos, radius, dmg, opts)
 	return n, list
 end
 
+-- colpo a un solo bersaglio (stesse opzioni di S.hit)
+function S.hitOne(u, t, dmg, opts)
+	if t and t.alive then
+		applyOpts(u, t, dmg, opts, G.pos(u))
+		return true
+	end
+	return false
+end
+
+-- colpi lungo un tratto percorso in un fotogramma (per cose veloci): chi e' entro "r" dal segmento a-b.
+-- "seen" (tabella) evita di colpire due volte; ritorna la lista dei colpiti nuovi
+function S.sweep(u, a, b, r, dmg, opts, seen)
+	local out = {}
+	local mid = (a + b) / 2
+	local list = G.targets(u.team, mid, (b - a).Magnitude / 2 + r + 6)
+	for i = 1, #list do
+		local t = list[i].u
+		if not (seen and seen[t]) and G.hitDist(t, a, b) <= r + (t.radius or 1) then
+			if seen then
+				seen[t] = true
+			end
+			applyOpts(u, t, dmg, opts, a)
+			out[#out + 1] = t
+		end
+	end
+	return out
+end
+
 function S.cone(u, from, dir, range, deg, dmg, opts)
 	dir = Vector3.new(dir.X, 0, dir.Z)
 	if dir.Magnitude < 0.01 then
@@ -748,6 +779,28 @@ end
 ---------------------------------------------------------------------
 -- alleati
 ---------------------------------------------------------------------
+-- tiene ferma una creatura durante una mossa (velocita' 0, niente attacchi normali); S.release la rimette com'era
+function S.hold(me, secs)
+	if not me or me.heldBy then
+		return
+	end
+	me.heldBy = { speed = me.speed, hover = me.hover }
+	me.speed = 0
+	me.cool = math.max(me.cool or 0, G.now() + (secs or 1))
+	if secs then
+		G.after(secs, function()
+			S.release(me)
+		end, "hold")
+	end
+end
+function S.release(me)
+	if me and me.heldBy then
+		me.speed = me.heldBy.speed
+		me.hover = me.heldBy.hover
+		me.heldBy = nil
+	end
+end
+
 function S.summon(u, item, opts)
 	opts = opts or {}
 	-- limite di alleati: via i piu' vecchi
