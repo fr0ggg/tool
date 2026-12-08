@@ -58,6 +58,8 @@ return {
 		{ id = "tiro_fune", n = "tiro alla fune|tug of war", k = "force", m = "hook:rope", c = "beige,marrone", d = 6, x = { mode = "magnet", power = 80, radius = 16 }, desc = "Oh issa! Trascini i nemici verso di te" },
 
 		-- ======================================================= GIOCHI DA TAVOLO
+		{ id = "mascotte", n = "mascotte,pupazzo della squadra,costume da mascotte|mascot,team mascot,mascot costume", k = "transform", m = "biped:teddy_big", c = "giallo,blu", x = { form = "beast", time = 10 }, desc = "Diventi la mascotte della squadra: grosso, peloso e cattivo" },
+		{ id = "pixel", n = "pixel,personaggio a 8 bit,otto bit,pixel art|pixel,8 bit,8-bit character,pixel art", k = "transform", m = "box:box", c = "verde,neon_verde", s = 0.4, x = { form = "tiny", time = 10 }, desc = "Diventi un piccolo eroe a 8 bit, difficilissimo da colpire" },
 		{ id = "scacchi", n = "scacchi,scacchiera,pedine degli scacchi|chess,chessboard,chess pieces", k = "summon", m = "biped:soldier", c = "bianco,nero", s = 0.6, d = 8, cd = 20, x = { atk = "charge", hp = 40, count = 5, life = 18 }, desc = "Un intero esercito di pezzi degli scacchi" },
 		{ id = "pedone", n = "pedone,pedina|pawn,chess pawn", k = "summon", m = "biped:soldier", c = "nero,grigio_scuro", s = 0.5, d = 7, cd = 10, x = { atk = "bite", hp = 55, count = 2, life = 20 } },
 		{ id = "alfiere", n = "alfiere|bishop,chess bishop", k = "summon", m = "biped:monk", c = "bianco,nero", s = 0.7, d = 14, x = { atk = "charge", hp = 100, speed = 28, life = 20 }, desc = "Carica sempre in diagonale" },

@@ -239,12 +239,14 @@ function HOUSE.hut(k)
 	col(k, 1.2, 0.3, 0, 8.2, 0, "legno", "Wood")
 	blk(k, 1.6, 2.6, 0.3, 0, 0, -3.45, "nero")
 	blk(k, 1.9, 0.25, 0.4, 0, 2.6, -3.5, "legno", "Wood")
-	for i = 0, 3 do
-		local a = math.rad(50 + i * 25)
-		col(k, 3.6, 0.3, math.sin(a) * 3.8, 0, -math.cos(a) * 3.8 * 0 + math.cos(a) * 3.8, "legno", "Wood")
-	end
-	k:fire({ 5, 0.4, -3 }, 2)
-	ring(k, 5, 0.7, 0.15, { 0.5, 0.3, 0.5 }, "pietra", "Slate")
+	-- pali che reggono la gronda
+	ring(k, 6, 4.1, 1.8, { 0.3, 3.6, 0.3 }, "legno", "Wood", nil, 30)
+	-- fuoco da campo con le pietre
+	local f = k:at({ 4.5, 0, -4.5 })
+	ring(f, 6, 0.8, 0.15, { 0.5, 0.3, 0.5 }, "pietra", "Slate")
+	f:box({ 1.4, 0.2, 0.2 }, { 0, 0.2, 0 }, { 0, 40, 0 }, "legno", "Wood")
+	f:box({ 1.4, 0.2, 0.2 }, { 0, 0.2, 0 }, { 0, -40, 0 }, "legno", "Wood")
+	f:fire({ 0, 0.4, 0 }, 2)
 end
 
 function HOUSE.mansion(k)
@@ -429,8 +431,14 @@ function TREE.willow(k)
 	col(k, 0.8, 2.6, 0, 0, 0, "corteccia", "Wood")
 	k:ball(8.5, { 0, 9.5, 0 }, "verde_chiaro", "Grass")
 	k:ball(5, { 0, 12.6, 0 }, "verde_chiaro", "Grass")
-	ring(k, 10, 4.1, 6.4, { 2.4, 6.4, 0.3 }, "verde_chiaro", "Grass")
-	ring(k, 10, 3.6, 5.6, { 1.6, 5.4, 0.3 }, "verde", "Grass", nil, 18)
+	-- rami che pendono fino a terra
+	for i = 0, 13 do
+		local a = i * 360 / 14
+		local ra = math.rad(a)
+		local h = 5.2 + (i % 3) * 0.7
+		local r = 4.1 - (i % 2) * 0.5
+		k:box({ 0.8, h, 0.25 }, { math.sin(ra) * r, 9.2 - h / 2, math.cos(ra) * r }, { 0, a, 0 }, (i % 2 == 0) and "verde_chiaro" or "verde", "Grass")
+	end
 end
 
 function TREE.sakura(k)

@@ -474,6 +474,12 @@ function G.damage(src, target, amount, info)
 	end
 
 	G.applyFx(src, target, amount, fx, info)
+	if src and src.alive and src.mods and (src.mods.lifesteal or 0) > 0 then
+		G.heal(src, amount * src.mods.lifesteal, src)
+	end
+	if src and src.alive and target.mods and (target.mods.reflect or 0) > 0 and not info.reflected then
+		G.damage(target, src, amount * target.mods.reflect, { fx = {}, reflected = true, noChain = true, noExplode = true })
+	end
 
 	-- spinta
 	local knock = info.knock or 0
@@ -647,7 +653,7 @@ end
 
 local function recompute(u, now)
 	local speed, power, armor, jump = 1, 1, 0, 1
-	local regen = 0
+	local regen, reflect, lifesteal, lowgrav = 0, 0, 0, false
 	local invisible, flying = false, false
 	for i = #u.buffs, 1, -1 do
 		local b = u.buffs[i]
@@ -667,6 +673,12 @@ local function recompute(u, now)
 				jump = jump * b.amt
 			elseif b.stat == "regen" then
 				regen = regen + b.amt
+			elseif b.stat == "reflect" then
+				reflect = reflect + b.amt
+			elseif b.stat == "lifesteal" then
+				lifesteal = lifesteal + b.amt
+			elseif b.stat == "gravity" then
+				lowgrav = true
 			elseif b.stat == "invis" then
 				invisible = true
 			elseif b.stat == "fly" then
@@ -693,6 +705,9 @@ local function recompute(u, now)
 	u.mods.armor = armor
 	u.mods.jump = jump
 	u.mods.regen = regen
+	u.mods.reflect = reflect
+	u.mods.lifesteal = lifesteal
+	u.lowGravity = lowgrav
 	u.invisible = invisible
 	u.flying = flying
 end
@@ -745,6 +760,10 @@ function G.applyPlayerMods(u)
 	local invis = u.invisible and true or false
 	if u.model:GetAttribute("Invisible") ~= invis then
 		u.model:SetAttribute("Invisible", invis)
+	end
+	local lg = u.lowGravity and true or false
+	if u.model:GetAttribute("LowGravity") ~= lg then
+		u.model:SetAttribute("LowGravity", lg)
 	end
 	local fly = u.flying and true or false
 	if u.model:GetAttribute("Flying") ~= fly then

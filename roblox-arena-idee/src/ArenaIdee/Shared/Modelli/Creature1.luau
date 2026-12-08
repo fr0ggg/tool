@@ -198,11 +198,11 @@ local function drawHead(hk, P, idx)
 		end
 	end
 	if ho == "rhino" then
-		chain(hk, { { 0, sy + sh * 0.4, front - sl * 0.75 }, { 0, sy + sh * 0.4 + hs * 0.45, front - sl * 0.95 }, { 0, sy + sh * 0.4 + hs * 0.85, front - sl * 0.85 } }, 0.38, 0.12, hc)
-		hk:ball(0.12, { 0, sy + sh * 0.4 + hs * 0.85, front - sl * 0.85 }, hc)
+		chain(hk, { { 0, sy + sh * 0.4, front - sl * 0.75 }, { 0, sy + sh * 0.4 + hs * 0.45, front - sl * 0.95 }, { 0, sy + sh * 0.4 + hs * 0.85, front - sl * 0.85 } }, 0.5, 0.14, hc)
+		hk:ball(0.14, { 0, sy + sh * 0.4 + hs * 0.85, front - sl * 0.85 }, hc)
 		chain(hk, { { 0, sy + sh * 0.45, front - sl * 0.2 }, { 0, sy + sh * 0.45 + hs * 0.35, front - sl * 0.2 } }, 0.25, 0.1, hc)
 	elseif ho == "unicorn" then
-		chain(hk, { { 0, hs * 0.35, -hs * 0.2 }, { 0, hs * 0.75, -hs * 0.55 }, { 0, hs * 1.15, -hs * 0.9 } }, 0.16, 0.06, P.hornc or 3, "Neon")
+		chain(hk, { { 0, hs * 0.35, -hs * 0.2 }, { 0, hs * 0.9, -hs * 0.65 }, { 0, hs * 1.5, -hs * 1.1 } }, 0.2, 0.07, P.hornc or 3, "Neon")
 	elseif ho == "ossicones" then
 		for s = -1, 1, 2 do
 			hk:cyl(hs * 0.45, 0.08, { s * hs * 0.15, hs * 0.6, hs * 0.15 }, nil, 1)
@@ -276,7 +276,7 @@ local function quad(k, V)
 		seg(k, lerp(F, B, 0.12), lerp(B, F, 0.12), H * 0.84, 2)
 	end
 	if P.chest then
-		k:ball(H * 0.72, add(F, { 0, -H * 0.08, -H * 0.2 }), 2)
+		k:ball(H * 0.72, add(F, { 0, -H * 0.08, -H * 0.2 }), P.chestc or 2)
 	end
 	-- zampe
 	local hx = P.hx0 or H * 0.3
@@ -315,7 +315,7 @@ local function quad(k, V)
 		local off = 0
 		local yaw = 0
 		if heads > 1 then
-			off = (h - (heads + 1) / 2) * H * 0.42
+			off = (h - (heads + 1) / 2) * H * 0.5
 			yaw = -off * 30
 		end
 		local nbh = add(nb, { off * 0.5, 0, 0 })
@@ -472,7 +472,7 @@ end
 local Q = {
 	"dog",
 	dog = { L = 2.0, H = 0.9, leg = 0.95, lt = 0.27, nl = 0.45, na = 35, nt = 0.48, hs = 0.8, sl = 0.42, sw = 0.36, sh = 0.3, ears = "floppy", es = 0.42, tail = "thin", tl = 0.75, ta = 50, tt = 0.14, chest = true, cute = true, nosec = "nero", seat = true },
-	cat = { L = 1.5, H = 0.62, leg = 0.62, lt = 0.17, nl = 0.25, na = 30, nt = 0.36, hs = 0.64, sl = 0.12, sw = 0.3, sh = 0.2, snout = "ball", ears = "pointy", es = 0.3, tail = "thin", tl = 1.1, ta = 70, tt = 0.1, cute = true, nosec = "rosa", eyec = "verde_scuro",
+	cat = { L = 1.5, H = 0.62, leg = 0.62, lt = 0.17, nl = 0.25, na = 30, nt = 0.36, hs = 0.64, sl = 0.12, sw = 0.3, sh = 0.2, snout = "ball", ears = "pointy", es = 0.3, tail = "thin", tl = 0.95, ta = 60, tt = 0.1, cute = true, nosec = "rosa", eyec = "verde_scuro",
 		hx = function(hk, P)
 			for s = -1, 1, 2 do
 				hk:box({ 0.35, 0.02, 0.02 }, { s * 0.25, -0.12, -0.33 }, { 0, s * 10, s * 8 }, "bianco")
@@ -486,9 +486,9 @@ local Q = {
 			k:ball(0.6, add(lerp(C.F, C.B, 0.75), { 0, -C.H * 0.42, 0 }), "rosa_chiaro")
 		end },
 	pig = { L = 1.9, H = 1.1, leg = 0.5, lt = 0.28, foot = "hoof", nl = 0, na = 80, hs = 0.9, sl = 0.18, sw = 0.45, sh = 0.4, snout = "cyl", snc = 1, ears = "pointy", es = 0.32, tail = "curly", tt = 0.18, cute = true, footc = 3 },
-	sheep = { L = 1.9, H = 1.3, leg = 0.85, lt = 0.2, foot = "hoof", legc = 2, footc = "nero", nl = 0.3, na = 55, nt = 0.5, hs = 0.62, hshape = "box", hcol = 2, sa = -20, sl = 0.3, sw = 0.42, sh = 0.4, nose = false, ears = "side", es = 0.35, tail = "pom", tt = 0.4, mat = "Fabric",
+	sheep = { L = 1.9, H = 1.3, leg = 0.85, lt = 0.2, foot = "hoof", legc = 2, footc = "nero", nl = 0.55, na = 62, nt = 0.45, hs = 0.62, hshape = "box", hcol = 2, sa = -20, sl = 0.3, sw = 0.42, sh = 0.4, nose = false, ears = "side", es = 0.35, tail = "pom", tt = 0.4, mat = "Fabric",
 		x = function(k, C)
-			local pos = { { 0.35, 0.4, -0.5 }, { -0.35, 0.4, -0.5 }, { 0.4, 0.35, 0.3 }, { -0.4, 0.35, 0.3 }, { 0, 0.55, -0.1 }, { 0, 0.5, 0.45 }, { 0, 0.35, -0.85 } }
+			local pos = { { 0.35, 0.4, -0.5 }, { -0.35, 0.4, -0.5 }, { 0.4, 0.35, 0.3 }, { -0.4, 0.35, 0.3 }, { 0, 0.55, -0.1 }, { 0, 0.5, 0.45 } }
 			local mid = lerp(C.F, C.B, 0.5)
 			for i = 1, #pos do
 				k:ball(0.75, add(mid, pos[i]), 1, "Fabric")
@@ -496,13 +496,13 @@ local Q = {
 		end },
 	goat = { L = 2.0, H = 0.95, leg = 1.1, lt = 0.2, foot = "hoof", nl = 0.55, na = 35, nt = 0.42, hs = 0.66, hshape = "box", sa = -30, sl = 0.42, sw = 0.34, sh = 0.32, nose = false, ears = "side", es = 0.35, horns = "goat", tail = "stub", tt = 0.22,
 		hx = function(hk, P)
-			hk:box({ 0.14, 0.45, 0.16 }, { 0, -0.55, -0.6 }, { -20, 0, 0 }, 2)
+			hk:box({ 0.14, 0.42, 0.16 }, { 0, -0.42, -0.42 }, { -20, 0, 0 }, 2)
 		end },
 	lion = { L = 2.8, H = 1.25, leg = 1.3, lt = 0.38, nl = 0.4, na = 45, nt = 0.8, hs = 1.0, sl = 0.38, sw = 0.5, sh = 0.36, snc = 2, nosec = "marrone_scuro", ears = "round", es = 0.32, ec = 2, mane = "lion", tail = "thin", tl = 1.3, ta = -30, tt = 0.12, tuft = true, seat = true,
 		x = function(k, C)
 			k:ball(C.H * 0.95, add(C.F, { 0, C.H * 0.15, -C.H * 0.25 }), 2)
 		end },
-	tiger = { L = 3.0, H = 1.15, leg = 1.15, lt = 0.36, nl = 0.3, na = 50, nt = 0.75, hs = 0.95, sl = 0.32, sw = 0.5, sh = 0.34, snc = 2, nosec = "rosa", ears = "round", es = 0.28, stripes = 7, chest = true, tail = "ringed", tl = 1.3, ta = 10, tt = 0.14, seat = true,
+	tiger = { L = 3.0, H = 1.15, leg = 1.15, lt = 0.36, nl = 0.3, na = 50, nt = 0.75, hs = 0.95, sl = 0.32, sw = 0.5, sh = 0.34, snc = "bianco", nosec = "rosa", ears = "round", es = 0.28, stripes = 7, chest = true, chestc = "bianco", tail = "ringed", tl = 1.3, ta = 10, tt = 0.14, seat = true,
 		hx = function(hk, P)
 			for s = -1, 1, 2 do
 				hk:box({ 0.06, 0.3, 0.06 }, { s * 0.22, 0.42, -0.25 }, { -30, 0, s * 15 }, "nero")
@@ -530,7 +530,7 @@ local Q = {
 				chain(hk, { { s * 0.45, -0.6, -0.75 }, { s * 0.5, -1.1, -1.3 }, { s * 0.45, -1.15, -1.75 } }, 0.22, 0.14, "osso")
 			end
 		end },
-	giraffe = { L = 2.6, H = 1.4, leg = 3.4, legB = 3.0, lt = 0.28, foot = "hoof", nl = 4.0, na = 15, nt = 0.5, hs = 0.7, hshape = "box", sa = -25, sl = 0.55, sw = 0.4, sh = 0.38, nose = false, ears = "pointy", es = 0.3, horns = "ossicones", spots = 12, spd = 0.5, nspots = 8, mane = "horse", tail = "thin", tl = 1.3, ta = -70, tt = 0.08, tuft = true, tuftc = 3, seat = true },
+	giraffe = { L = 3.0, H = 1.65, leg = 3.4, legB = 3.0, lt = 0.28, foot = "hoof", nl = 4.0, na = 15, nt = 0.5, hs = 0.7, hshape = "box", sa = -25, sl = 0.55, sw = 0.4, sh = 0.38, nose = false, ears = "pointy", es = 0.3, horns = "ossicones", spots = 12, spd = 0.5, nspots = 8, mane = "horse", tail = "thin", tl = 1.3, ta = -70, tt = 0.08, tuft = true, tuftc = 3, seat = true },
 	deer = { L = 2.4, H = 1.1, leg = 1.8, lt = 0.2, foot = "hoof", nl = 0.85, na = 28, nt = 0.45, hs = 0.6, hshape = "box", sa = -30, sl = 0.45, sw = 0.3, sh = 0.28, nosec = "nero", nsz = 0.4, ears = "pointy", es = 0.38, horns = "antlers", hornc = 3, tail = "pom", tt = 0.28, tc = "bianco", chest = true, seat = true },
 	rabbit = { L = 0.95, H = 0.8, leg = 0.28, legB = 0.24, lt = 0.16, foot = "long", nl = 0, na = 40, hs = 0.6, sl = 0.08, sw = 0.28, sh = 0.2, snout = "ball", snc = 2, nosec = "rosa", ears = "long", es = 0.7, eic = "rosa", tail = "pom", tt = 0.32, tc = "bianco", cute = true },
 	mouse = { L = 0.85, H = 0.55, leg = 0.24, lt = 0.1, nl = 0, na = 70, hs = 0.52, sl = 0.22, sw = 0.22, sh = 0.18, snout = "ball", nosec = "rosa", ears = "round", es = 0.42, tail = "thin", tl = 1.0, ta = 10, tt = 0.06, tc = "rosa", cute = true },
@@ -547,11 +547,11 @@ local Q = {
 			end
 		end },
 	zebra = { L = 3.2, H = 1.35, leg = 2.2, lt = 0.34, foot = "hoof", footc = "nero", nl = 1.2, na = 32, nt = 0.65, hs = 0.75, hshape = "box", sa = -45, sl = 0.85, sw = 0.48, sh = 0.48, snc = "nero", nose = false, ears = "pointy", es = 0.4, mane = "zebra", manec = "nero", stripes = 8, nstripes = 4, tail = "thin", tl = 1.3, ta = -70, tt = 0.1, tuft = true, tuftc = "nero", seat = true },
-	camel = { L = 3.4, H = 1.5, leg = 2.6, lt = 0.32, foot = "pad", nl = 1.6, na = 55, nt = 0.5, hs = 0.75, hshape = "box", sa = -10, sl = 0.6, sw = 0.42, sh = 0.4, nose = false, ears = "round", es = 0.22, tail = "thin", tl = 1.0, ta = -70, tt = 0.1, tuft = true, seat = true, seatY = 0.1,
+	camel = { L = 3.4, H = 1.5, leg = 2.6, lt = 0.32, foot = "pad", nl = 0, hc = { 0, 4.25, -2.95 }, na = 55, nt = 0.5, hs = 0.75, hshape = "box", sa = -10, sl = 0.6, sw = 0.42, sh = 0.4, nose = false, ears = "round", es = 0.22, tail = "thin", tl = 1.0, ta = -70, tt = 0.1, tuft = true, seat = true, seatY = 0.1,
 		x = function(k, C)
 			k:ball(C.H * 0.85, add(lerp(C.F, C.B, 0.2), { 0, C.H * 0.42, 0 }), 1)
 			k:ball(C.H * 0.85, add(lerp(C.F, C.B, 0.8), { 0, C.H * 0.42, 0 }), 1)
-			seg(k, add(C.ne, { 0, -0.1, 0.1 }), add(C.ne, { 0, 0.9, -0.15 }), 0.45, 1)
+			chain(k, { C.nb, add(C.nb, { 0, -0.2, -0.9 }), add(C.nb, { 0, 0.5, -1.55 }), add(C.hc, { 0, -0.2, 0.2 }) }, 0.6, 0.42, 1, nil, true)
 		end },
 	donkey = { L = 2.8, H = 1.3, leg = 1.8, lt = 0.32, foot = "hoof", nl = 0.85, na = 40, nt = 0.6, hs = 0.8, hshape = "box", sa = -40, sl = 0.75, sw = 0.48, sh = 0.48, snc = 2, nose = false, ears = "long", es = 0.75, eic = 2, mane = "horse", manec = 3, tail = "thin", tl = 1.1, ta = -70, tt = 0.1, tuft = true, tuftc = 3, chest = true, seat = true },
 	boar = { L = 2.2, H = 1.2, leg = 0.65, lt = 0.24, foot = "hoof", footc = "nero", nl = 0, na = 75, hs = 0.85, sl = 0.5, sw = 0.36, sh = 0.34, snout = "cyl", ears = "pointy", es = 0.3, tail = "thin", tl = 0.4, ta = -50, tt = 0.07, nosec = "nero",
@@ -561,13 +561,10 @@ local Q = {
 			end
 		end,
 		x = function(k, C)
-			segBox(k, add(C.F, { 0, C.H * 0.48, -0.2 }), add(C.B, { 0, C.H * 0.45, -0.2 }), 0.18, 0.3, 2)
+			segBox(k, add(C.F, { 0, C.H * 0.48, -0.2 }), add(C.B, { 0, C.H * 0.45, -0.2 }), 0.18, 0.3, "pelo_nero")
 		end },
-	hyena = { L = 2.2, H = 1.0, leg = 1.15, legB = 0.75, lt = 0.28, nl = 0.45, na = 55, nt = 0.6, hs = 0.82, sl = 0.42, sw = 0.38, sh = 0.32, snc = 3, nosec = "nero", ears = "round", es = 0.38, spots = 8, spd = 0.28, spc = 3, tail = "bushy", tl = 0.6, ta = -45, tt = 0.2, tc = 3,
-		x = function(k, C)
-			segBox(k, add(C.nb, { 0, 0.25, 0.25 }), add(C.F, { 0, C.H * 0.52, 0.5 }), 0.14, 0.3, 3)
-		end },
-	cheetah = { L = 2.4, H = 0.82, leg = 1.35, lt = 0.2, nl = 0.45, na = 40, nt = 0.42, hs = 0.6, sl = 0.18, sw = 0.32, sh = 0.22, snout = "ball", nosec = "nero", ears = "round", es = 0.22, spots = 12, spd = 0.2, spc = "nero", chest = true, tail = "ringed", tl = 1.4, ta = -15, tt = 0.1,
+	hyena = { L = 2.2, H = 1.0, leg = 1.15, legB = 0.75, lt = 0.28, nl = 0.45, na = 55, nt = 0.6, hs = 0.82, sl = 0.42, sw = 0.38, sh = 0.32, snc = 3, nosec = "nero", ears = "round", es = 0.38, spots = 10, spd = 0.28, spc = "marrone_scuro", mane = "zebra", manec = "marrone_scuro", tail = "bushy", tl = 0.6, ta = -45, tt = 0.2, tc = "marrone_scuro" },
+	cheetah = { L = 2.4, H = 0.82, leg = 1.35, lt = 0.2, nl = 0.45, na = 40, nt = 0.42, hs = 0.6, sl = 0.18, sw = 0.32, sh = 0.22, snout = "ball", nosec = "nero", ears = "round", es = 0.22, spots = 16, spd = 0.2, spc = "nero", chest = true, tail = "ringed", tl = 1.4, ta = -15, tt = 0.1,
 		hx = function(hk, P)
 			for s = -1, 1, 2 do
 				hk:box({ 0.04, 0.2, 0.04 }, { s * 0.13, -0.05, -0.3 }, { 15, 0, 0 }, "nero")
@@ -581,12 +578,12 @@ local Q = {
 		end },
 	skunk = { L = 1.25, H = 0.72, leg = 0.35, lt = 0.15, nl = 0, na = 65, hs = 0.52, sl = 0.22, sw = 0.2, sh = 0.18, nosec = "rosa", ears = "round", es = 0.2, tail = "skunk", tl = 1.0, tt = 0.42, cute = true,
 		hx = function(hk, P)
-			hk:box({ 0.08, 0.4, 0.06 }, { 0, 0.15, -0.25 }, { -40, 0, 0 }, 2)
+			hk:box({ 0.08, 0.06, 0.36 }, { 0, 0.2, -0.12 }, { 30, 0, 0 }, 2)
 		end,
 		x = function(k, C)
 			segBox(k, add(C.F, { 0, C.H * 0.47, 0 }), add(C.B, { 0, C.H * 0.47, 0 }), 0.18, 0.12, 2)
 		end },
-	squirrel = { L = 0.75, H = 0.55, leg = 0.32, legB = 0.24, lt = 0.11, foot = "long", F = { 0, 0.62, -0.12 }, B = { 0, 0.42, 0.12 }, nl = 0, na = 50, hs = 0.46, sl = 0.12, sw = 0.22, sh = 0.16, snout = "ball", nosec = "nero", ears = "pointy", es = 0.2, tail = "squirrel", tl = 1.1, tt = 0.42, chest = true, cute = true },
+	squirrel = { L = 0.75, H = 0.55, leg = 0.32, legB = 0.24, lt = 0.11, foot = "long", F = { 0, 0.62, -0.12 }, B = { 0, 0.42, 0.12 }, nl = 0, na = 50, hs = 0.46, sl = 0.12, sw = 0.22, sh = 0.16, snout = "ball", nosec = "nero", ears = "pointy", es = 0.2, tail = "squirrel", tl = 1.0, tt = 0.34, chest = true, cute = true },
 	hedgehog = { L = 1.0, H = 0.75, leg = 0.18, lt = 0.13, nl = 0, na = 85, hs = 0.48, hcol = 2, sl = 0.3, sw = 0.18, sh = 0.16, nosec = "nero", ears = "round", es = 0.14, ec = 2, tail = "none", cute = true, legc = 2,
 		x = function(k, C)
 			local m = lerp(C.F, C.B, 0.5)
@@ -601,17 +598,18 @@ local Q = {
 		end },
 	sloth = { L = 1.6, H = 1.0, leg = 1.0, legB = 0.8, lt = 0.18, ltB = 0.2, foot = "claw", clawc = "osso", nl = 0.15, na = 60, nt = 0.5, hs = 0.72, sl = 0, ears = "none", tail = "none", cute = true, eye = 0.1,
 		hx = function(hk, P)
-			hk:cyl(0.1, 0.62, { 0, -0.02, -0.33 }, { 90, 0, 0 }, 2)
+			hk:cyl(0.06, 0.55, { 0, -0.02, -0.31 }, { 90, 0, 0 }, 2)
 			for s = -1, 1, 2 do
 				hk:box({ 0.2, 0.08, 0.06 }, { s * 0.15, 0.1, -0.38 }, { 0, 0, s * 20 }, "marrone_scuro")
 			end
 			hk:ball(0.1, { 0, -0.05, -0.4 }, "nero")
 		end },
-	koala = { L = 1.1, H = 0.95, leg = 0.45, lt = 0.25, nl = 0, na = 55, hs = 0.85, sl = 0, ears = "round", es = 0.55, ec = 1, tail = "none", cute = true, eye = 0.12, eyey = 0.18,
+	koala = { L = 1.1, H = 0.95, leg = 0.45, lt = 0.25, nl = 0, na = 55, hs = 0.85, sl = 0, ears = "none", tail = "none", cute = true, eye = 0.12, eyey = 0.18,
 		hx = function(hk, P)
 			hk:box({ 0.2, 0.28, 0.14 }, { 0, -0.04, -0.42 }, nil, "nero")
 			for s = -1, 1, 2 do
-				hk:cyl(0.06, 0.36, { s * 0.36, 0.36, 0.0 }, { 90, 0, 0 }, 2)
+				hk:ball(0.5, { s * 0.4, 0.3, 0.05 }, 1)
+				hk:ball(0.3, { s * 0.42, 0.3, -0.08 }, 2)
 			end
 		end },
 	llama = { L = 2.6, H = 1.4, leg = 2.0, lt = 0.3, foot = "pad", footc = 3, nl = 1.8, na = 10, nt = 0.55, hs = 0.7, hshape = "box", sa = -15, sl = 0.4, sw = 0.38, sh = 0.36, nose = false, ears = "banana", es = 0.45, tail = "stub", tt = 0.4, mat = "Fabric", seat = true,
@@ -664,10 +662,10 @@ local Q = {
 	badger = { L = 1.5, H = 0.8, leg = 0.3, lt = 0.2, foot = "claw", nl = 0, na = 75, hs = 0.6, hcol = 2, sl = 0.35, sw = 0.24, sh = 0.2, nosec = "nero", ears = "round", es = 0.16, tail = "stub", tt = 0.2, legc = "nero",
 		hx = function(hk, P)
 			for s = -1, 1, 2 do
-				hk:box({ 0.12, 0.2, 0.75 }, { s * 0.15, 0.12, -0.15 }, { 15, 0, 0 }, "nero")
+				hk:box({ 0.09, 0.08, 0.45 }, { s * 0.1, 0.18, -0.22 }, { -25, 0, 0 }, "nero")
 			end
 		end },
-	mole = { L = 1.0, H = 0.72, leg = 0.16, lt = 0.18, foot = "claw", footc = "rosa", clawc = "rosa", hxF = 0.42, nl = 0, na = 80, hs = 0.52, sl = 0.3, sw = 0.18, sh = 0.16, snout = "cyl", snc = 1, nosec = "rosa", ears = "none", eye = 0.05, tail = "stub", tt = 0.1, tc = "rosa" },
+	mole = { L = 1.1, H = 0.82, leg = 0.16, lt = 0.18, foot = "claw", footc = "rosa", clawc = "rosa", hxF = 0.42, nl = 0, na = 80, hs = 0.58, sl = 0.3, sw = 0.18, sh = 0.16, snout = "cyl", snc = 1, nosec = "rosa", ears = "none", eye = 0.05, tail = "stub", tt = 0.1, tc = "rosa" },
 	kangaroo = { L = 1.6, H = 1.2, F = { 0, 2.55, -0.25 }, B = { 0, 1.45, 0.25 }, leg = 0.85, hipF = 2.45, legB = 1.25, hipB = 1.25, lt = 0.18, ltB = 0.32, foot = "long", fz = -0.55, bz = 0.2, hxF = 0.32, hxB = 0.45, nb = { 0, 2.9, -0.4 }, nl = 0.4, na = 10, nt = 0.45, hs = 0.6, hshape = "box", sa = -15, sl = 0.42, sw = 0.3, sh = 0.28, nosec = "nero", nsz = 0.4, ears = "long", es = 0.55, tail = "kanga", T = { 0, 1.2, 0.6 }, tl = 1.5, tt = 0.38, chest = true, seat = true,
 		x = function(k, C)
 			k:ball(0.55, add(C.F, { 0, -0.25, -0.38 }), 2)
@@ -676,6 +674,324 @@ local Q = {
 
 function R.quad(k, p)
 	quad(k, pick(Q, p.v))
+end
+
+
+-- ===================================================================== RETTILI E ANFIBI
+
+-- zampa "a gomito in fuori" (lucertole, coccodrilli): dentro il joint, il piede tocca y = -hip
+local function sprawlLeg(j, s, hip, sp, lt, P)
+	local lc = P.legc or P.bc or 1
+	local knee = { s * sp, hip * 0.2, 0 }
+	seg(j, { 0, 0, 0 }, knee, lt, lc)
+	j:ball(lt * 1.15, knee, lc)
+	local fx = s * sp * 1.2
+	seg(j, knee, { fx, -hip + lt * 0.3, -lt * 0.2 }, lt * 0.85, lc)
+	if P.pads then
+		for t = -1, 1 do
+			j:ball(lt * 0.75, { fx + t * lt * 0.65, -hip + lt * 0.37, -lt * 0.9 + abs(t) * lt * 0.35 }, P.padc or lc)
+		end
+	else
+		j:box({ lt * 1.7, lt * 0.35, lt * 1.9 }, { fx, -hip + lt * 0.175, -lt * 0.6 }, nil, lc)
+	end
+end
+
+local function reptile(k, P)
+	local L, H = P.L, P.H
+	local by = P.by or (H * 0.5 + 0.12)
+	local F = { 0, by, -(L - H) / 2 }
+	local B = { 0, by, (L - H) / 2 }
+	local bc = P.bc or 1
+	capsule(k, F, B, H, bc)
+	if P.belly then
+		seg(k, add(lerp(F, B, 0.1), { 0, -H * 0.12, 0 }), add(lerp(B, F, 0.1), { 0, -H * 0.12, 0 }), H * 0.82, 2)
+	end
+	-- zampe
+	local hip = by - H * 0.1
+	local sp = P.sp or H * 0.45
+	local lt = P.lt or H * 0.22
+	local names = { "LegFL", "LegFR", "LegBL", "LegBR" }
+	for i = 1, 4 do
+		local s = -1
+		if i % 2 == 0 then
+			s = 1
+		end
+		local z = F[3]
+		if i > 2 then
+			z = B[3]
+		end
+		local j = k:joint(names[i], { s * H * 0.32, hip, z })
+		sprawlLeg(j, s, hip, sp, lt, P)
+	end
+	-- testa
+	local hs = P.hs
+	local hc = P.hc or add(F, { 0, H * 0.06, -H * 0.4 - hs * 0.3 })
+	local hk = k:at(hc, { P.sa or 0, 0, 0 })
+	if P.hshape == "box" then
+		hk:box({ hs * 0.9, hs * 0.7, hs }, { 0, 0, 0 }, nil, bc)
+	else
+		hk:ball(hs, { 0, 0, 0 }, bc)
+	end
+	local sl = P.sl or 0
+	if sl > 0 then
+		hk:box({ P.sw, P.sh, sl + hs * 0.2 }, { 0, -hs * 0.12, -hs * 0.3 - sl / 2 + hs * 0.1 }, nil, P.snc or bc)
+		if P.teeth then
+			for s = -1, 1, 2 do
+				for t = 1, 3 do
+					hk:wedge({ 0.05, 0.1, 0.07 }, { s * (P.sw / 2 - 0.02), -hs * 0.12 - P.sh / 2 - 0.04, -hs * 0.3 - sl * t / 3.5 }, { 180, 0, 0 }, "bianco")
+				end
+			end
+		end
+	end
+	local ed = P.eye or hs * 0.2
+	if P.eyetop then
+		for s = -1, 1, 2 do
+			hk:ball(hs * 0.32, { s * hs * 0.25, hs * 0.3, -hs * 0.1 }, bc)
+			hk:ball(ed, { s * hs * 0.3, hs * 0.36, -hs * 0.2 }, P.eyec or "nero")
+		end
+	else
+		eyes(hk, hs * 0.3, hs * 0.12, -hs * 0.36, ed, P.cute, P.eyec)
+	end
+	k:mark("Head", hc)
+	-- coda
+	local T = add(B, { 0, 0, H * 0.4 })
+	local tl, tt = P.tl, P.tt
+	if tl and tl > 0 then
+		local j = k:joint("Tail", T)
+		local pts = {}
+		local n = P.tn or 4
+		for i = 0, n do
+			local t = i / n
+			local y = -(by - 0.06 - tt * 0.4 * (1 - t)) * (1 - (1 - t) * (1 - t))
+			pts[#pts + 1] = { sin(t * 3.4) * (P.tw or 0.15) * t, y, t * tl }
+		end
+		if P.curl then
+			pts = {}
+			local r = P.curl
+			pts[1] = { 0, 0, 0 }
+			pts[2] = { 0, -0.05, tl * 0.4 }
+			for i = 0, 5 do
+				local a = rad(i * 60)
+				local rr = r * (1 - i * 0.12)
+				pts[#pts + 1] = { 0, -rr + cos(a) * rr - 0.05, tl * 0.4 + sin(a) * rr }
+			end
+		end
+		chain(j, pts, tt, P.tip or 0.06, P.tc or bc, nil, true)
+		if P.tailx then
+			P.tailx(j, pts)
+		end
+	end
+	-- cresta sul dorso
+	if P.ridge then
+		for i = 0, P.ridge - 1 do
+			local c = lerp(F, B, i / math.max(1, P.ridge - 1))
+			local rh = P.rh or 0.2
+			k:wedge({ 0.06, rh, rh * 0.9 }, add(c, { 0, H * 0.48 + rh * 0.4, 0 }), nil, P.rc or 2)
+		end
+	end
+	if P.spots then
+		local ang = { 60, -60, 100, -100, 25, -25, 140, -140 }
+		for i = 1, P.spots do
+			local c = lerp(F, B, ((i * 0.618) % 1))
+			local a = rad(ang[(i - 1) % #ang + 1])
+			k:ball(H * 0.3, add(c, { sin(a) * H * 0.42, cos(a) * H * 0.42, 0 }), P.spc or 2)
+		end
+	end
+	if P.hx then
+		P.hx(hk, P)
+	end
+	if P.x then
+		P.x(k, { F = F, B = B, H = H, T = T, hc = hc, by = by })
+	end
+end
+
+local function turtle(k, P)
+	local D = P.D
+	local bc = P.bc or 1
+	if P.sea then
+		-- guscio basso a gradini (tartaruga marina)
+		k:cyl(0.3, D * 1.05, { 0, 0.4, 0 }, nil, 2)
+		k:cyl(0.3, D, { 0, 0.65, 0 }, nil, 1)
+		k:cyl(0.25, D * 0.75, { 0, 0.9, 0 }, nil, 1)
+		k:cyl(0.15, D * 0.45, { 0, 1.08, 0 }, nil, 1)
+		for i = 0, 4 do
+			local a = rad(i * 72)
+			k:cyl(0.06, D * 0.2, { sin(a) * D * 0.28, 0.82, cos(a) * D * 0.28 }, nil, 2)
+		end
+	else
+		k:ball(D, { 0, D * 0.5 - 0.05, 0 }, 1)
+		k:cyl(0.28, D * 1.04, { 0, D * 0.25, 0 }, nil, 2)
+		k:cyl(0.25, D * 0.86, { 0, D * 0.1, 0 }, nil, 2)
+		k:cyl(0.12, D * 0.34, { 0, D * 0.96, 0 }, nil, 2)
+		for i = 0, 5 do
+			local a = rad(i * 60 + 30)
+			k:ball(D * 0.24, { sin(a) * D * 0.3, D * 0.45 + D * 0.32, cos(a) * D * 0.3 }, 2)
+		end
+	end
+	-- zampe
+	local names = { "LegFL", "LegFR", "LegBL", "LegBR" }
+	for i = 1, 4 do
+		local s = -1
+		if i % 2 == 0 then
+			s = 1
+		end
+		local z = -D * 0.32
+		if i > 2 then
+			z = D * 0.32
+		end
+		local hip = 0.45
+		if P.sea then
+			hip = 0.4
+		end
+		local j = k:joint(names[i], { s * D * 0.38, hip, z })
+		if P.sea then
+			local fl = D * 0.5
+			if i > 2 then
+				fl = D * 0.3
+			end
+			j:box({ fl, 0.1, fl * 0.42 }, { s * fl * 0.5, -0.2, 0 }, { 0, s * 25, -s * 18 }, bc)
+		else
+			j:cyl(hip, D * 0.2, { s * 0.08, -hip / 2, 0 }, nil, bc)
+			j:cyl(0.1, D * 0.22, { s * 0.08, -hip + 0.05, 0 }, nil, P.footc or 3)
+		end
+	end
+	-- testa e coda
+	local hc = { 0, D * 0.35, -D * 0.62 }
+	if P.sea then
+		hc = { 0, 0.6, -D * 0.62 }
+	end
+	seg(k, { 0, hc[2] - 0.1, -D * 0.35 }, hc, D * 0.2, bc)
+	local hs = D * 0.28
+	local hk = k:at(hc, { 0, 0, 0 })
+	hk:ball(hs, { 0, 0, -hs * 0.2 }, bc)
+	eyes(hk, hs * 0.3, hs * 0.15, -hs * 0.55, hs * 0.18, P.cute)
+	hk:box({ hs * 0.6, 0.03, 0.05 }, { 0, -hs * 0.15, -hs * 0.66 }, nil, "nero")
+	k:mark("Head", hc)
+	local j = k:joint("Tail", { 0, 0.4, D * 0.5 })
+	seg(j, { 0, 0, 0 }, { 0, -0.15, D * 0.18 }, D * 0.1, bc)
+	if P.seat then
+		k:mark("Seat", { 0, D * 1.0, 0 })
+	end
+end
+
+local function frog(k, P)
+	local s0 = P.size
+	local bc = P.bc or 1
+	local F = { 0, s0 * 0.72, -s0 * 0.2 }
+	local B = { 0, s0 * 0.48, s0 * 0.28 }
+	capsule(k, F, B, s0 * 0.78, bc)
+	k:ball(s0 * 0.66, add(F, { 0, -s0 * 0.12, -s0 * 0.12 }), 2)
+	-- testa larga
+	local hc = add(F, { 0, s0 * 0.08, -s0 * 0.32 })
+	local hk = k:at(hc, { 0, 0, 0 })
+	hk:box({ s0 * 0.85, s0 * 0.42, s0 * 0.6 }, { 0, 0, -0.02 }, nil, bc)
+	hk:box({ s0 * 0.86, 0.03, s0 * 0.3 }, { 0, -s0 * 0.08, -s0 * 0.16 }, nil, "nero")
+	for s = -1, 1, 2 do
+		hk:ball(s0 * 0.3, { s * s0 * 0.27, s0 * 0.22, -s0 * 0.08 }, bc)
+		hk:ball(s0 * 0.2, { s * s0 * 0.3, s0 * 0.27, -s0 * 0.17 }, P.eyec or "oro")
+		hk:ball(s0 * 0.1, { s * s0 * 0.32, s0 * 0.29, -s0 * 0.25 }, "nero")
+	end
+	k:mark("Head", hc)
+	-- zampe davanti
+	for s = -1, 1, 2 do
+		local name = "LegFL"
+		if s > 0 then
+			name = "LegFR"
+		end
+		local hip = s0 * 0.5
+		local j = k:joint(name, { s * s0 * 0.3, hip, -s0 * 0.35 })
+		seg(j, { 0, 0, 0 }, { s * s0 * 0.12, -hip + 0.04, -s0 * 0.05 }, s0 * 0.12, bc)
+		j:box({ s0 * 0.3, 0.06, s0 * 0.25 }, { s * s0 * 0.14, -hip + 0.03, -s0 * 0.12 }, nil, bc)
+	end
+	-- zampe dietro piegate
+	for s = -1, 1, 2 do
+		local name = "LegBL"
+		if s > 0 then
+			name = "LegBR"
+		end
+		local hip = s0 * 0.42
+		local j = k:joint(name, { s * s0 * 0.3, hip, s0 * 0.3 })
+		local knee = { s * s0 * 0.42, -hip * 0.4, -s0 * 0.3 }
+		local ankle = { s * s0 * 0.48, -hip + 0.08, s0 * 0.15 }
+		seg(j, { 0, 0, 0 }, knee, s0 * 0.26, bc)
+		j:ball(s0 * 0.26, knee, bc)
+		seg(j, knee, ankle, s0 * 0.16, bc)
+		j:box({ s0 * 0.38, 0.07, s0 * 0.5 }, { s * s0 * 0.52, -hip + 0.035, -s0 * 0.05 }, nil, bc)
+	end
+	if P.warts then
+		local w = { { 0.25, 0.85, -0.1 }, { -0.25, 0.82, 0.0 }, { 0.12, 0.8, 0.3 }, { -0.15, 0.75, 0.35 }, { 0.32, 0.6, 0.25 }, { -0.33, 0.62, 0.2 }, { 0, 0.92, 0.1 } }
+		for i = 1, #w do
+			k:ball(s0 * 0.14, { w[i][1] * s0, w[i][2] * s0, w[i][3] * s0 }, 2)
+		end
+	end
+end
+
+local RP = {
+	"crocodile",
+	crocodile = { L = 4.2, H = 0.95, by = 0.6, lt = 0.28, sp = 0.55, hs = 0.7, hshape = "box", sl = 1.6, sw = 0.5, sh = 0.3, teeth = true, eyetop = true, eyec = "giallo", tl = 3.2, tt = 0.8, tn = 3, ridge = 4, rh = 0.16, rc = 1 },
+	lizard = { L = 1.2, H = 0.42, by = 0.32, lt = 0.11, sp = 0.3, hs = 0.38, sl = 0.24, sw = 0.22, sh = 0.15, tl = 1.6, tt = 0.3, tw = 0.35, belly = true, eye = 0.08 },
+	turtle = { turtle = true, sea = true, D = 2.2, cute = true, seat = true },
+	tortoise = { turtle = true, D = 1.8, cute = true, seat = true },
+	frog = { frog = true, size = 1.2 },
+	toad = { frog = true, size = 1.35, warts = true, eyec = "ocra" },
+	chameleon = { L = 1.3, H = 0.62, by = 0.75, lt = 0.1, sp = 0.18, hs = 0.5, sl = 0.15, sw = 0.25, sh = 0.2, tl = 0.9, tt = 0.25, curl = 0.35, tip = 0.08,
+		hx = function(hk, P)
+			hk:wedge({ 0.18, 0.35, 0.45 }, { 0, 0.3, 0.1 }, nil, 1)
+			for s = -1, 1, 2 do
+				hk:ball(0.24, { s * 0.2, 0.08, -0.1 }, 2)
+			end
+		end,
+		x = function(k, C)
+			for i = 0, 3 do
+				k:wedge({ 0.05, 0.12, 0.1 }, add(lerp(C.F, C.B, i / 3), { 0, C.H * 0.52, 0 }), nil, 2)
+			end
+		end },
+	komodo = { L = 3.2, H = 1.05, by = 0.75, lt = 0.32, sp = 0.55, hs = 0.75, hshape = "box", sl = 0.6, sw = 0.5, sh = 0.38, tl = 3.0, tt = 0.75, belly = true, eye = 0.12,
+		hx = function(hk, P)
+			seg(hk, { 0, -0.2, -0.95 }, { 0, -0.22, -1.3 }, 0.05, "giallo")
+			for s = -1, 1, 2 do
+				seg(hk, { 0, -0.22, -1.3 }, { s * 0.08, -0.22, -1.45 }, 0.04, "giallo")
+			end
+		end },
+	gecko = { L = 0.9, H = 0.38, by = 0.3, lt = 0.1, sp = 0.26, hs = 0.42, sl = 0.12, sw = 0.25, sh = 0.14, eye = 0.15, cute = true, pads = true, tl = 1.0, tt = 0.28, spots = 6, spc = 2 },
+	iguana = { L = 1.6, H = 0.55, by = 0.42, lt = 0.14, sp = 0.35, hs = 0.45, hshape = "box", sl = 0.22, sw = 0.3, sh = 0.22, tl = 2.4, tt = 0.4, tw = 0.25, ridge = 9, rh = 0.24, rc = 1, eye = 0.09,
+		hx = function(hk, P)
+			hk:wedge({ 0.05, 0.3, 0.35 }, { 0, -0.35, -0.15 }, { 180, 0, 0 }, 2)
+		end,
+		tailx = function(j, pts)
+			for i = 2, 4 do
+				local a, b = pts[i], pts[i + 1]
+				local c = lerp(a, b, 0.5)
+				seg(j, lerp(a, c, 0.85), lerp(b, c, 0.85), 0.42 - i * 0.07, 2)
+			end
+		end },
+	salamander = { L = 1.4, H = 0.4, by = 0.3, lt = 0.12, sp = 0.3, hs = 0.42, sl = 0.1, sw = 0.34, sh = 0.15, tl = 1.2, tt = 0.32, tw = 0.3, spots = 8, spc = 2, eye = 0.09 },
+	axolotl = { L = 1.3, H = 0.5, by = 0.38, lt = 0.12, sp = 0.3, hs = 0.62, eye = 0.08, cute = true, tl = 1.1, tt = 0.36, tw = 0.1,
+		hx = function(hk, P)
+			hk:box({ 0.3, 0.025, 0.04 }, { 0, -0.12, -0.3 }, nil, "nero")
+			for s = -1, 1, 2 do
+				for t = -1, 1 do
+					local base = { s * 0.28, 0.08 + t * 0.12, 0.06 }
+					local tip = { s * 0.6, 0.15 + t * 0.28, 0.25 }
+					seg(hk, base, tip, 0.07, 2)
+					hk:ball(0.12, tip, 2)
+				end
+			end
+		end,
+		tailx = function(j, pts)
+			segBox(j, add(pts[1], { 0, 0.12, 0 }), add(pts[#pts], { 0, 0.08, 0 }), 0.04, 0.2, 2, nil, 0.25)
+		end },
+}
+
+function R.reptile(k, p)
+	local P = pick(RP, p.v)
+	if P.turtle then
+		turtle(k, P)
+	elseif P.frog then
+		frog(k, P)
+	else
+		reptile(k, P)
+	end
 end
 
 return R

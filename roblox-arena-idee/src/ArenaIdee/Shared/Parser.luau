@@ -143,6 +143,10 @@ local function findBest(tokens, kinds)
 				local e, q = Parser.lookup(kind, words, true)
 				if e then
 					local score = n * 10 + q * 3 + kinds[ki].bonus
+					-- un nome lungo "simile" non deve battere un nome corto esatto ("aglio di fuoco")
+					if q == 1 and n >= 2 then
+						score = score - (n - 1) * 8
+					end
 					if n == 1 and isModWord(words[1]) then
 						score = score - 5
 					end

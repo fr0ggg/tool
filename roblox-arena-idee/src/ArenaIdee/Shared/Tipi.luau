@@ -20,12 +20,12 @@ Tipi.List = {
 	shoot = {
 		d = 9, cd = 0.35,
 		x = { proj = "bullet/arrow/ball/laser/flame/water/ice/rocket/seed/note/bubble/card/star/bolt/goo/coin/dart/nail",
-			speed = 140, count = 1, spread = 4, pierce = false, arc = false, ammo = 0, burst = 1, homing = false, pull = false },
+			speed = 140, count = 1, spread = 4, pierce = false, arc = false, ammo = 0, burst = 1, homing = false, pull = false, back = false },
 		desc = "spara proiettili",
 	},
 	throw = {
 		d = 22, cd = 1.2,
-		x = { speed = 75, bounce = 0, stick = false, back = false, uses = 0, roll = false, pull = false, homing = false },
+		x = { speed = 75, bounce = 0, stick = false, back = false, uses = 0, roll = false, pull = false, homing = false, curve = 0, splash = 0 },
 		desc = "lo lanci contro i nemici",
 	},
 	uproot = {
@@ -40,7 +40,7 @@ Tipi.List = {
 	},
 	summon = {
 		d = 10, cd = 14,
-		x = { hp = 120, speed = 18, atk = "bite/shoot/explode/fly/tank/heal/charge/swarm/leap/grab", life = 30, count = 1, drop = false, mix = false, proj = "ball/bullet/arrow/laser/flame/water/ice/rocket/seed/note/bubble/card/star/bolt/goo/coin/dart/nail" },
+		x = { hp = 120, speed = 18, atk = "bite/shoot/explode/fly/tank/heal/charge/swarm/leap/grab/decoy", life = 30, count = 1, drop = false, mix = false, proj = "ball/bullet/arrow/laser/flame/water/ice/rocket/seed/note/bubble/card/star/bolt/goo/coin/dart/nail" },
 		desc = "evoca un alleato che combatte per te",
 	},
 	mount = {
@@ -55,17 +55,17 @@ Tipi.List = {
 	},
 	build = {
 		d = 12, cd = 14,
-		x = { mode = "wall/turret/cage/tower/ramp/fort/healer", hp = 300, life = 25, drop = false, proj = "bullet/arrow/ball/laser/flame/water/ice/rocket/seed/note/bubble/card/star/bolt/goo/coin/dart/nail", aura = false },
+		x = { mode = "wall/turret/cage/tower/ramp/fort/healer/speaker", hp = 300, life = 25, drop = false, proj = "bullet/arrow/ball/laser/flame/water/ice/rocket/seed/note/bubble/card/star/bolt/goo/coin/dart/nail", aura = false },
 		desc = "costruisci una struttura sul campo",
 	},
 	trap = {
 		d = 30, cd = 6,
-		x = { mode = "mine/spikes/slip/glue/snare/fire/pit/shock/mud/root/ice/poison/grab/bounce", life = 30, count = 1 },
+		x = { mode = "mine/spikes/slip/glue/snare/fire/pit/shock/mud/root/ice/poison/grab/bounce/teleport", life = 30, count = 1 },
 		desc = "trappola da piazzare a terra",
 	},
 	buff = {
 		d = 0, cd = 10,
-		x = { stat = "heal/speed/jump/regen/armor/power/giant/tiny/invis/fly/gravity/cleanse", amt = 1, time = 8, team = false },
+		x = { stat = "heal/speed/jump/regen/armor/power/giant/tiny/invis/fly/gravity/cleanse/reflect/lifesteal", amt = 1, time = 8, team = false, extra = "none/speed/jump/power/armor/regen/heal" },
 		desc = "ti potenzia",
 	},
 	beam = {
@@ -75,17 +75,17 @@ Tipi.List = {
 	},
 	aura = {
 		d = 14, cd = 12,
-		x = { radius = 12, time = 6, heal = false, self = "none/speed/power/armor/regen/jump" },
+		x = { radius = 12, time = 6, heal = false, self = "none/speed/power/armor/regen/jump", ground = false },
 		desc = "zona attorno a te che danneggia i nemici (danno al secondo)",
 	},
 	strike = {
 		d = 40, cd = 5,
-		x = { shape = "bolt/circle/spikes/geyser/line/cone/fall/wave/rain/pull/topple", radius = 10, delay = 0.5, count = 1 },
+		x = { shape = "bolt/circle/spikes/geyser/line/cone/fall/wave/rain/pull/topple", radius = 10, delay = 0.5, count = 1, follow = false },
 		desc = "colpo dall'alto o dal terreno dove miri",
 	},
 	move = {
 		d = 0, cd = 4,
-		x = { mode = "dash/blink/grapple/glide/jetpack/superjump/teleport", dist = 40, time = 3 },
+		x = { mode = "dash/blink/grapple/glide/jetpack/superjump/teleport", dist = 40, time = 3, hit = false },
 		desc = "ti fa muovere in modi speciali",
 	},
 	transform = {
