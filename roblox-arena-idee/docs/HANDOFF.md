@@ -116,19 +116,21 @@ come sopra: creature che si allontanano, armi, coppie già prese da una combo pr
   zone, mine, heal, shield, buff, hex, blink, drain...), passive (trail, aura, dodge, tough, fast, death).
   Creature: abilità a ciclo (`u.special`); armi: ogni `w` colpi; poteri: tutte le azioni; oggetti/strutture:
   emettitore nel punto dove sono apparsi. Le 50 firme fatte a mano restano e prendono solo movimento e passive.
-- Dati: `Shared/Comportamenti/*.luau` (19 file per tema, tutti sotto 101k caratteri), 4953 voci, GENERATI da
+- Dati: `Shared/Comportamenti/*.luau` (22 file per tema, divisi in 1/2 se superano ~140k caratteri; Behaviors legge tutta la cartella), 4953 voci, GENERATI da
   `python3 tools/comportamenti/genera.py` (`--check` per validare, `--report id,id` per vedere le voci).
   Fonti: `tools/comportamenti/concetti.txt` (circa 900 concetti tematici, DSL
   `parole ; movimento ; azioni ; TITOLO ; etichette ; suono@intonazione ; passive`) + regole per tipo +
-  `mano.txt` + `mano_1..4.txt` (1692 righe scritte a mano per id esatto, per le voci che i concetti prendevano
-  male, es. razzo/laser/chihuahua; vincono su tutto). Oggi: 1692 voci a mano, 3261 da concetto. Il generatore garantisce che nessuna voce abbia la
+  `mano*.txt` (letti in ordine di nome, l'ultimo vince): `mano_1..4` (1692 righe), `mano_c1..c8` (3258 voci nuove
+  scritte a mano, ognuna con eventi di scena legati all'oggetto), `mano_e1..e4` (le 1691 voci vecchie arricchite con
+  eventi di scena, intro, voci), `mano_v_eventi` (virus, antivirus, glitch, hacker). Oggi: 4409 voci a mano, 544 da
+  concetto; titoli tutti diversi. Il generatore corregge anche `atk=` degli aiutanti (nomi di azione -> tipo valido). Il generatore garantisce che nessuna voce abbia la
   stessa firma visibile di un'altra (aggiunge varianti) e valida azioni/suoni/aspetti contro il codice.
   Le voci nuove dell'archivio: rilanciare genera.py (prende tutto da `Shared/Archivio/Oggetti`).
 - Client `Fx3.luau`: effetto "sfx" (suoni anche a strati: `laser@1.3+zap2@0.8`) e 26 suoni in più nella tabella.
 - **Eventi di scena** (`ACT.show` + `Client/Scena.luau`, 14 tipi: glyphs, screen, label, tint, glitch, props, bolt,
   spot, ring, confetti, holo, smoke, sparkle, beamto) e passiva `intro` (evento d'entrata): es. il virus informatico
   fa scorrere 0/1 su uno schermo, scrive HACKED! sopra i nemici, fa piovere 0/1, appare con un glitch.
-  Uno `show` non consuma il turno (parte con l'azione dopo).
+  Uno `show` non consuma il turno (parte con l'azione dopo; nelle armi gli show in fondo partono con la prima azione).
 - **Animazione**: 16 animazioni del corpo per le mosse (`an=`, con una scelta adatta per ogni azione), carica `wu=`,
   suono di lancio `cs=`, voce ricorrente `vo`; `Client/Anim2.luau` trasforma in articolazioni le parti dei modelli
   veri con nomi riconoscibili (ali, ruote, eliche, gambe, braccia, coda, testa, bocca, sportelli) e le anima, e fa
