@@ -248,7 +248,7 @@ function T.giantweapon(u, ult, aim)
 			local to = base + look * len
 			for i = 1, #G.units do
 				local o = G.units[i]
-				if o.alive and o.team ~= u.team and G.segDist(G.pos(o), base, to) <= o.radius + 7 then
+				if o.alive and o.team ~= u.team and G.hitDist(o, base, to) <= o.radius + 7 then
 					G.damage(u, o, 180 * power(ult), { fx = item.fx, dir = look, knock = 80, pos = G.pos(o) })
 				end
 			end

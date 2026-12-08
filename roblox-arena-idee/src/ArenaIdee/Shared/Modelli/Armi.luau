@@ -1641,24 +1641,77 @@ function R.torch(k, p)
 	end
 end
 
-function R.sign_held(k, p)
-	-- cartello di stop strappato dal marciapiede, con il pezzo di cemento
-	k:cyl(4.6, 0.14, { 0, 0.8, 0.1 }, nil, "acciaio", "Metal")
-	k:box({ 0.6, 0.45, 0.55 }, { 0, -1.65, 0.1 }, { 10, 25, 5 }, "cemento", "Concrete")
-	k:box({ 0.3, 0.25, 0.3 }, { 0.2, -1.45, -0.1 }, { 30, 10, 20 }, "cemento", "Concrete")
-	local cy = 3.75
-	local D, Db = 1.6, 1.75
-	for i = 0, 3 do
-		k:box({ D, D * 0.414, 0.08 }, { 0, cy, 0 }, { 0, 0, i * 45 }, 1, nil)
-		k:box({ Db, Db * 0.414, 0.04 }, { 0, cy, 0.07 }, { 0, 0, i * 45 }, "bianco", nil)
+-- telo di bandiera che sventola: n pezzi a zig-zag attaccati all'asta (x = 0.06), alto H, ogni pezzo largo L
+-- cols = colori dei pezzi; fn(kk, i) disegna sopra il pezzo i (sotto-kit con l'origine al bordo verso l'asta)
+local function flagCloth(k, y, H, L, cols, fn)
+	local x, z = 0.06, 0
+	for i = 1, #cols do
+		local a = 16
+		if i % 2 == 0 then
+			a = -16
+		end
+		local kk = k:at({ x, y, z }, { 0, a, 0 })
+		kk:box({ L * 1.04, H, 0.05 }, { L / 2, 0, 0 }, nil, cols[i], "Fabric")
+		if fn then
+			fn(kk, i)
+		end
+		x = x + L * math.cos(math.rad(a))
+		z = z - L * math.sin(math.rad(a))
 	end
-	k:box({ 1.0, 0.28, 0.02 }, { 0, cy, -0.05 }, nil, "bianco", nil)
-	k:box({ 0.1, 0.5, 0.1 }, { 0, cy - 0.2, 0.1 }, nil, "grigio", "Metal")
-	k:mark("Tip", { 0, cy + 0.85, 0 })
+end
+
+function R.sign_held(k, p)
+	local v = pick(p.v, { "sign", "flag", "pirate", "sail" })
+	if v == "flag" or v == "pirate" then
+		k:cyl(5.6, 0.13, { 0, 1.6, 0 }, nil, "acciaio", "Metal")
+		k:ball(0.26, { 0, 4.45, 0 }, "oro", "Metal")
+		k:cyl(0.12, 0.2, { 0, -1.2, 0 }, nil, "grigio_scuro", "Metal")
+		if v == "flag" then
+			flagCloth(k, 3.55, 1.45, 0.72, { 1, 2, 1 }, nil)
+		else
+			-- jolly roger: telo nero con teschio e ossa incrociate (si vedono dai due lati)
+			flagCloth(k, 3.5, 1.6, 0.8, { 1, 1, 1 }, function(kk, i)
+				if i == 2 then
+					kk:box({ 0.78, 0.09, 0.08 }, { 0.4, -0.2, 0 }, { 0, 0, 32 }, 2, nil)
+					kk:box({ 0.78, 0.09, 0.08 }, { 0.4, -0.2, 0 }, { 0, 0, -32 }, 2, nil)
+					kk:cyl(0.11, 0.48, { 0.4, 0.2, 0 }, { 90, 0, 0 }, 2, nil)
+					kk:box({ 0.28, 0.16, 0.11 }, { 0.4, -0.02, 0 }, nil, 2, nil)
+					kk:cyl(0.14, 0.13, { 0.31, 0.22, 0 }, { 90, 0, 0 }, 1, nil)
+					kk:cyl(0.14, 0.13, { 0.49, 0.22, 0 }, { 90, 0, 0 }, 1, nil)
+				end
+			end)
+		end
+		k:mark("Tip", { 0, 4.55, 0 })
+	elseif v == "sail" then
+		-- albero con boma, randa triangolare e fiocco
+		k:cyl(6.4, 0.2, { 0, 2.0, 0 }, nil, "legno", "Wood")
+		k:cyl(2.9, 0.14, { 1.45, 0.45, 0 }, { 0, 0, 90 }, "legno", "Wood")
+		k:wedge({ 0.06, 4.4, 2.7 }, { 1.47, 2.75, 0 }, { 0, -90, 0 }, 1, "Fabric")
+		k:wedge({ 0.07, 1.0, 0.62 }, { 0.41, 4.45, 0 }, { 0, -90, 0 }, 2, "Fabric")
+		k:box({ 2.7, 0.14, 0.08 }, { 1.47, 0.62, 0 }, nil, 2, "Fabric")
+		k:wedge({ 0.05, 3.6, 1.3 }, { -0.75, 2.5, 0 }, { 0, 90, 0 }, 1, "Fabric")
+		k:wedge({ 0.04, 0.35, 0.8 }, { 0.42, 5.2, 0 }, { 0, -90, 0 }, 3, "Fabric")
+		k:cyl(0.12, 0.26, { 0, 5.24, 0 }, nil, "legno_scuro", "Wood")
+		k:mark("Tip", { 0, 5.3, 0 })
+	else
+		-- cartello di stop strappato dal marciapiede, con il pezzo di cemento
+		k:cyl(4.6, 0.14, { 0, 0.8, 0.1 }, nil, "acciaio", "Metal")
+		k:box({ 0.6, 0.45, 0.55 }, { 0, -1.65, 0.1 }, { 10, 25, 5 }, "cemento", "Concrete")
+		k:box({ 0.3, 0.25, 0.3 }, { 0.2, -1.45, -0.1 }, { 30, 10, 20 }, "cemento", "Concrete")
+		local cy = 3.75
+		local D, Db = 1.6, 1.75
+		for i = 0, 3 do
+			k:box({ D, D * 0.414, 0.08 }, { 0, cy, 0 }, { 0, 0, i * 45 }, 1, nil)
+			k:box({ Db, Db * 0.414, 0.04 }, { 0, cy, 0.07 }, { 0, 0, i * 45 }, "bianco", nil)
+		end
+		k:box({ 1.0, 0.28, 0.02 }, { 0, cy, -0.05 }, nil, "bianco", nil)
+		k:box({ 0.1, 0.5, 0.1 }, { 0, cy - 0.2, 0.1 }, nil, "grigio", "Metal")
+		k:mark("Tip", { 0, cy + 0.85, 0 })
+	end
 end
 
 function R.instrument(k, p)
-	local v = pick(p.v, { "guitar", "electric", "violin", "trumpet", "sax", "flute", "microphone", "drumstick" })
+	local v = pick(p.v, { "guitar", "electric", "violin", "trumpet", "sax", "flute", "microphone", "drumstick", "trombone", "tuba", "maracas", "bagpipe", "triangle", "harmonica", "castanets", "megaphone", "accordion" })
 	-- si impugna per il manico; il corpo sta verso +Y, la faccia (corde) verso -Z
 	if v == "electric" then
 		k:box({ 0.2, 1.8, 0.1 }, { 0, 0.35, 0 }, nil, "nero", "Wood")
@@ -1750,6 +1803,143 @@ function R.instrument(k, p)
 		k:cyl(0.12, 0.07, { 0, 1.35, 0 }, nil, 1, "Wood")
 		k:ball(0.13, { 0, 1.45, 0 }, 1, "Wood")
 		k:cyl(0.04, 0.15, { 0, -0.4, 0 }, nil, 3, nil)
+		k:mark("Tip", { 0, 1.5, 0 })
+	elseif v == "trombone" then
+		-- coulisse lunga in avanti (due tubi con la curva in cima), campana sopra (+Z) che guarda avanti
+		for sx = -1, 1, 2 do
+			k:cyl(2.5, 0.09, { sx * 0.13, 1.15, 0 }, nil, 1, "Metal")
+		end
+		k:cyl(0.36, 0.1, { 0, 2.42, 0 }, { 0, 0, 90 }, 1, "Metal")
+		k:box({ 0.34, 0.06, 0.06 }, { 0, 0.15, 0 }, nil, 3, "Metal")
+		k:cyl(0.25, 0.12, { -0.13, -0.2, 0 }, nil, 1, "Metal")
+		k:cyl(0.08, 0.2, { -0.13, -0.36, 0 }, nil, 1, "Metal")
+		k:cyl(1.7, 0.1, { 0.13, 0.55, 0.42 }, nil, 1, "Metal")
+		ring(k, "YZ", 0.13, -0.3, 0.21, 0.2, 0.21, 4, 0.1, 0.1, 1, "Metal", 90, 270)
+		local ds = { 0.2, 0.32, 0.5, 0.75 }
+		for i = 1, 4 do
+			k:cyl(0.12, ds[i], { 0.13, 1.4 + i * 0.11, 0.42 }, nil, 1, "Metal")
+		end
+		k:cyl(0.02, 0.65, { 0.13, 1.89, 0.42 }, nil, "nero", nil)
+		k:box({ 0.06, 0.06, 0.42 }, { 0.13, 1.1, 0.21 }, nil, 3, "Metal")
+		k:mark("Tip", { 0, 2.5, 0 })
+	elseif v == "tuba" then
+		-- corpo a spirale (ruota di tubi), pistoni davanti, campana enorme verso l'alto
+		k:cyl(0.5, 1.15, { 0, 0.45, 0.05 }, { 90, 0, 0 }, 1, "Metal")
+		k:cyl(0.54, 0.62, { 0, 0.45, 0.05 }, { 90, 0, 0 }, 2, "Metal")
+		k:cyl(1.3, 0.32, { 0.32, 1.25, 0.05 }, nil, 1, "Metal")
+		local ds = { 0.45, 0.62, 0.85, 1.1, 1.35 }
+		for i = 1, 5 do
+			k:cyl(0.14, ds[i], { 0.32, 1.85 + i * 0.12, 0.05 }, nil, 1, "Metal")
+		end
+		k:cyl(0.03, 1.2, { 0.32, 2.56, 0.05 }, nil, "nero", nil)
+		for i = 0, 2 do
+			k:cyl(0.5, 0.11, { -0.32 + i * 0.15, 1.05, -0.3 }, nil, 3, "Metal")
+			k:cyl(0.06, 0.14, { -0.32 + i * 0.15, 1.33, -0.3 }, nil, 3, "Metal")
+		end
+		k:box({ 0.5, 0.08, 0.3 }, { -0.17, 0.82, -0.18 }, nil, 1, "Metal")
+		bar(k, { -0.4, 0.9, 0 }, { -0.55, 1.45, -0.15 }, 0.08, 0.08, 1, "Metal", 0.04)
+		k:cyl(0.12, 0.14, { -0.55, 1.5, -0.15 }, nil, 3, "Metal")
+		k:mark("Tip", { 0.32, 2.6, 0.05 })
+	elseif v == "maracas" then
+		k:cyl(0.9, 0.16, { 0, 0.15, 0 }, nil, 2, "Wood")
+		k:cyl(0.12, 0.22, { 0, -0.3, 0 }, nil, 2, "Wood")
+		k:ball(0.78, { 0, 0.92, 0 }, 1, nil)
+		k:cyl(0.06, 0.8, { 0, 0.92, 0 }, nil, 3, nil)
+		k:cyl(0.05, 0.6, { 0, 1.12, 0 }, nil, 3, nil)
+		k:cyl(0.05, 0.6, { 0, 0.72, 0 }, nil, 3, nil)
+		k:ball(0.12, { 0, 0.92, -0.38 }, 2, nil)
+		k:ball(0.12, { 0.38, 0.92, 0 }, 2, nil)
+		k:ball(0.12, { 0, 1.3, 0 }, 3, nil)
+		k:mark("Tip", { 0, 1.32, 0 })
+	elseif v == "bagpipe" then
+		-- sacca di stoffa scozzese, tre bordoni in alto, chanter in basso e cannello per soffiare
+		k:ball(1.0, { 0, 0.6, 0 }, 1, "Fabric")
+		k:ball(0.8, { 0.15, 0.25, 0.05 }, 1, "Fabric")
+		k:cyl(1.02, 0.07, { 0, 0.6, 0 }, { 0, 0, 90 }, 2, "Fabric")
+		k:cyl(1.02, 0.07, { 0, 0.6, 0 }, { 90, 0, 0 }, 2, "Fabric")
+		local L = { 1.8, 1.3, 1.3 }
+		for i = 1, 3 do
+			local x = -0.2 + (i - 1) * 0.2
+			local a = (i - 2) * 10
+			local kk = k:at({ x, 0.95, 0.15 }, { -12, 0, -a })
+			kk:cyl(L[i], 0.09, { 0, L[i] / 2, 0 }, nil, "legno_scuro", "Wood")
+			kk:cyl(0.18, 0.18, { 0, L[i] * 0.55, 0 }, nil, "osso", nil)
+			kk:cyl(0.22, 0.2, { 0, L[i], 0 }, nil, "legno_scuro", "Wood")
+			k:at({ x, 0.95, 0.15 }, { -12, 0, -a }):cyl(0.06, 0.22, { 0, L[i] + 0.1, 0 }, nil, 3, "Metal")
+		end
+		k:cyl(0.9, 0.1, { 0.05, -0.45, -0.1 }, { 8, 0, 0 }, "legno_scuro", "Wood")
+		k:cyl(0.14, 0.18, { 0.05, -0.92, -0.17 }, nil, "legno_scuro", "Wood")
+		bar(k, { -0.2, 0.75, -0.4 }, { -0.3, 1.0, -0.9 }, 0.07, 0.07, "legno_scuro", "Wood", 0.03)
+		k:mark("Tip", { 0, 2.6, 0 })
+	elseif v == "triangle" then
+		-- triangolo d'acciaio aperto in un angolo, appeso al cordino, con la bacchetta
+		local A, B, C = { -0.55, 0.25, 0 }, { 0.55, 0.25, 0 }, { 0, 1.2, 0 }
+		bar(k, { A[1] + 0.12, A[2], 0 }, B, 0.07, 0.07, 1, "Metal", 0.05)
+		bar(k, B, C, 0.07, 0.07, 1, "Metal", 0.05)
+		bar(k, C, { A[1] + 0.06, A[2] + 0.1, 0 }, 0.07, 0.07, 1, "Metal", 0.05)
+		bar(k, { 0, 1.2, 0 }, { 0, 1.55, 0 }, 0.025, 0.025, "nero", nil)
+		k:box({ 0.2, 0.4, 0.1 }, { 0, 1.62, 0 }, nil, 2, nil)
+		k:box({ 0.12, 0.25, 0.12 }, { 0, 0.0, 0 }, nil, 2, "Rubber")
+		rod(k, { 0, 0.05, -0.15 }, { 0.2, 0.75, -0.25 }, 0.05, 1, "Metal")
+		k:mark("Tip", { 0, 1.75, 0 })
+	elseif v == "harmonica" then
+		-- armonica a bocca: barretta orizzontale con la fila di buchi verso -Z
+		k:box({ 1.3, 0.3, 0.2 }, { 0, 0.3, 0 }, nil, 2, "Wood")
+		k:box({ 1.34, 0.08, 0.3 }, { 0, 0.47, 0 }, nil, 1, "Metal")
+		k:box({ 1.34, 0.08, 0.3 }, { 0, 0.13, 0 }, nil, 1, "Metal")
+		for i = 0, 6 do
+			k:box({ 0.1, 0.12, 0.04 }, { -0.48 + i * 0.16, 0.3, -0.1 }, nil, "nero", nil)
+		end
+		k:box({ 0.5, 0.05, 0.02 }, { 0.2, 0.47, -0.16 }, nil, 3, "Metal")
+		k:box({ 0.14, 0.2, 0.14 }, { 0, 0.0, 0 }, nil, 1, "Metal")
+		k:mark("Tip", { 0, 0.55, 0 })
+	elseif v == "castanets" then
+		-- due conchiglie di legno legate dal cordino (aperte, si vede il dentro)
+		k:box({ 0.1, 0.35, 0.1 }, { 0, 0.1, 0 }, nil, "rosso", "Fabric")
+		ring(k, "YZ", 0, 0.35, 0, 0.1, 0.1, 5, 0.04, 0.04, "rosso", "Fabric")
+		local s1 = k:at({ 0, 0.45, 0 }, { -18, 0, 0 })
+		s1:cyl(0.1, 0.7, { 0, 0.35, -0.05 }, { 90, 0, 0 }, 1, "Wood")
+		s1:cyl(0.04, 0.5, { 0, 0.35, -0.12 }, { 90, 0, 0 }, 2, "Wood")
+		local s2 = k:at({ 0, 0.45, 0 }, { 18, 0, 0 })
+		s2:cyl(0.1, 0.7, { 0, 0.35, 0.05 }, { 90, 0, 0 }, 1, "Wood")
+		s2:cyl(0.04, 0.5, { 0, 0.35, 0.12 }, { 90, 0, 0 }, 2, "Wood")
+		k:mark("Tip", { 0, 0.85, 0 })
+	elseif v == "megaphone" then
+		-- impugnatura a pistola, cono che si allarga in avanti (+Y)
+		k:box({ 0.18, 0.55, 0.22 }, { 0, -0.05, 0.25 }, { -15, 0, 0 }, 2, nil)
+		k:box({ 0.06, 0.15, 0.08 }, { 0, 0.1, 0.05 }, nil, 3, nil)
+		k:cyl(0.3, 0.3, { 0, 0.15, 0.5 }, nil, 2, nil)
+		local ds = { 0.38, 0.52, 0.68, 0.86, 1.05, 1.25 }
+		for i = 1, 6 do
+			k:cyl(0.2, ds[i], { 0, 0.2 + i * 0.19, 0.5 }, nil, 1, nil)
+		end
+		k:cyl(0.12, 1.32, { 0, 1.42, 0.5 }, nil, 3, nil)
+		k:cyl(0.02, 1.15, { 0, 1.49, 0.5 }, nil, "grigio_scuro", nil)
+		k:box({ 0.3, 0.12, 0.04 }, { 0, 0.7, 0.12 }, nil, 3, nil)
+		k:mark("Tip", { 0, 1.5, 0.5 })
+	elseif v == "accordion" then
+		-- tastiera a destra, mantice a fisarmonica al centro, bottoni a sinistra
+		local y = 0.75
+		k:box({ 0.25, 1.3, 0.75 }, { 0.62, y, 0 }, nil, 1, nil)
+		k:box({ 0.06, 1.1, 0.3 }, { 0.62, y, -0.36 }, nil, "bianco", nil)
+		for i = 0, 4 do
+			k:box({ 0.07, 0.1, 0.14 }, { 0.62, y - 0.42 + i * 0.21, -0.45 }, nil, "nero", nil)
+		end
+		k:box({ 0.25, 1.3, 0.75 }, { -0.62, y, 0 }, nil, 1, nil)
+		for i = 0, 3 do
+			k:cyl(0.06, 0.1, { -0.62 + (i % 2) * 0.06, y - 0.36 + i * 0.24, -0.39 }, { 90, 0, 0 }, "bianco", nil)
+		end
+		for i = 0, 6 do
+			local c = 2
+			local d = 0.7
+			if i % 2 == 1 then
+				c = "nero"
+				d = 0.62
+			end
+			k:box({ 0.14, 1.22 * d / 0.7, d }, { -0.42 + i * 0.14, y, 0 }, nil, c, "Fabric")
+		end
+		k:box({ 0.12, 0.12, 0.6 }, { 0, y + 0.72, 0.1 }, nil, "nero", "Fabric")
+		k:box({ 0.12, 0.65, 0.06 }, { 0.62, y, 0.4 }, nil, "nero", "Fabric")
 		k:mark("Tip", { 0, 1.5, 0 })
 	else
 		-- chitarra acustica

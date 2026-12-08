@@ -1817,6 +1817,37 @@ function STRUCT.dam(k)
 	blk(k, 2.2, 0.4, 2.2, 8.6, 13.5, 0.6, "grigio_scuro", "Metal")
 end
 
+-- acquedotto romano: due ordini di archi lungo X, il canale dell'acqua in cima
+function STRUCT.aqueduct(k)
+	local M = "Slate"
+	-- ordine basso: 3 archi grandi su 4 piloni
+	for i = 0, 3 do
+		local x = -9 + i * 6
+		blk(k, 1.6, 4.2, 2.4, x, 0, 0, 1, M)
+		blk(k, 2.2, 0.4, 2.6, x, 3.8, 0, 2, M)
+	end
+	for i = 0, 2 do
+		vring(k, 6, 2.75, -6 + i * 6, 4.2, 0, 180, 1.1, 2.4, 1, M)
+	end
+	for i = 0, 3 do
+		blk(k, 1.8, 2.4, 2.4, -9 + i * 6, 4.2, 0, 1, M)
+	end
+	blk(k, 20, 1.0, 2.6, 0, 6.6, 0, 2, M)
+	-- ordine alto: 6 archi piccoli
+	for i = 0, 6 do
+		blk(k, 0.9, 1.4, 2, -10 + i * 10 / 3, 7.6, 0, 1, M)
+	end
+	for i = 0, 5 do
+		vring(k, 4, 1.55, -10 + 5 / 3 + i * 10 / 3, 9.0, 0, 180, 0.7, 2, 1, M)
+	end
+	blk(k, 21, 1.0, 2.2, 0, 9.9, 0, 1, M)
+	-- canale con l'acqua
+	for s = -1, 1, 2 do
+		blk(k, 21, 0.6, 0.35, 0, 10.9, s * 0.92, 2, M)
+	end
+	blk(k, 21, 0.4, 1.5, 0, 10.9, 0, 3, "Glass", 0.2)
+end
+
 R.structure = pick(STRUCT, "wall")
 
 -- ======================================================= BUSH
@@ -3182,6 +3213,111 @@ function BOAT.jetski(k)
 	k:mark("Seat", { 0, 1.4, 0.4 })
 end
 
+-- trireme: scafo lungo e basso, rostro di bronzo a pelo d'acqua, file di remi, vela quadra
+function BOAT.trireme(k)
+	local c = 1
+	hull(k, 3.2, 11, 1.6, 2.6, c, "WoodPlanks")
+	long(k, 3.26, 0.3, 11, 0, 1.3, 0, 3, "Wood")
+	k:box({ 2.9, 0.1, 10.6 }, { 0, 1.62, 0 }, nil, "legno_chiaro", "WoodPlanks")
+	-- rostro
+	k:box({ 0.7, 0.55, 1.6 }, { 0, 0.4, -7.3 }, nil, "bronzo", "Metal")
+	bow(k, 0.7, 1.6, 0.55, 0.4, -8.1, "bronzo", "Metal")
+	-- occhi dipinti sulla prua
+	for s = -1, 1, 2 do
+		k:box({ 0.06, 0.38, 0.6 }, { s * 1.12, 1.0, -6.2 }, { 0, -s * 30, 0 }, "bianco")
+		k:box({ 0.06, 0.24, 0.24 }, { s * 1.16, 1.0, -6.25 }, { 0, -s * 30, 0 }, "nero")
+	end
+	-- poppa ricurva
+	bar(k, { 0, 1.4, 5.3 }, { 0, 2.6, 6.5 }, 0.5, 0.5, c, "Wood")
+	bar(k, { 0, 2.5, 6.5 }, { 0, 3.6, 6.1 }, 0.4, 0.4, c, "Wood")
+	-- remi: una fila per lato, inclinati verso l'acqua
+	for s = -1, 1, 2 do
+		for i = 0, 5 do
+			local z = -3.8 + i * 1.5
+			bar(k, { s * 1.4, 1.3, z }, { s * 4.4, -0.1, z + 0.5 }, 0.12, 0.12, "legno_chiaro", "Wood")
+			k:box({ 0.1, 0.25, 0.7 }, { s * 4.45, -0.15, z + 0.52 }, { 0, 0, s * 25 }, "legno_chiaro", "Wood")
+		end
+	end
+	-- albero e vela quadra
+	col(k, 7.2, 0.3, 0, 1.6, -0.8, "legno", "Wood")
+	k:box({ 5.6, 0.22, 0.22 }, { 0, 7.9, -0.8 }, nil, "legno", "Wood")
+	k:box({ 5.2, 3.8, 0.1 }, { 0, 5.9, -0.8 }, nil, 2, "Fabric")
+	k:cyl(0.06, 1.8, { 0, 6.0, -0.88 }, { 90, 0, 0 }, 3, "Fabric")
+	k:mark("Seat", { 0, 1.8, 4.2 })
+end
+
+-- nave vichinga (drakkar): prua alta con la testa di drago, scudi sui fianchi, vela a strisce
+function BOAT.longship(k)
+	local c = 1
+	hull(k, 3, 10, 1.3, 2.2, c, "WoodPlanks")
+	bow(k:at({ 0, 0, 0 }, { 0, 180, 0 }), 3, 2.2, 1.3, 0.65, -5, c, "WoodPlanks")
+	k:box({ 2.7, 0.1, 9.6 }, { 0, 1.32, 0 }, nil, "legno_chiaro", "WoodPlanks")
+	-- collo e testa di drago a prua
+	bar(k, { 0, 0.9, -6.6 }, { 0, 2.6, -7.6 }, 0.4, 0.45, c, "Wood")
+	bar(k, { 0, 2.5, -7.6 }, { 0, 4.0, -7.3 }, 0.38, 0.42, c, "Wood")
+	local h = k:at({ 0, 4.1, -7.5 }, { 15, 0, 0 })
+	h:box({ 0.6, 0.55, 0.9 }, { 0, 0, -0.2 }, nil, c, "Wood")
+	h:box({ 0.45, 0.3, 0.6 }, { 0, -0.12, -0.85 }, nil, c, "Wood")
+	h:box({ 0.4, 0.12, 0.55 }, { 0, -0.36, -0.75 }, { -15, 0, 0 }, c, "Wood")
+	for s = -1, 1, 2 do
+		h:box({ 0.1, 0.12, 0.12 }, { s * 0.3, 0.1, -0.45 }, nil, 3, "Neon")
+		h:wedge({ 0.12, 0.5, 0.3 }, { s * 0.2, 0.45, 0.15 }, { -20, 0, 0 }, 2)
+	end
+	-- poppa a ricciolo
+	bar(k, { 0, 0.9, 6.6 }, { 0, 2.6, 7.6 }, 0.4, 0.45, c, "Wood")
+	bar(k, { 0, 2.5, 7.6 }, { 0, 3.5, 7.0 }, 0.36, 0.4, c, "Wood")
+	k:ball(0.5, { 0, 3.5, 6.9 }, c, "Wood")
+	-- scudi rotondi lungo i fianchi
+	for s = -1, 1, 2 do
+		for i = 0, 4 do
+			local sc = 2
+			if (i + (s + 1) / 2) % 2 == 1 then
+				sc = 3
+			end
+			k:cyl(0.12, 1.0, { s * 1.56, 1.05, -3.6 + i * 1.8 }, { 0, 0, 90 }, sc)
+		end
+	end
+	-- albero, pennone e vela a strisce verticali
+	col(k, 7, 0.3, 0, 1.3, 0, "legno", "Wood")
+	k:box({ 5.4, 0.22, 0.22 }, { 0, 7.3, -0.15 }, nil, "legno", "Wood")
+	for i = 0, 4 do
+		local sc = 2
+		if i % 2 == 1 then
+			sc = 3
+		end
+		k:box({ 1.0, 3.8, 0.1 }, { -2.0 + i * 1.0, 5.3, -0.2 }, nil, sc, "Fabric")
+	end
+	k:mark("Seat", { 0, 1.5, 3.5 })
+end
+
+-- slitta: pattini ricurvi, cassa con lo schienale alto e il davanti a ricciolo
+function BOAT.sleigh(k)
+	for s = -1, 1, 2 do
+		local x = s * 1.05
+		k:box({ 0.18, 0.16, 4.0 }, { x, 0.08, 0.1 }, nil, 2, "Metal")
+		bar(k, { x, 0.08, -1.85 }, { x, 0.85, -2.65 }, 0.18, 0.18, 2, "Metal")
+		bar(k, { x, 0.8, -2.65 }, { x, 1.6, -2.4 }, 0.18, 0.18, 2, "Metal")
+		k:ball(0.32, { x, 1.62, -2.35 }, 2, "Metal")
+		bar(k, { x, 0.08, 2.05 }, { x, 0.5, 2.45 }, 0.18, 0.18, 2, "Metal")
+		k:box({ 0.14, 0.62, 0.14 }, { x, 0.45, -0.9 }, nil, 2, "Metal")
+		k:box({ 0.14, 0.62, 0.14 }, { x, 0.45, 1.3 }, nil, 2, "Metal")
+		-- fianchi: bassi davanti, alti dietro
+		k:wedge({ 0.14, 0.75, 1.3 }, { s * 1.0, 1.82, -0.85 }, nil, 1)
+		k:box({ 0.14, 0.75, 1.9 }, { s * 1.0, 1.82, 0.75 }, nil, 1)
+	end
+	blk(k, 2.0, 0.7, 3.4, 0, 0.75, 0.2, 1)
+	k:box({ 2.06, 0.14, 3.46 }, { 0, 0.85, 0.2 }, nil, 2, "Metal")
+	-- davanti a ricciolo
+	k:box({ 2.0, 1.2, 0.2 }, { 0, 1.8, -1.75 }, { -31, 0, 0 }, 1)
+	k:cyl(2.12, 0.42, { 0, 2.35, -2.1 }, { 0, 0, 90 }, 2, "Metal")
+	-- schienale
+	blk(k, 2.0, 1.6, 0.4, 0, 1.45, 1.75, 1)
+	k:cyl(2.12, 0.36, { 0, 3.05, 1.8 }, { 0, 0, 90 }, 2, "Metal")
+	k:box({ 1.8, 0.3, 1.5 }, { 0, 1.6, 0.85 }, nil, 3, "Fabric")
+	k:box({ 1.8, 0.9, 0.2 }, { 0, 2.1, 1.48 }, nil, 3, "Fabric")
+	k:mark("Seat", { 0, 1.9, 0.8 })
+end
+
 R.boat = pick(BOAT, "boat")
 
 -- ======================================================= AIRCRAFT (muso verso -Z)
@@ -3457,6 +3593,30 @@ function AIR.drone_big(k)
 	k:mark("Seat", { 0, 2.6, 0 })
 end
 
+-- piccolo drone a disco volante (grande come un pallone): cupola, occhio-lente davanti, luci sul bordo
+function AIR.ufo_drone(k)
+	local c = 1
+	local y = 1.1
+	k:cyl(0.3, 2.6, { 0, y, 0 }, nil, c, "Metal")
+	k:cyl(0.25, 1.9, { 0, y + 0.26, 0 }, nil, c, "Metal")
+	k:cyl(0.3, 1.7, { 0, y - 0.28, 0 }, nil, 2, "Metal")
+	k:ball(1.2, { 0, y + 0.42, 0 }, "vetro", "Glass", 0.2)
+	k:ball(0.55, { 0, y + 0.45, 0 }, 3, "Neon")
+	k:cyl(0.25, 0.9, { 0, y - 0.5, 0 }, nil, 3, "Neon")
+	for i = 0, 5 do
+		local a = math.rad(30 + i * 60)
+		k:ball(0.24, { math.sin(a) * 1.28, y, math.cos(a) * 1.28 }, 3, "Neon")
+	end
+	-- occhio-lente sul davanti
+	k:cyl(0.25, 0.5, { 0, y, -1.3 }, { 90, 0, 0 }, "grigio_scuro", "Metal")
+	k:cyl(0.06, 0.32, { 0, y, -1.44 }, { 90, 0, 0 }, "neon_rosso", "Neon")
+	-- antennina
+	k:cyl(0.6, 0.06, { 0.35, y + 0.95, 0.3 }, { 0, 0, -15 }, "grigio_scuro", "Metal")
+	k:ball(0.14, { 0.43, y + 1.25, 0.3 }, 3, "Neon")
+	k:light({ 0, y - 0.6, 0 }, 3, 8)
+	k:mark("Muzzle", { 0, y, -1.5 })
+end
+
 R.aircraft = pick(AIR, "plane")
 
 -- ======================================================= MECH (gambe e braccia con i joint)
@@ -3712,6 +3872,44 @@ function PLANET.deathstar(k)
 		k:box({ 2.6, 2.6, 2.6 }, onSphere(0, cy, 0, R - 0.9, d[1], d[2], d[3]), { i * 20, i * 35, 0 }, "grigio_chiaro", "Metal")
 	end
 	k:light(q, "neon_verde", 14)
+end
+
+-- stazione spaziale: moduli cilindrici in croce, traliccio lungo X con grandi pannelli solari
+-- (piu' piccola di un pianeta: le voci la scalano con s)
+function PLANET.station(k)
+	local cy = 4
+	-- moduli abitati lungo Z, nodo centrale e modulo trasversale
+	k:cyl(6, 1.5, { 0, cy, 0.6 }, { 90, 0, 0 }, 1, "Metal")
+	k:ball(1.8, { 0, cy, 0 }, 1, "Metal")
+	k:cyl(3.4, 1.3, { 0, cy, -1.7 }, { 90, 0, 0 }, 1, "Metal")
+	k:cyl(0.3, 1.0, { 0, cy, -3.5 }, { 90, 0, 0 }, "grigio_scuro", "Metal")
+	k:cyl(1.6, 1.0, { 0, cy, -4.4 }, { 90, 0, 0 }, 3, "Metal")
+	k:ball(1.0, { 0, cy, -5.2 }, 3, "Metal")
+	for i = 0, 2 do
+		k:cyl(1.55, 0.25, { 0, cy, 1.6 + i * 1.2 }, { 90, 0, 0 }, "grigio_scuro", "Metal")
+	end
+	k:cyl(2.6, 1.2, { 0, cy, 0 }, { 0, 0, 90 }, 1, "Metal")
+	-- traliccio e pannelli solari (verticali, guardano avanti)
+	k:box({ 13, 0.45, 0.45 }, { 0, cy + 1.1, 0 }, nil, 2, "Metal")
+	k:box({ 13, 0.12, 0.12 }, { 0, cy + 1.1, 0 }, { 45, 0, 0 }, "grigio_scuro", "Metal")
+	for s = -1, 1, 2 do
+		for j = 0, 1 do
+			local x = s * (4.1 + j * 2.1)
+			k:box({ 0.12, 6.6, 0.12 }, { x, cy + 1.1, 0 }, nil, "argento", "Metal")
+			for u = -1, 1, 2 do
+				k:box({ 1.7, 3.0, 0.08 }, { x, cy + 1.1 + u * 1.75, 0 }, nil, "blu_notte", "Glass")
+				k:box({ 1.72, 0.06, 0.1 }, { x, cy + 1.1 + u * 1.75, 0 }, nil, "argento", "Metal")
+			end
+		end
+		-- radiatori bianchi
+		k:box({ 0.06, 1.2, 2.4 }, { s * 1.9, cy - 1.2, 0.8 }, nil, "bianco")
+	end
+	-- antenna parabolica e luci
+	k:cyl(1.0, 0.12, { 0, cy + 1.7, 2.6 }, nil, "grigio_scuro", "Metal")
+	k:cyl(0.12, 1.2, { 0, cy + 2.25, 2.6 }, { -30, 0, 0 }, "bianco", "Metal")
+	k:ball(0.3, { 6.6, cy + 1.1, 0 }, "neon_rosso", "Neon")
+	k:ball(0.3, { -6.6, cy + 1.1, 0 }, "neon_verde", "Neon")
+	k:light({ 0, cy, -5.4 }, "luce", 12)
 end
 
 R.planet = pick(PLANET, "earth")

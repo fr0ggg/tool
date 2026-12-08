@@ -2170,6 +2170,68 @@ V.shark_man = function(k)
 	t:box({ 0.12, 0.7, 0.35 }, { 0, -0.55, 0.85 }, { 30, 0, 0 }, ss)
 end
 
+-- Babbo Natale: cappotto rosso bordato di bianco, pancione, cintura, barbone, berretto col pompon, sacco
+V.santa = function(k)
+	local B = body(k, { shirt = 1, sleeveC = 1, glove = 3, pants = 1, shoes = 3, shoeH = 0.6, bw = 1.35, deep = 1.35, mouth = false })
+	local H, K = B.hk, B.k
+	K:ball(B.tw * 0.95, { 0, B.hipY + 0.65, -B.td * 0.12 }, 1)
+	skirt(B, 1, 0.75, 0.3)
+	K:box({ B.tw + 0.36, 0.22, B.td + 0.36 }, { 0, B.hipY - 0.62, 0 }, nil, 2, "Fabric")
+	K:box({ 0.34, B.th + 0.6, 0.08 }, { 0, B.hipY + B.th / 2 - 0.3, -B.td / 2 - 0.42 }, nil, 2, "Fabric")
+	K:box({ B.tw + 0.06, 0.3, B.td + 0.1 }, { 0, B.hipY + 0.2, -0.08 }, nil, 3)
+	K:box({ 0.45, 0.4, 0.08 }, { 0, B.hipY + 0.2, -B.td / 2 - 0.42 }, nil, "oro", "Metal")
+	for i = -1, 1, 2 do
+		local a = B.aL
+		local l = B.lL
+		if i > 0 then
+			a = B.aR
+			l = B.lR
+		end
+		a:box({ B.aw + 0.12, 0.28, B.ad + 0.12 }, { 0, -B.al + 0.55, 0 }, nil, 2, "Fabric")
+		l:box({ B.lw + 0.14, 0.22, B.td * 0.92 + 0.14 }, { 0, -B.ll + 0.65, 0 }, nil, 2, "Fabric")
+	end
+	-- faccia: naso tondo, guance rosse, barbone e baffi bianchi
+	H:ball(0.28, { 0, B.hcy - 0.05, B.hf - 0.06 }, "rosa")
+	beard(B, 2, 1.1, 1.05)
+	moustache(B, 2, 0.85)
+	H:box({ B.hw + 0.1, 0.4, B.hd * 0.7 }, { 0, B.hcy + 0.2, 0.15 }, nil, 2)
+	-- berretto piegato col pompon
+	H:cyl(0.32, B.hw * 1.12, { 0, B.ht + 0.04, 0.02 }, nil, 2, "Fabric")
+	local tip = hatPointy(B, 1, nil, 1.4, 22, nil, "Fabric")
+	tip:ball(0.45, { 0, 0.05, 0 }, 2, "Fabric")
+	-- sacco dei regali sulla schiena
+	K:ball(2.0, { 0.25, B.hipY + 1.5, B.td / 2 + 0.85 }, "cuoio", "Fabric")
+	K:cyl(0.35, 0.55, { 0.35, B.hipY + 2.55, B.td / 2 + 0.85 }, nil, "cuoio", "Fabric")
+	K:box({ 0.5, 0.5, 0.5 }, { 0.15, B.hipY + 2.85, B.td / 2 + 0.85 }, { 0, 30, 0 }, "verde", nil)
+end
+
+-- palombaro: scafandro di tela, elmo tondo d'ottone con gli oblo', corsaletto, scarponi di piombo, tubo dell'aria
+V.diver = function(k)
+	local B = body(k, { shirt = 1, mat = "Fabric", sleeveC = 1, glove = "marrone_scuro", pants = 1, pmat = "Fabric", shoes = "grigio_scuro", shoeMat = "Metal", shoeH = 0.7, shoeW = 0.2, shoeL = 0.25, head = "none", eyes = false, bw = 1.2 })
+	local H, K = B.hk, B.k
+	local hy = 0.75
+	H:ball(1.9, { 0, hy, 0 }, 2, "Metal")
+	-- oblo' davanti e ai lati
+	H:cyl(0.12, 0.95, { 0, hy, -0.9 }, { 90, 0, 0 }, 2, "Metal")
+	H:cyl(0.14, 0.7, { 0, hy, -0.92 }, { 90, 0, 0 }, "vetro", "Glass", 0.25)
+	for i = -1, 1, 2 do
+		H:box({ 0.05, 0.75, 0.06 }, { i * 0.18, hy, -0.99 }, nil, 2, "Metal")
+		H:cyl(0.1, 0.55, { i * 0.9, hy + 0.05, -0.1 }, { 0, 0, 90 }, 2, "Metal")
+		H:cyl(0.12, 0.38, { i * 0.92, hy + 0.05, -0.1 }, { 0, 0, 90 }, "vetro", "Glass", 0.25)
+	end
+	H:cyl(0.25, 0.4, { 0, hy + 0.95, 0 }, nil, 2, "Metal")
+	H:cyl(0.3, 0.26, { 0, hy + 0.3, 0.95 }, { 90, 0, 0 }, 2, "Metal")
+	-- corsaletto con i bulloni e i pesi sul petto
+	K:box({ B.tw + 0.5, 0.42, B.td + 0.5 }, { 0, B.sy - 0.05, 0 }, nil, 2, "Metal")
+	for i = -1, 1, 2 do
+		K:ball(0.16, { i * 0.75, B.sy + 0.14, -B.td / 2 - 0.2 }, 3, "Metal")
+		K:box({ 0.55, 0.5, 0.2 }, { i * 0.42, B.hipY + 1.15, -B.td / 2 - 0.08 }, nil, "grigio_scuro", "Metal")
+	end
+	belt(B, "cuoio", 3)
+	-- tubo dell'aria dietro l'elmo
+	path(K, { { 0, B.sy + hy + 0.3, B.td / 2 + 0.55 }, { 0.2, B.sy, B.td / 2 + 0.8 }, { 0.35, B.hipY + 0.6, B.td / 2 + 0.6 }, { 0.3, B.hipY - 0.6, B.td / 2 + 0.8 } }, 0.22, 0.22, "grigio_scuro")
+end
+
 function R.biped(k, p)
 	local f = V[p.v] or V.human
 	f(k)
@@ -2557,6 +2619,17 @@ local function theropod(k, o)
 	if o.crest then
 		H:wedge({ 0.15, 0.5 * hs, 1.0 * hs }, { 0, 1.2 * hs, -0.8 * hs }, nil, o.crest)
 	end
+	if o.dome then
+		-- cupola ossea (pachicefalosauro) con la corona di bitorzoli
+		H:ball(1.75 * hs, { 0, 1.05 * hs, -0.55 * hs }, o.dome)
+		for i = -2, 2 do
+			local a = math.rad(i * 40)
+			H:ball(0.32 * hs, { math.sin(a) * 0.85 * hs, 0.75 * hs, -0.55 * hs + math.cos(a) * 0.85 * hs }, 3)
+		end
+		for i = -1, 1, 2 do
+			H:ball(0.28 * hs, { i * 0.45 * hs, 0.55 * hs, -1.75 * hs }, 3)
+		end
+	end
 	-- braccia
 	for i = -1, 1, 2 do
 		local nm = "ArmL"
@@ -2794,9 +2867,46 @@ local function sabertooth(k)
 	dinoTail(K, { 0, by + 0.4, 1.8 }, 2, 0.35, 0.35, 0.8, 25, c)
 end
 
+local function pachy(k)
+	theropod(k, { s = 0.72, c = 1, c2 = 2, bw = 0.85, head = 0.95, snout = 0.45, arm = 0.7, legW = 0.85, hY = 3.4, dome = 2, tailN = 4 })
+end
+
+-- plesiosauro: corpo largo e piatto, quattro pinne, collo lunghissimo, testa piccola
+local function plesio(k)
+	local K = wrap(k, 1)
+	local by = 1.35
+	K:box({ 2.6, 1.5, 4.2 }, { 0, by, 0 }, nil, 1)
+	K:box({ 2.2, 0.35, 3.6 }, { 0, by - 0.8, 0 }, nil, 2)
+	K:box({ 1.9, 0.45, 3.0 }, { 0, by + 0.9, 0.1 }, nil, 1)
+	local fl = { { "LegFL", -1, -1.2, 2.6 }, { "LegFR", 1, -1.2, 2.6 }, { "LegBL", -1, 1.4, 2.0 }, { "LegBR", 1, 1.4, 2.0 } }
+	for i = 1, 4 do
+		local F = fl[i]
+		local sd = F[2]
+		local j = K:joint(F[1], { sd * 1.2, by - 0.3, F[3] })
+		local f = j:at({ 0, 0, 0 }, { 0, -sd * 25, -sd * 22 })
+		f:box({ F[4], 0.2, 0.85 }, { sd * F[4] / 2, 0, 0 }, nil, 1)
+		f:box({ F[4] * 0.45, 0.16, 0.5 }, { sd * F[4] * 1.1, 0, 0.12 }, nil, 3)
+	end
+	local pts = { { 0, by + 0.3, -1.9 }, { 0, by + 1.3, -3.0 }, { 0, by + 2.7, -3.6 }, { 0, by + 4.0, -3.6 }, { 0, by + 5.0, -4.0 } }
+	path(K, pts, 1.0, 0.5, 1)
+	local H = headJoint(K, add(pts[5], { 0, 0.1, -0.25 }), { 10, 0, 0 })
+	H:box({ 0.7, 0.6, 1.0 }, { 0, 0.05, -0.3 }, nil, 1)
+	H:box({ 0.5, 0.32, 0.8 }, { 0, -0.05, -1.1 }, nil, 1)
+	H:box({ 0.46, 0.06, 0.75 }, { 0, -0.24, -1.05 }, nil, "bianco")
+	for i = -1, 1, 2 do
+		H:box({ 0.08, 0.14, 0.18 }, { i * 0.36, 0.2, -0.45 }, nil, "nero")
+	end
+	dinoTail(K, { 0, by, 2.0 }, 3, 1.3, 0.9, 1.2, 6, 1)
+	K:mark("Seat", { 0, by + 1.15, 0.3 })
+end
+
 function R.dino(k, p)
 	local v = p.v
-	if v == "raptor" then
+	if v == "pachy" then
+		pachy(k)
+	elseif v == "plesio" then
+		plesio(k)
+	elseif v == "raptor" then
 		raptor(k)
 	elseif v == "brachio" then
 		brachio(k)

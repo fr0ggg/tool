@@ -155,6 +155,7 @@ function hookFx() {
   remote('Fx').signal('OnClientEvent').conns.push({ connected: true, fn: (a) => { tally.fx.set(a[0], (tally.fx.get(a[0]) || 0) + 1); return []; } });
 }
 hookFx();
+if (process.env.DEBUGAIM) remote('Use').signal('OnServerEvent').conns.push({ connected: true, fn: (a) => { const hrp = me.props.get('Character').child('HumanoidRootPart'); console.log('   USE slot', a[1], 'aim', a[2] && a[2].luaToString(), 'me', hrp.cf.p.luaToString(), 'nemico', aimPoint().luaToString(), 'cam', env.camera.cf.p.luaToString()); return []; } });
 function remote(name) {
   return env.services.ReplicatedStorage.child('ArenaIdee').child('Remotes').child(name);
 }

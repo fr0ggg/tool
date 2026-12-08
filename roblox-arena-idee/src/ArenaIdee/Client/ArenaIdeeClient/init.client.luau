@@ -129,16 +129,33 @@ end
 ---------------------------------------------------------------------
 -- azioni
 ---------------------------------------------------------------------
+-- si gira verso il punto mirato (cosi' il colpo parte dove guardi)
+local function faceAim(p)
+	local hrp = myRoot()
+	local char = player.Character
+	if not hrp or not p or not char or char:GetAttribute("Riding") or hrp.Anchored then
+		return
+	end
+	local flat = Vector3.new(p.X, hrp.Position.Y, p.Z)
+	if (flat - hrp.Position).Magnitude > 1 then
+		hrp.CFrame = CFrame.lookAt(hrp.Position, flat)
+	end
+end
+
 local function useSelected()
 	local sel = Ui.selected()
 	if sel and sel > 0 then
-		R.Use:FireServer(sel, aimPoint())
+		local p = aimPoint()
+		faceAim(p)
+		R.Use:FireServer(sel, p)
 		Ui.markUsed(sel)
 	end
 end
 
 local function ulti()
-	R.Ulti:FireServer(aimPoint())
+	local p = aimPoint()
+	faceAim(p)
+	R.Ulti:FireServer(p)
 end
 
 Ui.init(player, Config, {

@@ -166,7 +166,7 @@ end
 
 -- ========================================================================== BOX
 function R.box(k, p)
-	local v = pick(p, { "box", "crate", "gift", "cardboard", "tnt", "present_big" })
+	local v = pick(p, { "box", "crate", "gift", "cardboard", "tnt", "present_big", "pallet" })
 	if v == "box" then
 		k:box({ 2, 1.6, 2 }, { 0, 0.8, 0 }, nil, 1)
 		k:box({ 2.12, 0.4, 2.12 }, { 0, 1.8, 0 }, nil, 2)
@@ -232,6 +232,18 @@ function R.box(k, p)
 		k:box({ 0.06, 0.3, 0.04 }, { 0.17, 1.05, -0.66 }, nil, "nero")
 		k:cyl(0.6, 0.06, { 0, 2.15, 0 }, { 0, 0, 20 }, "nero")
 		k:sparkles({ -0.1, 2.45, 0 }, "fiamma")
+	elseif v == "pallet" then
+		-- bancale: assi sotto, nove blocchetti, traversi e assi del piano con le fessure
+		for i = -1, 1 do
+			k:box({ 2.6, 0.1, 0.4 }, { 0, 0.05, i * 1.0 }, nil, 2, "Wood")
+			for j = -1, 1 do
+				k:box({ 0.4, 0.3, 0.4 }, { j * 1.1, 0.25, i * 1.0 }, nil, 1, "Wood")
+			end
+			k:box({ 2.6, 0.1, 0.4 }, { 0, 0.45, i * 1.0 }, nil, 2, "Wood")
+		end
+		for i = 0, 4 do
+			k:box({ 0.42, 0.1, 2.4 }, { -1.08 + i * 0.54, 0.55, 0 }, nil, 1, "Wood")
+		end
 	end
 end
 
@@ -818,7 +830,7 @@ end
 
 -- ====================================================================== CABINET
 function R.cabinet(k, p)
-	local v = pick(p, { "wardrobe", "bookshelf", "fridge", "vending", "arcade", "locker", "oven", "washer", "dishwasher" })
+	local v = pick(p, { "wardrobe", "bookshelf", "fridge", "vending", "arcade", "locker", "oven", "washer", "dishwasher", "jukebox" })
 	if v == "wardrobe" then
 		k:box({ 4, 6.0, 2 }, { 0, 3.3, 0 }, nil, 1, "Wood")
 		k:box({ 4.3, 0.3, 2.2 }, { 0, 6.4, 0 }, nil, 2, "Wood")
@@ -906,6 +918,31 @@ function R.cabinet(k, p)
 		end
 		k:box({ 0.6, 0.8, 0.06 }, { 0, 1.0, -0.82 }, nil, "grigio_scuro")
 		k:box({ 0.1, 0.25, 0.06 }, { 0, 1.1, -0.86 }, nil, "arancione", "Neon")
+	elseif v == "jukebox" then
+		-- mobile con la cupola ad arco, tubi al neon, vetrina coi dischi e griglia dell'altoparlante
+		k:box({ 2.8, 3.0, 1.5 }, { 0, 1.6, 0 }, nil, 1, "Wood")
+		k:box({ 3.0, 0.2, 1.6 }, { 0, 0.1, 0 }, nil, 2, "Metal")
+		k:cyl(1.5, 2.8, { 0, 3.1, 0 }, { 90, 0, 0 }, 1, "Wood")
+		for i = 0, 6 do
+			local a = math.rad(i * 30)
+			k:box({ 0.18, 0.5, 0.1 }, { 1.45 * math.cos(a), 3.1 + 1.45 * math.sin(a), -0.76 }, { 0, 0, i * 30 }, 3, "Neon")
+		end
+		for sx = -1, 1, 2 do
+			k:box({ 0.18, 2.9, 0.1 }, { sx * 1.45, 1.65, -0.76 }, nil, 3, "Neon")
+		end
+		k:cyl(0.1, 2.0, { 0, 3.15, -0.72 }, { 90, 0, 0 }, "vetro", "Glass")
+		k:box({ 2.0, 0.08, 0.06 }, { 0, 3.15, -0.78 }, nil, 2, "Metal")
+		for i = 0, 2 do
+			k:cyl(0.04, 0.5, { -0.55 + i * 0.55, 3.45, -0.79 }, { 90, 0, 0 }, "nero")
+		end
+		k:box({ 2.2, 0.5, 0.1 }, { 0, 2.55, -0.76 }, { -20, 0, 0 }, "crema")
+		for i = 0, 4 do
+			k:box({ 0.18, 0.12, 0.06 }, { -0.7 + i * 0.35, 2.58, -0.84 }, { -20, 0, 0 }, 2)
+		end
+		k:box({ 2.2, 1.6, 0.08 }, { 0, 1.2, -0.76 }, nil, 2, "Metal")
+		for i = 0, 5 do
+			k:box({ 0.12, 1.4, 0.06 }, { -0.75 + i * 0.3, 1.2, -0.82 }, nil, "grigio_scuro", "Metal")
+		end
 	elseif v == "locker" then
 		k:box({ 3.6, 6, 1.6 }, { 0, 3, 0 }, nil, 1, "Metal")
 		for i = -1, 1 do
@@ -1230,7 +1267,7 @@ local function clockFace(k, c, d, ticks)
 end
 
 function R.clock(k, p)
-	local v = pick(p, { "clock", "alarm", "grandfather", "hourglass", "watch" })
+	local v = pick(p, { "clock", "alarm", "grandfather", "hourglass", "watch", "metronome" })
 	if v == "clock" then
 		k:cyl(0.3, 1.9, { 0, 1.15, 0 }, { 90, 0, 0 }, 1)
 		clockFace(k, { 0, 1.15, -0.16 }, 1.65, 12)
@@ -1279,6 +1316,22 @@ function R.clock(k, p)
 		k:at(c, { 0, 0, 30 }):box({ 0.04, 0.3, 0.02 }, { 0, 0.13, -0.82 }, nil, "nero")
 		k:at(c, { 0, 0, -70 }):box({ 0.05, 0.2, 0.02 }, { 0, 0.09, -0.82 }, nil, "nero")
 		k:cyl(0.12, 0.1, { 0.46, 0.68, -0.68 }, { 0, 0, 90 }, 1, "Metal")
+	elseif v == "metronome" then
+		-- piramide tronca di legno, asta col pesino inclinata, scala graduata davanti
+		k:box({ 1.3, 0.18, 0.95 }, { 0, 0.09, 0 }, nil, 2, "Wood")
+		k:box({ 0.45, 1.7, 0.8 }, { 0, 1.03, 0 }, nil, 1, "Wood")
+		for sx = -1, 1, 2 do
+			k:wedge({ 0.8, 1.7, 0.3 }, { sx * 0.375, 1.03, 0 }, { 0, -sx * 90, 0 }, 1, "Wood")
+		end
+		k:box({ 0.52, 0.12, 0.85 }, { 0, 1.93, 0 }, nil, 2, "Wood")
+		k:box({ 0.28, 1.3, 0.04 }, { 0, 1.1, -0.42 }, nil, 3, "Metal")
+		for i = 0, 5 do
+			k:box({ 0.16, 0.03, 0.03 }, { 0, 0.6 + i * 0.2, -0.45 }, nil, "nero")
+		end
+		local rod = k:at({ 0, 0.42, -0.5 }, { 0, 0, -18 })
+		rod:box({ 0.05, 1.75, 0.05 }, { 0, 0.88, 0 }, nil, "argento", "Metal")
+		rod:box({ 0.22, 0.24, 0.12 }, { 0, 1.25, 0 }, nil, "oro", "Metal")
+		k:box({ 0.5, 0.25, 0.06 }, { 0, 0.33, -0.44 }, nil, 2, "Wood")
 	end
 end
 
@@ -1423,7 +1476,7 @@ end
 
 -- ========================================================================== HAT
 function R.hat(k, p)
-	local v = pick(p, { "top", "cowboy", "wizard", "cap", "helmet", "chef", "pirate", "party", "beanie", "viking", "crown_hat" })
+	local v = pick(p, { "top", "cowboy", "wizard", "cap", "helmet", "chef", "pirate", "party", "beanie", "viking", "crown_hat", "diving", "space" })
 	if v == "top" then
 		k:cyl(0.08, 2.0, { 0, 0.04, 0 }, nil, 1)
 		k:cyl(1.5, 1.3, { 0, 0.83, 0 }, nil, 1)
@@ -1510,6 +1563,40 @@ function R.hat(k, p)
 		k:ball(1.2, { 0, 0.55, 0 }, 1, "Fabric")
 		k:cyl(0.14, 0.2, { 0, 1.18, 0 }, nil, 3, "Metal")
 		k:ball(0.22, { 0, 1.3, 0 }, 3, "Metal")
+	elseif v == "diving" then
+		-- scafandro d'ottone: palla con tre oblo' tondi, collare con i bulloni, valvola in cima
+		k:cyl(0.3, 2.0, { 0, 0.15, 0 }, nil, 1, "Metal")
+		k:cyl(0.12, 1.5, { 0, 0.36, 0 }, nil, 2, "Metal")
+		k:ball(1.7, { 0, 1.2, 0 }, 1, "Metal")
+		for i = 0, 7 do
+			local a = math.rad(i * 45 + 22.5)
+			k:ball(0.16, { math.sin(a) * 0.95, 0.3, -math.cos(a) * 0.95 }, 3, "Metal")
+		end
+		k:cyl(0.2, 0.95, { 0, 1.15, -0.75 }, { 90, 0, 0 }, 2, "Metal")
+		k:cyl(0.06, 0.72, { 0, 1.15, -0.86 }, { 90, 0, 0 }, "vetro", "Glass")
+		k:box({ 0.06, 0.72, 0.04 }, { 0, 1.15, -0.88 }, nil, 2, "Metal")
+		k:box({ 0.72, 0.06, 0.04 }, { 0, 1.15, -0.88 }, nil, 2, "Metal")
+		for sx = -1, 1, 2 do
+			k:cyl(0.2, 0.6, { sx * 0.78, 1.2, -0.05 }, { 0, 0, 90 }, 2, "Metal")
+			k:cyl(0.06, 0.44, { sx * 0.89, 1.2, -0.05 }, { 0, 0, 90 }, "vetro", "Glass")
+		end
+		k:cyl(0.3, 0.3, { 0, 2.1, 0.1 }, nil, 2, "Metal")
+		k:cyl(0.35, 0.18, { 0.1, 1.85, 0.75 }, { 0, 0, -60 }, 2, "Metal")
+	elseif v == "space" then
+		-- casco da astronauta: bianco e tondo, grande visiera dorata, anello del collo, lucine ai lati
+		k:cyl(0.35, 1.7, { 0, 0.18, 0 }, nil, 3, "Metal")
+		k:cyl(0.1, 1.8, { 0, 0.4, 0 }, nil, "grigio_scuro", "Metal")
+		k:ball(1.9, { 0, 1.3, 0.04 }, 1)
+		k:ball(1.55, { 0, 1.32, -0.3 }, "oro", "Metal")
+		k:cyl(0.12, 1.15, { 0, 1.32, -0.6 }, { 90, 0, 0 }, 1)
+		k:ball(1.38, { 0, 1.34, -0.38 }, "blu_notte", "Glass", 0.1)
+		for sx = -1, 1, 2 do
+			k:box({ 0.2, 0.42, 0.42 }, { sx * 0.92, 1.25, 0.05 }, nil, 1)
+			k:box({ 0.06, 0.16, 0.2 }, { sx * 1.03, 1.3, -0.05 }, nil, "luce", "Neon")
+		end
+		k:box({ 0.5, 0.35, 0.3 }, { 0, 0.55, 0.85 }, nil, 3)
+		k:cyl(0.5, 0.06, { 0.55, 2.3, 0.2 }, nil, "grigio_scuro", "Metal")
+		k:ball(0.12, { 0.55, 2.56, 0.2 }, "rosso", "Neon")
 	end
 end
 
@@ -1603,7 +1690,7 @@ local function head(k, y)
 end
 
 function R.clothes(k, p)
-	local v = pick(p, { "shirt", "cape", "armor", "jacket", "dress", "scarf", "belt", "glasses", "mask" })
+	local v = pick(p, { "shirt", "cape", "armor", "jacket", "dress", "scarf", "belt", "glasses", "mask", "toga" })
 	if v == "shirt" then
 		stand(k, 2.0)
 		k:box({ 1.8, 1.7, 0.8 }, { 0, 1.95, 0 }, nil, 1, "Fabric")
@@ -1700,6 +1787,21 @@ function R.clothes(k, p)
 		k:box({ 0.1, 0.25, 0.04 }, { 0.3, 2.5, -0.6 }, { 0, 0, 20 }, 3)
 		k:box({ 0.1, 0.25, 0.04 }, { -0.3, 2.5, -0.6 }, { 0, 0, -20 }, 3)
 		ring(k, 10, 0.6, 2.75, 0.1, 0.06, 2)
+	elseif v == "toga" then
+		-- veste lunga fino a terra, drappo di traverso con la fascia, spilla sulla spalla, corona d'alloro
+		head(k, 2.95)
+		stack(k, 0, 0.2, 0, { { 0.7, 1.55 }, { 0.7, 1.42 }, { 0.7, 1.3 }, { 0.45, 1.2 } }, 1, "Fabric")
+		k:box({ 1.75, 0.38, 0.9 }, { 0, 2.62, 0 }, nil, 1, "Fabric")
+		k:box({ 0.5, 2.7, 0.1 }, { 0.05, 1.75, -0.7 }, { 0, 0, -28 }, 1, "Fabric")
+		k:box({ 0.12, 2.7, 0.12 }, { -0.2, 1.75, -0.74 }, { 0, 0, -28 }, 2, "Fabric")
+		k:box({ 0.32, 2.4, 0.75 }, { -0.85, 1.5, 0 }, { 0, 0, 3 }, 1, "Fabric")
+		k:box({ 0.34, 0.12, 0.77 }, { -0.79, 0.35, 0 }, { 0, 0, 3 }, 2, "Fabric")
+		k:cyl(0.12, 1.57, { 0, 0.26, 0 }, nil, 2, "Fabric")
+		k:ball(0.24, { -0.55, 2.72, -0.45 }, 3, "Metal")
+		for i = 0, 9 do
+			local a = i * 32 + 36
+			k:at({ 0, 3.75, 0 }, { 0, a, 0 }):box({ 0.12, 0.2, 0.3 }, { 0, 0, -0.58 }, { 30, 0, 0 }, 3, "Metal")
+		end
 	end
 end
 
@@ -1778,7 +1880,7 @@ end
 
 -- ========================================================================== GEM
 function R.gem(k, p)
-	local v = pick(p, { "gem", "ruby", "emerald", "sapphire", "amethyst", "pearl" })
+	local v = pick(p, { "gem", "ruby", "emerald", "sapphire", "amethyst", "pearl", "shell", "conch", "spiral" })
 	if v == "gem" then
 		cutGem(k, 0, 0.5, 0.25, 0.5, 8, 1, "Glass")
 		k:sparkles({ 0, 0.6, 0 }, 1)
@@ -1822,6 +1924,58 @@ function R.gem(k, p)
 		lid:box({ 0.08, 0.06, 1.0 }, { -0.3, -0.08, -0.6 }, { 0, -15, 0 }, "rosa_chiaro")
 		k:ball(0.5, { 0, 0.45, -0.05 }, "bianco")
 		k:sparkles({ 0, 0.5, 0 }, "bianco")
+	elseif v == "shell" then
+		-- capasanta: ventaglio di costole dalla cerniera in basso, con le due orecchiette
+		local f = k:at({ 0, 0.1, 0 }, { -15, 0, 0 })
+		for i = -3, 3 do
+			local c = 1
+			if i % 2 ~= 0 then
+				c = 2
+			end
+			f:at({ 0, 0, 0 }, { 0, 0, i * 19 }):box({ 0.24 + (3 - math.abs(i)) * 0.015, 0.95, 0.1 + (3 - math.abs(i)) * 0.02 }, { 0, 0.5, 0 }, nil, c)
+		end
+		f:box({ 0.5, 0.18, 0.1 }, { 0, 0.04, 0 }, nil, 1)
+		f:wedge({ 0.08, 0.2, 0.2 }, { 0.3, 0.1, 0 }, { 0, -90, 0 }, 1)
+		f:wedge({ 0.08, 0.2, 0.2 }, { -0.3, 0.1, 0 }, { 0, 90, 0 }, 1)
+		k:box({ 0.5, 0.1, 0.4 }, { 0, 0.05, 0.12 }, nil, 2)
+	elseif v == "conch" then
+		-- conchiglia tritone sdraiata: spira a punta verso +X con i bitorzoli, canale verso -X, labbro rosa davanti
+		local c = k:at({ 0, 0.48, 0 }, { 0, 0, -90 })
+		c:ball(1.05, { 0, 0, 0 }, 1)
+		c:ball(0.8, { 0, -0.3, 0.02 }, 1)
+		local y = 0.3
+		local list = { { 0.22, 0.78 }, { 0.2, 0.58 }, { 0.18, 0.4 }, { 0.15, 0.24 }, { 0.12, 0.1 } }
+		for i = 1, #list do
+			c:cyl(list[i][1], list[i][2], { 0, y + list[i][1] / 2, 0 }, nil, 1)
+			y = y + list[i][1]
+		end
+		for i = 0, 5 do
+			local a = math.rad(i * 60 + 20)
+			c:ball(0.2, { math.sin(a) * 0.42, 0.28, math.cos(a) * 0.42 }, 1)
+		end
+		c:cyl(0.3, 0.42, { 0, -0.5, 0.02 }, nil, 1)
+		c:cyl(0.25, 0.24, { 0, -0.75, 0.04 }, nil, 1)
+		c:box({ 0.16, 1.05, 0.08 }, { 0, -0.12, -0.5 }, { -12, 0, 0 }, 2)
+		c:box({ 0.6, 0.9, 0.1 }, { -0.12, -0.1, -0.44 }, { -12, 0, 0 }, 2)
+		c:box({ 0.08, 0.9, 0.3 }, { -0.42, -0.1, -0.36 }, { 0, 0, 0 }, 1)
+		c:cyl(0.06, 0.5, { -0.1, -0.15, -0.5 }, { 90, 0, 0 }, "rosa_chiaro")
+	elseif v == "spiral" then
+		-- spirale piatta (nautilo, ammonite) in piedi, con le strisce e la bocca davanti
+		local n = 18
+		for i = 0, n - 1 do
+			local t = i * 0.45
+			local r = 0.06 * math.exp(0.25 * t)
+			local d = 0.06 + r * 0.62
+			local c = 1
+			if i % 3 == 1 then
+				c = 2
+			end
+			k:ball(d, { r * math.cos(t), 0.62 + r * math.sin(t), 0 }, c)
+		end
+		local tE = n * 0.45
+		local rE = 0.06 * math.exp(0.25 * tE)
+		k:cyl(0.1, 0.36, { rE * math.cos(tE) * 0.97, 0.62 + rE * math.sin(tE) * 0.97, -0.02 }, { 0, 0, math.deg(tE) }, 2)
+		k:cyl(0.1, 0.3, { 0, 0.62, 0 }, { 90, 0, 0 }, 2)
 	end
 end
 

@@ -47,7 +47,7 @@ return function(G)
 		for i = 1, #G.units do
 			local o = G.units[i]
 			if o.alive and o.team ~= u.team then
-				if G.segDist(G.pos(o), from, to) <= o.radius + r * 0.4 + 1 then
+				if G.hitDist(o, from, to) <= o.radius + r * 0.4 + 1 then
 					G.damage(u, o, item.d, { fx = item.fx, dir = dir, knock = 35, pos = G.pos(o) })
 				end
 			end
@@ -187,7 +187,7 @@ return function(G)
 				local to = base + dir * h
 				for i = 1, #G.units do
 					local o = G.units[i]
-					if o.alive and o.team ~= u.team and G.segDist(G.pos(o), base, to) <= o.radius + r * 0.4 + 1 then
+					if o.alive and o.team ~= u.team and G.hitDist(o, base, to) <= o.radius + r * 0.4 + 1 then
 						G.damage(u, o, item.d, { fx = item.fx, dir = dir, knock = 50, pos = G.pos(o) })
 					end
 				end

@@ -816,6 +816,64 @@ function G.segDist(p, a, b)
 	return (p - (a + ab * t)).Magnitude, t
 end
 
+-- distanza minima tra due segmenti [p1,q1] e [p2,q2]
+local function segSeg(p1, q1, p2, q2)
+	local d1 = q1 - p1
+	local d2 = q2 - p2
+	local r = p1 - p2
+	local a = d1:Dot(d1)
+	local e = d2:Dot(d2)
+	local f = d2:Dot(r)
+	local s, t
+	if a < 1e-6 and e < 1e-6 then
+		return r.Magnitude
+	end
+	if a < 1e-6 then
+		s = 0
+		t = math.clamp(f / e, 0, 1)
+	else
+		local c = d1:Dot(r)
+		if e < 1e-6 then
+			t = 0
+			s = math.clamp(-c / a, 0, 1)
+		else
+			local b = d1:Dot(d2)
+			local denom = a * e - b * b
+			if denom > 1e-6 then
+				s = math.clamp((b * f - c * e) / denom, 0, 1)
+			else
+				s = 0
+			end
+			t = (b * s + f) / e
+			if t < 0 then
+				t = 0
+				s = math.clamp(-c / a, 0, 1)
+			elseif t > 1 then
+				t = 1
+				s = math.clamp((b - c) / a, 0, 1)
+			end
+		end
+	end
+	return ((p1 + d1 * s) - (p2 + d2 * t)).Magnitude
+end
+
+-- distanza tra un segmento (raggio, proiettile, linea) e il corpo di un'unita' (dai piedi alla testa):
+-- cosi' un colpo mirato al busto di una creatura alta la prende anche se G.pos e' ai suoi piedi
+function G.hitDist(u, a, b)
+	local base, top
+	if u.isPlayer then
+		local p = G.pos(u)
+		base = p - Vector3.new(0, 2.5, 0)
+		top = p + Vector3.new(0, 1.5, 0)
+	else
+		local p = G.pos(u) + Vector3.new(0, u.hover or 0, 0)
+		local h = math.max((u.height or 4) - (u.radius or 1), 0.5)
+		base = p + Vector3.new(0, math.min(u.radius or 1, h), 0)
+		top = p + Vector3.new(0, h, 0)
+	end
+	return segSeg(a, b, base, top)
+end
+
 -- punto del terreno sotto (o vicino a) pos
 local groundParams = nil
 function G.ground(pos)

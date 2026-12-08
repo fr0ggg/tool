@@ -67,7 +67,7 @@ return function(G)
 				for i = 1, #G.units do
 					local o = G.units[i]
 					if o.alive and o.team ~= u.team and not o.untargetable then
-						local d = G.segDist(G.pos(o), from, to)
+						local d = G.hitDist(o, from, to)
 						if d <= o.radius + width * 0.6 + 0.5 then
 							hits = hits + 1
 							G.damage(u, o, item.d * 0.2 * (1 + 0.3 * (count - 1)), { fx = item.fx, dir = dir, knock = item.fx.knock and 10 or 3, pos = G.pos(o), noChain = (t % 1) > 0.25 })

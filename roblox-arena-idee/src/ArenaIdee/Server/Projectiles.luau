@@ -221,7 +221,7 @@ function Projectiles.move(p, dt)
 	for i = 1, #G.units do
 		local u = G.units[i]
 		if u.alive and u.team ~= team and not p.hit[u] and not u.untargetable then
-			local d = G.segDist(G.pos(u), old, new)
+			local d = G.hitDist(u, old, new)
 			if d <= p.radius + u.radius then
 				if hitUnit(p, u, G.pos(u)) then
 					p.pos = new
