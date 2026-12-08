@@ -829,6 +829,18 @@ def main():
 
     SCENES = set(re.findall(r"^H\.(\w+) = function", open(os.path.join(ROOT, "src", "ArenaIdee", "Client", "ArenaIdeeClient", "Scena.luau"), encoding="utf-8").read(), re.M))
 
+    ATKS = {"bite", "shoot", "fly", "tank", "cast", "decoy", "swarm", "heal"}
+    # nomi di azione usati per sbaglio come attacco degli aiutanti -> il tipo di aiutante piu' vicino
+    ATK_MAP = {}
+    for k in ("beam", "proj", "bounce", "meteor", "geyser", "drop_on", "lob", "rain", "strike", "breath", "spew", "chain", "orbit", "wave", "spit", "spray"):
+        ATK_MAP[k] = "shoot"
+    for k in ("dash", "charge", "leap", "punch", "kick", "grab", "block", "push", "pull", "slam", "spin", "stomp", "bite", "slash"):
+        ATK_MAP[k] = "tank" if k != "bite" else "bite"
+    for k in ("hex", "charm", "drain", "roar", "nova", "mine", "zone", "aura", "vortex", "freeze", "buff", "blink", "vanish"):
+        ATK_MAP[k] = "cast"
+    ATK_MAP["shield"] = "tank"
+    ATK_MAP["heal"] = "heal"
+
     def bad_sound(v):
         if not isinstance(v, str):
             return True
@@ -852,6 +864,10 @@ def main():
                 bad.append("%s: azione %s" % (id_, a[0]))
             if "look" in a[1] and a[1]["look"] not in LOOKS and a[1]["look"] != "spikes":
                 bad.append("%s: aspetto %s" % (id_, a[1]["look"]))
+            if "atk" in a[1] and a[1]["atk"] in ATK_MAP:
+                a[1]["atk"] = ATK_MAP[a[1]["atk"]]
+            if "atk" in a[1] and a[1]["atk"] not in ATKS:
+                bad.append("%s: attacco aiutante %s" % (id_, a[1]["atk"]))
             if "z" in a[1] and a[1]["z"] not in ZONES:
                 bad.append("%s: zona %s" % (id_, a[1]["z"]))
         for a in b.get("p", []):
