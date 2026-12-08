@@ -179,3 +179,25 @@ Il simulatore non sostituisce Roblox: fisica, rete, rendering e tempi veri non c
   pantaloni, basco, sombrero, anello, orecchino, rossetto, smalto, ago e rocchetto, rotolo di nastro,
   morsetto, secchio con strizzatore, spruzzino, calzino, bidone con ruote. Con la Toolbox molti di
   questi si risolvono direttamente con un modello pubblico.
+
+## 12. Aggiornamento: il gioco ora è PvP, e ci sono le mosse firma
+
+- **Il gioco è cambiato**: ora è un'arena PvP a turni con bot (lobby, 3-2-1, partita, podio).
+  Lo stato aggiornato e l'ordine delle prove in Studio sono in `docs/HANDOFF.md`, che vale più delle
+  sezioni 4 e 10 qui sopra. Il banco di prova è `node tools/sim/pvp.js` (`play.js` è ritirato).
+- **Comportamenti unici per ogni voce**: `Server/Behaviors.luau` + `Shared/Comportamenti/` (4953 voci).
+- **Firme**: `Server/Signatures.luau` contiene 50 firme semplici. Le **mosse firma** degli oggetti stella
+  sono in `Server/Firme/<id>.luau`, fatte con gli attrezzi di `Server/Scena.luau` (zampe che camminano,
+  coperchi che si aprono, fauci con `S.pose`, mobili che volano, fumetti, cutscene della telecamera).
+  Quando esistono, prendono il posto della firma semplice. Il manuale è `docs/FIRME.md`, e la lista dei 300
+  oggetti stella con l'idea di ognuno è in `tools/stelle/stelle.tsv` (spiegata in `docs/STELLE.md`).
+- **Cutscene**: il client (`Client/ArenaIdeeClient/Fx.luau`, evento "cine") muove la telecamera al
+  massimo per 2,2 s, solo per chi crea l'idea e al massimo una volta ogni 15 s. Si spengono con
+  `Config.Cinematics = false`.
+- **Contatore delle idee più scritte**: `Server/Conteggi.luau` salva nel DataStore `ArenaIdeeConteggi`
+  quante volte viene creata ogni voce (solo giocatori veri). In chat, `/topidee 30` (in Studio o come
+  proprietario del gioco) mostra le più scritte: così si scoprono i veri oggetti stella e si scrivono
+  prima le loro mosse firma. In Studio serve "Enable Studio Access to API Services".
+- **Da provare in Studio**: scrivi casa, drago, banana (cutscene, zampe di gallina, mobili che volano,
+  soffio di fuoco con le fauci aperte, bucce e boomerang). Controlla in Output la riga
+  `[ArenaIdee] pronto: ... N mosse firma`.
