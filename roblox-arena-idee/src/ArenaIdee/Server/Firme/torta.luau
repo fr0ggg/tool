@@ -34,14 +34,25 @@ return function(G, S)
 				local e = S.enemy(u, 40)
 				impact = e and S.ground(G.pos(e)) or S.ground(G.pos(u) + dir * 14)
 				S.warn(impact, 2.8, 0.6, CREAM)
-				S.fly(pie, S.cf(pie).Position, impact + UP * 2.5, 0.6, 4, function()
+				-- la torta vola verso la faccia (si vede arrivare per 0,6 s)
+				local from = S.cf(pie).Position
+				S.anim(0.6, function(a)
+					if not pie.Parent then
+						return
+					end
+					if e and e.alive and (S.ground(G.pos(e)) - impact).Magnitude < 10 then
+						impact = S.ground(G.pos(e))
+					end
+					local p = from:Lerp(impact + UP * 2.5, a) + UP * (4 * a * (1 - a) * 3)
+					S.place(pie, CFrame.lookAt(p, p + dir) * CFrame.Angles(a * 6, 0, 0))
+				end, function()
 					if not S.alive(rec) then
 						return
 					end
 					S.remove(pie)
 					S.fx("poof", { pos = impact + UP * 2.5, r = 3, c = CREAM })
 					S.show("label", impact + UP * 5, { tx = "SPLAT!", c = PINK })
-					local _, list = S.hit(u, impact + UP, 2.8, 7 * k, { fx = item.fx, knock = 8, bag = rec }) print("DBG pie", #list, k, impact, S.enemy(u, 40) and G.pos(S.enemy(u, 40)))
+					local _, list = S.hit(u, impact + UP, 2.8, 7 * k, { fx = item.fx, knock = 8, bag = rec })
 					victim = list[1] and list[1].u
 					for i = 1, #list do
 						local t = list[i].u
@@ -71,7 +82,7 @@ return function(G, S)
 							end
 						end)
 					end
-				end, 1)
+				end)
 			end },
 		})
 
@@ -165,7 +176,7 @@ return function(G, S)
 					end
 					local LEN = NLAYER * LH + 1
 					local tip = B + fall * LEN
-					print("DBG line", S.line(u, B + UP, tip + UP, 2.8, 11 * k, { fx = item.fx, knock = 40, stun = 0.5, bag = rec }), B, tip, S.enemy(u, 40) and G.pos(S.enemy(u, 40)))
+					S.line(u, B + UP, tip + UP, 2.8, 11 * k, { fx = item.fx, knock = 40, stun = 0.5, bag = rec })
 					S.shake((B + tip) / 2, 1.8)
 					S.show("props", (B + tip) / 2, { c = CREAM, c2 = PINK, mode = "ball", n = 10 })
 					S.show("label", (B + tip) / 2 + UP * 5, { tx = "CRASH DI PANNA!", c = PINK })

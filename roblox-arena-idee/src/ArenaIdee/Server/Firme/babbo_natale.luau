@@ -107,7 +107,7 @@ return function(G, S)
 						end
 						S.show("confetti", land + UP, { c = WRAP[i], c2 = GOLD, n = 14 })
 						S.show("label", land + UP * 3, { tx = "POP!", c = GOLD })
-						local n, list = S.hit(me, land, 3.5, 6 * k, { knock = 10, fx = item.fx, bag = rec })
+						local n, list = S.hit(me, land, 3.5, 6 * k, { knock = 10, fx = item.fx, bag = rec }); print("DBG land", land, G.pos(t), t.isPlayer, t.invulnerable, n, rec.sceneDmg)
 						for j = 1, #list do
 							local o = list[j].u
 							S.status(o, "glue", 1.6, 1, me)
