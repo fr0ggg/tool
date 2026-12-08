@@ -705,3 +705,65 @@ if Archivio and Archivio.load then
 		pcall(Archivio.load)
 	end)
 end
+
+---------------------------------------------------------------------
+-- aure (solo estetica): attributo "Aura" sul Player -> particelle intorno al personaggio
+---------------------------------------------------------------------
+local AURA_COLORS = {
+	leaf = { Color3.fromRGB(110, 230, 90), Color3.fromRGB(40, 150, 60) },
+	sparkle = { Color3.fromRGB(255, 255, 200), Color3.fromRGB(255, 220, 120) },
+	rainbow = { Color3.fromRGB(255, 80, 80), Color3.fromRGB(80, 160, 255) },
+	fire = { Color3.fromRGB(255, 200, 60), Color3.fromRGB(255, 60, 20) },
+	ghost = { Color3.fromRGB(210, 230, 255), Color3.fromRGB(140, 150, 200) },
+	stars = { Color3.fromRGB(255, 255, 255), Color3.fromRGB(140, 120, 255) },
+	gold = { Color3.fromRGB(255, 225, 90), Color3.fromRGB(255, 170, 30) },
+	ice = { Color3.fromRGB(200, 245, 255), Color3.fromRGB(90, 180, 255) },
+	storm = { Color3.fromRGB(230, 230, 255), Color3.fromRGB(120, 120, 255) },
+	galaxy = { Color3.fromRGB(190, 110, 255), Color3.fromRGB(40, 30, 120) },
+	hearts = { Color3.fromRGB(255, 140, 190), Color3.fromRGB(255, 60, 120) },
+	neon = { Color3.fromRGB(60, 255, 220), Color3.fromRGB(255, 60, 240) },
+	lava = { Color3.fromRGB(255, 140, 30), Color3.fromRGB(120, 20, 10) },
+	prism = { Color3.fromRGB(255, 255, 255), Color3.fromRGB(120, 255, 255) },
+}
+local function auraColors(id)
+	local c = AURA_COLORS[id]
+	if not c and string.sub(id, 1, 5) == "pass_" then
+		c = { Color3.fromRGB(255, 240, 160), Color3.fromRGB(120, 200, 255) }
+	end
+	return c or AURA_COLORS.sparkle
+end
+
+local function updateAuras()
+	for _, p in ipairs(Players:GetPlayers()) do
+		local id = p:GetAttribute("Aura") or ""
+		local char = p.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		if root then
+			local em = root:FindFirstChild("IdeaAura")
+			if id == "" then
+				if em then
+					em:Destroy()
+				end
+			elseif not em or em:GetAttribute("Id") ~= id then
+				if em then
+					em:Destroy()
+				end
+				local c = auraColors(id)
+				em = Instance.new("ParticleEmitter")
+				em.Name = "IdeaAura"
+				em:SetAttribute("Id", id)
+				em.Color = ColorSequence.new(c[1], c[2])
+				em.LightEmission = 0.8
+				em.Rate = 14
+				em.Lifetime = NumberRange.new(0.8, 1.4)
+				em.Speed = NumberRange.new(1, 2.5)
+				em.SpreadAngle = Vector2.new(180, 180)
+				em.Size = NumberSequence.new(0.35, 0)
+				em.Transparency = NumberSequence.new(0.2, 1)
+				em.Parent = root
+			end
+		end
+	end
+	task.delay(1, updateAuras)
+end
+task.delay(1, updateAuras)

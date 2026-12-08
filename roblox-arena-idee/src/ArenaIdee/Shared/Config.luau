@@ -108,4 +108,25 @@ Config.Codes = {
 	THANKYOU = { coins = 150, title = "Supporter", expires = 20271231 },
 }
 
+-- NEGOZIO ROBUX: gli id restano vuoti (0) finche' il proprietario non crea i prodotti sul sito.
+-- Con id 0 il bottone mostra "Coming soon" e non si compra niente. Niente di pagato cambia danni, vita o ricariche.
+-- Server privati (100 Robux) si attivano nelle impostazioni del gioco, non qui.
+Config.Products = {
+	passes = {
+		{ key = "vip", name = "VIP", price = 299, id = 0, desc = "Gold name tag, VIP title and gold aura" },
+		{ key = "coins2x", name = "2x Coins", price = 199, id = 0, desc = "Earn double coins forever" },
+		{ key = "favs", name = "+3 Favourite Slots", price = 149, id = 0, desc = "Keep 3 more favourite ideas" },
+		{ key = "effects", name = "Effects Pack", price = 249, id = 0, desc = "4 extra auras: ice, storm, galaxy, hearts" },
+		{ key = "ideapass", name = "Idea Pass", price = 399, id = 0, desc = "Exclusive auras at levels 5, 10, 15, 20, 25" },
+	},
+	products = {
+		{ key = "coins500", name = "500 Coins", price = 49, id = 0, coins = 500 },
+		{ key = "coins1200", name = "1200 Coins", price = 99, id = 0, coins = 1200 },
+		{ key = "coins3000", name = "3000 Coins", price = 199, id = 0, coins = 3000 },
+		{ key = "aura_neon", name = "Neon Aura", price = 49, id = 0, aura = "neon" },
+		{ key = "aura_lava", name = "Lava Aura", price = 79, id = 0, aura = "lava" },
+		{ key = "aura_prism", name = "Prism Aura", price = 99, id = 0, aura = "prism" },
+	},
+}
+
 return Config

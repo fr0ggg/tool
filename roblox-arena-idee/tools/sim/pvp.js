@@ -665,6 +665,40 @@ if (flag('--events')) {
   for (const w of ws.slice(0, 10)) console.log('  ' + w);
   process.exit(errors.size || ws.length ? 1 : 0);
 }
+// ------------------------------------------------------------ --store: negozio Robux (ricevute idempotenti, id vuoti)
+if (flag('--store')) {
+  run0(3);
+  const S = g('Shop');
+  const ps = g('players').get(players[0]);
+  ps.set('loaded', true);
+  const d = ps.get('data');
+  const out = [];
+  const prods = g('Config').get('Products').get('products');
+  const pack = prods.get(1);
+  const uid = players[0].props.get('UserId');
+  const info = (pid, rid) => { const t = new LuaTable(); t.set('PlayerId', uid); t.set('ProductId', pid); t.set('PurchaseId', rid); return t; };
+  const dec = (x) => (x && (x.name || x.Name)) || String(x);
+  let r;
+  guard(() => { r = B.call(S.get('processReceipt'), info(0, 'r0')); });
+  out.push('id vuoto: ' + dec(r));
+  pack.set('id', 1111);
+  const c0 = d.get('coins');
+  guard(() => { r = B.call(S.get('processReceipt'), info(1111, 'r1')); });
+  const r1 = dec(r);
+  guard(() => { r = B.call(S.get('processReceipt'), info(1111, 'r1')); });
+  out.push('ricevuta r1: ' + r1 + ', ripetuta: ' + dec(r) + ', monete +' + (d.get('coins') - c0) + ' (atteso 500)');
+  pack.set('id', 0);
+  const m0 = B.call(S.get('coinMul'), ps);
+  const pp = new LuaTable(); pp.set('coins2x', true); ps.set('passes', pp);
+  out.push('2x Coins: moltiplicatore ' + m0 + ' -> ' + B.call(S.get('coinMul'), ps));
+  for (const l of out) console.log('NEGOZIO: ' + l);
+  console.log(`ERRORI non catturati: ${errors.size}`);
+  for (const [m, e] of errors) console.log(`  x${e.n} ${m}`);
+  const ws = B.out.warns.filter((w) => String(w).includes('[ArenaIdee]'));
+  console.log(`ERRORI segnalati dal gioco ([ArenaIdee]): ${ws.length}`);
+  for (const w of ws.slice(0, 10)) console.log('  ' + w);
+  process.exit(errors.size || ws.length ? 1 : 0);
+}
 // ------------------------------------------------------------ --tutorial: onboarding della prima partita
 if (flag('--tutorial')) {
   run0(2);

@@ -168,6 +168,13 @@ come sopra: creature che si allontanano, armi, coppie già prese da una combo pr
   ReplicatedStorage.ArenaIdee -> conto alla rovescia vero nel pannello missioni. `Config.Codes` con scadenza
   AAAAMMGG (UTC), una volta per profilo (`data.codes`), casella "Enter code" in fondo allo SHOP.
   Test: `pvp.js --events`.
+- 14 [fatto in sim]: `Server/Shop.luau` + `Config.Products` (id tutti 0 = "SOON", nessun acquisto possibile
+  finché il proprietario non crea i prodotti). Pass: VIP 299 (titolo, aura oro), 2x Coins 199, +3 preferiti 149,
+  Effects Pack 249 (4 aure), Idea Pass 399 (aure esclusive ai livelli 5-25). Prodotti: monete 500/1200/3000
+  (49/99/199), aure 49/79/99. Server privati: si attivano nelle impostazioni del gioco. Niente tocca danni/vita/ricariche.
+  ProcessReceipt idempotente (ricevuta in data.products, conferma solo dopo `Progress.saveNow` riuscito).
+  Sezione STORE nello SHOP (si apre solo dal bottone), conferma con "Buy" e "No thanks" della stessa misura.
+  Le aure ora si vedono: attributo Aura sul Player -> particelle nel client. Test: `pvp.js --store`.
 
 ## Prossimo passo
 Riempire `tools/comportamenti/mano.txt` per le voci più popolari; più combo per categoria; rifinitura (bilanciamento firme, più firme per voci popolari).

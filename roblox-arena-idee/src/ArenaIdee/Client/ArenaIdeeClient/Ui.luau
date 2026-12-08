@@ -610,6 +610,9 @@ local function renderShop()
 	for id in pairs(owned) do
 		sig = sig .. id
 	end
+	for _, st in ipairs(type(state.store) == "table" and state.store or {}) do
+		sig = sig .. (st.owned and "1" or "0")
+	end
 	if sig == shopRendered then
 		return
 	end
@@ -638,6 +641,34 @@ local function renderShop()
 			end
 		end)
 	end
+	-- negozio Robux: solo estetica. Conferma con "No thanks" grande quanto "Buy".
+	local store = type(state.store) == "table" and state.store or {}
+	if #store > 0 then
+		text({ Size = UDim2.new(1, -8, 0, 30), LayoutOrder = 500, Text = "STORE  (cosmetic only - never affects damage or health)", TextColor3 = C.gold, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 22 }, list)
+	end
+	for i = 1, #store do
+		local st = store[i]
+		local row = panel({ Size = UDim2.new(1, -8, 0, 54), LayoutOrder = 500 + i, ZIndex = 21 }, list)
+		text({ Size = UDim2.new(0.58, 0, 0.5, 0), Position = UDim2.new(0.03, 0, 0.06, 0), Text = escape(st.name or ""), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 22 }, row)
+		text({ Size = UDim2.new(0.6, 0, 0.36, 0), Position = UDim2.new(0.03, 0, 0.58, 0), Text = escape(st.desc or ""), TextColor3 = Color3.fromRGB(200, 200, 225), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 22 }, row)
+		local label, col = "R$ " .. tostring(st.price), Color3.fromRGB(60, 200, 120)
+		if st.owned then
+			label, col = "OWNED", Color3.fromRGB(90, 90, 120)
+		elseif not st.ready then
+			label, col = "SOON", Color3.fromRGB(110, 100, 120)
+		end
+		local key = st.key
+		button({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(0.98, 0, 0.5, 0), Size = UDim2.fromScale(0.34, 0.74), BackgroundColor3 = col, Text = label, ZIndex = 22 }, row, function()
+			if st.owned then
+				return
+			end
+			Ui.confirmBuy(st, function()
+				if cb.shop then
+					cb.shop("store", key)
+				end
+			end)
+		end)
+	end
 	-- codici (Config.Codes sul server)
 	local codeRow = panel({ Size = UDim2.new(1, -8, 0, 46), LayoutOrder = 999, ZIndex = 21 }, list)
 	local codeBox = new("TextBox", { Size = UDim2.new(0.58, 0, 0.7, 0), Position = UDim2.new(0.03, 0, 0.15, 0), BackgroundColor3 = Color3.fromRGB(250, 248, 255), Font = BODY, TextScaled = true, TextColor3 = C.ink, PlaceholderText = "Enter code", Text = "", ClearTextOnFocus = false, ZIndex = 22 }, codeRow)
@@ -647,6 +678,28 @@ local function renderShop()
 			cb.shop("code", codeBox.Text)
 			codeBox.Text = ""
 		end
+	end)
+end
+
+-- conferma d'acquisto: due bottoni uguali, nessun conto alla rovescia
+local confirmFrame
+function Ui.confirmBuy(st, onBuy)
+	if confirmFrame then
+		confirmFrame:Destroy()
+	end
+	local f = panel({ Name = "Confirm", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.3, 0.26), ZIndex = 40 }, gui)
+	new("UISizeConstraint", { MinSize = Vector2.new(260, 160), MaxSize = Vector2.new(420, 240) }, f)
+	confirmFrame = f
+	text({ Size = UDim2.new(0.9, 0, 0.3, 0), Position = UDim2.new(0.05, 0, 0.06, 0), Font = TITLE, Text = escape(st.name or ""), TextColor3 = C.gold, ZIndex = 41 }, f)
+	text({ Size = UDim2.new(0.9, 0, 0.22, 0), Position = UDim2.new(0.05, 0, 0.38, 0), Text = "R$ " .. tostring(st.price) .. "  -  " .. escape(st.desc or ""), ZIndex = 41 }, f)
+	button({ Position = UDim2.new(0.05, 0, 0.66, 0), Size = UDim2.fromScale(0.42, 0.26), BackgroundColor3 = Color3.fromRGB(60, 200, 120), Text = "Buy", ZIndex = 41 }, f, function()
+		f:Destroy()
+		confirmFrame = nil
+		onBuy()
+	end)
+	button({ Position = UDim2.new(0.53, 0, 0.66, 0), Size = UDim2.fromScale(0.42, 0.26), BackgroundColor3 = Color3.fromRGB(110, 100, 140), Text = "No thanks", ZIndex = 41 }, f, function()
+		f:Destroy()
+		confirmFrame = nil
 	end)
 end
 
@@ -689,7 +742,7 @@ local function buildMenu()
 		missionLines[i] = text({ Name = "M" .. i, Position = UDim2.new(0, 6, (i - 1) / 7, 2), Size = UDim2.new(1, -12, 1 / 7, -2), Text = "", TextXAlignment = Enum.TextXAlignment.Left }, missionsPanel)
 	end
 	missionLines[1].TextColor3 = C.gold
-	shopFrame = sheet("Shop", "FINISHER SHOP")
+	shopFrame = sheet("Shop", "SHOP")
 	diaryFrame = sheet("Diary", "IDEA INDEX")
 	diaryFrame.Sub.Text = "Every new idea you create: +coins (rarer = more)"
 	Ui._menu = { shop = shopBtn, diary = diaryBtn }

@@ -272,6 +272,7 @@ local function applyTitle(ps)
 		pcall(function()
 			ps.player:SetAttribute("Title", ps.data.title or "")
 			ps.player:SetAttribute("Level", ps.data.level)
+			ps.player:SetAttribute("Aura", ps.data.cosmetics.aura or "")
 		end)
 	end
 end
@@ -409,6 +410,31 @@ function Progress.save(ps, release)
 	else
 		task.spawn(write)
 	end
+end
+
+-- salva SUBITO e dice se e' andata (per gli acquisti: si conferma solo dopo aver salvato)
+function Progress.saveNow(ps)
+	local data = ps.data
+	if not data or ps.loadFailed or not ps.loaded then
+		return false
+	end
+	if not store or not isReal(ps) then
+		return true -- niente DataStore (Studio senza API): resta in memoria
+	end
+	local key = keyOf(ps)
+	local copy = plain(data)
+	local mine = false
+	local ok = pcall(function()
+		store:UpdateAsync(key, function(old)
+			if type(old) == "table" and type(old.lock) == "table" and old.lock.job ~= jobId and ostime() - (old.lock.t or 0) < LOCK_TTL then
+				return nil
+			end
+			mine = true
+			copy.lock = { job = jobId, t = ostime() }
+			return copy
+		end)
+	end)
+	return ok and mine
 end
 
 function Progress.release(ps)
@@ -721,6 +747,10 @@ function Progress.stateFields(ps, t)
 	end
 	t.unlocks = un
 	t.aura = d.cosmetics.aura
+	t.cosmetics = d.cosmetics.owned
+	if G.Shop and G.Shop.stateFields then
+		pcall(G.Shop.stateFields, ps, t)
+	end
 	if G.Missions and G.Missions.stateFields then
 		pcall(G.Missions.stateFields, ps, t)
 	end
@@ -787,6 +817,7 @@ function Progress.request(player, action, id)
 		if ps.unit and ps.unit.model then
 			ps.unit.model:SetAttribute("Aura", d.cosmetics.aura or "")
 		end
+		applyTitle(ps)
 		sendState(ps)
 		return
 	elseif action == "tutorial" then

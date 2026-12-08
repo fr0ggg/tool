@@ -746,6 +746,7 @@ class Env {
     M['Workspace.GetServerTimeNow'] = (env) => [env.clock + 5000];
 
     // Players
+    M['Players.GetPlayerByUserId'] = (env, s, a) => [env.services.Players.children.find((c) => c.className === 'Player' && c.props.get('UserId') === a[0])];
     M['Players.GetPlayers'] = (env) => [LuaTable.fromArray(env.services.Players.children.filter((c) => c.className === 'Player'))];
     M['Players.GetPlayerFromCharacter'] = (env, s, a) => [env.services.Players.children.find((p) => p.className === 'Player' && p.props.get('Character') === a[0])];
     M['Players.CreateHumanoidModelFromDescriptionAsync'] = (env, s, a, vm) => {
