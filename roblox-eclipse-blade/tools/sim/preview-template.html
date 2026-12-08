@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Eclipse Blade — anteprima</title>
-<meta name="claude:search" content="Anteprima riproducibile della scena Eclipse Blade, una mossa finale con la spada per Roblox lunga circa dodici secondi. Mostra coreografia, inquadrature, tempi e impact frame ricostruiti eseguendo gli script veri in un Roblox simulato. Si può mettere in pausa, avanzare un fotogramma alla volta, cambiare velocità e muovere la camera.">
+<meta name="claude:search" content="Anteprima riproducibile delle mosse di Eclipse Blade, un set di attacchi cinematografici con la spada per Roblox. Per ogni mossa mostra coreografia, inquadrature, tempi e impact frame ricostruiti eseguendo gli script veri in un Roblox simulato. Si sceglie la mossa da un menu, si può mettere in pausa, avanzare un fotogramma alla volta, cambiare velocità e muovere la camera.">
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -26,12 +26,16 @@
   summary { cursor: pointer; font-weight: 600; }
   li { margin: 4px 0; }
   .note { color: #a9a6b8; font-size: 13.5px; }
+  #moverow { margin: 0 0 10px; }
+  #moverow label { color: #a9a6b8; font-size: 13.5px; }
+  #move { flex: 1 1 200px; max-width: 420px; font-weight: 600; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Eclipse Blade — anteprima della scena</h1>
+  <h1>Eclipse Blade — anteprima delle mosse</h1>
   <p class="sub">Ricostruzione semplificata fatta girando gli script veri in un Roblox simulato. Personaggi a blocchi, niente texture: serve a vedere coreografia, camera, tempi e impact frame. In Studio l'aspetto sarà quello di Roblox.</p>
+  <div class="row" id="moverow"><label for="move">Mossa</label><select id="move" aria-label="Mossa"></select></div>
   <div id="stage"><canvas id="c" width="1280" height="720"></canvas><div id="msg">Carico la scena…</div></div>
   <input id="seek" type="range" min="0" max="100" value="0" step="1" aria-label="Posizione nella scena">
   <div class="row">
@@ -53,7 +57,7 @@
     </ul>
   </details>
 </main>
-<script id="data" type="application/octet-stream">/*DATA*/</script>
+/*DATA*/
 <script>
 'use strict';
 (function () {
@@ -556,7 +560,7 @@ function draw(fi) {
 }
 
 // ---------------------------------------------------------------- interfaccia
-const ui = { seek: document.getElementById('seek'), play: document.getElementById('play'), prev: document.getElementById('prev'), next: document.getElementById('next'), speed: document.getElementById('speed'), mode: document.getElementById('mode'), time: document.getElementById('time'), beat: document.getElementById('beat'), msg: document.getElementById('msg') };
+const ui = { move: document.getElementById('move'), moverow: document.getElementById('moverow'), seek: document.getElementById('seek'), play: document.getElementById('play'), prev: document.getElementById('prev'), next: document.getElementById('next'), speed: document.getElementById('speed'), mode: document.getElementById('mode'), time: document.getElementById('time'), beat: document.getElementById('beat'), msg: document.getElementById('msg') };
 const player = { frame: 0, playing: false, acc: 0, last: 0, first: 0, lastFrame: 0 };
 function show(fi) {
   player.frame = Math.max(player.first, Math.min(player.lastFrame, Math.round(fi)));
@@ -610,15 +614,29 @@ canvas.addEventListener('pointermove', (e) => {
 canvas.addEventListener('pointerup', () => { drag = null; });
 canvas.addEventListener('wheel', (e) => { if (view.mode === 'orbit') { e.preventDefault(); view.dist = Math.max(8, Math.min(90, view.dist * (e.deltaY > 0 ? 1.1 : 0.9))); if (REC && !player.playing) show(player.frame); } }, { passive: false });
 
-async function load() {
-  const b64 = document.getElementById('data').textContent.trim();
-  const bin = atob(b64);
+const blocks = [...document.querySelectorAll('script.data')];
+for (const el of blocks) {
+  const o = document.createElement('option');
+  o.value = el.dataset.id;
+  o.textContent = el.dataset.name || el.dataset.id;
+  ui.move.appendChild(o);
+}
+if (blocks.length < 2) ui.moverow.style.display = 'none';
+let ticking = false;
+async function load(id) {
+  const el = blocks.find((b) => b.dataset.id === id) || blocks[0];
+  setPlaying(false);
+  ui.msg.style.display = 'flex';
+  ui.msg.textContent = 'Carico la scena…';
+  const bin = atob(el.textContent.trim());
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   if (typeof DecompressionStream === 'undefined') throw new Error('Questo browser è troppo vecchio per aprire l\'anteprima.');
   const text = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'))).text();
   REC = JSON.parse(text);
   partDefs = REC.partDefs;
+  resetSim();
+  ui.move.value = el.dataset.id;
   // taglia i tempi morti: da poco prima dell'inizio a poco dopo la fine
   const fr = REC.frames;
   let a = fr.findIndex((f) => f.gui || f.cc), b = fr.length - 1;
@@ -633,9 +651,11 @@ async function load() {
   if (ca && ct) view.base = Math.atan2(ca[0] - ct[0], ca[2] - ct[2]);
   ui.msg.style.display = 'none';
   show(player.first);
-  requestAnimationFrame(tick);
+  if (!ticking) { ticking = true; requestAnimationFrame(tick); }
 }
-window.EB = { ready: load().catch((e) => { ui.msg.textContent = e.message; throw e; }), show, view, player, get rec() { return REC; }, canvas };
+const fail = (e) => { ui.msg.style.display = 'flex'; ui.msg.textContent = e.message; throw e; };
+ui.move.addEventListener('change', () => { load(ui.move.value).catch(fail); });
+window.EB = { ready: load(new URLSearchParams(location.search).get('m') || (blocks[0] && blocks[0].dataset.id)).catch(fail), load, show, view, player, get rec() { return REC; }, canvas, moves: blocks.map((b) => b.dataset.id) };
 })();
 </script>
 </body>

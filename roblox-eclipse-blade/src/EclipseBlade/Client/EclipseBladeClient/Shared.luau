@@ -10,7 +10,7 @@ local Shared = {}
 Shared.Root = root
 Shared.Config = require(shared:WaitForChild("Config"))
 Shared.Timeline = require(shared:WaitForChild("Timeline"))
-Shared.Choreography = require(shared:WaitForChild("Choreography"))
-Shared.ImpactFrameData = require(shared:WaitForChild("ImpactFrameData"))
+Shared.MoveKit = require(shared:WaitForChild("MoveKit"))
+Shared.Moves = require(shared:WaitForChild("MoveList"))
 
 return Shared

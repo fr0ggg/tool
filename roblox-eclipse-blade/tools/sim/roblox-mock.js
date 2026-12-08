@@ -552,8 +552,15 @@ class Env {
     };
     M['Instance.GetAttribute'] = (env, s, a, vm) => [s.attrs.get(str(a[0], 'GetAttribute', vm))];
     M['Instance.SetAttribute'] = (env, s, a, vm) => {
-      s.attrs.set(str(a[0], 'SetAttribute', vm), a[1]);
+      const key = str(a[0], 'SetAttribute', vm);
+      const old = s.attrs.get(key);
+      s.attrs.set(key, a[1]);
+      if (old !== a[1]) {
+        s.signal('AttributeChanged').fire(key);
+        if (s.signals.has('attr:' + key)) s.signals.get('attr:' + key).fire();
+      }
     };
+    M['Instance.GetAttributeChangedSignal'] = (env, s, a, vm) => [s.signal('attr:' + str(a[0], 'GetAttributeChangedSignal', vm))];
     M['Instance.Clone'] = (env, s) => [env.clone(s)];
 
     M['ServiceProvider.GetService'] = (env, s, a, vm) => {

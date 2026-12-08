@@ -1,5 +1,5 @@
 --[[
-	CameraDirector: camera cinematografica guidata dai keyframe di Choreography.Camera.
+	CameraDirector: camera cinematografica guidata dai keyframe "Camera" della mossa.
 	- stacchi netti (e = "hold") e movimenti morbidi
 	- scossoni (trauma) e offset per-frame degli impact frames
 	- restituisce la camera al giocatore a fine scena
@@ -7,7 +7,6 @@
 
 local Shared = require(script.Parent.Shared)
 local Timeline = Shared.Timeline
-local Choreography = Shared.Choreography
 
 local CameraDirector = {}
 
@@ -25,8 +24,9 @@ function CameraDirector.new(ctx)
 	}
 	camera.CameraType = Enum.CameraType.Scriptable
 
-	local keys = Choreography.Camera
-	local beats = Choreography.Beats
+	local move = ctx.move
+	local keys = move.Camera
+	local beats = move.Beats
 	local trauma = 0
 	local released = false
 
@@ -98,7 +98,7 @@ function CameraDirector.new(ctx)
 		-- uscita: torna dietro all'attaccante
 		if ct > beats.release then
 			local x = Timeline.ease("sineInOut", math.min((ct - beats.release) / (beats.finish - beats.release), 1))
-			local e = Choreography.EndAttacker
+			local e = move.EndAttacker
 			local back = ctx.stage:PointToWorldSpace(Vector3.new(e[1], e[2] + 6.5, e[3] + 12))
 			local at = ctx.stage:PointToWorldSpace(Vector3.new(e[1], e[2] + 3.5, e[3]))
 			cf = cf:Lerp(CFrame.lookAt(back, at), x)

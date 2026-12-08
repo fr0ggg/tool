@@ -24,6 +24,8 @@ const quiet = args.includes('--quiet');
 const useR6 = args.includes('--r6'); // attaccante con rig R6 (solo movimento del corpo intero)
 const twice = args.includes('--twice'); // usa la mossa due volte di fila (pulizia + ricarica)
 const configOverride = JSON.parse(opt('--config', '{}')); // es. --config '{"ReducedFlashing":true}'
+const moveId = opt('--move', 'Eclipse'); // quale mossa provare
+const doCheck = args.includes('--check'); // controlli "a occhio" automatici: piedi, camera, inquadratura
 
 
 const SRC = opt('--src', null) ? path.resolve(opt('--src', null)) : path.resolve(__dirname, '../../src');
@@ -43,50 +45,21 @@ installStdlib(vm, {
 });
 env = new Env(vm, defsPath);
 
-// ------------------------------------------------------------------ albero dei sorgenti (regole di Rojo)
-function buildTree(dir, name) {
-  const entries = fs.readdirSync(dir).sort();
-  let inst;
-  const initFile = entries.find((e) => /^init(\.server|\.client)?\.luau$/.test(e));
-  if (initFile) {
-    const cls = initFile === 'init.server.luau' ? 'Script' : initFile === 'init.client.luau' ? 'LocalScript' : 'ModuleScript';
-    inst = new Instance(env, cls);
-    inst.source = fs.readFileSync(path.join(dir, initFile), 'utf8');
-    inst.chunkName = path.relative(SRC, path.join(dir, initFile));
-  } else {
-    inst = new Instance(env, 'Folder');
-  }
-  inst.name = name;
-  for (const e of entries) {
-    if (e === initFile) continue;
-    const full = path.join(dir, e);
-    if (fs.statSync(full).isDirectory()) buildTree(full, e).setParent(inst);
-    else if (e.endsWith('.luau')) {
-      const m = new Instance(env, 'ModuleScript');
-      m.name = e.replace(/\.luau$/, '');
-      m.source = fs.readFileSync(full, 'utf8');
-      m.chunkName = path.relative(SRC, full);
-      m.setParent(inst);
-    }
-  }
-  return inst;
-}
-
-// ------------------------------------------------------------------ require / avvio script
+// ------------------------------------------------------------------ albero dei sorgenti / require
+const tree = require('./tree.js');
+const buildTree = (dir, name) => tree.buildTree(env, SRC, dir, name);
 function makeRequire(cache) {
-  const req = (a) => {
-    const mod = a[0];
-    if (!(mod instanceof Instance) || mod.className !== 'ModuleScript') vm.error(`require: atteso un ModuleScript, trovato ${tostr(mod)}`);
-    if (cache.has(mod)) return [cache.get(mod)];
-    const where = vm.where;
-    const fn = vm.load(mod.source, mod.chunkName, { script: mod, require: req });
-    const r = fn([]);
-    vm.where = where;
-    if (!r || r[0] === undefined) vm.error(`Module code did not return exactly one value (${mod.fullName()})`);
-    cache.set(mod, r[0]);
-    return [r[0]];
-  };
-  return req;
+  return tree.makeRequire(vm, cache, (mod, value) => {
+    if (mod.name === 'Config' && value instanceof LuaTable) {
+      for (const k of Object.keys(configOverride)) {
+        if (value.get(k) === undefined) problems.push(`--config: "${k}" non esiste in Config`);
+        value.set(k, configOverride[k]);
+      }
+      // la mossa in prova deve essere tra quelle attive
+      const moves = value.get('Moves');
+      if (moves instanceof LuaTable && !moves.arr.includes(moveId)) moves.arr.push(moveId);
+    }
+  });
 }
 function runScript(inst, cache) {
   const fn = vm.load(inst.source, inst.chunkName, { script: inst, require: makeRequire(cache) });
@@ -172,29 +145,27 @@ for (const s of env.services.StarterPlayer.child('StarterPlayerScripts').childre
 const localScripts = player.descendants().filter((d) => d.className === 'LocalScript');
 if (localScripts.length !== 2) problems.push(`attese 2 copie dello script del giocatore, trovate ${localScripts.length}`);
 for (const ls of localScripts) guard(`client (${ls.fullName()})`, () => runScript(ls, clientCache));
-if (env.actions.size !== 1) problems.push(`attesa 1 azione registrata, trovate ${env.actions.size}`);
-
-for (const cache of [serverCache, clientCache]) {
-  for (const [mod, value] of cache) {
-    if (mod.name === 'Config' && value instanceof LuaTable) for (const k of Object.keys(configOverride)) {
-      if (value.get(k) === undefined) problems.push(`--config: "${k}" non esiste in Config`);
-      value.set(k, configOverride[k]);
-    }
-  }
-}
+if (env.actions.size !== 3) problems.push(`attese 3 azioni registrate (usa, precedente, successiva), trovate ${env.actions.size}`);
 
 // tempo di coreografia (quello dei keyframe) per ogni fotogramma registrato
 let sceneT0 = null;
 let holds = null;
 let toChoreo = null;
+let moveTable = null;
+let sampleVec = null;
 for (const [mod, value] of clientCache) {
   if (mod.name === 'Shared' && value instanceof LuaTable) {
     const TL = value.get('Timeline');
-    const CH = value.get('Choreography');
-    const IF = value.get('ImpactFrameData');
-    if (TL && CH && IF) {
-      holds = vm.call(CH.get('buildHolds'), [IF])[0];
+    const MV = value.get('Moves');
+    if (TL && MV) {
+      const move = vm.call(MV.get('get'), [moveId])[0];
+      if (!move) problems.push(`la mossa "${moveId}" non esiste o non si carica`);
+      else {
+        holds = move.get('Holds');
+        moveTable = move;
+      }
       toChoreo = TL.get('toChoreo');
+      sampleVec = TL.get('sampleVec');
     }
   }
 }
@@ -203,6 +174,90 @@ const choreoTime = () => {
   return vm.call(toChoreo, [holds, Math.max(0, env.clock - sceneT0)])[0];
 };
 const recorder = recordPath ? require('./record.js').create(env, { character, getDummy: () => ws.child('Manichino'), playerGui, choreoTime }) : null;
+
+// ------------------------------------------------------------------ controlli automatici (--check)
+const checkNotes = new Map(); // messaggio -> [{ ct, v }]
+function noteCheck(key, ct, v) {
+  if (!checkNotes.has(key)) checkNotes.set(key, []);
+  checkNotes.get(key).push({ ct, v });
+}
+function lowestOf(model, skip) {
+  let low = Infinity;
+  for (const d of model.descendants()) {
+    if (!d.isA('BasePart') || d.name === 'HumanoidRootPart' || /^Energy/.test(d.name) || d.get('Transparency') >= 0.99) continue;
+    if (skip && skip.some((m) => d === m || d.isDescendantOf(m))) continue;
+    const sz = d.get('Size');
+    const y = d.cf.p.y - (Math.abs(d.cf.m[3]) * sz.x + Math.abs(d.cf.m[4]) * sz.y + Math.abs(d.cf.m[5]) * sz.z) / 2;
+    if (y < low) low = y;
+  }
+  return low;
+}
+function trackY(name, ct) {
+  const out = new LuaTable();
+  vm.call(sampleVec, [moveTable.get(name), ct, 'pos', out]);
+  return out.arr[1];
+}
+function runChecks() {
+  if (!moveTable || sceneT0 === null) return;
+  const ct = choreoTime();
+  const duration = moveTable.get('Duration');
+  if (!(ct > 0.02) || ct >= duration - 0.02) return;
+  if (env.camera.get('CameraType').name !== 'Scriptable') return;
+  const dummyNow = ws.child('Manichino');
+  const who = [['A', character, 'AttackerRoot'], ['T', dummyNow, 'TargetRoot']];
+  const cam = env.camera.cf;
+  const fov = env.camera.get('FieldOfView');
+  const tanV = Math.tan((fov * Math.PI) / 360);
+  const tanH = tanV * (16 / 9);
+  const inside = {};
+  for (const [tag, model, track] of who) {
+    if (!model) continue;
+    const swords = model.children.filter((c) => /^EclipseBladeSword/.test(c.name));
+    const low = lowestOf(model, swords);
+    const rootY = trackY(track, ct);
+    if (low < -0.25) noteCheck(`${tag}: corpo sotto terra`, ct, low);
+    if (rootY <= 0.02 && low > 0.3 && low !== Infinity) noteCheck(`${tag}: sospeso ma la traccia dice "a terra"`, ct, low);
+    for (const sw of swords) {
+      if (!sw.descendants().some((d) => d.isA('BasePart') && /Blade|Tip/.test(d.name) && d.get('Transparency') < 0.5)) continue;
+      const lowS = lowestOf(sw, null);
+      if (lowS < -0.35) noteCheck(`${tag}: ${sw.name === 'EclipseBladeSword2' ? 'seconda spada' : 'spada'} dentro il terreno`, ct, lowS);
+    }
+    const torso = model.child('UpperTorso') || model.child('Torso');
+    if (!torso) continue;
+    const dx = torso.cf.p.x - cam.p.x, dy = torso.cf.p.y - cam.p.y, dz = torso.cf.p.z - cam.p.z;
+    const dist = Math.hypot(dx, dy, dz);
+    if (dist < 2.2) noteCheck(`camera troppo vicina a ${tag}`, ct, dist);
+    const cx = cam.m[0] * dx + cam.m[3] * dy + cam.m[6] * dz;
+    const cy = cam.m[1] * dx + cam.m[4] * dy + cam.m[7] * dz;
+    const cz = -(cam.m[2] * dx + cam.m[5] * dy + cam.m[8] * dz);
+    inside[tag] = cz > 0.5 && Math.abs(cx / cz) < tanH * 1.0 && Math.abs(cy / cz) < tanV * 1.0;
+    if (!inside[tag]) noteCheck(`${tag} fuori inquadratura`, ct, 0);
+  }
+  if (inside.A === false && inside.T === false) noteCheck('NESSUNO dei due in inquadratura', ct, 0);
+  if (cam.p.y < 0.35) noteCheck('camera sotto terra', ct, cam.p.y);
+}
+function checkReport() {
+  const lines = [];
+  for (const [key, list] of checkNotes) {
+    const minDur = /inquadratura/.test(key) ? 0.3 : 0.1;
+    let start = 0;
+    const flush = (a, b) => {
+      const seg = list.slice(a, b + 1);
+      const dur = seg[seg.length - 1].ct - seg[0].ct;
+      if (dur < minDur && seg.length < 8) return;
+      const worst = /sospeso/.test(key) ? Math.max(...seg.map((e) => e.v)) : Math.min(...seg.map((e) => e.v));
+      lines.push([seg[0].ct, `  c${seg[0].ct.toFixed(2)}–${seg[seg.length - 1].ct.toFixed(2)}  ${key}${/inquadratura/.test(key) ? '' : ` (${worst.toFixed(2)})`}`]);
+    };
+    for (let i = 1; i <= list.length; i++) {
+      if (i === list.length || list[i].ct - list[i - 1].ct > 0.06) {
+        flush(start, i - 1);
+        start = i;
+      }
+    }
+  }
+  lines.sort((a, b) => a[0] - b[0]);
+  return lines.map((l) => l[1]);
+}
 
 const DT = 1 / 60;
 let frames = 0;
@@ -221,9 +276,15 @@ while (!fatal) {
     env.frame(DT, recorder ? () => recorder.capture(frames) : null);
   });
   if (!ok) fatal = true;
+  if (doCheck && ok) runChecks();
   if (!triggered && env.clock >= 0.5) {
     triggered = true;
     guard('pressione del tasto', () => {
+      // scelta della mossa: prima con il tasto "successiva", poi (se serve) con l'attributo
+      const nextAction = env.actions.get('EclipseBladeNext');
+      if (nextAction) vm.call(nextAction.fn, ['EclipseBladeNext', env.enumItem('UserInputState', 'Begin'), undefined]);
+      env.methods['Instance.SetAttribute'](env, player, ['EclipseBladeMove', moveId], vm);
+      if (player.attrs.get('EclipseBladeMove') !== moveId) throw new LuaError('la mossa scelta non e\' ' + moveId);
       const action = env.actions.get('EclipseBlade');
       if (!action) throw new LuaError('azione EclipseBlade non registrata');
       vm.call(action.fn, ['EclipseBlade', env.enumItem('UserInputState', 'Begin'), undefined]);
@@ -279,7 +340,7 @@ if (!fatal && sceneEndedAt !== null) {
   for (const d of env.services.Lighting.children) leftovers.push(`Lighting: ${d.className} ${d.name}`);
   const expectedWs = new Set(['Camera', 'Baseplate', 'Tester', 'Manichino']);
   for (const d of ws.children) if (!expectedWs.has(d.name)) leftovers.push(`Workspace: ${d.className} ${d.name} (${d.descendants().length} discendenti)`);
-  for (const d of playerGui.children) if (d.name !== 'EclipseBladeLoader') leftovers.push(`PlayerGui: ${d.className} ${d.name}`);
+  for (const d of playerGui.children) if (d.name !== 'EclipseBladeLoader' && d.name !== 'EclipseBladeHud') leftovers.push(`PlayerGui: ${d.className} ${d.name}`);
   if (leftovers.length) problems.push('cose rimaste in giro dopo la scena:\n    ' + leftovers.join('\n    '));
   if (env.renderSteps.length) problems.push('render step ancora collegati: ' + env.renderSteps.map((r) => r.name).join(', '));
   const camType = env.camera.get('CameraType');
@@ -317,6 +378,10 @@ if (recorder) {
 }
 
 console.log(report.join('\n'));
+if (doCheck) {
+  const lines = checkReport();
+  console.log(lines.length ? `\nCONTROLLI (${lines.length} avvisi, tempi di coreografia):\n` + lines.join('\n') : '\nCONTROLLI: niente da segnalare.');
+}
 if (problems.length) {
   console.log(`\nPROBLEMI (${problems.length}):`);
   for (const p of problems) console.log('  - ' + p);

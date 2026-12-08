@@ -9,16 +9,30 @@ local Config = {}
 ---------------------------------------------------------------------
 -- INPUT
 ---------------------------------------------------------------------
-Config.Key = Enum.KeyCode.E -- tasto da PC
+Config.Key = Enum.KeyCode.E -- tasto da PC: usa la mossa scelta
 Config.GamepadKey = Enum.KeyCode.ButtonY -- tasto da controller
-Config.ButtonTitle = "ECLISSE" -- scritta sul bottone touch (telefono)
+Config.PrevKey = Enum.KeyCode.Q -- mossa precedente
+Config.NextKey = Enum.KeyCode.R -- mossa successiva
+Config.GamepadPrevKey = Enum.KeyCode.DPadLeft
+Config.GamepadNextKey = Enum.KeyCode.DPadRight
+Config.ShowMoveBar = true -- barra in basso con il nome della mossa e le frecce (serve su telefono)
+
+---------------------------------------------------------------------
+-- MOSSE
+-- Quali mosse si possono usare e in che ordine. Togli una riga per disattivarla.
+-- La prima e' quella scelta all'inizio.
+---------------------------------------------------------------------
+Config.Moves = {
+	"Eclipse", -- Lama dell'Eclissi
+}
 
 ---------------------------------------------------------------------
 -- GAMEPLAY
 ---------------------------------------------------------------------
 Config.Range = 70 -- distanza massima dal bersaglio (studs)
 Config.Cooldown = 15 -- secondi tra un uso e l'altro
-Config.TotalDamage = 100 -- danno totale della mossa (100 = uccide un Humanoid normale)
+Config.TotalDamage = 100 -- danno totale di una mossa (100 = uccide un Humanoid normale)
+Config.DamageByMove = {} -- danno diverso per una mossa sola, es. { Eclipse = 60 }
 Config.CanTargetPlayers = true -- false = colpisce solo gli NPC
 Config.ProtectDuringCutscene = true -- ForceField invisibile su entrambi mentre dura la scena
 Config.SpawnTestDummy = true -- crea un manichino di prova vicino allo spawn (mettilo false nel gioco vero)
@@ -35,6 +49,8 @@ Config.Sounds = true
 
 ---------------------------------------------------------------------
 -- COLORI
+-- Questi sono i colori della Lama dell'Eclissi e quelli di riserva.
+-- Ogni altra mossa ha la sua tavolozza in cima al suo file (Shared/Moves/...).
 ---------------------------------------------------------------------
 Config.Palette = {
 	Core = Color3.fromRGB(255, 255, 255), -- cuore dei fendenti

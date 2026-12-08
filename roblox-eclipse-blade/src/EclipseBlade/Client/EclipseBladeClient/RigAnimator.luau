@@ -27,6 +27,7 @@ local MOTORS = {
 	LK = "LeftKnee",
 	LA = "LeftAnkle",
 	G = "EclipseGrip",
+	G2 = "EclipseGrip2",
 }
 
 local IDENTITY = CFrame.new()
@@ -75,6 +76,10 @@ function RigAnimator.new(character)
 		return character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm")
 	end
 
+	function self.leftHand()
+		return character:FindFirstChild("LeftHand") or character:FindFirstChild("Left Arm")
+	end
+
 	-- centro del busto, per camera ed effetti
 	function self.center()
 		local torso = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
@@ -98,7 +103,7 @@ function RigAnimator.new(character)
 	end
 
 	-- rootCF = dove dovrebbe trovarsi l'HumanoidRootPart (mondo)
-	-- pose   = tabella giunto -> {x, y, z} in gradi
+	-- pose   = tabella giunto -> {x, y, z} in gradi (+ Gcf / G2cf: CFrame delle impugnature)
 	function self.apply(rootCF, pose)
 		if not self.alive() then
 			return
@@ -115,9 +120,12 @@ function RigAnimator.new(character)
 		if not isR15 then
 			-- R6: i giunti hanno assi diversi, muovo solo il corpo intero
 			local grip = motors.EclipseGrip
-			local g = pose.G
-			if grip and grip.Parent and g then
-				grip.Transform = CFrame.fromEulerAnglesYXZ(rad(g[1]), rad(g[2]), rad(g[3]))
+			if grip and grip.Parent and pose.Gcf then
+				grip.Transform = pose.Gcf
+			end
+			local grip2 = motors.EclipseGrip2
+			if grip2 and grip2.Parent and pose.G2cf then
+				grip2.Transform = pose.G2cf
 			end
 			return
 		end
@@ -127,6 +135,15 @@ function RigAnimator.new(character)
 			if m and r and m.Parent then
 				m.Transform = CFrame.fromEulerAnglesYXZ(rad(r[1]), rad(r[2]), rad(r[3]))
 			end
+		end
+		-- impugnature: rotazione gia' pronta (vedi Cutscene)
+		local grip = motors.EclipseGrip
+		if grip and grip.Parent and pose.Gcf then
+			grip.Transform = pose.Gcf
+		end
+		local grip2 = motors.EclipseGrip2
+		if grip2 and grip2.Parent and pose.G2cf then
+			grip2.Transform = pose.G2cf
 		end
 	end
 

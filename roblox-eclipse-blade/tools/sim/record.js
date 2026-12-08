@@ -108,7 +108,7 @@ function create(env, ctx) {
       }
     };
     for (const g of ctx.playerGui.children) {
-      if (g.className !== 'ScreenGui' || g.get('Enabled') === false) continue;
+      if (g.className !== 'ScreenGui' || g.name !== 'EclipseBladeImpact' || g.get('Enabled') === false) continue;
       walk(g, 0, 0, vw, vh);
     }
     out.sort((a, b) => a[8] - b[8]);

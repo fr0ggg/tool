@@ -43,8 +43,7 @@ root.Parent = ReplicatedStorage
 
 local Config = require(sharedFolder:WaitForChild("Config"))
 local Timeline = require(sharedFolder:WaitForChild("Timeline"))
-local Choreography = require(sharedFolder:WaitForChild("Choreography"))
-local ImpactFrameData = require(sharedFolder:WaitForChild("ImpactFrameData"))
+local MoveList = require(sharedFolder:WaitForChild("MoveList"))
 
 -- chi entra da adesso in poi riceve lo script da StarterPlayerScripts...
 local starterScripts = StarterPlayer:WaitForChild("StarterPlayerScripts")
@@ -138,7 +137,17 @@ end
 ---------------------------------------------------------------------
 -- la mossa
 ---------------------------------------------------------------------
-local function tryStart(player, target)
+local function tryStart(player, target, moveId)
+	if moveId == nil then
+		moveId = MoveList.ids()[1]
+	end
+	if type(moveId) ~= "string" or not MoveList.has(moveId) then
+		return
+	end
+	local move = MoveList.get(moveId)
+	if not move then
+		return
+	end
 	local attacker = player.Character
 	local aHumanoid, aRoot = parts(attacker)
 	local tHumanoid, tRoot = parts(target)
@@ -179,19 +188,24 @@ local function tryStart(player, target)
 	local origin = Vector3.new(tPos.X, groundT, tPos.Z)
 	local stage = CFrame.lookAt(origin, origin + dir)
 	local feet = stage:PointToObjectSpace(Vector3.new(aPos.X, groundA, aPos.Z))
-	local startOffset = feet - Vector3.new(0, 0, Choreography.StartZ)
+	local startOffset = feet - Vector3.new(0, 0, move.StartZ)
 
 	lastUse[player] = now
 	lock(attacker, aHumanoid, aRoot)
 	lock(target, tHumanoid, tRoot)
 
-	local holds = Choreography.buildHolds(ImpactFrameData)
-	local hits = Choreography.buildHits()
-	local realDuration = Timeline.toReal(holds, Choreography.Duration)
+	local holds = move.Holds
+	local hits = move.Hits
+	local realDuration = move.RealDuration
+	local totalDamage = Config.TotalDamage
+	if type(Config.DamageByMove) == "table" and type(Config.DamageByMove[moveId]) == "number" then
+		totalDamage = Config.DamageByMove[moveId]
+	end
 	local startHealth = tHumanoid.Health
-	local lethal = Config.TotalDamage >= startHealth
+	local lethal = totalDamage >= startHealth
 
 	playEvent:FireAllClients({
+		move = moveId,
 		attacker = attacker,
 		target = target,
 		stage = stage,
@@ -207,7 +221,7 @@ local function tryStart(player, target)
 		local hit = hits[i]
 		task.delay(LEAD + Timeline.toReal(holds, hit.t), function()
 			if busy[target] and tHumanoid.Parent and tHumanoid.Health > 0 then
-				tHumanoid.Health = math.max(1, tHumanoid.Health - Config.TotalDamage * hit.f)
+				tHumanoid.Health = math.max(1, tHumanoid.Health - totalDamage * hit.f)
 			end
 		end)
 	end
@@ -224,8 +238,8 @@ local function tryStart(player, target)
 				hrp.CFrame = CFrame.new(world.X, groundY + height, world.Z) * stage.Rotation * CFrame.Angles(0, turn, 0)
 			end
 		end
-		place(attacker, aRoot, heightA, Choreography.EndAttacker, 0)
-		place(target, tRoot, heightT, Choreography.EndTarget, math.pi)
+		place(attacker, aRoot, heightA, move.EndAttacker, move.EndAttackerTurn or 0)
+		place(target, tRoot, heightT, move.EndTarget, math.pi)
 		unlock(attacker)
 		unlock(target)
 		if lethal and tHumanoid.Parent and tHumanoid.Health > 0 then
@@ -234,8 +248,8 @@ local function tryStart(player, target)
 	end)
 end
 
-requestEvent.OnServerEvent:Connect(function(player, target)
-	tryStart(player, target)
+requestEvent.OnServerEvent:Connect(function(player, target, moveId)
+	tryStart(player, target, moveId)
 end)
 
 Players.PlayerRemoving:Connect(function(player)
@@ -277,4 +291,4 @@ if Config.SpawnTestDummy then
 	task.spawn(spawnDummy)
 end
 
-print("[EclipseBlade] pronto. Avvicinati a un bersaglio e premi " .. Config.Key.Name .. ".")
+print("[EclipseBlade] pronto: " .. tostring(#MoveList.ids()) .. " mosse. Avvicinati a un bersaglio, scegli con " .. Config.PrevKey.Name .. " / " .. Config.NextKey.Name .. " e premi " .. Config.Key.Name .. ".")

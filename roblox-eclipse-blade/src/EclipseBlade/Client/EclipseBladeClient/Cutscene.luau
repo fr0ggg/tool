@@ -19,8 +19,31 @@ local Director = require(script.Parent.Director)
 
 local Config = Shared.Config
 local Timeline = Shared.Timeline
-local Choreography = Shared.Choreography
-local ImpactFrameData = Shared.ImpactFrameData
+local MoveKit = Shared.MoveKit
+local Moves = Shared.Moves
+
+local scenesFolder = script.Parent:WaitForChild("Scenes")
+local sceneCache = {}
+local NO_SCENE = {}
+
+-- gli eventi speciali di una mossa (Scenes/<Id>), caricati la prima volta che servono
+local function sceneOf(id)
+	if sceneCache[id] then
+		return sceneCache[id]
+	end
+	local scene = NO_SCENE
+	local module = scenesFolder:FindFirstChild(id)
+	if module and module:IsA("ModuleScript") then
+		local ok, result = pcall(require, module)
+		if ok and type(result) == "table" then
+			scene = result
+		else
+			warn("[EclipseBlade] la scena '" .. id .. "' non si carica: " .. tostring(result))
+		end
+	end
+	sceneCache[id] = scene
+	return scene
+end
 
 local Cutscene = {}
 
@@ -32,13 +55,18 @@ function Cutscene.isRunning()
 	return running > 0
 end
 
--- info (dal server): attacker, target, stage, heightA, heightT, startOffset, startTime, seed
+-- info (dal server): move, attacker, target, stage, heightA, heightT, startOffset, startTime, seed
 function Cutscene.play(info)
 	local attacker = info.attacker
 	local target = info.target
 	if not attacker or not target or not attacker.Parent or not target.Parent then
 		return
 	end
+	local move = Moves.get(info.move)
+	if not move then
+		return
+	end
+	local scene = sceneOf(move.Id)
 
 	counter = counter + 1
 	local id = counter
@@ -48,7 +76,18 @@ function Cutscene.play(info)
 
 	local ctx = {}
 	ctx.config = Config
-	ctx.palette = Config.Palette
+	ctx.move = move
+	-- tavolozza: quella della mossa sopra a quella di Config
+	local palette = {}
+	for k, v in pairs(Config.Palette) do
+		palette[k] = v
+	end
+	if move.Palette then
+		for k, v in pairs(move.Palette) do
+			palette[k] = v
+		end
+	end
+	ctx.palette = palette
 	ctx.textures = Config.Textures
 	ctx.attacker = attacker
 	ctx.target = target
@@ -258,9 +297,59 @@ function Cutscene.play(info)
 	-----------------------------------------------------------------
 	-- attori
 	-----------------------------------------------------------------
-	ctx.sword = SwordBuilder.build(ctx, ctx.rigA)
+	ctx.sword = SwordBuilder.build(ctx, ctx.rigA, move.Sword, 1)
 	if ctx.sword then
 		ctx.sword.setAlpha(0)
+	end
+	if move.Sword2 then
+		ctx.sword2 = SwordBuilder.build(ctx, ctx.rigA, move.Sword2, 2)
+		if ctx.sword2 then
+			ctx.sword2.setAlpha(0)
+		end
+	end
+
+	-- far sparire / riapparire un personaggio: ctx.fade("A" o "T", 0..1)
+	local fades = {}
+	local function fadeList(who)
+		if fades[who] then
+			return fades[who]
+		end
+		local character = attacker
+		if who == "T" then
+			character = target
+		end
+		local list = {}
+		local all = character:GetDescendants()
+		for i = 1, #all do
+			local d = all[i]
+			local inSword = (ctx.sword and d:IsDescendantOf(ctx.sword.model)) or (ctx.sword2 and d:IsDescendantOf(ctx.sword2.model))
+			if not inSword and d.Name ~= "HumanoidRootPart" and (d:IsA("BasePart") or d:IsA("Decal")) then
+				list[#list + 1] = { inst = d, base = d.Transparency }
+			end
+		end
+		fades[who] = list
+		return list
+	end
+
+	function ctx.fade(who, alpha)
+		local list = fadeList(who)
+		for i = 1, #list do
+			local entry = list[i]
+			if entry.inst.Parent then
+				entry.inst.Transparency = 1 - (1 - entry.base) * alpha
+			end
+		end
+	end
+
+	local function restoreFades()
+		for _, list in pairs(fades) do
+			for i = 1, #list do
+				local entry = list[i]
+				if entry.inst.Parent then
+					entry.inst.Transparency = entry.base
+				end
+			end
+		end
 	end
 
 	if participant then
@@ -273,10 +362,10 @@ function Cutscene.play(info)
 	-----------------------------------------------------------------
 	-- tempo
 	-----------------------------------------------------------------
-	local holds = Choreography.buildHolds(ImpactFrameData)
-	local realDuration = Timeline.toReal(holds, Choreography.Duration)
-	local events = Choreography.Events
-	local joints = Choreography.Joints
+	local holds = move.Holds
+	local realDuration = move.RealDuration
+	local events = move.Events
+	local joints = MoveKit.Joints
 	local nextEvent = 1
 
 	local lead = (info.startTime or 0) - workspace:GetServerTimeNow()
@@ -303,6 +392,20 @@ function Cutscene.play(info)
 		return ctx.stage * CFrame.new(x, y, z) * CFrame.fromEulerAnglesYXZ(rad(tmpRot[1]), rad(tmpRot[2]), rad(tmpRot[3]))
 	end
 
+	-- l'impugnatura non si interpola in gradi come gli altri giunti: tra due pose la spada
+	-- fa sempre la rotazione piu' corta (cosi' non "spazza" in giro passando dentro al terreno)
+	local ZERO3 = { 0, 0, 0 }
+	local function gripCFrame(keys, ct, joint)
+		local i0, i1, a = Timeline.locate(keys, ct)
+		local g0 = keys[i0].p[joint] or ZERO3
+		local g1 = keys[i1].p[joint] or ZERO3
+		local c0 = CFrame.fromEulerAnglesYXZ(rad(g0[1]), rad(g0[2]), rad(g0[3]))
+		if i0 == i1 or a <= 0 then
+			return c0
+		end
+		return c0:Lerp(CFrame.fromEulerAnglesYXZ(rad(g1[1]), rad(g1[2]), rad(g1[3])), a)
+	end
+
 	local finished = false
 	local steppedConnection = nil
 	local renderName = "EclipseBladeRender" .. id
@@ -323,6 +426,10 @@ function Cutscene.play(info)
 		if ctx.sword then
 			ctx.sword.destroy()
 		end
+		if ctx.sword2 then
+			ctx.sword2.destroy()
+		end
+		restoreFades()
 		if ctx.camera then
 			ctx.camera.release()
 		end
@@ -352,22 +459,28 @@ function Cutscene.play(info)
 		ctx.now = realT
 
 		-- pose (prima degli eventi: cosi' gli effetti leggono la posa di questo istante)
-		Timeline.samplePose(Choreography.AttackerPoses, ct, joints, poseA)
-		Timeline.samplePose(Choreography.TargetPoses, ct, joints, poseT)
+		Timeline.samplePose(move.AttackerPoses, ct, joints, poseA)
+		Timeline.samplePose(move.TargetPoses, ct, joints, poseT)
+		poseA.Gcf = gripCFrame(move.AttackerPoses, ct, "G")
+		if ctx.sword2 then
+			poseA.G2cf = gripCFrame(move.AttackerPoses, ct, "G2")
+		end
 		local blend = 1 - Timeline.ease("cubicInOut", math.min(ct / 0.45, 1))
-		ctx.rigA.apply(rootCFrame(Choreography.AttackerRoot, ct, poseA, heightA, startOffset, blend), poseA)
-		ctx.rigT.apply(rootCFrame(Choreography.TargetRoot, ct, poseT, heightT, ZERO, 0), poseT)
+		ctx.rigA.apply(rootCFrame(move.AttackerRoot, ct, poseA, heightA, startOffset, blend), poseA)
+		ctx.rigT.apply(rootCFrame(move.TargetRoot, ct, poseT, heightT, ZERO, 0), poseT)
 
 		-- eventi
 		while nextEvent <= #events and events[nextEvent].t <= ct do
 			local ev = events[nextEvent]
 			nextEvent = nextEvent + 1
-			local handler = Director[ev.name]
+			local handler = scene[ev.name] or Director[ev.name]
 			if handler then
 				local ok, err = pcall(handler, ctx, ev)
 				if not ok then
-					warn("[EclipseBlade] evento '" .. tostring(ev.name) .. "': " .. tostring(err))
+					warn("[EclipseBlade] " .. move.Id .. ", evento '" .. tostring(ev.name) .. "': " .. tostring(err))
 				end
+			else
+				warn("[EclipseBlade] " .. move.Id .. ": nessuno sa cosa fare con l'evento '" .. tostring(ev.name) .. "'")
 			end
 		end
 
