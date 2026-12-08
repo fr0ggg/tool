@@ -26,6 +26,8 @@ const CAT = opt('--cat', null);
 const PER = Number(opt('--per', 1.5));
 const ONLY = (opt('--only', '') || '').split(',').filter(Boolean);
 const ONLYSET = ONLY.length ? ONLY : null;
+const FILMOUT = opt('--film', null); // pellicola: fotogrammi in una pagina HTML (vedi film.js)
+const FILMPNG = opt('--png', null);
 
 const B = boot({ quiet: !VERBOSE });
 const { env, vm } = B;
@@ -277,9 +279,11 @@ if (ALL) {
   const t1 = Date.now();
   const bad = [];
   let k = 0;
+  const FILM = FILMOUT ? require('./film.js')(env) : null;
   for (const e of list) {
     k++;
     context = String(e.get('id')) + ' (' + e.get('k') + ')';
+    if (FILM) FILM.start(String(e.get('id')) + ' - ' + String(e.get('n') || '').split(/[,|]/)[0]);
     const before = errors.size + B.out.warns.length;
     guard(() => {
       const item = B.call(Stats.get('make'), e, new LuaTable(), 0);
@@ -295,6 +299,7 @@ if (ALL) {
     for (let i = 0; i < steps; i++) {
       guard(() => env.frame(DT));
       walk(DT);
+      if (FILM && i % 5 === 2) guard(() => { const me = ps.get('unit'); const r = me && me.get('root'); if (r) FILM.snap(i * DT, r.cf.p); });
       if (i % 6 === 0) guard(() => {
         let aim;
         if (SIGS || BH) {
@@ -326,6 +331,23 @@ if (ALL) {
     guard(() => B.call(g('clearAllIdeas')));
     if (errors.size + B.out.warns.length > before) bad.push(context);
     if (k % 250 === 0) console.log(`  ${k}/${list.length}  ${((Date.now() - t1) / 1000).toFixed(0)}s`);
+  }
+  if (FILM) {
+    FILM.write(FILMOUT, { max: 12, every: 2 });
+    console.log('pellicola: ' + FILMOUT);
+    if (FILMPNG) {
+      const { chromium } = require('playwright');
+      const pth = require('path');
+      (async () => {
+        const browser = await chromium.launch();
+        const page = await browser.newPage({ viewport: { width: 6 * 364 + 16, height: 600 }, deviceScaleFactor: 1 });
+        await page.goto('file://' + pth.resolve(FILMOUT));
+        await page.waitForFunction(() => window.DONE === true);
+        await page.screenshot({ path: FILMPNG, fullPage: true });
+        await browser.close();
+        console.log('immagine: ' + FILMPNG);
+      })();
+    }
   }
   console.log(`\nvoci provate: ${list.length}  strade: ${[...routes].map(([a, b]) => a + ' ' + b).join(', ')}`);
   console.log(`voci con errori: ${bad.length}  ${bad.slice(0, 20).join(' | ')}`);

@@ -761,6 +761,7 @@ H.flash = function(d)
 		return
 	end
 	local cc = Instance.new("ColorCorrectionEffect")
+	cc.Name = "ScenaFlash"
 	cc.TintColor = d.c
 	cc.Brightness = 0.35
 	cc.Parent = game:GetService("Lighting")
@@ -808,10 +809,10 @@ H.rainbow = function(d)
 		for i = 0, 12 do
 			local a = math.pi * i / 12
 			local p = part({
-				size = V3(0.5, 0.5, 1.6),
+				size = V3(math.max(0.6, rr * math.pi / 12 * 1.15), 0.55, 0.4),
 				color = RAINBOW[band],
 				transp = 1,
-				cf = CFrame.new(top) * CFrame.Angles(0, yaw, 0) * CFrame.new(math.cos(a) * rr, math.sin(a) * rr * 0.8 - r * 0.3, 0),
+				cf = CFrame.new(top) * CFrame.Angles(0, yaw, 0) * CFrame.new(math.cos(a) * rr, math.sin(a) * rr - r * 0.3, 0) * CFrame.Angles(0, 0, a + math.pi / 2),
 				life = dur + 0.5,
 			})
 			task.delay(i * 0.03, function()
