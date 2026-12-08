@@ -82,7 +82,7 @@ return {
 		{ id = "orango", n = "orango,orangotango,oranghi|orangutan,orang utan", k = "move", m = "biped:ape", c = "pelo_arancio,marrone", cd = 4, x = { mode = "grapple", dist = 50 }, desc = "Ti appendi alle liane e voli lontano" },
 		{ id = "pipistrello", n = "pipistrello,pipistrelli,pipistrellino|bat,bats,flying fox", k = "summon", m = "bird:bat", c = "pelo_nero,grigio_scuro", s = 0.7, d = 5, cd = 12, fx = "drain", x = { atk = "swarm", count = 5, hp = 20, speed = 28, life = 15 }, desc = "Pipistrelli che succhiano vita" },
 		{ id = "armadillo", n = "armadillo,armadilli,pangolino|armadillo,pangolin", k = "throw", m = "quad:armadillo", c = "grigio,beige", d = 20, cd = 1.4, fx = "knock", x = { roll = true, bounce = 3, speed = 70 }, desc = "Si arrotola a palla e rimbalza" },
-		{ id = "suricato", n = "suricato,suricati,mangusta|meerkat,mongoose", k = "build", m = "quad:squirrel", c = "sabbia,marrone", d = 8, cd = 15, x = { mode = "tower", hp = 160, life = 20 }, desc = "Una sentinella sempre all'erta" },
+		{ id = "suricato", n = "suricato,suricati,mangusta|meerkat,mongoose", k = "build", m = "quad:meerkat", c = "sabbia,marrone", d = 8, cd = 15, x = { mode = "tower", hp = 160, life = 20 }, desc = "Una sentinella sempre all'erta" },
 		{ id = "formichiere", n = "formichiere,formichieri|anteater,aardvark", k = "beam", m = "quad:anteater", c = "pelo_grigio,nero", d = 24, cd = 7, fx = "sticky", x = { range = 25, width = 0.5, time = 2 }, desc = "Una lingua lunghissima e appiccicosa" },
 
 		-- ============================================================ UCCELLI
@@ -98,12 +98,12 @@ return {
 		{ id = "cigno", n = "cigno,cigni,cigno bianco|swan", k = "mount", m = "bird:swan", c = "bianco,arancione", d = 18, cd = 14, x = { speed = 45, fly = true, seats = 2, life = 18 }, desc = "Un cigno enorme ti porta in volo con un amico" },
 		{ id = "colibri", n = "colibri,colibri volante,uccello mosca|hummingbird", k = "buff", m = "bird:hummingbird", c = "verde_acqua,viola", cd = 14, x = { stat = "fly", amt = 1, time = 6 }, desc = "Voli e resti sospeso a mezz'aria" },
 		{ id = "tucano", n = "tucano,tucani|toucan", k = "shoot", m = "bird:toucan", c = "nero,arancione,giallo", d = 7, cd = 0.8, x = { proj = "ball", count = 3, spread = 10, speed = 100 }, desc = "Spara frutti tropicali col beccone" },
-		{ id = "pellicano", n = "pellicano,pellicani|pelican", k = "force", m = "bird:seagull", c = "bianco,arancione", s = 1.6, d = 8, cd = 9, x = { mode = "vacuum", radius = 16, power = 70 }, desc = "Ingoia tutto col suo beccone" },
+		{ id = "pellicano", n = "pellicano,pellicani|pelican", k = "force", m = "bird:pelican", c = "bianco,arancione", s = 1.2, d = 8, cd = 9, x = { mode = "vacuum", radius = 16, power = 70 }, desc = "Ingoia tutto col suo beccone" },
 		{ id = "picchio", n = "picchio,picchi,picchio rosso|woodpecker", k = "melee", m = "bird:bird", c = "rosso,nero,bianco", d = 7, cd = 0.45, fx = "stun", x = { hits = 3, reach = 4 }, desc = "Becca a raffica come un trapano" },
 		{ id = "cicogna", n = "cicogna,cicogne|stork", k = "summon", m = "bird:flamingo", c = "bianco,nero,rosso", d = 4, cd = 16, x = { atk = "heal", hp = 80, speed = 22, life = 20 }, desc = "Porta dal cielo pacchi di cure" },
 		{ id = "passero", n = "passero,passerotto,uccellino,uccello,pettirosso,rondine,merlo|bird,sparrow,birdie,robin,swallow", k = "summon", m = "bird:bird", c = "pelo_marrone,beige", s = 0.5, d = 4, cd = 10, x = { atk = "swarm", count = 6, hp = 12, speed = 26, life = 15 }, desc = "Uno stormo di uccellini che beccano" },
 		{ id = "pinguino", n = "pinguino,pinguini,pinguinetto,pulcinella di mare|penguin,puffin", k = "summon", m = "bird:penguin", c = "nero,bianco,arancione", d = 9, cd = 14, fx = "slow", x = { atk = "charge", count = 3, hp = 45, speed = 22, life = 18 }, desc = "Scivolano di pancia e travolgono tutti" },
-		{ id = "dodo", n = "dodo,dodi|dodo", k = "summon", m = "bird:turkey", c = "grigio,giallo", d = 5, cd = 12, x = { atk = "bite", count = 3, hp = 30, speed = 14, life = 18 }, desc = "Goffi e un po' tonti, ma sono tanti" },
+		{ id = "dodo", n = "dodo,dodi|dodo", k = "summon", m = "bird:dodo", c = "grigio,giallo", d = 5, cd = 12, x = { atk = "bite", count = 3, hp = 30, speed = 14, life = 18 }, desc = "Goffi e un po' tonti, ma sono tanti" },
 
 		-- ============================================================ RETTILI E ANFIBI
 		{ id = "coccodrillo", n = "coccodrillo,coccodrilli,cocco|crocodile,croc", k = "trap", m = "reptile:crocodile", c = "squame,verde_scuro", d = 40, cd = 8, x = { mode = "snare", life = 25 }, desc = "Si nasconde e azzanna chi passa" },
@@ -127,7 +127,7 @@ return {
 
 		-- ============================================================ MARE E ACQUA DOLCE
 		{ id = "squalo", n = "squalo,squalo bianco,squaletto,pescecane,squali|shark,great white,great white shark", k = "summon", m = "fish:shark", c = "grigio,bianco", d = 30, cd = 25, x = { atk = "charge", hp = 220, speed = 28, life = 20 }, desc = "Nuota nella terra e azzanna da sotto" },
-		{ id = "squalo_martello", n = "squalo martello,pesce martello|hammerhead,hammerhead shark", k = "melee", m = "fish:shark", c = "grigio,bianco", s = 0.6, d = 30, cd = 1.1, fx = "knock,stun", x = { reach = 6 }, desc = "Una martellata di squalo" },
+		{ id = "squalo_martello", n = "squalo martello,pesce martello|hammerhead,hammerhead shark", k = "melee", m = "fish:hammerhead", c = "grigio,bianco", s = 0.6, d = 30, cd = 1.1, fx = "knock,stun", x = { reach = 6 }, desc = "Una martellata di squalo" },
 		{ id = "megalodonte", n = "megalodonte,megalodon,squalo preistorico|megalodon", k = "summon", m = "fish:shark", c = "grigio_scuro,bianco", s = 3, d = 45, cd = 40, fx = "knock", x = { atk = "charge", hp = 550, speed = 22, life = 18 }, desc = "Lo squalo piu' grande mai esistito" },
 		{ id = "balena", n = "balena,balenottera,balenottera azzurra,capodoglio|whale,blue whale,sperm whale", k = "uproot", m = "fish:whale", c = "blu_scuro,celeste", d = 80, cd = 18, fx = "water,knock", x = { radius = 16 }, desc = "Sollevi una balena e la schianti" },
 		{ id = "orca", n = "orca,orche,orca assassina|orca,killer whale", k = "mount", m = "fish:orca", c = "nero,bianco", d = 34, cd = 14, fx = "water", x = { speed = 62, life = 18 }, desc = "Cavalchi un'orca che nuota nel terreno" },
@@ -144,7 +144,7 @@ return {
 		{ id = "cavalluccio", n = "cavalluccio marino,cavallucci marini,cavalluccio|seahorse,sea horse", k = "mount", m = "fish:seahorse", c = "arancione,giallo", s = 3, d = 22, cd = 12, fx = "water", x = { speed = 50, life = 18 }, desc = "Cavalchi un cavalluccio marino gigante" },
 		{ id = "salmone", n = "salmone,salmoni,trota|salmon,trout", k = "throw", m = "fish:salmon", c = "salmone,argento", d = 16, cd = 0.9, fx = "water", x = { bounce = 1, speed = 80 }, desc = "Un salmone lanciato controcorrente" },
 		{ id = "tonno", n = "tonno,tonni|tuna,tunafish", k = "throw", m = "fish:tuna", c = "blu_scuro,argento", s = 1.3, d = 28, cd = 1.6, fx = "knock", x = { speed = 65 }, desc = "Un tonno intero in faccia" },
-		{ id = "pesce_lanterna", n = "pesce lanterna,rana pescatrice,pesce abissale|anglerfish,angler fish,lanternfish", k = "force", m = "fish:piranha", c = "blu_notte,neon_giallo", s = 1.5, d = 10, cd = 10, fx = "confuse", x = { mode = "magnet", radius = 16, power = 65 }, desc = "La lucina attira i nemici dritti in bocca" },
+		{ id = "pesce_lanterna", n = "pesce lanterna,rana pescatrice,pesce abissale|anglerfish,angler fish,lanternfish", k = "force", m = "fish:anglerfish", c = "blu_notte,grigio_scuro,neon_giallo", s = 0.8, d = 10, cd = 10, fx = "confuse", x = { mode = "magnet", radius = 16, power = 65 }, desc = "La lucina attira i nemici dritti in bocca" },
 		{ id = "polpo", n = "polpo,polipo,piovra,polpetto,polpi|octopus", k = "shoot", m = "sea:octopus", c = "viola,rosa", d = 8, cd = 0.8, fx = "dark", x = { proj = "goo", speed = 90 }, desc = "Spruzza inchiostro che acceca" },
 		{ id = "calamaro", n = "calamaro,calamari,seppia,totano|squid,cuttlefish", k = "aura", m = "sea:squid", c = "rosa_chiaro,bianco", d = 6, cd = 13, fx = "dark", x = { radius = 14, time = 5 }, desc = "Una nuvola d'inchiostro acceca chi ti sta vicino" },
 		{ id = "granchio", n = "granchio,granchietto,granchi,granciporro|crab", k = "trap", m = "sea:crab", c = "rosso,arancione", d = 20, cd = 6, x = { mode = "snare", count = 2, life = 25 }, desc = "Granchi nascosti nella sabbia pizzicano chi passa" },
@@ -158,7 +158,7 @@ return {
 		{ id = "lumaca", n = "lumaca,lumachina,chiocciola,lumache,limaccia|snail,slug", k = "trap", m = "sea:snail", c = "beige,marrone", d = 4, cd = 7, fx = "slow,sticky", x = { mode = "glue", life = 30 }, desc = "Una scia di bava appiccicosa" },
 		{ id = "foca", n = "foca,foche,foca monaca,leone marino,otaria|seal,sea lion", k = "shoot", m = "sea:seal", c = "grigio,grigio_chiaro", d = 10, cd = 0.9, fx = "bounce", x = { proj = "ball", speed = 90 }, desc = "Palleggia col naso e tira palloni" },
 		{ id = "tricheco", n = "tricheco,trichechi|walrus", k = "summon", m = "sea:walrus", c = "marrone,osso", d = 18, cd = 26, fx = "ice", x = { atk = "tank", hp = 320, speed = 12, life = 25 }, desc = "Una montagna di ciccia con le zanne" },
-		{ id = "lamantino", n = "lamantino,dugongo,mucca di mare|manatee,dugong,sea cow", k = "buff", m = "sea:seal", c = "grigio,beige", s = 1.5, cd = 18, x = { stat = "armor", amt = 1.3, time = 10 }, desc = "Pacifico e cicciottello: i colpi rimbalzano" },
+		{ id = "lamantino", n = "lamantino,dugongo,mucca di mare|manatee,dugong,sea cow", k = "buff", m = "sea:manatee", c = "grigio,beige", s = 1.5, cd = 18, x = { stat = "armor", amt = 1.3, time = 10 }, desc = "Pacifico e cicciottello: i colpi rimbalzano" },
 
 		-- ============================================================ INSETTI E BESTIOLINE
 		{ id = "ape", n = "ape,api,apina,ape operaia|bee,bees,honeybee,honey bee", k = "summon", m = "bug:bee", c = "giallo,nero", d = 4, cd = 12, fx = "poison", x = { atk = "swarm", count = 6, hp = 10, speed = 28, life = 15 }, desc = "Uno sciame di api arrabbiate" },

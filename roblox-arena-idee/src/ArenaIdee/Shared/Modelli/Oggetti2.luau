@@ -713,6 +713,27 @@ function FD.pie(k)
 	end
 end
 
+-- torta alla panna (quella da tirare in faccia): teglia, bordo di pasta, montagna di panna (1) con i ciuffi (2) e la ciliegina
+function FD.pie_cream(k)
+	k:cyl(0.06, 1.32, { 0, 0.03, 0 }, nil, "argento", "Metal")
+	k:cyl(0.2, 1.22, { 0, 0.15, 0 }, nil, "pane")
+	for i = 0, 13 do
+		local a = math.rad(i * 360 / 14)
+		k:ball(0.17, { math.sin(a) * 0.56, 0.27, -math.cos(a) * 0.56 }, "pane")
+	end
+	k:cyl(0.16, 1.02, { 0, 0.32, 0 }, nil, 1)
+	k:cyl(0.16, 0.8, { 0, 0.46, 0 }, nil, 1)
+	k:ball(0.72, { 0, 0.52, 0 }, 1)
+	for i = 0, 7 do
+		local a = math.rad(i * 45 + 22)
+		k:ball(0.26, { math.sin(a) * 0.4, 0.46, -math.cos(a) * 0.4 }, 2)
+		k:ball(0.14, { math.sin(a) * 0.4, 0.6, -math.cos(a) * 0.4 }, 2)
+	end
+	k:ball(0.3, { 0, 0.86, 0 }, 2)
+	k:ball(0.22, { 0.03, 1.04, -0.02 }, "rosso")
+	k:cyl(0.16, 0.025, { 0.06, 1.18, 0.02 }, { 0, 0, -25 }, "verde_scuro")
+end
+
 function FD.donut(k)
 	-- in piedi, inclinata verso il davanti: si vede il buco
 	local s = k:at({ 0, 0.62, 0.05 }, { 0, -30, 0 }):at({ 0, 0, 0 }, { -62, 0, 0 })

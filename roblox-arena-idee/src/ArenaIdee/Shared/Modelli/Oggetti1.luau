@@ -166,8 +166,19 @@ end
 
 -- ========================================================================== BOX
 function R.box(k, p)
-	local v = pick(p, { "box", "crate", "gift", "cardboard", "tnt", "present_big", "pallet" })
-	if v == "box" then
+	local v = pick(p, { "box", "crate", "gift", "cardboard", "tnt", "present_big", "pallet", "tile" })
+	if v == "tile" then
+		-- tessera del domino / del mahjong, in piedi: faccia 1 con la riga in mezzo e i puntini 2, dorso 2
+		k:box({ 1.1, 2.0, 0.3 }, { 0, 1.0, -0.05 }, nil, 1)
+		k:box({ 1.04, 1.94, 0.14 }, { 0, 1.0, 0.16 }, nil, 2)
+		k:box({ 1.16, 0.1, 0.34 }, { 0, 0.05, 0 }, nil, 1)
+		k:box({ 0.86, 0.05, 0.03 }, { 0, 1.0, -0.21 }, nil, 2)
+		k:cyl(0.04, 0.12, { 0, 1.0, -0.22 }, { 90, 0, 0 }, 3, "Metal")
+		local dots = { { -0.26, 1.72 }, { 0, 1.46 }, { 0.26, 1.2 }, { -0.26, 0.8 }, { 0.26, 0.8 }, { 0, 0.53 }, { -0.26, 0.26 }, { 0.26, 0.26 } }
+		for i = 1, #dots do
+			k:cyl(0.04, 0.17, { dots[i][1], dots[i][2], -0.21 }, { 90, 0, 0 }, 2)
+		end
+	elseif v == "box" then
 		k:box({ 2, 1.6, 2 }, { 0, 0.8, 0 }, nil, 1)
 		k:box({ 2.12, 0.4, 2.12 }, { 0, 1.8, 0 }, nil, 2)
 		k:box({ 0.5, 0.12, 0.1 }, { 0, 1.75, -1.08 }, nil, 3)
@@ -830,7 +841,7 @@ end
 
 -- ====================================================================== CABINET
 function R.cabinet(k, p)
-	local v = pick(p, { "wardrobe", "bookshelf", "fridge", "vending", "arcade", "locker", "oven", "washer", "dishwasher", "jukebox" })
+	local v = pick(p, { "wardrobe", "bookshelf", "fridge", "vending", "arcade", "locker", "oven", "washer", "dishwasher", "jukebox", "claw", "slot", "atm", "shelf_store" })
 	if v == "wardrobe" then
 		k:box({ 4, 6.0, 2 }, { 0, 3.3, 0 }, nil, 1, "Wood")
 		k:box({ 4.3, 0.3, 2.2 }, { 0, 6.4, 0 }, nil, 2, "Wood")
@@ -918,6 +929,114 @@ function R.cabinet(k, p)
 		end
 		k:box({ 0.6, 0.8, 0.06 }, { 0, 1.0, -0.82 }, nil, "grigio_scuro")
 		k:box({ 0.1, 0.25, 0.06 }, { 0, 1.1, -0.86 }, nil, "arancione", "Neon")
+	elseif v == "claw" then
+		-- macchina dei peluche: mobile sotto, vetrina con i peluche, gru con l'artiglio appesa, insegna sopra
+		k:box({ 3, 2.4, 3 }, { 0, 1.2, 0 }, nil, 1)
+		k:box({ 3, 0.3, 0.7 }, { 0, 2.25, -1.85 }, nil, 2)
+		k:cyl(0.4, 0.08, { -0.7, 2.6, -1.9 }, nil, "nero")
+		k:ball(0.26, { -0.7, 2.82, -1.9 }, "rosso")
+		k:cyl(0.12, 0.3, { 0.2, 2.44, -1.9 }, nil, 3, "Neon")
+		k:box({ 0.95, 0.9, 0.06 }, { 0.8, 1.15, -1.52 }, nil, 2)
+		k:box({ 0.75, 0.7, 0.06 }, { 0.8, 1.15, -1.54 }, nil, "nero")
+		k:box({ 0.5, 0.25, 0.04 }, { -0.7, 1.55, -1.52 }, nil, "grigio_scuro")
+		k:box({ 2.8, 3.0, 2.8 }, { 0, 3.9, 0 }, nil, "vetro", "Glass", 0.75)
+		for sx = -1, 1, 2 do
+			for sz = -1, 1, 2 do
+				k:box({ 0.2, 3.0, 0.2 }, { sx * 1.4, 3.9, sz * 1.4 }, nil, 2)
+			end
+		end
+		k:box({ 3.0, 0.9, 3.0 }, { 0, 5.85, 0 }, nil, 1)
+		k:box({ 2.6, 0.6, 0.06 }, { 0, 5.85, -1.52 }, nil, 3, "Neon")
+		local toys = { { -0.8, 2.75, 0.5, "rosa" }, { -0.2, 2.7, 0.8, "azzurro" }, { 0.6, 2.75, 0.4, "giallo" }, { -0.6, 2.7, -0.4, "verde_chiaro" }, { 0.2, 2.75, -0.2, "lilla" }, { -0.1, 3.2, 0.3, "arancione" }, { 0.85, 2.7, -0.6, "rosso" } }
+		for i = 1, #toys do
+			k:ball(0.75, { toys[i][1], toys[i][2], toys[i][3] }, toys[i][4], "Fabric")
+		end
+		k:box({ 2.6, 0.12, 0.12 }, { 0, 5.3, 0.2 }, nil, "grigio_scuro", "Metal")
+		k:box({ 0.35, 0.22, 0.35 }, { -0.3, 5.2, 0.2 }, nil, "grigio_scuro", "Metal")
+		k:cyl(0.95, 0.04, { -0.3, 4.62, 0.2 }, nil, "argento", "Metal")
+		k:cyl(0.2, 0.36, { -0.3, 4.1, 0.2 }, nil, "argento", "Metal")
+		for i = 0, 2 do
+			local c = k:at({ -0.3, 4.0, 0.2 }, { 0, i * 120, 0 })
+			c:box({ 0.08, 0.45, 0.08 }, { 0, -0.18, -0.2 }, { -35, 0, 0 }, "argento", "Metal")
+			c:box({ 0.08, 0.3, 0.08 }, { 0, -0.48, -0.25 }, { 25, 0, 0 }, "argento", "Metal")
+		end
+	elseif v == "slot" then
+		-- slot machine: mobile con la cima tonda, finestra con tre rulli e i 7, leva col pomello rosso, vassoio delle monete
+		k:box({ 2.6, 0.3, 2.0 }, { 0, 0.15, 0 }, nil, 2)
+		k:box({ 2.4, 3.0, 1.8 }, { 0, 1.8, 0 }, nil, 1)
+		k:cyl(1.8, 2.4, { 0, 3.3, 0 }, { 90, 0, 0 }, 1)
+		k:box({ 2.0, 0.55, 0.06 }, { 0, 3.65, -0.92 }, nil, 3, "Neon")
+		k:box({ 2.1, 1.15, 0.06 }, { 0, 2.45, -0.91 }, nil, "nero")
+		for i = -1, 1 do
+			local x = i * 0.64
+			k:cyl(0.56, 0.95, { x, 2.45, -0.62 }, { 0, 0, 90 }, "bianco")
+			k:box({ 0.32, 0.08, 0.04 }, { x, 2.66, -1.1 }, nil, "rosso")
+			k:box({ 0.08, 0.45, 0.04 }, { x + 0.04, 2.42, -1.1 }, { 0, 0, -22 }, "rosso")
+		end
+		k:box({ 2.4, 0.18, 0.5 }, { 0, 1.65, -1.1 }, nil, 2)
+		for i = -1, 1 do
+			k:cyl(0.08, 0.26, { i * 0.6, 1.78, -1.1 }, nil, 3, "Neon")
+		end
+		k:box({ 0.12, 0.3, 0.06 }, { 0.8, 2.0, -0.92 }, nil, "nero")
+		k:box({ 1.6, 0.3, 0.55 }, { 0, 0.7, -1.1 }, nil, 3, "Metal")
+		k:box({ 1.4, 0.06, 0.4 }, { 0, 0.86, -1.1 }, nil, "nero")
+		k:ball(0.22, { -0.3, 0.9, -1.15 }, "oro", "Metal")
+		k:box({ 0.3, 0.5, 0.5 }, { 1.35, 2.2, 0 }, nil, 2, "Metal")
+		k:cyl(1.5, 0.12, { 1.5, 2.95, 0 }, { 0, 0, -6 }, "argento", "Metal")
+		k:ball(0.42, { 1.58, 3.72, 0 }, "rosso")
+	elseif v == "atm" then
+		-- bancomat: colonnina con insegna, tettuccio sullo schermo, tastierino inclinato, fessura della carta e dei soldi
+		k:box({ 2.6, 0.3, 1.8 }, { 0, 0.15, 0 }, nil, 2)
+		k:box({ 2.4, 4.4, 1.6 }, { 0, 2.5, 0 }, nil, 1)
+		k:box({ 2.4, 0.55, 0.08 }, { 0, 4.35, -0.82 }, nil, 3, "Neon")
+		k:box({ 2.0, 0.12, 0.55 }, { 0, 3.78, -1.05 }, nil, 2)
+		k:box({ 1.6, 1.1, 0.08 }, { 0, 3.1, -0.83 }, nil, "nero")
+		k:box({ 1.4, 0.9, 0.04 }, { 0, 3.1, -0.88 }, nil, "neon_blu", "Neon")
+		local kp = k:at({ -0.25, 2.3, -1.05 }, { 25, 0, 0 })
+		kp:box({ 1.3, 0.12, 0.6 }, { 0.25, 0, 0 }, nil, 2)
+		local cc = { "verde", "giallo", "rosso" }
+		for r = 0, 2 do
+			for c = 0, 3 do
+				local col = "grigio_chiaro"
+				if c == 3 then
+					col = cc[r + 1]
+				end
+				kp:box({ 0.18, 0.06, 0.12 }, { -0.15 + c * 0.25, 0.08, -0.17 + r * 0.17 }, nil, col)
+			end
+		end
+		k:box({ 0.5, 0.18, 0.04 }, { 0.75, 2.75, -0.82 }, nil, "neon_verde", "Neon")
+		k:box({ 0.4, 0.06, 0.06 }, { 0.75, 2.75, -0.85 }, nil, "nero")
+		k:box({ 1.2, 0.14, 0.06 }, { 0, 1.75, -0.83 }, nil, "nero")
+		k:box({ 1.4, 0.3, 0.04 }, { 0, 1.75, -0.81 }, nil, 2, "Metal")
+		k:box({ 0.3, 0.05, 0.06 }, { 0.75, 2.05, -0.83 }, nil, "nero")
+	elseif v == "shelf_store" then
+		-- scaffale del supermercato: fondo, quattro ripiani con i prezzi davanti, scatole, lattine e bottiglie
+		k:box({ 4.4, 0.4, 1.6 }, { 0, 0.2, 0 }, nil, 2)
+		k:box({ 4.4, 4.6, 0.12 }, { 0, 2.5, 0.74 }, nil, 2)
+		k:box({ 0.12, 4.6, 1.6 }, { -2.2, 2.5, 0 }, nil, 2)
+		k:box({ 0.12, 4.6, 1.6 }, { 2.2, 2.5, 0 }, nil, 2)
+		k:box({ 4.5, 0.55, 0.1 }, { 0, 5.05, 0.65 }, nil, 3)
+		local ys = { 0.4, 1.5, 2.6, 3.7 }
+		for i = 1, #ys do
+			if i > 1 then
+				k:box({ 4.28, 0.08, 1.4 }, { 0, ys[i] - 0.04, -0.05 }, nil, 1, "Metal")
+			end
+			k:box({ 4.28, 0.16, 0.04 }, { 0, ys[i] - 0.06, -0.78 }, nil, 3)
+		end
+		local bc = { "rosso", "giallo", "blu", "verde" }
+		for i = 0, 3 do
+			k:box({ 0.8, 0.95, 0.6 }, { -1.5 + i * 1.0, 0.4 + 0.475, -0.2 }, nil, bc[i + 1])
+			k:box({ 0.7, 0.8, 0.5 }, { -1.5 + i * 1.0, 3.7 + 0.4, -0.2 }, nil, bc[(i + 2) % 4 + 1])
+		end
+		local cc = { "rosso", "argento", "verde", "arancione", "argento", "blu", "rosso" }
+		for i = 0, 6 do
+			k:cyl(0.6, 0.45, { -1.65 + i * 0.55, 1.5 + 0.3, -0.25 }, nil, cc[i + 1], "Metal")
+		end
+		local bt = { "verde_scuro", "azzurro", "giallo", "rosa", "verde_scuro" }
+		for i = 0, 4 do
+			k:cyl(0.6, 0.4, { -1.6 + i * 0.8, 2.6 + 0.3, -0.25 }, nil, bt[i + 1], "Glass", 0.2)
+			k:cyl(0.3, 0.16, { -1.6 + i * 0.8, 2.6 + 0.75, -0.25 }, nil, bt[i + 1], "Glass", 0.2)
+		end
 	elseif v == "jukebox" then
 		-- mobile con la cupola ad arco, tubi al neon, vetrina coi dischi e griglia dell'altoparlante
 		k:box({ 2.8, 3.0, 1.5 }, { 0, 1.6, 0 }, nil, 1, "Wood")
@@ -1476,8 +1595,18 @@ end
 
 -- ========================================================================== HAT
 function R.hat(k, p)
-	local v = pick(p, { "top", "cowboy", "wizard", "cap", "helmet", "chef", "pirate", "party", "beanie", "viking", "crown_hat", "diving", "space" })
-	if v == "top" then
+	local v = pick(p, { "top", "cowboy", "wizard", "cap", "helmet", "chef", "pirate", "party", "beanie", "viking", "crown_hat", "diving", "space", "graduation" })
+	if v == "graduation" then
+		-- tocco da laureato: calotta, tavola quadrata piatta sopra (girata a rombo), bottone e nappina che pende (2)
+		k:cyl(0.55, 1.25, { 0, 0.275, 0 }, nil, 1, "Fabric")
+		k:cyl(0.1, 1.3, { 0, 0.05, 0 }, nil, 1, "Fabric")
+		k:box({ 1.9, 0.08, 1.9 }, { 0, 0.6, 0 }, { 0, 45, 0 }, 1, "Fabric")
+		k:cyl(0.06, 0.22, { 0, 0.67, 0 }, nil, 2, "Fabric")
+		k:box({ 1.22, 0.04, 0.05 }, { 0.62, 0.66, 0 }, nil, 2, "Fabric")
+		k:box({ 0.05, 0.28, 0.05 }, { 1.22, 0.51, 0 }, nil, 2, "Fabric")
+		k:cyl(0.06, 0.12, { 1.22, 0.36, 0 }, nil, 2, "Metal")
+		k:cyl(0.32, 0.17, { 1.22, 0.17, 0 }, nil, 2, "Fabric")
+	elseif v == "top" then
 		k:cyl(0.08, 2.0, { 0, 0.04, 0 }, nil, 1)
 		k:cyl(1.5, 1.3, { 0, 0.83, 0 }, nil, 1)
 		k:cyl(0.3, 1.33, { 0, 0.3, 0 }, nil, 2, "Fabric")
@@ -1802,6 +1931,82 @@ function R.clothes(k, p)
 			local a = i * 32 + 36
 			k:at({ 0, 3.75, 0 }, { 0, a, 0 }):box({ 0.12, 0.2, 0.3 }, { 0, 0, -0.58 }, { 30, 0, 0 }, 3, "Metal")
 		end
+	end
+end
+
+-- ========================================================================= HAIR
+-- pezzo di pelo da a a b nel piano XY (z = a[3]): cilindro con la pallina in fondo
+local function tuft(k, a, b, d, color, mat)
+	local dx, dy = b[1] - a[1], b[2] - a[2]
+	local len = math.sqrt(dx * dx + dy * dy)
+	k:cyl(len, d, { (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, a[3] or 0 }, { 0, 0, math.deg(math.atan2(dy, dx)) - 90 }, color, mat)
+	k:ball(d, { b[1], b[2], a[3] or 0 }, color, mat)
+end
+
+-- baffoni a manubrio larghi 2.4: due ciuffi al centro, braccia che si assottigliano e si arricciano in su
+local function moustache(k, y, z, color, s)
+	s = s or 1
+	for sx = -1, 1, 2 do
+		local pts = { { 0.18, 0.08 }, { 0.5, -0.02 }, { 0.82, 0.0 }, { 1.05, 0.14 }, { 1.12, 0.36 }, { 0.98, 0.46 } }
+		local ds = { 0.5, 0.42, 0.32, 0.24, 0.18, 0.14 }
+		k:ball(0.52 * s, { sx * 0.18 * s, y + 0.08 * s, z }, color, "Fabric")
+		for i = 1, #pts - 1 do
+			tuft(k, { sx * pts[i][1] * s, y + pts[i][2] * s, z }, { sx * pts[i + 1][1] * s, y + pts[i + 1][2] * s }, ds[i + 1] * s, color, "Fabric")
+		end
+	end
+end
+
+function R.hair(k, p)
+	local v = pick(p, { "moustache", "beard", "curl", "wig" })
+	if v == "beard" then
+		-- barba finta: basette ai lati, batuffoli che scendono a punta sul mento, bocca e baffi (2), elastico
+		for sx = -1, 1, 2 do
+			k:ball(0.5, { sx * 0.85, 1.95, 0.05 }, 1, "Fabric")
+			k:ball(0.56, { sx * 0.85, 1.6, 0 }, 1, "Fabric")
+			k:box({ 0.06, 0.06, 0.9 }, { sx * 0.9, 2.05, 0.5 }, nil, "nero")
+		end
+		local rows = { { 1.25, 5, 0.62 }, { 0.9, 4, 0.6 }, { 0.58, 3, 0.56 }, { 0.32, 2, 0.48 }, { 0.2, 1, 0.4 } }
+		for r = 1, #rows do
+			local y, n, d = rows[r][1], rows[r][2], rows[r][3]
+			for i = 1, n do
+				local x = (i - (n + 1) / 2) * 0.4
+				k:ball(d, { x, y, ((i + r) % 2) * 0.06 }, 1, "Fabric")
+			end
+		end
+		k:box({ 0.45, 0.12, 0.05 }, { 0, 1.36, -0.32 }, nil, "nero")
+		moustache(k, 1.47, -0.22, 2, 0.55)
+	elseif v == "curl" then
+		-- ricciolo a spirale (come una molla schiacciata in piedi): gambo e spirale che si stringe
+		k:cyl(0.12, 0.6, { 0, 0.06, 0 }, nil, 2, "Fabric")
+		local prev = { 0, 0.1, 0 }
+		local n = 16
+		for i = 0, n do
+			local t = i / n
+			local a = math.rad(-90 + t * 600)
+			local r = 0.62 * (1 - t * 0.8)
+			local pt = { r * math.cos(a) + 0.05, 0.78 + r * math.sin(a) }
+			if i > 0 then
+				tuft(k, prev, pt, 0.28 * (1 - t * 0.45), 1, "Fabric")
+			end
+			prev = { pt[1], pt[2], 0 }
+		end
+	elseif v == "wig" then
+		-- parrucca riccia (afro) sulla testa del manichino
+		head(k, 0.7)
+		k:ball(1.9, { 0, 1.95, 0.35 }, 1, "Fabric")
+		for i = 0, 9 do
+			if i < 4 or i > 6 then
+				local a = math.rad(i * 36)
+				k:ball(0.75, { math.sin(a) * 0.85, 1.35 + (i % 2) * 0.25, math.cos(a) * 0.85 + 0.15 }, 1, "Fabric")
+			end
+		end
+		for i = 0, 4 do
+			local a = math.rad(i * 72 + 20)
+			k:ball(0.7, { math.sin(a) * 0.55, 2.6, math.cos(a) * 0.55 + 0.35 }, 2, "Fabric")
+		end
+	else
+		-- baffoni a manubrio
+		moustache(k, 0.24, 0, 1)
 	end
 end
 

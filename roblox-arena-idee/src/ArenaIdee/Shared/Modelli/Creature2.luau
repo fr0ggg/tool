@@ -2239,6 +2239,148 @@ V.diver = function(k)
 	K:ball(0.26, { 0, bot, 1.33 }, "grigio_scuro")
 end
 
+-- arbitro: maglia a righe verticali bianche e nere, fischietto in bocca, cartellino alzato
+V.referee = function(k)
+	local B = body(k, { shirt = "bianco", sleeve = "short", sleeveC = "nero", pants = "nero", shoes = "nero", armRotR = { 0, 0, 160 }, mouth = false })
+	local H, K = B.hk, B.k
+	for i = -3, 3, 2 do
+		K:box({ 0.26, B.th, B.td + 0.04 }, { i * 0.26, B.hipY + B.th / 2, 0 }, nil, "nero")
+	end
+	K:box({ 0.7, 0.18, B.td + 0.06 }, { 0, B.sy - 0.09, 0 }, nil, "nero")
+	hair(B, "short", "marrone_scuro")
+	H:box({ 0.14, 0.12, 0.32 }, { 0, B.hcy - 0.22, B.hf - 0.14 }, nil, "argento", "Metal")
+	H:box({ 0.06, 0.06, 0.06 }, { 0, B.hcy - 0.22, B.hf - 0.32 }, nil, "nero")
+	local h = hand(B, "down")
+	h:box({ 0.55, 0.75, 0.05 }, { 0, 0.55, 0 }, nil, "giallo")
+end
+
+-- ladro: maglia a righe orizzontali, mascherina nera sugli occhi, berretto e sacco del bottino in spalla
+V.thief = function(k)
+	local B = body(k, { shirt = "bianco", sleeveC = "bianco", glove = "nero", pants = "nero", shoes = "nero", eyes = false, mouth = "marrone_scuro" })
+	local H, K = B.hk, B.k
+	for i = 0, 3 do
+		band(B, "nero", B.hipY + 0.25 + i * 0.5, 0.22)
+		B.aL:box({ B.aw + 0.03, 0.18, B.ad + 0.03 }, { 0, -0.3 - i * 0.4, 0 }, nil, "nero")
+		B.aR:box({ B.aw + 0.03, 0.18, B.ad + 0.03 }, { 0, -0.3 - i * 0.4, 0 }, nil, "nero")
+	end
+	H:box({ B.hw + 0.06, 0.3, B.hd + 0.06 }, { 0, B.hcy + 0.1, 0 }, nil, "nero")
+	for i = -1, 1, 2 do
+		H:box({ 0.22, 0.14, 0.04 }, { i * 0.24, B.hcy + 0.1, B.hf - 0.05 }, nil, "bianco")
+		H:box({ 0.1, 0.12, 0.04 }, { i * 0.24, B.hcy + 0.1, B.hf - 0.07 }, nil, "nero")
+	end
+	H:box({ B.hw + 0.1, 0.4, B.hd + 0.1 }, { 0, B.ht + 0.1, 0 }, nil, "grigio_scuro", "Fabric")
+	H:ball(0.3, { 0, B.ht + 0.35, 0 }, "grigio_scuro", "Fabric")
+	-- sacco in spalla
+	K:ball(1.6, { 0.55, B.sy + 0.3, B.td / 2 + 0.75 }, "beige", "Fabric")
+	K:cyl(0.35, 0.4, { 0.75, B.sy + 0.15, -0.05 }, { 70, 0, 0 }, "beige", "Fabric")
+	K:box({ 0.5, 0.5, 0.05 }, { 0.55, B.sy + 0.4, B.td / 2 - 0.06 }, nil, "verde_scuro")
+	K:box({ 0.08, 0.6, 0.06 }, { 0.55, B.sy + 0.4, B.td / 2 - 0.09 }, nil, "verde_scuro")
+end
+
+-- turista: camicia a fiori, bermuda, cappello di paglia, occhiali da sole, macchina fotografica al collo, cartina
+V.tourist = function(k)
+	local B = body(k, { shirt = 1, sleeve = "short", legBands = { { 0.45, 2, 1.05 }, { 0.55, "pelle" } }, shoes = "marrone", shoeH = 0.25, bw = 1.12, mouth = "marrone_scuro" })
+	local H, K = B.hk, B.k
+	local fl = { { -0.55, 0.5 }, { 0.45, 0.8 }, { -0.2, 1.3 }, { 0.6, 1.55 }, { -0.65, 1.7 }, { 0.15, 0.3 } }
+	for i = 1, #fl do
+		K:box({ 0.28, 0.28, 0.04 }, { fl[i][1], B.hipY + fl[i][2], -B.td / 2 - 0.02 }, { 0, 0, 45 }, 3)
+		K:box({ 0.1, 0.1, 0.05 }, { fl[i][1], B.hipY + fl[i][2], -B.td / 2 - 0.04 }, nil, "giallo")
+	end
+	for i = -1, 1, 2 do
+		K:box({ 0.28, 0.28, 0.04 }, { i * 0.4, B.hipY + 1.0, B.td / 2 + 0.02 }, { 0, 0, 45 }, 3)
+	end
+	hatBrim(B, "sabbia", 2.3, 0.4, 1.1, "rosso")
+	H:box({ B.hw * 0.9, 0.18, 0.05 }, { 0, B.hcy + 0.1, B.hf - 0.04 }, nil, "nero", "Glass")
+	-- macchina fotografica
+	K:box({ 0.06, 0.8, 0.04 }, { -0.35, B.sy - 0.4, -B.td / 2 - 0.03 }, { 0, 0, -25 }, "nero")
+	K:box({ 0.06, 0.8, 0.04 }, { 0.35, B.sy - 0.4, -B.td / 2 - 0.03 }, { 0, 0, 25 }, "nero")
+	K:box({ 0.6, 0.42, 0.3 }, { 0, B.sy - 0.85, -B.td / 2 - 0.17 }, nil, "nero")
+	K:cyl(0.2, 0.28, { 0, B.sy - 0.85, -B.td / 2 - 0.4 }, { 90, 0, 0 }, "grigio", "Glass")
+	local h = hand(B, "up", true)
+	h:box({ 0.06, 0.8, 1.0 }, { 0, 0.3, -0.25 }, { 0, 0, 10 }, "carta")
+	h:box({ 0.07, 0.15, 0.6 }, { 0, 0.4, -0.25 }, { 0, 0, 10 }, "azzurro")
+end
+
+-- testa di zucca: spaventapasseri scuro con una zucca intagliata che brilla al posto della testa
+V.pumpkin = function(k)
+	local B = body(k, { shirt = 2, mat = "Fabric", sleeveC = 2, glove = "senape", pants = 2, pmat = "Fabric", shoes = "cuoio", head = "none", eyes = false, armRotL = { 0, 0, -60 }, armRotR = { 0, 0, 60 } })
+	local H, K = B.hk, B.k
+	local hy = 0.75
+	H:ball(1.7, { 0, hy, 0 }, 1)
+	for i = -1, 1, 2 do
+		H:ball(1.35, { i * 0.42, hy - 0.02, 0.05 }, 1)
+		H:box({ 0.34, 0.34, 0.1 }, { i * 0.3, hy + 0.2, -0.76 }, { 0, 0, 45 }, 3, "Neon")
+	end
+	H:box({ 0.2, 0.2, 0.1 }, { 0, hy - 0.02, -0.83 }, { 0, 0, 45 }, 3, "Neon")
+	H:box({ 0.7, 0.18, 0.12 }, { 0, hy - 0.32, -0.74 }, nil, 3, "Neon")
+	H:box({ 0.12, 0.1, 0.14 }, { -0.15, hy - 0.26, -0.75 }, nil, 1)
+	H:box({ 0.12, 0.1, 0.14 }, { 0.15, hy - 0.38, -0.75 }, nil, 1)
+	H:cyl(0.4, 0.18, { 0.05, hy + 0.95, 0 }, { 0, 0, -15 }, "marrone_scuro")
+	H:box({ 0.5, 0.06, 0.3 }, { 0.3, hy + 0.85, 0.1 }, { 0, 30, -20 }, "verde_scuro")
+	H:light({ 0, hy, -0.4 }, 3, 10, 1.5)
+	-- vestiti a brandelli, paglia e mantello
+	cape(B, 2)
+	K:box({ 0.7, 0.3, 0.7 }, { 0, B.sy + 0.05, 0 }, { 0, 45, 0 }, "senape")
+	B.aL:box({ 0.55, 0.4, 0.55 }, { 0, -B.al - 0.1, 0 }, { 0, 45, 0 }, "senape")
+	B.aR:box({ 0.55, 0.4, 0.55 }, { 0, -B.al - 0.1, 0 }, { 0, 45, 0 }, "senape")
+	for i = -1, 1 do
+		K:box({ 0.32, 0.45, 0.06 }, { i * 0.6, B.hipY - 0.1, -B.td / 2 - 0.02 }, { 0, 0, i * 15 }, 2, "Fabric")
+	end
+	belt(B, "cuoio")
+	B.lL:box({ 0.36, 0.36, 0.04 }, { 0, -0.9, -B.td * 0.46 - 0.02 }, nil, "arancione")
+end
+
+-- buttafuori: spallone in completo nero, testa rasata, occhiali scuri, auricolare
+V.bouncer = function(k)
+	local B = body(k, { shirt = "nero", sleeveC = "nero", pants = "nero", shoes = "nero", bw = 1.35, armW = 1.15, tor = 1.05, hs = 0.95, eyes = false, mouth = "marrone_scuro" })
+	local H, K = B.hk, B.k
+	strip(B, "bianco", 0.3)
+	K:box({ 0.18, B.th * 0.8, 0.05 }, { 0, B.sy - B.th * 0.4 - 0.05, -B.td / 2 - 0.06 }, nil, "nero")
+	K:box({ 0.3, 0.2, 0.05 }, { 0, B.sy - 0.1, -B.td / 2 - 0.06 }, { 0, 0, 45 }, "nero")
+	for i = -1, 1, 2 do
+		K:box({ B.tw * 0.18, 0.7, 0.05 }, { i * 0.42, B.sy - 0.35, -B.td / 2 - 0.06 }, { 0, 0, i * 25 }, "grigio_scuro")
+	end
+	H:box({ B.hw * 0.92, 0.22, 0.06 }, { 0, B.hcy + 0.1, B.hf - 0.04 }, nil, "nero", "Glass")
+	H:box({ B.hw + 0.02, 0.06, 0.06 }, { 0, B.hcy + 0.16, 0 }, nil, "nero")
+	H:box({ 0.1, 0.16, 0.12 }, { B.hw / 2 + 0.04, B.hcy, 0.05 }, nil, "nero")
+	K:box({ 0.04, 0.6, 0.04 }, { B.hw / 2 + 0.02, B.sy + 0.1, 0.1 }, { -15, 0, 0 }, "grigio_chiaro")
+	K:box({ 0.5, 0.18, 0.05 }, { -0.55, B.sy - 0.45, -B.td / 2 - 0.08 }, nil, "giallo")
+end
+
+-- giornalista: giacca, cravatta, microfono teso davanti col cubo della rete, taccuino
+V.reporter = function(k)
+	local B = body(k, { shirt = 1, sleeveC = 1, pants = 1, shoes = "nero", mouth = "marrone_scuro" })
+	local H, K = B.hk, B.k
+	strip(B, "bianco", 0.3)
+	K:box({ 0.16, B.th * 0.75, 0.05 }, { 0, B.sy - B.th * 0.38 - 0.05, -B.td / 2 - 0.06 }, nil, 3)
+	K:box({ 0.06, 0.6, 0.04 }, { -0.3, B.sy - 0.45, -B.td / 2 - 0.05 }, nil, "rosso")
+	K:box({ 0.3, 0.4, 0.05 }, { -0.3, B.sy - 0.9, -B.td / 2 - 0.06 }, nil, "bianco")
+	hair(B, "slick", "marrone_scuro")
+	local h = hand(B, "fwd")
+	h:cyl(0.7, 0.14, { 0, 0.3, 0 }, nil, "nero")
+	h:box({ 0.34, 0.3, 0.34 }, { 0, 0.55, 0 }, nil, 3)
+	h:ball(0.34, { 0, 0.82, 0 }, "grigio_scuro", "Metal")
+	local n = hand(B, "up", true)
+	n:box({ 0.08, 0.6, 0.45 }, { 0, 0.2, -0.15 }, nil, "carta")
+end
+
+-- sindaco: completo scuro, fascia tricolore a tracolla, cilindro e medaglia d'oro
+V.mayor = function(k)
+	local B = body(k, { shirt = 1, sleeveC = 1, pants = 1, shoes = "nero", bw = 1.1, mouth = "marrone_scuro" })
+	local H, K = B.hk, B.k
+	strip(B, "bianco", 0.26)
+	local cs = { "verde", "bianco", "rosso" }
+	for j = -1, 1 do
+		K:box({ 0.17, B.th * 1.3, B.td + 0.08 + (1 - math.abs(j)) * 0.02 }, { j * 0.17, B.hipY + B.th / 2, 0 }, { 0, 0, 35 }, cs[j + 2], "Fabric")
+	end
+	K:cyl(0.06, 0.4, { 0.3, B.hipY + 0.45, -B.td / 2 - 0.08 }, { 90, 0, 0 }, "oro", "Metal")
+	hatTop(B, "nero", 2)
+	moustache(B, "grigio", 0.7)
+	hair(B, "short", "grigio")
+	local h = hand(B, "up", true)
+	h:box({ 0.06, 0.75, 0.55 }, { 0, 0.3, -0.2 }, nil, "carta")
+end
+
 function R.biped(k, p)
 	local f = V[p.v] or V.human
 	f(k)
@@ -2618,13 +2760,22 @@ local function theropod(k, o)
 		H:box({ 0.1, 0.2 * hs, 0.3 * hs }, { i * 0.81 * hs, 0.65 * hs, -0.8 * hs }, nil, o.eye or "giallo", "Neon")
 		H:box({ 0.12, 0.1, 0.05 }, { i * 0.3 * hs, 0.7 * hs, -(1.32 + 1.5 * L) * hs }, nil, "nero")
 	end
-	teethRow(H, 1.2 * hs, -0.18 * hs, -(1.3 + 0.75 * L) * hs, 1.45 * hs * L)
+	if not o.herb then
+		teethRow(H, 1.2 * hs, -0.18 * hs, -(1.3 + 0.75 * L) * hs, 1.45 * hs * L)
+	end
 	local J = H:joint("Jaw", { 0, -0.3 * hs, -0.4 * hs })
 	J:box({ 1.3 * hs, 0.45 * hs, (1.4 + 1.5 * L) * hs }, { 0, -0.15 * hs, -(0.7 + 0.75 * L) * hs }, nil, c2)
-	teethRow(J, 1.15 * hs, 0.12 * hs, -(0.7 + 0.75 * L) * hs, (1.3 + 1.4 * L) * hs)
+	if not o.herb then
+		teethRow(J, 1.15 * hs, 0.12 * hs, -(0.7 + 0.75 * L) * hs, (1.3 + 1.4 * L) * hs)
+	end
 	H:mark("Head", { 0, 0.4 * hs, -1.0 * hs })
 	if o.crest then
 		H:wedge({ 0.15, 0.5 * hs, 1.0 * hs }, { 0, 1.2 * hs, -0.8 * hs }, nil, o.crest)
+	end
+	if o.tube then
+		-- cresta a tubo che parte dalla fronte e va all'indietro (parasaurolofo)
+		H:cyl(3.2 * hs, 0.45 * hs, { 0, 1.75 * hs, 0.45 * hs }, { 58, 0, 0 }, o.tube)
+		H:ball(0.45 * hs, { 0, 2.6 * hs, 1.8 * hs }, o.tube)
 	end
 	if o.dome then
 		-- cupola ossea (pachicefalosauro) con la corona di bitorzoli
@@ -2703,6 +2854,11 @@ end
 
 local function raptor(k)
 	theropod(k, { s = 0.62, c = 1, c2 = 2, bw = 0.7, head = 0.75, snout = 1.2, arm = 1.5, legW = 0.75, hY = 3.4, sickle = true, feathers = 3, crest = 3, tailN = 5 })
+end
+
+-- parasaurolofo: erbivoro a becco d'anatra con la lunga cresta a tubo
+local function parasaur(k)
+	theropod(k, { s = 0.9, c = 1, c2 = 2, bw = 0.95, head = 0.8, snout = 1.25, arm = 1.6, legW = 1.0, tube = 3, tailN = 5, herb = true, eye = "nero" })
 end
 
 local function spino(k)
@@ -2927,6 +3083,8 @@ function R.dino(k, p)
 		ankylo(k)
 	elseif v == "spino" then
 		spino(k)
+	elseif v == "parasaur" then
+		parasaur(k)
 	elseif v == "mammoth" then
 		mammoth(k)
 	elseif v == "sabertooth" then
@@ -3088,6 +3246,7 @@ local GOLEM = {
 	mud = { c = "terra", c2 = "marrone_scuro", mat = "Ground", eye = "giallo" },
 	gold = { c = "oro", c2 = "bronzo", mat = "Metal", eye = "rosso" },
 	trash = { c = "grigio", c2 = "grigio_scuro", mat = "DiamondPlate", eye = "neon_verde" },
+	sand = { c = "sabbia", c2 = "ocra", mat = "Sand", eye = "turchese" },
 }
 
 function R.golem(k, p)
@@ -3186,6 +3345,31 @@ function R.golem(k, p)
 		end
 		crown(B, "oro", 0.3, "verde")
 		K:sparkles({ 0, B.sy, 0 }, "oro")
+	elseif v == "sand" then
+		-- golem che si sgretola: rivoli di sabbia che colano, pezzi che si staccano, mucchi ai piedi
+		for i = 1, 2 do
+			arms[i]:cyl(0.9, 0.16, { 0, -B.al - 0.45, 0.05 }, nil, c, m, 0.25)
+			arms[i]:cyl(0.6, 0.1, { 0.15, -B.al - 0.3, -0.15 }, nil, c2, m, 0.3)
+		end
+		K:cyl(0.3, 4.2, { 0, 0.15, 0 }, nil, c, m)
+		K:ball(1.4, { 1.1, 0.05, -0.6 }, c, m)
+		K:ball(1.1, { -1.2, 0.05, -0.3 }, c, m)
+		K:ball(0.9, { 0.2, 0.0, -1.3 }, c2, m)
+		-- rivolo dal fianco e buchi sgretolati nel busto
+		K:cyl(B.hipY + 0.4, 0.14, { B.tw / 2 - 0.15, (B.hipY + 0.4) / 2, -B.td / 2 + 0.1 }, nil, c, m, 0.3)
+		K:box({ 0.5, 0.45, 0.08 }, { -0.45, B.hipY + 1.35, -B.td / 2 - 0.01 }, { 0, 0, 20 }, c2, m)
+		K:box({ 0.35, 0.3, 0.08 }, { 0.5, B.hipY + 0.55, -B.td / 2 - 0.01 }, { 0, 0, -15 }, c2, m)
+		-- increspature come le dune
+		for i = 0, 2 do
+			K:box({ B.tw * 0.8, 0.08, 0.06 }, { 0.1, B.hipY + 0.9 + i * 0.3, -B.td / 2 - 0.03 }, { 0, 0, 8 - i * 6 }, c2, m)
+		end
+		-- pezzi che cadono a mezz'aria
+		K:box({ 0.4, 0.35, 0.4 }, { B.tw / 2 + 0.35, B.sy - 0.6, -0.3 }, { 25, 40, 15 }, c, m)
+		K:box({ 0.28, 0.25, 0.28 }, { B.tw / 2 + 0.55, B.hipY + 0.4, -0.1 }, { 10, 20, 35 }, c, m)
+		K:box({ 0.3, 0.3, 0.3 }, { -B.tw / 2 - 0.5, B.hipY + 0.9, 0.2 }, { 40, 10, 20 }, c2, m)
+		H:wedge({ 0.7, 0.35, 0.6 }, { -0.15, B.ht + 0.12, 0.05 }, nil, c, m)
+		H:box({ 0.5, 0.1, 0.05 }, { 0, B.hcy - 0.2, B.hf - 0.02 }, nil, "marrone_scuro")
+		K:smoke({ 0, 0.3, 0 }, 2, "sabbia")
 	else -- trash
 		B.aL:cyl(0.5, 1.6, { 0, -0.2, 0 }, { 0, 0, 90 }, "gomma")
 		K:cyl(0.9, 0.55, { 0.75, B.sy + 0.4, 0 }, nil, "rosso", "Metal")

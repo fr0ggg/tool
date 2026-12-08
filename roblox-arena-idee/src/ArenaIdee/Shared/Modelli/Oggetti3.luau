@@ -533,6 +533,42 @@ function APP.register(k)
 	k:box({ 0.26, 0.02, 0.45 }, { 0.55, 1.02, 0.05 }, { -20, 0, 0 }, "bianco")
 end
 
+-- macchina da scrivere: corpo (1), tastiera a gradini di tasti tondi, rullo nero col foglio, leva del ritorno
+function APP.typewriter(k)
+	k:box({ 1.7, 0.3, 1.3 }, { 0, 0.15, 0 }, nil, 1)
+	k:box({ 1.7, 0.35, 0.6 }, { 0, 0.47, 0.35 }, nil, 1)
+	k:wedge({ 1.7, 0.35, 0.7 }, { 0, 0.47, -0.3 }, nil, 1)
+	k:box({ 0.9, 0.05, 0.3 }, { 0, 0.65, 0.2 }, nil, "nero")
+	for r = 0, 2 do
+		for c = 0, 4 do
+			local y = 0.36 + r * 0.1
+			local z = -0.55 + r * 0.18
+			k:cyl(0.1, 0.16, { -0.56 + c * 0.28 + (r % 2) * 0.12, y + 0.06, z }, nil, "nero")
+		end
+	end
+	k:box({ 0.8, 0.07, 0.12 }, { 0, 0.34, -0.72 }, nil, "nero")
+	k:cyl(1.9, 0.3, { 0, 0.82, 0.45 }, { 0, 0, 90 }, "nero", "Rubber")
+	for sx = -1, 1, 2 do
+		k:cyl(0.12, 0.22, { sx * 1.0, 0.82, 0.45 }, { 0, 0, 90 }, 2)
+	end
+	k:box({ 1.0, 0.9, 0.02 }, { 0, 1.25, 0.55 }, { -12, 0, 0 }, "carta")
+	k:box({ 0.6, 0.03, 0.02 }, { -0.1, 1.4, 0.52 }, { -12, 0, 0 }, "grigio")
+	k:box({ 0.5, 0.03, 0.02 }, { -0.15, 1.3, 0.5 }, { -12, 0, 0 }, "grigio")
+	k:box({ 0.5, 0.05, 0.05 }, { -1.2, 0.9, 0.35 }, { 0, 25, 15 }, 2, "Metal") -- leva del ritorno
+end
+
+-- spillatrice: base lunga, braccio sopra appena aperto, cerniera dietro, piastrina davanti
+function APP.stapler(k)
+	k:box({ 0.5, 0.1, 1.7 }, { 0, 0.05, 0 }, nil, "nero")
+	k:box({ 0.3, 0.03, 0.3 }, { 0, 0.115, -0.65 }, nil, "argento", "Metal")
+	k:box({ 0.36, 0.14, 1.5 }, { 0, 0.2, 0.1 }, nil, "argento", "Metal")
+	local a = k:at({ 0, 0.32, 0.75 }, { 6, 0, 0 })
+	a:box({ 0.46, 0.24, 1.6 }, { 0, 0.08, -0.78 }, nil, 1)
+	a:wedge({ 0.46, 0.12, 0.3 }, { 0, 0.26, -0.15 }, { 0, 180, 0 }, 1)
+	a:box({ 0.48, 0.05, 1.0 }, { 0, 0.22, -0.95 }, nil, 2)
+	k:cyl(0.5, 0.2, { 0, 0.3, 0.75 }, { 0, 0, 90 }, 2, "Metal")
+end
+
 function R.appliance(k, p)
 	run(APP, "fan", k, p)
 end
@@ -762,6 +798,92 @@ function STREET.busstop(k)
 	disc(k, { 2.6, 3.9, -0.72 }, 0.7, 0.03, "bianco")
 	k:box({ 0.5, 0.18, 0.02 }, { 2.6, 3.9, -0.74 }, nil, 1)
 	k:box({ 0.5, 0.7, 0.05 }, { 2.6, 2.8, -0.68 }, nil, "giallo")
+end
+
+-- palo del barbiere: base e paletto, cilindro di vetro bianco (2) con le due spirali (1 e 3), cappucci cromati
+function STREET.barberpole(k)
+	k:cyl(0.15, 1.0, { 0, 0.075, 0 }, nil, "argento", "Metal")
+	k:cyl(1.0, 0.18, { 0, 0.6, 0 }, nil, "argento", "Metal")
+	k:cyl(0.25, 0.9, { 0, 1.2, 0 }, nil, "argento", "Metal")
+	local y0, h, r = 1.32, 2.4, 0.36
+	k:cyl(h, r * 2, { 0, y0 + h / 2, 0 }, nil, 2, "Glass", 0.1)
+	k:cyl(0.25, 0.9, { 0, y0 + h + 0.12, 0 }, nil, "argento", "Metal")
+	k:ball(0.5, { 0, y0 + h + 0.32, 0 }, "argento", "Metal")
+	local n, turns = 10, 2
+	local step = 360 * turns / n
+	local dy = h / n
+	local seg = 2 * math.pi * r * turns / n
+	local tilt = math.deg(math.atan2(dy, seg))
+	for i = 0, n - 1 do
+		for j = 0, 1 do
+			local col = 1
+			if j == 1 then
+				col = 3
+			end
+			k:at({ 0, y0 + dy * (i + 0.5), 0 }, { 0, i * step + j * 180, 0 }):box({ seg * 1.15, 0.2, 0.05 }, { 0, 0, -r }, { 0, 0, tilt }, col, "Glass")
+		end
+	end
+end
+
+-- strisce pedonali: striscia d'asfalto (2) con le strisce bianche (1)
+function STREET.crosswalk(k)
+	k:box({ 6.4, 0.04, 3.4 }, { 0, 0.02, 0 }, nil, 2, "Concrete")
+	for i = 0, 5 do
+		k:box({ 0.55, 0.06, 3.0 }, { -2.75 + i * 1.1, 0.03, 0 }, nil, 1, "Concrete")
+	end
+end
+
+-- dosso: gobba bassa a strisce gialle (1) e nere (2), con le rampe davanti e dietro
+function STREET.speedbump(k)
+	local n, L = 6, 4.2
+	local w = L / n
+	for i = 0, n - 1 do
+		local col = 1
+		if i % 2 == 1 then
+			col = 2
+		end
+		local x = -L / 2 + w * (i + 0.5)
+		k:box({ w, 0.22, 0.5 }, { x, 0.11, 0 }, nil, col, "Rubber")
+		k:wedge({ w, 0.22, 0.45 }, { x, 0.11, -0.475 }, nil, col, "Rubber")
+		k:wedge({ w, 0.22, 0.45 }, { x, 0.11, 0.475 }, { 0, 180, 0 }, col, "Rubber")
+	end
+end
+
+-- manica a vento: palo, anello in cima, manica a cono a fasce (1 e 2) gonfiata dal vento
+function STREET.windsock(k)
+	k:cyl(0.12, 1.0, { 0, 0.06, 0 }, nil, "grigio_scuro", "Metal")
+	k:cyl(5.4, 0.14, { 0, 2.8, 0 }, nil, "argento", "Metal")
+	k:ball(0.2, { 0, 5.55, 0 }, "argento", "Metal")
+	local s = k:at({ 0.15, 5.2, 0 }, { 0, 0, -8 })
+	s:cyl(0.06, 0.9, { 0.05, 0, 0 }, { 0, 0, 90 }, "argento", "Metal")
+	for i = 0, 4 do
+		local col = 1
+		if i % 2 == 1 then
+			col = 2
+		end
+		s:cyl(0.5, 0.82 - i * 0.11, { 0.35 + i * 0.5, -i * 0.04, 0 }, { 0, 0, 90 }, col, "Fabric")
+	end
+	k:box({ 0.3, 0.06, 0.06 }, { 0.12, 5.2, 0 }, nil, "argento", "Metal")
+end
+
+-- anemometro: palo con la scatoletta, tre bracci con le coppette, banderuola sotto
+function STREET.anemometer(k)
+	k:cyl(0.12, 1.0, { 0, 0.06, 0 }, nil, "grigio_scuro", "Metal")
+	k:cyl(3.6, 0.14, { 0, 1.9, 0 }, nil, "argento", "Metal")
+	k:box({ 0.5, 0.6, 0.35 }, { 0, 1.6, -0.25 }, nil, 2)
+	k:box({ 0.3, 0.12, 0.02 }, { 0, 1.7, -0.43 }, nil, "neon_verde", "Neon")
+	k:cyl(0.3, 0.26, { 0, 3.85, 0 }, nil, 1, "Metal")
+	k:cyl(0.12, 0.12, { 0, 4.06, 0 }, nil, "argento", "Metal")
+	for i = 0, 2 do
+		local a = k:at({ 0, 4.1, 0 }, { 0, i * 120, 0 })
+		a:box({ 0.06, 0.06, 0.8 }, { 0, 0, -0.4 }, nil, "argento", "Metal")
+		a:ball(0.4, { 0.1, 0, -0.85 }, 1, "Metal")
+		a:cyl(0.04, 0.3, { 0.18, 0, -0.85 }, { 0, 0, 90 }, "nero")
+	end
+	local v = k:at({ 0, 3.45, 0 }, { 0, 30, 0 })
+	v:box({ 0.06, 0.06, 1.1 }, { 0, 0, 0 }, nil, "argento", "Metal")
+	v:box({ 0.03, 0.4, 0.4 }, { 0, 0, 0.55 }, nil, 1, "Metal")
+	tip(v:at({ 0, 0, -0.55 }, { -90, 0, 0 }), { 0, 0, 0 }, 0.25, 0.25, 0.04, 1, "Metal")
 end
 
 function R.street(k, p)
@@ -1283,6 +1405,127 @@ function TOY.balloon_dog(k)
 	k:ball(0.2, { 0.12, 1.08, -0.1 }, "bianco", nil, 0.4)
 end
 
+-- scatola a sorpresa: cassetta (1) col coperchio aperto, manovella, molla e il pagliaccio che salta fuori
+function TOY.spring_box(k)
+	k:box({ 1.2, 1.2, 1.2 }, { 0, 0.6, 0 }, nil, 1, "Wood")
+	k:box({ 1.24, 0.12, 1.24 }, { 0, 0.06, 0 }, nil, 2, "Wood")
+	k:box({ 1.24, 0.1, 1.24 }, { 0, 1.17, 0 }, nil, 2, "Wood")
+	k:box({ 0.5, 0.5, 0.04 }, { 0, 0.62, -0.62 }, { 0, 0, 45 }, 3)
+	k:box({ 1.2, 1.2, 0.08 }, { 0, 1.7, 0.86 }, { -20, 0, 0 }, 1, "Wood") -- coperchio aperto
+	k:cyl(0.3, 0.1, { 0.75, 0.7, 0 }, { 0, 0, 90 }, "argento", "Metal") -- manovella
+	k:box({ 0.06, 0.4, 0.08 }, { 0.92, 0.55, 0 }, nil, "argento", "Metal")
+	k:cyl(0.2, 0.12, { 1.0, 0.38, 0 }, { 0, 0, 90 }, 2)
+	for i = 0, 4 do
+		k:cyl(0.06, 0.42, { (i % 2) * 0.06 - 0.03, 1.28 + i * 0.16, 0 }, nil, "argento", "Metal")
+	end
+	k:cyl(0.12, 0.8, { 0, 2.04, 0 }, nil, 3, "Fabric") -- gorgiera
+	k:ball(0.66, { 0, 2.42, 0 }, "pelle")
+	k:ball(0.2, { 0, 2.4, -0.33 }, "rosso")
+	k:ball(0.09, { -0.13, 2.55, -0.27 }, "nero")
+	k:ball(0.09, { 0.13, 2.55, -0.27 }, "nero")
+	k:box({ 0.26, 0.05, 0.05 }, { 0, 2.24, -0.29 }, nil, "rosso")
+	cone(k, { 0, 2.66, 0 }, 0.45, 0.5, 0.12, 3, 2, "Fabric")
+	k:ball(0.16, { 0, 3.14, 0 }, 3, "Fabric")
+end
+
+-- marionetta: croce di legno (2) coi fili, pupazzo appeso coi vestiti (1) e il naso lungo
+function TOY.puppet(k)
+	local top = 3.0
+	k:box({ 1.5, 0.1, 0.12 }, { 0, top, 0 }, nil, 2, "Wood")
+	k:box({ 0.12, 0.1, 1.0 }, { 0, top + 0.08, 0 }, nil, 2, "Wood")
+	k:box({ 0.08, 0.3, 0.08 }, { 0, top + 0.25, 0 }, nil, 2, "Wood")
+	local ends = { { -0.7, top, 0, -0.55, 1.15, 0 }, { 0.7, top, 0, 0.55, 1.15, 0 }, { 0, top + 0.08, -0.45, 0, 1.95, -0.05 }, { 0, top + 0.08, 0.45, -0.18, 0.55, 0.1 }, { -0.35, top, 0, 0.18, 0.55, 0.1 } }
+	for i = 1, #ends do
+		local e = ends[i]
+		local dx, dy, dz = e[4] - e[1], e[5] - e[2], e[6] - e[3]
+		local len = math.sqrt(dx * dx + dy * dy + dz * dz)
+		k:box({ 0.02, len, 0.02 }, { (e[1] + e[4]) / 2, (e[2] + e[5]) / 2, (e[3] + e[6]) / 2 }, { math.deg(math.atan2(dz, dy)), 0, -math.deg(math.asin(dx / len)) }, "bianco", nil, 0.3)
+	end
+	k:ball(0.5, { 0, 1.7, 0 }, "pelle", "Wood")
+	k:cyl(0.35, 0.08, { 0, 1.68, -0.38 }, { 90, 0, 0 }, "pelle", "Wood") -- naso
+	k:ball(0.08, { -0.1, 1.8, -0.22 }, "nero")
+	k:ball(0.08, { 0.1, 1.8, -0.22 }, "nero")
+	cone(k, { 0, 1.88, 0 }, 0.35, 0.5, 0.1, 2, 3, "Fabric")
+	k:box({ 0.55, 0.6, 0.35 }, { 0, 1.15, 0 }, nil, 1, "Fabric")
+	k:box({ 0.57, 0.08, 0.37 }, { 0, 0.88, 0 }, nil, 3, "Fabric")
+	for sx = -1, 1, 2 do
+		k:box({ 0.14, 0.55, 0.14 }, { sx * 0.4, 1.25, 0 }, { 0, 0, sx * 25 }, 1, "Fabric")
+		k:ball(0.15, { sx * 0.53, 1.0, 0 }, "pelle", "Wood")
+		k:box({ 0.17, 0.6, 0.17 }, { sx * 0.15, 0.55, 0 }, nil, 2, "Wood")
+		k:box({ 0.2, 0.12, 0.3 }, { sx * 0.15, 0.2, -0.05 }, nil, "marrone_scuro", "Wood")
+	end
+end
+
+-- scacchi: basamento tornito comune, poi la testa del pezzo
+local function chessBase(k, d)
+	k:cyl(0.14, d, { 0, 0.07, 0 }, nil, 1)
+	k:cyl(0.1, d * 0.86, { 0, 0.19, 0 }, nil, 1)
+	k:cyl(0.06, d * 0.72, { 0, 0.27, 0 }, nil, 1)
+end
+
+function TOY.chess_pawn(k)
+	chessBase(k, 1.0)
+	cone(k, { 0, 0.3, 0 }, 0.6, 0.55, 0.3, 3, 1)
+	k:cyl(0.08, 0.55, { 0, 0.94, 0 }, nil, 1)
+	k:ball(0.56, { 0, 1.22, 0 }, 1)
+end
+
+function TOY.chess_rook(k)
+	chessBase(k, 1.1)
+	cone(k, { 0, 0.3, 0 }, 1.1, 0.72, 0.6, 2, 1)
+	k:cyl(0.1, 0.78, { 0, 1.42, 0 }, nil, 1)
+	k:cyl(0.3, 0.9, { 0, 1.62, 0 }, nil, 1)
+	for i = 0, 3 do
+		k:at({ 0, 1.87, 0 }, { 0, i * 90 + 45, 0 }):box({ 0.3, 0.22, 0.2 }, { 0, 0, -0.35 }, nil, 1)
+	end
+end
+
+function TOY.chess_bishop(k)
+	chessBase(k, 1.0)
+	cone(k, { 0, 0.3, 0 }, 1.0, 0.6, 0.3, 3, 1)
+	k:cyl(0.1, 0.6, { 0, 1.35, 0 }, nil, 1)
+	k:ball(0.62, { 0, 1.7, 0 }, 1)
+	cone(k, { 0, 1.85, 0 }, 0.3, 0.44, 0.12, 2, 1)
+	k:ball(0.16, { 0, 2.2, 0 }, 1)
+	k:box({ 0.04, 0.34, 0.24 }, { 0.1, 1.84, -0.13 }, { 0, 45, -35 }, 2) -- taglio della mitra
+end
+
+function TOY.chess_knight(k)
+	chessBase(k, 1.1)
+	k:cyl(0.25, 0.8, { 0, 0.42, 0 }, nil, 1)
+	k:box({ 0.5, 1.1, 0.6 }, { 0, 1.0, 0.08 }, { -12, 0, 0 }, 1) -- collo
+	k:box({ 0.46, 0.42, 0.85 }, { 0, 1.5, -0.2 }, { 25, 0, 0 }, 1) -- testa
+	k:box({ 0.4, 0.3, 0.3 }, { 0, 1.27, -0.56 }, { 25, 0, 0 }, 1) -- muso
+	k:box({ 0.18, 1.05, 0.22 }, { 0, 1.2, 0.42 }, { -15, 0, 0 }, 2) -- criniera
+	for sx = -1, 1, 2 do
+		k:wedge({ 0.1, 0.3, 0.16 }, { sx * 0.14, 1.88, 0.08 }, nil, 1)
+		k:ball(0.1, { sx * 0.23, 1.55, -0.3 }, 2)
+	end
+end
+
+function TOY.chess_queen(k)
+	chessBase(k, 1.1)
+	cone(k, { 0, 0.3, 0 }, 1.4, 0.66, 0.3, 4, 1)
+	k:cyl(0.1, 0.62, { 0, 1.75, 0 }, nil, 1)
+	cone(k, { 0, 1.8, 0 }, 0.35, 0.4, 0.7, 2, 1)
+	for i = 0, 7 do
+		local a = math.rad(i * 45)
+		k:ball(0.16, { math.sin(a) * 0.34, 2.2, math.cos(a) * 0.34 }, 2)
+	end
+	k:ball(0.4, { 0, 2.2, 0 }, 1)
+	k:ball(0.16, { 0, 2.45, 0 }, 2)
+end
+
+function TOY.chess_king(k)
+	chessBase(k, 1.15)
+	cone(k, { 0, 0.3, 0 }, 1.5, 0.7, 0.32, 4, 1)
+	k:cyl(0.1, 0.66, { 0, 1.85, 0 }, nil, 1)
+	cone(k, { 0, 1.9, 0 }, 0.4, 0.42, 0.72, 2, 1)
+	k:cyl(0.08, 0.76, { 0, 2.32, 0 }, nil, 2)
+	k:box({ 0.12, 0.5, 0.12 }, { 0, 2.6, 0 }, nil, 2)
+	k:box({ 0.36, 0.12, 0.12 }, { 0, 2.65, 0 }, nil, 2)
+end
+
 function R.toy(k, p)
 	run(TOY, "teddy", k, p)
 end
@@ -1485,6 +1728,44 @@ function PAPER.rug(k)
 		for i = 0, 6 do
 			k:box({ 0.08, 0.03, 0.3 }, { -1.2 + i * 0.4, 0.015, sz * (D / 2 + 0.12) }, nil, "crema", "Fabric")
 		end
+	end
+end
+
+-- ciak del cinema: lavagnetta (1) con le righe (2), asta a strisce oblique aperta sopra
+function PAPER.clapperboard(k)
+	local b = k:at({ 0, 0, 0 }, { -6, 0, 0 })
+	b:box({ 1.6, 1.15, 0.08 }, { 0, 0.6, 0 }, nil, 1)
+	for i = 0, 2 do
+		b:box({ 1.45, 0.04, 0.02 }, { 0, 0.85 - i * 0.28, -0.05 }, nil, 2)
+	end
+	b:box({ 0.04, 0.28, 0.02 }, { 0.1, 0.43, -0.05 }, nil, 2)
+	b:box({ 0.5, 0.08, 0.02 }, { -0.45, 0.98, -0.05 }, nil, 2)
+	local function striped(kk)
+		kk:box({ 1.6, 0.2, 0.1 }, { 0, 0, 0 }, nil, 2)
+		for i = 0, 3 do
+			kk:box({ 0.16, 0.19, 0.11 }, { -0.6 + i * 0.4, 0, 0 }, { 0, 0, -30 }, 1)
+		end
+	end
+	striped(b:at({ 0, 1.28, 0 }))
+	striped(b:at({ -0.8, 1.38, 0 }, { 0, 0, 22 }):at({ 0.8, 0.1, 0 }))
+	b:cyl(0.14, 0.12, { -0.78, 1.38, 0 }, { 90, 0, 0 }, "argento", "Metal")
+end
+
+-- foglio di carta in piedi: righe scritte (2), margine e titolo (3), angolo piegato
+function PAPER.sheet(k)
+	local f = k:at({ 0, 0, 0 }, { -8, 0, 0 })
+	f:box({ 1.2, 1.25, 0.02 }, { 0, 0.625, 0 }, nil, 1)
+	f:box({ 0.9, 0.35, 0.02 }, { -0.15, 1.425, 0 }, nil, 1)
+	f:wedge({ 0.02, 0.3, 0.3 }, { 0.45, 1.45, 0 }, { 0, 90, 180 }, 1)
+	f:wedge({ 0.02, 0.3, 0.3 }, { 0.45, 1.45, -0.02 }, { 0, -90, 0 }, "grigio_chiaro")
+	f:box({ 0.6, 0.06, 0.02 }, { -0.2, 1.42, -0.02 }, nil, 3)
+	f:box({ 0.025, 1.4, 0.02 }, { -0.4, 0.78, -0.02 }, nil, 3)
+	for i = 0, 6 do
+		local w = 0.8
+		if i % 3 == 2 then
+			w = 0.55
+		end
+		f:box({ w, 0.035, 0.02 }, { -0.33 + w / 2, 1.2 - i * 0.16, -0.02 }, nil, 2)
 	end
 end
 
@@ -1916,6 +2197,154 @@ function ORB.bubble(k)
 	k:ball(0.12, { -0.12, 1.2, -0.52 }, "bianco", nil, 0.3)
 	k:ball(0.35, { 0.85, 0.2, -0.3 }, 2, "Glass", 0.6)
 	k:ball(0.2, { -0.8, 1.4, 0.2 }, 2, "Glass", 0.6)
+end
+
+-- ---------------------------------------------------------- faccine (palla col viso disegnato davanti)
+local FC = { 0, 0.78, 0 } -- centro della faccia
+local FR = 0.78 -- raggio
+
+-- sotto-kit appoggiato sulla faccia nel punto (x, y) visto da davanti: il -Z locale esce dalla superficie
+local function surf(k, x, y, lift)
+	local zz = FR * FR - x * x - y * y
+	if zz < 0 then
+		zz = 0
+	end
+	local nx, ny, nz = x / FR, y / FR, -math.sqrt(zz) / FR
+	local th = -math.asin(nx)
+	local ph = math.asin(math.max(-1, math.min(1, ny / math.cos(th))))
+	local r = FR + (lift or 0)
+	return k:at({ FC[1] + nx * r, FC[2] + ny * r, FC[3] + nz * r }, { math.deg(ph), math.deg(th), 0 })
+end
+
+-- tratto (sopracciglio, bocca...) che segue i punti pts {x, y} sulla faccia
+local function stroke(k, pts, th, c)
+	for i = 1, #pts - 1 do
+		local a, b = pts[i], pts[i + 1]
+		local dx, dy = b[1] - a[1], b[2] - a[2]
+		local len = math.sqrt(dx * dx + dy * dy)
+		surf(k, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, -0.015):box({ len + th * 0.6, th, 0.08 }, nil, { 0, 0, math.deg(math.atan2(dy, dx)) }, c or "nero")
+	end
+end
+
+-- punti di un arco: centro (cx, cy), raggi rx/ry, da a0 a a1 gradi in n pezzi
+local function arcPts(cx, cy, rx, ry, a0, a1, n)
+	local out = {}
+	for i = 0, n do
+		local a = math.rad(a0 + (a1 - a0) * i / n)
+		out[#out + 1] = { cx + rx * math.cos(a), cy + ry * math.sin(a) }
+	end
+	return out
+end
+
+-- dischetto sulla faccia (occhio, guancia, pupilla)
+local function spot(k, x, y, d, c, mat, lift)
+	surf(k, x, y, lift or -0.02):cyl(0.08, d, nil, { 90, 0, 0 }, c, mat)
+end
+
+local function faceBall(k)
+	k:ball(FR * 2, FC, 1)
+	k:cyl(0.1, 0.7, { 0, 0.05, 0 }, nil, 1)
+end
+
+local function dotEyes(k)
+	for sx = -1, 1, 2 do
+		spot(k, sx * 0.26, 0.17, 0.25, "nero", nil, -0.01)
+		spot(k, sx * 0.26 - 0.05, 0.22, 0.08, "bianco", nil, 0.01)
+	end
+end
+
+local function cheeks(k)
+	spot(k, -0.44, -0.08, 0.24, 2, nil, -0.025)
+	spot(k, 0.44, -0.08, 0.24, 2, nil, -0.025)
+end
+
+-- sorriso contento
+function ORB.face(k)
+	faceBall(k)
+	dotEyes(k)
+	cheeks(k)
+	stroke(k, arcPts(0, -0.04, 0.38, 0.27, 200, 340, 6), 0.09)
+end
+
+-- risata: occhi chiusi a "^", boccone aperta a D con la lingua
+function ORB.face_laugh(k)
+	faceBall(k)
+	for sx = -1, 1, 2 do
+		stroke(k, { { sx * 0.25 - 0.12, 0.12 }, { sx * 0.25, 0.24 }, { sx * 0.25 + 0.12, 0.12 } }, 0.06)
+	end
+	cheeks(k)
+	local w = { 0.56, 0.5, 0.4, 0.24 }
+	for i = 1, #w do
+		surf(k, 0, -0.12 - i * 0.07, -0.02):box({ w[i], 0.08, 0.08 }, nil, nil, "nero")
+	end
+	surf(k, 0, -0.38, -0.012):box({ 0.24, 0.08, 0.08 }, nil, nil, "rosa")
+	surf(k, 0, -0.12, -0.012):box({ 0.5, 0.05, 0.08 }, nil, nil, "bianco")
+end
+
+-- triste: sopracciglia all'insu' in mezzo, bocca all'ingiu', lacrima
+function ORB.face_sad(k)
+	faceBall(k)
+	dotEyes(k)
+	for sx = -1, 1, 2 do
+		stroke(k, { { sx * 0.36, 0.3 }, { sx * 0.13, 0.38 } }, 0.05)
+	end
+	stroke(k, arcPts(0, -0.42, 0.26, 0.15, 30, 150, 5), 0.07)
+	spot(k, 0.27, -0.02, 0.12, "azzurro", "Glass", 0)
+	k:ball(0.16, { 0.3, 0.42, -0.68 }, "azzurro", "Glass")
+end
+
+-- arrabbiato: sopracciglia a V, bocca storta e denti stretti
+function ORB.face_angry(k)
+	faceBall(k)
+	dotEyes(k)
+	for sx = -1, 1, 2 do
+		stroke(k, { { sx * 0.4, 0.4 }, { sx * 0.1, 0.27 } }, 0.08)
+	end
+	surf(k, 0, -0.27, -0.02):box({ 0.4, 0.14, 0.08 }, nil, nil, "nero")
+	surf(k, 0, -0.27, -0.01):box({ 0.34, 0.07, 0.08 }, nil, nil, "bianco")
+	stroke(k, { { -0.24, -0.33 }, { 0.24, -0.33 } }, 0.04)
+	k:smoke({ 0, 1.6, 0 }, 0.4, "grigio")
+end
+
+-- a bocca aperta: occhioni tondi, sopracciglia alte, bocca a O
+function ORB.face_wow(k)
+	faceBall(k)
+	for sx = -1, 1, 2 do
+		spot(k, sx * 0.25, 0.16, 0.34, "bianco", nil, -0.015)
+		spot(k, sx * 0.25, 0.14, 0.14, "nero", nil, 0.005)
+		stroke(k, arcPts(sx * 0.25, 0.3, 0.14, 0.1, 30, 150, 3), 0.05)
+	end
+	spot(k, 0, -0.3, 0.26, "nero", nil, -0.01)
+	spot(k, 0, -0.36, 0.2, "nero", nil, -0.01)
+end
+
+-- assonnato: occhi chiusi a lineetta, boccuccia, tre Z che volano via
+function ORB.face_sleepy(k)
+	faceBall(k)
+	for sx = -1, 1, 2 do
+		stroke(k, arcPts(sx * 0.25, 0.2, 0.13, 0.06, 200, 340, 3), 0.05)
+	end
+	cheeks(k)
+	spot(k, 0.05, -0.3, 0.14, "nero", nil, -0.01)
+	local zs = { { 0.75, 1.55, 0.3 }, { 1.0, 1.85, 0.22 }, { 1.2, 2.1, 0.16 } }
+	for i = 1, #zs do
+		local x, y, z = zs[i][1], zs[i][2], zs[i][3]
+		k:box({ z, z * 0.22, 0.06 }, { x, y + z / 2, -0.3 }, nil, 3)
+		k:box({ z, z * 0.22, 0.06 }, { x, y - z / 2, -0.3 }, nil, 3)
+		k:box({ z * 1.3, z * 0.22, 0.06 }, { x, y, -0.3 }, { 0, 0, -45 }, 3)
+	end
+end
+
+-- nausea: occhi a X, bocca ondulata con la lingua di fuori
+function ORB.face_sick(k)
+	faceBall(k)
+	for sx = -1, 1, 2 do
+		stroke(k, { { sx * 0.25 - 0.09, 0.07 }, { sx * 0.25 + 0.09, 0.25 } }, 0.05)
+		stroke(k, { { sx * 0.25 - 0.09, 0.25 }, { sx * 0.25 + 0.09, 0.07 } }, 0.05)
+	end
+	stroke(k, { { -0.3, -0.24 }, { -0.18, -0.3 }, { -0.06, -0.24 }, { 0.06, -0.3 }, { 0.18, -0.24 }, { 0.3, -0.3 } }, 0.06)
+	surf(k, 0.08, -0.36, 0.02):box({ 0.16, 0.2, 0.08 }, { 0, -0.02, 0 }, nil, "rosa")
+	k:ball(0.17, { 0.08, 0.34, -0.72 }, "rosa")
 end
 
 function R.orb(k, p)
@@ -3235,6 +3664,37 @@ function ART.protractor(k)
 	g:cyl(0.04, 0.1, { 0, 0.05, -0.03 }, { 90, 0, 0 }, 2)
 	g:box({ 0.02, 0.4, 0.02 }, { 0, 0.25, -0.04 }, nil, 2)
 	k:box({ 0.8, 0.1, 0.4 }, { 0, 0.05, 0.05 }, nil, 2)
+end
+
+-- lavagna d'aula: cornice di legno (2), ardesia (1) con un conto scritto in gesso, vaschetta coi gessetti e il cancellino
+function ART.blackboard(k)
+	local y, W, H = 2.45, 4.4, 2.5
+	for sx = -1, 1, 2 do
+		k:box({ 0.15, 3.8, 0.15 }, { sx * (W / 2 + 0.05), 1.9, 0.12 }, nil, 2, "Wood")
+		k:box({ 0.18, 0.1, 1.1 }, { sx * (W / 2 + 0.05), 0.05, 0.12 }, nil, 2, "Wood")
+	end
+	k:box({ W + 0.2, H + 0.2, 0.12 }, { 0, y, 0.12 }, nil, 2, "Wood")
+	k:box({ W, H, 0.06 }, { 0, y, 0.04 }, nil, 1, "Slate")
+	k:box({ W + 0.2, 0.08, 0.3 }, { 0, y - H / 2 - 0.06, -0.08 }, nil, 2, "Wood")
+	k:box({ 0.45, 0.12, 0.18 }, { 1.4, y - H / 2 + 0.04, -0.1 }, nil, "beige", "Fabric")
+	k:box({ 0.45, 0.06, 0.18 }, { 1.4, y - H / 2 + 0.12, -0.1 }, nil, "legno", "Wood")
+	k:cyl(0.3, 0.06, { -1.2, y - H / 2 + 0.01, -0.12 }, { 0, 0, 90 }, "bianco")
+	k:cyl(0.22, 0.06, { -0.8, y - H / 2 + 0.01, -0.1 }, { 0, 0, 90 }, "giallo_chiaro")
+	-- "1+1=2" in gesso (vista da davanti la X cresce verso sinistra: si scrive da +X a -X)
+	local z, c = -0.005, "bianco"
+	local x0, yc = 1.2, y + 0.25
+	k:box({ 0.07, 0.7, 0.02 }, { x0, yc, z }, nil, c)
+	k:box({ 0.5, 0.07, 0.02 }, { x0 - 0.55, yc, z }, nil, c)
+	k:box({ 0.07, 0.5, 0.02 }, { x0 - 0.55, yc, z }, nil, c)
+	k:box({ 0.07, 0.7, 0.02 }, { x0 - 1.1, yc, z }, nil, c)
+	k:box({ 0.5, 0.07, 0.02 }, { x0 - 1.65, yc + 0.1, z }, nil, c)
+	k:box({ 0.5, 0.07, 0.02 }, { x0 - 1.65, yc - 0.1, z }, nil, c)
+	k:box({ 0.4, 0.07, 0.02 }, { x0 - 2.35, yc + 0.32, z }, nil, c)
+	k:box({ 0.07, 0.3, 0.02 }, { x0 - 2.52, yc + 0.18, z }, nil, c)
+	k:box({ 0.07, 0.48, 0.02 }, { x0 - 2.35, yc - 0.12, z }, { 0, 0, 40 }, c)
+	k:box({ 0.45, 0.07, 0.02 }, { x0 - 2.35, yc - 0.32, z }, nil, c)
+	k:box({ 3.0, 0.05, 0.02 }, { 0, y - 0.55, z }, { 0, 0, 2 }, c, nil, 0.5)
+	k:box({ 2.0, 0.05, 0.02 }, { 0.4, y - 0.8, z }, { 0, 0, -1 }, c, nil, 0.5)
 end
 
 function R.art(k, p)

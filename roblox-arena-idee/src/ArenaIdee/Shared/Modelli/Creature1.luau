@@ -775,6 +775,12 @@ local Q = {
 				f:box({ 2.0, 0.05, 1.1 }, { s * 1.0, -0.02, 0.6 }, { 0, -s * 6, 0 }, 2)
 				f:wedge({ 0.1, 0.3, 0.2 }, { s * 2.2, 0.15, 0 }, nil, "osso")
 			end
+		end },	-- suricato: in piedi sulle zampe dietro, di vedetta, con le macchie scure attorno agli occhi e la coda a terra
+	meerkat = { L = 0.5, H = 0.55, F = { 0, 1.3, -0.05 }, B = { 0, 0.6, 0.05 }, leg = 0.42, hipF = 1.28, legB = 0.45, hipB = 0.45, lt = 0.11, ltB = 0.16, foot = "long", fz = -0.2, bz = 0.05, hxF = 0.2, hxB = 0.17, nb = { 0, 1.5, -0.1 }, nl = 0.08, na = 10, nt = 0.32, hs = 0.42, sl = 0.24, sw = 0.16, sh = 0.13, nosec = "nero", ears = "round", es = 0.12, ec = 3, tail = "kanga", T = { 0, 0.45, 0.25 }, tl = 0.75, tt = 0.1, tc = 1, chest = true, cute = true, eye = 0.09,
+		hx = function(hk, P)
+			for s = -1, 1, 2 do
+				hk:ball(0.17, { s * 0.12, 0.06, -0.1 }, "marrone_scuro")
+			end
 		end },
 }
 
@@ -1420,6 +1426,17 @@ local BP = {
 				hk:wedge({ 0.04, 0.08, 0.05 }, { s * 0.06, -0.22, -0.22 }, { 180, 0, 0 }, "bianco")
 			end
 			hk:ball(0.16, { 0, -0.05, -0.24 }, 1)
+		end },	-- pellicano: becco lunghissimo con la sacca sotto
+	pelican = { bs = 1.3, bl = 0.75, bp = 12, leg = 0.5, lt = 0.1, web = true, toe = 0.4, legc = 3, nl = 0.55, na = 10, nt = 0.42, hs = 0.55, beak = "flat", beakc = 3, bk = 1.35, bd = 0.2, wl = 1.4, ww = 0.75, wc2 = "nero", tail = "short", tl = 0.5, ta = 5,
+		hx = function(hk, P)
+			hk:box({ 0.24, 0.32, 1.0 }, { 0, -0.24, -0.8 }, { -6, 0, 0 }, "pesca")
+			hk:ball(0.34, { 0, -0.28, -0.42 }, "pesca")
+			hk:box({ 0.12, 0.1, 0.12 }, { 0, -0.05, -1.5 }, { 30, 0, 0 }, "arancione")
+		end },
+	-- dodo: grassoccio, zampe corte, becco grosso a uncino, alette minuscole, ciuffo di coda
+	dodo = { bs = 1.55, bl = 0.35, bp = 25, leg = 0.4, lt = 0.15, legc = "giallo", toe = 0.5, nl = 0.35, na = 25, nt = 0.6, hs = 0.7, beak = "hook", beakc = 3, bk = 0.7, bd = 0.38, wl = 0.55, ww = 0.4, belly = true, tail = "up", tl = 0.55, tc = "bianco", cute = true,
+		hx = function(hk, P)
+			hk:ball(0.2, { 0, -0.32, -0.88 }, "nero")
 		end },
 }
 
@@ -1683,8 +1700,73 @@ local FP = {
 				local s = (i % 2) * 2 - 1
 				k:ball(0.25, { s * 0.6, C.cy + 0.25, C.zF + 0.5 + i * 0.5 }, "grigio_scuro")
 			end
+		end },	-- squalo martello: la testa larga a T con gli occhi in punta
+	hammerhead = { L = 5.5, H = 1.3, belly = true, dh = 1.3, dl = 1.0, ps = 1.2, pa = 30, anal = 0.3, tail = "crescent", fl = 1.6, eye = 0.02, mouth = false, seat = true,
+		x = function(k, C)
+			local hp = add(C.F, { 0, 0.05, -0.85 })
+			seg(k, C.F, hp, 0.75, 1)
+			k:box({ 2.7, 0.3, 0.75 }, hp, nil, 1)
+			k:box({ 2.4, 0.06, 0.6 }, add(hp, { 0, -0.15, 0.02 }), nil, 2)
+			for s = -1, 1, 2 do
+				k:ball(0.42, add(hp, { s * 1.35, 0, 0 }), 1)
+				k:ball(0.2, add(hp, { s * 1.5, 0.06, -0.08 }), "nero")
+				for i = 0, 2 do
+					k:box({ 0.02, 0.4, 0.05 }, { s * C.H * 0.47, C.cy, C.zF + 0.5 + i * 0.16 }, nil, "grigio_scuro")
+				end
+			end
+			k:box({ 0.6, 0.05, 0.25 }, { 0, C.cy - C.H * 0.33, C.zF - 0.35 }, nil, "nero")
+		end },
+	-- pesce lanterna degli abissi: testone scuro, bocca enorme piena di denti, esca luminosa sulla fronte
+	anglerfish = { L = 2.2, H = 1.7, mid = -0.25, dh = 0.3, dl = 0.4, dbox = true, ps = 0.35, tail = "fork", fl = 0.7, eye = 0.14, eyey = 0.22, mouth = false,
+		x = function(k, C)
+			local m = add(C.F, { 0, -C.H * 0.12, -C.H * 0.4 })
+			k:box({ C.H * 0.8, C.H * 0.3, 0.3 }, m, nil, "nero")
+			k:box({ C.H * 0.88, 0.2, 0.55 }, add(m, { 0, -C.H * 0.19, -0.05 }), { -12, 0, 0 }, 1)
+			for i = -2, 2 do
+				k:wedge({ 0.06, 0.24, 0.08 }, add(m, { i * 0.27, C.H * 0.08, -0.17 }), { 180, 0, 0 }, "bianco")
+				k:wedge({ 0.06, 0.24, 0.08 }, add(m, { i * 0.27 + 0.13, -C.H * 0.09, -0.2 }), nil, "bianco")
+			end
+			local lure = add(C.F, { 0, C.H * 0.75, -C.H * 0.85 })
+			chain(k, { add(C.F, { 0, C.H * 0.42, -0.1 }), add(C.F, { 0, C.H * 0.95, -0.45 }), lure }, 0.08, 0.05, 1, nil, true)
+			k:ball(0.34, lure, 3, "Neon")
+			k:light(lure, 3, 10, 1.5)
+		end },
+	-- pesce sega: squalo piatto con la sega dentata davanti
+	sawfish = { L = 4.4, H = 0.9, belly = true, dh = 0.8, dl = 0.8, ps = 1.0, pa = 15, tail = "crescent", fl = 1.1, mouth = false,
+		x = function(k, C)
+			local a = add(C.F, { 0, -0.05, -0.35 })
+			local L2 = 2.3
+			k:box({ 0.5, 0.09, L2 }, add(a, { 0, 0, -L2 / 2 }), nil, 3)
+			for s = -1, 1, 2 do
+				for i = 0, 6 do
+					k:box({ 0.2, 0.06, 0.07 }, add(a, { s * 0.32, 0, -0.3 - i * 0.31 }), nil, "bianco")
+				end
+				k:box({ 0.7, 0.07, 0.35 }, { s * 0.55, C.cy - 0.25, C.zF + 0.2 }, { 0, -s * 25, 0 }, 1)
+			end
 		end },
 }
+
+-- pesce luna (mola): un grande disco piatto con le pinne altissime sopra e sotto e la "coda" a frangia
+local function sunfish(k)
+	local cy = 1.95
+	k:cyl(0.75, 2.1, { 0, cy, 0.15 }, { 0, 0, 90 }, 1)
+	k:cyl(0.6, 2.4, { 0, cy, 0.1 }, { 0, 0, 90 }, 1)
+	k:cyl(0.79, 1.3, { 0, cy - 0.35, 0.05 }, { 0, 0, 90 }, 2)
+	k:box({ 0.14, 1.2, 0.7 }, { 0, cy + 1.45, 0.75 }, { -15, 0, 0 }, 1)
+	k:box({ 0.14, 1.2, 0.7 }, { 0, cy - 1.45, 0.75 }, { 15, 0, 0 }, 1)
+	for s = -1, 1, 2 do
+		k:ball(0.34, { s * 0.36, cy + 0.3, -0.75 }, "bianco")
+		k:ball(0.18, { s * 0.46, cy + 0.3, -0.8 }, "nero")
+		k:box({ 0.08, 0.45, 0.25 }, { s * 0.42, cy - 0.05, -0.2 }, { 0, s * 20, 0 }, 1)
+	end
+	k:cyl(0.15, 0.32, { 0, cy - 0.15, -1.1 }, { 90, 0, 0 }, "nero")
+	local j = k:joint("Tail", { 0, cy, 1.2 })
+	j:box({ 0.12, 2.0, 0.35 }, { 0, 0, 0.12 }, nil, 1)
+	for i = -1, 1 do
+		j:ball(0.42, { 0, i * 0.7, 0.32 }, 1)
+	end
+	k:mark("Head", { 0, cy, -0.8 })
+end
 
 local function manta(k)
 	local cy = 0.5
@@ -1762,6 +1844,8 @@ function R.fish(k, p)
 		seahorse(k)
 	elseif v == "eel" then
 		eel(k)
+	elseif v == "sunfish" then
+		sunfish(k)
 	else
 		fish(k, pick(FP, v))
 	end
@@ -2077,6 +2161,98 @@ function SEA.clam(k)
 		t:box({ 0.08, 0.06, 1.6 }, { 0, 0.27, -0.85 }, { 0, i * 30, 0 }, 2)
 	end
 	k:mark("Head", { 0, 0.6, -0.3 })
+end
+
+-- nautilo: conchiglia a spirale con le strisce tigrate, cappuccio e tanti tentacoli davanti
+function SEA.nautilus(k)
+	local cy = 1.2
+	k:cyl(0.7, 2.3, { 0, cy, 0.25 }, { 0, 0, 90 }, 1)
+	k:cyl(1.1, 2.1, { 0, cy, 0.25 }, { 0, 0, 90 }, 1)
+	k:cyl(1.35, 1.7, { 0, cy, 0.25 }, { 0, 0, 90 }, 1)
+	k:cyl(1.48, 1.1, { 0, cy, 0.25 }, { 0, 0, 90 }, 1)
+	-- strisce che girano sul dorso della conchiglia
+	for i = 0, 5 do
+		local a = rad(-20 + i * 36)
+		local r = 1.15
+		k:box({ 0.74, 0.07, 0.36 }, { 0, cy + sin(a) * r, 0.25 + cos(a) * r }, { 90 - deg(a), 0, 0 }, 2)
+	end
+	-- ombelico della spirale sui due lati
+	for s = -1, 1, 2 do
+		k:cyl(0.06, 0.8, { s * 0.73, cy + 0.05, 0.3 }, { 0, 0, 90 }, 2)
+		k:cyl(0.08, 0.4, { s * 0.76, cy + 0.1, 0.35 }, { 0, 0, 90 }, 3)
+	end
+	-- cappuccio, occhi e corpo che esce dall'apertura
+	k:ball(1.05, { 0, cy + 0.15, -0.75 }, 3)
+	k:ball(0.95, { 0, cy - 0.4, -0.8 }, 3)
+	for s = -1, 1, 2 do
+		k:ball(0.3, { s * 0.42, cy - 0.1, -0.95 }, "nero")
+	end
+	k:mark("Head", { 0, cy, -0.9 })
+	-- tentacoli (quattro per lato, nei joint delle zampe davanti: il motore li muove)
+	for s = -1, 1, 2 do
+		local name = "LegFL"
+		if s > 0 then
+			name = "LegFR"
+		end
+		local j = k:joint(name, { s * 0.15, cy - 0.55, -1.0 })
+		for t = 0, 3 do
+			local dx = s * (0.05 + t * 0.2)
+			chain(j, { { 0, 0, 0 }, { dx * 0.6, -0.25, -0.5 }, { dx, -cy + 0.55, -0.9 }, { dx * 1.2, -cy + 0.75, -1.35 } }, 0.13, 0.06, 3)
+		end
+	end
+end
+
+-- paguro: granchio nascosto in una conchiglia a spirale, una chela grande e una piccola
+function SEA.hermit(k)
+	k:ball(1.5, { 0, 1.0, 0.45 }, 2)
+	k:ball(1.1, { 0.12, 1.65, 0.75 }, 2)
+	k:ball(0.75, { 0.18, 2.1, 0.92 }, 2)
+	k:ball(0.45, { 0.2, 2.42, 1.0 }, 2)
+	k:ball(0.22, { 0.2, 2.62, 1.02 }, 3)
+	k:cyl(0.12, 1.5, { 0, 1.0, 0.45 }, { 90, 0, 0 }, 3)
+	k:cyl(0.12, 1.12, { 0.12, 1.65, 0.75 }, { 90, 0, 0 }, 3)
+	k:cyl(0.1, 1.2, { 0, 0.95, -0.32 }, { 90, 0, 0 }, "nero")
+	k:ball(0.85, { 0, 0.8, -0.45 }, 1)
+	for s = -1, 1, 2 do
+		seg(k, { s * 0.18, 1.05, -0.7 }, { s * 0.26, 1.5, -0.8 }, 0.08, 1)
+		k:ball(0.2, { s * 0.26, 1.55, -0.8 }, "nero")
+		local name = "ArmL"
+		if s > 0 then
+			name = "ArmR"
+		end
+		local j = k:joint(name, { s * 0.4, 0.75, -0.7 })
+		if s > 0 then
+			claw(j, s, 0.9, 0.7, 1)
+		else
+			claw(j, s, 0.6, 0.38, 1)
+		end
+	end
+	crabLegs(k, 0.6, 1.4, { -0.45, -0.1 }, 0.12, 1, 1)
+	k:mark("Head", { 0, 1.0, -0.8 })
+end
+
+-- lamantino: corpo grosso a sigaro, muso largo coi baffi, pinnette davanti e coda a paletta tonda
+function SEA.manatee(k)
+	capsule(k, { 0, 0.8, -0.6 }, { 0, 0.72, 1.0 }, 1.55, 1)
+	k:ball(1.15, { 0, 0.85, -1.55 }, 1)
+	k:ball(0.85, { 0, 0.68, -1.95 }, 2)
+	for s = -1, 1, 2 do
+		k:ball(0.12, { s * 0.15, 0.85, -2.33 }, "nero")
+		k:ball(0.13, { s * 0.38, 1.05, -1.95 }, "nero")
+		for t = 0, 1 do
+			k:box({ 0.35, 0.02, 0.02 }, { s * 0.42, 0.6 - t * 0.08, -2.15 }, { 0, s * 20, s * (t * 20 - 10) }, "bianco")
+		end
+		local name = "LegFL"
+		if s > 0 then
+			name = "LegFR"
+		end
+		local j = k:joint(name, { s * 0.65, 0.55, -0.9 })
+		j:box({ 0.2, 0.6, 0.4 }, { s * 0.12, -0.25, -0.05 }, { 0, 0, s * 25 }, 1)
+	end
+	local j = k:joint("Tail", { 0, 0.62, 1.7 })
+	j:cyl(0.16, 1.7, { 0, -0.05, 0.8 }, nil, 1)
+	k:mark("Head", { 0, 0.85, -1.6 })
+	k:mark("Seat", { 0, 1.55, 0.2 })
 end
 
 function R.sea(k, p)

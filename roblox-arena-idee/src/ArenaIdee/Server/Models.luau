@@ -31,8 +31,8 @@ local function adopt(src, height)
 	for _, d in ipairs(model:GetDescendants()) do
 		if d:IsA("BasePart") then
 			parts[#parts + 1] = d
-		elseif d:IsA("Script") or d:IsA("LocalScript") then
-			d:Destroy() -- niente script da modelli presi da fuori
+		elseif d:IsA("LuaSourceContainer") or d:IsA("Sound") or d:IsA("Humanoid") then
+			d:Destroy() -- niente script (nemmeno ModuleScript), suoni o Humanoid da modelli presi da fuori
 		end
 	end
 	if #parts == 0 then
@@ -61,6 +61,12 @@ local function adopt(src, height)
 		w.Parent = p
 	end
 	model.PrimaryPart = root
+	-- attributo "Yaw" (gradi) sul modello originale: lo gira se il davanti non guarda verso -Z
+	local yaw = src:GetAttribute("Yaw")
+	if type(yaw) == "number" and yaw ~= 0 then
+		model:PivotTo(CFrame.Angles(0, math.rad(yaw), 0))
+		root.CFrame = CFrame.new(root.Position)
+	end
 	model:PivotTo(CFrame.new())
 	local scale = height / math.max(0.2, size.Y)
 	if math.abs(scale - 1) > 0.01 then
