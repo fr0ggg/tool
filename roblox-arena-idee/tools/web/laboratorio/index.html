@@ -172,7 +172,7 @@ button { cursor: pointer; }
 .search { width: 100%; height: 48px; padding: 0 14px; font-size: 16px; border: 2px solid var(--shadow); border-radius: 12px; background: var(--paper-2); color: var(--ink); outline: none; }
 .search:focus { border-color: var(--coral); }
 .count { font-size: 13px; color: var(--muted); margin: 8px 2px; font-weight: 500; }
-.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .rowbtn {
   width: 100%; min-height: 52px; display: flex; align-items: center; gap: 10px; text-align: left; padding: 6px 10px 6px 12px;
   border: 2px solid var(--line); border-radius: 12px; background: var(--paper-2);
@@ -602,6 +602,7 @@ const SURPRISE_MODS = ['di fuoco', 'gigante', "d'oro", 'di ghiaccio', 'mini', 'e
 
 const $ = (id) => document.getElementById(id);
 const fmt = (v, d = 2) => Number(v).toLocaleString('it-IT', { maximumFractionDigits: d });
+const nfmt = (() => { try { const f = new Intl.NumberFormat('it-IT', { useGrouping: 'always' }); return (n) => f.format(n); } catch (e) { return (n) => String(n); } })();
 const kb = (b) => (b >= 1048576 ? fmt(b / 1048576, 1) + ' MB' : Math.round(b / 1024) + ' KB');
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 function el(tag, cls, text) {
@@ -760,22 +761,22 @@ function renderCard(v) {
   const stats = $('cStats'); stats.textContent = '';
   const more = $('cMore'); more.textContent = '';
   if (v.ult) {
-    const p = el('span', 'pill', 'Ultimate: ' + (ULT_NAMES[v.ultType] || v.ultType));
+    const p = el('span', 'pill', 'Ultimate');
     p.style.background = 'var(--sun)'; p.style.color = 'var(--sun-ink)';
     kind.appendChild(p);
     if (v.entry && !v.r.isUltEntry) kind.appendChild(el('span', 'pill soft', 'con: ' + v.entry.l));
+    statCell(stats, 'Tipo', ULT_NAMES[v.ultType] || v.ultType);
     if (v.power && v.power !== 1) statCell(stats, 'Potenza', '×' + fmt(v.power));
     if (v.item && v.item.count > 1) statCell(stats, 'Copie', '×' + v.item.count);
     if (v.item && v.item.size !== 1) statCell(stats, 'Grandezza', '×' + fmt(v.item.size));
-    statCell(stats, 'Carica', 'piano', 'combattendo');
   } else {
     const it = v.item, e = v.entry;
     const p = el('span', 'pill', KIND_NAMES[e.k] || e.k);
     p.style.background = KIND_COLORS[e.k] || 'var(--paper-2)';
     kind.appendChild(p);
     kind.appendChild(el('span', 'pill soft', e.cat));
-    const per = ['beam', 'aura'].includes(e.k) ? 'al secondo' : ['summon', 'shoot'].includes(e.k) ? 'a colpo' : '';
-    statCell(stats, 'Danno', it.d > 0 ? Math.round(it.d) : '—', it.d > 0 ? per : '');
+    const per = ['beam', 'aura'].includes(e.k) ? 'Danno al secondo' : ['summon', 'shoot'].includes(e.k) ? 'Danno a colpo' : 'Danno';
+    statCell(stats, it.d > 0 ? per : 'Danno', it.d > 0 ? Math.round(it.d) : '—');
     statCell(stats, 'Ricarica', fmt(it.cd), 's');
     if (it.count > 1) statCell(stats, 'Copie', '×' + it.count);
     if (typeof it.p.hp === 'number' && ['summon', 'shield', 'build', 'mount'].includes(e.k)) statCell(stats, 'Vita', Math.round(it.p.hp));
@@ -816,10 +817,6 @@ const MAT_LOOK = {
 };
 function lookOf(name) { return MAT_LOOK[name] || [0.88, 0]; }
 
-function partsForCopy(item) {
-  const geo = GEO[item.entry ? item.entry.g : item.g] || GEO[item.g];
-  return geo || [];
-}
 // disposizione delle copie per ogni tipo di oggetto/ultimate (posizioni in unita' della grandezza del modello)
 function arrangement(layout, n, W, H) {
   const out = [];
@@ -983,13 +980,13 @@ function createViewer(THREE, canvas, host) {
 
   // omino di riferimento, alto 5 studs (gambe 2, busto 2, testa 1)
   const person = new THREE.Group();
-  const personMat = new THREE.MeshStandardMaterial({ color: 0xfff6d0, roughness: 0.7, transparent: true, opacity: 0.85 });
+  const personMat = new THREE.MeshStandardMaterial({ color: 0xffe9a8, roughness: 0.6, transparent: true, opacity: 0.92 });
   for (const [w, h, d, x, y] of [[0.95, 2, 1, -0.5, 1], [0.95, 2, 1, 0.5, 1], [2, 2, 1, 0, 3], [0.9, 2, 0.9, -1.48, 3], [0.9, 2, 0.9, 1.48, 3]]) {
     const m = new THREE.Mesh(GEOS[0], personMat); m.scale.set(w, h, d); m.position.set(x, y, 0); m.castShadow = true; person.add(m);
   }
   const head = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1, 24), personMat); head.position.set(0, 4.5, 0); head.castShadow = true; person.add(head);
   person.visible = false;
-  turntable.add(person);
+  scene.add(person);
 
   const state = { yaw: 0.55, pitch: 0.32, zoom: 1, target: new THREE.Vector3(0, 1, 0), dist: 10, wantTarget: new THREE.Vector3(0, 1, 0), wantDist: 10, radius: 3, idle: 0, dragging: false };
   let personWanted = false, lastSpec = null;
@@ -998,7 +995,7 @@ function createViewer(THREE, canvas, host) {
     if (discTopMat.map) discTopMat.map.dispose();
     discTopMat.map = matTexture(theme);
     discTopMat.needsUpdate = true;
-    personMat.color.set(theme === 'dark' ? 0xfff2c0 : 0xfffbe6);
+    personMat.color.set(theme === 'dark' ? 0xffe39a : 0xffe9a8);
   }
   setTheme(currentTheme());
 
@@ -1038,33 +1035,38 @@ function createViewer(THREE, canvas, host) {
   }
   function frame(reset) {
     person.visible = !!personWanted;
-    const box = new THREE.Box3().setFromObject(content);
-    if (box.isEmpty()) box.set(new THREE.Vector3(-1, 0, -1), new THREE.Vector3(1, 2, 1));
-    if (person.visible) {
-      person.position.set(box.max.x + 1.9, 0, Math.min(0, (box.min.z + box.max.z) / 2));
-      box.expandByObject(person);
-    }
-    const sphere = box.getBoundingSphere(new THREE.Sphere());
-    const r = Math.max(0.6, sphere.radius);
-    const horiz = Math.max(Math.abs(box.min.x), Math.abs(box.max.x), Math.abs(box.min.z), Math.abs(box.max.z));
-    const discR = Math.max(2.2, horiz * 1.12 + 0.6);
-    disc.scale.set(discR, Math.max(1, discR / 6), discR);
-    disc.position.y = -0.03 * Math.max(1, discR / 6);
-    state.wantTarget.set(sphere.center.x * 0, sphere.center.y, 0);
+    // ingombro del modello indipendente dalla rotazione del piatto
+    const keep = turntable.rotation.y;
+    turntable.rotation.y = 0; turntable.updateMatrixWorld(true);
+    const cb = new THREE.Box3().setFromObject(content);
+    turntable.rotation.y = keep; turntable.updateMatrixWorld(true);
+    if (cb.isEmpty()) cb.set(new THREE.Vector3(-1, 0, -1), new THREE.Vector3(1, 2, 1));
+    let horiz = 0;
+    for (const x of [cb.min.x, cb.max.x]) for (const z of [cb.min.z, cb.max.z]) horiz = Math.max(horiz, Math.hypot(x, z));
+    const discR = Math.max(0.5, horiz * 1.15 + Math.max(0.12, horiz * 0.04));
+    const thick = Math.max(0.04, discR * 0.012);
+    disc.scale.set(discR, thick / 0.06, discR);
+    disc.position.y = -thick / 2;
+    const fb = new THREE.Box3(new THREE.Vector3(-discR, Math.min(0, cb.min.y), -discR), new THREE.Vector3(discR, Math.max(cb.max.y, 0.5), discR));
+    // l'omino resta fermo accanto al piatto, a destra dello schermo (la camera guarda verso +Z)
+    if (person.visible) { person.position.set(-(discR + 1.7), 0, 0); person.updateMatrixWorld(true); fb.expandByObject(person); }
+    const sphere = fb.getBoundingSphere(new THREE.Sphere());
+    const r = Math.max(0.4, sphere.radius);
+    state.wantTarget.set(sphere.center.x, sphere.center.y * 0.92, 0);
     state.radius = r;
     const vfov = (camera.fov * Math.PI) / 180;
     const hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
-    state.wantDist = (Math.max(r, discR * 0.8) / Math.sin(Math.min(vfov, hfov) / 2)) * 0.98;
-    if (reset) { state.zoom = 1; }
+    state.wantDist = (r / Math.sin(Math.min(vfov, hfov) / 2)) * 0.86;
+    if (reset) state.zoom = 1;
     // ombre e luci in scala con il modello
-    const L = Math.max(r, discR) * 1.3;
+    const L = r * 1.4;
     sun.position.set(L * 1.1, L * 2.2, -L * 0.9);
     sun.target.position.set(0, sphere.center.y * 0.5, 0);
     const sc = sun.shadow.camera;
-    sc.left = -L; sc.right = L; sc.top = L; sc.bottom = -L; sc.near = 0.1; sc.far = L * 6;
+    sc.left = -L; sc.right = L; sc.top = L; sc.bottom = -L; sc.near = 0.05; sc.far = L * 6;
     sc.updateProjectionMatrix();
     fill.position.set(-L * 2, L, L * 1.5);
-    glowLight.position.set(0, sphere.center.y, 0);
+    glowLight.position.set(0, (cb.min.y + cb.max.y) / 2, 0);
     glowLight.distance = r * 5;
   }
   function setPerson(on) { personWanted = on; frame(false); }
@@ -1294,7 +1296,7 @@ function filterBrowse() {
   if (q) browse.list.sort((a, b) => (b._s.includes(' ' + q) - a._s.includes(' ' + q)));
   browse.shown = 0;
   $('list').textContent = '';
-  $('count').textContent = browse.list.length === 1 ? '1 voce' : `${browse.list.length.toLocaleString('it-IT')} voci`;
+  $('count').textContent = browse.list.length === 1 ? '1 voce' : `${nfmt(browse.list.length)} voci`;
   moreBrowse();
 }
 function moreBrowse() {
@@ -1324,7 +1326,7 @@ function moreBrowse() {
   list.appendChild(frag);
   browse.shown = end;
   $('more').classList.toggle('hidden', browse.shown >= browse.list.length);
-  $('more').textContent = `Mostrane altre (${(browse.list.length - browse.shown).toLocaleString('it-IT')})`;
+  $('more').textContent = `Mostrane altre (${nfmt(browse.list.length - browse.shown)})`;
 }
 $('more').addEventListener('click', moreBrowse);
 let searchTimer = 0;
@@ -1348,7 +1350,7 @@ async function start() {
   const T = LEX.totals;
   const tot = $('totals');
   for (const [n, t] of [[T.entries, 'voci'], [T.names, 'nomi'], [T.categories, 'categorie'], [T.models, 'modelli'], [T.mods, 'modificatori'], [T.ults, 'ultimate']]) {
-    const s = el('span'); s.appendChild(el('b', null, n.toLocaleString('it-IT'))); s.appendChild(document.createTextNode(t)); tot.appendChild(s);
+    const s = el('span'); s.appendChild(el('b', null, nfmt(n))); s.appendChild(document.createTextNode(t)); tot.appendChild(s);
   }
   buildBrowse();
   $('loadTitle').textContent = 'Preparo il banco…';
