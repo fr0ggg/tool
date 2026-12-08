@@ -80,6 +80,25 @@ Vedi `ROADMAP.md`.
 
 ---
 
+
+## Firme v1 (giudicate dal critico, 2026-12-08) — `Server/Signatures.luau`
+Regole del critico: ogni attacco ha un avviso >= 0,5 s; max ~60 danni per idea dalla firma;
+dopo un controllo (stordito, congelato...) 2 s di immunità (in `G.status`).
+drago (scende e soffia fuoco a cono) · distributore (lattine che rimbalzano, ventaglio finale di 6) ·
+rana (lingua 12 studs che tira) · squalo (cerchio d'acqua 0,8 s, poi morso che lancia in alto) ·
+spada (onda ogni 3 fendenti) · bomba (lanciata, avviso 2 s, grande spinta) · casa (+20 all'atterraggio,
+riparo 8 s) · banana (3 bucce, una volta sola, mai il proprietario) · gatto (schiva il primo colpo,
+"8 LIVES!") · cane (abbaia, morde e trascina verso il proprietario) · robot (linea rossa 0,6 s, laser) ·
+razzo (ci sali, scatto ed esplosione) · carro armato (colpo dritto che trapassa) · ape (una puntura e
+muore, un pugno la uccide) · unicorno (carica, scia che cura max 30) · tirannosauro (ruggito che
+rallenta, morso 25) · pinguino (scivolata, ghiaccio 4 s) · fantasma (intangibile 3 s) · ninja (fumo
+0,4 s prima, dietro, 3 colpi) · pizza (boomerang, se torna cura 10) · macchina (fari 0,8 s, investe) ·
+martello (onda a terra ogni 2 colpi, saltando si evita) · cannone (arco, la 4ª è gigante) · buco nero
+(tira 3 s, poi scoppia) · ombrello (al posto del trampolino: para davanti, in aria plana) · calamita
+(1,2 s sullo stesso bersaglio = arma via) · paperella (5 rimbalzi) · mucca (cade, muggito, scalcia
+chi sta dietro) · zombie (chi va KO diventa uno zombie 8 s, max 1) · ufo (faro 1 s, solleva e lascia cadere).
+Elementi: acqua > fuoco > ghiaccio > elettrico > acqua, ×1,5 e "SUPER!" (`Shared/Elementi.luau`).
+
 # Bozza 1 (storia, superata dalle decisioni sopra)
 
 ## Proposta

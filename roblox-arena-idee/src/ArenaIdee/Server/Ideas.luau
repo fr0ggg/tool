@@ -505,7 +505,12 @@ function Ideas.spawn(ps, item, spot, dir)
 		sig = sig,
 	}
 	Ideas.track(rec)
-	if route == "creature" then
+	if route == "custom" and sig.custom then
+		local ok, err = pcall(sig.custom, rec, spot, dir, G)
+		if not ok then
+			G.report("firma " .. tostring(item.id), err)
+		end
+	elseif route == "creature" then
 		Ideas.spawnCreatures(rec, spot, dir)
 	elseif route == "big" then
 		Ideas.skyDrop(rec, spot, dir)
@@ -542,6 +547,17 @@ function Ideas.decorate(model, rec)
 		local ok, err = pcall(G.ModVisual.apply, model, rec.item)
 		if not ok then
 			G.report("aspetto modificatori", err)
+		end
+	end
+end
+
+-- firma: aggiustamenti per ogni unita' (mossa speciale, vita, velocita'...)
+local function sigUnit(rec, u)
+	local sig = rec.sig
+	if sig and sig.onUnit and u then
+		local ok, err = pcall(sig.onUnit, u, rec, G)
+		if not ok then
+			G.report("firma " .. tostring(rec.item.id), err)
 		end
 	end
 end
@@ -583,7 +599,7 @@ function Ideas.spawnCreatures(rec, spot, dir)
 		local a = (i / count) * math.pi * 2
 		local spread = count > 1 and (2.5 + count * 0.7) or 0
 		local pos = spot + Vector3.new(math.cos(a) * spread, 0, math.sin(a) * spread)
-		local u = G.spawnNpc({
+		local spec = {
 			item = item,
 			pos = pos,
 			team = ps.unit.team,
@@ -598,11 +614,18 @@ function Ideas.spawnCreatures(rec, spot, dir)
 			facing = dir,
 			quiet = true,
 			barColor = ps.color,
-		})
+		}
+		if rec.sig and rec.sig.spec then
+			for key, v in pairs(rec.sig.spec) do
+				spec[key] = v
+			end
+		end
+		local u = G.spawnNpc(spec)
 		u.aggro = 150
 		u.idea = rec
 		rec.units[#rec.units + 1] = u
 		Ideas.decorate(u.model, rec)
+		sigUnit(rec, u)
 		entrance(big and "sky" or "portal", rec, pos, u)
 	end
 end
@@ -663,6 +686,7 @@ function Ideas.spawnObject(rec, spot, dir)
 	u.idea = rec
 	rec.units[#rec.units + 1] = u
 	Ideas.decorate(u.model, rec)
+	sigUnit(rec, u)
 	entrance("cube", rec, spot, u)
 	return u
 end
@@ -699,6 +723,7 @@ function Ideas.skyDrop(rec, spot, dir)
 		u.hover = 70
 		rec.units[#rec.units + 1] = u
 		Ideas.decorate(u.model, rec)
+		sigUnit(rec, u)
 		entrance("sky", rec, pos, u)
 		u.onLand = function(me)
 			me.untargetable = false
@@ -766,7 +791,10 @@ function Ideas.power(ps, item, sig)
 			G.report("potere " .. tostring(item.id), err)
 		end
 		if sig and sig.onUse then
-			pcall(sig.onUse, ps, item, G)
+			local okU, errU = pcall(sig.onUse, ps, item, nil, G)
+			if not okU then
+				G.report("firma " .. tostring(item.id), errU)
+			end
 		end
 	end, "potere")
 	ps.lastPower = { label = item.label, at = now() }
@@ -851,6 +879,9 @@ function Ideas.giveWeapon(ps, item, spot, sig)
 	item.ready = 0
 	item.usesLeft = (item.p.uses and item.p.uses > 0) and item.p.uses or nil
 	ps.weapon = { item = item, expires = t + G.Config.WeaponLife, life = G.Config.WeaponLife, sig = sig }
+	if ps.unit and G.Elementi then
+		ps.unit.element = G.Elementi.of(item.fx)
+	end
 	G.fx("entrance", { style = "spin", pos = spot + Vector3.new(0, 3, 0), c = item.colors[1], owner = ps.color, model = ps.unit.model, label = item.label, h = math.min(item.height * item.size, G.Config.HeldMaxHeight) })
 	G.after(0.45, function()
 		if ps.weapon and ps.weapon.item == item then
@@ -866,6 +897,9 @@ function Ideas.dropWeapon(ps)
 		ps.held = nil
 	end
 	ps.weapon = nil
+	if ps.unit then
+		ps.unit.element = nil
+	end
 	local u = ps.unit
 	if u and u.model and u.model.Parent then
 		u.model:SetAttribute("Hold", "")
@@ -978,13 +1012,31 @@ function Ideas.use(key, aimPos)
 			G.Round.attacked(ps)
 		end
 		u.heldLabel = item.label
-		local ok, err = pcall(kind.use, u, item, ps.aim, ps)
-		if not ok then
-			G.report("uso di " .. tostring(item.id) .. " (" .. tostring(item.kind) .. ")", err)
+		w.n = (w.n or 0) + 1
+		local replaced = false
+		if w.sig and G.Signatures and G.Signatures.uses then
+			G.Signatures.uses[item.id] = (G.Signatures.uses[item.id] or 0) + 1
+		end
+		if w.sig and w.sig.replaceUse then
+			local okR, res = pcall(w.sig.replaceUse, ps, item, w, G)
+			if not okR then
+				G.report("firma " .. tostring(item.id), res)
+			else
+				replaced = res and true or false
+			end
+		end
+		if not replaced then
+			local ok, err = pcall(kind.use, u, item, ps.aim, ps)
+			if not ok then
+				G.report("uso di " .. tostring(item.id) .. " (" .. tostring(item.kind) .. ")", err)
+			end
 		end
 		G.fx("use", { model = u.model, kind = item.kind, style = HOLD_STYLE[item.kind] or "", c = item.colors[1] })
 		if w.sig and w.sig.onUse then
-			pcall(w.sig.onUse, ps, item, G)
+			local okU, errU = pcall(w.sig.onUse, ps, item, w, G)
+			if not okU then
+				G.report("firma " .. tostring(item.id), errU)
+			end
 		end
 		if item.usesLeft then
 			item.usesLeft = item.usesLeft - 1

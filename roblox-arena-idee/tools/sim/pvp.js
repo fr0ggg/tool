@@ -24,6 +24,8 @@ const FROM = Number(opt('--from', 0));
 const LIMIT = Number(opt('--limit', 1e9));
 const CAT = opt('--cat', null);
 const PER = Number(opt('--per', 1.5));
+const ONLY = (opt('--only', '') || '').split(',').filter(Boolean);
+const ONLYSET = ONLY.length ? ONLY : null;
 
 const B = boot({ quiet: !VERBOSE });
 const { env, vm } = B;
@@ -261,7 +263,9 @@ if (ALL) {
   for (let i = 0; i < 70; i++) guard(() => env.frame(DT));
   guard(() => B.call(Round.get('startRound')));
   Round.set('phaseEnd', 1e12);
-  const items = g('Archivio').get('Items').arr.filter((e) => !CAT || String(e.get('cat')).includes(CAT));
+  const SIGS = flag('--sigs');
+  const sigTable = SIGS && g('Signatures') ? g('Signatures').get('SIG') : null;
+  const items = g('Archivio').get('Items').arr.filter((e) => (!CAT || String(e.get('cat')).includes(CAT)) && (!sigTable || sigTable.get(e.get('id')) !== undefined) && (!ONLYSET || ONLYSET.includes(String(e.get('id')))));
   const list = items.slice(FROM, FROM + LIMIT);
   const p = players[0];
   const ps = g('players').get(p);
@@ -287,7 +291,22 @@ if (ALL) {
     for (let i = 0; i < steps; i++) {
       guard(() => env.frame(DT));
       walk(DT);
-      if (i % 6 === 0) guard(() => remote('Use').signal('OnServerEvent').fire(p, 0, undefined));
+      if (i % 6 === 0) guard(() => {
+        let aim;
+        if (SIGS) {
+          // un bot fermo 14 studs davanti, e si mira a lui
+          const me = ps.get('unit');
+          const bot = g('units').arr.find((o) => o instanceof LuaTable && o.get('alive') && o.get('isFighter') && o !== me);
+          if (me && bot && bot.get('root')) {
+            const hrp = me.get('root');
+            const front = hrp.cf.p.add(hrp.cf.col(2).mul(-14));
+            bot.get('root').cf = new CFrame(new Vector3(front.x, hrp.cf.p.y, front.z));
+            bot.set('invulnerable', undefined);
+            aim = bot.get('root').cf.p;
+          }
+        }
+        remote('Use').signal('OnServerEvent').fire(p, 0, aim);
+      });
     }
     guard(() => B.call(g('clearAllIdeas')));
     if (errors.size + B.out.warns.length > before) bad.push(context);
@@ -295,6 +314,16 @@ if (ALL) {
   }
   console.log(`\nvoci provate: ${list.length}  strade: ${[...routes].map(([a, b]) => a + ' ' + b).join(', ')}`);
   console.log(`voci con errori: ${bad.length}  ${bad.slice(0, 20).join(' | ')}`);
+  if (sigTable) {
+    const st = g('Signatures').get('stats');
+    const done = [], none = [];
+    for (const e of list) { const id = e.get('id'); const n = st && st.get(id); if (n) done.push(id + ' ' + Math.round(n)); else none.push(id); }
+    console.log(`FIRME con danni: ${done.length}/${list.length}  ${done.join(', ')}`);
+    console.log(`FIRME senza danni (da guardare): ${none.join(', ')}`);
+    const us = g('Signatures').get('uses');
+    console.log('effetti: ' + [...tally.fx].map(([a, b]) => a + 'x' + b).join(' '));
+    console.log('usi armi: ' + list.map((e) => e.get('id')).filter((id) => us.get(id)).map((id) => id + ' ' + us.get(id)).join(', '));
+  }
   const warns = B.out.warns.filter((w) => String(w).includes('[ArenaIdee]'));
   const wcount = new Map();
   for (const w of warns) wcount.set(w, (wcount.get(w) || 0) + 1);
@@ -325,6 +354,28 @@ const uiProbe = {
     this.out.push('Invio con "ice sword": casella ora "' + box.props.get('Text') + '"');
   },
 };
+
+// ------------------------------------------------------------ --elem: la contromossa elementale fa x1.5 e manda "super"
+if (flag('--elem')) {
+  run0(12);
+  const units = g('units').arr.filter((u) => u instanceof LuaTable && u.get('isFighter') && u.get('alive'));
+  const [a, b] = units;
+  const mk = (k) => { const t = new LuaTable(); t.set(k, true); return t; };
+  const info = (k) => { const t = new LuaTable(); t.set('fx', mk(k)); return t; };
+  const hp = (u) => B.call(g('getHp'), u);
+  b.set('element', 'fire');
+  b.set('invulnerable', undefined); a.set('invulnerable', undefined);
+  const h0 = hp(b);
+  B.call(g('damage'), a, b, 10, info('water'));
+  const h1 = hp(b);
+  b.set('element', 'water');
+  B.call(g('damage'), a, b, 10, info('water'));
+  const h2 = hp(b);
+  run0(0.3);
+  console.log(`ELEMENTI: acqua su fuoco ${h0 - h1} danni, acqua su acqua ${h1 - h2} danni, effetti super ${tally.fx.get('super') || 0}`);
+  process.exit((h0 - h1) === 15 && (h1 - h2) === 10 ? 0 : 1);
+}
+function run0(sec) { for (let i = 0; i < sec / DT; i++) guard(() => env.frame(DT)); }
 
 // ------------------------------------------------------------ tempo
 const cfg = (k) => B.call(g('Config') ? () => [g('Config').get(k)] : () => [0]);

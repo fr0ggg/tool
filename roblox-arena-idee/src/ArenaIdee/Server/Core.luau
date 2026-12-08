@@ -35,6 +35,7 @@ function G.init(shared, remotes, config)
 	G.Parser = require(shared.Parser)
 	G.Kit = require(shared.Modelli.Kit)
 	G.Elenco = require(shared.Modelli.Elenco)
+	G.Elementi = require(shared.Elementi)
 	G.Archivio.load()
 
 	local world = workspace:FindFirstChild("ArenaIdee")
@@ -377,7 +378,7 @@ function G.status(u, name, time, power, src)
 			return
 		end
 		time = time * 0.5
-		u.ccImmune = now + time + 1.5
+		u.ccImmune = now + time + 2
 	end
 	local s = u.status[name]
 	if s and s.t > now + time then
@@ -472,6 +473,13 @@ function G.damage(src, target, amount, info)
 	if target.invulnerable then
 		return 0
 	end
+	-- schivata (firma del gatto): il primo colpo va a vuoto
+	if target.dodge and target.dodge > 0 and src then
+		target.dodge = target.dodge - 1
+		G.fx("super", { pos = G.pos(target) + Vector3.new(0, 3, 0), text = "8 LIVES!", c = Color3.fromRGB(255, 200, 120) })
+		G.fx("poof", { pos = G.pos(target), r = 3 })
+		return 0
+	end
 	local fx = info.fx or {}
 	local now = G.now()
 	if src and src.mods then
@@ -482,6 +490,16 @@ function G.damage(src, target, amount, info)
 	end
 	if target.mods then
 		amount = amount * (1 - math.min(0.9, target.mods.armor))
+	end
+	-- contromossa elementale: acqua > fuoco > ghiaccio > elettrico > acqua (x1.5, scritta SUPER!)
+	local superHit = nil
+	if src and G.Elementi then
+		local atkEl = G.Elementi.of(fx)
+		local defEl = target.element or (target.item and G.Elementi.of(target.item.fx))
+		if G.Elementi.mult(atkEl, defEl) > 1 then
+			amount = amount * G.Elementi.BONUS
+			superHit = atkEl
+		end
 	end
 	-- scudo
 	local sh = target.shield
@@ -520,6 +538,10 @@ function G.damage(src, target, amount, info)
 	local pos = info.pos or G.pos(target)
 	if G.Config.DamageNumbers then
 		G.fx("hit", { pos = pos + Vector3.new(0, 2, 0), amt = amount, c = G.fxColor(fx, nil) })
+	end
+	if superHit and (not target.superAt or now - target.superAt > 0.6) then
+		target.superAt = now
+		G.fx("super", { pos = pos + Vector3.new(0, 3.5, 0), c = G.Elementi.COLOR[superHit], el = superHit })
 	end
 
 	-- carica della mossa finale (solo colpendo combattenti) e registro per gli assist

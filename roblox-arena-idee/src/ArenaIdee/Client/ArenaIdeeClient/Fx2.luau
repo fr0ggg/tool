@@ -388,6 +388,46 @@ H.cast = function(d)
 	end
 end
 
+-- scritta "SUPER!" quando un elemento batte l'altro
+H.super = function(d)
+	local pos = vec(d.pos)
+	if not pos or far(pos, 200) then
+		return
+	end
+	local c = colr(d.c, Color3.fromRGB(255, 220, 60))
+	local holder = part({ size = Vector3.new(0.2, 0.2, 0.2), cf = CFrame.new(pos), transp = 1, life = 1.2 })
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.fromOffset(160, 60)
+	bb.AlwaysOnTop = true
+	bb.LightInfluence = 0
+	bb.Parent = holder
+	local l = Instance.new("TextLabel")
+	l.BackgroundTransparency = 1
+	l.Size = UDim2.fromScale(1, 1)
+	l.Font = Enum.Font.FredokaOne
+	l.TextScaled = true
+	l.Text = type(d.text) == "string" and string.sub(d.text, 1, 16) or "SUPER!"
+	l.TextColor3 = c
+	l.TextStrokeTransparency = 0
+	l.Rotation = math.random(-12, 12)
+	l.Parent = bb
+	local sc = Instance.new("UIScale")
+	sc.Scale = 0.2
+	sc.Parent = l
+	tween(sc, 0.18, { Scale = 1.15 }, Enum.EasingStyle.Back)
+	tween(holder, 1, { CFrame = CFrame.new(pos + Vector3.new(0, 3, 0)) })
+	task.delay(0.6, function()
+		if l.Parent then
+			tween(l, 0.4, { TextTransparency = 1, TextStrokeTransparency = 1 })
+		end
+	end)
+	sparks(pos, c, 8, 5, 0.4)
+	if Juice then
+		Juice.sound("unlock", pos, 0.8, 1.3)
+		Juice.shakeAt(pos, 0.5, 0.15, 40)
+	end
+end
+
 function Fx2.init(opts)
 	Juice = opts.juice
 	folder = opts.folder or workspace

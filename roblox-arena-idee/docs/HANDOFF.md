@@ -28,12 +28,21 @@ Design: `DESIGN_PVP.md` · Stato traguardi: `ROADMAP.md`.
   l'interfaccia: scrittura → costo → Invio); `--players 2 --rounds 2` 0 errori; `--all` tutte le
   4939 voci appaiono e agiscono, 0 errori.
 
+- **Unicità** (traguardo 5): `Server/ModVisual.luau` (fuoco, ghiaccio, oro, veleno... visibili su
+  qualsiasi modello, anche quelli della Toolbox: tinta del contorno, Fire/Smoke/Sparkles,
+  particelle, luce, materiale), `Shared/Elementi.luau` (acqua > fuoco > ghiaccio > elettrico,
+  ×1,5 e "SUPER!"), `Server/Signatures.luau` (30 firme, lista in `DESIGN_PVP.md`).
+  Test: `node tools/sim/pvp.js --all --sigs --per 6` (tutte e 30 senza errori; mostra i danni di
+  ognuna), `--elem` (×1,5 verificato).
+
 ## Da provare in Studio (in quest'ordine)
 1. Installa `dist/ArenaIdee.rbxmx` (vedi `../GUIDA_TRASFERIMENTO.md` / `STUDIO_MCP.md`), Play.
 2. Si parte in lobby sospesa; dopo 8 s 3-2-1 e teletrasporto sull'isola. Controlla: niente
    sfarfallio del pavimento, rampe dritte, podio appoggiato.
 3. Scrivi "fire dragon", "vending machine", "ice sword", "rain of sharks": deve apparire davanti,
-   con entrata e contorno colorato; la spada deve volare in mano.
+   con entrata e contorno colorato; la spada deve volare in mano. Il drago di fuoco deve avere
+   fiamme vere addosso; il distributore deve sparare lattine; "golden frog" luccica.
+   Prova anche alcune firme: dog, robot, ninja, cannon, banana, magnet.
 4. Pugni e scatto (clic/F, Q) contro i bot; KO → kill feed, +100, impact frame al 3° pugno.
 5. Fine turno: pannello risultati, podio in lobby.
 6. **Suoni**: gli id in `Shared/Suoni.luau` vengono da ricerche web, **non verificati**. Se uno
@@ -48,7 +57,5 @@ Design: `DESIGN_PVP.md` · Stato traguardi: `ROADMAP.md`.
 - Gli NPC sopra il vuoto usano il pavimento di riserva (non cadono).
 
 ## Prossimo passo
-Traguardo 5 (unicità): `Server/ModVisual.luau` (fuoco/ghiaccio/oro/gigante visibili su qualsiasi
-modello), elementi "SUPER!", prime firme (`Server/Signatures.luau`: distributore che spara lattine,
-ecc.). Poi 9 (animazione procedurale), 7 (finisher Eclipse Blade), 10 (parole leggendarie),
-11 (archivio meme/folklore).
+Traguardo 9 (animazione procedurale di qualsiasi modello statico), poi 7 (finisher Eclipse
+Blade), 10 (parole leggendarie), 11 (archivio meme/folklore).

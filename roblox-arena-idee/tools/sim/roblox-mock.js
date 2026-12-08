@@ -662,6 +662,20 @@ class Env {
       const pp = s.props.get('PrimaryPart') || s.child('HumanoidRootPart') || s.descendants().find((d) => d.cf && d.isA('BasePart'));
       return [pp ? pp.cf : new CFrame()];
     };
+    M['Model.GetBoundingBox'] = (env, s) => {
+      let lo = null, hi = null;
+      for (const d of s.descendants()) {
+        if (!d.cf || !d.isA('BasePart')) continue;
+        const sz = d.props.get('Size') || new Vector3(1, 1, 1);
+        for (const sx of [-0.5, 0.5]) for (const sy of [-0.5, 0.5]) for (const sz2 of [-0.5, 0.5]) {
+          const w = d.cf.mulV(new Vector3(sz.x * sx, sz.y * sy, sz.z * sz2));
+          lo = lo ? new Vector3(Math.min(lo.x, w.x), Math.min(lo.y, w.y), Math.min(lo.z, w.z)) : w;
+          hi = hi ? new Vector3(Math.max(hi.x, w.x), Math.max(hi.y, w.y), Math.max(hi.z, w.z)) : w;
+        }
+      }
+      if (!lo) return [new CFrame(), new Vector3()];
+      return [new CFrame(lo.add(hi).mul(0.5)), hi.sub(lo)];
+    };
     M['PVInstance.PivotTo'] = (env, s, a, vm) => {
       if (!(a[0] instanceof CFrame)) vm.error('PivotTo: atteso CFrame');
       if (s.cf && s.isA('BasePart')) {

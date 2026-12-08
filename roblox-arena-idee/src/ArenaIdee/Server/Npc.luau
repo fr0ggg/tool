@@ -419,6 +419,17 @@ function Npc.think(u)
 		u.goal = tp
 	end
 	u.facing = G.flatDir(u.pos, tp)
+	-- mossa della firma (Server/Signatures): ogni "every" secondi se il bersaglio e' entro "range"
+	local sp = u.special
+	if sp and now >= (sp.next or 0) and d <= (sp.range or 40) then
+		sp.next = now + (sp.every or 3)
+		local ok, res = pcall(sp.fn, u, t, d, G)
+		if not ok then
+			G.report("firma " .. tostring(u.item and u.item.id), res)
+		elseif res then
+			u.cool = math.max(u.cool, now + (sp.pause or 0.8))
+		end
+	end
 	if now >= u.cool then
 		local fn = ATTACK[u.atk] or ATTACK.bite
 		local wait = fn(u, t, d)

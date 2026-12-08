@@ -1,7 +1,7 @@
 <roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
   <External>null</External>
   <External>nil</External>
-  <Item class="Script" referent="RBX95">
+  <Item class="Script" referent="RBX98">
     <Properties>
       <string name="Name">ArenaIdee</string>
       <ProtectedString name="Source"><![CDATA[--[[
@@ -4595,6 +4595,46 @@ H.cast = function(d)
 	end
 end
 
+-- scritta "SUPER!" quando un elemento batte l'altro
+H.super = function(d)
+	local pos = vec(d.pos)
+	if not pos or far(pos, 200) then
+		return
+	end
+	local c = colr(d.c, Color3.fromRGB(255, 220, 60))
+	local holder = part({ size = Vector3.new(0.2, 0.2, 0.2), cf = CFrame.new(pos), transp = 1, life = 1.2 })
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.fromOffset(160, 60)
+	bb.AlwaysOnTop = true
+	bb.LightInfluence = 0
+	bb.Parent = holder
+	local l = Instance.new("TextLabel")
+	l.BackgroundTransparency = 1
+	l.Size = UDim2.fromScale(1, 1)
+	l.Font = Enum.Font.FredokaOne
+	l.TextScaled = true
+	l.Text = type(d.text) == "string" and string.sub(d.text, 1, 16) or "SUPER!"
+	l.TextColor3 = c
+	l.TextStrokeTransparency = 0
+	l.Rotation = math.random(-12, 12)
+	l.Parent = bb
+	local sc = Instance.new("UIScale")
+	sc.Scale = 0.2
+	sc.Parent = l
+	tween(sc, 0.18, { Scale = 1.15 }, Enum.EasingStyle.Back)
+	tween(holder, 1, { CFrame = CFrame.new(pos + Vector3.new(0, 3, 0)) })
+	task.delay(0.6, function()
+		if l.Parent then
+			tween(l, 0.4, { TextTransparency = 1, TextStrokeTransparency = 1 })
+		end
+	end)
+	sparks(pos, c, 8, 5, 0.4)
+	if Juice then
+		Juice.sound("unlock", pos, 0.8, 1.3)
+		Juice.shakeAt(pos, 0.5, 0.15, 40)
+	end
+end
+
 function Fx2.init(opts)
 	Juice = opts.juice
 	folder = opts.folder or workspace
@@ -5903,7 +5943,7 @@ return Ui
         </Item>
       </Item>
     </Item>
-    <Item class="Folder" referent="RBX35">
+    <Item class="Folder" referent="RBX37">
       <Properties>
         <string name="Name">Server</string>
       </Properties>
@@ -6709,6 +6749,7 @@ function G.init(shared, remotes, config)
 	G.Parser = require(shared.Parser)
 	G.Kit = require(shared.Modelli.Kit)
 	G.Elenco = require(shared.Modelli.Elenco)
+	G.Elementi = require(shared.Elementi)
 	G.Archivio.load()
 
 	local world = workspace:FindFirstChild("ArenaIdee")
@@ -7051,7 +7092,7 @@ function G.status(u, name, time, power, src)
 			return
 		end
 		time = time * 0.5
-		u.ccImmune = now + time + 1.5
+		u.ccImmune = now + time + 2
 	end
 	local s = u.status[name]
 	if s and s.t > now + time then
@@ -7146,6 +7187,13 @@ function G.damage(src, target, amount, info)
 	if target.invulnerable then
 		return 0
 	end
+	-- schivata (firma del gatto): il primo colpo va a vuoto
+	if target.dodge and target.dodge > 0 and src then
+		target.dodge = target.dodge - 1
+		G.fx("super", { pos = G.pos(target) + Vector3.new(0, 3, 0), text = "8 LIVES!", c = Color3.fromRGB(255, 200, 120) })
+		G.fx("poof", { pos = G.pos(target), r = 3 })
+		return 0
+	end
 	local fx = info.fx or {}
 	local now = G.now()
 	if src and src.mods then
@@ -7156,6 +7204,16 @@ function G.damage(src, target, amount, info)
 	end
 	if target.mods then
 		amount = amount * (1 - math.min(0.9, target.mods.armor))
+	end
+	-- contromossa elementale: acqua > fuoco > ghiaccio > elettrico > acqua (x1.5, scritta SUPER!)
+	local superHit = nil
+	if src and G.Elementi then
+		local atkEl = G.Elementi.of(fx)
+		local defEl = target.element or (target.item and G.Elementi.of(target.item.fx))
+		if G.Elementi.mult(atkEl, defEl) > 1 then
+			amount = amount * G.Elementi.BONUS
+			superHit = atkEl
+		end
 	end
 	-- scudo
 	local sh = target.shield
@@ -7194,6 +7252,10 @@ function G.damage(src, target, amount, info)
 	local pos = info.pos or G.pos(target)
 	if G.Config.DamageNumbers then
 		G.fx("hit", { pos = pos + Vector3.new(0, 2, 0), amt = amount, c = G.fxColor(fx, nil) })
+	end
+	if superHit and (not target.superAt or now - target.superAt > 0.6) then
+		target.superAt = now
+		G.fx("super", { pos = pos + Vector3.new(0, 3.5, 0), c = G.Elementi.COLOR[superHit], el = superHit })
 	end
 
 	-- carica della mossa finale (solo colpendo combattenti) e registro per gli assist
@@ -8308,7 +8370,12 @@ function Ideas.spawn(ps, item, spot, dir)
 		sig = sig,
 	}
 	Ideas.track(rec)
-	if route == "creature" then
+	if route == "custom" and sig.custom then
+		local ok, err = pcall(sig.custom, rec, spot, dir, G)
+		if not ok then
+			G.report("firma " .. tostring(item.id), err)
+		end
+	elseif route == "creature" then
 		Ideas.spawnCreatures(rec, spot, dir)
 	elseif route == "big" then
 		Ideas.skyDrop(rec, spot, dir)
@@ -8345,6 +8412,17 @@ function Ideas.decorate(model, rec)
 		local ok, err = pcall(G.ModVisual.apply, model, rec.item)
 		if not ok then
 			G.report("aspetto modificatori", err)
+		end
+	end
+end
+
+-- firma: aggiustamenti per ogni unita' (mossa speciale, vita, velocita'...)
+local function sigUnit(rec, u)
+	local sig = rec.sig
+	if sig and sig.onUnit and u then
+		local ok, err = pcall(sig.onUnit, u, rec, G)
+		if not ok then
+			G.report("firma " .. tostring(rec.item.id), err)
 		end
 	end
 end
@@ -8386,7 +8464,7 @@ function Ideas.spawnCreatures(rec, spot, dir)
 		local a = (i / count) * math.pi * 2
 		local spread = count > 1 and (2.5 + count * 0.7) or 0
 		local pos = spot + Vector3.new(math.cos(a) * spread, 0, math.sin(a) * spread)
-		local u = G.spawnNpc({
+		local spec = {
 			item = item,
 			pos = pos,
 			team = ps.unit.team,
@@ -8401,11 +8479,18 @@ function Ideas.spawnCreatures(rec, spot, dir)
 			facing = dir,
 			quiet = true,
 			barColor = ps.color,
-		})
+		}
+		if rec.sig and rec.sig.spec then
+			for key, v in pairs(rec.sig.spec) do
+				spec[key] = v
+			end
+		end
+		local u = G.spawnNpc(spec)
 		u.aggro = 150
 		u.idea = rec
 		rec.units[#rec.units + 1] = u
 		Ideas.decorate(u.model, rec)
+		sigUnit(rec, u)
 		entrance(big and "sky" or "portal", rec, pos, u)
 	end
 end
@@ -8466,6 +8551,7 @@ function Ideas.spawnObject(rec, spot, dir)
 	u.idea = rec
 	rec.units[#rec.units + 1] = u
 	Ideas.decorate(u.model, rec)
+	sigUnit(rec, u)
 	entrance("cube", rec, spot, u)
 	return u
 end
@@ -8502,6 +8588,7 @@ function Ideas.skyDrop(rec, spot, dir)
 		u.hover = 70
 		rec.units[#rec.units + 1] = u
 		Ideas.decorate(u.model, rec)
+		sigUnit(rec, u)
 		entrance("sky", rec, pos, u)
 		u.onLand = function(me)
 			me.untargetable = false
@@ -8569,7 +8656,10 @@ function Ideas.power(ps, item, sig)
 			G.report("potere " .. tostring(item.id), err)
 		end
 		if sig and sig.onUse then
-			pcall(sig.onUse, ps, item, G)
+			local okU, errU = pcall(sig.onUse, ps, item, nil, G)
+			if not okU then
+				G.report("firma " .. tostring(item.id), errU)
+			end
 		end
 	end, "potere")
 	ps.lastPower = { label = item.label, at = now() }
@@ -8654,6 +8744,9 @@ function Ideas.giveWeapon(ps, item, spot, sig)
 	item.ready = 0
 	item.usesLeft = (item.p.uses and item.p.uses > 0) and item.p.uses or nil
 	ps.weapon = { item = item, expires = t + G.Config.WeaponLife, life = G.Config.WeaponLife, sig = sig }
+	if ps.unit and G.Elementi then
+		ps.unit.element = G.Elementi.of(item.fx)
+	end
 	G.fx("entrance", { style = "spin", pos = spot + Vector3.new(0, 3, 0), c = item.colors[1], owner = ps.color, model = ps.unit.model, label = item.label, h = math.min(item.height * item.size, G.Config.HeldMaxHeight) })
 	G.after(0.45, function()
 		if ps.weapon and ps.weapon.item == item then
@@ -8669,6 +8762,9 @@ function Ideas.dropWeapon(ps)
 		ps.held = nil
 	end
 	ps.weapon = nil
+	if ps.unit then
+		ps.unit.element = nil
+	end
 	local u = ps.unit
 	if u and u.model and u.model.Parent then
 		u.model:SetAttribute("Hold", "")
@@ -8781,13 +8877,31 @@ function Ideas.use(key, aimPos)
 			G.Round.attacked(ps)
 		end
 		u.heldLabel = item.label
-		local ok, err = pcall(kind.use, u, item, ps.aim, ps)
-		if not ok then
-			G.report("uso di " .. tostring(item.id) .. " (" .. tostring(item.kind) .. ")", err)
+		w.n = (w.n or 0) + 1
+		local replaced = false
+		if w.sig and G.Signatures and G.Signatures.uses then
+			G.Signatures.uses[item.id] = (G.Signatures.uses[item.id] or 0) + 1
+		end
+		if w.sig and w.sig.replaceUse then
+			local okR, res = pcall(w.sig.replaceUse, ps, item, w, G)
+			if not okR then
+				G.report("firma " .. tostring(item.id), res)
+			else
+				replaced = res and true or false
+			end
+		end
+		if not replaced then
+			local ok, err = pcall(kind.use, u, item, ps.aim, ps)
+			if not ok then
+				G.report("uso di " .. tostring(item.id) .. " (" .. tostring(item.kind) .. ")", err)
+			end
 		end
 		G.fx("use", { model = u.model, kind = item.kind, style = HOLD_STYLE[item.kind] or "", c = item.colors[1] })
 		if w.sig and w.sig.onUse then
-			pcall(w.sig.onUse, ps, item, G)
+			local okU, errU = pcall(w.sig.onUse, ps, item, w, G)
+			if not okU then
+				G.report("firma " .. tostring(item.id), errU)
+			end
 		end
 		if item.usesLeft then
 			item.usesLeft = item.usesLeft - 1
@@ -10924,6 +11038,300 @@ end
       </Item>
       <Item class="ModuleScript" referent="RBX29">
         <Properties>
+          <string name="Name">ModVisual</string>
+          <ProtectedString name="Source"><![CDATA[--[[
+	MODVISUAL: i modificatori si VEDONO su qualsiasi modello (anche quelli della Toolbox in
+	ServerStorage/ArenaIdeeModelli, che non prendono colore e materiale dalla ricetta).
+	  ModVisual.apply(model, item)
+	Cosa fa, per ogni modificatore (item.mods = id dei modificatori):
+	  - tinta: riempimento del contorno "Owner" (un solo Highlight per modello: il limite e' 31)
+	  - fuoco / fumo / scintille (istanze Fire, Smoke, Sparkles: nessun asset da caricare)
+	  - particelle (ParticleEmitter con la texture di base) su una parte invisibile grande come il modello
+	  - luce (PointLight)
+	  - materiale sui modelli esterni (oro -> Foil, ghiaccio -> Ice, metallo -> Metal...)
+	Al massimo 2 modificatori con effetti per modello (prestazioni). Attributo "Mods" sul modello
+	(es. "fuoco,gigante") per gli effetti del client.
+]]
+
+local ModVisual = {}
+local G
+
+local function C(r, g, b)
+	return Color3.fromRGB(r, g, b)
+end
+
+-- tint = colore del riempimento, fill = trasparenza del riempimento (1 = niente)
+-- fire / smoke / sparkles / light = colori; emit = particelle; mat = materiale per i modelli esterni
+local LOOK = {
+	fuoco = { tint = C(255, 110, 30), fill = 0.75, fire = { C(255, 140, 30), C(255, 40, 0) }, light = C(255, 140, 50) },
+	lava = { tint = C(255, 70, 20), fill = 0.6, fire = { C(255, 90, 20), C(120, 20, 0) }, smoke = C(60, 40, 35), light = C(255, 90, 30) },
+	ghiaccio = { tint = C(170, 225, 255), fill = 0.55, mat = "Ice", emit = { kind = "snow", c = C(220, 245, 255) } },
+	neve = { tint = C(245, 250, 255), fill = 0.65, mat = "Snow", emit = { kind = "snow", c = C(255, 255, 255) } },
+	elettrico = { tint = C(255, 240, 80), fill = 0.8, emit = { kind = "zap", c = C(255, 250, 140) }, light = C(255, 240, 120) },
+	acqua = { tint = C(60, 150, 255), fill = 0.65, mat = "Glass", emit = { kind = "drip", c = C(90, 170, 255) } },
+	vento = { tint = C(220, 245, 255), fill = 0.8, emit = { kind = "swirl", c = C(240, 250, 255) } },
+	terra = { tint = C(130, 105, 80), fill = 0.7, mat = "Slate", emit = { kind = "pebble", c = C(120, 95, 70) } },
+	veleno = { tint = C(110, 255, 80), fill = 0.65, smoke = C(90, 200, 60), light = C(120, 255, 90) },
+	zombie = { tint = C(120, 170, 90), fill = 0.6, smoke = C(100, 140, 80) },
+	luce = { tint = C(255, 250, 215), fill = 0.7, sparkles = C(255, 240, 170), light = C(255, 250, 220) },
+	ombra = { tint = C(70, 20, 110), fill = 0.55, smoke = C(30, 10, 45), light = C(140, 60, 220) },
+	magico = { tint = C(200, 100, 255), fill = 0.75, sparkles = C(210, 130, 255) },
+	cosmico = { tint = C(80, 60, 200), fill = 0.6, sparkles = C(150, 170, 255), emit = { kind = "stars", c = C(200, 210, 255) } },
+	sangue = { tint = C(170, 10, 30), fill = 0.65, emit = { kind = "drip", c = C(180, 10, 20) } },
+	oro = { tint = C(255, 205, 60), fill = 0.45, mat = "Foil", sparkles = C(255, 220, 90), light = C(255, 210, 90) },
+	diamante = { tint = C(170, 240, 255), fill = 0.65, mat = "Glass", sparkles = C(200, 250, 255) },
+	metallo = { tint = C(170, 175, 185), fill = 0.8, mat = "Metal" },
+	legno = { tint = C(150, 105, 60), fill = 0.75, mat = "Wood" },
+	plastica = { tint = C(255, 120, 200), fill = 0.8, mat = "SmoothPlastic" },
+	gomma = { tint = C(255, 110, 170), fill = 0.7 },
+	slime = { tint = C(110, 230, 90), fill = 0.5, mat = "Glass", emit = { kind = "drip", c = C(120, 240, 100) } },
+	gelatina = { tint = C(255, 120, 180), fill = 0.5, mat = "Glass" },
+	caramella = { tint = C(255, 140, 190), fill = 0.6, sparkles = C(255, 180, 220) },
+	cioccolato = { tint = C(110, 60, 30), fill = 0.5 },
+	carta = { tint = C(245, 240, 225), fill = 0.55, mat = "Fabric" },
+	esplosivo = { tint = C(255, 60, 40), fill = 0.8, emit = { kind = "fuse", c = C(255, 200, 80) } },
+	fantasma = { tint = C(200, 255, 255), fill = 0.8 },
+	arcobaleno = { tint = C(255, 120, 220), fill = 0.85, emit = { kind = "rainbow" } },
+	amore = { tint = C(255, 110, 170), fill = 0.75, emit = { kind = "float", c = C(255, 120, 180) } },
+	super = { sparkles = C(255, 230, 120), light = C(255, 230, 150) },
+	robotico = { tint = C(90, 230, 255), fill = 0.85, mat = "DiamondPlate", light = C(90, 230, 255) },
+	curativo = { tint = C(140, 255, 160), fill = 0.75, emit = { kind = "float", c = C(140, 255, 150) } },
+	puzzolente = { tint = C(160, 170, 60), fill = 0.75, smoke = C(150, 160, 60) },
+	stordente = { tint = C(255, 240, 120), fill = 0.8, sparkles = C(255, 245, 140) },
+	gravita = { tint = C(110, 70, 200), fill = 0.7, emit = { kind = "stars", c = C(170, 140, 255) } },
+	sonoro = { tint = C(120, 220, 255), fill = 0.85 },
+	ninja = { tint = C(30, 30, 40), fill = 0.7, smoke = C(40, 40, 50) },
+}
+ModVisual.LOOK = LOOK
+
+local function seq(c)
+	return ColorSequence.new(c)
+end
+
+local function numseq(a, b)
+	return NumberSequence.new(a, b)
+end
+
+-- particelle: tutte con la texture di base di ParticleEmitter (niente id da caricare)
+local EMIT = {
+	snow = function(pe, c, s)
+		pe.Color = seq(c)
+		pe.Size = numseq(0.25 * s, 0.05)
+		pe.Speed = NumberRange.new(0.5, 1.5)
+		pe.Acceleration = Vector3.new(0, -3, 0)
+		pe.Lifetime = NumberRange.new(1.2, 2)
+		pe.Rate = 8
+	end,
+	zap = function(pe, c, s)
+		pe.Color = seq(c)
+		pe.LightEmission = 1
+		pe.Size = numseq(0.35 * s, 0)
+		pe.Speed = NumberRange.new(6, 12)
+		pe.Lifetime = NumberRange.new(0.08, 0.18)
+		pe.SpreadAngle = Vector2.new(180, 180)
+		pe.Rate = 18
+	end,
+	drip = function(pe, c, s)
+		pe.Color = seq(c)
+		pe.Size = numseq(0.22 * s, 0.1)
+		pe.Speed = NumberRange.new(0, 0.5)
+		pe.Acceleration = Vector3.new(0, -30, 0)
+		pe.Lifetime = NumberRange.new(0.4, 0.7)
+		pe.Rate = 6
+	end,
+	swirl = function(pe, c, s)
+		pe.Color = seq(c)
+		pe.Transparency = numseq(0.5, 1)
+		pe.Size = numseq(0.6 * s, 0.1)
+		pe.Speed = NumberRange.new(4, 8)
+		pe.RotSpeed = NumberRange.new(-200, 200)
+		pe.SpreadAngle = Vector2.new(180, 20)
+		pe.Lifetime = NumberRange.new(0.4, 0.8)
+		pe.Rate = 10
+	end,
+	pebble = function(pe, c, s)
+		pe.Color = seq(c)
+		pe.Size = numseq(0.3 * s, 0.25 * s)
+		pe.Speed = NumberRange.new(1, 3)
+		pe.Acceleration = Vector3.new(0, -40, 0)
+		pe.Lifetime = NumberRange.new(0.5, 0.8)
+		pe.Rate = 4
+	end,
+	stars = function(pe, c, s)
+		pe.Color = seq(c)
+		pe.LightEmission = 1
+		pe.Size = numseq(0.3 * s, 0)
+		pe.Speed = NumberRange.new(0.3, 1)
+		pe.Lifetime = NumberRange.new(1, 1.6)
+		pe.Rate = 8
+	end,
+	fuse = function(pe, c, s)
+		pe.Color = seq(c)
+		pe.LightEmission = 1
+		pe.Size = numseq(0.3 * s, 0)
+		pe.Speed = NumberRange.new(3, 6)
+		pe.Acceleration = Vector3.new(0, -10, 0)
+		pe.SpreadAngle = Vector2.new(40, 40)
+		pe.EmissionDirection = Enum.NormalId.Top
+		pe.Lifetime = NumberRange.new(0.2, 0.4)
+		pe.Rate = 20
+	end,
+	rainbow = function(pe, c, s)
+		pe.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, C(255, 70, 70)),
+			ColorSequenceKeypoint.new(0.33, C(255, 230, 60)),
+			ColorSequenceKeypoint.new(0.66, C(70, 220, 120)),
+			ColorSequenceKeypoint.new(1, C(90, 120, 255)),
+		})
+		pe.LightEmission = 0.6
+		pe.Size = numseq(0.35 * s, 0.05)
+		pe.Speed = NumberRange.new(1, 2)
+		pe.Lifetime = NumberRange.new(0.8, 1.4)
+		pe.Rate = 10
+	end,
+	float = function(pe, c, s)
+		pe.Color = seq(c)
+		pe.LightEmission = 0.5
+		pe.Size = numseq(0.35 * s, 0)
+		pe.Speed = NumberRange.new(1, 2)
+		pe.Acceleration = Vector3.new(0, 2, 0)
+		pe.EmissionDirection = Enum.NormalId.Top
+		pe.Lifetime = NumberRange.new(1, 1.5)
+		pe.Rate = 5
+	end,
+}
+
+-- parte invisibile grande come il modello, saldata alla radice: porta fuoco, fumo e particelle
+local function auraPart(model)
+	local existing = model:FindFirstChild("ModAura")
+	if existing then
+		return existing
+	end
+	local root = model.PrimaryPart
+	if not root then
+		return nil
+	end
+	local cf, size = model:GetBoundingBox()
+	local p = Instance.new("Part")
+	p.Name = "ModAura"
+	p.Transparency = 1
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.Massless = true
+	p.CastShadow = false
+	p.Size = Vector3.new(math.max(0.5, size.X * 0.8), math.max(0.5, size.Y * 0.8), math.max(0.5, size.Z * 0.8))
+	p.CFrame = cf
+	p.Anchored = false
+	local w = Instance.new("WeldConstraint")
+	w.Part0 = root
+	w.Part1 = p
+	w.Parent = p
+	p.Parent = model
+	return p
+end
+
+local function setMaterial(model, matName)
+	local ok, mat = pcall(function()
+		return Enum.Material[matName]
+	end)
+	if not ok or not mat then
+		return
+	end
+	local n = 0
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA("BasePart") and d.Transparency < 1 and d.Name ~= "ModAura" then
+			-- le MeshPart con texture la ignorerebbero: le lasciamo come sono
+			local textured = d:IsA("MeshPart") and d.TextureID ~= ""
+			if not textured then
+				d.Material = mat
+			end
+			n = n + 1
+			if n > 200 then
+				break
+			end
+		end
+	end
+end
+
+function ModVisual.apply(model, item)
+	if not model or not item or type(item.mods) ~= "table" or #item.mods == 0 then
+		return
+	end
+	model:SetAttribute("Mods", table.concat(item.mods, ","))
+	local h = model:GetAttribute("Height") or 5
+	local s = math.clamp(h / 5, 0.5, 4)
+	local external = model:GetAttribute("External") == true
+	local hl = model:FindFirstChild("Owner")
+	local tinted, effects, lit, mat = false, 0, false, false
+	for i = 1, #item.mods do
+		local look = LOOK[item.mods[i]]
+		if look then
+			if look.tint and not tinted and hl and hl:IsA("Highlight") then
+				tinted = true
+				hl.FillColor = look.tint
+				hl.FillTransparency = look.fill or 0.7
+			end
+			if look.mat and external and not mat then
+				mat = true
+				setMaterial(model, look.mat)
+			end
+			if look.light and not lit and model.PrimaryPart and not model.PrimaryPart:FindFirstChildOfClass("PointLight") then
+				lit = true
+				local l = Instance.new("PointLight")
+				l.Color = look.light
+				l.Range = math.clamp(h * 2, 8, 40)
+				l.Brightness = 1.4
+				l.Parent = model.PrimaryPart
+			end
+			if effects < 2 and (look.fire or look.smoke or look.sparkles or look.emit) then
+				effects = effects + 1
+				local aura = auraPart(model)
+				if aura then
+					if look.fire then
+						local f = Instance.new("Fire")
+						f.Color = look.fire[1]
+						f.SecondaryColor = look.fire[2]
+						f.Size = math.clamp(h * 0.45, 2, 25)
+						f.Heat = math.clamp(h * 0.8, 5, 25)
+						f.Parent = aura
+					end
+					if look.smoke then
+						local sm = Instance.new("Smoke")
+						sm.Color = look.smoke
+						sm.Opacity = 0.18
+						sm.RiseVelocity = 2
+						sm.Size = math.clamp(h * 0.4, 1, 20)
+						sm.Parent = aura
+					end
+					if look.sparkles then
+						local sp = Instance.new("Sparkles")
+						sp.SparkleColor = look.sparkles
+						sp.Parent = aura
+					end
+					if look.emit and EMIT[look.emit.kind] then
+						local pe = Instance.new("ParticleEmitter")
+						pe.Shape = Enum.ParticleEmitterShape.Box
+						pe.LockedToPart = false
+						EMIT[look.emit.kind](pe, look.emit.c or Color3.new(1, 1, 1), s)
+						pe.Parent = aura
+					end
+				end
+			end
+		end
+	end
+end
+
+function ModVisual.init(g)
+	G = g
+end
+
+return ModVisual
+]]></ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="RBX30">
+        <Properties>
           <string name="Name">Models</string>
           <ProtectedString name="Source"><![CDATA[--[[
 	MODELS: l'aspetto degli oggetti.
@@ -10988,6 +11396,7 @@ local function adopt(src, height)
 		w.Parent = p
 	end
 	model.PrimaryPart = root
+	model:SetAttribute("External", true)
 	-- attributo "Yaw" (gradi) sul modello originale: lo gira se il davanti non guarda verso -Z
 	local yaw = src:GetAttribute("Yaw")
 	if type(yaw) == "number" and yaw ~= 0 then
@@ -11154,7 +11563,7 @@ return Models
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX30">
+      <Item class="ModuleScript" referent="RBX31">
         <Properties>
           <string name="Name">Npc</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -11578,6 +11987,17 @@ function Npc.think(u)
 		u.goal = tp
 	end
 	u.facing = G.flatDir(u.pos, tp)
+	-- mossa della firma (Server/Signatures): ogni "every" secondi se il bersaglio e' entro "range"
+	local sp = u.special
+	if sp and now >= (sp.next or 0) and d <= (sp.range or 40) then
+		sp.next = now + (sp.every or 3)
+		local ok, res = pcall(sp.fn, u, t, d, G)
+		if not ok then
+			G.report("firma " .. tostring(u.item and u.item.id), res)
+		elseif res then
+			u.cool = math.max(u.cool, now + (sp.pause or 0.8))
+		end
+	end
 	if now >= u.cool then
 		local fn = ATTACK[u.atk] or ATTACK.bite
 		local wait = fn(u, t, d)
@@ -11725,7 +12145,7 @@ return Npc
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX31">
+      <Item class="ModuleScript" referent="RBX32">
         <Properties>
           <string name="Name">Projectiles</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -12086,7 +12506,7 @@ return Projectiles
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX32">
+      <Item class="ModuleScript" referent="RBX33">
         <Properties>
           <string name="Name">Round</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -12578,7 +12998,1073 @@ return Round
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX33">
+      <Item class="ModuleScript" referent="RBX34">
+        <Properties>
+          <string name="Name">Signatures</string>
+          <ProtectedString name="Source"><![CDATA[--[[
+	SIGNATURES (firme): un tocco unico per le 30 parole piu' scritte, fatto solo combinando
+	i comportamenti che esistono gia' (proiettili, esplosioni, spinte, stati, scatti).
+	Lista giudicata dal critico (vedi docs/DESIGN_PVP.md, "Firme v1").
+
+	Campi di una firma (tutti facoltativi):
+	  route      "creature" | "weapon" | "power" | "object" | "big" | "custom"  (cambia la strada)
+	  spec       campi in piu' per lo spawn dell'NPC (atk, speed, hp, still, castRange...)
+	  onUnit(u, rec, G)          dopo lo spawn di ogni unita' (qui si mette u.special)
+	  onSpawn(rec, G)            dopo lo spawn di tutta l'idea
+	  custom(rec, spot, dir, G)  route "custom": fa tutto da sola
+	  onLand(rec, unit, G)       cose che cadono dal cielo: all'atterraggio
+	  onEnd(rec, G)              quando l'idea sparisce
+	  replaceUse(ps, item, w, G) arma: al posto dell'uso normale (ritorna true)
+	  onUse(ps, item, w, G)      arma/potere: dopo l'uso (w.n = numero del colpo)
+	u.special = { every, range, fn(u, target, dist, G) -> true se ha fatto la mossa, pause }
+
+	Regole: ogni attacco ha un avviso visibile >= 0,5 s; una firma fa al massimo ~60 danni
+	in tutto per idea (CAP); nessun controllo a catena (lo limita G.status).
+]]
+
+local Signatures = {}
+local G
+local SIG = {}
+Signatures.SIG = SIG
+
+local CAP = 60
+Signatures.stats = {} -- danni fatti dalle firme, per voce (per i test)
+Signatures.uses = {} -- usi delle armi con firma (per i test)
+
+local function now()
+	return G.now()
+end
+
+-- danno della firma con il tetto per idea (rec o arma)
+local function deal(src, t, dmg, info, bag)
+	if not t or not t.alive then
+		return 0
+	end
+	bag = bag or src
+	bag.sigDone = bag.sigDone or 0
+	local left = CAP - bag.sigDone
+	if left <= 0 then
+		return 0
+	end
+	dmg = math.min(dmg, left)
+	local done = G.damage(src, t, dmg, info or {}) or 0
+	bag.sigDone = bag.sigDone + (done > 0 and done or dmg)
+	local it = (bag.item and bag.item.id) or (src.item and src.item.id) or "?"
+	Signatures.stats[it] = (Signatures.stats[it] or 0) + done
+	return done
+end
+
+local function warn(pos, r, time, c)
+	G.fx("warn", { pos = pos, r = r, time = time, c = c or Color3.fromRGB(255, 70, 50) })
+end
+
+local function aimPos(ps)
+	local u = ps.unit
+	if ps.aim and typeof(ps.aim.pos) == "Vector3" then
+		return ps.aim.pos
+	end
+	return u.root.Position + u.root.CFrame.LookVector * 30
+end
+
+local function flat(v)
+	local f = Vector3.new(v.X, 0, v.Z)
+	if f.Magnitude < 0.01 then
+		return Vector3.new(0, 0, -1)
+	end
+	return f.Unit
+end
+
+local function ownerUnitOf(u)
+	local p = u.owner
+	local ps = p and G.players[p]
+	return ps and ps.unit
+end
+
+local function proj(owner, from, vel, opts)
+	local visual, orient = G.projVisual(opts.look or "ball", opts.c, opts.size or 1)
+	local spec = {
+		owner = owner,
+		pos = from,
+		vel = vel,
+		gravity = opts.gravity or 0,
+		radius = opts.radius or 1,
+		life = opts.life or 3,
+		visual = visual,
+		orient = orient,
+		dmg = 0,
+		fx = opts.fx or {},
+		bounce = opts.bounce,
+		back = opts.back,
+		pierce = opts.pierce,
+		spin = opts.spin,
+		-- i lanci ad arco con onLand passano attraverso le unita' (esplodono a terra)
+		onHit = opts.onHit or (opts.onLand and function()
+			return true
+		end) or nil,
+		onLand = opts.onLand,
+		onEnd = opts.onEnd,
+	}
+	return G.launch(spec)
+end
+
+-- chi c'e' nel cono davanti
+local function inCone(u, from, dir, range, dot)
+	local out = {}
+	local list = G.targets(u.team, from, range)
+	for i = 1, #list do
+		local o = list[i].u
+		local d = flat(G.pos(o) - from)
+		if d:Dot(dir) >= (dot or 0.5) then
+			out[#out + 1] = o
+		end
+	end
+	return out
+end
+
+local function uPos(u)
+	return u.pos or G.pos(u)
+end
+
+---------------------------------------------------------------------
+-- 1 drago: si abbassa, avviso a cono, soffia fuoco (bruciatura, non si somma)
+---------------------------------------------------------------------
+SIG.drago = {
+	onUnit = function(u, rec)
+		u.hover = 4
+		u.special = {
+			every = 3.5,
+			range = 22,
+			fn = function(me, t)
+				local from = uPos(me) + Vector3.new(0, 2, 0)
+				local dir = flat(G.pos(t) - from)
+				me.hover = 1
+				warn(from + dir * 9, 7, 0.5, Color3.fromRGB(255, 120, 30))
+				G.after(0.5, function()
+					if not me.alive then
+						return
+					end
+					G.fx("cone", { from = from, dir = dir, range = 18, c = Color3.fromRGB(255, 110, 30) })
+					for _, o in ipairs(inCone(me, from, dir, 18, 0.55)) do
+						deal(me, o, 8, { fx = { fire = true }, pos = G.pos(o) }, rec)
+						G.status(o, "burn", 3, 1, me)
+					end
+					G.after(0.6, function()
+						me.hover = 4
+					end)
+				end, "firma drago")
+				return true
+			end,
+		}
+	end,
+}
+
+---------------------------------------------------------------------
+-- 2 distributore: lattine che rimbalzano; alla fine un ventaglio di 6
+---------------------------------------------------------------------
+local function can(u, from, to, rec)
+	local vel = G.arcVel(from, to, 0.8, 110)
+	proj(u, from, vel, {
+		look = "ball",
+		c = Color3.fromRGB(220, 40, 40),
+		size = 0.6,
+		gravity = 110,
+		bounce = 2,
+		radius = 1.2,
+		spin = 3,
+		onHit = function(p, o)
+			deal(u, o, 6, { knock = 15, pos = G.pos(o) }, rec)
+			return false
+		end,
+	})
+	G.fx("cast", { model = u.model, c = Color3.fromRGB(220, 40, 40), kind = "shoot" })
+end
+
+SIG.distributore_automatico = {
+	route = "object",
+	spec = { atk = "cast", still = true, castRange = 0, speed = 0 },
+	onUnit = function(u, rec)
+		u.special = {
+			every = 1.6,
+			range = 45,
+			fn = function(me, t)
+				can(me, uPos(me) + Vector3.new(0, me.height * 0.5, 0), G.pos(t), rec)
+				return true
+			end,
+		}
+	end,
+	onEnd = function(rec)
+		local u = rec.units[1]
+		if not u or not u.alive then
+			return
+		end
+		local from = uPos(u) + Vector3.new(0, u.height * 0.5, 0)
+		local look = u.facing or Vector3.new(0, 0, -1)
+		for i = 1, 6 do
+			local a = math.rad(-50 + (i - 1) * 20)
+			local d = CFrame.Angles(0, a, 0):VectorToWorldSpace(look)
+			can(u, from, from + d * 22 - Vector3.new(0, from.Y - uPos(u).Y, 0), rec)
+		end
+	end,
+}
+
+---------------------------------------------------------------------
+-- 3 rana: lingua (12 studs) che tira il nemico davanti a te
+---------------------------------------------------------------------
+SIG.rana = {
+	onUse = function(ps, item)
+		local u = ps.unit
+		local from = u.root.Position
+		local dir = flat(aimPos(ps) - from)
+		local best = inCone(u, from, dir, 12, 0.6)[1]
+		local to = best and G.pos(best) or (from + dir * 12)
+		G.fx("line", { from = from + Vector3.new(0, 1, 0), to = to, c = Color3.fromRGB(255, 120, 150), w = 0.4 })
+		if best then
+			G.knock(best, (from - G.pos(best)).Unit * 55 + Vector3.new(0, 12, 0))
+			deal(u, best, 6, { pos = to }, ps)
+		end
+	end,
+}
+
+---------------------------------------------------------------------
+-- 4 squalo: pinna e cerchio d'acqua sotto il bersaglio, poi morso che lancia in alto
+---------------------------------------------------------------------
+SIG.squalo = {
+	onUnit = function(u, rec)
+		u.special = {
+			every = 4,
+			range = 30,
+			fn = function(me, t)
+				local at = G.ground(G.pos(t))
+				warn(at, 5, 0.8, Color3.fromRGB(60, 150, 255))
+				G.after(0.8, function()
+					if not me.alive then
+						return
+					end
+					G.fx("geyser", { pos = at, r = 5, c = Color3.fromRGB(80, 170, 255) })
+					for _, e in ipairs(G.targets(me.team, at, 5)) do
+						deal(me, e.u, 15, { fx = { water = true }, pos = at }, rec)
+						G.knock(e.u, Vector3.new(0, 70, 0))
+					end
+				end, "firma squalo")
+				return true
+			end,
+		}
+	end,
+}
+
+---------------------------------------------------------------------
+-- 5 spada: ogni 3 fendenti un'onda tagliente che trapassa
+---------------------------------------------------------------------
+SIG.spada = {
+	onUse = function(ps, item, w)
+		if not w or w.n % 3 ~= 0 then
+			return
+		end
+		local u = ps.unit
+		local from = u.root.Position + Vector3.new(0, 1, 0)
+		local dir = flat(aimPos(ps) - from)
+		local hit = {}
+		proj(u, from, dir * 70, {
+			look = "laser",
+			c = item.colors[1],
+			size = 2,
+			radius = 2.5,
+			life = 0.6,
+			pierce = true,
+			onHit = function(p, o)
+				if not hit[o] then
+					hit[o] = true
+					deal(u, o, item.d * 0.8, { dir = dir, knock = 25, pos = G.pos(o) }, w)
+				end
+				return true
+			end,
+		})
+		G.fx("swing", { model = u.model, c = item.colors[1] })
+	end,
+}
+
+---------------------------------------------------------------------
+-- 6 bomba: si lancia, avviso a terra 2 s, grande spinta
+---------------------------------------------------------------------
+SIG.bomba = {
+	route = "weapon",
+	replaceUse = function(ps, item, w)
+		local u = ps.unit
+		local from = u.root.Position + Vector3.new(0, 2, 0)
+		local to = aimPos(ps)
+		if (to - from).Magnitude > 45 then
+			to = from + (to - from).Unit * 45
+		end
+		proj(u, from, G.arcVel(from, to, 0.7, 110), {
+			look = "ball",
+			c = Color3.fromRGB(30, 30, 30),
+			size = 1.2,
+			gravity = 110,
+			life = 4,
+			onLand = function(p, pos)
+				warn(pos, 12, 2, Color3.fromRGB(255, 60, 40))
+				G.after(2, function()
+					G.explode(u, pos + Vector3.new(0, 1, 0), 12, 30, { knock = 95, fx = {} })
+				end, "firma bomba")
+			end,
+		})
+		return true
+	end,
+}
+
+---------------------------------------------------------------------
+-- 7 casa: cade (+20), poi resta 8 s come riparo
+---------------------------------------------------------------------
+SIG.casa = {
+	onLand = function(rec, me)
+		for _, e in ipairs(G.targets(me.team, me.pos, 8)) do
+			deal(me, e.u, 20, { knock = 30, pos = G.pos(e.u) }, rec)
+		end
+		me.lifeEnd = now() + 8
+		me.atk = "cast"
+		me.castRange = 0
+		me.speed = 0
+	end,
+}
+
+---------------------------------------------------------------------
+-- 8 banana: 3 bucce intorno a te; chi le pesta scivola (una volta sola, mai il proprietario)
+---------------------------------------------------------------------
+SIG.banana = {
+	route = "custom",
+	custom = function(rec, spot, dir)
+		local ps = rec.ps
+		local u = ps.unit
+		local base = u.root.Position
+		local peels = {}
+		for i = 1, 3 do
+			local a = (i / 3) * math.pi * 2 + math.random()
+			local pos = G.ground(base + Vector3.new(math.cos(a) * 6, 0, math.sin(a) * 6))
+			local part = G.zonePart(1.6, Color3.fromRGB(255, 225, 60), "disc", 0)
+			part.Material = Enum.Material.SmoothPlastic
+			part.CFrame = CFrame.new(pos + Vector3.new(0, 0.25, 0)) * CFrame.Angles(0, 0, math.rad(90))
+			part.Parent = G.Folders.Effects
+			peels[#peels + 1] = { pos = pos, part = part }
+			G.fx("poof", { pos = pos, r = 2, c = Color3.fromRGB(255, 230, 80) })
+		end
+		local t0 = now()
+		G.step(function()
+			if not rec.alive or now() - t0 > 15 then
+				for _, p in ipairs(peels) do
+					if p.part.Parent then
+						p.part:Destroy()
+					end
+				end
+				return false
+			end
+			for _, p in ipairs(peels) do
+				if p.part.Parent then
+					local e = G.targets(u.team, p.pos, 2.4)[1]
+					if e then
+						p.part:Destroy()
+						G.status(e.u, "stun", 1, 1, u)
+						G.knock(e.u, flat(G.pos(e.u) - p.pos) * 45 + Vector3.new(0, 18, 0))
+						deal(u, e.u, 8, { pos = p.pos }, rec)
+					end
+				end
+			end
+		end, "bucce")
+		rec.expires = now() + 15
+		rec.life = 15
+	end,
+}
+
+---------------------------------------------------------------------
+-- 9 gatto: veloce, salta addosso, schiva il primo colpo ("8 LIVES")
+---------------------------------------------------------------------
+SIG.gatto = {
+	spec = { atk = "leap" },
+	onUnit = function(u)
+		u.dodge = 1
+		u.speed = math.max(u.speed, 24)
+	end,
+}
+
+---------------------------------------------------------------------
+-- 10 cane: abbaia, poi morde e trascina verso il proprietario
+---------------------------------------------------------------------
+SIG.cane = {
+	onUnit = function(u, rec)
+		u.special = {
+			every = 4,
+			range = 7,
+			fn = function(me, t)
+				G.fx("status", { model = me.model, name = "bark", time = 0.5 })
+				G.after(0.5, function()
+					if not me.alive or not t.alive then
+						return
+					end
+					local o = ownerUnitOf(me)
+					local toward = o and flat(G.pos(o) - G.pos(t)) or me.facing
+					deal(me, t, 8, { pos = G.pos(t) }, rec)
+					G.fx("bite", { model = me.model, pos = G.pos(t) })
+					G.knock(t, toward * 40 + Vector3.new(0, 10, 0))
+				end, "firma cane")
+				return true
+			end,
+		}
+	end,
+}
+
+---------------------------------------------------------------------
+-- 11 robot: linea rossa 0,6 s, poi laser fermo in quella direzione
+---------------------------------------------------------------------
+SIG.robot = {
+	onUnit = function(u, rec)
+		u.hp = u.hp * 1.3
+		u.maxHp = u.hp
+		u.special = {
+			every = 4,
+			range = 40,
+			pause = 1.2,
+			fn = function(me, t)
+				local from = uPos(me) + Vector3.new(0, me.height * 0.7, 0)
+				local to = G.pos(t) + Vector3.new(0, 1, 0)
+				local dir = (to - from).Unit
+				local tip = from + dir * 45
+				G.fx("line", { from = from, to = tip, c = Color3.fromRGB(255, 40, 40), w = 0.15 })
+				G.after(0.6, function()
+					if not me.alive then
+						return
+					end
+					G.fx("bolt", { from = from, to = tip, c = Color3.fromRGB(255, 60, 60), big = true })
+					local list = G.targets(me.team, from, 46)
+					for i = 1, #list do
+						local o = list[i].u
+						if G.segDist(G.pos(o), from, tip) < 3 then
+							deal(me, o, 14, { dir = dir, knock = 20, pos = G.pos(o) }, rec)
+						end
+					end
+				end, "firma robot")
+				return true
+			end,
+		}
+	end,
+}
+
+---------------------------------------------------------------------
+-- 12 razzo: ci sali sopra: scatto di 40 studs ed esplosione (mai su chi lo usa)
+---------------------------------------------------------------------
+SIG.razzo = {
+	replaceUse = function(ps, item, w)
+		local u = ps.unit
+		local dir = flat(aimPos(ps) - u.root.Position)
+		G.motion(u, "dash", dir * 90, 0.45)
+		G.fx("dash", { model = u.model, c = Color3.fromRGB(255, 150, 60) })
+		G.after(0.45, function()
+			if not u.alive then
+				return
+			end
+			local pos = u.root.Position + dir * 3
+			G.explode(u, pos, 10, 25, { knock = 70, fx = { fire = true } })
+			G.fx("impact", { pos = pos, r = 10, c = Color3.fromRGB(255, 140, 50) })
+		end, "firma razzo")
+		return true
+	end,
+}
+
+---------------------------------------------------------------------
+-- 13 carro armato: torretta lenta, colpo dritto che trapassa, schiaccia a contatto
+---------------------------------------------------------------------
+SIG.carro_armato = {
+	spec = { atk = "tank" },
+	onUnit = function(u, rec)
+		u.special = {
+			every = 3,
+			range = 50,
+			fn = function(me, t)
+				local from = uPos(me) + Vector3.new(0, me.height * 0.6, 0)
+				local dir = flat(G.pos(t) - from)
+				G.fx("muzzle", { pos = from + dir * 3, c = Color3.fromRGB(255, 200, 80) })
+				local hit = {}
+				proj(me, from, dir * 75, {
+					look = "rocket",
+					c = Color3.fromRGB(90, 90, 70),
+					size = 1,
+					radius = 1.5,
+					life = 1,
+					pierce = true,
+					onHit = function(p, o)
+						if not hit[o] then
+							hit[o] = true
+							deal(me, o, 12, { dir = dir, knock = 35, pos = G.pos(o) }, rec)
+						end
+						return true
+					end,
+				})
+				return true
+			end,
+		}
+	end,
+}
+
+---------------------------------------------------------------------
+-- 14 ape: sciame; ogni ape punge una volta (veleno che si rinnova) e muore; un pugno la uccide
+---------------------------------------------------------------------
+SIG.ape = {
+	onUnit = function(u, rec)
+		u.hp = 8
+		u.maxHp = 8
+		u.special = {
+			every = 99,
+			range = 4,
+			fn = function(me, t)
+				deal(me, t, 5, { pos = G.pos(t) }, rec)
+				G.status(t, "poison", 3, 1, me)
+				G.kill(me, nil)
+				return true
+			end,
+		}
+	end,
+}
+
+---------------------------------------------------------------------
+-- 15 unicorno: carica dritto e lascia una scia arcobaleno che cura il proprietario (max 30)
+---------------------------------------------------------------------
+SIG.unicorno = {
+	route = "creature",
+	spec = { atk = "charge" },
+	onUnit = function(u, rec)
+		rec.healed = 0
+		local last = 0
+		G.step(function()
+			if not u.alive then
+				return false
+			end
+			local t = now()
+			if t - last >= 0.4 and u.dash then
+				last = t
+				local at = uPos(u)
+				G.fx("poof", { pos = at, r = 2.5, c = Color3.fromHSV((t * 0.7) % 1, 0.6, 1) })
+				local t0 = t
+				G.step(function()
+					if now() - t0 > 4 then
+						return false
+					end
+					local o = ownerUnitOf(u)
+					if o and o.alive and rec.healed < 30 and (G.pos(o) - at).Magnitude < 4 then
+						rec.healed = rec.healed + 0.3
+						G.heal(o, 0.3, u)
+					end
+				end, "scia arcobaleno")
+			end
+		end, "unicorno")
+	end,
+}
+
+---------------------------------------------------------------------
+-- 16 tirannosauro: ruggito (cerchio che cresce 0,7 s) che rallenta, poi morso da 25
+---------------------------------------------------------------------
+SIG.tirannosauro = {
+	onUnit = function(u, rec)
+		u.special = {
+			every = 6,
+			range = 14,
+			pause = 1.4,
+			fn = function(me, t)
+				warn(uPos(me), 12, 0.7, Color3.fromRGB(255, 180, 60))
+				G.after(0.7, function()
+					if not me.alive then
+						return
+					end
+					G.fx("quake", { pos = uPos(me), r = 12 })
+					for _, e in ipairs(G.targets(me.team, uPos(me), 12)) do
+						G.status(e.u, "slow", 2, 0.5, me)
+					end
+					local near = G.targets(me.team, uPos(me), 8 + me.radius)[1]
+					if near then
+						deal(me, near.u, 25, { knock = 40, pos = G.pos(near.u) }, rec)
+						G.fx("bite", { model = me.model, pos = G.pos(near.u) })
+					end
+				end, "firma t rex")
+				return true
+			end,
+		}
+	end,
+}
+
+---------------------------------------------------------------------
+-- 17 pinguino: scivola di pancia e lascia ghiaccio che rallenta (4 s)
+---------------------------------------------------------------------
+SIG.pinguino = {
+	onUnit = function(u, rec)
+		u.special = {
+			every = 4,
+			range = 30,
+			fn = function(me, t)
+				local dir = flat(G.pos(t) - uPos(me))
+				warn(uPos(me) + dir * 8, 3, 0.5, Color3.fromRGB(170, 230, 255))
+				G.after(0.5, function()
+					if not me.alive then
+						return
+					end
+					me.dash = { dir = dir, t = 0.7, hit = {} }
+					for k = 1, 4 do
+						local at = uPos(me) + dir * (k * 5)
+						G.fx("poof", { pos = at, r = 2.5, c = Color3.fromRGB(200, 240, 255) })
+						local t0 = now()
+						G.step(function()
+							if now() - t0 > 4 then
+								return false
+							end
+							for _, e in ipairs(G.targets(me.team, at, 3)) do
+								G.status(e.u, "slow", 1, 0.5, me)
+							end
+						end, "ghiaccio pinguino")
+					end
+				end, "firma pinguino")
+				return true
+			end,
+		}
+	end,
+}
+
+---------------------------------------------------------------------
+-- 18 fantasma: 3 s intangibile e trasparente
+---------------------------------------------------------------------
+SIG.fantasma = {
+	onUse = function(ps)
+		local u = ps.unit
+		u.invulnerable = true
+		if u.model then
+			u.model:SetAttribute("Invisible", true)
+		end
+		G.after(3, function()
+			u.invulnerable = nil
+			if u.model and u.model.Parent then
+				u.model:SetAttribute("Invisible", nil)
+			end
+		end, "firma fantasma")
+	end,
+}
+
+---------------------------------------------------------------------
+-- 19 ninja: fumo dove arrivera' (0,4 s prima), teletrasporto dietro, 3 colpi rapidi
+---------------------------------------------------------------------
+SIG.guerriero_ninja = {
+	onUnit = function(u, rec)
+		u.special = {
+			every = 4.5,
+			range = 30,
+			pause = 1,
+			fn = function(me, t)
+				local tp = G.pos(t)
+				local back = t.root and -flat(t.root.CFrame.LookVector) or flat(uPos(me) - tp)
+				local dest = G.ground(tp + back * 3)
+				G.fx("poof", { pos = dest, r = 3, c = Color3.fromRGB(60, 60, 70) })
+				G.after(0.4, function()
+					if not me.alive or not t.alive then
+						return
+					end
+					G.fx("poof", { pos = uPos(me), r = 3, c = Color3.fromRGB(60, 60, 70) })
+					me.pos = dest
+					me.facing = flat(G.pos(t) - dest)
+					for k = 0, 2 do
+						G.after(k * 0.15, function()
+							if me.alive and t.alive then
+								deal(me, t, 5, { pos = G.pos(t), knock = k == 2 and 30 or 5 }, rec)
+								G.fx("swing", { model = me.model })
+							end
+						end, "ninja colpo")
+					end
+				end, "firma ninja")
+				return true
+			end,
+		}
+	end,
+}
+
+---------------------------------------------------------------------
+-- 20 pizza: frisbee boomerang; se torna da te ti cura 10
+---------------------------------------------------------------------
+SIG.pizza = {
+	route = "weapon",
+	replaceUse = function(ps, item, w)
+		local u = ps.unit
+		local from = u.root.Position + Vector3.new(0, 1.5, 0)
+		local dir = flat(aimPos(ps) - from)
+		local hit = {}
+		proj(u, from, dir * 55, {
+			look = "card",
+			c = Color3.fromRGB(240, 180, 70),
+			size = 1.6,
+			radius = 1.8,
+			life = 2.4,
+			back = true,
+			spin = 4,
+			onHit = function(p, o)
+				if not hit[o] then
+					hit[o] = true
+					deal(u, o, 10, { pos = G.pos(o), knock = 15 }, w)
+				end
+				return true
+			end,
+			onEnd = function(p, pos)
+				if u.alive and (u.root.Position - pos).Magnitude < 7 then
+					G.heal(u, 10, u)
+					G.fx("heal", { model = u.model })
+				end
+			end,
+		})
+		return true
+	end,
+}
+
+---------------------------------------------------------------------
+-- 21 macchina: fari sulla corsia (0,8 s), poi parte dritta e investe
+---------------------------------------------------------------------
+SIG.macchina = {
+	route = "creature",
+	spec = { atk = "bite" },
+	onUnit = function(u, rec)
+		u.special = {
+			every = 5,
+			range = 40,
+			pause = 1.6,
+			fn = function(me, t)
+				local dir = flat(G.pos(t) - uPos(me))
+				G.fx("line", { from = uPos(me) + Vector3.new(0, 1, 0), to = uPos(me) + dir * 30 + Vector3.new(0, 1, 0), c = Color3.fromRGB(255, 250, 200), w = 3 })
+				G.after(0.8, function()
+					if not me.alive then
+						return
+					end
+					me.dash = { dir = dir, t = 0.8, hit = {} }
+					G.fx("dash", { model = me.model })
+					local t0 = now()
+					local hit = {}
+					G.step(function()
+						if not me.alive or now() - t0 > 0.8 then
+							return false
+						end
+						for _, e in ipairs(G.targets(me.team, uPos(me), me.radius + 3)) do
+							if not hit[e.u] then
+								hit[e.u] = true
+								deal(me, e.u, 18, { dir = dir, knock = 85, pos = G.pos(e.u) }, rec)
+							end
+						end
+					end, "macchina investe")
+				end, "firma macchina")
+				return true
+			end,
+		}
+	end,
+}
+
+---------------------------------------------------------------------
+-- 22 martello: ogni 2 colpi onda a terra (chi salta la evita)
+---------------------------------------------------------------------
+local function grounded(o)
+	if o.hum then
+		return o.hum.FloorMaterial ~= Enum.Material.Air
+	end
+	return not o.airborne
+end
+
+SIG.martello = {
+	onUse = function(ps, item, w)
+		if not w or w.n % 2 ~= 0 then
+			return
+		end
+		local u = ps.unit
+		local at = u.root.Position
+		G.fx("quake", { pos = at, r = 12 })
+		G.fx("impact", { pos = at, r = 12, c = item.colors[1] })
+		for _, e in ipairs(G.targets(u.team, at, 12)) do
+			if grounded(e.u) then
+				deal(u, e.u, 15, { knock = 40, pos = G.pos(e.u) }, w)
+			end
+		end
+	end,
+}
+
+---------------------------------------------------------------------
+-- 23 cannone: palle ad arco ogni 2 s; la quarta e' gigante (miccia che brilla)
+---------------------------------------------------------------------
+SIG.cannone = {
+	route = "object",
+	spec = { atk = "cast", still = true, castRange = 0, speed = 0 },
+	onUnit = function(u, rec)
+		local n = 0
+		u.special = {
+			every = 2,
+			range = 60,
+			fn = function(me, t)
+				n = n + 1
+				local giant = n % 4 == 0
+				local from = uPos(me) + Vector3.new(0, me.height * 0.6, 0)
+				local to = G.ground(G.pos(t))
+				local r = giant and 10 or 6
+				warn(to, r, 1, giant and Color3.fromRGB(255, 160, 40) or nil)
+				proj(me, from, G.arcVel(from, to, 1, 110), {
+					look = "ball",
+					c = Color3.fromRGB(40, 40, 45),
+					size = giant and 2.5 or 1.2,
+					gravity = 110,
+					life = 3,
+					onLand = function(p, pos)
+						G.fx("boom", { pos = pos, r = r })
+						for _, e in ipairs(G.targets(me.team, pos, r)) do
+							deal(me, e.u, giant and 25 or 12, { knock = giant and 70 or 35, pos = G.pos(e.u) }, rec)
+						end
+					end,
+					onHit = function(p, o, pos)
+						G.fx("boom", { pos = pos, r = r })
+						for _, e in ipairs(G.targets(me.team, pos, r)) do
+							deal(me, e.u, giant and 25 or 12, { knock = giant and 70 or 35, pos = G.pos(e.u) }, rec)
+						end
+						return false
+					end,
+				})
+				G.fx("muzzle", { pos = from, c = Color3.fromRGB(255, 200, 90) })
+				return true
+			end,
+		}
+	end,
+}
+
+---------------------------------------------------------------------
+-- 24 buco nero: dove cade tira tutti (non te) per 3 s, poi scoppia spingendo fuori
+---------------------------------------------------------------------
+SIG.buco_nero_oggetto = {
+	route = "weapon",
+	replaceUse = function(ps, item, w)
+		local u = ps.unit
+		local from = u.root.Position + Vector3.new(0, 2, 0)
+		local to = aimPos(ps)
+		if (to - from).Magnitude > 40 then
+			to = from + (to - from).Unit * 40
+		end
+		proj(u, from, G.arcVel(from, to, 0.7, 110), {
+			look = "ball",
+			c = Color3.fromRGB(40, 0, 70),
+			size = 1.4,
+			gravity = 110,
+			life = 4,
+			onLand = function(p, pos)
+				local center = pos + Vector3.new(0, 1, 0)
+				G.fx("vortex", { pos = center, r = 14, time = 3, c = Color3.fromRGB(120, 40, 200) })
+				local t0 = now()
+				G.step(function()
+					local k = now() - t0
+					if k > 3 then
+						G.fx("nova", { pos = center, r = 14, c = Color3.fromRGB(150, 60, 255) })
+						for _, e in ipairs(G.targets(u.team, center, 14)) do
+							deal(u, e.u, 15, { knock = 70, dir = flat(G.pos(e.u) - center), pos = G.pos(e.u) }, w)
+							G.knock(e.u, flat(G.pos(e.u) - center) * 70 + Vector3.new(0, 25, 0))
+						end
+						return false
+					end
+					for _, e in ipairs(G.targets(u.team, center, 14)) do
+						local d = center - G.pos(e.u)
+						local f = 1 - math.clamp(d.Magnitude / 14, 0, 1)
+						G.pull(e.u, flat(d) * (0.35 * f))
+					end
+				end, "buco nero")
+			end,
+		})
+		return true
+	end,
+}
+
+---------------------------------------------------------------------
+-- 25 ombrello: in mano para i colpi davanti; in aria plana
+---------------------------------------------------------------------
+SIG.ombrello = {
+	route = "weapon",
+	replaceUse = function(ps, item, w)
+		local u = ps.unit
+		u.shield = { t = now() + 1.2, hp = 40, mode = "front" }
+		G.fx("buff", { model = u.model, c = item.colors[1] })
+		if u.hum and u.hum.FloorMaterial == Enum.Material.Air then
+			G.motion(u, "glide", 3)
+		end
+		return true
+	end,
+}
+
+---------------------------------------------------------------------
+-- 26 calamita: tira; tenendo lo stesso bersaglio 1,2 s gli fa cadere l'arma
+---------------------------------------------------------------------
+SIG.calamita = {
+	onUse = function(ps, item, w)
+		local u = ps.unit
+		local from = u.root.Position
+		local dir = flat(aimPos(ps) - from)
+		local t = inCone(u, from, dir, 30, 0.7)[1]
+		if not t then
+			w.magT = nil
+			return
+		end
+		if w.magT ~= t then
+			w.magT = t
+			w.magStart = now()
+			return
+		end
+		G.fx("bolt", { from = from + Vector3.new(0, 1, 0), to = G.pos(t), c = Color3.fromRGB(255, 80, 80) })
+		if now() - w.magStart >= 1.2 and t.player then
+			local tps = G.players[t.player]
+			if tps and tps.weapon and G.Ideas then
+				G.Ideas.dropWeapon(tps)
+				G.notify(t.player, "Your weapon got pulled away!", "warn")
+				G.fx("super", { pos = G.pos(t) + Vector3.new(0, 3, 0), text = "DISARMED!" })
+			end
+			w.magT = nil
+		end
+	end,
+}
+
+---------------------------------------------------------------------
+-- 27 paperella: rimbalza 5 volte, 3 danni a rimbalzo
+---------------------------------------------------------------------
+SIG.paperella = {
+	route = "weapon",
+	replaceUse = function(ps, item, w)
+		local u = ps.unit
+		local from = u.root.Position + Vector3.new(0, 2, 0)
+		local to = aimPos(ps)
+		proj(u, from, G.arcVel(from, to, 0.6, 110), {
+			look = "ball",
+			c = Color3.fromRGB(255, 220, 40),
+			size = 0.9,
+			gravity = 110,
+			bounce = 5,
+			life = 5,
+			radius = 1.5,
+			onHit = function(p, o)
+				deal(u, o, 3, { knock = 10, pos = G.pos(o) }, w)
+				return true
+			end,
+		})
+		return true
+	end,
+}
+
+---------------------------------------------------------------------
+-- 28 mucca: cade dal cielo (muggito che spinge), poi scalcia chi sta dietro
+---------------------------------------------------------------------
+SIG.mucca = {
+	route = "big",
+	onLand = function(rec, me)
+		G.fx("nova", { pos = me.pos, r = 12, c = Color3.fromRGB(255, 255, 255) })
+		for _, e in ipairs(G.targets(me.team, me.pos, 12)) do
+			G.knock(e.u, flat(G.pos(e.u) - me.pos) * 50 + Vector3.new(0, 15, 0))
+		end
+		me.atk = "bite"
+		me.still = nil
+		me.speed = 8
+		me.special = {
+			every = 2.5,
+			range = 8,
+			fn = function(u, t)
+				local back = -flat(u.facing or Vector3.new(0, 0, -1))
+				local d = flat(G.pos(t) - uPos(u))
+				if d:Dot(back) < 0.3 then
+					return false
+				end
+				G.fx("dash", { model = u.model })
+				G.after(0.5, function()
+					if u.alive and t.alive and (G.pos(t) - uPos(u)).Magnitude < 9 then
+						deal(u, t, 12, { knock = 65, dir = back, pos = G.pos(t) }, rec)
+					end
+				end, "calcio mucca")
+				return true
+			end,
+		}
+	end,
+}
+
+---------------------------------------------------------------------
+-- 29 zombie: chi va KO col suo morso diventa uno zombie del proprietario (8 s, 30 vita, max 1)
+---------------------------------------------------------------------
+SIG.zombie = {
+	onUnit = function(u, rec)
+		u.special = {
+			every = 1.4,
+			range = 4,
+			fn = function(me, t)
+				deal(me, t, 7, { pos = G.pos(t) }, rec)
+				G.fx("bite", { model = me.model, pos = G.pos(t) })
+				if not t.alive and t.isFighter and not rec.converted then
+					rec.converted = true
+					local z = G.spawnNpc({
+						item = me.item,
+						pos = G.pos(t),
+						team = me.team,
+						owner = me.owner,
+						hp = 30,
+						speed = 12,
+						dmg = 5,
+						atk = "bite",
+						life = 8,
+						scale = 0.8,
+						quiet = true,
+					})
+					z.aggro = 120
+					G.fx("poof", { pos = G.pos(t), r = 4, c = Color3.fromRGB(120, 170, 90) })
+				end
+				return true
+			end,
+		}
+	end,
+}
+
+---------------------------------------------------------------------
+-- 30 ufo: fluttua; faro sul bersaglio 1 s, se resti nella luce ti solleva e ti lascia cadere
+---------------------------------------------------------------------
+SIG.ufo = {
+	route = "object",
+	spec = { atk = "cast", still = true, castRange = 0, speed = 0 },
+	onUnit = function(u, rec)
+		u.hover = 14
+		u.special = {
+			every = 5,
+			range = 40,
+			pause = 2,
+			fn = function(me, t)
+				local at = G.ground(G.pos(t))
+				warn(at, 4, 1, Color3.fromRGB(150, 255, 150))
+				G.fx("line", { from = uPos(me) + Vector3.new(0, 14, 0), to = at, c = Color3.fromRGB(170, 255, 170), w = 4 })
+				G.after(1, function()
+					if not me.alive then
+						return
+					end
+					for _, e in ipairs(G.targets(me.team, at, 4.5)) do
+						G.knock(e.u, Vector3.new(0, 85, 0))
+						local o = e.u
+						G.after(1.1, function()
+							if o.alive then
+								deal(me, o, 15, { pos = G.pos(o) }, rec)
+							end
+						end, "ufo caduta")
+					end
+				end, "firma ufo")
+				return true
+			end,
+		}
+	end,
+}
+
+function Signatures.get(item)
+	if not item or item.mystery then
+		return nil
+	end
+	return SIG[item.id]
+end
+
+function Signatures.init(g)
+	G = g
+end
+
+return Signatures
+]]></ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="RBX35">
         <Properties>
           <string name="Name">Stats</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -12647,6 +14133,7 @@ function Stats.make(entry, mods, extraCount, label)
 		p = copy(entry.p),
 		fx = G.fxSet(entry.fx),
 		mystery = entry.mystery,
+		mods = {},
 	}
 	local recipe, variant = splitModel(entry.m)
 	item.model = recipe
@@ -12657,6 +14144,9 @@ function Stats.make(entry, mods, extraCount, label)
 	local speed, time, hp = 1, 1, 1
 	for i = 1, #mods do
 		local m = mods[i]
+		if m.id then
+			table.insert(item.mods, m.id)
+		end
 		item.d = item.d * (m.dmg or 1)
 		item.cd = item.cd * (m.cd or 1)
 		item.size = item.size * (m.size or 1)
@@ -12779,7 +14269,7 @@ return Stats
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX34">
+      <Item class="ModuleScript" referent="RBX36">
         <Properties>
           <string name="Name">Ultimates</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -13438,11 +14928,11 @@ return Ultimates
         </Properties>
       </Item>
     </Item>
-    <Item class="Folder" referent="RBX94">
+    <Item class="Folder" referent="RBX97">
       <Properties>
         <string name="Name">Shared</string>
       </Properties>
-      <Item class="ModuleScript" referent="RBX76">
+      <Item class="ModuleScript" referent="RBX78">
         <Properties>
           <string name="Name">Archivio</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -13643,7 +15133,7 @@ end
 return Archivio
 ]]></ProtectedString>
         </Properties>
-        <Item class="ModuleScript" referent="RBX36">
+        <Item class="ModuleScript" referent="RBX38">
           <Properties>
             <string name="Name">Modificatori</string>
             <ProtectedString name="Source"><![CDATA[--[[
@@ -13729,11 +15219,11 @@ return {
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="Folder" referent="RBX74">
+        <Item class="Folder" referent="RBX76">
           <Properties>
             <string name="Name">Oggetti</string>
           </Properties>
-          <Item class="ModuleScript" referent="RBX37">
+          <Item class="ModuleScript" referent="RBX39">
             <Properties>
               <string name="Name">00_Base</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: le idee piu' classiche (anche esempio del formato per gli altri file)
@@ -13772,7 +15262,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX38">
+          <Item class="ModuleScript" referent="RBX40">
             <Properties>
               <string name="Name">10_Armi</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Armi (bianche, da tiro, da fuoco, esplosivi, scudi e armature, armi d'assedio)
@@ -13941,7 +15431,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX39">
+          <Item class="ModuleScript" referent="RBX41">
             <Properties>
               <string name="Name">11_Animali</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Animali (animali veri: domestici, fattoria, selvatici, uccelli, rettili, mare, insetti, preistoria)
@@ -14149,7 +15639,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX40">
+          <Item class="ModuleScript" referent="RBX42">
             <Properties>
               <string name="Name">12_Fantasy</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Fantasy (mitologia, creature fantastiche, horror, magia, streghe e maghi)
@@ -14310,7 +15800,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX41">
+          <Item class="ModuleScript" referent="RBX43">
             <Properties>
               <string name="Name">13_Edifici</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Edifici (case, torri, monumenti, strutture, giostre, arredo urbano, luoghi come poteri)
@@ -14457,7 +15947,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX42">
+          <Item class="ModuleScript" referent="RBX44">
             <Properties>
               <string name="Name">14_Veicoli</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Veicoli (auto, camion, cantiere, treni, carri armati, bici, barche, aerei, slitte, carrelli)
@@ -14606,7 +16096,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX43">
+          <Item class="ModuleScript" referent="RBX45">
             <Properties>
               <string name="Name">15_Natura</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Natura (piante, rocce, acqua, meteo, elementi, terreni, spazio, stagioni e ore del giorno)
@@ -14769,7 +16259,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX44">
+          <Item class="ModuleScript" referent="RBX46">
             <Properties>
               <string name="Name">16_Cibo</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Cibo e bevande (frutta, verdura, piatti italiani, fast food, dolci, ingredienti, condimenti, bibite)
@@ -14932,7 +16422,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX45">
+          <Item class="ModuleScript" referent="RBX47">
             <Properties>
               <string name="Name">17_Casa</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Casa (mobili, cucina, bagno, pulizie, luci, elettronica di casa, giardino)
@@ -15115,7 +16605,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX46">
+          <Item class="ModuleScript" referent="RBX48">
             <Properties>
               <string name="Name">18_Oggetti</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Oggetti di tutti i giorni (attrezzi, scuola e ufficio, vestiti e accessori,
@@ -15286,7 +16776,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX47">
+          <Item class="ModuleScript" referent="RBX49">
             <Properties>
               <string name="Name">19_Sport_Musica_Tech</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Sport e tech (sport e giochi, musica e arte, tecnologia e fantascienza)
@@ -15458,7 +16948,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX48">
+          <Item class="ModuleScript" referent="RBX50">
             <Properties>
               <string name="Name">20_Persone</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Persone (mestieri, personaggi generici, famiglia, folle)
@@ -15651,7 +17141,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX49">
+          <Item class="ModuleScript" referent="RBX51">
             <Properties>
               <string name="Name">21_Poteri</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Poteri (verbi, abilita', mosse, concetti ed emozioni: cose che non sono oggetti)
@@ -15796,7 +17286,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX50">
+          <Item class="ModuleScript" referent="RBX52">
             <Properties>
               <string name="Name">22_Spazio</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Spazio e fantascienza (pianeti, stelle, astronauti, astronavi, alieni, robot, armi del futuro)
@@ -15952,7 +17442,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX51">
+          <Item class="ModuleScript" referent="RBX53">
             <Properties>
               <string name="Name">23_Horror</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Horror e feste (Halloween senza paura vera: zucche, cose infestate, cimitero, mostri,
@@ -16136,7 +17626,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX52">
+          <Item class="ModuleScript" referent="RBX54">
             <Properties>
               <string name="Name">24_Mare</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Mare e avventura (spiaggia e gonfiabili, creature e cose del mare, pirati,
@@ -16288,7 +17778,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX53">
+          <Item class="ModuleScript" referent="RBX55">
             <Properties>
               <string name="Name">25_Lavoro</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Lavoro e fattoria (officina e fai da te, cantiere, fattoria, giardino,
@@ -16437,7 +17927,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX54">
+          <Item class="ModuleScript" referent="RBX56">
             <Properties>
               <string name="Name">26_Storia</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Storia e miti (preistoria, mondo antico, medioevo, miti e leggende di tutto il mondo)
@@ -16614,7 +18104,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX55">
+          <Item class="ModuleScript" referent="RBX57">
             <Properties>
               <string name="Name">27_Parole</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Parole e azioni (verbi, parole da gamer, scuola, corpo, feste, saluti e parole astratte che i ragazzi scrivono)
@@ -16805,7 +18295,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX56">
+          <Item class="ModuleScript" referent="RBX58">
             <Properties>
               <string name="Name">28_Musica</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Musica e arte (strumenti di ogni tipo, generi musicali e balli come poteri, palco e spettacolo,
@@ -16986,7 +18476,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX57">
+          <Item class="ModuleScript" referent="RBX59">
             <Properties>
               <string name="Name">29_Scuola</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Scuola e negozi (cancelleria e banco, aula e prof, materie come poteri, palestra e mensa,
@@ -17141,7 +18631,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX58">
+          <Item class="ModuleScript" referent="RBX60">
             <Properties>
               <string name="Name">30_Giochi</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Giochi e luna park (giochi da tavolo, giocattoli, parco giochi, luna park, sala giochi e videogiochi)
@@ -17298,7 +18788,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX59">
+          <Item class="ModuleScript" referent="RBX61">
             <Properties>
               <string name="Name">31_Meteo</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Meteo ed elementi (fenomeni del tempo, venti, incantesimi degli elementi, stagioni e ore del giorno,
@@ -17492,7 +18982,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX60">
+          <Item class="ModuleScript" referent="RBX62">
             <Properties>
               <string name="Name">32_Citta</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Città e mestieri (strada e traffico, arredo urbano, mezzi di città,
@@ -17651,7 +19141,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX61">
+          <Item class="ModuleScript" referent="RBX63">
             <Properties>
               <string name="Name">33_Buffo</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Corpo e cose buffe (parti del corpo come superpoteri, emozioni, azioni sciocche, scherzi e invenzioni strampalate)
@@ -17804,7 +19294,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX62">
+          <Item class="ModuleScript" referent="RBX64">
             <Properties>
               <string name="Name">34_Piatti</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Piatti del mondo (Giappone, Cina e Asia, India, Medio Oriente e Africa, Europa,
@@ -17964,7 +19454,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX63">
+          <Item class="ModuleScript" referent="RBX65">
             <Properties>
               <string name="Name">35_Viaggi</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Viaggi e vacanze (aeroporto e aereo, valigie, albergo, spiaggia e villaggio turistico,
@@ -18125,7 +19615,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX64">
+          <Item class="ModuleScript" referent="RBX66">
             <Properties>
               <string name="Name">36_Supereroi</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Supereroi e cattivi (eroi e alleati, superpoteri, gadget dell'eroe, mosse eroiche,
@@ -18285,7 +19775,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX65">
+          <Item class="ModuleScript" referent="RBX67">
             <Properties>
               <string name="Name">37_Scienza</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Scienza e laboratorio (chimica ed elementi, fisica e forze, biologia e microbi,
@@ -18443,7 +19933,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX66">
+          <Item class="ModuleScript" referent="RBX68">
             <Properties>
               <string name="Name">38_Fiabe</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Fiabe e leggende (motivi delle fiabe classiche di pubblico dominio e creature del folklore di tutto il mondo)
@@ -18641,7 +20131,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX67">
+          <Item class="ModuleScript" referent="RBX69">
             <Properties>
               <string name="Name">39_Computer</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Computer e internet (pezzi del pc, tasti e scorciatoie, rete, social, virus e guai informatici)
@@ -18792,7 +20282,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX68">
+          <Item class="ModuleScript" referent="RBX70">
             <Properties>
               <string name="Name">40_Moda</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Moda e vestiti (scarpe, vestiti, cappelli, accessori, gioielli, trucco, capelli, cucito e sfilate)
@@ -18939,7 +20429,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX69">
+          <Item class="ModuleScript" referent="RBX71">
             <Properties>
               <string name="Name">41_Giardino</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Giardino e orto (attrezzi da giardinaggio, irrigazione, prato e decorazioni,
@@ -19106,7 +20596,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX70">
+          <Item class="ModuleScript" referent="RBX72">
             <Properties>
               <string name="Name">42_Pulizie</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Pulizie e bagno (attrezzi e prodotti per pulire, bucato, bagno e cura di se', spazzatura e rifiuti)
@@ -19269,7 +20759,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX71">
+          <Item class="ModuleScript" referent="RBX73">
             <Properties>
               <string name="Name">43_Insetti</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Insetti e bestiole (formiche e termiti, coleotteri, blatte e cimici, mosche e zanzare,
@@ -19434,7 +20924,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX72">
+          <Item class="ModuleScript" referent="RBX74">
             <Properties>
               <string name="Name">44_Robot</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Robot e macchine (robot di casa e di servizio, robot animali, robot da sfida,
@@ -19596,7 +21086,7 @@ return {
 ]]></ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX73">
+          <Item class="ModuleScript" referent="RBX75">
             <Properties>
               <string name="Name">45_Attrezzi</string>
               <ProtectedString name="Source"><![CDATA[-- Archivio: Attrezzi e fai da te (chiavi e pinze, seghe e utensili elettrici, viti e colle,
@@ -19762,7 +21252,7 @@ return {
             </Properties>
           </Item>
         </Item>
-        <Item class="ModuleScript" referent="RBX75">
+        <Item class="ModuleScript" referent="RBX77">
           <Properties>
             <string name="Name">Ultimate</string>
             <ProtectedString name="Source"><![CDATA[--[[
@@ -19842,7 +21332,7 @@ return U
           </Properties>
         </Item>
       </Item>
-      <Item class="ModuleScript" referent="RBX77">
+      <Item class="ModuleScript" referent="RBX79">
         <Properties>
           <string name="Name">Colori</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -19888,7 +21378,7 @@ return {
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX78">
+      <Item class="ModuleScript" referent="RBX80">
         <Properties>
           <string name="Name">Config</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -19990,7 +21480,7 @@ return Config
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX79">
+      <Item class="ModuleScript" referent="RBX81">
         <Properties>
           <string name="Name">Costo</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -20048,11 +21538,58 @@ return Costo
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="Folder" referent="RBX89">
+      <Item class="ModuleScript" referent="RBX82">
+        <Properties>
+          <string name="Name">Elementi</string>
+          <ProtectedString name="Source"><![CDATA[--[[
+	ELEMENTI: il minimo che serve per la contromossa (design: fuoco, acqua, ghiaccio, elettrico).
+	Vengono dagli effetti dell'oggetto (fx): "fire", "water", "ice", "shock".
+	  Elementi.of(fxSet)            -> "fire" | "water" | "ice" | "shock" | nil
+	  Elementi.mult(attacco, difesa) -> 1.5 se l'elemento di chi colpisce batte quello di chi subisce
+	Ciclo: acqua > fuoco > ghiaccio > elettrico > acqua.
+]]
+
+local Elementi = {}
+
+Elementi.BEATS = { water = "fire", fire = "ice", ice = "shock", shock = "water" }
+Elementi.BONUS = 1.5
+Elementi.ORDER = { "fire", "water", "ice", "shock" }
+Elementi.COLOR = {
+	fire = Color3.fromRGB(255, 120, 40),
+	water = Color3.fromRGB(60, 150, 255),
+	ice = Color3.fromRGB(170, 230, 255),
+	shock = Color3.fromRGB(255, 240, 80),
+}
+
+function Elementi.of(fx)
+	if type(fx) ~= "table" then
+		return nil
+	end
+	for i = 1, #Elementi.ORDER do
+		local e = Elementi.ORDER[i]
+		if fx[e] then
+			return e
+		end
+	end
+	return nil
+end
+
+function Elementi.mult(atk, def)
+	if atk and def and Elementi.BEATS[atk] == def then
+		return Elementi.BONUS
+	end
+	return 1
+end
+
+return Elementi
+]]></ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="Folder" referent="RBX92">
         <Properties>
           <string name="Name">Modelli</string>
         </Properties>
-        <Item class="ModuleScript" referent="RBX80">
+        <Item class="ModuleScript" referent="RBX83">
           <Properties>
             <string name="Name">Armi</string>
             <ProtectedString name="Source"><![CDATA[--[[
@@ -22250,7 +23787,7 @@ return R
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX81">
+        <Item class="ModuleScript" referent="RBX84">
           <Properties>
             <string name="Name">Creature1</string>
             <ProtectedString name="Source"><![CDATA[--[[
@@ -25009,7 +26546,7 @@ return R
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX82">
+        <Item class="ModuleScript" referent="RBX85">
           <Properties>
             <string name="Name">Creature2</string>
             <ProtectedString name="Source"><![CDATA[--[[
@@ -28610,7 +30147,7 @@ return R
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX83">
+        <Item class="ModuleScript" referent="RBX86">
           <Properties>
             <string name="Name">Elenco</string>
             <ProtectedString name="Source"><![CDATA[--[[
@@ -28770,7 +30307,7 @@ return {
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX84">
+        <Item class="ModuleScript" referent="RBX87">
           <Properties>
             <string name="Name">Grandi</string>
             <ProtectedString name="Source"><![CDATA[--[[
@@ -33666,7 +35203,7 @@ return R
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX85">
+        <Item class="ModuleScript" referent="RBX88">
           <Properties>
             <string name="Name">Kit</string>
             <ProtectedString name="Source"><![CDATA[--[[
@@ -34049,7 +35586,7 @@ return Kit
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX86">
+        <Item class="ModuleScript" referent="RBX89">
           <Properties>
             <string name="Name">Oggetti1</string>
             <ProtectedString name="Source"><![CDATA[--[[
@@ -36327,7 +37864,7 @@ return R
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX87">
+        <Item class="ModuleScript" referent="RBX90">
           <Properties>
             <string name="Name">Oggetti2</string>
             <ProtectedString name="Source"><![CDATA[--[[
@@ -38239,7 +39776,7 @@ return R
 ]]></ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX88">
+        <Item class="ModuleScript" referent="RBX91">
           <Properties>
             <string name="Name">Oggetti3</string>
             <ProtectedString name="Source"><![CDATA[--[[
@@ -42202,7 +43739,7 @@ return R
           </Properties>
         </Item>
       </Item>
-      <Item class="ModuleScript" referent="RBX90">
+      <Item class="ModuleScript" referent="RBX93">
         <Properties>
           <string name="Name">Normalize</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -42434,7 +43971,7 @@ return Normalize
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX91">
+      <Item class="ModuleScript" referent="RBX94">
         <Properties>
           <string name="Name">Parser</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -42815,7 +44352,7 @@ return Parser
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX92">
+      <Item class="ModuleScript" referent="RBX95">
         <Properties>
           <string name="Name">Suoni</string>
           <ProtectedString name="Source"><![CDATA[--[[
@@ -42878,7 +44415,7 @@ return {
 ]]></ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX93">
+      <Item class="ModuleScript" referent="RBX96">
         <Properties>
           <string name="Name">Tipi</string>
           <ProtectedString name="Source"><![CDATA[--[[

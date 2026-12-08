@@ -10,7 +10,7 @@ Design: `DESIGN_PVP.md`. Ogni traguardo passa prima nel simulatore (`tools/sim`)
 | 2 | PvP base: vita 150, pugno, scatto, KO/assist/caduta, respawn + protezione, punti, finale punti doppi. Sim: due finti giocatori si colpiscono fino al KO | [fatto in sim, non provato in Studio] |
 | 3 | Le idee appaiono e agiscono: Ispirazione, 3 attive, vita, entrata per famiglia, bersaglio = giocatori nemici, armi in mano 15 s, mount→carica, uproot→caduta dal cielo. Sim: `play.js --all --server` in PvP, zero errori | [fatto in sim: `pvp.js --all` 4939 voci, 0 errori; non provato in Studio] |
 | 4 | Bot e partita da solo. Sim: 1 umano + 3 bot per 150 s, punti per tutti, zero errori | [fatto in sim, non provato in Studio] |
-| 5 | Unicità: effetti dei modificatori su qualsiasi modello, elementi, 30 firme, costo ripetizione | [da fare] |
+| 5 | Unicità: effetti dei modificatori su qualsiasi modello, elementi, 30 firme, costo ripetizione | [fatto in sim: ModVisual, Elementi/SUPER!, 30 firme, costo ripetizione; non provato in Studio] |
 | 6 | Feel e UI: freeze al colpo, shake, impact flash, annunci, kill feed, chip, telefono, suoni | [in corso: HUD inglese, kill feed, annunci, impact frame, shake, entrate (Fx2), suoni a id non verificati; non provato in Studio] |
 | 7 | Mossa finale (Eclipse Blade), negozio Mosse, Diario, DataStore | [da fare] |
 | 8 | Modelli Toolbox: catalogo + ricerca id + inserimento in blocco; suoni veri; bilanciamento | [da fare] |
