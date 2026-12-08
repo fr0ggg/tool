@@ -598,8 +598,8 @@ local camTail = {
 	{ t = 6.60, pos = { -27, 2.0, 17 }, look = { 0, 16, -3.9 }, fov = 76, e = "hold" },
 	{ t = 7.29, pos = { -25, 1.8, 16 }, look = { 0, 14, -3.9 }, fov = 76, e = "sineInOut" },
 	-- l'ultima battuta
-	{ t = 7.30, pos = { 7.5, 2.2, 4.2 }, follow = "A", lo = { 0, 1.8, 0 }, fov = 48, e = "hold" },
-	{ t = 7.39, pos = { 7.5, 2.0, 4.0 }, follow = "A", lo = { 0, 0.9, 0 }, fov = 44 },
+	{ t = 7.30, pos = { -1.6, 1.4, 3.6 }, follow = "A", lo = { 0, 2.2, 0 }, fov = 50, e = "hold" },
+	{ t = 7.39, pos = { -1.6, 1.3, 3.4 }, follow = "A", lo = { 0, 1.4, 0 }, fov = 46 },
 	-- campo lungo in diagonale: la lama si pianta
 	{ t = 7.40, pos = { 14, 5, 34 }, look = { 0, 17, -3.9 }, fov = 66, e = "hold" },
 	{ t = 7.46, pos = { 14, 4.5, 34 }, look = { 0, 14, -3.9 }, fov = 66 },
