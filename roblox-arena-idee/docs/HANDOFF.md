@@ -108,6 +108,8 @@ precisa, va prima delle generiche) e `Server/CombosPlus.luau` (11 scene nuove: f
 beam, quake, clone, stampede, shield, party, tornado). Etichetta in più `g:<tag>` = etichette del comportamento
 unico della voce (es. `g:music`, `g:pirate`, `g:frog`). `pvp.js --combos`: 144/209 scattano, 0 errori (le altre
 come sopra: creature che si allontanano, armi, coppie già prese da una combo prima nella lista).
+Ogni combo (Plus e le 44 originali, queste con righe `patch = true`) ha `v` = eventi di scena che partono con la combo
+(fumetti, conti alla rovescia, scosse, arcobaleni...), emessi dal wrapper di `C.run` in `Server/CombosPlus.luau`.
 
 ## Comportamenti unici (una voce per ogni id)
 - `Server/Behaviors.luau`: motore di azioni componibili. Movimenti procedurali (circa 40: hop, bounce, slither,
@@ -127,8 +129,9 @@ come sopra: creature che si allontanano, armi, coppie già prese da una combo pr
   stessa firma visibile di un'altra (aggiunge varianti) e valida azioni/suoni/aspetti contro il codice.
   Le voci nuove dell'archivio: rilanciare genera.py (prende tutto da `Shared/Archivio/Oggetti`).
 - Client `Fx3.luau`: effetto "sfx" (suoni anche a strati: `laser@1.3+zap2@0.8`) e 26 suoni in più nella tabella.
-- **Eventi di scena** (`ACT.show` + `Client/Scena.luau`, 14 tipi: glyphs, screen, label, tint, glitch, props, bolt,
-  spot, ring, confetti, holo, smoke, sparkle, beamto) e passiva `intro` (evento d'entrata): es. il virus informatico
+- **Eventi di scena** (`ACT.show` + `Client/Scena.luau`, 21 tipi: glyphs, screen, label, tint, glitch, props, bolt,
+  spot, ring, confetti, holo, smoke, sparkle, beamto, bubble (fumetto), meter (barra), count (conto alla rovescia),
+  flash (lampo sullo schermo di chi e' vicino), shake (telecamera che trema), rainbow, firework) e passiva `intro` (evento d'entrata): es. il virus informatico
   fa scorrere 0/1 su uno schermo, scrive HACKED! sopra i nemici, fa piovere 0/1, appare con un glitch.
   Uno `show` non consuma il turno (parte con l'azione dopo; nelle armi gli show in fondo partono con la prima azione).
 - **Animazione**: 16 animazioni del corpo per le mosse (`an=`, con una scelta adatta per ogni azione), carica `wu=`,
