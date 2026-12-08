@@ -1973,6 +1973,10 @@ function R.hair(k, p)
 				k:ball(d, { x, y, ((i + r) % 2) * 0.06 }, 1, "Fabric")
 			end
 		end
+		k:ball(1.3, { 0, 1.75, 0.3 }, "pelle") -- viso dietro la barba
+		k:ball(0.3, { 0, 1.72, -0.36 }, "pelle")
+		k:ball(0.12, { -0.24, 2.0, -0.24 }, "nero")
+		k:ball(0.12, { 0.24, 2.0, -0.24 }, "nero")
 		k:box({ 0.45, 0.12, 0.05 }, { 0, 1.36, -0.32 }, nil, "nero")
 		moustache(k, 1.47, -0.22, 2, 0.55)
 	elseif v == "curl" then
