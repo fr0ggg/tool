@@ -1,0 +1,75 @@
+--[[
+	ECLIPSE BLADE - Configurazione
+	Tutto quello che ti puo' servire cambiare sta qui dentro.
+	Non serve toccare gli altri script.
+]]
+
+local Config = {}
+
+---------------------------------------------------------------------
+-- INPUT
+---------------------------------------------------------------------
+Config.Key = Enum.KeyCode.E -- tasto da PC
+Config.GamepadKey = Enum.KeyCode.ButtonY -- tasto da controller
+Config.ButtonTitle = "ECLISSE" -- scritta sul bottone touch (telefono)
+
+---------------------------------------------------------------------
+-- GAMEPLAY
+---------------------------------------------------------------------
+Config.Range = 70 -- distanza massima dal bersaglio (studs)
+Config.Cooldown = 15 -- secondi tra un uso e l'altro
+Config.TotalDamage = 100 -- danno totale della mossa (100 = uccide un Humanoid normale)
+Config.CanTargetPlayers = true -- false = colpisce solo gli NPC
+Config.ProtectDuringCutscene = true -- ForceField invisibile su entrambi mentre dura la scena
+Config.SpawnTestDummy = true -- crea un manichino di prova vicino allo spawn (mettilo false nel gioco vero)
+
+---------------------------------------------------------------------
+-- REGIA
+---------------------------------------------------------------------
+Config.CinematicCamera = true -- camera cinematografica per chi attacca e per chi subisce
+Config.ImpactFrames = true -- impact frames bianco/nero
+Config.ReducedFlashing = false -- true = niente lampi bianco/nero a tutto schermo (fotosensibilita')
+Config.Kanji = true -- kanji a schermo nell'ultimo impact frame
+Config.Letterbox = true -- bande nere cinema durante la scena
+Config.Sounds = true
+
+---------------------------------------------------------------------
+-- COLORI
+---------------------------------------------------------------------
+Config.Palette = {
+	Core = Color3.fromRGB(255, 255, 255), -- cuore dei fendenti
+	Edge = Color3.fromRGB(150, 90, 255), -- viola energia
+	Hot = Color3.fromRGB(255, 70, 150), -- magenta degli accenti
+	Dark = Color3.fromRGB(18, 8, 38), -- ombra / eclissi
+	Gold = Color3.fromRGB(255, 205, 110), -- guardia della spada
+	Steel = Color3.fromRGB(42, 40, 58), -- lama
+}
+
+---------------------------------------------------------------------
+-- TEXTURE
+-- Di base uso texture che esistono gia' dentro Roblox (zero upload).
+-- Se carichi le tue immagini, metti qui "rbxassetid://NUMERO".
+---------------------------------------------------------------------
+Config.Textures = {
+	Spark = "rbxasset://textures/particles/sparkles_main.dds",
+	Smoke = "rbxasset://textures/particles/smoke_main.dds",
+	Fire = "rbxasset://textures/particles/fire_main.dds",
+	Shockwave = "rbxasset://textures/particles/explosion01_shockwave_main.dds",
+	Flash = "rbxasset://textures/particles/explosion01_core_main.dds",
+	Implosion = "rbxasset://textures/particles/explosion01_implosion_main.dds",
+	Slash = "", -- texture opzionale che scorre dentro ai fendenti (Beam)
+	Trail = "", -- texture opzionale della scia della spada
+}
+
+---------------------------------------------------------------------
+-- SUONI (anche questi sono quelli integrati di Roblox: cambiali con i tuoi)
+---------------------------------------------------------------------
+Config.SoundIds = {
+	Unsheath = "rbxasset://sounds/unsheath.wav",
+	Slash = "rbxasset://sounds/swordslash.wav",
+	Lunge = "rbxasset://sounds/swordlunge.wav",
+	Boom = "rbxasset://sounds/collide.wav",
+	Thunder = "rbxasset://sounds/Rocket shot.wav",
+}
+
+return Config

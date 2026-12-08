@@ -1,0 +1,4878 @@
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
+  <External>null</External>
+  <External>nil</External>
+  <Item class="Script" referent="RBX16">
+    <Properties>
+      <string name="Name">EclipseBlade</string>
+      <ProtectedString name="Source"><![CDATA[--[[
+	ECLIPSE BLADE - script del server.
+
+	INSTALLAZIONE: metti questo Script (con tutto quello che contiene) dentro
+	ServerScriptService e premi Play. Fa tutto da solo:
+	  - sposta i moduli condivisi in ReplicatedStorage.EclipseBlade
+	  - consegna lo script del giocatore a tutti
+	  - crea un manichino di prova (Config.SpawnTestDummy)
+
+	Il server NON disegna niente: controlla che la mossa sia valida, blocca i due
+	personaggi, dice a tutti i client di far partire la scena, applica il danno a
+	tempo con i colpi e alla fine rimette tutti al loro posto.
+]]
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
+
+---------------------------------------------------------------------
+-- installazione
+---------------------------------------------------------------------
+local sharedFolder = script:WaitForChild("Shared")
+local clientFolder = script:WaitForChild("Client")
+local clientScript = clientFolder:WaitForChild("EclipseBladeClient")
+
+local root = Instance.new("Folder")
+root.Name = "EclipseBlade"
+sharedFolder.Parent = root
+
+local remotes = Instance.new("Folder")
+remotes.Name = "Remotes"
+remotes.Parent = root
+
+local requestEvent = Instance.new("RemoteEvent")
+requestEvent.Name = "Request"
+requestEvent.Parent = remotes
+
+local playEvent = Instance.new("RemoteEvent")
+playEvent.Name = "Play"
+playEvent.Parent = remotes
+
+root.Parent = ReplicatedStorage
+
+local Config = require(sharedFolder:WaitForChild("Config"))
+local Timeline = require(sharedFolder:WaitForChild("Timeline"))
+local Choreography = require(sharedFolder:WaitForChild("Choreography"))
+local ImpactFrameData = require(sharedFolder:WaitForChild("ImpactFrameData"))
+
+-- chi entra da adesso in poi riceve lo script da StarterPlayerScripts...
+local starterScripts = StarterPlayer:WaitForChild("StarterPlayerScripts")
+if not starterScripts:FindFirstChild(clientScript.Name) then
+	clientScript:Clone().Parent = starterScripts
+end
+
+-- ...chi e' gia' dentro lo riceve nella PlayerGui (lo script si protegge dai doppioni)
+local function deliver(player)
+	local playerGui = player:FindFirstChildOfClass("PlayerGui")
+	if not playerGui or playerGui:FindFirstChild("EclipseBladeLoader") then
+		return
+	end
+	local holder = Instance.new("ScreenGui")
+	holder.Name = "EclipseBladeLoader"
+	holder.ResetOnSpawn = false
+	clientScript:Clone().Parent = holder
+	holder.Parent = playerGui
+end
+
+local existing = Players:GetPlayers()
+for i = 1, #existing do
+	deliver(existing[i])
+end
+
+---------------------------------------------------------------------
+-- utilita'
+---------------------------------------------------------------------
+local busy = {} -- personaggi dentro una scena
+local lastUse = {} -- giocatore -> os.clock() dell'ultimo uso
+
+local LEAD = 0.25 -- anticipo, cosi' tutti i client partono insieme
+
+local function parts(character)
+	if typeof(character) ~= "Instance" or not character:IsA("Model") or not character.Parent then
+		return nil, nil
+	end
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local hrp = character:FindFirstChild("HumanoidRootPart")
+	if not humanoid or not hrp or not hrp:IsA("BasePart") or humanoid.Health <= 0 then
+		return nil, nil
+	end
+	return humanoid, hrp
+end
+
+-- altezza del terreno sotto un punto (ignorando i personaggi)
+local function groundBelow(position, ignore, fallbackDrop)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = ignore
+	local hit = workspace:Raycast(position + Vector3.new(0, 2, 0), Vector3.new(0, -80, 0), params)
+	if hit then
+		return hit.Position.Y, true
+	end
+	return position.Y - fallbackDrop, false
+end
+
+local function lock(character, humanoid, hrp)
+	busy[character] = true
+	hrp.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+	hrp.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
+	hrp.Anchored = true
+	humanoid.AutoRotate = false
+	if Config.ProtectDuringCutscene then
+		local shield = Instance.new("ForceField")
+		shield.Name = "EclipseBladeShield"
+		shield.Visible = false
+		shield.Parent = character
+	end
+end
+
+local function unlock(character)
+	busy[character] = nil
+	if not character or not character.Parent then
+		return
+	end
+	local shield = character:FindFirstChild("EclipseBladeShield")
+	if shield then
+		shield:Destroy()
+	end
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local hrp = character:FindFirstChild("HumanoidRootPart")
+	if humanoid then
+		humanoid.AutoRotate = true
+	end
+	if hrp and hrp:IsA("BasePart") then
+		hrp.Anchored = false
+	end
+end
+
+---------------------------------------------------------------------
+-- la mossa
+---------------------------------------------------------------------
+local function tryStart(player, target)
+	local attacker = player.Character
+	local aHumanoid, aRoot = parts(attacker)
+	local tHumanoid, tRoot = parts(target)
+	if not aHumanoid or not tHumanoid or attacker == target then
+		return
+	end
+	if busy[attacker] or busy[target] then
+		return
+	end
+	local now = os.clock()
+	if lastUse[player] and now - lastUse[player] < Config.Cooldown then
+		return
+	end
+	if not Config.CanTargetPlayers and Players:GetPlayerFromCharacter(target) then
+		return
+	end
+	local aPos = aRoot.Position
+	local tPos = tRoot.Position
+	if (aPos - tPos).Magnitude > Config.Range + 8 then
+		return
+	end
+
+	-- lo "stage": origine a terra sotto il bersaglio, -Z = direzione attaccante -> bersaglio
+	local flat = Vector3.new(tPos.X - aPos.X, 0, tPos.Z - aPos.Z)
+	if flat.Magnitude < 0.5 then
+		local look = aRoot.CFrame.LookVector
+		flat = Vector3.new(look.X, 0, look.Z)
+		if flat.Magnitude < 0.1 then
+			flat = Vector3.new(0, 0, -1)
+		end
+	end
+	local dir = flat.Unit
+	local ignore = { attacker, target }
+	local groundT = groundBelow(tPos, ignore, tHumanoid.HipHeight + tRoot.Size.Y / 2)
+	local groundA = groundBelow(aPos, ignore, aHumanoid.HipHeight + aRoot.Size.Y / 2)
+	local heightT = math.clamp(tPos.Y - groundT, 0.5, 12)
+	local heightA = math.clamp(aPos.Y - groundA, 0.5, 12)
+	local origin = Vector3.new(tPos.X, groundT, tPos.Z)
+	local stage = CFrame.lookAt(origin, origin + dir)
+	local feet = stage:PointToObjectSpace(Vector3.new(aPos.X, groundA, aPos.Z))
+	local startOffset = feet - Vector3.new(0, 0, Choreography.StartZ)
+
+	lastUse[player] = now
+	lock(attacker, aHumanoid, aRoot)
+	lock(target, tHumanoid, tRoot)
+
+	local holds = Choreography.buildHolds(ImpactFrameData)
+	local hits = Choreography.buildHits()
+	local realDuration = Timeline.toReal(holds, Choreography.Duration)
+	local startHealth = tHumanoid.Health
+	local lethal = Config.TotalDamage >= startHealth
+
+	playEvent:FireAllClients({
+		attacker = attacker,
+		target = target,
+		stage = stage,
+		heightA = heightA,
+		heightT = heightT,
+		startOffset = startOffset,
+		startTime = workspace:GetServerTimeNow() + LEAD,
+		seed = math.random(1, 1000000),
+	})
+
+	-- danno a tempo con i colpi (la vita non scende sotto 1 finche' la scena non e' finita)
+	for i = 1, #hits do
+		local hit = hits[i]
+		task.delay(LEAD + Timeline.toReal(holds, hit.t), function()
+			if busy[target] and tHumanoid.Parent and tHumanoid.Health > 0 then
+				tHumanoid.Health = math.max(1, tHumanoid.Health - Config.TotalDamage * hit.f)
+			end
+		end)
+	end
+
+	-- fine scena: tutti al loro posto, poi (se serve) il colpo di grazia
+	task.delay(LEAD + realDuration + 0.05, function()
+		local function place(character, hrp, height, point, turn)
+			if not character.Parent or not hrp.Parent then
+				return
+			end
+			local world = stage:PointToWorldSpace(Vector3.new(point[1], 0, point[3]))
+			local groundY, found = groundBelow(world + Vector3.new(0, 30, 0), ignore, 30)
+			if found then
+				hrp.CFrame = CFrame.new(world.X, groundY + height, world.Z) * stage.Rotation * CFrame.Angles(0, turn, 0)
+			end
+		end
+		place(attacker, aRoot, heightA, Choreography.EndAttacker, 0)
+		place(target, tRoot, heightT, Choreography.EndTarget, math.pi)
+		unlock(attacker)
+		unlock(target)
+		if lethal and tHumanoid.Parent and tHumanoid.Health > 0 then
+			tHumanoid.Health = 0
+		end
+	end)
+end
+
+requestEvent.OnServerEvent:Connect(function(player, target)
+	tryStart(player, target)
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+	lastUse[player] = nil
+end)
+
+---------------------------------------------------------------------
+-- manichino di prova
+---------------------------------------------------------------------
+local function spawnDummy()
+	local ok, model = pcall(function()
+		return Players:CreateHumanoidModelFromDescriptionAsync(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+	end)
+	if not ok or not model then
+		warn("[EclipseBlade] non riesco a creare il manichino di prova: " .. tostring(model))
+		return
+	end
+	local position = Vector3.new(0, 6, -24)
+	local spawnLocation = workspace:FindFirstChildWhichIsA("SpawnLocation", true)
+	if spawnLocation then
+		position = spawnLocation.Position + Vector3.new(0, 6, -24)
+	end
+	model.Name = "Manichino"
+	model:PivotTo(CFrame.new(position))
+	model.Parent = workspace
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.DisplayName = "Manichino"
+		humanoid.Died:Connect(function()
+			task.delay(4, function()
+				model:Destroy()
+				spawnDummy()
+			end)
+		end)
+	end
+end
+
+if Config.SpawnTestDummy then
+	task.spawn(spawnDummy)
+end
+
+print("[EclipseBlade] pronto. Avvicinati a un bersaglio e premi " .. Config.Key.Name .. ".")
+]]></ProtectedString>
+    </Properties>
+    <Item class="Folder" referent="RBX10">
+      <Properties>
+        <string name="Name">Client</string>
+      </Properties>
+      <Item class="LocalScript" referent="RBX9">
+        <Properties>
+          <string name="Name">EclipseBladeClient</string>
+          <ProtectedString name="Source"><![CDATA[--[[
+	ECLIPSE BLADE - script del giocatore.
+	- ascolta il tasto (PC / controller) e crea il bottone touch (telefono)
+	- sceglie il bersaglio e chiede al server di partire
+	- quando il server da' il via, fa partire la scena su questo schermo
+]]
+
+local ContextActionService = game:GetService("ContextActionService")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+
+-- evita doppioni se lo script arriva due volte
+if player:GetAttribute("EclipseBladeClient") then
+	return
+end
+player:SetAttribute("EclipseBladeClient", true)
+
+local Shared = require(script:WaitForChild("Shared"))
+local Cutscene = require(script:WaitForChild("Cutscene"))
+
+local Config = Shared.Config
+local remotes = Shared.Root:WaitForChild("Remotes")
+local requestEvent = remotes:WaitForChild("Request")
+local playEvent = remotes:WaitForChild("Play")
+
+local ACTION = "EclipseBlade"
+local readyAt = 0
+
+local function aliveCharacter(model)
+	if not model or not model:IsA("Model") then
+		return nil
+	end
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	local hrp = model:FindFirstChild("HumanoidRootPart")
+	if humanoid and hrp and humanoid.Health > 0 then
+		return hrp
+	end
+	return nil
+end
+
+-- il bersaglio migliore: vicino e davanti alla camera
+local function findTarget()
+	local character = player.Character
+	local myRoot = aliveCharacter(character)
+	if not myRoot then
+		return nil
+	end
+	local camera = workspace.CurrentCamera
+	local look = camera.CFrame.LookVector
+	local best = nil
+	local bestScore = math.huge
+	local seen = {}
+	local parts = workspace:GetPartBoundsInRadius(myRoot.Position, Config.Range)
+	for i = 1, #parts do
+		local part = parts[i]
+		if part.Name == "HumanoidRootPart" then
+			local model = part.Parent
+			if model and model ~= character and not seen[model] then
+				seen[model] = true
+				local root = aliveCharacter(model)
+				local allowed = Config.CanTargetPlayers or Players:GetPlayerFromCharacter(model) == nil
+				if root and allowed then
+					local delta = root.Position - myRoot.Position
+					local distance = delta.Magnitude
+					if distance > 0.5 and distance <= Config.Range then
+						local score = distance - 25 * look:Dot(delta.Unit)
+						if score < bestScore then
+							bestScore = score
+							best = model
+						end
+					end
+				end
+			end
+		end
+	end
+	return best
+end
+
+local function tryUse()
+	if Cutscene.isRunning() then
+		return
+	end
+	if os.clock() < readyAt then
+		return
+	end
+	local target = findTarget()
+	if target then
+		requestEvent:FireServer(target)
+	end
+end
+
+ContextActionService:BindAction(ACTION, function(_, inputState)
+	if inputState == Enum.UserInputState.Begin then
+		tryUse()
+	end
+	return Enum.ContextActionResult.Pass
+end, true, Config.Key, Config.GamepadKey)
+ContextActionService:SetTitle(ACTION, Config.ButtonTitle)
+ContextActionService:SetPosition(ACTION, UDim2.new(1, -70, 0, 10))
+
+playEvent.OnClientEvent:Connect(function(info)
+	if type(info) ~= "table" then
+		return
+	end
+	if info.attacker and info.attacker == player.Character then
+		readyAt = os.clock() + Config.Cooldown
+	end
+	Cutscene.play(info)
+end)
+
+-- conto alla rovescia sul bottone touch
+local shown = ""
+RunService.Heartbeat:Connect(function()
+	local left = readyAt - os.clock()
+	local text = Config.ButtonTitle
+	if left > 0 then
+		text = tostring(math.ceil(left))
+	end
+	if text ~= shown then
+		shown = text
+		ContextActionService:SetTitle(ACTION, text)
+	end
+end)
+]]></ProtectedString>
+        </Properties>
+        <Item class="ModuleScript" referent="RBX0">
+          <Properties>
+            <string name="Name">CameraDirector</string>
+            <ProtectedString name="Source"><![CDATA[--[[
+	CameraDirector: camera cinematografica guidata dai keyframe di Choreography.Camera.
+	- stacchi netti (e = "hold") e movimenti morbidi
+	- scossoni (trauma) e offset per-frame degli impact frames
+	- restituisce la camera al giocatore a fine scena
+]]
+
+local Shared = require(script.Parent.Shared)
+local Timeline = Shared.Timeline
+local Choreography = Shared.Choreography
+
+local CameraDirector = {}
+
+local rad = math.rad
+
+function CameraDirector.new(ctx)
+	local camera = workspace.CurrentCamera
+	local self = {}
+
+	local saved = {
+		type = camera.CameraType,
+		subject = camera.CameraSubject,
+		fov = camera.FieldOfView,
+		cf = camera.CFrame,
+	}
+	camera.CameraType = Enum.CameraType.Scriptable
+
+	local keys = Choreography.Camera
+	local beats = Choreography.Beats
+	local trauma = 0
+	local released = false
+
+	local function lookPoint(key)
+		if key.follow then
+			local base = ctx.focusPoint(key.follow)
+			local lo = key.lo
+			if lo then
+				base = base + ctx.stage:VectorToWorldSpace(Vector3.new(lo[1], lo[2], lo[3]))
+			end
+			return base
+		end
+		local l = key.look
+		return ctx.stage:PointToWorldSpace(Vector3.new(l[1], l[2], l[3]))
+	end
+
+	local function keyPos(key)
+		local p = key.pos
+		return ctx.stage:PointToWorldSpace(Vector3.new(p[1], p[2], p[3]))
+	end
+
+	function self.shake(amount)
+		trauma = math.min(1.6, math.max(trauma, amount))
+	end
+
+	-- ct = tempo coreografia, realT = tempo reale, frameCam = offset dell'impact frame attivo (o nil)
+	function self.update(ct, realT, dt, frameCam)
+		if released then
+			return
+		end
+		local i0, i1, a = Timeline.locate(keys, ct)
+		local k0 = keys[i0]
+		local k1 = keys[i1]
+		local pos = keyPos(k0):Lerp(keyPos(k1), a)
+		local look = lookPoint(k0):Lerp(lookPoint(k1), a)
+		local fov = k0.fov + (k1.fov - k0.fov) * a
+		local roll = (k0.roll or 0) + ((k1.roll or 0) - (k0.roll or 0)) * a
+
+		if (look - pos).Magnitude < 0.05 then
+			look = pos + Vector3.new(0, 0, -1)
+		end
+		local cf = CFrame.lookAt(pos, look)
+		if roll ~= 0 then
+			cf = cf * CFrame.Angles(0, 0, rad(roll))
+		end
+
+		-- scossone
+		trauma = math.max(0, trauma - dt * 1.9)
+		if trauma > 0 then
+			local s = trauma * trauma
+			local nx = math.noise(realT * 31, 1.5) * 2
+			local ny = math.noise(realT * 29, 7.5) * 2
+			local nr = math.noise(realT * 23, 13.5) * 2
+			cf = cf * CFrame.new(nx * s * 0.9, ny * s * 0.9, 0) * CFrame.Angles(0, 0, rad(nr * s * 3))
+		end
+
+		-- offset disegnato a mano dell'impact frame
+		if frameCam then
+			cf = cf * CFrame.new(frameCam.dx or 0, frameCam.dy or 0, 0) * CFrame.Angles(0, 0, rad(frameCam.roll or 0))
+			fov = fov / (frameCam.zoom or 1)
+		end
+
+		-- ingresso morbido dalla camera del giocatore
+		if realT < 0.3 then
+			cf = saved.cf:Lerp(cf, Timeline.ease("quartOut", realT / 0.3))
+			fov = saved.fov + (fov - saved.fov) * (realT / 0.3)
+		end
+
+		-- uscita: torna dietro all'attaccante
+		if ct > beats.release then
+			local x = Timeline.ease("sineInOut", math.min((ct - beats.release) / (beats.finish - beats.release), 1))
+			local e = Choreography.EndAttacker
+			local back = ctx.stage:PointToWorldSpace(Vector3.new(e[1], e[2] + 6.5, e[3] + 12))
+			local at = ctx.stage:PointToWorldSpace(Vector3.new(e[1], e[2] + 3.5, e[3]))
+			cf = cf:Lerp(CFrame.lookAt(back, at), x)
+			fov = fov + (saved.fov - fov) * x
+		end
+
+		camera.CFrame = cf
+		camera.FieldOfView = fov
+	end
+
+	function self.release()
+		if released then
+			return
+		end
+		released = true
+		camera.FieldOfView = saved.fov
+		camera.CameraType = saved.type
+		if saved.subject and saved.subject.Parent then
+			camera.CameraSubject = saved.subject
+		end
+	end
+
+	return self
+end
+
+return CameraDirector
+]]></ProtectedString>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="RBX1">
+          <Properties>
+            <string name="Name">Cutscene</string>
+            <ProtectedString name="Source"><![CDATA[--[[
+	Cutscene: il motore della scena.
+	A ogni frame: calcola il tempo della coreografia (con gli hitstop), lancia gli
+	eventi, mette in posa i due personaggi, muove camera e impact frames, aggiorna i VFX.
+	Niente wait(): tutto e' guidato dal tempo, quindi resta in sync con il server.
+]]
+
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local Fx = require(script.Parent.Fx)
+local Shared = require(script.Parent.Shared)
+local RigAnimator = require(script.Parent.RigAnimator)
+local SwordBuilder = require(script.Parent.SwordBuilder)
+local CameraDirector = require(script.Parent.CameraDirector)
+local ImpactFrames = require(script.Parent.ImpactFrames)
+local Director = require(script.Parent.Director)
+
+local Config = Shared.Config
+local Timeline = Shared.Timeline
+local Choreography = Shared.Choreography
+local ImpactFrameData = Shared.ImpactFrameData
+
+local Cutscene = {}
+
+local rad = math.rad
+local counter = 0
+local running = 0
+
+function Cutscene.isRunning()
+	return running > 0
+end
+
+-- info (dal server): attacker, target, stage, heightA, heightT, startOffset, startTime, seed
+function Cutscene.play(info)
+	local attacker = info.attacker
+	local target = info.target
+	if not attacker or not target or not attacker.Parent or not target.Parent then
+		return
+	end
+
+	counter = counter + 1
+	local id = counter
+	local localPlayer = Players.LocalPlayer
+	local localCharacter = localPlayer.Character
+	local participant = localCharacter ~= nil and (localCharacter == attacker or localCharacter == target)
+
+	local ctx = {}
+	ctx.config = Config
+	ctx.palette = Config.Palette
+	ctx.textures = Config.Textures
+	ctx.attacker = attacker
+	ctx.target = target
+	ctx.stage = info.stage
+	ctx.groundY = info.stage.Position.Y
+	ctx.participant = participant
+	ctx.rng = Random.new(info.seed or 1)
+	ctx.state = {}
+	ctx.ct = 0
+	ctx.now = 0
+	ctx.folder = Fx.new("Folder", { Name = "EclipseBladeFx" }, workspace)
+
+	ctx.rigA = RigAnimator.new(attacker)
+	ctx.rigT = RigAnimator.new(target)
+	if not ctx.rigA.valid or not ctx.rigT.valid then
+		ctx.folder:Destroy()
+		return
+	end
+
+	-----------------------------------------------------------------
+	-- mini-scheduler (animazioni, timer, loop) guidato dal frame
+	-----------------------------------------------------------------
+	local anims = {}
+	local timers = {}
+	local loops = {}
+
+	function ctx.animate(dur, fn, done)
+		anims[#anims + 1] = { t = 0, dur = math.max(dur, 0.001), fn = fn, done = done }
+		fn(0, 0)
+	end
+
+	function ctx.after(delay, fn)
+		timers[#timers + 1] = { t = delay, fn = fn }
+	end
+
+	function ctx.loop(fn)
+		local handle = { stop = false, fn = fn }
+		loops[#loops + 1] = handle
+		return handle
+	end
+
+	local function runScheduler(dt)
+		-- timer
+		local i = 1
+		while i <= #timers do
+			local timer = timers[i]
+			timer.t = timer.t - dt
+			if timer.t <= 0 then
+				table.remove(timers, i)
+				timer.fn()
+			else
+				i = i + 1
+			end
+		end
+		-- animazioni
+		i = 1
+		while i <= #anims do
+			local anim = anims[i]
+			anim.t = anim.t + dt
+			local a = anim.t / anim.dur
+			if a >= 1 then
+				anim.fn(1, dt)
+				table.remove(anims, i)
+				if anim.done then
+					anim.done()
+				end
+			else
+				anim.fn(a, dt)
+				i = i + 1
+			end
+		end
+		-- loop
+		i = 1
+		while i <= #loops do
+			local handle = loops[i]
+			if handle.stop then
+				table.remove(loops, i)
+			else
+				handle.fn(dt)
+				i = i + 1
+			end
+		end
+	end
+
+	-----------------------------------------------------------------
+	-- servizi per Director / Vfx
+	-----------------------------------------------------------------
+	function ctx.point(x, y, z)
+		return ctx.stage:PointToWorldSpace(Vector3.new(x, y, z))
+	end
+
+	function ctx.frame(x, y, z)
+		return ctx.stage * CFrame.new(x, y, z)
+	end
+
+	function ctx.camPos()
+		return workspace.CurrentCamera.CFrame.Position
+	end
+
+	function ctx.focusPoint(who)
+		if who == "A" then
+			return ctx.rigA.center()
+		end
+		return ctx.rigT.center()
+	end
+
+	function ctx.shake(amount)
+		if ctx.camera then
+			ctx.camera.shake(amount)
+		end
+	end
+
+	function ctx.screenFlash(colorName, alpha, dur)
+		if ctx.impact then
+			ctx.impact.flash(colorName, alpha, dur)
+		end
+	end
+
+	function ctx.bars(amount, dur)
+		if ctx.impact then
+			ctx.impact.setBars(amount, dur)
+		end
+	end
+
+	-- suoni: posizionali, cosi' chi e' lontano li sente piano
+	local soundHost = Fx.host(ctx.folder, ctx.stage * CFrame.new(0, 3, 0))
+	function ctx.sound(name, volume, pitch)
+		if not Config.Sounds then
+			return
+		end
+		local soundId = Config.SoundIds[name]
+		if not soundId or soundId == "" then
+			return
+		end
+		local sound = Fx.new("Sound", {
+			SoundId = soundId,
+			Volume = volume or 0.8,
+			PlaybackSpeed = pitch or 1,
+			RollOffMinDistance = 40,
+			RollOffMaxDistance = 260,
+		}, soundHost)
+		sound:Play()
+		ctx.after(6, function()
+			sound:Destroy()
+		end)
+	end
+
+	-- colore e materiale del terreno, per detriti e cratere
+	ctx.ground = { color = Color3.fromRGB(92, 88, 104), material = Enum.Material.Slate }
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { attacker, target, ctx.folder }
+	local hit = workspace:Raycast(ctx.stage.Position + Vector3.new(0, 4, 0), Vector3.new(0, -12, 0), params)
+	if hit and hit.Instance and hit.Instance:IsA("BasePart") and not hit.Instance:IsA("Terrain") then
+		ctx.ground.color = hit.Instance.Color
+		ctx.ground.material = hit.Instance.Material
+	end
+
+	-- color grading del mondo (solo per chi partecipa)
+	local gradeEffect = nil
+	local grade = {
+		cur = { Brightness = 0, Contrast = 0, Saturation = 0, TintColor = Color3.new(1, 1, 1) },
+		from = nil,
+		to = nil,
+		t = 0,
+		dur = 0,
+	}
+	if participant then
+		gradeEffect = Fx.new("ColorCorrectionEffect", { Name = "EclipseBladeGrade" }, Lighting)
+	end
+
+	function ctx.grade(values, dur)
+		grade.from = {
+			Brightness = grade.cur.Brightness,
+			Contrast = grade.cur.Contrast,
+			Saturation = grade.cur.Saturation,
+			TintColor = grade.cur.TintColor,
+		}
+		grade.to = values
+		grade.t = 0
+		grade.dur = math.max(dur, 0.001)
+	end
+
+	local function updateGrade(dt)
+		if not grade.to then
+			return
+		end
+		grade.t = grade.t + dt
+		local a = math.min(grade.t / grade.dur, 1)
+		local from = grade.from
+		local to = grade.to
+		grade.cur.Brightness = from.Brightness + (to.Brightness - from.Brightness) * a
+		grade.cur.Contrast = from.Contrast + (to.Contrast - from.Contrast) * a
+		grade.cur.Saturation = from.Saturation + (to.Saturation - from.Saturation) * a
+		grade.cur.TintColor = from.TintColor:Lerp(to.TintColor, a)
+		if gradeEffect then
+			gradeEffect.Brightness = grade.cur.Brightness
+			gradeEffect.Contrast = grade.cur.Contrast
+			gradeEffect.Saturation = grade.cur.Saturation
+			gradeEffect.TintColor = grade.cur.TintColor
+		end
+		if a >= 1 then
+			grade.to = nil
+		end
+	end
+
+	-----------------------------------------------------------------
+	-- attori
+	-----------------------------------------------------------------
+	ctx.sword = SwordBuilder.build(ctx, ctx.rigA)
+	if ctx.sword then
+		ctx.sword.setAlpha(0)
+	end
+
+	if participant then
+		ctx.impact = ImpactFrames.new(ctx)
+		if Config.CinematicCamera then
+			ctx.camera = CameraDirector.new(ctx)
+		end
+	end
+
+	-----------------------------------------------------------------
+	-- tempo
+	-----------------------------------------------------------------
+	local holds = Choreography.buildHolds(ImpactFrameData)
+	local realDuration = Timeline.toReal(holds, Choreography.Duration)
+	local events = Choreography.Events
+	local joints = Choreography.Joints
+	local nextEvent = 1
+
+	local lead = (info.startTime or 0) - workspace:GetServerTimeNow()
+	if lead > 1 or lead < -3 then
+		lead = 0
+	end
+	local t0 = os.clock() + lead
+
+	local poseA = {}
+	local poseT = {}
+	local tmpPos = { 0, 0, 0 }
+	local tmpRot = { 0, 0, 0 }
+	local heightA = info.heightA or 3
+	local heightT = info.heightT or 3
+	local startOffset = info.startOffset or Vector3.new(0, 0, 0)
+
+	local function rootCFrame(keys, ct, pose, height, offset, blend)
+		Timeline.sampleVec(keys, ct, "pos", tmpPos)
+		Timeline.sampleVec(keys, ct, "rot", tmpRot)
+		local off = pose.Off
+		local x = tmpPos[1] + off[1] + offset.X * blend
+		local y = tmpPos[2] + off[2] + height + offset.Y * blend
+		local z = tmpPos[3] + off[3] + offset.Z * blend
+		return ctx.stage * CFrame.new(x, y, z) * CFrame.fromEulerAnglesYXZ(rad(tmpRot[1]), rad(tmpRot[2]), rad(tmpRot[3]))
+	end
+
+	local finished = false
+	local steppedConnection = nil
+	local renderName = "EclipseBladeRender" .. id
+	local ZERO = Vector3.new(0, 0, 0)
+
+	local function finish()
+		if finished then
+			return
+		end
+		finished = true
+		running = running - 1
+		if steppedConnection then
+			steppedConnection:Disconnect()
+		end
+		RunService:UnbindFromRenderStep(renderName)
+		ctx.rigA.reset()
+		ctx.rigT.reset()
+		if ctx.sword then
+			ctx.sword.destroy()
+		end
+		if ctx.camera then
+			ctx.camera.release()
+		end
+		if ctx.impact then
+			ctx.impact.destroy()
+		end
+		if gradeEffect then
+			gradeEffect:Destroy()
+		end
+		ctx.folder:Destroy()
+	end
+
+	local function step(dt)
+		if finished then
+			return
+		end
+		if not attacker.Parent or not target.Parent then
+			finish()
+			return
+		end
+		local realT = os.clock() - t0
+		if realT < 0 then
+			return
+		end
+		local ct = Timeline.toChoreo(holds, realT)
+		ctx.ct = ct
+		ctx.now = realT
+
+		-- pose (prima degli eventi: cosi' gli effetti leggono la posa di questo istante)
+		Timeline.samplePose(Choreography.AttackerPoses, ct, joints, poseA)
+		Timeline.samplePose(Choreography.TargetPoses, ct, joints, poseT)
+		local blend = 1 - Timeline.ease("cubicInOut", math.min(ct / 0.45, 1))
+		ctx.rigA.apply(rootCFrame(Choreography.AttackerRoot, ct, poseA, heightA, startOffset, blend), poseA)
+		ctx.rigT.apply(rootCFrame(Choreography.TargetRoot, ct, poseT, heightT, ZERO, 0), poseT)
+
+		-- eventi
+		while nextEvent <= #events and events[nextEvent].t <= ct do
+			local ev = events[nextEvent]
+			nextEvent = nextEvent + 1
+			local handler = Director[ev.name]
+			if handler then
+				local ok, err = pcall(handler, ctx, ev)
+				if not ok then
+					warn("[EclipseBlade] evento '" .. tostring(ev.name) .. "': " .. tostring(err))
+				end
+			end
+		end
+
+		runScheduler(dt)
+		updateGrade(dt)
+
+		if realT >= realDuration then
+			finish()
+		end
+	end
+
+	local function render(dt)
+		if finished then
+			return
+		end
+		local realT = os.clock() - t0
+		if realT < 0 then
+			return
+		end
+		local ct, holdIndex, holdElapsed = Timeline.toChoreo(holds, realT)
+		local frameCam = nil
+		if ctx.impact then
+			if holdIndex > 0 then
+				frameCam = ctx.impact.show(holds[holdIndex].seq, holdElapsed)
+			else
+				ctx.impact.hide()
+			end
+			ctx.impact.update(dt)
+		end
+		if ctx.camera then
+			ctx.camera.update(ct, realT, dt, frameCam)
+		end
+	end
+
+	running = running + 1
+	-- Stepped arriva dopo l'Animator: e' il momento giusto per scrivere Motor6D.Transform
+	steppedConnection = RunService.Stepped:Connect(function(_, dt)
+		step(dt)
+	end)
+	RunService:BindToRenderStep(renderName, Enum.RenderPriority.Camera.Value + 1, render)
+end
+
+return Cutscene
+]]></ProtectedString>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="RBX2">
+          <Properties>
+            <string name="Name">Director</string>
+            <ProtectedString name="Source"><![CDATA[--[[
+	Director: cosa succede a ogni evento della coreografia.
+	Ogni funzione qui sotto corrisponde a un "name" in Choreography.Events.
+
+	ctx.point(x, y, z)      punto nello stage -> mondo
+	ctx.frame(x, y, z)      CFrame nello stage -> mondo (stesso orientamento dello stage)
+	ctx.shake(forza)        scossone di camera
+	ctx.grade(valori, dur)  color grading del mondo
+	ctx.sound(nome, volume, intonazione)
+	ctx.screenFlash(colore, opacita', durata)
+]]
+
+local Fx = require(script.Parent.Fx)
+local Vfx = require(script.Parent.Vfx)
+local Shared = require(script.Parent.Shared)
+local Choreography = Shared.Choreography
+
+local Director = {}
+
+local pi = math.pi
+local rad = math.rad
+
+local function swordTip(ctx)
+	if ctx.sword then
+		return ctx.sword.tip.WorldPosition
+	end
+	return ctx.rigA.center()
+end
+
+local function swordMid(ctx)
+	if ctx.sword then
+		return ctx.sword.mid.WorldPosition
+	end
+	return ctx.rigA.center()
+end
+
+local function feetOf(ctx, rig)
+	local c = rig.center()
+	return Vector3.new(c.X, ctx.groundY + 0.15, c.Z)
+end
+
+local function flatRing(ctx, pos, r0, r1, dur, color, thickness)
+	Vfx.ring(ctx, { cf = CFrame.new(pos), r0 = r0, r1 = r1, dur = dur, color = color, thickness = thickness })
+end
+
+---------------------------------------------------------------------
+-- 1. EVOCAZIONE
+---------------------------------------------------------------------
+function Director.aura(ctx)
+	ctx.bars(0.11, 0.45)
+	ctx.grade({ Brightness = -0.06, Contrast = 0.18, Saturation = -0.25, TintColor = Color3.fromRGB(205, 190, 255) }, 0.6)
+	local feet = feetOf(ctx, ctx.rigA)
+	local host = Fx.host(ctx.folder, CFrame.new(feet))
+	host.Size = Vector3.new(5, 0.2, 5)
+	local stream = Vfx.stream(ctx, host, { rate = 60, speed = { 5, 12 }, life = { 0.6, 1.2 }, spread = 12 })
+	ctx.state.aura = stream
+	ctx.after(1.2, function()
+		Vfx.stopStream(ctx, stream, 1.4)
+	end)
+	Vfx.converge(ctx, {
+		getPos = function()
+			local hand = ctx.rigA.rightHand()
+			if hand then
+				return hand.Position
+			end
+			return ctx.rigA.center()
+		end,
+		radius = 10, count = 24, dur = 0.72,
+	})
+	flatRing(ctx, feet, 9, 1, 0.7, ctx.palette.Edge, 0.5)
+	ctx.sound("Unsheath", 0.5, 0.55)
+end
+
+function Director.skyBolt(ctx)
+	local tip = swordTip(ctx)
+	local sky = tip + Vector3.new(ctx.rng:NextNumber(-6, 6), 150, ctx.rng:NextNumber(-6, 6))
+	Vfx.bolt(ctx, { p0 = sky, p1 = tip, segments = 16, jitter = 6, thickness = 1.3, dur = 0.32, flickers = 5 })
+	Vfx.bolt(ctx, { p0 = sky, p1 = tip, segments = 12, jitter = 9, thickness = 0.6, dur = 0.4, flickers = 6, color = ctx.palette.Edge })
+	local feet = feetOf(ctx, ctx.rigA)
+	Vfx.pillar(ctx, { pos = feet, radius = 2.4, height = 170, dur = 0.55 })
+	flatRing(ctx, feet, 1, 18, 0.55, ctx.palette.Core, 0.9)
+	ctx.after(0.08, function()
+		flatRing(ctx, feet, 1, 13, 0.6, ctx.palette.Edge, 0.7)
+	end)
+	Vfx.shock(ctx, CFrame.new(feet), 30, ctx.palette.Edge)
+	Vfx.sparks(ctx, tip, nil, 46, ctx.palette.Edge)
+	Vfx.flash(ctx, tip, 14, ctx.palette.Core)
+	Vfx.dust(ctx, feet, 16, 1.1)
+	Vfx.light(ctx, tip, ctx.palette.Edge, 14, 46, 0.6)
+	-- la spada si materializza
+	if ctx.sword then
+		local sword = ctx.sword
+		sword.setEnergy(7, 1.6)
+		ctx.animate(0.3, function(a)
+			sword.setAlpha(a)
+			sword.setGlow(6 * (1 - a) + 1.5)
+			sword.setEnergy(7 * (1 - a), 1.6 * (1 - a) + 0.2)
+		end, function()
+			sword.setAlpha(1)
+			sword.setEnergy(0)
+			sword.setGlow(1.5)
+		end)
+	end
+	ctx.shake(0.8)
+	ctx.screenFlash("white", 0.85, 0.3)
+	ctx.sound("Thunder", 0.9, 0.7)
+	ctx.sound("Unsheath", 0.9, 0.8)
+end
+
+function Director.swordPulse(ctx)
+	Vfx.sparks(ctx, swordTip(ctx), nil, 14, ctx.palette.Hot)
+	Vfx.light(ctx, swordMid(ctx), ctx.palette.Edge, 6, 20, 0.35)
+end
+
+function Director.stanceCharge(ctx)
+	Vfx.converge(ctx, {
+		getPos = function()
+			return swordMid(ctx)
+		end,
+		radius = 7, count = 26, dur = 0.5,
+	})
+	local feet = feetOf(ctx, ctx.rigA)
+	flatRing(ctx, feet, 8, 1.5, 0.5, ctx.palette.Edge, 0.4)
+	Vfx.dust(ctx, feet, 8, 0.7)
+	ctx.shake(0.18)
+	ctx.grade({ Brightness = -0.1, Contrast = 0.24, Saturation = -0.3, TintColor = Color3.fromRGB(196, 180, 255) }, 0.4)
+end
+
+function Director.glint(ctx)
+	Vfx.glint(ctx, swordMid(ctx), 6, 0.28)
+	ctx.sound("Lunge", 0.5, 1.7)
+end
+
+function Director.trailOn(ctx)
+	if ctx.sword then
+		ctx.sword.trail.Enabled = true
+	end
+end
+
+function Director.trailOff(ctx)
+	if ctx.sword then
+		ctx.sword.trail.Enabled = false
+	end
+end
+
+function Director.ghost(ctx, ev)
+	local character = ctx.attacker
+	if ev.who == "T" then
+		character = ctx.target
+	end
+	Vfx.afterimage(ctx, character, ctx.palette.Edge, 0.32)
+end
+
+---------------------------------------------------------------------
+-- 2. SCATTO E COMBO
+---------------------------------------------------------------------
+function Director.dashStart(ctx)
+	local feet = feetOf(ctx, ctx.rigA)
+	Vfx.dust(ctx, feet, 14, 1)
+	Vfx.ring(ctx, { cf = ctx.frame(0, 2.4, 13) * CFrame.Angles(pi / 2, 0, 0), r0 = 1, r1 = 8, dur = 0.35, thickness = 0.6 })
+	Vfx.line(ctx, { p0 = ctx.point(0, 2.3, 14), p1 = ctx.point(-1.6, 2.3, -5.5), width = 0.7, color = ctx.palette.Edge, dur = 0.4, grow = 0.08 })
+	ctx.shake(0.3)
+	ctx.sound("Lunge", 0.8, 1)
+end
+
+function Director.cutDash(ctx)
+	local target = ctx.rigT.center()
+	Vfx.crescent(ctx, {
+		cf = ctx.frame(-0.8, 2.9, -0.4) * CFrame.Angles(0, 0, rad(-7)),
+		arc = 210, r0 = 3.2, r1 = 7, width = 2.4, dur = 0.34,
+	})
+	Vfx.sparks(ctx, target, ctx.stage:VectorToWorldSpace(Vector3.new(0.4, 0.2, -1)), 54, ctx.palette.Edge)
+	Vfx.flash(ctx, target, 9, ctx.palette.Core)
+	Vfx.light(ctx, target, ctx.palette.Edge, 10, 30, 0.35)
+	for i = 0, 3 do
+		Vfx.dust(ctx, ctx.point(-1.2, 0.2, 10 - i * 4), 4, 0.6)
+	end
+	ctx.shake(0.65)
+	ctx.sound("Slash", 0.9, 0.9)
+end
+
+function Director.cutRise(ctx)
+	local target = ctx.rigT.center()
+	Vfx.crescent(ctx, {
+		cf = ctx.frame(0.3, 3.0, -0.9) * CFrame.Angles(0, pi, 0) * CFrame.Angles(0, 0, rad(-58)),
+		arc = 170, r0 = 2.8, r1 = 6, width = 1.9, dur = 0.28,
+	})
+	Vfx.sparks(ctx, target, ctx.stage:VectorToWorldSpace(Vector3.new(0.6, 1, 0.5)), 30, ctx.palette.Hot)
+	Vfx.flash(ctx, target, 6, ctx.palette.Core)
+	ctx.shake(0.42)
+	ctx.sound("Slash", 0.8, 1.12)
+end
+
+function Director.cutDown(ctx)
+	local target = ctx.rigT.center()
+	Vfx.crescent(ctx, {
+		cf = ctx.frame(0.4, 2.8, -0.2) * CFrame.Angles(0, pi, 0) * CFrame.Angles(0, 0, rad(56)),
+		arc = 180, r0 = 2.8, r1 = 6.4, width = 2.1, dur = 0.3,
+	})
+	Vfx.sparks(ctx, target, ctx.stage:VectorToWorldSpace(Vector3.new(-0.5, -0.6, 0.6)), 30, ctx.palette.Edge)
+	Vfx.flash(ctx, target, 6, ctx.palette.Core)
+	Vfx.dust(ctx, feetOf(ctx, ctx.rigT), 8, 0.8)
+	ctx.shake(0.48)
+	ctx.sound("Slash", 0.85, 0.96)
+end
+
+function Director.upCharge(ctx)
+	Vfx.converge(ctx, {
+		getPos = function()
+			return swordMid(ctx)
+		end,
+		radius = 5, count = 12, dur = 0.14,
+	})
+	flatRing(ctx, feetOf(ctx, ctx.rigA), 5, 1, 0.14, ctx.palette.Hot, 0.35)
+end
+
+function Director.cutLaunch(ctx)
+	local target = ctx.rigT.center()
+	local feet = feetOf(ctx, ctx.rigT)
+	Vfx.crescent(ctx, {
+		cf = ctx.frame(0.1, 3.2, -1.4) * CFrame.Angles(0, pi, 0) * CFrame.Angles(0, 0, pi / 2),
+		arc = 200, r0 = 3.4, r1 = 8.5, width = 2.8, dur = 0.38,
+	})
+	Vfx.line(ctx, { p0 = feet, p1 = feet + Vector3.new(0, 19, 0), width = 1.6, color = ctx.palette.Edge, dur = 0.45, grow = 0.07 })
+	flatRing(ctx, feet, 1, 14, 0.5, ctx.palette.Core, 0.8)
+	Vfx.shock(ctx, CFrame.new(feet), 26, ctx.palette.Edge)
+	Vfx.dust(ctx, feet, 18, 1.3)
+	Vfx.debris(ctx, { pos = feet, count = 9, power = 34, scale = 0.6, color = ctx.ground.color, material = ctx.ground.material, dur = 1.2 })
+	Vfx.sparks(ctx, target, Vector3.new(0, 1, 0), 50, ctx.palette.Edge)
+	Vfx.flash(ctx, target, 10, ctx.palette.Core)
+	Vfx.light(ctx, target, ctx.palette.Edge, 10, 34, 0.4)
+	ctx.shake(0.85)
+	ctx.sound("Slash", 1, 0.72)
+	ctx.sound("Boom", 0.6, 1.2)
+end
+
+---------------------------------------------------------------------
+-- 3. RAFFICA IN ARIA
+---------------------------------------------------------------------
+function Director.jumpBurst(ctx)
+	local feet = feetOf(ctx, ctx.rigA)
+	flatRing(ctx, feet, 1, 10, 0.4, ctx.palette.Core, 0.6)
+	Vfx.dust(ctx, feet, 12, 1)
+	ctx.shake(0.3)
+	ctx.sound("Lunge", 0.7, 1.25)
+end
+
+function Director.flurryCut(ctx, ev)
+	local points = Choreography.FlurryPoints
+	local i = ev.index
+	local cur = ctx.point(points[i][1], points[i][2], points[i][3])
+	local prev
+	if i == 1 then
+		prev = ctx.point(0, 2, -2)
+	else
+		prev = ctx.point(points[i - 1][1], points[i - 1][2], points[i - 1][3])
+	end
+	local center = ctx.rigT.center()
+	local dir = cur - prev
+	if dir.Magnitude < 0.1 then
+		dir = Vector3.new(0, 1, 0)
+	end
+	dir = dir.Unit
+	local color = ctx.palette.Edge
+	if i % 2 == 0 then
+		color = ctx.palette.Hot
+	end
+	Vfx.line(ctx, { p0 = center - dir * 12, p1 = center + dir * 12, width = 1.2, color = color, dur = 0.32, grow = 0.04, hold = 0.06 })
+	Vfx.crescent(ctx, {
+		cf = CFrame.lookAt(center - dir * 1.5, center + dir) * CFrame.Angles(0, 0, ctx.rng:NextNumber(-pi, pi)),
+		arc = 150, r0 = 2.4, r1 = 5.6, width = 1.5, dur = 0.24, color = color,
+	})
+	Vfx.sparks(ctx, center, dir, 22, color)
+	Vfx.flash(ctx, center, 5, ctx.palette.Core)
+	ctx.shake(0.32)
+	ctx.sound("Slash", 0.6, 1.15 + i * 0.07)
+end
+
+---------------------------------------------------------------------
+-- 4. LAMA D'ENERGIA E SCHIANTO
+---------------------------------------------------------------------
+function Director.energyBladeOn(ctx)
+	local sword = ctx.sword
+	if sword then
+		ctx.animate(0.32, function(a)
+			local e = 1 - (1 - a) * (1 - a) * (1 - a)
+			sword.setEnergy(27 * e, 1.2 + 2.2 * e)
+			sword.setGlow(2 + 6 * e)
+		end, nil)
+	end
+	local c = ctx.rigA.center()
+	flatRing(ctx, c, 1, 12, 0.45, ctx.palette.Core, 0.8)
+	Vfx.converge(ctx, {
+		getPos = function()
+			return swordMid(ctx)
+		end,
+		radius = 13, count = 30, dur = 0.42,
+	})
+	Vfx.light(ctx, c, ctx.palette.Edge, 12, 50, 0.6)
+	ctx.grade({ Brightness = -0.16, Contrast = 0.3, Saturation = -0.3, TintColor = Color3.fromRGB(176, 150, 255) }, 0.3)
+	ctx.shake(0.4)
+	ctx.sound("Thunder", 0.7, 1.4)
+end
+
+function Director.energyArcs(ctx)
+	local tip = swordTip(ctx)
+	local mid = swordMid(ctx)
+	for i = 1, 5 do
+		local from = mid
+		if i % 2 == 0 then
+			from = tip
+		end
+		Vfx.bolt(ctx, {
+			p0 = from,
+			p1 = from + Vfx.randomUnit(ctx.rng) * ctx.rng:NextNumber(7, 13),
+			segments = 6, jitter = 1.6, thickness = 0.35, dur = 0.22, flickers = 3,
+			color = ctx.palette.Core,
+		})
+	end
+	ctx.shake(0.22)
+end
+
+function Director.cutSlam(ctx)
+	local target = ctx.rigT.center()
+	Vfx.crescent(ctx, {
+		cf = ctx.frame(0, 18, 0.6) * CFrame.Angles(rad(-42), 0, 0) * CFrame.Angles(0, 0, pi / 2),
+		arc = 190, r0 = 6, r1 = 14, width = 4.6, dur = 0.42,
+	})
+	Vfx.line(ctx, { p0 = ctx.point(0, 34, 2.4), p1 = ctx.point(0, 0, 0), width = 3, color = ctx.palette.Edge, dur = 0.4, grow = 0.05, hold = 0.05 })
+	Vfx.sparks(ctx, target, Vector3.new(0, -1, 0), 70, ctx.palette.Hot)
+	Vfx.flash(ctx, target, 14, ctx.palette.Core)
+	Vfx.light(ctx, target, ctx.palette.Edge, 14, 50, 0.45)
+	ctx.shake(1.0)
+	ctx.sound("Slash", 1, 0.6)
+end
+
+function Director.energyBladeOff(ctx)
+	local sword = ctx.sword
+	if sword then
+		local from = sword.energyLength
+		ctx.animate(0.18, function(a)
+			sword.setEnergy(from * (1 - a), 3.4 * (1 - a))
+			sword.setGlow(8 * (1 - a) + 1.5)
+		end, function()
+			sword.setEnergy(0)
+			sword.setGlow(1.5)
+		end)
+	end
+end
+
+function Director.groundCrash(ctx)
+	local pos = ctx.point(0, 0.05, 0)
+	ctx.state.crater = Vfx.crater(ctx, { pos = pos, radius = 7.5, count = 14, color = ctx.ground.color, material = ctx.ground.material })
+	Vfx.debris(ctx, { pos = pos, count = 26, power = 56, color = ctx.ground.color, material = ctx.ground.material })
+	flatRing(ctx, pos, 2, 24, 0.55, ctx.palette.Core, 1.1)
+	ctx.after(0.07, function()
+		flatRing(ctx, pos, 2, 17, 0.6, ctx.palette.Edge, 0.9)
+	end)
+	ctx.after(0.14, function()
+		flatRing(ctx, pos, 2, 30, 0.8, ctx.palette.Hot, 0.6)
+	end)
+	Vfx.shock(ctx, CFrame.new(pos), 46, ctx.palette.Core)
+	Vfx.pillar(ctx, { pos = pos, radius = 3.2, height = 46, dur = 0.5 })
+	Vfx.dust(ctx, pos, 34, 2)
+	Vfx.sparks(ctx, pos + Vector3.new(0, 1, 0), Vector3.new(0, 1, 0), 60, ctx.palette.Edge)
+	Vfx.flash(ctx, pos + Vector3.new(0, 2, 0), 20, ctx.palette.Core)
+	Vfx.light(ctx, pos + Vector3.new(0, 3, 0), ctx.palette.Edge, 16, 60, 0.6)
+	-- crepe di luce che corrono sul terreno
+	for i = 1, 7 do
+		local ang = (i / 7) * 2 * pi + ctx.rng:NextNumber(-0.3, 0.3)
+		local reach = ctx.rng:NextNumber(9, 15)
+		Vfx.bolt(ctx, {
+			p0 = pos + Vector3.new(0, 0.2, 0),
+			p1 = pos + Vector3.new(math.cos(ang) * reach, 0.2, math.sin(ang) * reach),
+			segments = 6, jitter = 1.1, thickness = 0.4, dur = 0.55, flickers = 2,
+			color = ctx.palette.Edge,
+		})
+	end
+	ctx.shake(1.25)
+	ctx.screenFlash("white", 0.45, 0.25)
+	ctx.sound("Boom", 1, 0.6)
+	ctx.sound("Thunder", 0.6, 0.9)
+end
+
+function Director.landingDust(ctx)
+	Vfx.dust(ctx, ctx.point(0, 0.2, 13.2), 10, 0.9)
+	ctx.after(0.1, function()
+		Vfx.dust(ctx, ctx.point(0, 0.2, 14.2), 8, 0.8)
+	end)
+	flatRing(ctx, ctx.point(0, 0.15, 13.4), 1, 7, 0.4, ctx.palette.Core, 0.4)
+	ctx.shake(0.28)
+end
+
+---------------------------------------------------------------------
+-- 5. CARICA FINALE
+---------------------------------------------------------------------
+function Director.eclipseStart(ctx)
+	ctx.state.eclipse = Vfx.eclipse(ctx, { pos = ctx.point(Choreography.EclipsePoint[1], Choreography.EclipsePoint[2], Choreography.EclipsePoint[3]), radius = 11 })
+	ctx.grade({ Brightness = -0.2, Contrast = 0.36, Saturation = -0.45, TintColor = Color3.fromRGB(160, 136, 255) }, 0.9)
+	Vfx.converge(ctx, {
+		getPos = function()
+			return swordMid(ctx)
+		end,
+		radius = 17, count = 64, dur = 1.1, flatten = true,
+	})
+	local torso = ctx.rigA.part("UpperTorso") or ctx.rigA.part("Torso")
+	if torso then
+		ctx.state.chargeAura = Vfx.stream(ctx, torso, { rate = 70, speed = { 6, 14 }, life = { 0.5, 1.0 }, spread = 40, size = { { 0, 0.9 }, { 1, 0 } } })
+	end
+	if ctx.sword then
+		ctx.sword.setGlow(3)
+	end
+	ctx.shake(0.2)
+	ctx.sound("Unsheath", 0.7, 0.5)
+end
+
+function Director.chargeLoop(ctx)
+	local feet = feetOf(ctx, ctx.rigA)
+	flatRing(ctx, feet, 15, 2, 0.5, ctx.palette.Edge, 0.5)
+	Vfx.dust(ctx, feet, 6, 0.8)
+	Vfx.light(ctx, swordMid(ctx), ctx.palette.Hot, 8, 30, 0.4)
+	if ctx.sword then
+		ctx.sword.setGlow(4.5)
+	end
+	ctx.shake(0.2)
+end
+
+function Director.chargePeak(ctx)
+	local mid = swordMid(ctx)
+	Vfx.burst(ctx, {
+		cf = CFrame.new(mid), count = 2, texture = ctx.textures.Implosion, color = ctx.palette.Edge,
+		size = { { 0, 16 }, { 1, 1 } }, transparency = { { 0, 1 }, { 0.3, 0 }, { 1, 0.2 } },
+		life = { 0.25, 0.3 }, speed = { 0, 0.1 }, brightness = 5, rotSpeed = 0,
+	})
+	Vfx.ring(ctx, { cf = CFrame.lookAt(mid, ctx.camPos()) * CFrame.Angles(pi / 2, 0, 0), r0 = 9, r1 = 0.4, dur = 0.26, thickness = 0.6, ease = "quadIn" })
+	Vfx.light(ctx, mid, ctx.palette.Core, 12, 40, 0.3)
+	Vfx.stopStream(ctx, ctx.state.chargeAura, 1.2)
+	ctx.state.chargeAura = nil
+	if ctx.sword then
+		ctx.sword.setGlow(7)
+	end
+	ctx.shake(0.4)
+end
+
+---------------------------------------------------------------------
+-- 6. IAI
+---------------------------------------------------------------------
+function Director.cutIai(ctx)
+	local target = ctx.rigT.center()
+	local p0 = ctx.point(0, 2.5, 14.6)
+	local p1 = ctx.point(-1.5, 2.5, -10.5)
+	-- la riga resta sospesa in aria per tutto il silenzio
+	Vfx.line(ctx, { p0 = p0, p1 = p1, width = 0.75, color = ctx.palette.Core, dur = 1.5, grow = 0.03, hold = 1.2 })
+	Vfx.line(ctx, { p0 = p0, p1 = p1, width = 2.6, color = ctx.palette.Edge, dur = 0.4, grow = 0.03 })
+	Vfx.ring(ctx, { cf = CFrame.new(target) * ctx.stage.Rotation * CFrame.Angles(pi / 2, 0, 0), r0 = 1, r1 = 9, dur = 0.4, thickness = 0.7 })
+	Vfx.sparks(ctx, target, ctx.stage:VectorToWorldSpace(Vector3.new(0, 0.2, -1)), 60, ctx.palette.Core)
+	Vfx.flash(ctx, target, 8, ctx.palette.Core)
+	for i = 0, 5 do
+		Vfx.dust(ctx, ctx.point(-0.8, 0.2, 12 - i * 4), 4, 0.6)
+	end
+	if ctx.sword then
+		ctx.sword.setGlow(2)
+	end
+	ctx.shake(0.9)
+	ctx.sound("Slash", 1, 0.75)
+	ctx.sound("Lunge", 0.8, 0.8)
+end
+
+function Director.freezeStart(ctx)
+	-- tutto si spegne: mondo quasi in bianco e nero
+	ctx.grade({ Brightness = -0.1, Contrast = 0.45, Saturation = -1, TintColor = Color3.fromRGB(214, 214, 236) }, 0.25)
+	if ctx.state.eclipse then
+		ctx.state.eclipse.setSpin(0.05)
+	end
+end
+
+function Director.flickSpark(ctx)
+	local tip = swordTip(ctx)
+	Vfx.sparks(ctx, tip, Vector3.new(0, -1, 0), 16, ctx.palette.Hot)
+	Vfx.crescent(ctx, {
+		cf = CFrame.new(swordMid(ctx)) * ctx.stage.Rotation * CFrame.Angles(0, rad(-70), 0) * CFrame.Angles(0, 0, rad(70)),
+		arc = 110, r0 = 2, r1 = 3.6, width = 0.8, dur = 0.2,
+	})
+	ctx.sound("Slash", 0.4, 1.55)
+end
+
+---------------------------------------------------------------------
+-- 7. FINALE
+---------------------------------------------------------------------
+function Director.finalBurst(ctx)
+	local rng = ctx.rng
+	local colors = { ctx.palette.Core, ctx.palette.Edge, ctx.palette.Hot }
+	-- i tagli ritardati: nove linee che attraversano il bersaglio una dopo l'altra
+	for i = 1, 9 do
+		ctx.after((i - 1) * 0.035, function()
+			local center = ctx.rigT.center()
+			local dir = Vfx.randomUnit(rng)
+			dir = Vector3.new(dir.X, dir.Y * 0.8, dir.Z).Unit
+			Vfx.line(ctx, {
+				p0 = center - dir * 14, p1 = center + dir * 14,
+				width = 1.7, color = colors[(i % 3) + 1], dur = 0.5, grow = 0.03, hold = 0.12,
+			})
+			if i % 2 == 1 then
+				Vfx.crescent(ctx, {
+					cf = CFrame.lookAt(center, center + dir) * CFrame.Angles(0, 0, rng:NextNumber(-pi, pi)),
+					arc = 200, r0 = 2.5, r1 = 7.5, width = 2.2, dur = 0.34, color = colors[(i % 3) + 1],
+				})
+			end
+			Vfx.sparks(ctx, center, dir, 16, ctx.palette.Hot)
+		end)
+	end
+	local center = ctx.rigT.center()
+	Vfx.flash(ctx, center, 16, ctx.palette.Core)
+	Vfx.light(ctx, center, ctx.palette.Core, 16, 60, 0.6)
+	if ctx.state.eclipse then
+		ctx.state.eclipse.shatter()
+		ctx.state.eclipse = nil
+	end
+	ctx.shake(1.4)
+	ctx.sound("Slash", 1, 0.6)
+	ctx.sound("Slash", 0.9, 0.82)
+	ctx.sound("Slash", 0.8, 1.05)
+end
+
+function Director.pillar(ctx)
+	local pos = ctx.point(0, 0.05, 0.3)
+	Vfx.pillar(ctx, { pos = pos, radius = 8, height = 240, dur = 1.3 })
+	for i = 0, 3 do
+		ctx.after(i * 0.09, function()
+			local color = ctx.palette.Core
+			if i % 2 == 1 then
+				color = ctx.palette.Edge
+			end
+			flatRing(ctx, pos, 3, 26 + i * 8, 0.7, color, 1.3)
+		end)
+	end
+	Vfx.shock(ctx, CFrame.new(pos), 70, ctx.palette.Edge)
+	Vfx.debris(ctx, { pos = pos, count = 34, power = 72, color = ctx.ground.color, material = ctx.ground.material, dur = 1.9 })
+	Vfx.dust(ctx, pos, 40, 2.4)
+	Vfx.sparks(ctx, pos + Vector3.new(0, 2, 0), Vector3.new(0, 1, 0), 120, ctx.palette.Edge)
+	Vfx.light(ctx, pos + Vector3.new(0, 6, 0), ctx.palette.Core, 20, 90, 1.1)
+	-- fulmini attorno al pilastro
+	for i = 1, 7 do
+		ctx.after(i * 0.08, function()
+			local ang = ctx.rng:NextNumber(0, 2 * pi)
+			local r = ctx.rng:NextNumber(7, 16)
+			local foot = pos + Vector3.new(math.cos(ang) * r, 0, math.sin(ang) * r)
+			Vfx.bolt(ctx, {
+				p0 = foot + Vector3.new(ctx.rng:NextNumber(-8, 8), 120, ctx.rng:NextNumber(-8, 8)), p1 = foot,
+				segments = 12, jitter = 5, thickness = 0.8, dur = 0.26, flickers = 4, color = ctx.palette.Core,
+			})
+			Vfx.sparks(ctx, foot, Vector3.new(0, 1, 0), 14, ctx.palette.Edge)
+		end)
+	end
+	ctx.grade({ Brightness = 0.12, Contrast = 0.2, Saturation = 0.1, TintColor = Color3.fromRGB(255, 246, 255) }, 0.12)
+	ctx.after(0.35, function()
+		ctx.grade({ Brightness = -0.04, Contrast = 0.12, Saturation = -0.1, TintColor = Color3.fromRGB(226, 214, 255) }, 0.9)
+	end)
+	ctx.shake(1.6)
+	ctx.screenFlash("white", 0.9, 0.5)
+	ctx.sound("Boom", 1, 0.5)
+	ctx.sound("Thunder", 0.9, 0.8)
+end
+
+function Director.embers(ctx)
+	local pos = ctx.point(0, 0.4, 0.3)
+	Vfx.burst(ctx, {
+		cf = CFrame.new(pos), count = 70, color = Fx.cs(ctx.palette.Core, ctx.palette.Hot, ctx.palette.Edge),
+		size = { { 0, 0.5 }, { 1, 0 } }, life = { 1.2, 2.4 }, speed = { 6, 26 }, spread = 70,
+		accel = Vector3.new(0, 5, 0), drag = 1.4, brightness = 3,
+	})
+	Vfx.dust(ctx, pos, 16, 2.2)
+	ctx.grade({ Brightness = 0, Contrast = 0, Saturation = 0, TintColor = Color3.new(1, 1, 1) }, 1.0)
+end
+
+function Director.swordDissolve(ctx)
+	local sword = ctx.sword
+	if not sword then
+		return
+	end
+	sword.trail.Enabled = false
+	Vfx.sparks(ctx, swordMid(ctx), nil, 34, ctx.palette.Edge)
+	Vfx.sparks(ctx, swordTip(ctx), nil, 20, ctx.palette.Hot)
+	Vfx.light(ctx, swordMid(ctx), ctx.palette.Edge, 6, 20, 0.4)
+	ctx.animate(0.45, function(a)
+		sword.setAlpha(1 - a)
+		sword.setGlow(1.5 * (1 - a))
+	end, function()
+		sword.setAlpha(0)
+		sword.setGlow(0)
+	end)
+	ctx.sound("Unsheath", 0.5, 1.3)
+end
+
+function Director.cameraRelease(ctx)
+	ctx.bars(0, 0.35)
+end
+
+return Director
+]]></ProtectedString>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="RBX3">
+          <Properties>
+            <string name="Name">Fx</string>
+            <ProtectedString name="Source"><![CDATA[--[[
+	Fx: piccoli mattoni per costruire gli effetti (parti, sequenze, emettitori).
+]]
+
+local Fx = {}
+
+function Fx.new(className, props, parent)
+	local inst = Instance.new(className)
+	if props then
+		for k, v in pairs(props) do
+			inst[k] = v
+		end
+	end
+	if parent then
+		inst.Parent = parent
+	end
+	return inst
+end
+
+-- NumberSequence da una lista di punti { {tempo, valore}, ... }
+function Fx.ns(points)
+	if type(points) == "number" then
+		return NumberSequence.new(points)
+	end
+	local keys = {}
+	for i = 1, #points do
+		keys[i] = NumberSequenceKeypoint.new(points[i][1], points[i][2])
+	end
+	return NumberSequence.new(keys)
+end
+
+function Fx.cs(c0, c1, c2)
+	if c2 then
+		return ColorSequence.new({
+			ColorSequenceKeypoint.new(0, c0),
+			ColorSequenceKeypoint.new(0.5, c1),
+			ColorSequenceKeypoint.new(1, c2),
+		})
+	end
+	if c1 then
+		return ColorSequence.new(c0, c1)
+	end
+	return ColorSequence.new(c0)
+end
+
+-- Parte "fantasma": ancorata, senza collisioni, non si tocca, non fa ombra.
+-- shape: "Block" | "Ball" | "Cylinder" | "Wedge"
+function Fx.part(parent, shape, size, cf, color, material, transparency)
+	local p
+	if shape == "Wedge" then
+		p = Instance.new("WedgePart")
+	else
+		p = Instance.new("Part")
+		p.Shape = Enum.PartType[shape]
+	end
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Massless = true
+	p.Size = size
+	p.CFrame = cf
+	p.Color = color or Color3.new(1, 1, 1)
+	p.Material = material or Enum.Material.Neon
+	p.Transparency = transparency or 0
+	p.Parent = parent
+	return p
+end
+
+-- Parte invisibile che regge attachment / emettitori / luci.
+function Fx.host(parent, cf)
+	local p = Fx.part(parent, "Block", Vector3.new(0.2, 0.2, 0.2), cf, nil, Enum.Material.SmoothPlastic, 1)
+	p.Name = "FxHost"
+	return p
+end
+
+function Fx.lerp(a, b, x)
+	return a + (b - a) * x
+end
+
+function Fx.clamp01(x)
+	if x < 0 then
+		return 0
+	end
+	if x > 1 then
+		return 1
+	end
+	return x
+end
+
+return Fx
+]]></ProtectedString>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="RBX4">
+          <Properties>
+            <string name="Name">ImpactFrames</string>
+            <ProtectedString name="Source"><![CDATA[--[[
+	ImpactFrames: disegna a schermo i frame descritti in ImpactFrameData.
+
+	Come funziona un frame:
+	  - il MONDO diventa bianco / nero piatto con un ColorCorrectionEffect locale
+	  - i PERSONAGGI diventano silhouette piene con degli Highlight
+	  - sopra, in una ScreenGui, vengono disegnati raggi, tagli, macchie e kanji
+
+	Niente immagini: ogni forma e' fatta di Frame ruotati.
+]]
+
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
+
+local Fx = require(script.Parent.Fx)
+local Shared = require(script.Parent.Shared)
+local Data = Shared.ImpactFrameData
+
+local ImpactFrames = {}
+
+local WHITE = Color3.new(1, 1, 1)
+local BLACK = Color3.new(0, 0, 0)
+
+local WORLD = {
+	white = { Brightness = 1, Contrast = 1, Saturation = -1, TintColor = WHITE },
+	black = { Brightness = -1, Contrast = 1, Saturation = -1, TintColor = BLACK },
+	tone = { Brightness = 0.06, Contrast = 0.9, Saturation = -0.9, TintColor = Color3.fromRGB(236, 230, 255) },
+}
+
+function ImpactFrames.new(ctx)
+	local self = {}
+	local config = ctx.config
+	local palette = ctx.palette
+
+	local player = Players.LocalPlayer
+	local playerGui = player:WaitForChild("PlayerGui")
+	local camera = workspace.CurrentCamera
+
+	local gui = Fx.new("ScreenGui", {
+		Name = "EclipseBladeImpact",
+		IgnoreGuiInset = true,
+		ResetOnSpawn = false,
+		DisplayOrder = 900,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+	}, playerGui)
+
+	local function fullFrame(name, zindex)
+		return Fx.new("Frame", {
+			Name = name,
+			Size = UDim2.fromScale(1, 1),
+			BackgroundColor3 = WHITE,
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			ZIndex = zindex,
+		}, gui)
+	end
+
+	local veil = fullFrame("Veil", 1) -- velo colorato dei frame
+	local canvas = fullFrame("Canvas", 2) -- contenitore delle forme
+	local wash = fullFrame("Wash", 5) -- lampi normali (non impact frame)
+
+	-- bande cinema
+	local barTop = Fx.new("Frame", {
+		Name = "BarTop", AnchorPoint = Vector2.new(0, 0), Position = UDim2.fromScale(0, 0), Size = UDim2.fromScale(1, 0),
+		BackgroundColor3 = BLACK, BorderSizePixel = 0, ZIndex = 8,
+	}, gui)
+	local barBottom = Fx.new("Frame", {
+		Name = "BarBottom", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0),
+		BackgroundColor3 = BLACK, BorderSizePixel = 0, ZIndex = 8,
+	}, gui)
+
+	local cc = Fx.new("ColorCorrectionEffect", { Name = "EclipseBladeImpactCC", Enabled = false }, Lighting)
+
+	local function makeHighlight(character)
+		if not character then
+			return nil
+		end
+		return Fx.new("Highlight", {
+			Name = "EclipseBladeSilhouette",
+			Adornee = character,
+			DepthMode = Enum.HighlightDepthMode.AlwaysOnTop,
+			FillTransparency = 0,
+			OutlineTransparency = 0,
+			Enabled = false,
+		}, character)
+	end
+	local hlTarget = makeHighlight(ctx.target)
+	local hlAttacker = makeHighlight(ctx.attacker)
+
+	-----------------------------------------------------------------
+	-- pool di forme
+	-----------------------------------------------------------------
+	local pools = { ray = {}, pill = {} }
+	local used = { ray = 0, pill = 0 }
+
+	local function getRay()
+		used.ray = used.ray + 1
+		local f = pools.ray[used.ray]
+		if not f then
+			f = Fx.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), BorderSizePixel = 0, ZIndex = 3 }, canvas)
+			Fx.new("UIGradient", { Transparency = Fx.ns({ { 0, 1 }, { 0.4, 0 }, { 1, 0 } }) }, f)
+			pools.ray[used.ray] = f
+		end
+		f.Visible = true
+		return f
+	end
+
+	local function getPill()
+		used.pill = used.pill + 1
+		local f = pools.pill[used.pill]
+		if not f then
+			f = Fx.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), BorderSizePixel = 0, ZIndex = 4 }, canvas)
+			Fx.new("UICorner", { CornerRadius = UDim.new(1, 0) }, f)
+			pools.pill[used.pill] = f
+		end
+		f.Visible = true
+		return f
+	end
+
+	local glyph = Fx.new("TextLabel", {
+		Name = "Glyph",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		BackgroundTransparency = 1,
+		Font = Enum.Font.GothamBlack,
+		TextScaled = true,
+		Text = "",
+		Visible = false,
+		ZIndex = 4,
+	}, canvas)
+
+	local function resetPools()
+		used.ray = 0
+		used.pill = 0
+	end
+
+	local function hideUnused()
+		for i = used.ray + 1, #pools.ray do
+			pools.ray[i].Visible = false
+		end
+		for i = used.pill + 1, #pools.pill do
+			pools.pill[i].Visible = false
+		end
+	end
+
+	local function colorOf(name)
+		if name == "white" then
+			return WHITE
+		elseif name == "black" then
+			return BLACK
+		elseif name == "core" then
+			return palette.Core
+		elseif name == "edge" then
+			return palette.Edge
+		elseif name == "hot" then
+			return palette.Hot
+		elseif name == "dark" then
+			return palette.Dark
+		elseif name == "gold" then
+			return palette.Gold
+		end
+		return WHITE
+	end
+
+	-----------------------------------------------------------------
+	-- disegno
+	-----------------------------------------------------------------
+	local function drawRays(r, fx, fy, h)
+		local rng = Random.new(r.seed or 1)
+		local color = colorOf(r.col)
+		local n = r.n
+		for i = 1, n do
+			local angle = ((i - 1) + rng:NextNumber(-0.35, 0.35)) * (360 / n)
+			local inner = r.r0 * rng:NextNumber(0.7, 1.6) * h
+			local outer = r.r1 * h
+			local w = math.max(r.w * rng:NextNumber(0.5, 1.5) * h, 1)
+			local a = math.rad(angle)
+			local dx = math.cos(a)
+			local dy = math.sin(a)
+			-- spina lunga e sottile
+			local len = outer - inner
+			local f = getRay()
+			f.BackgroundColor3 = color
+			f.Rotation = angle
+			f.Size = UDim2.fromOffset(len, w)
+			f.Position = UDim2.fromOffset(fx + dx * (inner + len / 2), fy + dy * (inner + len / 2))
+			-- base larga verso il bordo dello schermo
+			local len2 = len * 0.45
+			local f2 = getRay()
+			f2.BackgroundColor3 = color
+			f2.Rotation = angle
+			f2.Size = UDim2.fromOffset(len2, w * 2.4)
+			f2.Position = UDim2.fromOffset(fx + dx * (outer - len2 / 2), fy + dy * (outer - len2 / 2))
+		end
+	end
+
+	local STREAK_LAYERS = { { 1, 0.28 }, { 0.72, 0.62 }, { 0.42, 1 } }
+
+	local function drawStreak(s, fx, fy, h)
+		local color = colorOf(s[6])
+		for i = 1, #STREAK_LAYERS do
+			local layer = STREAK_LAYERS[i]
+			local f = getPill()
+			f.BackgroundColor3 = color
+			f.Rotation = -s[3]
+			f.Size = UDim2.fromOffset(s[4] * layer[1] * h, math.max(s[5] * layer[2] * h, 1))
+			f.Position = UDim2.fromOffset(fx + s[1] * h, fy + s[2] * h)
+		end
+	end
+
+	local function drawBlob(b, fx, fy, h)
+		local f = getPill()
+		f.BackgroundColor3 = colorOf(b[4])
+		f.Rotation = 0
+		f.Size = UDim2.fromOffset(b[3] * 2 * h, b[3] * 2 * h)
+		f.Position = UDim2.fromOffset(fx + b[1] * h, fy + b[2] * h)
+	end
+
+	local function setHighlight(hl, fill, outline)
+		if not hl or not hl.Parent then
+			return
+		end
+		if not fill then
+			hl.Enabled = false
+			return
+		end
+		local c = colorOf(fill)
+		hl.FillColor = c
+		if outline then
+			hl.OutlineColor = colorOf(outline)
+		else
+			hl.OutlineColor = c
+		end
+		hl.Enabled = true
+	end
+
+	local function setWorld(mode)
+		local w = WORLD[mode]
+		if not w then
+			cc.Enabled = false
+			return
+		end
+		cc.Brightness = w.Brightness
+		cc.Contrast = w.Contrast
+		cc.Saturation = w.Saturation
+		cc.TintColor = w.TintColor
+		cc.Enabled = true
+	end
+
+	local function focusOf(seq)
+		local size = camera.ViewportSize
+		local which = seq.focus or "T"
+		if which == "C" then
+			return size.X / 2, size.Y / 2, size.Y
+		end
+		local p, onScreen = camera:WorldToViewportPoint(ctx.focusPoint(which))
+		if p.Z <= 0 then
+			return size.X / 2, size.Y / 2, size.Y
+		end
+		local x = math.clamp(p.X, size.X * 0.1, size.X * 0.9)
+		local y = math.clamp(p.Y, size.Y * 0.1, size.Y * 0.9)
+		return x, y, size.Y
+	end
+
+	local current = nil
+
+	local function render(seq, frame)
+		resetPools()
+		local reduced = config.ReducedFlashing
+		local fx, fy, h = focusOf(seq)
+
+		if reduced then
+			setWorld("tone")
+			setHighlight(hlTarget, nil)
+			setHighlight(hlAttacker, nil)
+		else
+			setWorld(frame.bg)
+			setHighlight(hlTarget, frame.fig, frame.out)
+			setHighlight(hlAttacker, frame.figA or frame.fig, frame.out)
+		end
+
+		if frame.flash then
+			veil.BackgroundColor3 = colorOf(frame.flash[1])
+			local alpha = frame.flash[2]
+			if reduced then
+				alpha = alpha * 0.35
+			end
+			veil.BackgroundTransparency = 1 - alpha
+		else
+			veil.BackgroundTransparency = 1
+		end
+
+		if frame.rays then
+			drawRays(frame.rays, fx, fy, h)
+		end
+		if frame.streaks then
+			for i = 1, #frame.streaks do
+				drawStreak(frame.streaks[i], fx, fy, h)
+			end
+		end
+		if frame.blobs then
+			for i = 1, #frame.blobs do
+				drawBlob(frame.blobs[i], fx, fy, h)
+			end
+		end
+		if frame.glyph and config.Kanji then
+			local g = frame.glyph
+			glyph.Text = g[1]
+			glyph.Position = UDim2.fromOffset(fx + g[2] * h, fy + g[3] * h)
+			glyph.Size = UDim2.fromOffset(g[4] * h, g[4] * h)
+			glyph.Rotation = g[5]
+			glyph.TextColor3 = colorOf(g[6])
+			glyph.Visible = true
+		else
+			glyph.Visible = false
+		end
+		hideUnused()
+	end
+
+	local function clear()
+		resetPools()
+		hideUnused()
+		glyph.Visible = false
+		veil.BackgroundTransparency = 1
+		cc.Enabled = false
+		setHighlight(hlTarget, nil)
+		setHighlight(hlAttacker, nil)
+		current = nil
+	end
+
+	-- Mostra il frame giusto della sequenza. elapsed = secondi dall'inizio della sequenza.
+	-- Ritorna l'offset di camera del frame (o nil).
+	function self.show(name, elapsed)
+		if not config.ImpactFrames then
+			return nil
+		end
+		local seq = Data.Sequences[name]
+		local frame = Data.frameAt(name, elapsed)
+		if not seq or not frame then
+			if current then
+				clear()
+			end
+			return nil
+		end
+		if frame ~= current then
+			current = frame
+			render(seq, frame)
+		end
+		return frame.cam
+	end
+
+	function self.hide()
+		if current then
+			clear()
+		end
+	end
+
+	-----------------------------------------------------------------
+	-- lampi "normali" e bande cinema (fuori dagli impact frame)
+	-----------------------------------------------------------------
+	local washState = { alpha = 0, decay = 1 }
+
+	function self.flash(colorName, alpha, dur)
+		if config.ReducedFlashing then
+			alpha = alpha * 0.3
+		end
+		wash.BackgroundColor3 = colorOf(colorName)
+		washState.alpha = alpha
+		washState.decay = alpha / math.max(dur, 0.01)
+		wash.BackgroundTransparency = 1 - alpha
+	end
+
+	local barState = { value = 0, target = 0, speed = 1 }
+
+	function self.setBars(amount, dur)
+		if not config.Letterbox then
+			return
+		end
+		barState.target = amount
+		barState.speed = math.abs(amount - barState.value) / math.max(dur, 0.01)
+	end
+
+	function self.update(dt)
+		if washState.alpha > 0 then
+			washState.alpha = math.max(0, washState.alpha - washState.decay * dt)
+			wash.BackgroundTransparency = 1 - washState.alpha
+		end
+		if barState.value ~= barState.target then
+			local step = barState.speed * dt
+			if barState.value < barState.target then
+				barState.value = math.min(barState.target, barState.value + step)
+			else
+				barState.value = math.max(barState.target, barState.value - step)
+			end
+			barTop.Size = UDim2.fromScale(1, barState.value)
+			barBottom.Size = UDim2.fromScale(1, barState.value)
+		end
+	end
+
+	function self.destroy()
+		gui:Destroy()
+		cc:Destroy()
+		if hlTarget then
+			hlTarget:Destroy()
+		end
+		if hlAttacker then
+			hlAttacker:Destroy()
+		end
+	end
+
+	return self
+end
+
+return ImpactFrames
+]]></ProtectedString>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="RBX5">
+          <Properties>
+            <string name="Name">RigAnimator</string>
+            <ProtectedString name="Source"><![CDATA[--[[
+	RigAnimator: animazione procedurale di un personaggio.
+	Scrive direttamente Motor6D.Transform a ogni frame (dopo l'Animator),
+	quindi non serve caricare nessuna animazione su Roblox.
+
+	Lo spostamento nello spazio passa dal giunto radice: l'HumanoidRootPart
+	resta fermo (ancorato dal server) e il corpo viene mosso solo visivamente.
+]]
+
+local RigAnimator = {}
+
+local rad = math.rad
+
+local MOTORS = {
+	W = "Waist",
+	N = "Neck",
+	RS = "RightShoulder",
+	RE = "RightElbow",
+	RW = "RightWrist",
+	LS = "LeftShoulder",
+	LE = "LeftElbow",
+	LW = "LeftWrist",
+	RH = "RightHip",
+	RK = "RightKnee",
+	RA = "RightAnkle",
+	LH = "LeftHip",
+	LK = "LeftKnee",
+	LA = "LeftAnkle",
+	G = "EclipseGrip",
+}
+
+local IDENTITY = CFrame.new()
+
+function RigAnimator.new(character)
+	local self = {}
+
+	local hrp = character:FindFirstChild("HumanoidRootPart")
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local motors = {}
+	local rootMotor = nil
+
+	local list = character:GetDescendants()
+	for i = 1, #list do
+		local d = list[i]
+		if d:IsA("Motor6D") then
+			if hrp and (d.Part0 == hrp or d.Part1 == hrp) then
+				rootMotor = d
+			else
+				motors[d.Name] = d
+			end
+		end
+	end
+
+	local isR15 = false
+	if humanoid and humanoid.RigType == Enum.HumanoidRigType.R15 then
+		isR15 = true
+	end
+
+	self.character = character
+	self.humanoid = humanoid
+	self.hrp = hrp
+	self.isR15 = isR15
+	self.valid = hrp ~= nil and rootMotor ~= nil
+
+	function self.register(name, motor)
+		motors[name] = motor
+	end
+
+	function self.part(name)
+		return character:FindFirstChild(name)
+	end
+
+	-- la mano destra (R15) o il braccio destro (R6)
+	function self.rightHand()
+		return character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm")
+	end
+
+	-- centro del busto, per camera ed effetti
+	function self.center()
+		local torso = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
+		if torso then
+			return torso.Position
+		end
+		if hrp then
+			return hrp.Position
+		end
+		return Vector3.new(0, 0, 0)
+	end
+
+	function self.alive()
+		if not character.Parent or not hrp or not hrp.Parent then
+			return false
+		end
+		if rootMotor == nil or rootMotor.Parent == nil then
+			return false
+		end
+		return true
+	end
+
+	-- rootCF = dove dovrebbe trovarsi l'HumanoidRootPart (mondo)
+	-- pose   = tabella giunto -> {x, y, z} in gradi
+	function self.apply(rootCF, pose)
+		if not self.alive() then
+			return
+		end
+		local c0 = rootMotor.C0
+		local t = c0:Inverse() * hrp.CFrame:Inverse() * rootCF * c0
+		if isR15 then
+			local ro = pose.Ro
+			if ro then
+				t = t * CFrame.fromEulerAnglesYXZ(rad(ro[1]), rad(ro[2]), rad(ro[3]))
+			end
+		end
+		rootMotor.Transform = t
+		if not isR15 then
+			-- R6: i giunti hanno assi diversi, muovo solo il corpo intero
+			local grip = motors.EclipseGrip
+			local g = pose.G
+			if grip and grip.Parent and g then
+				grip.Transform = CFrame.fromEulerAnglesYXZ(rad(g[1]), rad(g[2]), rad(g[3]))
+			end
+			return
+		end
+		for key, name in pairs(MOTORS) do
+			local m = motors[name]
+			local r = pose[key]
+			if m and r and m.Parent then
+				m.Transform = CFrame.fromEulerAnglesYXZ(rad(r[1]), rad(r[2]), rad(r[3]))
+			end
+		end
+	end
+
+	function self.reset()
+		if rootMotor and rootMotor.Parent then
+			rootMotor.Transform = IDENTITY
+		end
+		for _, m in pairs(motors) do
+			if m.Parent then
+				m.Transform = IDENTITY
+			end
+		end
+	end
+
+	return self
+end
+
+return RigAnimator
+]]></ProtectedString>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="RBX6">
+          <Properties>
+            <string name="Name">Shared</string>
+            <ProtectedString name="Source"><![CDATA[-- Accesso unico ai moduli condivisi (ReplicatedStorage.EclipseBlade)
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local root = ReplicatedStorage:WaitForChild("EclipseBlade")
+local shared = root:WaitForChild("Shared")
+
+local Shared = {}
+
+Shared.Root = root
+Shared.Config = require(shared:WaitForChild("Config"))
+Shared.Timeline = require(shared:WaitForChild("Timeline"))
+Shared.Choreography = require(shared:WaitForChild("Choreography"))
+Shared.ImpactFrameData = require(shared:WaitForChild("ImpactFrameData"))
+
+return Shared
+]]></ProtectedString>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="RBX7">
+          <Properties>
+            <string name="Name">SwordBuilder</string>
+            <ProtectedString name="Source"><![CDATA[--[[
+	SwordBuilder: costruisce la spada pezzo per pezzo (niente mesh da caricare).
+	La lama corre lungo -Z dell'impugnatura, il filo guarda verso -Y.
+
+	Ritorna un oggetto con:
+	  model, handle, grip (Motor6D), tip / base (Attachment), trail, light
+	  setAlpha(a)            0 = invisibile, 1 = visibile
+	  setGlow(k)             intensita' della luce
+	  setEnergy(length, w)   lama d'energia gigante (0 = spenta)
+	  destroy()
+]]
+
+local Fx = require(script.Parent.Fx)
+
+local SwordBuilder = {}
+
+local BLADE_START = 1.0
+local BLADE_LENGTH = 5.0
+local TIP_LENGTH = 1.1
+
+function SwordBuilder.build(ctx, rig)
+	local palette = ctx.palette
+	local hand = rig.rightHand()
+	if not hand then
+		return nil
+	end
+
+	local model = Fx.new("Model", { Name = "EclipseBladeSword" }, nil)
+	local parts = {}
+
+	local function piece(name, shape, size, offset, color, material, transparency)
+		local p
+		if shape == "Wedge" then
+			p = Instance.new("WedgePart")
+		else
+			p = Instance.new("Part")
+			p.Shape = Enum.PartType[shape]
+		end
+		p.Name = name
+		p.Size = size
+		p.Color = color
+		p.Material = material
+		p.Anchored = false
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.CastShadow = false
+		p.Massless = true
+		p.Transparency = 1
+		p.Parent = model
+		parts[#parts + 1] = { part = p, base = transparency or 0 }
+		return p, offset
+	end
+
+	local handle = piece("Handle", "Block", Vector3.new(0.24, 0.3, 1.5), CFrame.new(), palette.Dark, Enum.Material.Fabric, 0)
+	model.PrimaryPart = handle
+
+	local function attach(p, offset)
+		Fx.new("Weld", { Part0 = handle, Part1 = p, C0 = offset }, p)
+	end
+
+	local midZ = -(BLADE_START + BLADE_LENGTH / 2)
+
+	local pommel, o1 = piece("Pommel", "Ball", Vector3.new(0.44, 0.44, 0.44), CFrame.new(0, 0, 0.92), palette.Gold, Enum.Material.Metal, 0)
+	attach(pommel, o1)
+	local guard, o2 = piece("Guard", "Block", Vector3.new(0.32, 1.6, 0.28), CFrame.new(0, 0, -0.86), palette.Gold, Enum.Material.Metal, 0)
+	attach(guard, o2)
+	local gem, o3 = piece("Gem", "Ball", Vector3.new(0.4, 0.4, 0.4), CFrame.new(0, 0, -0.86), palette.Hot, Enum.Material.Neon, 0)
+	attach(gem, o3)
+	local blade, o4 = piece("Blade", "Block", Vector3.new(0.14, 0.78, BLADE_LENGTH), CFrame.new(0, 0, midZ), palette.Steel, Enum.Material.Metal, 0)
+	blade.Reflectance = 0.25
+	attach(blade, o4)
+	local tipPart, o5 = piece(
+		"Tip",
+		"Wedge",
+		Vector3.new(0.14, 0.78, TIP_LENGTH),
+		CFrame.new(0, 0, -(BLADE_START + BLADE_LENGTH + TIP_LENGTH / 2)),
+		palette.Steel,
+		Enum.Material.Metal,
+		0
+	)
+	tipPart.Reflectance = 0.25
+	attach(tipPart, o5)
+	local edge, o6 = piece(
+		"Edge",
+		"Block",
+		Vector3.new(0.17, 0.14, BLADE_LENGTH + TIP_LENGTH),
+		CFrame.new(0, -0.39, -(BLADE_START + (BLADE_LENGTH + TIP_LENGTH) / 2)),
+		palette.Edge,
+		Enum.Material.Neon,
+		0
+	)
+	attach(edge, o6)
+	local rune, o7 = piece("Rune", "Block", Vector3.new(0.17, 0.07, BLADE_LENGTH * 0.76), CFrame.new(0, 0.12, midZ + 0.4), palette.Core, Enum.Material.Neon, 0)
+	attach(rune, o7)
+
+	-- lama d'energia (spenta finche' non serve)
+	local energy = Instance.new("Part")
+	energy.Name = "Energy"
+	energy.Size = Vector3.new(0.5, 0.5, 0.5)
+	energy.Color = palette.Edge
+	energy.Material = Enum.Material.Neon
+	energy.Transparency = 1
+	energy.CanCollide = false
+	energy.CanQuery = false
+	energy.CanTouch = false
+	energy.CastShadow = false
+	energy.Massless = true
+	energy.Parent = model
+	local energyWeld = Fx.new("Weld", { Part0 = handle, Part1 = energy, C0 = CFrame.new(0, 0, -BLADE_START) }, energy)
+
+	local energyCore = Instance.new("Part")
+	energyCore.Name = "EnergyCore"
+	energyCore.Size = Vector3.new(0.3, 0.3, 0.3)
+	energyCore.Color = palette.Core
+	energyCore.Material = Enum.Material.Neon
+	energyCore.Transparency = 1
+	energyCore.CanCollide = false
+	energyCore.CanQuery = false
+	energyCore.CanTouch = false
+	energyCore.CastShadow = false
+	energyCore.Massless = true
+	energyCore.Parent = model
+	local energyCoreWeld = Fx.new("Weld", { Part0 = handle, Part1 = energyCore, C0 = CFrame.new(0, 0, -BLADE_START) }, energyCore)
+
+	-- attachment per scia ed effetti
+	local base = Fx.new("Attachment", { Name = "BladeBase", Position = Vector3.new(0, 0, -BLADE_START) }, handle)
+	local tip = Fx.new("Attachment", { Name = "BladeTip", Position = Vector3.new(0, 0, -(BLADE_START + BLADE_LENGTH + TIP_LENGTH)) }, handle)
+	local mid = Fx.new("Attachment", { Name = "BladeMid", Position = Vector3.new(0, 0, midZ) }, handle)
+
+	local trail = Fx.new("Trail", {
+		Attachment0 = base,
+		Attachment1 = tip,
+		Enabled = false,
+		Lifetime = 0.2,
+		MinLength = 0.05,
+		FaceCamera = false,
+		LightEmission = 1,
+		LightInfluence = 0,
+		Brightness = 4,
+		Color = Fx.cs(palette.Core, palette.Edge, palette.Hot),
+		Transparency = Fx.ns({ { 0, 0.05 }, { 0.6, 0.45 }, { 1, 1 } }),
+		WidthScale = Fx.ns({ { 0, 1 }, { 1, 0.25 } }),
+	}, handle)
+	if ctx.textures.Trail ~= "" then
+		trail.Texture = ctx.textures.Trail
+	end
+
+	local light = Fx.new("PointLight", { Color = palette.Edge, Brightness = 0, Range = 12, Shadows = false }, blade)
+
+	local aura = Fx.new("ParticleEmitter", {
+		Texture = ctx.textures.Spark,
+		Color = Fx.cs(palette.Core, palette.Edge),
+		Size = Fx.ns({ { 0, 0.35 }, { 1, 0 } }),
+		Transparency = Fx.ns({ { 0, 0.2 }, { 1, 1 } }),
+		Lifetime = NumberRange.new(0.3, 0.7),
+		Speed = NumberRange.new(0.5, 2.5),
+		SpreadAngle = Vector2.new(180, 180),
+		Rate = 0,
+		LightEmission = 1,
+		LightInfluence = 0,
+		Brightness = 3,
+		LockedToPart = false,
+	}, blade)
+
+	-- impugnatura: Motor6D animabile ("G" nelle pose)
+	local gripOffset = CFrame.new(0, -0.05, 0)
+	if not rig.isR15 then
+		gripOffset = CFrame.new(0, -1, 0)
+	end
+	local grip = Fx.new("Motor6D", { Name = "EclipseGrip", Part0 = hand, Part1 = handle, C0 = gripOffset }, hand)
+	rig.register("EclipseGrip", grip)
+
+	-- dentro al personaggio, cosi' le silhouette degli impact frames coprono anche la spada
+	model.Parent = rig.character
+
+	local sword = {
+		model = model,
+		handle = handle,
+		blade = blade,
+		grip = grip,
+		tip = tip,
+		base = base,
+		mid = mid,
+		trail = trail,
+		light = light,
+		aura = aura,
+		alpha = 0,
+		energyLength = 0,
+	}
+
+	function sword.setAlpha(a)
+		sword.alpha = a
+		for i = 1, #parts do
+			local entry = parts[i]
+			entry.part.Transparency = 1 - (1 - entry.base) * a
+		end
+		if a > 0.5 then
+			aura.Rate = 16
+		else
+			aura.Rate = 0
+		end
+	end
+
+	function sword.setGlow(k)
+		light.Brightness = k
+		light.Range = 10 + k * 3
+	end
+
+	function sword.setEnergy(length, width)
+		sword.energyLength = length
+		if length <= 0.05 then
+			energy.Transparency = 1
+			energyCore.Transparency = 1
+			return
+		end
+		local w = width or 2.4
+		energy.Size = Vector3.new(0.7, w, length)
+		energy.Transparency = 0.25
+		energyWeld.C0 = CFrame.new(0, 0, -(BLADE_START + length / 2))
+		energyCore.Size = Vector3.new(0.4, w * 0.4, length * 0.97)
+		energyCore.Transparency = 0
+		energyCoreWeld.C0 = CFrame.new(0, 0, -(BLADE_START + length * 0.97 / 2))
+	end
+
+	function sword.destroy()
+		rig.register("EclipseGrip", nil)
+		if grip.Parent then
+			grip:Destroy()
+		end
+		model:Destroy()
+	end
+
+	return sword
+end
+
+return SwordBuilder
+]]></ProtectedString>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="RBX8">
+          <Properties>
+            <string name="Name">Vfx</string>
+            <ProtectedString name="Source"><![CDATA[--[[
+	Vfx: tutti gli effetti sono costruiti da codice (zero asset da caricare).
+	Ogni funzione riceve "ctx" (il contesto della scena) e si ripulisce da sola.
+
+	ctx.folder            cartella dove vivono gli effetti
+	ctx.palette           colori (Config.Palette)
+	ctx.textures          texture (Config.Textures)
+	ctx.animate(d, f, e)  chiama f(alpha, dt) per d secondi, poi e()
+	ctx.after(d, f)       chiama f dopo d secondi
+	ctx.loop(f)           chiama f(dt) ogni frame finche' handle.stop non e' true
+	ctx.rng               Random
+	ctx.camPos()          posizione della camera
+]]
+
+local Fx = require(script.Parent.Fx)
+local Shared = require(script.Parent.Shared)
+local Timeline = Shared.Timeline
+
+local Vfx = {}
+
+local pi = math.pi
+local sin = math.sin
+local cos = math.cos
+local rad = math.rad
+local UP = Vector3.new(0, 1, 0)
+
+local NEON = Enum.Material.Neon
+
+---------------------------------------------------------------------
+-- utilita'
+---------------------------------------------------------------------
+
+local function beam(host, a0, a1, color, width0, width1, texture)
+	local b = Fx.new("Beam", {
+		Attachment0 = a0,
+		Attachment1 = a1,
+		FaceCamera = true,
+		Segments = 18,
+		Width0 = width0,
+		Width1 = width1,
+		LightEmission = 1,
+		LightInfluence = 0,
+		Brightness = 3,
+		Color = Fx.cs(color),
+		Transparency = Fx.ns(0),
+	}, host)
+	if texture and texture ~= "" then
+		b.Texture = texture
+		b.TextureSpeed = 3
+		b.TextureLength = 6
+	end
+	return b
+end
+
+-- punto e tangente su un arco nel piano XZ locale (0 gradi = davanti, cioe' -Z)
+local function arcFrame(r, theta, dirSign)
+	local s = sin(theta)
+	local c = cos(theta)
+	local pos = Vector3.new(r * s, 0, -r * c)
+	local tangent = Vector3.new(c * dirSign, 0, s * dirSign)
+	return CFrame.fromMatrix(pos, tangent, UP)
+end
+
+local function randomUnit(rng)
+	local v = Vector3.new(rng:NextNumber(-1, 1), rng:NextNumber(-1, 1), rng:NextNumber(-1, 1))
+	if v.Magnitude < 0.05 then
+		return UP
+	end
+	return v.Unit
+end
+Vfx.randomUnit = randomUnit
+
+---------------------------------------------------------------------
+-- FENDENTE A MEZZALUNA
+-- o.cf      centro e orientamento: l'arco sta nel piano XZ di cf, centrato su -Z
+-- o.arc     apertura in gradi          o.r0 / o.r1   raggio iniziale / finale
+-- o.width   spessore massimo           o.dur         durata
+-- o.color   colore del bordo (il cuore e' sempre bianco)
+---------------------------------------------------------------------
+function Vfx.crescent(ctx, o)
+	local cf = o.cf
+	local host = Fx.host(ctx.folder, cf)
+	local half = rad(o.arc or 180) / 2
+	local color = o.color or ctx.palette.Edge
+	local r0 = o.r0 or 3
+	local r1 = o.r1 or 6
+	local width = o.width or 2
+
+	-- lama piatta: spicchi neon sottili, larghi al centro e a punta ai lati
+	local SEGMENTS = 14
+	local step = (half * 2) / SEGMENTS
+	local layerDefs = {
+		{ color = color, width = 1.0, thick = 0.05 },
+		{ color = ctx.palette.Core, width = 0.42, thick = 0.09 },
+	}
+	local layers = {}
+	for i = 1, #layerDefs do
+		local d = layerDefs[i]
+		local segs = {}
+		for j = 1, SEGMENTS do
+			segs[j] = Fx.part(ctx.folder, "Block", Vector3.new(0.1, d.thick, 0.1), cf, d.color, NEON, 0)
+		end
+		layers[i] = { def = d, segs = segs }
+	end
+
+	-- filo luminoso sul bordo esterno (si vede anche quando la lama e' di taglio)
+	local kFactor = (4 / 3) * math.tan(half / 4)
+	local a0 = Fx.new("Attachment", nil, host)
+	local a1 = Fx.new("Attachment", nil, host)
+	local b0 = Fx.new("Attachment", nil, host)
+	local b1 = Fx.new("Attachment", nil, host)
+	local beamA = beam(host, a0, a1, ctx.palette.Core, 1, 0, ctx.textures.Slash)
+	local beamB = beam(host, b0, b1, ctx.palette.Core, 1, 0, ctx.textures.Slash)
+
+	local function place(r, w, tr)
+		for i = 1, #layers do
+			local l = layers[i]
+			for j = 1, SEGMENTS do
+				local theta = -half + (j - 0.5) * step
+				local u = theta / half
+				local taper = math.max(1 - u * u, 0) ^ 0.75
+				local sw = math.max(w * l.def.width * taper, 0.04)
+				local rr = math.max(r - sw / 2, 0.05)
+				local seg = l.segs[j]
+				seg.Size = Vector3.new(2 * r * math.tan(step / 2) * 1.04, l.def.thick, sw)
+				seg.CFrame = cf * arcFrame(rr, theta, 1)
+				seg.Transparency = tr
+			end
+		end
+		local k = r * kFactor
+		a0.CFrame = arcFrame(r, 0, 1)
+		a1.CFrame = arcFrame(r, half, 1)
+		b0.CFrame = arcFrame(r, 0, -1)
+		b1.CFrame = arcFrame(r, -half, -1)
+		local seq = Fx.ns(tr)
+		local bw = math.min(w * 0.22, 0.6)
+		beamA.CurveSize0 = k
+		beamA.CurveSize1 = k
+		beamB.CurveSize0 = k
+		beamB.CurveSize1 = k
+		beamA.Width0 = bw
+		beamB.Width0 = bw
+		beamA.Transparency = seq
+		beamB.Transparency = seq
+	end
+	place(r0, width, 0)
+	ctx.animate(o.dur or 0.3, function(a)
+		local e = Timeline.ease("quartOut", a)
+		local tr = 0
+		if a > 0.3 then
+			tr = (a - 0.3) / 0.7
+		end
+		place(Fx.lerp(r0, r1, e), width * (1 - a * a * 0.7), tr)
+	end, function()
+		host:Destroy()
+		for i = 1, #layers do
+			local segs = layers[i].segs
+			for j = 1, #segs do
+				segs[j]:Destroy()
+			end
+		end
+	end)
+	return host
+end
+
+---------------------------------------------------------------------
+-- LINEA DI TAGLIO dritta da p0 a p1 (affusolata alle punte)
+-- o.grow = secondi per distendersi, o.hold = secondi a piena forza, o.dur = totale
+---------------------------------------------------------------------
+function Vfx.line(ctx, o)
+	local p0 = o.p0
+	local p1 = o.p1
+	local mid = (p0 + p1) / 2
+	local host = Fx.host(ctx.folder, CFrame.new(mid))
+	local color = o.color or ctx.palette.Core
+	local aMid = Fx.new("Attachment", nil, host)
+	local aMid2 = Fx.new("Attachment", nil, host)
+	local a0 = Fx.new("Attachment", nil, host)
+	local a1 = Fx.new("Attachment", nil, host)
+	local width = o.width or 1
+	local beams = {
+		beam(host, aMid, a0, color, width, 0, nil),
+		beam(host, aMid2, a1, color, width, 0, nil),
+		beam(host, aMid, a0, ctx.palette.Core, width * 0.35, 0, nil),
+		beam(host, aMid2, a1, ctx.palette.Core, width * 0.35, 0, nil),
+	}
+	local half0 = p0 - mid
+	local half1 = p1 - mid
+	local dur = o.dur or 0.4
+	local grow = o.grow or 0.05
+	local hold = o.hold or 0
+	ctx.animate(dur, function(a)
+		local t = a * dur
+		local g = Fx.clamp01(t / grow)
+		a0.Position = half0 * g
+		a1.Position = half1 * g
+		local fade = 0
+		if t > grow + hold then
+			fade = Fx.clamp01((t - grow - hold) / math.max(dur - grow - hold, 0.01))
+		end
+		local seq = Fx.ns(fade)
+		for i = 1, #beams do
+			local scale = 1
+			if i > 2 then
+				scale = 0.35
+			end
+			beams[i].Width0 = width * scale * (1 - fade * 0.8)
+			beams[i].Transparency = seq
+		end
+	end, function()
+		host:Destroy()
+	end)
+	return host
+end
+
+---------------------------------------------------------------------
+-- ANELLO / ONDA D'URTO (24 segmenti al neon nel piano XZ di o.cf)
+---------------------------------------------------------------------
+function Vfx.ring(ctx, o)
+	local n = o.segments or 24
+	local color = o.color or ctx.palette.Core
+	local segs = {}
+	for i = 1, n do
+		segs[i] = Fx.part(ctx.folder, "Block", Vector3.new(0.1, 0.1, 0.1), o.cf, color, NEON, 0)
+	end
+	local step = (2 * pi) / n
+	local tanStep = math.tan(pi / n)
+	local thickness = o.thickness or 0.7
+	local height = o.height or 0.25
+	local easeName = o.ease or "quartOut"
+	ctx.animate(o.dur or 0.5, function(a)
+		local e = Timeline.ease(easeName, a)
+		local r = Fx.lerp(o.r0, o.r1, e)
+		local th = math.max(thickness * (1 - a), 0.03)
+		local len = math.max(2 * r * tanStep * 1.06, 0.05)
+		local tr = a * a
+		for i = 1, n do
+			local p = segs[i]
+			p.Size = Vector3.new(len, height, th)
+			p.CFrame = o.cf * CFrame.Angles(0, (i - 1) * step, 0) * CFrame.new(0, 0, -r)
+			p.Transparency = tr
+		end
+	end, function()
+		for i = 1, n do
+			segs[i]:Destroy()
+		end
+	end)
+end
+
+---------------------------------------------------------------------
+-- PILASTRO DI LUCE
+---------------------------------------------------------------------
+function Vfx.pillar(ctx, o)
+	local height = o.height or 150
+	local base = o.pos
+	local cf = CFrame.new(base + Vector3.new(0, height / 2, 0)) * CFrame.Angles(0, 0, pi / 2)
+	local defs = {
+		{ color = ctx.palette.Core, scale = 0.45, tr = 0 },
+		{ color = o.color or ctx.palette.Edge, scale = 1.0, tr = 0.35 },
+		{ color = ctx.palette.Hot, scale = 1.35, tr = 0.72 },
+	}
+	local parts = {}
+	for i = 1, #defs do
+		parts[i] = Fx.part(ctx.folder, "Cylinder", Vector3.new(height, 0.1, 0.1), cf, defs[i].color, NEON, defs[i].tr)
+	end
+	local d = (o.radius or 4) * 2
+	ctx.animate(o.dur or 0.8, function(a)
+		local s
+		if a < 0.1 then
+			s = Timeline.ease("quartOut", a / 0.1)
+		elseif a < 0.5 then
+			s = 1 + 0.06 * sin(a * 60)
+		else
+			s = 1 - Timeline.ease("quadIn", (a - 0.5) / 0.5)
+		end
+		for i = 1, #parts do
+			local w = math.max(d * defs[i].scale * s, 0.05)
+			parts[i].Size = Vector3.new(height, w, w)
+			if a > 0.5 then
+				parts[i].Transparency = Fx.lerp(defs[i].tr, 1, (a - 0.5) / 0.5)
+			end
+		end
+	end, function()
+		for i = 1, #parts do
+			parts[i]:Destroy()
+		end
+	end)
+end
+
+---------------------------------------------------------------------
+-- FULMINE a zig-zag da p0 a p1 (si ridisegna a ogni sfarfallio)
+---------------------------------------------------------------------
+function Vfx.bolt(ctx, o)
+	local n = o.segments or 10
+	local color = o.color or ctx.palette.Core
+	local thickness = o.thickness or 0.6
+	local jitter = o.jitter or 2
+	local flickers = o.flickers or 3
+	local rng = ctx.rng
+	local parts = {}
+	for i = 1, n do
+		parts[i] = Fx.part(ctx.folder, "Block", Vector3.new(0.1, 0.1, 0.1), CFrame.new(o.p0), color, NEON, 0)
+	end
+	local function redraw(th)
+		local prev = o.p0
+		local delta = o.p1 - o.p0
+		for i = 1, n do
+			local nextPoint
+			if i == n then
+				nextPoint = o.p1
+			else
+				local a = i / n
+				nextPoint = o.p0 + delta * a + randomUnit(rng) * (jitter * sin(a * pi) + jitter * 0.25)
+			end
+			local len = (nextPoint - prev).Magnitude
+			if len > 0.01 then
+				parts[i].Size = Vector3.new(th, th, len)
+				parts[i].CFrame = CFrame.lookAt((prev + nextPoint) / 2, nextPoint)
+			end
+			prev = nextPoint
+		end
+	end
+	local last = -1
+	ctx.animate(o.dur or 0.25, function(a)
+		local idx = math.floor(a * flickers)
+		local th = math.max(thickness * (1 - a * 0.8), 0.04)
+		if idx ~= last then
+			last = idx
+			redraw(th)
+		end
+		for i = 1, n do
+			parts[i].Transparency = a * a
+		end
+	end, function()
+		for i = 1, n do
+			parts[i]:Destroy()
+		end
+	end)
+end
+
+---------------------------------------------------------------------
+-- PARTICELLE: esplosione singola
+-- o.cf (l'asse Y di cf e' la direzione di emissione) oppure o.pos
+---------------------------------------------------------------------
+function Vfx.burst(ctx, o)
+	local cf = o.cf or CFrame.new(o.pos)
+	local host = Fx.host(ctx.folder, cf)
+	local life = o.life or { 0.3, 0.6 }
+	local speed = o.speed or { 10, 30 }
+	local spread = o.spread or 180
+	local color = o.color or ctx.palette.Core
+	if typeof(color) == "Color3" then
+		color = Fx.cs(color)
+	end
+	local size = o.size or { { 0, 1 }, { 1, 0 } }
+	local emitter = Fx.new("ParticleEmitter", {
+		Enabled = false,
+		Texture = o.texture or ctx.textures.Spark,
+		Color = color,
+		Size = Fx.ns(size),
+		Transparency = Fx.ns(o.transparency or { { 0, 0 }, { 0.6, 0.2 }, { 1, 1 } }),
+		Lifetime = NumberRange.new(life[1], life[2]),
+		Speed = NumberRange.new(speed[1], speed[2]),
+		SpreadAngle = Vector2.new(spread, spread),
+		Rotation = NumberRange.new(0, 360),
+		RotSpeed = NumberRange.new(-(o.rotSpeed or 120), o.rotSpeed or 120),
+		Acceleration = o.accel or Vector3.new(0, 0, 0),
+		Drag = o.drag or 2,
+		LightEmission = o.emission or 1,
+		LightInfluence = 0,
+		Brightness = o.brightness or 2,
+		ZOffset = o.zoffset or 0,
+		EmissionDirection = Enum.NormalId.Top,
+	}, host)
+	if o.flat then
+		emitter.Orientation = Enum.ParticleOrientation.VelocityPerpendicular
+	end
+	emitter:Emit(o.count or 20)
+	ctx.after(life[2] + 0.2, function()
+		host:Destroy()
+	end)
+	return emitter
+end
+
+-- scintille veloci
+function Vfx.sparks(ctx, pos, direction, count, color)
+	local cf = CFrame.new(pos)
+	local spread = 180
+	if direction then
+		cf = CFrame.lookAt(pos, pos + direction) * CFrame.Angles(-pi / 2, 0, 0)
+		spread = 38
+	end
+	return Vfx.burst(ctx, {
+		cf = cf,
+		count = count or 30,
+		color = Fx.cs(ctx.palette.Core, color or ctx.palette.Edge),
+		size = { { 0, 0.55 }, { 0.3, 0.35 }, { 1, 0 } },
+		life = { 0.18, 0.5 },
+		speed = { 35, 95 },
+		spread = spread,
+		drag = 4,
+		brightness = 4,
+	})
+end
+
+-- polvere / fumo
+function Vfx.dust(ctx, pos, count, scale, color)
+	scale = scale or 1
+	return Vfx.burst(ctx, {
+		cf = CFrame.new(pos),
+		count = count or 14,
+		texture = ctx.textures.Smoke,
+		color = color or Color3.fromRGB(150, 140, 160),
+		size = { { 0, 1.5 * scale }, { 0.4, 4.5 * scale }, { 1, 6 * scale } },
+		transparency = { { 0, 0.35 }, { 0.5, 0.6 }, { 1, 1 } },
+		life = { 0.6, 1.3 },
+		speed = { 4 * scale, 16 * scale },
+		spread = 80,
+		drag = 3,
+		emission = 0,
+		brightness = 1,
+		rotSpeed = 40,
+	})
+end
+
+-- lampo (sprite grande e brevissimo)
+function Vfx.flash(ctx, pos, size, color)
+	return Vfx.burst(ctx, {
+		cf = CFrame.new(pos),
+		count = 2,
+		texture = ctx.textures.Flash,
+		color = color or ctx.palette.Core,
+		size = { { 0, size * 0.4 }, { 0.2, size }, { 1, size * 1.3 } },
+		transparency = { { 0, 0 }, { 0.3, 0.1 }, { 1, 1 } },
+		life = { 0.14, 0.22 },
+		speed = { 0, 0.1 },
+		spread = 180,
+		brightness = 6,
+		zoffset = 2,
+		rotSpeed = 0,
+	})
+end
+
+-- onda d'urto piatta (texture) sul piano di cf
+function Vfx.shock(ctx, cf, size, color)
+	return Vfx.burst(ctx, {
+		cf = cf,
+		count = 1,
+		texture = ctx.textures.Shockwave,
+		color = color or ctx.palette.Core,
+		size = { { 0, size * 0.1 }, { 1, size } },
+		transparency = { { 0, 0 }, { 0.5, 0.3 }, { 1, 1 } },
+		life = { 0.4, 0.5 },
+		speed = { 0.01, 0.02 },
+		spread = 0,
+		brightness = 4,
+		flat = true,
+		rotSpeed = 0,
+	})
+end
+
+-- emettitore continuo attaccato a una parte (aura). Ritorna l'emettitore.
+function Vfx.stream(ctx, part, o)
+	local life = o.life or { 0.6, 1.2 }
+	local speed = o.speed or { 3, 8 }
+	local emitter = Fx.new("ParticleEmitter", {
+		Texture = o.texture or ctx.textures.Spark,
+		Color = Fx.cs(o.color or ctx.palette.Edge, o.color2 or ctx.palette.Hot),
+		Size = Fx.ns(o.size or { { 0, 0.7 }, { 1, 0 } }),
+		Transparency = Fx.ns({ { 0, 0.1 }, { 1, 1 } }),
+		Lifetime = NumberRange.new(life[1], life[2]),
+		Speed = NumberRange.new(speed[1], speed[2]),
+		SpreadAngle = Vector2.new(o.spread or 25, o.spread or 25),
+		Rate = o.rate or 30,
+		Acceleration = o.accel or Vector3.new(0, 6, 0),
+		LightEmission = 1,
+		LightInfluence = 0,
+		Brightness = 3,
+		EmissionDirection = Enum.NormalId.Top,
+	}, part)
+	return emitter
+end
+
+function Vfx.stopStream(ctx, emitter, linger)
+	if emitter and emitter.Parent then
+		emitter.Enabled = false
+		ctx.after(linger or 1.5, function()
+			emitter:Destroy()
+		end)
+	end
+end
+
+---------------------------------------------------------------------
+-- LUCE che si spegne
+---------------------------------------------------------------------
+function Vfx.light(ctx, pos, color, brightness, range, dur)
+	local host = Fx.host(ctx.folder, CFrame.new(pos))
+	local light = Fx.new("PointLight", {
+		Color = color or ctx.palette.Edge,
+		Brightness = brightness or 6,
+		Range = range or 30,
+		Shadows = false,
+	}, host)
+	local b0 = brightness or 6
+	ctx.animate(dur or 0.4, function(a)
+		light.Brightness = b0 * (1 - a) * (1 - a)
+	end, function()
+		host:Destroy()
+	end)
+end
+
+---------------------------------------------------------------------
+-- DETRITI: rocce che volano (balistica fatta a mano, niente fisica)
+---------------------------------------------------------------------
+function Vfx.debris(ctx, o)
+	local rng = ctx.rng
+	local count = o.count or 16
+	local power = o.power or 40
+	local groundY = o.pos.Y
+	local rocks = {}
+	for i = 1, count do
+		local s = rng:NextNumber(0.5, 1.9) * (o.scale or 1)
+		local shape = "Block"
+		if i % 3 == 0 then
+			shape = "Wedge"
+		end
+		local ang = rng:NextNumber(0, 2 * pi)
+		local out = rng:NextNumber(0.25, 1)
+		local p = Fx.part(
+			ctx.folder,
+			shape,
+			Vector3.new(s, s * rng:NextNumber(0.5, 1), s * rng:NextNumber(0.7, 1.3)),
+			CFrame.new(o.pos),
+			o.color or Color3.fromRGB(90, 85, 100),
+			o.material or Enum.Material.Slate,
+			0
+		)
+		rocks[i] = {
+			part = p,
+			size = p.Size,
+			pos = o.pos + Vector3.new(cos(ang), 0, sin(ang)) * rng:NextNumber(0.5, 3),
+			vel = Vector3.new(cos(ang) * out * power * 0.55, rng:NextNumber(0.5, 1) * power, sin(ang) * out * power * 0.55),
+			axis = randomUnit(rng),
+			spin = rng:NextNumber(4, 14),
+			angle = rng:NextNumber(0, 6),
+			rest = false,
+		}
+	end
+	local gravity = Vector3.new(0, -130, 0)
+	local dur = o.dur or 1.6
+	ctx.animate(dur, function(a, dt)
+		for i = 1, count do
+			local r = rocks[i]
+			if not r.rest then
+				r.vel = r.vel + gravity * dt
+				r.pos = r.pos + r.vel * dt
+				r.angle = r.angle + r.spin * dt
+				if r.pos.Y < groundY + 0.3 and r.vel.Y < 0 then
+					r.pos = Vector3.new(r.pos.X, groundY + 0.3, r.pos.Z)
+					r.rest = true
+				end
+				r.part.CFrame = CFrame.new(r.pos) * CFrame.fromAxisAngle(r.axis, r.angle)
+			end
+			if a > 0.7 then
+				local k = 1 - (a - 0.7) / 0.3
+				r.part.Size = r.size * math.max(k, 0.02)
+			end
+		end
+	end, function()
+		for i = 1, count do
+			rocks[i].part:Destroy()
+		end
+	end)
+end
+
+---------------------------------------------------------------------
+-- CRATERE: lastre di roccia che si sollevano a corona. Resta fino a fine scena.
+---------------------------------------------------------------------
+function Vfx.crater(ctx, o)
+	local rng = ctx.rng
+	local count = o.count or 14
+	local radius = o.radius or 7
+	local slabs = {}
+	for i = 1, count do
+		local ang = (i / count) * 2 * pi + rng:NextNumber(-0.15, 0.15)
+		local w = rng:NextNumber(2.2, 3.8)
+		local h = rng:NextNumber(0.7, 1.5)
+		local len = rng:NextNumber(3, 5.5)
+		local r = radius * rng:NextNumber(0.8, 1.1)
+		local tilt = rad(rng:NextNumber(24, 48))
+		local base = CFrame.new(o.pos) * CFrame.Angles(0, ang, 0) * CFrame.new(0, 0, -r)
+		local p = Fx.part(
+			ctx.folder,
+			"Block",
+			Vector3.new(w, h, len),
+			base,
+			o.color or Color3.fromRGB(80, 76, 92),
+			o.material or Enum.Material.Slate,
+			0
+		)
+		slabs[i] = { part = p, base = base, tilt = tilt, roll = rad(rng:NextNumber(-14, 14)) }
+	end
+	-- fondo scuro del cratere
+	local scorch = Fx.part(
+		ctx.folder,
+		"Cylinder",
+		Vector3.new(0.12, radius * 1.7, radius * 1.7),
+		CFrame.new(o.pos + Vector3.new(0, 0.07, 0)) * CFrame.Angles(0, 0, pi / 2),
+		ctx.palette.Dark,
+		Enum.Material.Slate,
+		0.15
+	)
+	ctx.animate(0.16, function(a)
+		local e = Timeline.ease("backOut", a)
+		for i = 1, count do
+			local s = slabs[i]
+			-- l'asse X locale punta lungo la circonferenza: inclinando su X la lastra si alza verso l'esterno
+			s.part.CFrame = s.base * CFrame.new(0, -1.2 + 1.5 * e, 0) * CFrame.Angles(-s.tilt * e, 0, s.roll)
+		end
+	end, nil)
+	return { slabs = slabs, scorch = scorch }
+end
+
+---------------------------------------------------------------------
+-- IMMAGINE RESIDUA di un personaggio (copia al neon che svanisce)
+---------------------------------------------------------------------
+function Vfx.afterimage(ctx, character, color, dur)
+	if not character or not character.Parent then
+		return
+	end
+	local ghosts = {}
+	local list = character:GetDescendants()
+	for i = 1, #list do
+		local d = list[i]
+		if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" and d.Transparency < 0.95 then
+			local g = d:Clone()
+			g:ClearAllChildren()
+			g.Anchored = true
+			g.CanCollide = false
+			g.CanQuery = false
+			g.CanTouch = false
+			g.CastShadow = false
+			g.Material = NEON
+			g.Color = color or ctx.palette.Edge
+			g.Transparency = 0.35
+			g.CFrame = d.CFrame
+			g.Parent = ctx.folder
+			ghosts[#ghosts + 1] = g
+		end
+	end
+	ctx.animate(dur or 0.3, function(a)
+		local tr = 0.35 + 0.65 * a
+		for i = 1, #ghosts do
+			ghosts[i].Transparency = tr
+		end
+	end, function()
+		for i = 1, #ghosts do
+			ghosts[i]:Destroy()
+		end
+	end)
+end
+
+---------------------------------------------------------------------
+-- BAGLIORE A STELLA (il "ting" sulla lama)
+---------------------------------------------------------------------
+function Vfx.glint(ctx, pos, size, dur, color)
+	local face = CFrame.lookAt(pos, ctx.camPos())
+	local bars = {}
+	local angles = { 0, 90, 45, -45 }
+	local scales = { 1, 0.8, 0.4, 0.4 }
+	for i = 1, #angles do
+		bars[i] = Fx.part(ctx.folder, "Block", Vector3.new(0.1, 0.1, 0.1), face, color or ctx.palette.Core, NEON, 0)
+	end
+	ctx.animate(dur or 0.3, function(a)
+		local s
+		if a < 0.25 then
+			s = Timeline.ease("quartOut", a / 0.25)
+		else
+			s = 1 - (a - 0.25) / 0.75
+		end
+		for i = 1, #bars do
+			local len = math.max(size * scales[i] * s, 0.05)
+			bars[i].Size = Vector3.new(len, math.max(0.16 * s * scales[i], 0.02), 0.05)
+			bars[i].CFrame = face * CFrame.Angles(0, 0, rad(angles[i] + a * 40))
+		end
+	end, function()
+		for i = 1, #bars do
+			bars[i]:Destroy()
+		end
+	end)
+	Vfx.light(ctx, pos, color or ctx.palette.Core, 5, 18, dur or 0.3)
+end
+
+---------------------------------------------------------------------
+-- CONVERGENZA: strisce di energia che volano verso un punto
+-- o.getPos = funzione che ritorna il centro (cosi' segue la spada)
+---------------------------------------------------------------------
+function Vfx.converge(ctx, o)
+	local rng = ctx.rng
+	local count = o.count or 20
+	local radius = o.radius or 8
+	local dur = o.dur or 0.6
+	local streaks = {}
+	for i = 1, count do
+		local dir = randomUnit(rng)
+		if o.flatten then
+			dir = Vector3.new(dir.X, math.abs(dir.Y) * 0.35, dir.Z).Unit
+		end
+		local color = ctx.palette.Edge
+		if i % 3 == 0 then
+			color = ctx.palette.Core
+		elseif i % 3 == 1 then
+			color = ctx.palette.Hot
+		end
+		streaks[i] = {
+			part = Fx.part(ctx.folder, "Block", Vector3.new(0.1, 0.1, 0.1), CFrame.new(o.getPos()), o.color or color, NEON, 1),
+			dir = dir,
+			start = rng:NextNumber(0, 0.6),
+			span = rng:NextNumber(0.25, 0.4),
+			len = rng:NextNumber(1.5, 4),
+			dist = radius * rng:NextNumber(0.7, 1.2),
+		}
+	end
+	ctx.animate(dur, function(a)
+		local center = o.getPos()
+		for i = 1, count do
+			local s = streaks[i]
+			local x = (a - s.start) / s.span
+			if x <= 0 or x >= 1 then
+				s.part.Transparency = 1
+			else
+				local e = x * x
+				local d = s.dist * (1 - e)
+				local len = s.len * (1 - e * 0.7)
+				local p = center + s.dir * (d + len / 2)
+				s.part.Size = Vector3.new(0.12, 0.12, len)
+				s.part.CFrame = CFrame.lookAt(p, center)
+				s.part.Transparency = 0.1
+			end
+		end
+	end, function()
+		for i = 1, count do
+			streaks[i].part:Destroy()
+		end
+	end)
+end
+
+---------------------------------------------------------------------
+-- ECLISSI: disco nero + corona + raggi, sempre rivolta alla camera
+---------------------------------------------------------------------
+function Vfx.eclipse(ctx, o)
+	local pos = o.pos
+	local radius = o.radius or 11
+	local rng = ctx.rng
+	local disc = Fx.part(ctx.folder, "Ball", Vector3.new(1, 1, 1), CFrame.new(pos), Color3.new(0, 0, 0), Enum.Material.SmoothPlastic, 0)
+	local corona = Fx.part(ctx.folder, "Cylinder", Vector3.new(0.3, 1, 1), CFrame.new(pos), ctx.palette.Core, NEON, 0)
+	local halo = Fx.part(ctx.folder, "Cylinder", Vector3.new(0.2, 1, 1), CFrame.new(pos), ctx.palette.Edge, NEON, 0.55)
+	local rays = {}
+	for i = 1, 12 do
+		rays[i] = {
+			part = Fx.part(ctx.folder, "Block", Vector3.new(0.1, 0.1, 0.1), CFrame.new(pos), ctx.palette.Core, NEON, 0.2),
+			angle = (i / 12) * 2 * pi + rng:NextNumber(-0.1, 0.1),
+			len = rng:NextNumber(0.5, 1.5),
+			phase = rng:NextNumber(0, 6),
+		}
+	end
+	local light = Fx.new("PointLight", { Color = ctx.palette.Edge, Brightness = 2, Range = 60, Shadows = false }, disc)
+	local state = { grow = 0, time = 0, shatter = -1, spin = 0.25 }
+	local handle
+	handle = ctx.loop(function(dt)
+		state.time = state.time + dt
+		state.grow = math.min(state.grow + dt / 0.9, 1)
+		local g = Timeline.ease("quartOut", state.grow)
+		local r = radius * g
+		local fade = 0
+		if state.shatter >= 0 then
+			state.shatter = state.shatter + dt / 0.35
+			fade = math.min(state.shatter, 1)
+			r = r * (1 + fade * 0.9)
+		end
+		local face = CFrame.lookAt(pos, ctx.camPos())
+		local d = math.max(r * 2, 0.1)
+		disc.Size = Vector3.new(d, d, d)
+		disc.CFrame = face
+		disc.Transparency = fade
+		local flat = face * CFrame.Angles(0, pi / 2, 0)
+		local pulse = 1 + 0.03 * sin(state.time * 9)
+		corona.Size = Vector3.new(0.3, d * 1.16 * pulse, d * 1.16 * pulse)
+		corona.CFrame = flat
+		corona.Transparency = fade
+		halo.Size = Vector3.new(0.2, d * 1.6 * pulse, d * 1.6 * pulse)
+		halo.CFrame = flat + face.LookVector * -0.4
+		halo.Transparency = 0.55 + 0.45 * fade
+		light.Brightness = 2 * (1 - fade)
+		for i = 1, #rays do
+			local ray = rays[i]
+			local len = math.max(r * ray.len * (0.8 + 0.3 * sin(state.time * 5 + ray.phase)), 0.05)
+			ray.part.Size = Vector3.new(math.max(0.3 * g, 0.03), len, 0.15)
+			ray.part.CFrame = face * CFrame.Angles(0, 0, ray.angle + state.time * state.spin) * CFrame.new(0, r * 1.2 + len / 2, 0.3)
+			ray.part.Transparency = 0.2 + 0.8 * fade
+		end
+		if fade >= 1 then
+			handle.stop = true
+			disc:Destroy()
+			corona:Destroy()
+			halo:Destroy()
+			for i = 1, #rays do
+				rays[i].part:Destroy()
+			end
+		end
+	end)
+	local api = {}
+	function api.shatter()
+		if state.shatter < 0 then
+			state.shatter = 0
+		end
+	end
+	function api.setSpin(v)
+		state.spin = v
+	end
+	return api
+end
+
+return Vfx
+]]></ProtectedString>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+    <Item class="Folder" referent="RBX15">
+      <Properties>
+        <string name="Name">Shared</string>
+      </Properties>
+      <Item class="ModuleScript" referent="RBX11">
+        <Properties>
+          <string name="Name">Choreography</string>
+          <ProtectedString name="Source"><![CDATA[--[[
+	COREOGRAFIA - "Eclipse Blade"
+	Dati puri: pose, spostamenti, camera, eventi. Niente API Roblox.
+
+	Spazio "stage": l'origine e' il bersaglio a terra. L'attaccante parte a z = +14
+	e guarda verso -Z (cioe' verso il bersaglio). y = altezza dei piedi da terra.
+
+	Pose: per ogni giunto {x, y, z} in gradi (rig R15).
+	  x+ = alza in avanti / piega indietro il busto     y+ = ruota a sinistra     z+ = apre verso destra
+	Giunti: Ro (bacino), W (vita), N (collo), RS/RE/RW (spalla/gomito/polso destro),
+	        LS/LE/LW, RH/RK/RA (anca/ginocchio/caviglia destra), LH/LK/LA,
+	        G (impugnatura della spada), Off (spostamento {x, y, z} del bacino in studs)
+
+	I tempi sono in "tempo coreografia": gli impact frames fermano il tempo (hitstop)
+	e allungano la durata reale.
+]]
+
+local Choreography = {}
+
+---------------------------------------------------------------------
+-- BATTUTE
+---------------------------------------------------------------------
+local B = {
+	strike = 0.75, -- il fulmine consegna la spada
+	stance = 1.35, -- posizione di iai
+	dash = 1.95, -- scatto
+	hit1 = 2.07, -- taglio passante
+	hit2 = 2.50, -- taglio in rotazione
+	hit3 = 2.85, -- fendente diagonale
+	launch = 3.30, -- montante
+	leap = 3.74, -- salto
+	flurry = { 3.95, 4.10, 4.25, 4.40, 4.55, 4.70 }, -- raffica in aria
+	rise = 4.85, -- lama d'energia
+	slam = 5.40, -- schianto
+	crash = 5.50, -- impatto a terra
+	land = 5.90, -- atterraggio
+	charge = 6.15, -- carica finale + eclissi
+	peak = 7.25, -- la carica si chiude
+	iaiGo = 7.60, -- scatto finale
+	iai = 7.63, -- il taglio
+	iaiEnd = 7.70,
+	flick = 8.38, -- scrollata della lama
+	final = 8.70, -- i tagli esplodono
+	dissolve = 9.90, -- la spada svanisce
+	release = 10.25, -- la camera torna al giocatore
+	finish = 10.60,
+}
+Choreography.Beats = B
+Choreography.Duration = B.finish
+
+Choreography.Joints = {
+	"Ro", "W", "N", "RS", "RE", "RW", "LS", "LE", "LW", "RH", "RK", "RA", "LH", "LK", "LA", "G", "Off",
+}
+
+-- posizioni chiave nello stage
+Choreography.StartZ = 14
+local START = { 0, 0, 14 }
+local AIR = { 0, 16.8, 0 } -- dove resta sospeso il bersaglio
+Choreography.AirPoint = AIR
+Choreography.EclipsePoint = { 0, 34, -46 }
+Choreography.EndAttacker = { -1.5, 0, -10 }
+Choreography.EndTarget = { 0, 0, 1.4 }
+
+---------------------------------------------------------------------
+-- POSE ATTACCANTE
+---------------------------------------------------------------------
+local function mix(base, over)
+	local out = {}
+	for k, v in pairs(base) do
+		out[k] = v
+	end
+	for k, v in pairs(over) do
+		out[k] = v
+	end
+	return out
+end
+
+local A = {}
+
+A.idle = {
+	RS = { 0, 0, 8 }, RE = { 10, 0, 0 }, LS = { 0, 0, -8 }, LE = { 10, 0, 0 },
+	RH = { 0, 0, 4 }, LH = { 0, 0, -4 }, G = { -30, 0, 0 },
+}
+
+-- braccio al cielo, sguardo in alto
+A.reach = {
+	Ro = { 4, 0, 0 }, W = { 10, 0, 0 }, N = { 24, 0, 0 },
+	RS = { 176, 0, 6 }, RE = { 4, 0, 0 }, G = { -90, 0, 0 },
+	LS = { -22, 0, -28 }, LE = { 22, 0, 0 },
+	RH = { -6, 0, 7 }, LH = { 10, 0, -7 }, LK = { -12, 0, 0 },
+	Off = { 0, 0.03, 0 },
+}
+
+-- il fulmine colpisce: le ginocchia cedono un attimo
+A.catch = mix(A.reach, {
+	W = { -4, 0, 0 }, N = { 12, 0, 0 }, RS = { 170, 0, 4 }, RE = { 18, 0, 0 },
+	RH = { 22, 0, 8 }, RK = { -44, 0, 0 }, RA = { 18, 0, 0 },
+	LH = { 26, 0, -8 }, LK = { -50, 0, 0 }, LA = { 20, 0, 0 },
+	Off = { 0, -0.11, 0 },
+})
+
+-- la spada scende in un arco davanti al corpo
+A.flourish = {
+	W = { -6, -18, 0 }, N = { 0, 12, 0 },
+	RS = { 78, -10, 12 }, RE = { 12, 0, 0 }, G = { -50, 0, 0 },
+	LS = { 8, 0, -22 }, LE = { 30, 0, 0 },
+	RH = { 14, 0, 9 }, RK = { -22, 0, 0 }, LH = { -10, 0, -9 }, LK = { -14, 0, 0 },
+	Off = { 0, 0.11, 0 },
+}
+
+-- iai: accovacciato, spada al fianco sinistro, punta dietro
+A.iai = {
+	Ro = { -14, 0, 0 }, W = { -22, 42, 0 }, N = { 16, -38, 0 },
+	RS = { 42, 62, 0 }, RE = { 58, 0, 0 }, G = { -26, 132, -96 },
+	LS = { 12, 0, -10 }, LE = { 74, 0, 0 },
+	RH = { 74, 0, 10 }, RK = { -92, 0, 0 }, RA = { 20, 0, 0 },
+	LH = { -22, 0, -12 }, LK = { -58, 0, 0 }, LA = { 34, 0, 0 },
+	Off = { 0, -0.45, 0 },
+}
+
+A.iaiDeep = mix(A.iai, {
+	Ro = { -20, 0, 0 }, W = { -26, 50, 0 }, N = { 22, -44, 0 },
+	RH = { 82, 0, 10 }, RK = { -104, 0, 0 }, Off = { 0, -0.5, 0 },
+	G = { -34, 143, -100 },
+})
+
+-- meta' scatto: il braccio parte da sinistra
+A.dashWind = {
+	Ro = { -34, 0, 0 }, W = { -14, 34, 0 }, N = { 30, -24, 0 },
+	RS = { 64, 66, 0 }, RE = { 24, 0, 0 }, G = { -66, 118, -73 },
+	LS = { -44, 0, -24 }, LE = { 24, 0, 0 },
+	RH = { 84, 0, 0 }, RK = { -64, 0, 0 }, LH = { -48, 0, 0 }, LK = { -18, 0, 0 },
+	Off = { 0, -0.24, 0 },
+}
+
+-- taglio passante concluso: braccio tutto a destra, busto in torsione
+A.dashCut = {
+	Ro = { -30, 0, 0 }, W = { -8, -52, 0 }, N = { 22, 34, 0 },
+	RS = { 14, -24, 96 }, RE = { 8, 0, 0 }, G = { -62, 0, 0 },
+	LS = { -52, 0, -34 }, LE = { 30, 0, 0 },
+	RH = { 82, 0, 0 }, RK = { -72, 0, 0 }, RA = { 10, 0, 0 },
+	LH = { -52, 0, 0 }, LK = { -22, 0, 0 }, LA = { 20, 0, 0 },
+	Off = { 0, -0.32, 0 },
+}
+
+-- giravolta
+A.spin = {
+	W = { -4, -30, 0 }, N = { 0, -20, 0 },
+	RS = { 28, -42, 62 }, RE = { 30, 0, 0 }, G = { -40, 0, 0 },
+	LS = { 30, 0, -40 }, LE = { 70, 0, 0 },
+	RH = { 24, 0, 0 }, RK = { -34, 0, 0 }, LH = { -8, 0, 0 }, LK = { -44, 0, 0 },
+	Off = { 0, -0.03, 0 },
+}
+
+-- taglio dal basso verso l'alto: partenza (basso a sinistra)
+A.riseStart = {
+	Ro = { -10, 0, 0 }, W = { -22, 52, 0 }, N = { 14, -40, 0 },
+	RS = { 30, 76, 0 }, RE = { 22, 0, 0 }, G = { -50, 0, 0 },
+	LS = { -10, 0, -30 }, LE = { 40, 0, 0 },
+	RH = { 50, 0, 8 }, RK = { -70, 0, 0 }, RA = { 14, 0, 0 },
+	LH = { -16, 0, -10 }, LK = { -40, 0, 0 }, LA = { 24, 0, 0 },
+	Off = { 0, -0.18, 0 },
+}
+
+-- ... arrivo (alto a destra)
+A.riseEnd = {
+	W = { 8, -42, 0 }, N = { -4, 30, 0 },
+	RS = { 150, 0, 50 }, RE = { 6, 0, 0 }, G = { -62, 0, 0 },
+	LS = { -30, 0, -44 }, LE = { 24, 0, 0 },
+	RH = { 16, 0, 10 }, RK = { -20, 0, 0 }, LH = { -20, 0, -12 }, LK = { -26, 0, 0 },
+	Off = { 0, 0.02, 0 },
+}
+
+-- fendente diagonale: caricamento sopra la spalla destra
+A.downStart = {
+	W = { 12, -26, 0 }, N = { -8, 20, 0 },
+	RS = { 166, 0, 26 }, RE = { 44, 0, 0 }, G = { -18, 0, 0 },
+	LS = { 60, 0, -20 }, LE = { 50, 0, 0 },
+	RH = { 10, 0, 10 }, RK = { -16, 0, 0 }, LH = { -14, 0, -10 }, LK = { -20, 0, 0 },
+	Off = { 0, 0.08, 0 },
+}
+
+-- ... chiusura (basso a sinistra, corpo raccolto)
+A.downEnd = {
+	Ro = { -12, 0, 0 }, W = { -36, 46, 0 }, N = { 24, -34, 0 },
+	RS = { 36, 66, 0 }, RE = { 10, 0, 0 }, G = { -5, -59, 49 },
+	LS = { -30, 0, -30 }, LE = { 30, 0, 0 },
+	RH = { 52, 0, 8 }, RK = { -72, 0, 0 }, RA = { 16, 0, 0 },
+	LH = { 22, 0, -8 }, LK = { -48, 0, 0 }, LA = { 20, 0, 0 },
+	Off = { 0, -0.05, 0 },
+}
+
+-- caricamento del montante: bassissimo, spada dietro
+A.upCrouch = {
+	Ro = { -24, 0, 0 }, W = { -30, -36, 0 }, N = { 34, 26, 0 },
+	RS = { -44, 0, 26 }, RE = { 30, 0, 0 }, G = { -68, -95, -67 },
+	LS = { 40, 0, -16 }, LE = { 60, 0, 0 },
+	RH = { 86, 0, 8 }, RK = { -112, 0, 0 }, RA = { 26, 0, 0 },
+	LH = { 62, 0, -8 }, LK = { -98, 0, 0 }, LA = { 32, 0, 0 },
+	Off = { 0, -0.42, 0 },
+}
+
+-- montante: tutto disteso verso il cielo
+A.uppercut = {
+	Ro = { 8, 0, 0 }, W = { 14, 22, 0 }, N = { 22, -10, 0 },
+	RS = { 186, 0, 4 }, RE = { 0, 0, 0 }, G = { -82, 0, 0 },
+	LS = { -36, 0, -30 }, LE = { 20, 0, 0 },
+	RH = { 12, 0, 4 }, RK = { -6, 0, 0 }, LH = { -22, 0, -4 }, LK = { -34, 0, 0 },
+	Off = { 0, 0.03, 0 },
+}
+
+A.crouch = {
+	Ro = { -16, 0, 0 }, W = { -20, 0, 0 }, N = { 30, 0, 0 },
+	RS = { -20, 0, 34 }, RE = { 24, 0, 0 }, G = { -44, 179, 19 },
+	LS = { -20, 0, -26 }, LE = { 30, 0, 0 },
+	RH = { 80, 0, 8 }, RK = { -110, 0, 0 }, RA = { 30, 0, 0 },
+	LH = { 70, 0, -8 }, LK = { -104, 0, 0 }, LA = { 32, 0, 0 },
+	Off = { 0, -0.5, 0 },
+}
+
+-- salto: corpo teso, spada che segue
+A.leap = {
+	W = { 10, 0, 0 }, N = { 20, 0, 0 },
+	RS = { -34, 0, 30 }, RE = { 10, 0, 0 }, G = { -44, 0, 0 },
+	LS = { 164, 0, -14 }, LE = { 10, 0, 0 },
+	RH = { 34, 0, 4 }, RK = { -66, 0, 0 }, LH = { -12, 0, -4 }, LK = { -12, 0, 0 },
+}
+
+-- raffica: due pose che si alternano (la spada spazza da un lato all'altro)
+A.airA = {
+	Ro = { -16, 0, 0 }, W = { -6, -50, 0 }, N = { 14, 32, 0 },
+	RS = { 30, -20, 98 }, RE = { 6, 0, 0 }, G = { -64, 0, 0 },
+	LS = { -40, 0, -50 }, LE = { 40, 0, 0 },
+	RH = { 60, 0, 6 }, RK = { -96, 0, 0 }, LH = { -30, 0, -6 }, LK = { -40, 0, 0 },
+}
+
+A.airB = {
+	Ro = { -22, 0, 0 }, W = { -30, 48, 0 }, N = { 26, -34, 0 },
+	RS = { 44, 70, 0 }, RE = { 10, 0, 0 }, G = { -56, 0, 0 },
+	LS = { -50, 0, -36 }, LE = { 20, 0, 0 },
+	RH = { -24, 0, 6 }, RK = { -50, 0, 0 }, LH = { 66, 0, -6 }, LK = { -100, 0, 0 },
+}
+
+-- caricamento dello schianto: due mani sopra la testa
+A.slamWind = {
+	Ro = { 10, 0, 0 }, W = { 22, 0, 0 }, N = { -14, 0, 0 },
+	RS = { 172, 0, 8 }, RE = { 36, 0, 0 }, G = { -12, 0, 0 },
+	LS = { 172, 0, -8 }, LE = { 36, 0, 0 },
+	RH = { -16, 0, 6 }, RK = { -84, 0, 0 }, LH = { 12, 0, -6 }, LK = { -104, 0, 0 },
+}
+
+A.slamHit = {
+	Ro = { -10, 0, 0 }, W = { -42, 0, 0 }, N = { 22, 0, 0 },
+	RS = { 56, 8, 4 }, RE = { 8, 0, 0 }, G = { -52, 0, 0 },
+	LS = { 56, -8, -4 }, LE = { 8, 0, 0 },
+	RH = { 62, 0, 8 }, RK = { -44, 0, 0 }, LH = { 58, 0, -8 }, LK = { -40, 0, 0 },
+}
+
+A.tuck = {
+	W = { -30, 0, 0 }, N = { -10, 0, 0 },
+	RS = { 20, 0, 44 }, RE = { 40, 0, 0 }, G = { -30, 0, 0 },
+	LS = { 20, 0, -40 }, LE = { 60, 0, 0 },
+	RH = { 100, 0, 6 }, RK = { -124, 0, 0 }, LH = { 100, 0, -6 }, LK = { -124, 0, 0 },
+}
+
+-- atterraggio a tre punti
+A.landing = {
+	Ro = { -20, 0, 0 }, W = { -34, 14, 0 }, N = { 42, -10, 0 },
+	RS = { -24, 0, 72 }, RE = { 10, 0, 0 }, G = { -42, 141, 48 },
+	LS = { 50, 0, -18 }, LE = { 14, 0, 0 },
+	RH = { 96, 0, 12 }, RK = { -122, 0, 0 }, RA = { 30, 0, 0 },
+	LH = { 30, 0, -30 }, LK = { -100, 0, 0 }, LA = { 20, 0, 0 },
+	Off = { 0, -0.58, 0 },
+}
+
+-- carica: spada verticale davanti al viso, due mani
+A.chargeUp = {
+	W = { 0, 0, 0 }, N = { -6, 0, 0 },
+	RS = { 72, 24, 0 }, RE = { 96, 0, 0 }, G = { -84, 0, 0 },
+	LS = { 72, -24, 0 }, LE = { 96, 0, 0 },
+	RH = { 6, 0, 12 }, RK = { -14, 0, 0 }, LH = { -4, 0, -12 }, LK = { -12, 0, 0 },
+	Off = { 0, 0.12, 0 },
+}
+
+A.chargeHold = mix(A.chargeUp, {
+	W = { 4, 0, 0 }, N = { -12, 0, 0 },
+	RS = { 78, 24, 0 }, LS = { 78, -24, 0 },
+	RH = { 10, 0, 16 }, RK = { -24, 0, 0 }, LH = { -2, 0, -16 }, LK = { -22, 0, 0 },
+	Off = { 0, 0.13, 0 },
+})
+
+-- fine del taglio iai: affondo lunghissimo
+A.iaiCut = {
+	Ro = { -34, 0, 0 }, W = { -6, -56, 0 }, N = { 30, 40, 0 },
+	RS = { 20, -30, 100 }, RE = { 4, 0, 0 }, G = { -70, 0, 0 },
+	LS = { -56, 0, -30 }, LE = { 24, 0, 0 },
+	RH = { 92, 0, 0 }, RK = { -84, 0, 0 }, RA = { 14, 0, 0 },
+	LH = { -60, 0, 0 }, LK = { -14, 0, 0 }, LA = { 30, 0, 0 },
+	Off = { 0, -0.41, 0 },
+}
+
+-- si rialza piano
+A.riseSlow = {
+	Ro = { -8, 0, 0 }, W = { -4, -20, 0 }, N = { 6, 14, 0 },
+	RS = { 10, -10, 58 }, RE = { 10, 0, 0 }, G = { -52, 0, 0 },
+	LS = { -10, 0, -14 }, LE = { 18, 0, 0 },
+	RH = { 30, 0, 8 }, RK = { -36, 0, 0 }, LH = { -20, 0, -8 }, LK = { -12, 0, 0 },
+	Off = { 0, 0.04, 0 },
+}
+
+-- scrollata: la lama scatta verso terra
+A.flick = {
+	W = { 2, -8, 0 }, N = { -4, 6, 0 },
+	RS = { 4, 0, 34 }, RE = { 4, 0, 0 }, G = { -59, -100, 16 },
+	LS = { 0, 0, -10 }, LE = { 12, 0, 0 },
+	RH = { 4, 0, 8 }, RK = { -6, 0, 0 }, LH = { -4, 0, -8 }, LK = { -6, 0, 0 },
+	Off = { 0, 0.09, 0 },
+}
+
+-- il "click": testa bassa, polso che gira
+A.click = mix(A.flick, {
+	N = { -14, 0, 0 }, RS = { 8, 0, 26 }, RE = { 14, 0, 0 }, G = { -59, -77, 18 },
+	Off = { 0, 0.09, 0 },
+})
+
+-- finale: spada sulla spalla, sguardo all'indietro
+A.shoulder = {
+	W = { 2, 24, 0 }, N = { 0, 62, 0 },
+	RS = { 62, 0, 14 }, RE = { 128, 0, 0 }, G = { 12, 0, 0 },
+	LS = { 0, 0, -12 }, LE = { 16, 0, 0 },
+	RH = { 2, 0, 10 }, RK = { -4, 0, 0 }, LH = { -6, 0, -10 }, LK = { -10, 0, 0 },
+	Off = { 0, 0.11, 0 },
+}
+
+---------------------------------------------------------------------
+-- POSE BERSAGLIO
+---------------------------------------------------------------------
+local T = {}
+
+T.idle = {
+	RS = { 0, 0, 8 }, RE = { 10, 0, 0 }, LS = { 0, 0, -8 }, LE = { 10, 0, 0 },
+	RH = { 0, 0, 4 }, LH = { 0, 0, -4 },
+}
+
+T.guard = {
+	W = { 6, 0, 0 }, N = { -6, 0, 0 },
+	RS = { 72, 0, 16 }, RE = { 82, 0, 0 }, LS = { 72, 0, -16 }, LE = { 82, 0, 0 },
+	RH = { -16, 0, 6 }, RK = { -12, 0, 0 }, LH = { 22, 0, -6 }, LK = { -28, 0, 0 },
+	Off = { 0, 0.07, 0 },
+}
+
+T.hit1 = {
+	W = { 20, -32, 0 }, N = { 16, -22, 10 },
+	RS = { 20, 0, 82 }, RE = { 30, 0, 0 }, LS = { -34, 0, -62 }, LE = { 20, 0, 0 },
+	RH = { 22, 0, 8 }, RK = { -32, 0, 0 }, LH = { -22, 0, -8 }, LK = { -12, 0, 0 },
+	Off = { 0, 0.03, 0 },
+}
+
+T.stagger = {
+	W = { -16, 20, 0 }, N = { -10, 0, 0 },
+	RS = { 20, 0, 14 }, RE = { 22, 0, 0 }, LS = { 30, 0, -20 }, LE = { 32, 0, 0 },
+	RH = { 30, 0, 8 }, RK = { -44, 0, 0 }, LH = { 4, 0, -8 }, LK = { -30, 0, 0 },
+	Off = { 0, 0.12, 0 },
+}
+
+T.hit2 = {
+	W = { 24, 14, 0 }, N = { 26, 0, 0 },
+	RS = { -52, 0, 42 }, RE = { 30, 0, 0 }, LS = { -52, 0, -42 }, LE = { 30, 0, 0 },
+	RH = { -20, 0, 8 }, RK = { -30, 0, 0 }, LH = { 14, 0, -8 }, LK = { -40, 0, 0 },
+	Off = { 0, 0.09, 0 },
+}
+
+T.hit3 = {
+	W = { -42, -20, 0 }, N = { -26, 0, 0 },
+	RS = { 36, 0, 10 }, RE = { 24, 0, 0 }, LS = { 36, 0, -10 }, LE = { 24, 0, 0 },
+	RH = { 46, 0, 8 }, RK = { -82, 0, 0 }, RA = { 20, 0, 0 }, LH = { 30, 0, -8 }, LK = { -72, 0, 0 }, LA = { 24, 0, 0 },
+	Off = { 0, -0.19, 0 },
+}
+
+T.launched = {
+	W = { 32, 0, 0 }, N = { 30, 0, 0 },
+	RS = { -40, 0, 62 }, RE = { 20, 0, 0 }, LS = { -40, 0, -62 }, LE = { 20, 0, 0 },
+	RH = { -20, 0, 10 }, RK = { -40, 0, 0 }, LH = { 10, 0, -10 }, LK = { -60, 0, 0 },
+}
+
+T.airA = {
+	W = { -30, 30, 0 }, N = { -16, 20, 0 },
+	RS = { 62, 0, 50 }, RE = { 40, 0, 0 }, LS = { -30, 0, -72 }, LE = { 20, 0, 0 },
+	RH = { 52, 0, 8 }, RK = { -72, 0, 0 }, LH = { -20, 0, -8 }, LK = { -30, 0, 0 },
+}
+
+T.airB = {
+	W = { 26, -36, 0 }, N = { 24, -20, 0 },
+	RS = { -50, 0, 72 }, RE = { 20, 0, 0 }, LS = { 72, 0, -40 }, LE = { 50, 0, 0 },
+	RH = { -26, 0, 8 }, RK = { -40, 0, 0 }, LH = { 56, 0, -8 }, LK = { -82, 0, 0 },
+}
+
+T.slammed = {
+	W = { -46, 0, 0 }, N = { -30, 0, 0 },
+	RS = { 62, 0, 20 }, RE = { 10, 0, 0 }, LS = { 62, 0, -20 }, LE = { 10, 0, 0 },
+	RH = { 72, 0, 8 }, RK = { -20, 0, 0 }, LH = { 72, 0, -8 }, LK = { -20, 0, 0 },
+	Off = { 0, -2.53, 0 },
+}
+
+T.lying = {
+	N = { 8, 14, 0 },
+	RS = { 0, 0, 76 }, RE = { 14, 0, 0 }, LS = { 0, 0, -70 }, LE = { 30, 0, 0 },
+	RH = { 0, 0, 14 }, RK = { -10, 0, 0 }, LH = { 6, 0, -16 }, LK = { -26, 0, 0 },
+	Off = { 0, -2.15, 0 },
+}
+
+T.knees = {
+	Ro = { -10, 0, 0 }, W = { -34, 0, 0 }, N = { 26, 0, 0 },
+	RS = { 30, 0, 10 }, RE = { 22, 0, 0 }, LS = { 52, 0, -14 }, LE = { 40, 0, 0 },
+	RH = { 96, 0, 8 }, RK = { -100, 0, 0 }, RA = { 14, 0, 0 },
+	LH = { 12, 0, -6 }, LK = { -96, 0, 0 }, LA = { -30, 0, 0 },
+	Off = { 0, -0.65, 0 },
+}
+
+T.hunched = {
+	W = { -22, 10, 0 }, N = { 12, 0, 0 },
+	RS = { 20, 26, 0 }, RE = { 72, 0, 0 }, LS = { 6, 0, -10 }, LE = { 16, 0, 0 },
+	RH = { 16, 0, 7 }, RK = { -26, 0, 0 }, LH = { -4, 0, -8 }, LK = { -20, 0, 0 },
+	Off = { 0, 0.12, 0 },
+}
+
+T.cut = {
+	W = { 18, 0, 0 }, N = { 28, 0, 0 },
+	RS = { -16, 0, 30 }, RE = { 26, 0, 0 }, LS = { -16, 0, -30 }, LE = { 26, 0, 0 },
+	RH = { 6, 0, 6 }, RK = { -6, 0, 0 }, LH = { -6, 0, -6 }, LK = { -8, 0, 0 },
+	Off = { 0, 0.09, 0 },
+}
+
+T.blast = {
+	W = { 34, 0, 0 }, N = { 34, 0, 0 },
+	RS = { -30, 0, 96 }, RE = { 10, 0, 0 }, LS = { -30, 0, -96 }, LE = { 10, 0, 0 },
+	RH = { -26, 0, 26 }, RK = { -36, 0, 0 }, LH = { -10, 0, -26 }, LK = { -52, 0, 0 },
+}
+
+---------------------------------------------------------------------
+-- TRACCE POSE
+---------------------------------------------------------------------
+local fl = B.flurry
+
+-- le pose con il loro nome (comodo per provarle una a una)
+Choreography.PoseLibrary = { A = A, T = T }
+
+Choreography.AttackerPoses = {
+	{ t = 0.00, p = A.idle },
+	{ t = 0.42, p = A.reach, e = "backOut" },
+	{ t = B.strike, p = A.reach },
+	{ t = 0.84, p = A.catch, e = "quartOut" },
+	{ t = 1.00, p = A.reach, e = "sineInOut" },
+	{ t = 1.18, p = A.flourish, e = "quadInOut" },
+	{ t = B.stance, p = A.iai, e = "quartOut" },
+	{ t = 1.90, p = A.iaiDeep, e = "sineInOut" },
+	{ t = 2.01, p = A.dashWind, e = "quadOut" },
+	{ t = B.hit1, p = A.dashCut, e = "quadIn" },
+	{ t = 2.20, p = A.dashCut },
+	{ t = 2.34, p = A.spin, e = "quadInOut" },
+	{ t = 2.45, p = A.riseStart, e = "quadOut" },
+	{ t = B.hit2, p = A.riseEnd, e = "quadIn" },
+	{ t = 2.62, p = A.riseEnd },
+	{ t = 2.76, p = A.downStart, e = "quadOut" },
+	{ t = B.hit3, p = A.downEnd, e = "cubicIn" },
+	{ t = 2.98, p = A.downEnd },
+	{ t = 3.16, p = A.upCrouch, e = "quartOut" },
+	{ t = 3.23, p = A.upCrouch },
+	{ t = B.launch, p = A.uppercut, e = "quadIn" },
+	{ t = 3.46, p = A.uppercut },
+	{ t = 3.64, p = A.crouch, e = "quadInOut" },
+	{ t = B.leap, p = A.crouch },
+	{ t = 3.84, p = A.leap, e = "quartOut" },
+	{ t = fl[1] - 0.05, p = A.airB, e = "quadOut" },
+	{ t = fl[1], p = A.airA, e = "quadIn" },
+	{ t = fl[2] - 0.05, p = A.airA },
+	{ t = fl[2], p = A.airB, e = "quadIn" },
+	{ t = fl[3] - 0.05, p = A.airB },
+	{ t = fl[3], p = A.airA, e = "quadIn" },
+	{ t = fl[4] - 0.05, p = A.airA },
+	{ t = fl[4], p = A.airB, e = "quadIn" },
+	{ t = fl[5] - 0.05, p = A.airB },
+	{ t = fl[5], p = A.airA, e = "quadIn" },
+	{ t = fl[6] - 0.05, p = A.airA },
+	{ t = fl[6], p = A.airB, e = "quadIn" },
+	{ t = fl[6] + 0.05, p = A.airB },
+	{ t = B.rise + 0.08, p = A.slamWind, e = "quartOut" },
+	{ t = 5.27, p = A.slamWind },
+	{ t = B.slam, p = A.slamHit, e = "cubicIn" },
+	{ t = 5.48, p = A.slamHit },
+	{ t = 5.66, p = A.tuck, e = "quadOut" },
+	{ t = 5.80, p = A.tuck },
+	{ t = B.land, p = A.landing, e = "quadIn" },
+	{ t = 6.20, p = A.landing },
+	{ t = 6.62, p = A.chargeUp, e = "sineInOut" },
+	{ t = 7.05, p = A.chargeHold, e = "sineInOut" },
+	{ t = B.peak + 0.12, p = A.iai, e = "quartOut" },
+	{ t = B.iaiGo, p = A.iaiDeep, e = "sineInOut" },
+	{ t = B.iai, p = A.iaiCut, e = "quadIn" },
+	{ t = 7.95, p = A.iaiCut },
+	{ t = 8.30, p = A.riseSlow, e = "sineInOut" },
+	{ t = B.flick, p = A.riseSlow },
+	{ t = B.flick + 0.07, p = A.flick, e = "expoOut" },
+	{ t = 8.60, p = A.flick },
+	{ t = B.final, p = A.click, e = "quartOut" },
+	{ t = 9.05, p = A.click },
+	{ t = 9.50, p = A.shoulder, e = "sineInOut" },
+	{ t = B.finish, p = A.shoulder },
+}
+
+Choreography.TargetPoses = {
+	{ t = 0.00, p = T.idle },
+	{ t = 0.80, p = T.idle },
+	{ t = 1.00, p = T.guard, e = "backOut" },
+	{ t = B.hit1 - 0.02, p = T.guard },
+	{ t = B.hit1, p = T.hit1, e = "linear" },
+	{ t = 2.30, p = T.stagger, e = "quadOut" },
+	{ t = B.hit2 - 0.02, p = T.stagger },
+	{ t = B.hit2, p = T.hit2, e = "linear" },
+	{ t = 2.70, p = T.stagger, e = "quadOut" },
+	{ t = B.hit3 - 0.02, p = T.stagger },
+	{ t = B.hit3, p = T.hit3, e = "linear" },
+	{ t = B.launch - 0.02, p = T.hit3 },
+	{ t = B.launch, p = T.launched, e = "linear" },
+	{ t = fl[1] - 0.02, p = T.launched },
+	{ t = fl[1], p = T.airA, e = "linear" },
+	{ t = fl[2] - 0.02, p = T.airA },
+	{ t = fl[2], p = T.airB, e = "linear" },
+	{ t = fl[3] - 0.02, p = T.airB },
+	{ t = fl[3], p = T.airA, e = "linear" },
+	{ t = fl[4] - 0.02, p = T.airA },
+	{ t = fl[4], p = T.airB, e = "linear" },
+	{ t = fl[5] - 0.02, p = T.airB },
+	{ t = fl[5], p = T.airA, e = "linear" },
+	{ t = fl[6] - 0.02, p = T.airA },
+	{ t = fl[6], p = T.airB, e = "linear" },
+	{ t = 5.10, p = T.launched, e = "sineInOut" },
+	{ t = B.slam - 0.02, p = T.launched },
+	{ t = B.slam, p = T.slammed, e = "linear" },
+	{ t = B.crash, p = T.slammed },
+	{ t = 5.68, p = T.lying, e = "quadOut" },
+	{ t = 6.35, p = T.lying },
+	{ t = 6.95, p = T.knees, e = "sineInOut" },
+	{ t = 7.10, p = T.knees },
+	{ t = 7.45, p = T.hunched, e = "sineInOut" },
+	{ t = B.iai - 0.01, p = T.hunched },
+	{ t = B.iai, p = T.cut, e = "linear" },
+	{ t = B.final - 0.01, p = T.cut },
+	{ t = B.final, p = T.blast, e = "linear" },
+	{ t = 9.45, p = T.blast },
+	{ t = 9.95, p = T.lying, e = "quadIn" },
+	{ t = B.finish, p = T.lying },
+}
+
+---------------------------------------------------------------------
+-- TRACCE RADICE  (pos = {x, y, z} stage, rot = {beccheggio, imbardata, rollio} gradi)
+---------------------------------------------------------------------
+local function nearestAngle(prev, a)
+	while a - prev > 180 do
+		a = a - 360
+	end
+	while a - prev < -180 do
+		a = a + 360
+	end
+	return a
+end
+
+local function faceYaw(x, z, tx, tz)
+	-- imbardata per guardare dal punto (x, z) verso (tx, tz)
+	return math.deg(math.atan2(x - tx, z - tz))
+end
+
+local aRoot = {
+	{ t = 0.00, pos = START, rot = { 0, 0, 0 } },
+	{ t = B.dash, pos = START, rot = { 0, 0, 0 } },
+	{ t = B.hit1, pos = { -1.6, 0, -0.5 }, rot = { 0, 0, 0 }, e = "quadIn" },
+	{ t = 2.20, pos = { -1.6, 0, -5.5 }, rot = { 0, 0, 0 }, e = "expoOut" },
+	{ t = 2.46, pos = { -0.5, 0, -2.5 }, rot = { 0, -204, 0 }, e = "quadInOut" },
+	{ t = B.hit2, pos = { -0.4, 0, -2.4 }, rot = { 0, -180, 0 } },
+	{ t = 2.72, pos = { -0.3, 0, -2.5 }, rot = { 0, -180, 0 } },
+	{ t = B.hit3, pos = { 0.2, 0, -2.1 }, rot = { 0, -180, 0 }, e = "quadOut" },
+	{ t = 3.16, pos = { 0.1, 0, -2.2 }, rot = { 0, -180, 0 } },
+	{ t = B.launch, pos = { 0, 0.4, -1.9 }, rot = { 0, -180, 0 }, e = "quadIn" },
+	{ t = 3.44, pos = { 0, 2.4, -1.9 }, rot = { 0, -180, 0 }, e = "quadOut" },
+	{ t = 3.64, pos = { 0, 0, -2.0 }, rot = { 0, -180, 0 }, e = "quadIn" },
+	{ t = B.leap, pos = { 0, 0, -2.0 }, rot = { 0, -180, 0 } },
+}
+
+-- raffica: l'attaccante schizza da un punto all'altro attorno al bersaglio sospeso
+local flurryPoints = {
+	{ 4.5, 16.5, 1.5 },
+	{ -4.2, 18.6, -1.5 },
+	{ -2.5, 14.8, 4.0 },
+	{ 3.0, 19.2, -3.5 },
+	{ -4.5, 16.0, -2.5 },
+	{ 0.0, 21.5, 3.6 },
+}
+Choreography.FlurryPoints = flurryPoints
+
+local yaw = -180
+for i = 1, #flurryPoints do
+	local p = flurryPoints[i]
+	yaw = nearestAngle(yaw, faceYaw(p[1], p[3], AIR[1], AIR[3]))
+	local pitch = -18
+	if p[2] > AIR[2] + 1 then
+		pitch = -34
+	elseif p[2] < AIR[2] - 1 then
+		pitch = 12
+	end
+	local roll = 22
+	if i % 2 == 0 then
+		roll = -22
+	end
+	table.insert(aRoot, { t = fl[i], pos = p, rot = { pitch, yaw, roll }, e = "quartOut" })
+	table.insert(aRoot, { t = fl[i] + 0.06, pos = { p[1] * 1.06, p[2] + 0.1, p[3] * 1.06 }, rot = { pitch, yaw, roll } })
+end
+
+local Y0 = nearestAngle(yaw, 0) -- "guarda il bersaglio da +Z", senza giri a vuoto
+
+local tail = {
+	{ t = B.rise + 0.02, pos = { 0, 25, 3.5 }, rot = { 6, Y0, 0 }, e = "quartOut" },
+	{ t = 5.27, pos = { 0, 26.6, 3.9 }, rot = { 18, Y0, 0 }, e = "sineInOut" },
+	{ t = B.slam, pos = { 0, 20.6, 2.6 }, rot = { -384, Y0, 0 }, e = "cubicIn" }, -- capriola in avanti
+	{ t = 5.50, pos = { 0, 18.5, 4.2 }, rot = { -372, Y0, 0 }, e = "quadOut" },
+	{ t = 5.86, pos = { 0, 0.6, 12.8 }, rot = { 0, Y0, 0 }, e = "quadIn" }, -- salto mortale all'indietro
+	{ t = B.land, pos = { 0, 0, 13.2 }, rot = { 0, Y0, 0 } },
+	{ t = 6.14, pos = { 0, 0, 14.6 }, rot = { 0, Y0, 0 }, e = "expoOut" },
+	{ t = B.iaiGo, pos = { 0, 0, 14.6 }, rot = { 0, Y0, 0 } },
+	{ t = B.iai, pos = { -1.5, 0, -1.0 }, rot = { 0, Y0, 0 } },
+	{ t = B.iaiEnd, pos = { -1.5, 0, -10 }, rot = { 0, Y0, 0 }, e = "quartOut" },
+	{ t = B.finish, pos = Choreography.EndAttacker, rot = { 0, Y0, 0 } },
+}
+for i = 1, #tail do
+	table.insert(aRoot, tail[i])
+end
+Choreography.AttackerRoot = aRoot
+
+Choreography.TargetRoot = {
+	{ t = 0.00, pos = { 0, 0, 0 }, rot = { 0, 180, 0 } },
+	{ t = 0.80, pos = { 0, 0, 0 }, rot = { 0, 180, 0 } },
+	{ t = 1.00, pos = { 0, 0, -0.6 }, rot = { 0, 180, 0 }, e = "quadOut" },
+	{ t = B.hit1, pos = { 0, 0, -0.6 }, rot = { 0, 180, 0 } },
+	{ t = 2.28, pos = { 0.9, 0, -0.5 }, rot = { 0, 150, -6 }, e = "expoOut" },
+	{ t = B.hit2, pos = { 0.9, 0, -0.5 }, rot = { 0, 150, 0 } },
+	{ t = 2.60, pos = { 0.7, 0.5, 0.5 }, rot = { 8, 196, 0 }, e = "quadOut" },
+	{ t = 2.72, pos = { 0.6, 0, 0.8 }, rot = { 0, 200, 0 }, e = "quadIn" },
+	{ t = B.hit3, pos = { 0.6, 0, 0.8 }, rot = { 0, 200, 0 } },
+	{ t = 3.02, pos = { 0.3, 0, 1.2 }, rot = { -6, 186, 4 }, e = "expoOut" },
+	{ t = B.launch, pos = { 0.2, 0, 1.1 }, rot = { 0, 180, 0 } },
+	{ t = 3.86, pos = { 0, 16.2, 0 }, rot = { 96, 240, 0 }, e = "quartOut" },
+	{ t = fl[1], pos = { 0, 16.5, 0 }, rot = { 100, 250, 0 } },
+	{ t = fl[1] + 0.07, pos = { 0.6, 16.9, 0.3 }, rot = { 60, 300, 20 }, e = "expoOut" },
+	{ t = fl[2], pos = { 0.6, 16.9, 0.3 }, rot = { 60, 300, 20 } },
+	{ t = fl[2] + 0.07, pos = { -0.4, 17.3, -0.3 }, rot = { 120, 250, -24 }, e = "expoOut" },
+	{ t = fl[3], pos = { -0.4, 17.3, -0.3 }, rot = { 120, 250, -24 } },
+	{ t = fl[3] + 0.07, pos = { -0.2, 16.6, 0.5 }, rot = { 40, 320, 10 }, e = "expoOut" },
+	{ t = fl[4], pos = { -0.2, 16.6, 0.5 }, rot = { 40, 320, 10 } },
+	{ t = fl[4] + 0.07, pos = { 0.5, 17.2, -0.4 }, rot = { 130, 380, -16 }, e = "expoOut" },
+	{ t = fl[5], pos = { 0.5, 17.2, -0.4 }, rot = { 130, 380, -16 } },
+	{ t = fl[5] + 0.07, pos = { -0.5, 16.7, -0.2 }, rot = { 70, 440, 24 }, e = "expoOut" },
+	{ t = fl[6], pos = { -0.5, 16.7, -0.2 }, rot = { 70, 440, 24 } },
+	{ t = fl[6] + 0.08, pos = { 0, 17.4, 0.3 }, rot = { 110, 500, 0 }, e = "expoOut" },
+	{ t = 5.20, pos = { 0, 17.0, 0 }, rot = { 90, 540, 0 }, e = "sineInOut" },
+	{ t = B.slam, pos = { 0, 16.6, 0 }, rot = { 90, 540, 0 } },
+	{ t = B.crash, pos = { 0, 0, 0 }, rot = { 90, 540, 0 }, e = "quadIn" },
+	{ t = 5.60, pos = { 0, 1.3, 0.4 }, rot = { 80, 540, 0 }, e = "quadOut" },
+	{ t = 5.72, pos = { 0, 0, 0.7 }, rot = { 90, 540, 0 }, e = "quadIn" },
+	{ t = 6.35, pos = { 0, 0, 0.7 }, rot = { 90, 540, 0 } },
+	{ t = 6.95, pos = { 0, 0, 0.6 }, rot = { 0, 540, 0 }, e = "sineInOut" },
+	{ t = 7.45, pos = { 0, 0, 0.5 }, rot = { 0, 540, 0 } },
+	{ t = B.iai, pos = { 0, 0, 0.5 }, rot = { 0, 540, 0 } },
+	{ t = B.iai + 0.05, pos = { 0.15, 0, 0.3 }, rot = { 0, 532, -3 }, e = "expoOut" },
+	{ t = B.final, pos = { 0.15, 0, 0.3 }, rot = { 0, 532, -3 } },
+	{ t = 9.25, pos = { 0, 11, 0.2 }, rot = { 50, 900, 0 }, e = "quartOut" },
+	{ t = 9.42, pos = { 0, 11.3, 0.4 }, rot = { 70, 960, 0 } },
+	{ t = 9.95, pos = { 0, 0, 1.4 }, rot = { 90, 900, 0 }, e = "quadIn" },
+	{ t = B.finish, pos = Choreography.EndTarget, rot = { 90, 900, 0 } },
+}
+
+---------------------------------------------------------------------
+-- CAMERA  (pos stage; look = punto fisso  oppure  follow = "A"/"T" + lo = offset)
+-- e = "hold" significa stacco netto su quel keyframe.
+---------------------------------------------------------------------
+Choreography.Camera = {
+	{ t = 0.00, pos = { 5.6, 1.4, 5.6 }, follow = "A", lo = { 0, -0.8, 0 }, fov = 50 },
+	{ t = 0.74, pos = { 4.6, 1.2, 6.8 }, follow = "A", lo = { 0, -0.2, 0 }, fov = 46, e = "sineInOut" },
+	{ t = 0.75, pos = { -8, 3.5, 5.5 }, look = { 0, 6, 14 }, fov = 66, e = "hold" },
+	{ t = 1.34, pos = { -6.5, 3, 7.5 }, look = { 0, 4, 14 }, fov = 56, e = "quadOut" },
+	{ t = 1.35, pos = { -3.4, 1.6, 4.2 }, follow = "A", lo = { 0, 0.5, 0 }, fov = 46, e = "hold" },
+	{ t = 1.94, pos = { -3.0, 1.4, 5.4 }, follow = "A", lo = { 0, 0.5, 0 }, fov = 40, e = "quadIn" },
+	{ t = 1.95, pos = { 16, 2.4, 6.5 }, look = { 0, 2.6, 6.5 }, fov = 60, e = "hold" },
+	{ t = 2.07, pos = { 11, 2.2, 1.5 }, look = { -0.5, 2.8, 0 }, fov = 60, e = "quadOut" },
+	{ t = 2.20, pos = { 9.4, 2.6, -3.0 }, look = { -0.6, 2.8, -2.0 }, fov = 58, e = "quadOut" },
+	{ t = 2.50, pos = { 8.6, 3.2, -5.2 }, look = { 0.2, 3, -1.4 }, fov = 58, e = "sineInOut" },
+	{ t = 2.85, pos = { 8.8, 2.4, -3.6 }, look = { 0.2, 2.8, -1.2 }, fov = 54, e = "sineInOut" },
+	{ t = 3.16, pos = { 8.0, 1.5, -3.8 }, look = { 0.1, 2.6, -1 }, fov = 56, e = "sineInOut" },
+	{ t = 3.30, pos = { 7.0, 1.0, -4.2 }, look = { 0, 4.6, -0.6 }, fov = 66, e = "quadIn" },
+	{ t = 3.80, pos = { 7.4, 1.0, -5.2 }, follow = "T", lo = { 0, 0, 0 }, fov = 78, e = "quadOut" },
+	{ t = 3.90, pos = { 9.5, 14.5, 7.5 }, follow = "T", lo = { 0, 0, 0 }, fov = 66, e = "hold" },
+	{ t = 4.35, pos = { 1, 16, 11.5 }, follow = "T", lo = { 0, 0, 0 }, fov = 62 },
+	{ t = 4.80, pos = { -8.5, 18.5, 7 }, follow = "T", lo = { 0, 0, 0 }, fov = 66 },
+	{ t = 4.85, pos = { 1.2, 12.5, -5 }, follow = "A", lo = { 0, 1, 0 }, fov = 84, e = "hold" },
+	{ t = 5.25, pos = { 0.8, 13.5, -4 }, follow = "A", lo = { 0, 1, 0 }, fov = 78, e = "sineInOut" },
+	{ t = 5.26, pos = { 17, 10, 10 }, look = { 0, 14, 1 }, fov = 70, e = "hold" },
+	{ t = 5.40, pos = { 17, 9, 10 }, look = { 0, 13, 0.5 }, fov = 66 },
+	{ t = 5.52, pos = { 16, 6, 10 }, look = { 0, 2, 0 }, fov = 70, e = "quadIn" },
+	{ t = 5.88, pos = { 14, 5, 11 }, look = { 0, 2.5, 3 }, fov = 72, e = "quadOut" },
+	{ t = 5.90, pos = { -6.6, 1.2, 7.0 }, follow = "A", lo = { 0, 0.4, 0 }, fov = 52, e = "hold" },
+	{ t = 6.12, pos = { -6.0, 1.3, 8.0 }, follow = "A", lo = { 0, 0.4, 0 }, fov = 48, e = "quadOut" },
+	{ t = 6.15, pos = { 3.4, 4.8, 25 }, look = { 0, 7, 0 }, fov = 62, e = "hold" },
+	{ t = 6.88, pos = { 2.4, 4.2, 22.5 }, look = { 0, 8, 0 }, fov = 56, e = "sineInOut" },
+	{ t = 6.90, pos = { -5.0, 6.0, 8.0 }, follow = "T", lo = { 0, 0.3, 0 }, fov = 46, e = "hold" },
+	{ t = 7.24, pos = { -4.2, 5.2, 7.2 }, follow = "T", lo = { 0, 0.4, 0 }, fov = 42 },
+	{ t = 7.25, pos = { -7.6, 1.9, 11.4 }, follow = "A", lo = { 0, 0.5, 0 }, fov = 40, e = "hold" },
+	{ t = 7.59, pos = { -6.9, 1.7, 11.9 }, follow = "A", lo = { 0, 0.4, 0 }, fov = 34, e = "quadIn" },
+	{ t = 7.60, pos = { 19, 5.5, 2 }, look = { 0, 2.4, 1 }, fov = 50, e = "hold" },
+	{ t = 7.70, pos = { 19, 5.5, 0 }, look = { -0.5, 2.4, -3 }, fov = 48, e = "quadOut" },
+	{ t = 8.30, pos = { 17, 4.8, -3 }, look = { -0.8, 2.6, -4.5 }, fov = 44, e = "sineInOut" },
+	{ t = 8.32, pos = { -9.0, 1.6, -16.0 }, look = { -3.2, 2.9, -9.1 }, fov = 42, e = "hold" },
+	{ t = 8.70, pos = { -8.6, 1.5, -15.8 }, look = { -3.2, 3.0, -9.1 }, fov = 39, e = "sineInOut" },
+	{ t = 8.95, pos = { -8.6, 1.5, -15.8 }, look = { -3.2, 3.3, -9.1 }, fov = 46, e = "quadOut" },
+	{ t = 8.96, pos = { 13, 4, 9 }, look = { 0, 8, 0 }, fov = 76, e = "hold" },
+	{ t = 9.55, pos = { 17, 6, 12 }, look = { 0, 9, 0 }, fov = 70, e = "quadOut" },
+	{ t = 9.56, pos = { -7.5, 1.6, -16.5 }, follow = "A", lo = { 0, 0.6, 0 }, fov = 46, e = "hold" },
+	{ t = 10.25, pos = { -6.8, 1.8, -16.9 }, follow = "A", lo = { 0, 0.5, 0 }, fov = 42, e = "sineInOut" },
+	{ t = B.finish, pos = { -6.8, 1.8, -16.9 }, follow = "A", lo = { 0, 0.5, 0 }, fov = 42 },
+}
+
+---------------------------------------------------------------------
+-- EVENTI  (ordinati per tempo). "impact" = sequenza di impact frames (+ hitstop)
+---------------------------------------------------------------------
+local ev = {
+	{ t = 0.02, name = "aura" },
+	{ t = B.strike, name = "skyBolt" },
+	{ t = 1.05, name = "swordPulse" },
+	{ t = 1.40, name = "stanceCharge" },
+	{ t = 1.82, name = "glint" },
+	{ t = 1.93, name = "trailOn" },
+	{ t = 1.96, name = "dashStart" },
+	{ t = 1.99, name = "ghost", who = "A" },
+	{ t = 2.03, name = "ghost", who = "A" },
+	{ t = B.hit1, name = "cutDash", impact = "dash", hit = 0.10 },
+	{ t = 2.26, name = "trailOff" },
+	{ t = 2.36, name = "trailOn" },
+	{ t = B.hit2, name = "cutRise", impact = "light1", hit = 0.06 },
+	{ t = 2.64, name = "trailOff" },
+	{ t = 2.74, name = "trailOn" },
+	{ t = B.hit3, name = "cutDown", impact = "light2", hit = 0.06 },
+	{ t = 3.00, name = "trailOff" },
+	{ t = 3.18, name = "upCharge" },
+	{ t = 3.24, name = "trailOn" },
+	{ t = B.launch, name = "cutLaunch", impact = "launch", hit = 0.10 },
+	{ t = 3.50, name = "trailOff" },
+	{ t = B.leap, name = "jumpBurst" },
+	{ t = 3.78, name = "trailOn" },
+	{ t = 3.80, name = "ghost", who = "A" },
+}
+for i = 1, 6 do
+	table.insert(ev, { t = fl[i], name = "flurryCut", index = i, impact = "f" .. i, hit = 0.03 })
+	table.insert(ev, { t = fl[i] + 0.07, name = "ghost", who = "A" })
+end
+local ev2 = {
+	{ t = 4.80, name = "trailOff" },
+	{ t = B.rise, name = "energyBladeOn" },
+	{ t = 5.10, name = "energyArcs" },
+	{ t = 5.30, name = "ghost", who = "A" },
+	{ t = B.slam, name = "cutSlam", impact = "slam", hit = 0.15 },
+	{ t = 5.47, name = "energyBladeOff" },
+	{ t = B.crash, name = "groundCrash" },
+	{ t = B.land, name = "landingDust" },
+	{ t = B.charge, name = "eclipseStart" },
+	{ t = 6.60, name = "chargeLoop" },
+	{ t = 6.95, name = "chargeLoop" },
+	{ t = B.peak, name = "chargePeak" },
+	{ t = 7.52, name = "glint" },
+	{ t = 7.58, name = "trailOn" },
+	{ t = B.iaiGo + 0.01, name = "ghost", who = "A" },
+	{ t = B.iai, name = "cutIai", impact = "iai", hit = 0.10 },
+	{ t = 7.66, name = "ghost", who = "A" },
+	{ t = 7.80, name = "trailOff" },
+	{ t = 7.82, name = "freezeStart" },
+	{ t = B.flick, name = "trailOn" },
+	{ t = B.flick + 0.06, name = "flickSpark" },
+	{ t = 8.52, name = "trailOff" },
+	{ t = B.final, name = "finalBurst", impact = "final", hit = 0.25 },
+	{ t = B.final + 0.02, name = "pillar" },
+	{ t = 9.45, name = "embers" },
+	{ t = B.dissolve, name = "swordDissolve" },
+	{ t = B.release, name = "cameraRelease" },
+}
+for i = 1, #ev2 do
+	table.insert(ev, ev2[i])
+end
+table.sort(ev, function(a, b)
+	return a.t < b.t
+end)
+Choreography.Events = ev
+
+---------------------------------------------------------------------
+-- Derivati: hitstop e colpi (servono anche al server per il danno)
+---------------------------------------------------------------------
+
+-- lista degli hold {t, d, seq} a partire dalle durate delle sequenze
+function Choreography.buildHolds(impactFrameData)
+	local holds = {}
+	for i = 1, #ev do
+		local e = ev[i]
+		if e.impact then
+			table.insert(holds, { t = e.t, d = impactFrameData.duration(e.impact), seq = e.impact })
+		end
+	end
+	return holds
+end
+
+-- lista dei colpi {t, f} : f = frazione del danno totale
+function Choreography.buildHits()
+	local hits = {}
+	for i = 1, #ev do
+		local e = ev[i]
+		if e.hit then
+			table.insert(hits, { t = e.t, f = e.hit })
+		end
+	end
+	return hits
+end
+
+return Choreography
+]]></ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="RBX12">
+        <Properties>
+          <string name="Name">Config</string>
+          <ProtectedString name="Source"><![CDATA[--[[
+	ECLIPSE BLADE - Configurazione
+	Tutto quello che ti puo' servire cambiare sta qui dentro.
+	Non serve toccare gli altri script.
+]]
+
+local Config = {}
+
+---------------------------------------------------------------------
+-- INPUT
+---------------------------------------------------------------------
+Config.Key = Enum.KeyCode.E -- tasto da PC
+Config.GamepadKey = Enum.KeyCode.ButtonY -- tasto da controller
+Config.ButtonTitle = "ECLISSE" -- scritta sul bottone touch (telefono)
+
+---------------------------------------------------------------------
+-- GAMEPLAY
+---------------------------------------------------------------------
+Config.Range = 70 -- distanza massima dal bersaglio (studs)
+Config.Cooldown = 15 -- secondi tra un uso e l'altro
+Config.TotalDamage = 100 -- danno totale della mossa (100 = uccide un Humanoid normale)
+Config.CanTargetPlayers = true -- false = colpisce solo gli NPC
+Config.ProtectDuringCutscene = true -- ForceField invisibile su entrambi mentre dura la scena
+Config.SpawnTestDummy = true -- crea un manichino di prova vicino allo spawn (mettilo false nel gioco vero)
+
+---------------------------------------------------------------------
+-- REGIA
+---------------------------------------------------------------------
+Config.CinematicCamera = true -- camera cinematografica per chi attacca e per chi subisce
+Config.ImpactFrames = true -- impact frames bianco/nero
+Config.ReducedFlashing = false -- true = niente lampi bianco/nero a tutto schermo (fotosensibilita')
+Config.Kanji = true -- kanji a schermo nell'ultimo impact frame
+Config.Letterbox = true -- bande nere cinema durante la scena
+Config.Sounds = true
+
+---------------------------------------------------------------------
+-- COLORI
+---------------------------------------------------------------------
+Config.Palette = {
+	Core = Color3.fromRGB(255, 255, 255), -- cuore dei fendenti
+	Edge = Color3.fromRGB(150, 90, 255), -- viola energia
+	Hot = Color3.fromRGB(255, 70, 150), -- magenta degli accenti
+	Dark = Color3.fromRGB(18, 8, 38), -- ombra / eclissi
+	Gold = Color3.fromRGB(255, 205, 110), -- guardia della spada
+	Steel = Color3.fromRGB(42, 40, 58), -- lama
+}
+
+---------------------------------------------------------------------
+-- TEXTURE
+-- Di base uso texture che esistono gia' dentro Roblox (zero upload).
+-- Se carichi le tue immagini, metti qui "rbxassetid://NUMERO".
+---------------------------------------------------------------------
+Config.Textures = {
+	Spark = "rbxasset://textures/particles/sparkles_main.dds",
+	Smoke = "rbxasset://textures/particles/smoke_main.dds",
+	Fire = "rbxasset://textures/particles/fire_main.dds",
+	Shockwave = "rbxasset://textures/particles/explosion01_shockwave_main.dds",
+	Flash = "rbxasset://textures/particles/explosion01_core_main.dds",
+	Implosion = "rbxasset://textures/particles/explosion01_implosion_main.dds",
+	Slash = "", -- texture opzionale che scorre dentro ai fendenti (Beam)
+	Trail = "", -- texture opzionale della scia della spada
+}
+
+---------------------------------------------------------------------
+-- SUONI (anche questi sono quelli integrati di Roblox: cambiali con i tuoi)
+---------------------------------------------------------------------
+Config.SoundIds = {
+	Unsheath = "rbxasset://sounds/unsheath.wav",
+	Slash = "rbxasset://sounds/swordslash.wav",
+	Lunge = "rbxasset://sounds/swordlunge.wav",
+	Boom = "rbxasset://sounds/collide.wav",
+	Thunder = "rbxasset://sounds/Rocket shot.wav",
+}
+
+return Config
+]]></ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="RBX13">
+        <Properties>
+          <string name="Name">ImpactFrameData</string>
+          <ProtectedString name="Source"><![CDATA[--[[
+	IMPACT FRAMES - disegnati a mano, un frame alla volta.
+
+	Ogni sequenza e' una lista di frame. Ogni frame dura "n" tick (1 tick = 1/60 s)
+	e descrive ESATTAMENTE cosa si vede in quell'istante:
+
+	  bg     = come diventa il mondo:  "white" | "black" | "tone" (bianco/nero contrastato) | "none"
+	  fig    = colore pieno del bersaglio (silhouette):  "white" | "black" | nome colore | nil
+	  figA   = silhouette dell'attaccante (se manca usa fig)
+	  out    = colore del contorno delle silhouette
+	  flash  = { colore, opacita' }  velo colorato a tutto schermo
+	  rays   = { n, seed, r0, r1, w, col }  raggi/spine che esplodono dal punto d'impatto
+	  streaks= { {x, y, angolo, lunghezza, spessore, colore}, ... }  tagli a schermo
+	  blobs  = { {x, y, raggio, colore}, ... }  macchie / scintille tonde
+	  glyph  = { testo, x, y, grandezza, rotazione, colore }
+	  cam    = { dx, dy, zoom, roll }  scossone di camera di QUEL frame
+
+	Coordinate: l'origine e' il punto d'impatto a schermo (focus), l'unita' e' l'altezza
+	dello schermo (0.5 = meta' schermo). y positivo = verso il basso. Angoli in gradi,
+	positivi = la linea sale verso destra.
+
+	Colori: "white", "black", oppure una chiave di Config.Palette in minuscolo
+	("core", "edge", "hot", "dark", "gold").
+]]
+
+local Seq = {}
+
+---------------------------------------------------------------------
+-- 1) Primo colpo: lo scatto che attraversa il bersaglio
+---------------------------------------------------------------------
+Seq.dash = {
+	focus = "T",
+	{
+		n = 2, bg = "white", fig = "black",
+		rays = { n = 26, seed = 11, r0 = 0.17, r1 = 1.7, w = 0.030, col = "black" },
+		streaks = { { 0, 0, -7, 2.8, 0.055, "black" } },
+		cam = { dx = 0, dy = 0, zoom = 1.14, roll = -2 },
+	},
+	{
+		n = 2, bg = "black", fig = "white",
+		rays = { n = 14, seed = 12, r0 = 0.34, r1 = 1.7, w = 0.020, col = "white" },
+		streaks = { { 0.02, 0, -7, 3.2, 0.10, "white" }, { 0, -0.01, -7, 3.4, 0.02, "edge" } },
+		cam = { dx = 0.5, dy = 0.1, zoom = 1.2, roll = -4 },
+	},
+	{
+		n = 1, bg = "black", fig = "white", out = "hot",
+		streaks = { { -0.03, 0, -7, 3.4, 0.035, "hot" } },
+		blobs = { { 0.02, 0, 0.07, "white" }, { 0.3, -0.04, 0.02, "white" }, { -0.26, 0.05, 0.015, "white" } },
+		cam = { dx = -0.45, dy = -0.1, zoom = 1.2, roll = 3 },
+	},
+	{
+		n = 2, bg = "white", fig = "black",
+		rays = { n = 40, seed = 13, r0 = 0.30, r1 = 1.7, w = 0.014, col = "black" },
+		streaks = { { 0.05, 0.01, -7, 2.4, 0.02, "black" } },
+		cam = { dx = 0.25, dy = 0.05, zoom = 1.1, roll = -1 },
+	},
+	{
+		n = 2, bg = "tone", flash = { "edge", 0.28 },
+		rays = { n = 18, seed = 14, r0 = 0.55, r1 = 1.7, w = 0.012, col = "white" },
+		cam = { dx = -0.12, dy = 0, zoom = 1.05, roll = 0 },
+	},
+	{ n = 1, bg = "tone", flash = { "white", 0.12 } },
+}
+
+---------------------------------------------------------------------
+-- 2) e 3) Colpi della combo
+---------------------------------------------------------------------
+Seq.light1 = {
+	focus = "T",
+	{
+		n = 2, bg = "black", fig = "white",
+		rays = { n = 10, seed = 21, r0 = 0.30, r1 = 1.6, w = 0.018, col = "white" },
+		streaks = { { 0, 0, 52, 2.6, 0.07, "white" } },
+		cam = { dx = 0.3, dy = 0.3, zoom = 1.1, roll = 5 },
+	},
+	{
+		n = 1, bg = "white", fig = "black",
+		rays = { n = 30, seed = 22, r0 = 0.24, r1 = 1.6, w = 0.016, col = "black" },
+		streaks = { { 0.02, -0.02, 52, 3.0, 0.03, "black" } },
+		cam = { dx = -0.2, dy = -0.2, zoom = 1.12, roll = -3 },
+	},
+	{
+		n = 2, bg = "tone", flash = { "hot", 0.22 },
+		streaks = { { 0.03, -0.03, 52, 3.2, 0.012, "white" } },
+		cam = { dx = 0.1, dy = 0.1, zoom = 1.04, roll = 1 },
+	},
+}
+
+Seq.light2 = {
+	focus = "T",
+	{
+		n = 2, bg = "white", fig = "black",
+		rays = { n = 16, seed = 23, r0 = 0.22, r1 = 1.6, w = 0.026, col = "black" },
+		streaks = { { 0, 0, -58, 2.8, 0.06, "black" } },
+		cam = { dx = -0.3, dy = 0.35, zoom = 1.12, roll = -5 },
+	},
+	{
+		n = 1, bg = "black", fig = "white", out = "edge",
+		streaks = { { -0.02, 0.02, -58, 3.2, 0.09, "white" }, { -0.02, 0.02, -58, 3.4, 0.02, "edge" } },
+		blobs = { { 0, 0, 0.05, "white" } },
+		cam = { dx = 0.25, dy = -0.25, zoom = 1.16, roll = 4 },
+	},
+	{
+		n = 1, bg = "white", fig = "black",
+		rays = { n = 34, seed = 24, r0 = 0.30, r1 = 1.6, w = 0.012, col = "black" },
+		cam = { dx = -0.1, dy = 0.1, zoom = 1.08, roll = -1 },
+	},
+	{
+		n = 2, bg = "tone", flash = { "edge", 0.2 },
+		streaks = { { -0.03, 0.03, -58, 3.2, 0.012, "white" } },
+		cam = { dx = 0.05, dy = 0, zoom = 1.03, roll = 0 },
+	},
+}
+
+---------------------------------------------------------------------
+-- 4) Montante che lancia in aria
+---------------------------------------------------------------------
+Seq.launch = {
+	focus = "T",
+	{
+		n = 2, bg = "white", fig = "black",
+		rays = { n = 22, seed = 31, r0 = 0.20, r1 = 1.8, w = 0.034, col = "black" },
+		streaks = { { 0, 0.1, 88, 3.2, 0.08, "black" } },
+		cam = { dx = 0, dy = -0.4, zoom = 1.18, roll = 0 },
+	},
+	{
+		n = 2, bg = "black", fig = "white",
+		streaks = { { 0, 0, 88, 3.4, 0.14, "white" }, { 0.04, 0, 88, 3.4, 0.03, "edge" } },
+		cam = { dx = 0.2, dy = 0.6, zoom = 1.25, roll = 6 },
+	},
+	{
+		n = 1, bg = "black", fig = "white", out = "edge",
+		rays = { n = 16, seed = 32, r0 = 0.40, r1 = 1.8, w = 0.020, col = "edge" },
+		blobs = { { 0, -0.1, 0.09, "white" } },
+		cam = { dx = -0.3, dy = 0.9, zoom = 1.2, roll = -5 },
+	},
+	{
+		n = 2, bg = "white", fig = "black",
+		rays = { n = 44, seed = 33, r0 = 0.32, r1 = 1.8, w = 0.012, col = "black" },
+		streaks = { { 0, -0.2, 88, 2.6, 0.02, "black" } },
+		cam = { dx = 0.1, dy = 0.5, zoom = 1.1, roll = 2 },
+	},
+	{ n = 2, bg = "tone", flash = { "edge", 0.3 }, cam = { dx = 0, dy = 0.2, zoom = 1.04, roll = 0 } },
+}
+
+---------------------------------------------------------------------
+-- 5) Raffica in aria: sei tagli, due/tre frame l'uno, tutti diversi
+---------------------------------------------------------------------
+Seq.f1 = {
+	focus = "T",
+	{ n = 1, bg = "white", fig = "black", streaks = { { 0, 0, 25, 3.2, 0.05, "black" } }, cam = { dx = 0.3, dy = 0.1, zoom = 1.1, roll = 3 } },
+	{ n = 2, bg = "black", fig = "white", streaks = { { 0, 0, 25, 3.4, 0.02, "white" } }, rays = { n = 8, seed = 41, r0 = 0.3, r1 = 1.5, w = 0.014, col = "white" }, cam = { dx = -0.15, dy = -0.05, zoom = 1.06, roll = -1 } },
+}
+
+Seq.f2 = {
+	focus = "T",
+	{ n = 1, bg = "black", fig = "white", streaks = { { 0, 0, -40, 3.2, 0.06, "white" } }, cam = { dx = -0.3, dy = 0.2, zoom = 1.1, roll = -4 } },
+	{ n = 2, bg = "white", fig = "black", streaks = { { 0, 0, -40, 3.4, 0.02, "black" } }, rays = { n = 12, seed = 42, r0 = 0.28, r1 = 1.5, w = 0.016, col = "black" }, cam = { dx = 0.15, dy = -0.1, zoom = 1.06, roll = 2 } },
+}
+
+Seq.f3 = {
+	focus = "T",
+	{ n = 1, bg = "white", fig = "black", streaks = { { 0, 0, 70, 3.2, 0.05, "black" }, { 0, 0, 25, 3.0, 0.012, "black" } }, cam = { dx = 0.1, dy = 0.35, zoom = 1.12, roll = 5 } },
+	{ n = 2, bg = "black", fig = "white", out = "hot", streaks = { { 0, 0, 70, 3.4, 0.025, "hot" } }, blobs = { { 0, 0, 0.05, "white" } }, cam = { dx = -0.1, dy = -0.15, zoom = 1.07, roll = -2 } },
+}
+
+Seq.f4 = {
+	focus = "T",
+	{ n = 1, bg = "black", fig = "white", streaks = { { 0, 0, -12, 3.4, 0.07, "white" }, { 0, 0, -40, 3.0, 0.012, "white" } }, cam = { dx = -0.35, dy = 0, zoom = 1.12, roll = -3 } },
+	{ n = 2, bg = "white", fig = "black", streaks = { { 0, 0, -12, 3.4, 0.02, "black" } }, rays = { n = 16, seed = 44, r0 = 0.26, r1 = 1.5, w = 0.018, col = "black" }, cam = { dx = 0.2, dy = 0.05, zoom = 1.07, roll = 1 } },
+}
+
+Seq.f5 = {
+	focus = "T",
+	{ n = 1, bg = "white", fig = "black", streaks = { { 0, 0, 48, 3.4, 0.06, "black" }, { 0, 0, 70, 3.0, 0.012, "black" }, { 0, 0, -12, 3.0, 0.012, "black" } }, cam = { dx = 0.3, dy = -0.25, zoom = 1.14, roll = 4 } },
+	{ n = 2, bg = "black", fig = "white", out = "edge", streaks = { { 0, 0, 48, 3.4, 0.03, "edge" } }, rays = { n = 14, seed = 45, r0 = 0.3, r1 = 1.5, w = 0.014, col = "white" }, cam = { dx = -0.15, dy = 0.1, zoom = 1.08, roll = -2 } },
+}
+
+Seq.f6 = {
+	focus = "T",
+	{ n = 1, bg = "black", fig = "white", streaks = { { 0, 0, -75, 3.6, 0.09, "white" } }, cam = { dx = 0, dy = -0.4, zoom = 1.16, roll = -6 } },
+	{
+		n = 1, bg = "white", fig = "black",
+		streaks = { { 0, 0, -75, 3.4, 0.014, "black" }, { 0, 0, 25, 3.4, 0.014, "black" }, { 0, 0, -40, 3.4, 0.014, "black" }, { 0, 0, 70, 3.4, 0.014, "black" }, { 0, 0, -12, 3.4, 0.014, "black" }, { 0, 0, 48, 3.4, 0.014, "black" } },
+		cam = { dx = 0.2, dy = 0.2, zoom = 1.12, roll = 3 },
+	},
+	{ n = 2, bg = "black", fig = "white", out = "hot", rays = { n = 28, seed = 46, r0 = 0.3, r1 = 1.6, w = 0.014, col = "hot" }, blobs = { { 0, 0, 0.08, "white" } }, cam = { dx = -0.1, dy = -0.1, zoom = 1.08, roll = -1 } },
+}
+
+---------------------------------------------------------------------
+-- 6) Schianto dall'alto con la lama d'energia
+---------------------------------------------------------------------
+Seq.slam = {
+	focus = "T",
+	{
+		n = 2, bg = "white", fig = "black",
+		rays = { n = 20, seed = 51, r0 = 0.20, r1 = 1.9, w = 0.040, col = "black" },
+		streaks = { { 0, 0, 90, 3.6, 0.09, "black" } },
+		cam = { dx = 0, dy = 0.3, zoom = 1.2, roll = 0 },
+	},
+	{
+		n = 2, bg = "black", fig = "white",
+		streaks = { { 0, 0, 90, 3.8, 0.18, "white" }, { -0.13, 0, 90, 3.8, 0.02, "edge" }, { 0.13, 0, 90, 3.8, 0.02, "edge" } },
+		cam = { dx = 0.1, dy = -0.8, zoom = 1.28, roll = 2 },
+	},
+	{
+		n = 1, bg = "black", fig = "white", out = "hot",
+		rays = { n = 24, seed = 52, r0 = 0.30, r1 = 1.9, w = 0.022, col = "hot" },
+		blobs = { { 0, 0, 0.12, "white" } },
+		cam = { dx = -0.3, dy = 0.5, zoom = 1.24, roll = -4 },
+	},
+	{
+		n = 1, bg = "white", fig = "black",
+		rays = { n = 60, seed = 53, r0 = 0.28, r1 = 1.9, w = 0.010, col = "black" },
+		cam = { dx = 0.3, dy = 0.6, zoom = 1.18, roll = 4 },
+	},
+	{
+		n = 2, bg = "black", fig = "white",
+		streaks = { { 0, 0, 90, 3.8, 0.03, "white" }, { 0, 0.3, 4, 2.6, 0.02, "white" }, { 0.1, 0.34, -9, 1.6, 0.012, "white" } },
+		cam = { dx = -0.15, dy = -0.3, zoom = 1.14, roll = -2 },
+	},
+	{
+		n = 2, bg = "white", fig = "black",
+		rays = { n = 36, seed = 54, r0 = 0.40, r1 = 1.9, w = 0.016, col = "black" },
+		cam = { dx = 0.1, dy = 0.2, zoom = 1.1, roll = 1 },
+	},
+	{
+		n = 2, bg = "tone", flash = { "edge", 0.35 },
+		rays = { n = 20, seed = 55, r0 = 0.60, r1 = 1.9, w = 0.012, col = "white" },
+		cam = { dx = -0.05, dy = -0.1, zoom = 1.05, roll = 0 },
+	},
+	{ n = 2, bg = "tone", flash = { "white", 0.15 } },
+}
+
+---------------------------------------------------------------------
+-- 7) Il taglio "iai": una riga sola nel buio
+---------------------------------------------------------------------
+Seq.iai = {
+	focus = "T",
+	{
+		n = 2, bg = "black", fig = "white",
+		streaks = { { 0, 0, -2, 4.2, 0.012, "white" } },
+		cam = { dx = 0, dy = 0, zoom = 1.05, roll = 0 },
+	},
+	{
+		n = 2, bg = "white", fig = "black",
+		rays = { n = 12, seed = 61, r0 = 0.30, r1 = 1.8, w = 0.012, col = "black" },
+		streaks = { { 0, 0, -2, 4.2, 0.05, "black" } },
+		cam = { dx = 0.4, dy = 0, zoom = 1.1, roll = -1 },
+	},
+	{
+		n = 1, bg = "black", fig = "white", out = "edge",
+		streaks = { { 0, 0, -2, 4.2, 0.10, "edge" }, { 0, 0, -2, 4.2, 0.03, "white" } },
+		blobs = { { 0, 0, 0.06, "white" } },
+		cam = { dx = -0.3, dy = 0.05, zoom = 1.12, roll = 2 },
+	},
+	{
+		-- tutto nero, resta solo la riga: il silenzio prima del botto
+		n = 3, bg = "black", fig = "black", out = "black",
+		streaks = { { 0, 0, -2, 4.4, 0.016, "white" } },
+		cam = { dx = 0, dy = 0, zoom = 1.08, roll = 0 },
+	},
+	{
+		n = 2, bg = "tone", flash = { "dark", 0.4 },
+		streaks = { { 0, 0, -2, 4.4, 0.008, "white" } },
+		cam = { dx = 0, dy = 0, zoom = 1.03, roll = 0 },
+	},
+}
+
+---------------------------------------------------------------------
+-- 8) Colpo finale: i tagli ritardati esplodono tutti insieme
+---------------------------------------------------------------------
+Seq.final = {
+	focus = "T",
+	{
+		n = 2, bg = "black", fig = "white",
+		streaks = { { 0, 0, 35, 3.6, 0.06, "white" } },
+		cam = { dx = 0.2, dy = 0, zoom = 1.06, roll = 2 },
+	},
+	{
+		n = 2, bg = "black", fig = "white",
+		streaks = { { 0, 0, 35, 3.6, 0.03, "white" }, { 0, 0, -35, 3.6, 0.06, "white" } },
+		cam = { dx = -0.2, dy = 0.1, zoom = 1.1, roll = -2 },
+	},
+	{
+		n = 2, bg = "black", fig = "white", out = "edge",
+		streaks = { { 0, 0, 35, 3.6, 0.02, "white" }, { 0, 0, -35, 3.6, 0.03, "white" }, { 0, 0, 80, 3.6, 0.06, "white" }, { 0, 0, -10, 3.8, 0.06, "edge" } },
+		cam = { dx = 0.15, dy = -0.15, zoom = 1.14, roll = 3 },
+	},
+	{
+		n = 1, bg = "white", fig = "black",
+		rays = { n = 30, seed = 71, r0 = 0.26, r1 = 1.9, w = 0.016, col = "black" },
+		streaks = { { 0, 0, 35, 3.6, 0.02, "black" }, { 0, 0, -35, 3.6, 0.02, "black" }, { 0, 0, 80, 3.6, 0.02, "black" }, { 0, 0, -10, 3.8, 0.02, "black" } },
+		cam = { dx = -0.3, dy = 0.2, zoom = 1.18, roll = -4 },
+	},
+	{
+		n = 2, bg = "white", fig = "black",
+		rays = { n = 18, seed = 72, r0 = 0.22, r1 = 1.9, w = 0.040, col = "black" },
+		glyph = { "斬", 0.52, -0.06, 0.62, -8, "black" },
+		cam = { dx = 0.3, dy = -0.1, zoom = 1.22, roll = 4 },
+	},
+	{
+		n = 1, bg = "black", fig = "white", out = "hot",
+		streaks = { { 0, 0, 35, 3.8, 0.11, "white" }, { 0, 0, -35, 3.8, 0.11, "white" } },
+		glyph = { "斬", 0.50, -0.05, 0.66, -8, "hot" },
+		cam = { dx = -0.4, dy = 0.3, zoom = 1.26, roll = -5 },
+	},
+	{
+		n = 2, bg = "black", fig = "white",
+		rays = { n = 50, seed = 73, r0 = 0.24, r1 = 2.0, w = 0.010, col = "white" },
+		blobs = { { 0, 0, 0.2, "white" } },
+		cam = { dx = 0.2, dy = -0.3, zoom = 1.3, roll = 3 },
+	},
+	{
+		-- il frame piu' pesante di tutta la mossa
+		n = 2, bg = "white", fig = "black",
+		rays = { n = 24, seed = 74, r0 = 0.30, r1 = 2.0, w = 0.055, col = "black" },
+		blobs = { { 0, 0, 0.26, "black" }, { 0.36, -0.2, 0.04, "black" }, { -0.3, 0.24, 0.05, "black" }, { -0.42, -0.16, 0.025, "black" } },
+		cam = { dx = -0.5, dy = 0.4, zoom = 1.34, roll = -6 },
+	},
+	{
+		n = 1, bg = "black", fig = "white", out = "edge",
+		rays = { n = 40, seed = 75, r0 = 0.34, r1 = 2.0, w = 0.018, col = "edge" },
+		cam = { dx = 0.4, dy = -0.2, zoom = 1.26, roll = 5 },
+	},
+	{
+		n = 2, bg = "white", fig = "black",
+		rays = { n = 64, seed = 76, r0 = 0.50, r1 = 2.0, w = 0.009, col = "black" },
+		streaks = { { 0, 0.34, 3, 2.8, 0.018, "black" }, { -0.2, 0.38, -6, 1.4, 0.01, "black" } },
+		cam = { dx = -0.2, dy = 0.2, zoom = 1.18, roll = -3 },
+	},
+	{
+		n = 2, bg = "black", fig = "white", flash = { "hot", 0.2 },
+		rays = { n = 22, seed = 77, r0 = 0.5, r1 = 2.0, w = 0.02, col = "white" },
+		cam = { dx = 0.1, dy = -0.1, zoom = 1.12, roll = 2 },
+	},
+	{ n = 2, bg = "tone", flash = { "white", 0.6 }, cam = { dx = -0.05, dy = 0.05, zoom = 1.08, roll = -1 } },
+	{ n = 2, bg = "tone", flash = { "edge", 0.4 }, cam = { dx = 0, dy = 0, zoom = 1.04, roll = 0 } },
+	{ n = 3, bg = "tone", flash = { "white", 0.2 } },
+}
+
+---------------------------------------------------------------------
+
+local ImpactFrameData = {}
+
+ImpactFrameData.Sequences = Seq
+ImpactFrameData.TickRate = 60
+
+-- durata reale (secondi) di una sequenza
+function ImpactFrameData.duration(name)
+	local seq = Seq[name]
+	if not seq then
+		return 0
+	end
+	local ticks = 0
+	for i = 1, #seq do
+		ticks = ticks + (seq[i].n or 1)
+	end
+	return ticks / ImpactFrameData.TickRate
+end
+
+-- quale frame si vede dopo "elapsed" secondi dall'inizio della sequenza
+function ImpactFrameData.frameAt(name, elapsed)
+	local seq = Seq[name]
+	if not seq then
+		return nil, 0
+	end
+	local tick = elapsed * ImpactFrameData.TickRate
+	local acc = 0
+	for i = 1, #seq do
+		acc = acc + (seq[i].n or 1)
+		if tick < acc then
+			return seq[i], i
+		end
+	end
+	return nil, 0
+end
+
+return ImpactFrameData
+]]></ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="RBX14">
+        <Properties>
+          <string name="Name">Timeline</string>
+          <ProtectedString name="Source"><![CDATA[--[[
+	Timeline: matematica pura (niente API Roblox).
+	- curve di easing
+	- campionamento di tracce di keyframe
+	- "time warp": la coreografia si ferma durante gli impact frames (hitstop)
+]]
+
+local Timeline = {}
+
+local cos = math.cos
+local pi = math.pi
+
+---------------------------------------------------------------------
+-- Easing
+---------------------------------------------------------------------
+local Ease = {}
+
+function Ease.linear(x)
+	return x
+end
+
+-- "hold": resta sul valore precedente e scatta solo all'arrivo (stacco netto)
+function Ease.hold(x)
+	if x >= 1 then
+		return 1
+	end
+	return 0
+end
+
+function Ease.quadIn(x)
+	return x * x
+end
+
+function Ease.quadOut(x)
+	local y = 1 - x
+	return 1 - y * y
+end
+
+function Ease.quadInOut(x)
+	if x < 0.5 then
+		return 2 * x * x
+	end
+	local y = 1 - x
+	return 1 - 2 * y * y
+end
+
+function Ease.cubicIn(x)
+	return x * x * x
+end
+
+function Ease.cubicOut(x)
+	local y = 1 - x
+	return 1 - y * y * y
+end
+
+function Ease.cubicInOut(x)
+	if x < 0.5 then
+		return 4 * x * x * x
+	end
+	local y = 1 - x
+	return 1 - 4 * y * y * y
+end
+
+function Ease.quartOut(x)
+	local y = 1 - x
+	return 1 - y * y * y * y
+end
+
+function Ease.quintOut(x)
+	local y = 1 - x
+	return 1 - y * y * y * y * y
+end
+
+function Ease.expoIn(x)
+	if x <= 0 then
+		return 0
+	end
+	return 2 ^ (10 * x - 10)
+end
+
+function Ease.expoOut(x)
+	if x >= 1 then
+		return 1
+	end
+	return 1 - 2 ^ (-10 * x)
+end
+
+function Ease.sineInOut(x)
+	return 0.5 - 0.5 * cos(pi * x)
+end
+
+function Ease.backOut(x)
+	local c1 = 1.70158
+	local c3 = c1 + 1
+	local y = x - 1
+	return 1 + c3 * y * y * y + c1 * y * y
+end
+
+function Ease.backIn(x)
+	local c1 = 1.70158
+	local c3 = c1 + 1
+	return c3 * x * x * x - c1 * x * x
+end
+
+Timeline.Ease = Ease
+
+function Timeline.ease(name, x)
+	local f = Ease[name]
+	if f then
+		return f(x)
+	end
+	return x
+end
+
+---------------------------------------------------------------------
+-- Keyframe
+---------------------------------------------------------------------
+
+-- Trova il segmento attivo. Ritorna: indice a, indice b, alpha (gia' con easing).
+-- L'easing usato e' quello del keyframe di ARRIVO (campo "e").
+function Timeline.locate(keys, t)
+	local n = #keys
+	if n == 0 then
+		return 0, 0, 0
+	end
+	if t <= keys[1].t then
+		return 1, 1, 0
+	end
+	if t >= keys[n].t then
+		return n, n, 0
+	end
+	for i = 1, n - 1 do
+		local b = keys[i + 1]
+		if t < b.t then
+			local a = keys[i]
+			local span = b.t - a.t
+			local x = 0
+			if span > 0 then
+				x = (t - a.t) / span
+			end
+			local f = Ease[b.e or "linear"] or Ease.linear
+			return i, i + 1, f(x)
+		end
+	end
+	return n, n, 0
+end
+
+local ZERO3 = { 0, 0, 0 }
+
+-- Interpola un campo vettoriale (array di numeri) tra due keyframe.
+function Timeline.sampleVec(keys, t, field, out)
+	local i0, i1, a = Timeline.locate(keys, t)
+	local v0 = keys[i0][field] or ZERO3
+	local v1 = keys[i1][field] or ZERO3
+	for i = 1, #v0 do
+		out[i] = v0[i] + ((v1[i] or v0[i]) - v0[i]) * a
+	end
+	return out
+end
+
+-- Interpola una posa completa: per ogni giunto {x, y, z} in gradi.
+-- I giunti che mancano in una posa valgono {0, 0, 0}.
+function Timeline.samplePose(keys, t, joints, out)
+	local i0, i1, a = Timeline.locate(keys, t)
+	local p0 = keys[i0].p
+	local p1 = keys[i1].p
+	for j = 1, #joints do
+		local name = joints[j]
+		local v0 = p0[name] or ZERO3
+		local v1 = p1[name] or ZERO3
+		local o = out[name]
+		if not o then
+			o = { 0, 0, 0 }
+			out[name] = o
+		end
+		o[1] = v0[1] + (v1[1] - v0[1]) * a
+		o[2] = v0[2] + (v1[2] - v0[2]) * a
+		o[3] = v0[3] + (v1[3] - v0[3]) * a
+	end
+	return out
+end
+
+---------------------------------------------------------------------
+-- Time warp (hitstop)
+-- holds = lista ordinata di { t = tempoCoreografia, d = durataReale }
+---------------------------------------------------------------------
+
+-- Tempo reale -> tempo coreografia.
+-- Ritorna anche l'indice dell'hold in corso (0 se nessuno) e i secondi passati dentro l'hold.
+function Timeline.toChoreo(holds, realT)
+	local shift = 0
+	for i = 1, #holds do
+		local h = holds[i]
+		local startReal = h.t + shift
+		if realT < startReal then
+			break
+		end
+		if realT < startReal + h.d then
+			return h.t, i, realT - startReal
+		end
+		shift = shift + h.d
+	end
+	return realT - shift, 0, 0
+end
+
+-- Tempo coreografia -> tempo reale (l'istante in cui quel momento viene raggiunto).
+function Timeline.toReal(holds, choreoT)
+	local shift = 0
+	for i = 1, #holds do
+		local h = holds[i]
+		if h.t < choreoT then
+			shift = shift + h.d
+		else
+			break
+		end
+	end
+	return choreoT + shift
+end
+
+return Timeline
+]]></ProtectedString>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+</roblox>
