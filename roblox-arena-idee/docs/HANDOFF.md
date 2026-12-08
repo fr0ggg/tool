@@ -106,7 +106,7 @@ Non provato in Studio.
 **Combo Plus** (sessione comportamenti): `Shared/CombosPlus.luau` (+165 combo, 209 in tutto; `first = true` = coppia
 precisa, va prima delle generiche) e `Server/CombosPlus.luau` (11 scene nuove: freeze, status, rain, fireworks,
 beam, quake, clone, stampede, shield, party, tornado). Etichetta in più `g:<tag>` = etichette del comportamento
-unico della voce (es. `g:music`, `g:pirate`, `g:frog`). `pvp.js --combos`: 153/209 scattano, 0 errori (le altre
+unico della voce (es. `g:music`, `g:pirate`, `g:frog`). `pvp.js --combos`: 144/209 scattano, 0 errori (le altre
 come sopra: creature che si allontanano, armi, coppie già prese da una combo prima nella lista).
 
 ## Comportamenti unici (una voce per ogni id)
@@ -120,11 +120,12 @@ come sopra: creature che si allontanano, armi, coppie già prese da una combo pr
   `python3 tools/comportamenti/genera.py` (`--check` per validare, `--report id,id` per vedere le voci).
   Fonti: `tools/comportamenti/concetti.txt` (circa 900 concetti tematici, DSL
   `parole ; movimento ; azioni ; TITOLO ; etichette ; suono@intonazione ; passive`) + regole per tipo +
-  `mano.txt` (righe per id esatto, vincono su tutto). Il generatore garantisce che nessuna voce abbia la
+  `mano.txt` + `mano_1..4.txt` (1692 righe scritte a mano per id esatto, per le voci che i concetti prendevano
+  male, es. razzo/laser/chihuahua; vincono su tutto). Oggi: 1692 voci a mano, 3261 da concetto. Il generatore garantisce che nessuna voce abbia la
   stessa firma visibile di un'altra (aggiunge varianti) e valida azioni/suoni/aspetti contro il codice.
   Le voci nuove dell'archivio: rilanciare genera.py (prende tutto da `Shared/Archivio/Oggetti`).
 - Client `Fx3.luau`: effetto "sfx" (suoni dei comportamenti) e 15 suoni in più nella tabella dei suoni.
-- Test: `pvp.js --all --per 3 --bh` (conta le voci che hanno fatto la loro mossa; quelle senza sono quasi tutte
+- Test: `pvp.js --all --per 2 --bh`: 4953 voci, 0 errori, mossa partita per 4009 in 2 usi. `pvp.js --all --per 3 --bh` (conta le voci che hanno fatto la loro mossa; quelle senza sono quasi tutte
   firme fatte a mano o armi che in 3 colpi non arrivano al colpo speciale). Non provato in Studio.
 
 ## Ritenzione (piano dell'altra sessione, 15 punti) — stato

@@ -288,3 +288,136 @@ pungiglione ; zigzag ; dash d=10 dist=6 fx=poison | drain d=4 rg=5 k=0.3 ; BEE S
 pappa_reale ; pulse ; buff stat=power amt=1.8 t=8 | buff stat=armor amt=1.4 t=8 | heal amt=15 r=3 ; QUEEN JELLY ; bee,honey,king,sweet ; victory@1.4
 cera_d_api ; bob ; zone z=slip r=6 t=8 self=1 | mine d=4 n=1 r=4 st=slow stt=2 ; BEESWAX FLOOR ; bee,honey,trap ; slap@1.1
 morfo_blu ; flap ; proj d=7 n=3 look=star sp=80 spr=20 | hex st=blind stt=1.5 rg=12 ; BLUE FLASH ; bug,pretty,light ; shimmer@1.3
+bozzolo ; rock ; shield amt=60 t=6 | heal amt=12 r=2 ; SILK COCOON ; bug,cloth,shield ; shield@1.0
+crisalide ; flap ; shield amt=30 t=3 | buff stat=power amt=1.5 t=10 | buff stat=jump amt=2 t=10 ; METAMORPHOSIS ; bug,magic,pretty ; finale@1.4
+farfalle_nello_stomaco ; flap ; roar r=8 st=charm stt=2.5 | aura z=love r=8 t=7 ; CRUSH FLUTTER ; love,bug,cute ; shimmer@1.6
+cicala ; vibrate ; aura z=sound r=8 t=7 | roar r=8 st=stun stt=1.2 ; SUMMER SCREECH ; bug,sound,hot ; bass@1.6
+tettigonia ; hop ; summon n=3 hp=18 d=5 t=12 scale=0.5 mv=hop ; LEAF HOPPERS ; bug,jump,plant ; hit@1.5
+insetto_pattinatore ; glide ; buff stat=speed amt=1.6 t=8 | buff stat=jump amt=1.3 t=8 ; POND SKATE ; bug,water,fast ; whoosh@1.6 ; trail z=water
+porcellino_di_terra ; roll ; dash d=11 dist=16 kb=40 ; PILL BUG ROLL ; bug,ball,armor ; thud@1.4
+forbicina ; scuttle ; dash d=9 dist=3 | strike d=6 n=2 r=2 gap=0.15 ; PINCER TAIL ; bug,tool,small ; slash@1.7
+mandibole ; pounce ; pull d=8 rg=5 pw=30 | push rg=5 pw=100 ; JAW TOSS ; bug,body,strong ; punch@1.1
+antenne ; wobble ; buff stat=reflect amt=0.6 t=6 ; FEELER SENSE ; bug,trick,wifi ; beep@1.7 ; dodge n=1
+occhi_composti ; levitate ; proj d=6 n=7 look=laser sp=90 spr=60 ; FLY EYES ; bug,laser ; laser@1.6
+insetto ; scuttle ; summon n=5 hp=12 d=3 t=10 scale=0.4 mv=scuttle ; CRITTER MIX ; bug,small,animal ; pop@1.6
+ronzio ; vibrate ; breath d=6 rg=10 fx=sound | hex st=confuse stt=1.5 rg=10 ; BZZZ ; bug,sound ; hover@2.0
+feromoni ; float ; pull rg=20 pw=55 st=charm stt=1.5 ; SCENT TRAIL ; bug,love,trick ; shimmer@0.9
+sanguisuga ; slither ; drain d=5 rg=8 k=0.8 ; BLOODSUCKER ; drain,water,snake ; slap@0.8
+planaria ; slither ; summon n=2 hp=30 d=4 t=14 mv=slither ; SPLIT IN TWO ; snake,water,trick ; poof@1.4
+bigattini ; crawl ; zone z=heal r=6 t=7 self=1 | heal amt=14 r=6 ; MAGGOT THERAPY ; bug,heal,dirty,medical ; heal@0.7
+cocciniglia ; scuttle ; lob d=8 n=3 r=3 look=goo | hex st=blind stt=1.5 rg=10 ; CARMINE SQUASH ; bug,paint,small ; splash@1.6
+carta_moschicida ; drift ; mine d=3 n=3 r=5 st=glue stt=3 ; FLYPAPER ; trap,sticky,paper,bug ; slap@1.5
+retino_acchiappainsetti ; sway ; hex st=glue stt=2.5 rg=7 d=8 ; BUTTERFLY NET ; bug,rope,sports ; swish@1.3
+barattolo_per_insetti ; tumble ; proj d=8 n=1 look=ball sp=70 | hex st=freeze stt=2 rg=10 ; JARRED ; glass,bug,trap ; clank@1.7
+aspirainsetti ; shake ; vortex r=5 t=2 pw=50 | pull rg=14 pw=70 ; BUG VACUUM ; bug,electric,clean ; hover@1.2
+entomologo ; march ; summon n=1 hp=50 d=3 t=14 | hex st=slow stt=2.5 rg=12 ; FIELD STUDY ; human,bug,school ; type@1.2
+collezione_di_insetti ; rock ; proj d=7 n=3 look=nail sp=100 spr=8 burst=3 ; PINNED ; bug,glass,trap ; click@1.4
+terrario ; pulse ; hex st=freeze stt=2.5 rg=7 | zone z=heal r=3 t=5 self=1 ; GLASS TANK ; glass,bug,trap,plant ; clank@1.0
+tata_robot ; march ; aura z=sleep r=8 t=7 | wave d=3 n=3 r=8 look=note ; ROBO LULLABY ; robot,sleep,music,baby ; beep@0.9
+robot_lavapiatti ; vibrate ; proj d=7 n=5 look=card sp=90 spr=45 | spray d=2 n=6 look=water ; DISH LAUNCHER ; robot,kitchen,glass ; clank@1.3
+robot_stiratore ; glide ; breath d=8 rg=8 fx=fire | dash d=8 dist=6 ; STEAM PRESS ; robot,hot,cloth ; fire2@1.3
+robot_cassiere ; jitter ; proj d=4 n=8 look=coin sp=90 spr=30 burst=8 | drop amt=2 n=3 coin=1 ; RECEIPT RAIN ; robot,coin,paper ; coin@1.5
+robot_guardia ; march ; summon n=1 hp=90 d=6 t=15 scale=1.2 mv=march | hex st=glue stt=1.5 rg=6 ; NOT ON LIST ; robot,police,strong ; clank@0.7
+robot_arbitro ; tilt ; roar r=12 st=stun stt=2 ; RED CARD ; robot,sports ; beep@1.5
+robot_cantante ; dance ; wave d=6 n=5 r=10 look=note | aura z=sound r=7 t=6 ; OFF KEY BOT ; robot,music,sound ; bass@1.8
+robot_sumo ; stomp ; push rg=8 pw=120 st=stun | buff stat=armor amt=1.5 t=6 ; RING OUT ; robot,sports,heavy ; thud@0.7
+robot_cowboy ; strut ; pull d=8 rg=20 pw=80 st=glue stt=1 ; ROBO LASSO ; robot,rope,metal ; swish@0.9
+robot_saldatore ; vibrate ; beam d=16 rg=6 w=2 fx=fire ; WELD ARC ; robot,fire,metal,laser ; laser@0.8
+robot_subacqueo ; swim ; proj d=14 n=1 look=rocket sp=60 fx=water ; MINI TORPEDO ; robot,water,sea ; shoot@0.8
+sciame_robottini ; zigzag ; summon n=6 hp=10 d=3 t=10 scale=0.3 mv=jitter ; MICROBOT SWARM ; robot,small,tech ; beep@2.0
+robot_impazzito ; shake ; summon n=1 hp=50 d=6 t=8 mv=zigzag ; HAYWIRE ; robot,electric,bomb ; zap@1.0 ; death act=nova d=14 r=7 fx=shock
+robot_arrugginito ; creep ; summon n=1 hp=150 d=5 t=18 scale=1.1 mv=creep ; RUSTY BUCKET ; robot,metal,heavy ; clank@0.6 ; tough k=1.3
+costume_robot ; waddle ; shield amt=30 t=8 | buff stat=armor amt=1.5 t=8 ; HOMEMADE ARMOR ; box,robot,armor,funny ; clank@1.5
+rivolta_robot ; stomp ; meteor d=10 r=5 kb=20 | strike d=10 n=4 r=4 gap=0.4 fx=shock ; ROBOT UPRISING ; robot,villain,bomb ; bigExplosion@1.0
+mano_pinza ; tilt ; boomerang look=bolt d=9 | pull d=6 rg=16 pw=80 ; CLAW GRAB ; robot,metal,tool ; clank@1.1
+razzi_da_spalla ; vibrate ; proj d=7 n=8 look=rocket sp=70 spr=20 burst=4 ; SHOULDER SALVO ; robot,explosive,gun ; boom@1.1
+cella_energetica ; levitate ; buff stat=power amt=1.4 t=8 | buff stat=regen amt=3 t=8 ; POWER CORE ; electric,crystal,robot ; scifi@1.2
+pezzi_di_ricambio ; shake ; heal amt=35 r=3 | buff stat=armor amt=1.2 t=6 ; SPARE PARTS ; robot,metal,heal ; clank@1.4
+meccanismo_orologeria ; rock ; hex st=slow stt=3 rg=9 | buff stat=speed amt=1.4 t=6 ; TICK TOCK ; clock,time,metal ; click@1.0
+robot_industriale ; spin ; spin d=12 r=6 t=2 | hex st=stun stt=1 rg=6 ; ASSEMBLY ARM ; robot,metal,building ; clank@0.8
+altoforno ; pulse ; aura z=lava r=6 t=8 | breath d=10 rg=10 fx=fire ; MOLTEN FURNACE ; fire,hot,metal,building ; fire2@0.6
+trituratore ; vibrate ; mine d=14 n=1 r=4 st=stun stt=1 | spew n=10 d=3 look=card ; CONFETTI MAKER ; metal,trap,paper ; casings@0.7
+laminatoio ; roll ; wave d=12 n=6 r=4 look=ball step=3 ; STEEL ROLLERS ; metal,heavy,building ; thud@0.7
+trasformatore ; vibrate ; nova d=8 r=8 st=stun stt=0.8 fx=shock | chain d=6 n=3 rg=10 fx=shock ; HIGH VOLTAGE ; electric,shock,metal ; zap@0.8
+robot_assemblatore ; vibrate ; shield amt=55 t=8 | buff stat=armor amt=1.4 t=8 ; STEEL WALL ; robot,metal,building,shield ; metal@0.9
+spegnimento_emergenza ; pulse ; nova d=4 r=10 st=freeze stt=2.5 fx=shock ; EMERGENCY STOP ; metal,tech,electric ; nocost@0.6
+motore_surriscaldato ; vibrate ; buff stat=speed amt=1.5 t=7 | aura z=fire r=5 t=7 ; OVERHEAT ; fire,vehicle,hot,metal ; fire@0.8 ; trail z=fire
+cortocircuito ; jitter ; chain d=9 n=5 rg=10 fx=shock | zone z=shock r=5 t=4 ; ZZZAP ; electric,shock,lightning ; zap@1.3
+sovraccarico ; shake ; rage amt=1.8 t=4 | buff stat=speed amt=1.3 t=4 ; OVERCLOCK ; electric,lightning,tech ; zap@1.8
+base_ricarica ; pulse ; zone z=heal r=6 t=8 | buff stat=regen amt=4 t=6 ; CHARGE DOCK ; electric,robot,heal ; scifi@0.9
+autoriparazione ; jitter ; buff stat=regen amt=6 t=8 | shield amt=15 t=6 ; SELF REPAIR ; robot,tool,heal ; clank@1.6
+ricarica_rapida ; glide ; dash d=6 dist=16 fx=shock | buff stat=speed amt=1.6 t=6 ; FAST CHARGE ; electric,fast,tech ; zap@1.6
+ferraglia ; shake ; proj d=6 n=6 look=nail sp=80 spr=50 ; SCRAP SPRAY ; metal,dirty,gun ; clank@1.0
+cricchetto ; rock ; proj d=6 n=3 look=bolt sp=70 burst=3 ; TRIC TRIC ; tool,metal ; click@1.1
+tronchese ; tilt ; strike d=16 n=1 r=2 st=stun stt=0.8 ; BOLT CUTTER ; tool,metal,strong ; slash@0.8
+cesoie_lamiera ; jitter ; strike d=10 n=2 r=2 gap=0.2 ; TIN SNIPS ; tool,metal ; slash@1.3
+spellafili ; peck ; chain d=8 n=3 rg=6 fx=shock ; LIVE WIRE ; tool,electric,shock ; zap@1.5
+morsetto ; tilt ; mine d=6 n=1 r=4 st=freeze stt=3 ; C CLAMP ; tool,trap,metal ; clank@1.2
+multiattrezzo ; twirl ; dash d=7 dist=4 | spin d=6 r=3 t=0.8 | proj d=6 n=1 look=nail ; ALL IN ONE ; tool,metal,trick ; click@1.4
+tagliapiastrelle ; rock ; strike d=15 n=1 r=3 st=stun stt=1 fx=earth ; SCORE AND SNAP ; tool,building,rock ; clank@0.9
+sgorbia ; peck ; dash d=9 dist=4 | drain d=6 rg=4 k=0.6 ; GOUGE ; tool,wood,drain ; slash@1.1
+raschietto ; shake ; dash d=8 dist=4 | hex st=slow stt=2 rg=4 ; PAINT SCRAPE ; tool,paint,metal ; swish@1.3
+avvitatore_impulsi ; vibrate ; proj d=5 n=6 look=nail sp=110 burst=6 ; SCREW BLASTER ; tool,electric,metal,gun ; casings@1.5
+rivettatrice ; shake ; proj d=8 n=3 look=bullet sp=100 burst=3 | hex st=glue stt=0.8 rg=14 ; RIVET PIN ; tool,metal,gun ; casings@1.0
+tornio ; spin ; vortex r=7 t=3 pw=40 d=5 | spin d=6 r=5 t=2 ; LATHE SPIN ; tool,metal,wood ; spin@0.8
+saldatore_stagno ; peck ; proj d=6 n=4 look=flame sp=60 spr=15 | hex st=glue stt=1 rg=12 ; SOLDER DRIP ; tool,hot,metal,electric ; fire@1.6
+vite ; twirl ; proj d=12 n=1 look=nail sp=120 kb=5 ; SELF TAPPER ; metal,tool,small ; spin@1.7
+vite_avanzata ; tilt ; mine d=5 n=1 r=3 st=stun stt=2 ; LEFTOVER SCREW ; metal,trap,small,funny ; click@1.8
+barattolo_viti ; shake ; nova d=10 r=6 | ring n=12 look=nail d=4 ; SCREW JAR BOOM ; metal,glass,bomb ; explosion@1.2
+nastro_biadesivo ; pulse ; mine d=2 n=2 r=4 st=glue stt=4 | zone z=glue r=4 t=8 ; DOUBLE STICK ; sticky,trap,plastic ; slap@1.0
+nastratrice ; jitter ; proj d=6 n=3 look=goo sp=90 spr=10 | hex st=glue stt=1.5 rg=12 ; TAPE GUN ; sticky,tool,box ; swish@1.5
+schiuma_poliuretanica ; wobble ; lob d=6 n=1 r=5 look=goo z=glue zt=5 | hex st=freeze stt=2 rg=8 ; FOAM PRISON ; sticky,building,trap ; poof@0.8
+vaschetta_rullo ; tilt ; wave d=6 n=3 r=6 look=water | hex st=blind stt=2 rg=10 ; PAINT WAVE ; paint,water,art ; splash@1.1
+vernice_rovesciata ; sink ; zone z=sticky r=6 t=8 | mine d=3 n=1 r=5 st=slow stt=2 ; WET PAINT ; paint,trap,art ; splash@0.9
+telo_protettivo ; float ; drop_on d=6 r=6 rg=14 st=blind stt=2.5 ; DUST SHEET ; cloth,plastic,paint ; swish@0.7
+antiruggine ; bob ; buff stat=armor amt=2 t=10 | buff stat=reflect amt=0.2 t=10 ; RUST PROOF ; paint,metal,armor ; metal@1.1
+acquaragia ; wobble ; aura z=confuse r=6 t=6 | nova d=4 r=6 st=confuse stt=2 fx=poison ; SOLVENT FUMES ; poison,paint,dirty ; splash@0.8
+carta_da_parati ; roll ; proj d=8 n=1 look=card sp=70 size=2 | hex st=glue stt=2.5 rg=12 ; WALLPAPERED ; paper,house,art ; swish@0.9
+spatola_dentata ; sway ; wave d=7 n=4 r=4 look=goo step=2 | zone z=glue r=4 t=4 ; GLUE SWIPE ; tool,sticky,building ; swish@1.2
+crocette_distanziatrici ; jitter ; mine d=7 n=6 r=6 st=stun stt=0.5 ; TILE CROSSES ; trap,plastic,building ; click@1.7
+cartongesso ; shake ; shield amt=40 t=6 | zone z=mud r=4 t=5 ; DRYWALL ; building,paper,shield ; thud@1.0 ; death act=nova d=6 r=4
+blocco_cemento ; tumble ; proj d=16 n=1 look=ball sp=50 arc=1 kb=30 ; CINDER BLOCK ; rock,building,heavy ; thud@0.6
+tondino ; stomp ; strike d=11 n=4 r=3 gap=0.3 st=slow stt=1 ; REBAR SPIKES ; metal,building,trap ; metal@0.7
+staggia ; tilt ; beam d=10 rg=10 w=6 ; LEVEL OUT ; tool,building,wood ; swish@0.8
+polistirolo ; float ; shield amt=35 t=5 | spew n=8 d=1 look=bubble ; FOAM DOME ; plastic,shield,box ; poof@1.3
+compensato ; glide ; boomerang look=card d=12 ; PLYWOOD DISC ; wood,building ; swish@0.8
+asse_di_legno ; rock ; spin d=12 r=7 t=1 ; PLANK TURN ; wood,funny,building ; swing@0.9
+parquet ; glide ; dash d=10 dist=18 z=slip kb=40 ; SOCK SLIDE ; wood,house,funny ; whoosh@1.3
+scaffalatura ; rock ; buff stat=jump amt=2.5 t=8 | drop_on d=10 r=4 rg=14 ; TOP SHELF ; metal,building,furniture ; clank@0.9
+tracciatore_laser ; tilt ; beam d=12 rg=40 w=1 fx=fire ; LASER LINE ; laser,tool,tech ; laser@1.2
+cercatubi ; pulse ; strike d=10 n=2 r=3 gap=0.5 fx=shock ; STUD FINDER ; tool,tech,electric ; beep@1.4
+grembiule_da_lavoro ; sway ; shield amt=40 t=7 | buff stat=reflect amt=0.3 t=7 ; LEATHER APRON ; leather,tool,shield ; shield@0.9
+avvolgicavo ; roll ; proj d=6 n=1 look=bolt sp=90 | pull d=4 rg=18 pw=80 ; CORD REEL ; electric,rope,tool ; spin@1.1
+fusibile ; jitter ; ring n=10 look=bolt d=6 | nova d=5 r=5 fx=shock ; BLOWN FUSE ; electric,shock ; zap@1.1
+filo_di_ferro ; slither ; hex st=slow stt=2.5 rg=9 d=9 ; WIRE WHIP ; metal,rope,trap ; swish@1.4
+tubo_di_ferro ; sway ; nova d=9 r=4 st=stun stt=1.5 fx=sound ; PIPE CLANG ; metal,sound,tool ; metal@0.8
+guarnizione ; bounce ; bounce d=6 n=8 ; RUBBER RING ; rubber,small ; pop@1.2
+cinghia_cricchetto ; tilt ; pull d=6 rg=14 pw=60 | hex st=glue stt=3 rg=6 ; STRAP DOWN ; rope,tool,vehicle ; click@0.9
+ventosa_sollevavetri ; bob ; pull d=7 rg=18 pw=85 ; SUCTION GRAB ; glass,tool,rubber ; pop@0.7
+prendiviti ; levitate ; pull rg=16 pw=60 | drop amt=2 n=4 coin=1 ; MAGNET STICK ; magnet,metal,coin ; hover@1.4
+mantice ; pulse ; push rg=12 pw=110 | breath d=4 rg=12 fx=wind ; BELLOWS BLOW ; wind,tool,fire ; whoosh@0.8
+forgia ; boil ; aura z=fire r=6 t=8 | ring n=8 look=flame d=5 ; HOT FORGE ; fire,hot,metal,knight ; fire@0.7
+pannello_portautensili ; rock ; spew n=8 d=7 look=nail ; TOOL WALL ; tool,wood,metal ; clank@1.3
+chiodo_storto ; wobble ; proj d=9 n=1 look=nail sp=80 bounce=2 fx=poison ; RUSTY NAIL ; metal,poison,dirty ; clank@1.8
+dito_martellato ; shake ; roar r=9 st=stun stt=1.5 d=4 ; OUCH ; body,funny,sound,hammer ; punch@1.5
+mobile_da_montare ; shake ; shield amt=70 t=8 | hex st=confuse stt=1 rg=6 ; FLAT PACK FORT ; box,furniture,wood,building ; clank@1.0
+libretto_istruzioni ; flip ; hex st=confuse stt=3 rg=10 ; STEP 1 OF 99 ; book,paper,trick ; type@1.1
+pezzo_mancante ; wobble ; vanish t=4 | blink rg=10 d=4 ; MISSING PIECE ; trick,box,funny ; poof@1.7 ; dodge n=1
+tuttofare ; march ; summon n=1 hp=60 d=5 t=15 | heal amt=10 r=10 | shield amt=15 t=5 ; HANDY HELP ; human,tool,heal ; clank@1.2
+cuneo ; tilt ; mine d=4 n=1 r=4 st=glue stt=3 ; DOOR WEDGE ; wood,trap ; thud@1.5
+spazzola_metallica ; vibrate ; spin d=8 r=3 t=1.5 | hex st=blind stt=1 rg=4 ; RUST BUSTER ; metal,tool,clean ; swish@0.9
+segatura ; drift ; zone z=confuse r=6 t=8 | hex st=blind stt=2 rg=6 ; SAWDUST CLOUD ; wood,cloud,dirty ; poof@1.0
+trucioli ; twirl ; proj d=3 n=12 look=seed sp=60 spr=80 size=0.5 ; WOOD CURLS ; wood,tool ; swish@1.6
+segheria ; tumble ; meteor d=16 r=6 kb=40 | ring n=6 look=card d=6 ; SAWMILL HURL ; wood,building,big,metal ; bigExplosion@0.7
+puntello ; tilt ; shield amt=45 t=7 | hex st=slow stt=1 rg=5 ; PROP UP ; metal,building,shield ; clank@1.0
+miscelatore_malta ; spin ; aura z=mud r=6 t=7 | spin d=6 r=4 t=2 ; MORTAR MIX ; tool,building,earth ; spin@0.7
+tagliatubi ; orbit ; spin d=10 r=5 t=2 ; PIPE CUTTER ; tool,metal ; spin@1.2
+ferro_rovente ; pulse ; proj d=13 n=1 look=flame sp=90 kb=10 ; RED HOT BAR ; hot,fire,metal ; fire@1.0
+guaina_catramata ; sink ; zone z=fire r=6 t=8 | mine d=6 n=1 r=5 st=slow stt=1.5 ; TAR TORCH ; fire,oil,building,trap ; fire@0.7
+inseguitore_senza_volto ; creep ; summon n=1 hp=80 d=10 t=14 mv=creep | blink rg=14 d=8 | roar r=8 st=stun stt=1.5 ; DONT LOOK ; dark,monster,halloween,ghost ; manifest@0.6
+stanze_gialle ; jitter ; zone z=confuse r=8 t=8 | aura z=sound r=8 t=8 ; ENDLESS ROOMS ; building,dark,trick ; hover@0.5
+blob_brainrot ; wobble ; aura z=sticky r=8 t=7 | hex st=confuse stt=2 rg=8 ; BRAIN FRY ; funny,monster,sticky ; slap@1.4
+sguardo_sigma ; strut ; buff stat=power amt=1.6 t=8 | roar r=6 st=slow stt=1 ; SIGMA STARE ; funny,wolf,strong ; bass@0.6
+sei_sette ; bounce ; proj d=8 n=2 look=card sp=80 burst=2 arc=1 ; SIX SEVEN ; funny,game ; slap@1.3
+mascella_scolpita ; tilt ; shield amt=45 t=6 | buff stat=armor amt=1.4 t=6 ; JAWLINE GUARD ; funny,body,shield ; punch@0.7
+aura_assurda ; spin ; vortex r=8 t=3 pw=50 lift=1 d=5 | hex st=confuse stt=2 rg=10 ; WEIRD TOWN ; funny,wind,trick,magic ; portal@1.0
