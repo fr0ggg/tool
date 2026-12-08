@@ -31,20 +31,29 @@ return function(G, S)
 		local st = { grey = 0, angry = false }
 
 		local home = G.pos(u)
-		local e = S.enemy(u, 45)
-		local tgt = e and S.ground(G.pos(e)) or S.ground(home + dir * 18)
-		local back = G.flatDir(tgt, home)
-		local P0 = home + UP * 7
-		local C1 = tgt + back * 3 + UP * 10
-		local a0 = math.atan2(back.Z, back.X)
-		local FLY = 4.4
+		local P0 = home + UP * 3
+		local P1 = home + UP * 10
+		-- il bersaglio si sceglie in cima alla salita (a 0,8 s)
+		local tgt, C1, a0
+		local function aim()
+			local e = S.enemy(u, 45)
+			tgt = e and S.ground(G.pos(e)) or S.ground(home + dir * 18)
+			local back = G.flatDir(tgt, home)
+			C1 = tgt + back * 3 + UP * 10
+			a0 = math.atan2(back.Z, back.X)
+		end
+		aim()
+		local FLY = 4.6
 		local function path(t)
-			if t <= 1.2 then
-				return P0:Lerp(C1, S.ease.inOut(t / 1.2))
+			if t <= 0.8 then
+				return P0:Lerp(P1, S.ease.out(t / 0.8))
+			elseif t <= 1.7 then
+				return P1:Lerp(C1, S.ease.inOut((t - 0.8) / 0.9))
 			end
-			local a = a0 + math.min(t - 1.2, 2.8) / 2.8 * math.pi * 2
+			local a = a0 + math.min(t - 1.7, 2.9) / 2.9 * math.pi * 2
 			return tgt + Vector3.new(math.cos(a), 0, math.sin(a)) * 3 + UP * 10
 		end
+		S.seq({ { 0.8, aim } })
 
 		-- la nuvola si gonfia sotto di te e parte
 		S.place(cloud, CFrame.new(G.ground(home)))
@@ -104,7 +113,7 @@ return function(G, S)
 		local n = 0
 		for i = 0, 3 do
 			S.seq({
-				{ 1.3 + i * 0.75, function()
+				{ 1.7 + i * 0.75, function()
 					if not (S.alive(rec) and cloud.Parent) then
 						return
 					end

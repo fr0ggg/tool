@@ -39,14 +39,18 @@ return function(G, S)
 		end)
 
 		-- bersaglio: il nemico piu' vicino (o dritto davanti)
-		local e = S.enemy(u, 45)
-		local tgt = e and S.ground(G.pos(e)) or S.ground(home + dir * 24)
-		local fwd = G.flatDir(landAt, tgt)
-		print("DBG start", tgt, home, e)
-		local fside = Vector3.new(-fwd.Z, 0, fwd.X)
+		-- il bersaglio si sceglie quando sali a bordo
+		local e, tgt, fwd, fside, Q
 		local P0 = landAt + UP * RH
-		local Q = tgt - fwd * 3 + UP * 14
 		local SURF, SLAM = 1.5, 0.35
+		local function aim()
+			e = S.enemy(u, 45)
+			tgt = e and S.ground(G.pos(e)) or S.ground(home + dir * 24)
+			fwd = G.flatDir(landAt, tgt)
+			fside = Vector3.new(-fwd.Z, 0, fwd.X)
+			Q = tgt - fwd * 3 + UP * 14
+		end
+		aim()
 		local function path(t)
 			if t <= SURF then
 				local a = t / SURF
@@ -63,6 +67,7 @@ return function(G, S)
 				if not (S.alive(rec) and u.alive and rock.Parent) then
 					return
 				end
+				aim()
 				S.say(u.model, "SALI A BORDO!", GLOW, 1)
 				G.motion(u, "impulse", UP * 40 + G.flatDir(G.pos(u), landAt) * 8)
 				S.fx("line", { from = landAt + UP * 0.3, to = tgt + UP * 0.3, c = c, w = 1.2 })
@@ -74,7 +79,6 @@ return function(G, S)
 					return
 				end
 				local now = S.ground(G.pos(e))
-				print("DBG retarget", now, tgt, G.pos(u))
 				if (now - tgt).Magnitude > 1.5 and (now - tgt).Magnitude < 18 then
 					tgt = now
 					S.warn(tgt, crashR, 0.6, c)
@@ -118,7 +122,6 @@ return function(G, S)
 						return
 					end
 					S.fx("crater", { pos = tgt, r = crashR })
-					print("DBG crash", tgt, e and G.pos(e), G.pos(u))
 					S.boom(u, tgt + UP, crashR, 16 * k, { fx = item.fx, knock = 60, c = c, bag = rec })
 					S.shake(tgt, 2.5)
 					S.show("label", tgt + UP * 6, { tx = "CRATERE!", c = FIRE })

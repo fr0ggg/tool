@@ -609,10 +609,17 @@ function S.say(what, text, color, time)
 	if typeof(what) == "Vector3" then
 		pos = what
 	elseif typeof(what) == "Instance" then
+		-- modello o parte gia' distrutti: niente fumetto (non e' un errore)
+		if what.Parent == nil then
+			return nil
+		end
 		if what:IsA("Model") then
 			adornee = what.PrimaryPart
 		elseif what:IsA("BasePart") then
 			adornee = what
+		end
+		if adornee and adornee.Parent == nil then
+			return nil
 		end
 	end
 	local holder

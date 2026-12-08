@@ -1,9 +1,9 @@
 -- GENIO (stella B): una lampada dorata compare per terra, trema e sbuffa fumo viola che gira a turbine;
 -- il genio ne esce gonfiandosi: "ESPRIMI UN DESIDERIO!". In battaglia incrocia le braccia e fa girare
 -- la ruota dei desideri (i fumetti scorrono veloci), poi ne esaudisce uno, ogni volta diverso:
+--  - SUPER-SCUDO: una bolla dorata ti protegge e, gonfiandosi, respinge con una folata chi ti sta attorno;
 --  - PIOGGIA DI MONETE: un cerchio dorato, poi cadono monete pesanti su chi c'e' sotto;
---  - CAPRETTA: un anello viola, "PUF!" e il nemico diventa una capretta (piccolo, lento, confuso: "BEEE!");
---  - SUPER-SCUDO: una bolla dorata ti protegge e una folata di vento spinge via chi ti sta davanti.
+--  - CAPRETTA: un anello viola, "PUF!" e il nemico diventa una capretta (piccolo, lento, confuso: "BEEE!").
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local SMOKE = Color3.fromRGB(150, 80, 220)
@@ -107,23 +107,29 @@ return function(G, S)
 			end)
 			S.say(u.model, "SUPER-SCUDO!", GOLD, 1)
 		end
-		-- folata di vento davanti (avviso a cono)
-		local from = me.pos + UP * 2
-		local d = G.flatDir(me.pos, G.pos(t))
-		S.warn(S.ground(me.pos + d * 8), 6, 0.6, Color3.fromRGB(200, 240, 255))
+		-- la bolla si gonfia e respinge tutti attorno a te con una folata (avviso ad anello)
+		local center = (u and u.alive) and S.ground(G.pos(u)) or S.ground(me.pos)
+		local R = 15
+		S.warn(center, R, 0.7, Color3.fromRGB(200, 240, 255))
 		S.say(me.model, "FFFUUUU!", Color3.fromRGB(200, 240, 255), 0.8)
 		S.seq({
-			{ 0.6, function()
+			{ 0.7, function()
 				if me.alive and S.alive(rec) then
-					S.fx("cone", { from = from, dir = d, range = 16, c = Color3.fromRGB(220, 240, 255) })
-					S.cone(me, from, d, 16, 60, 5 * k, { knock = 75, bag = rec })
+					S.fx("pulse", { pos = center, r = R, c = Color3.fromRGB(220, 240, 255) })
+					S.fx("force", { c = GOLD, mode = "push", pos = center, r = R, time = 0.4 })
+					S.show("ring", center, { c = GOLD, r = R, dur = 0.5 })
+					local _, list = S.hit(me, center, R, 5 * k, { knock = 0, bag = rec })
+					for i = 1, #list do
+						local o = list[i].u
+						G.knock(o, G.flatDir(center, G.pos(o)) * 80 + Vector3.new(0, 25, 0))
+					end
 				end
 			end },
 			{ 1, done },
 		})
 	end
 
-	local WISHES = { { "MONETE?", coins }, { "CAPRETTA?", goat }, { "SCUDO?", superShield } }
+	local WISHES = { { "SCUDO?", superShield }, { "MONETE?", coins }, { "CAPRETTA?", goat } }
 
 	local function attack(me, t, rec)
 		local model = me.model
