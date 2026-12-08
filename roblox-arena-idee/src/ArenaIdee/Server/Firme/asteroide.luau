@@ -42,6 +42,7 @@ return function(G, S)
 		local e = S.enemy(u, 45)
 		local tgt = e and S.ground(G.pos(e)) or S.ground(home + dir * 24)
 		local fwd = G.flatDir(landAt, tgt)
+		print("DBG start", tgt, home, e)
 		local fside = Vector3.new(-fwd.Z, 0, fwd.X)
 		local P0 = landAt + UP * RH
 		local Q = tgt - fwd * 3 + UP * 14
@@ -73,6 +74,7 @@ return function(G, S)
 					return
 				end
 				local now = S.ground(G.pos(e))
+				print("DBG retarget", now, tgt, G.pos(u))
 				if (now - tgt).Magnitude > 1.5 and (now - tgt).Magnitude < 18 then
 					tgt = now
 					S.warn(tgt, crashR, 0.6, c)
@@ -116,6 +118,7 @@ return function(G, S)
 						return
 					end
 					S.fx("crater", { pos = tgt, r = crashR })
+					print("DBG crash", tgt, e and G.pos(e), G.pos(u))
 					S.boom(u, tgt + UP, crashR, 16 * k, { fx = item.fx, knock = 60, c = c, bag = rec })
 					S.shake(tgt, 2.5)
 					S.show("label", tgt + UP * 6, { tx = "CRATERE!", c = FIRE })
