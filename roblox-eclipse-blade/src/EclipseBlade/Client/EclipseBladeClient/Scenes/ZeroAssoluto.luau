@@ -327,6 +327,7 @@ local function startSnow(ctx)
 		snow.alpha = snow.alpha + (snow.wantAlpha - snow.alpha) * math.min(dt * 3, 1)
 		time = time + dt * snow.speed
 		local tr = 1 - snow.alpha * 0.9
+		local cam = ctx.camPos()
 		for i = 1, #snow.flakes do
 			local f = snow.flakes[i]
 			f.y = f.y - f.fall * snow.speed * dt
@@ -334,8 +335,14 @@ local function startSnow(ctx)
 				f.y = f.y + SNOW_TOP
 			end
 			local px = f.x + sin(time * 0.9 + f.phase) * f.sway
-			f.part.CFrame = CFrame.new(ctx.point(px, f.y, f.z)) * CFrame.Angles(time * f.fall * 0.5 + f.phase, f.phase, 0)
-			f.part.Transparency = tr
+			local world = ctx.point(px, f.y, f.z)
+			f.part.CFrame = CFrame.new(world) * CFrame.Angles(time * f.fall * 0.5 + f.phase, f.phase, 0)
+			-- un fiocco a un palmo dalla camera coprirebbe mezza inquadratura: quelli vicini spariscono
+			if (world - cam).Magnitude < 5 then
+				f.part.Transparency = 1
+			else
+				f.part.Transparency = tr
+			end
 			if snow.glitter > 0 then
 				local pulse = 1 + snow.glitter * (0.5 + 0.5 * sin(ctx.now * 9 + f.phase * 3))
 				f.part.Size = Vector3.new(f.s * pulse, f.s * pulse, f.s * pulse)
@@ -381,7 +388,7 @@ local function freezeTarget(ctx)
 			g.CanTouch = false
 			g.CastShadow = false
 			g.Material = ICE
-			g.Color = ctx.palette.Edge
+			g.Color = frostColor(ctx)
 			g.Transparency = 1
 			g.Size = d.Size * 1.16 + Vector3.new(0.1, 0.1, 0.1)
 			g.CFrame = d.CFrame
@@ -392,7 +399,7 @@ local function freezeTarget(ctx)
 	shell.alpha = 0
 	shell.handle = ctx.loop(function(dt)
 		shell.alpha = math.min(shell.alpha + dt / 0.18, 1)
-		local tr = 1 - 0.55 * shell.alpha
+		local tr = 1 - 0.62 * shell.alpha
 		for i = 1, #shell.pieces do
 			local piece = shell.pieces[i]
 			if piece.source.Parent then
@@ -508,7 +515,7 @@ function Scene.mistGather(ctx)
 		getPos = function()
 			return handPos(ctx)
 		end,
-		radius = 6, count = 20, dur = 0.3, flatten = true, color = frostColor(ctx),
+		radius = 2.6, count = 14, dur = 0.3, flatten = true, color = frostColor(ctx),
 	})
 	mist(ctx, handPos(ctx), 5, 0.5)
 end
@@ -656,8 +663,8 @@ function Scene.slideStart(ctx)
 			cf = crystalBase(ctx, p + side * rng:NextNumber(1.3, 1.7), side - dir * 0.6, rng:NextNumber(22, 40), rng:NextNumber(0, 3)),
 			h = rng:NextNumber(0.5, 1.3), w = rng:NextNumber(0.28, 0.42), rise = 0.1, tr = 0.25,
 		})
-		if strip.n % 3 == 0 then
-			mist(ctx, p + Vector3.new(0, 0.3, 0), 2, 0.6)
+		if strip.n % 4 == 0 then
+			glitter(ctx, p + Vector3.new(0, 0.3, 0), 4, 8)
 		end
 	end
 	strip.handle = ctx.loop(function()
@@ -665,7 +672,7 @@ function Scene.slideStart(ctx)
 	end)
 	local feet = feetOf(ctx, ctx.rigA)
 	local dir = facing(ctx, ctx.rigA)
-	mist(ctx, feet + Vector3.new(0, 0.4, 0), 8, 1.0, -dir)
+	mist(ctx, feet + Vector3.new(0, 0.4, 0), 5, 0.8, -dir)
 	Vfx.line(ctx, { p0 = feet + Vector3.new(0, 0.2, 0), p1 = feet + dir * 17 + Vector3.new(0, 0.2, 0), width = 0.5, color = ctx.palette.Edge, dur = 0.5, grow = 0.14, hold = 0.05 })
 	ctx.shake(0.2)
 	ctx.sound("Lunge", 0.9, 0.9)
@@ -792,15 +799,17 @@ function Scene.plantHit(ctx)
 	ctx.sound("Slash", 0.6, 0.8)
 end
 
--- angoli (gradi, 0 = davanti al bersaglio) e misure delle colonne della prigione:
--- davanti resta un varco, cosi' il bersaglio congelato si vede
-local PRISON_RING = {
-	{ 52, 6.4, 1.15 }, { 96, 7.6, 1.3 }, { 138, 6.8, 1.2 }, { 180, 8.4, 1.4 },
-	{ 222, 7.0, 1.2 }, { 264, 7.8, 1.3 }, { 308, 6.2, 1.15 },
+-- La prigione: guglie alte dietro e ai lati che si chiudono sopra la testa, davanti
+-- resta aperta, cosi' il bersaglio congelato si legge bene.
+-- { angolo (gradi, 0 = davanti al bersaglio, 90 = alla sua sinistra), altezza, larghezza, raggio, inclinazione verso il centro }
+local PRISON_SPIRES = {
+	{ 110, 6.6, 0.85, 2.3, 11 }, { 145, 7.6, 0.9, 2.3, 12 }, { 180, 8.6, 1.0, 2.4, 12 },
+	{ 215, 7.4, 0.9, 2.3, 12 }, { 250, 6.8, 0.85, 2.3, 11 },
+	{ 76, 4.4, 0.75, 2.25, 6 }, { 284, 4.8, 0.75, 2.25, 6 },
 }
 local PRISON_LOW = {
-	{ 24, 2.4, 0.7, 2.3 }, { 336, 2.0, 0.65, 2.3 }, { 74, 3.0, 0.7, 2.9 }, { 160, 3.4, 0.8, 3.0 },
-	{ 200, 2.8, 0.7, 3.0 }, { 286, 3.2, 0.75, 2.9 },
+	{ 38, 1.7, 0.5, 2.0 }, { 322, 2.0, 0.5, 2.0 }, { 128, 3.0, 0.65, 2.9 }, { 165, 3.6, 0.75, 3.1 },
+	{ 198, 3.2, 0.7, 3.1 }, { 236, 2.8, 0.65, 2.9 },
 }
 
 function Scene.prisonClose(ctx)
@@ -808,13 +817,15 @@ function Scene.prisonClose(ctx)
 	local center = prisonCenter(ctx)
 	local front = K.dir(ctx, 0, 0, 1)
 	local right = K.dir(ctx, 1, 0, 0)
-	for i = 1, #PRISON_RING do
-		local s = PRISON_RING[i]
+	-- le guglie sono di un blu piu' profondo: il bersaglio, chiaro di brina, ci si staglia contro
+	local deep = ctx.palette.Edge:Lerp(ctx.palette.Hot, 0.4)
+	for i = 1, #PRISON_SPIRES do
+		local s = PRISON_SPIRES[i]
 		local a = rad(s[1])
 		local out = front * cos(a) + right * sin(a)
 		addCrystal(ctx, "prison", {
-			cf = crystalBase(ctx, center + out * 2.0, -out, rng:NextNumber(11, 15), rng:NextNumber(0, 3)),
-			h = s[2], w = s[3], delay = 0, rise = 0.1, tr = 0.38, glow = (i % 2 == 0),
+			cf = crystalBase(ctx, center + out * s[4], -out, s[5] + rng:NextNumber(-1, 1), rng:NextNumber(0, 3)),
+			h = s[2], w = s[3], delay = 0, rise = 0.1, tr = 0.5, glow = (i % 2 == 1), color = deep,
 		})
 	end
 	for i = 1, #PRISON_LOW do
@@ -822,8 +833,8 @@ function Scene.prisonClose(ctx)
 		local a = rad(s[1])
 		local out = front * cos(a) + right * sin(a)
 		addCrystal(ctx, "prison", {
-			cf = crystalBase(ctx, center + out * s[4], out, rng:NextNumber(6, 22), rng:NextNumber(0, 3)),
-			h = s[2], w = s[3], delay = 0.02, rise = 0.1, tr = 0.3,
+			cf = crystalBase(ctx, center + out * s[4], out, rng:NextNumber(8, 22), rng:NextNumber(0, 3)),
+			h = s[2], w = s[3], delay = 0.02, rise = 0.1, tr = 0.4,
 		})
 	end
 	freezeTarget(ctx)
@@ -853,7 +864,7 @@ end
 -- 5) IL TEMPO SI FERMA
 ---------------------------------------------------------------------
 function Scene.timeStop(ctx)
-	ctx.bars(0.14, 0.5)
+	ctx.bars(0.125, 0.5)
 	ctx.grade({ Brightness = -0.1, Contrast = 0.32, Saturation = -0.86, TintColor = Color3.fromRGB(150, 190, 255) }, 0.4)
 	local snow = ctx.state.snow
 	if snow then

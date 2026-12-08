@@ -467,8 +467,9 @@ M.TargetPoses = {
 	{ t = 5.20, p = T.legCut },
 	-- prova a rialzarsi e a voltarsi: il ghiaccio lo ferma a meta'
 	{ t = B.prison - 0.06, p = T.frozen, e = "sineInOut" },
-	{ t = B.zero - 0.01, p = T.frozen },
-	{ t = B.zero, p = T.blast, e = "linear" },
+	-- resta congelato per tutti gli impact frame: salta via solo quando il ghiaccio esplode
+	{ t = B.zero + 0.01, p = T.frozen },
+	{ t = B.zero + 0.03, p = T.blast, e = "linear" },
 	{ t = 10.16, p = T.blast },
 	{ t = 10.42, p = T.lying, e = "quadIn" },
 	{ t = B.finish, p = T.lying },
@@ -517,7 +518,7 @@ M.TargetRoot = {
 	{ t = 2.80, pos = { 0.25, 0, -1.6 }, rot = { 0, 168, -4 }, e = "expoOut" },
 	{ t = B.t3, pos = { 0.25, 0, -1.6 }, rot = { 0, 172, 0 } },
 	{ t = 3.50, pos = PRISON, rot = { 0, 180, 0 }, e = "expoOut" },
-	{ t = B.zero, pos = PRISON, rot = { 0, 180, 0 } },
+	{ t = B.zero + 0.02, pos = PRISON, rot = { 0, 180, 0 } },
 	{ t = 10.14, pos = { 0, 1.5, -3.1 }, rot = { 38, 180, 0 }, e = "quadOut" },
 	{ t = 10.42, pos = M.EndTarget, rot = { 90, 180, 0 }, e = "quadIn" },
 	{ t = B.finish, pos = M.EndTarget, rot = { 90, 180, 0 } },
@@ -530,61 +531,61 @@ M.TargetRoot = {
 ---------------------------------------------------------------------
 M.Camera = {
 	-- frontale sull'attaccante: la brina si allarga ai suoi piedi
-	{ t = 0.00, pos = { 0, 3.9, 1.6 }, look = { 0, 2.5, 14 }, fov = 42 },
-	{ t = 0.84, pos = { 0, 3.6, 3.0 }, look = { 0, 2.7, 14 }, fov = 40, e = "sineInOut" },
-	-- dal basso: la lama si condensa verso l'alto
-	{ t = 0.85, pos = { -6.5, 1.8, 4.6 }, look = { 0.2, 5.2, 14 }, fov = 46, e = "hold" },
-	{ t = 1.34, pos = { -6.0, 2.0, 5.2 }, look = { 0.2, 5.0, 14 }, fov = 44, e = "sineInOut" },
+	{ t = 0.00, pos = { 0, 3.8, 4.4 }, look = { 0, 2.6, 14 }, fov = 56 },
+	{ t = 0.84, pos = { 0, 3.5, 5.0 }, look = { 0, 2.7, 14 }, fov = 54, e = "sineInOut" },
+	-- di profilo: la lama si condensa dall'elsa alla punta
+	{ t = 0.85, pos = { 15, 3.0, 10.4 }, look = { 0.8, 3.4, 10.8 }, fov = 44, e = "hold" },
+	{ t = 1.34, pos = { 14.4, 3.0, 10.2 }, look = { 0.8, 3.4, 10.6 }, fov = 42, e = "sineInOut" },
 	-- profilo largo e simmetrico: la guardia
 	{ t = 1.35, pos = { 22, 3.0, 6.8 }, look = { 0, 2.8, 6.8 }, fov = 36, e = "hold" },
 	{ t = 1.93, pos = { 21, 3.0, 6.8 }, look = { 0, 2.8, 6.8 }, fov = 35, e = "sineInOut" },
 	-- primo affondo: di profilo, piu' vicino
 	{ t = 1.94, pos = { 13.5, 2.5, 3.8 }, look = { 0, 2.7, 3.4 }, fov = 40, e = "hold" },
 	{ t = 2.45, pos = { 13.0, 2.5, 3.6 }, look = { 0, 2.7, 3.4 }, fov = 39, e = "sineInOut" },
-	-- secondo affondo: da sopra la spalla del bersaglio, la punta viene verso di noi
-	{ t = 2.46, pos = { -2.4, 4.3, -8.6 }, look = { -0.3, 3.0, 5 }, fov = 40, e = "hold" },
-	{ t = 3.11, pos = { -2.2, 4.2, -8.2 }, look = { -0.3, 3.0, 5 }, fov = 38, e = "sineInOut" },
+	-- secondo affondo: da dietro la spalla del bersaglio, la punta viene verso di noi
+	{ t = 2.46, pos = { -4.2, 4.9, -10.8 }, look = { -0.6, 3.3, 5 }, fov = 40, e = "hold" },
+	{ t = 3.11, pos = { -4.0, 4.8, -10.4 }, look = { -0.6, 3.3, 5 }, fov = 38, e = "sineInOut" },
 	-- terzo affondo: dal basso, dall'altro lato
 	{ t = 3.12, pos = { -13.5, 0.9, 2.8 }, look = { 0, 2.3, 2.4 }, fov = 44, e = "hold" },
 	{ t = 3.66, pos = { -13.0, 0.9, 2.6 }, look = { 0, 2.2, 2.2 }, fov = 42, e = "sineInOut" },
 	-- dall'alto: la corsia di ghiaccio
-	{ t = 3.67, pos = { 12, 11.5, 14 }, look = { 2.0, 0.5, 1.0 }, fov = 50, e = "hold" },
-	{ t = 4.12, pos = { 11.5, 11, 13 }, look = { 1.8, 0.5, -1.0 }, fov = 48, e = "sineInOut" },
-	-- raso terra: il taglio alle gambe
-	{ t = 4.13, pos = { -5.5, 0.7, -10.5 }, look = { 0.8, 1.4, -2.3 }, fov = 46, e = "hold" },
-	{ t = 4.30, pos = { -5.7, 0.7, -10.7 }, look = { 0.9, 1.3, -2.6 }, fov = 46 },
+	{ t = 3.67, pos = { 13, 13, 16 }, look = { 2.4, 0.5, 3.0 }, fov = 50, e = "hold" },
+	{ t = 4.12, pos = { 12.5, 12.5, 15 }, look = { 2.2, 0.5, 1.5 }, fov = 48, e = "sineInOut" },
+	-- raso terra, di fronte al bersaglio: il taglio alle gambe
+	{ t = 4.13, pos = { -3.6, 0.7, 8.0 }, look = { 1.2, 1.5, -2.3 }, fov = 46, e = "hold" },
+	{ t = 4.30, pos = { -3.8, 0.7, 8.2 }, look = { 1.3, 1.4, -2.6 }, fov = 46 },
 	-- dietro l'attaccante che frena e si volta
-	{ t = 4.31, pos = { 11.5, 2.7, -18.5 }, look = { 1.0, 1.8, -6 }, fov = 42, e = "hold" },
-	{ t = 5.04, pos = { 11.0, 2.6, -18.0 }, look = { 1.2, 2.2, -6.5 }, fov = 40, e = "sineInOut" },
+	{ t = 4.31, pos = { 14, 2.8, -17 }, look = { 1.0, 2.0, -7 }, fov = 42, e = "hold" },
+	{ t = 5.04, pos = { 13.5, 2.7, -16.6 }, look = { 1.2, 2.2, -7.5 }, fov = 40, e = "sineInOut" },
 	-- di fianco: la spada scende nel terreno
-	{ t = 5.05, pos = { -8.0, 1.3, -14.2 }, look = { 2.9, 3.3, -10.6 }, fov = 46, e = "hold" },
-	{ t = 5.34, pos = { -7.7, 1.2, -14.0 }, look = { 2.9, 2.9, -10.4 }, fov = 44, e = "sineInOut" },
+	{ t = 5.05, pos = { -10.4, 1.4, -14.8 }, look = { 2.9, 3.6, -10.4 }, fov = 46, e = "hold" },
+	{ t = 5.34, pos = { -10.0, 1.3, -14.6 }, look = { 2.9, 3.0, -10.2 }, fov = 44, e = "sineInOut" },
 	-- largo: l'onda di cristalli corre fino al bersaglio
-	{ t = 5.36, pos = { -15, 5.6, -8.5 }, look = { 1.2, 1.8, -7.2 }, fov = 42, e = "hold" },
-	{ t = 5.69, pos = { -13.5, 4.8, -6.5 }, look = { 0.6, 2.2, -4.8 }, fov = 40, e = "sineInOut" },
+	{ t = 5.36, pos = { -16, 5.8, -9.0 }, look = { 1.2, 1.8, -7.2 }, fov = 42, e = "hold" },
+	{ t = 5.69, pos = { -14.5, 5.0, -7.0 }, look = { 0.6, 2.2, -4.8 }, fov = 40, e = "sineInOut" },
 	-- tre quarti: la prigione chiusa
-	{ t = 5.71, pos = { -6.2, 2.6, 7.4 }, look = { 0, 2.8, -2.3 }, fov = 40, e = "hold" },
-	{ t = 6.04, pos = { -6.0, 2.6, 7.0 }, look = { 0, 2.8, -2.3 }, fov = 39, e = "sineInOut" },
+	{ t = 5.71, pos = { -7.5, 2.6, 9.5 }, look = { 0, 3.6, -2.3 }, fov = 44, e = "hold" },
+	{ t = 6.04, pos = { -7.2, 2.6, 9.0 }, look = { 0, 3.6, -2.3 }, fov = 43, e = "sineInOut" },
 	-- il tempo si ferma: frontale, simmetrica, una carrellata lentissima
-	{ t = 6.05, pos = { 0, 3.1, 11.5 }, look = { 0, 2.8, -2.3 }, fov = 36, e = "hold" },
-	{ t = 7.08, pos = { 0, 3.0, 9.4 }, look = { 0, 2.8, -2.3 }, fov = 34, e = "sineInOut" },
+	{ t = 6.05, pos = { 0, 3.2, 14.0 }, look = { 0, 3.4, -2.3 }, fov = 38, e = "hold" },
+	{ t = 7.08, pos = { 0, 3.1, 11.5 }, look = { 0, 3.4, -2.3 }, fov = 36, e = "sineInOut" },
 	-- la camminata: ottica lunga, la camera lo accompagna
-	{ t = 7.09, pos = { 18, 2.2, -9.6 }, follow = "A", lo = { 0, 0.2, 1.0 }, fov = 30, e = "hold" },
-	{ t = 8.29, pos = { 18, 2.2, -5.4 }, follow = "A", lo = { 0, 0.2, 1.0 }, fov = 30 },
+	{ t = 7.09, pos = { 26, 2.4, -9.6 }, follow = "A", lo = { 0, 0.2, 1.0 }, fov = 32, e = "hold" },
+	{ t = 8.29, pos = { 26, 2.4, -5.4 }, follow = "A", lo = { 0, 0.2, 1.0 }, fov = 32 },
 	-- il taglio: di tre quarti, lui a destra, la prigione a sinistra
-	{ t = 8.30, pos = { 6.8, 1.5, 10.0 }, look = { 1.6, 2.8, -3.2 }, fov = 40, e = "hold" },
-	{ t = 8.54, pos = { 6.7, 1.5, 9.8 }, look = { 1.6, 2.8, -3.2 }, fov = 40 },
-	{ t = 9.14, pos = { 7.2, 1.6, 11.6 }, look = { 2.0, 2.8, -1.2 }, fov = 40, e = "sineInOut" },
+	{ t = 8.30, pos = { 7.6, 1.6, 12.5 }, look = { 1.6, 2.9, -3.2 }, fov = 40, e = "hold" },
+	{ t = 8.54, pos = { 7.5, 1.6, 12.3 }, look = { 1.6, 2.9, -3.2 }, fov = 40 },
+	{ t = 9.14, pos = { 8.2, 1.7, 15.5 }, look = { 2.2, 2.9, -1.0 }, fov = 40, e = "sineInOut" },
 	-- di spalle al bersaglio: lui in primo piano a destra, la prigione dietro a sinistra
-	{ t = 9.15, pos = { 0.9, 2.4, 13.4 }, look = { 0.9, 2.9, 0 }, fov = 38, e = "hold" },
-	{ t = 9.90, pos = { 0.9, 2.5, 12.2 }, look = { 0.9, 2.9, 0 }, fov = 36, e = "sineInOut" },
+	{ t = 9.15, pos = { -8.0, 2.6, 16.5 }, look = { 1.5, 3.0, 0 }, fov = 36, e = "hold" },
+	{ t = 9.90, pos = { -7.6, 2.6, 15.6 }, look = { 1.5, 3.0, 0 }, fov = 36, e = "sineInOut" },
 	-- zero assoluto: largo, tutto va in frantumi
 	{ t = 9.91, pos = { -11, 4.6, 13 }, look = { 0.8, 3.0, -1.5 }, fov = 50, e = "hold" },
 	{ t = 10.29, pos = { -12, 4.9, 14 }, look = { 0.8, 2.6, -1.5 }, fov = 52, e = "quartOut" },
-	-- polvere di diamante: dal basso, lui guarda la neve
-	{ t = 10.30, pos = { 7.0, 1.3, 9.8 }, follow = "A", lo = { 0, 0.5, 0 }, fov = 38, e = "hold" },
-	{ t = 11.14, pos = { 6.6, 1.4, 9.4 }, follow = "A", lo = { 0, 0.5, 0 }, fov = 36, e = "sineInOut" },
-	{ t = B.finish, pos = { 6.6, 1.4, 9.4 }, follow = "A", lo = { 0, 0.5, 0 }, fov = 36 },
+	-- polvere di diamante: lui guarda la neve, il bersaglio e' a terra dietro
+	{ t = 10.30, pos = { 0.8, 2.0, 19.5 }, look = { 2.0, 2.6, 0 }, fov = 38, e = "hold" },
+	{ t = 11.14, pos = { 1.0, 2.0, 18.3 }, look = { 2.0, 2.6, 0 }, fov = 37, e = "sineInOut" },
+	{ t = B.finish, pos = { 1.0, 2.0, 18.3 }, look = { 2.0, 2.6, 0 }, fov = 37 },
 }
 
 ---------------------------------------------------------------------
@@ -615,9 +616,8 @@ M.Events = {
 
 	{ t = 3.72, name = "slideCharge" },
 	{ t = B.slideGo, name = "slideStart" },
-	{ t = 3.99, name = "ghost", who = "A", color = "Edge" },
+	{ t = 3.97, name = "ghost", who = "A", color = "Edge", dur = 0.14 },
 	{ t = 4.05, name = "trailOn" },
-	{ t = 4.07, name = "ghost", who = "A", color = "Core" },
 	{ t = B.sweep, name = "sweepCut", impact = "sweep", hit = 0.12 },
 	{ t = B.sweep + 0.02, name = "footIce" },
 	{ t = 4.28, name = "trailOff" },
@@ -669,15 +669,16 @@ Seq.condense = {
 	focus = "A",
 	{
 		n = 2, bg = "black", fig = "white", out = "edge",
-		streaks = { { 0.02, -0.3, 86, 2.2, 0.010, "edge" } },
-		rings = { { 0.02, -0.04, 0.10, 0.006, "white" } },
+		streaks = { { 0.40, -0.10, 17, 0.6, 0.010, "edge" } },
+		rings = { { 0.13, -0.02, 0.09, 0.006, "white" } },
 		cam = { dx = 0, dy = 0, zoom = 1.05, roll = 0 },
 	},
 	{
 		n = 3, bg = "white", tint = "frost", fig = "deep", boil = 0.8,
 		lines = { angle = 90, n = 18, seed = 3, w = 0.004, col = "deep", gap = 0.34, len = 1.0 },
-		rings = { { 0.02, -0.04, 0.17, 0.005, "deep" }, { 0.02, -0.04, 0.31, 0.003, "hot" } },
-		dots = { { 0.5, 0.3, 0.6, 0.3, 0, 0.05, 0.012, "hot" } },
+		ink = { { 0.40, -0.10, 17, 0.6, 0.016, "deep", 4 } },
+		rings = { { 0.13, -0.02, 0.15, 0.005, "deep" }, { 0.13, -0.02, 0.28, 0.003, "hot" } },
+		dots = { { -0.5, 0.3, 0.6, 0.3, 0, 0.05, 0.012, "hot" } },
 		cam = { dx = 0, dy = -0.1, zoom = 1.1, roll = 0 },
 	},
 	{ n = 1, bg = "tone", flash = { "edge", 0.3 } },
@@ -933,14 +934,14 @@ Seq.zero = {
 		-- il kanji del ghiaccio: timbro blu, tenuto 5 tick
 		n = 5, bg = "white", fig = "black", boil = 1.2,
 		rays = { n = 20, seed = 63, r0 = 0.2, r1 = 1.9, w = 0.03, col = "black" },
-		rects = { { -0.40, -0.2, 0.5, 0.5, 6, "hot", 1 } },
-		glyph = { "氷", -0.40, -0.2, 0.42, 6, "white" },
+		rects = { { -0.32, -0.02, 0.36, 0.36, 6, "hot", 1 } },
+		glyph = { "氷", -0.32, -0.02, 0.30, 6, "white" },
 		cam = { dx = 0.2, dy = -0.1, zoom = 1.2, roll = 3 },
 	},
 	{
 		n = 1, bg = "black", fig = "white", out = "edge",
 		rings = { { 0, 0, 0.25, 0.02, "white" } },
-		glyph = { "氷", -0.39, -0.19, 0.46, 6, "edge" },
+		glyph = { "氷", -0.31, -0.01, 0.34, 6, "edge" },
 		cam = { dx = -0.3, dy = 0.2, zoom = 1.24, roll = -4 },
 	},
 	{
