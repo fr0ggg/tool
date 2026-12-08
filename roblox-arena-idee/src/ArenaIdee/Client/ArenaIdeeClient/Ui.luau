@@ -1,47 +1,52 @@
 --[[
-	Interfaccia di Arena delle Idee (tutta costruita da codice, va bene su computer e telefono):
-	  - barra "Scrivi un'idea" in basso al centro
-	  - 5 slot con nome dell'oggetto, tipo e attesa (tasti 1-5 o tocco)
-	  - pulsante/indicatore dell'ultimate (Q)
-	  - vita, ondata, notifiche, descrizione dell'oggetto scelto
-	  - sul telefono: pulsanti grandi USA e ULTI
+	HUD of Arena delle Idee (PvP), built in code, English text. Works on computer and phone.
+
+	  top center      phase pill + timer (FINALE = red pulse), scoreboard with all fighters
+	  top right       kill feed (4 rows)
+	  center          announcements (one at a time, queued by priority), +100 / +40 popups
+	  bottom center   3 idea slots + weapon chip, health bar, Inspiration bar with cost preview,
+	                  text box + CREATE (cost) button, 3 suggestion chips (one tap = create)
+	  bottom right    FINISHER (charge), DASH, PUNCH (phone)
+	  results         podium list, your place, coins, next round
+	The text a player types is never shown to anyone else: only archive labels arrive from the server.
 ]]
 
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
+local GuiService = game:GetService("GuiService")
+local StarterGui = game:GetService("StarterGui")
 
 local Ui = {}
 
 local player, config, cb
-local gui, ideaBox, slotsFrame, ultButton, ultFill, ultLabel, hpFill, hpLabel, waveLabel, feed, descLabel, useButton
-local slots = {}
-local state = nil
-local readyAt = {} -- uid -> quando torna pronto (os.clock)
-local typing = false
+local gui
 local touch = false
+local typing = false
+local state = nil
+local stateAt = 0
+local phase, phaseEnd, finale = "lobby", 0, false
+local scores = {}
+local suggestions = {}
 
-local KIND_NAMES = {
-	melee = "corpo a corpo", shoot = "sparo", throw = "lancio", bomb = "bomba", uproot = "strappa e lancia",
-	summon = "evocazione", mount = "cavalcatura", shield = "scudo", build = "costruzione", trap = "trappola",
-	buff = "potenziamento", beam = "raggio", aura = "aura", strike = "colpo dal cielo", move = "movimento",
-	transform = "trasformazione", force = "forza",
+-- palette
+local C = {
+	ink = Color3.fromRGB(20, 18, 34),
+	panel = Color3.fromRGB(30, 28, 52),
+	white = Color3.fromRGB(255, 255, 255),
+	gold = Color3.fromRGB(255, 205, 60),
+	insp = Color3.fromRGB(110, 200, 255),
+	insp2 = Color3.fromRGB(170, 120, 255),
+	hp = Color3.fromRGB(110, 235, 120),
+	bad = Color3.fromRGB(255, 80, 90),
+	good = Color3.fromRGB(120, 255, 150),
+	finale = Color3.fromRGB(255, 95, 60),
 }
-local KIND_COLORS = {
-	melee = Color3.fromRGB(235, 90, 80), shoot = Color3.fromRGB(255, 170, 60), throw = Color3.fromRGB(240, 200, 90),
-	bomb = Color3.fromRGB(255, 110, 40), uproot = Color3.fromRGB(170, 120, 70), summon = Color3.fromRGB(150, 110, 255),
-	mount = Color3.fromRGB(90, 200, 255), shield = Color3.fromRGB(120, 180, 255), build = Color3.fromRGB(190, 160, 120),
-	trap = Color3.fromRGB(200, 90, 200), buff = Color3.fromRGB(110, 230, 120), beam = Color3.fromRGB(255, 80, 200),
-	aura = Color3.fromRGB(255, 230, 110), strike = Color3.fromRGB(120, 200, 255), move = Color3.fromRGB(100, 255, 220),
-	transform = Color3.fromRGB(255, 140, 220), force = Color3.fromRGB(170, 140, 255),
-}
-local NOTE_COLORS = {
-	info = Color3.fromRGB(235, 235, 245), warn = Color3.fromRGB(255, 170, 90), ult = Color3.fromRGB(255, 215, 90),
-	feed = Color3.fromRGB(170, 200, 255), good = Color3.fromRGB(130, 255, 150), bad = Color3.fromRGB(255, 110, 110),
-}
+local TITLE = Enum.Font.LuckiestGuy
+local BODY = Enum.Font.FredokaOne
 
 ---------------------------------------------------------------------
--- piccoli aiuti per costruire
+-- building helpers
 ---------------------------------------------------------------------
 local function new(class, props, parent)
 	local o = Instance.new(class)
@@ -55,363 +60,605 @@ local function new(class, props, parent)
 end
 
 local function corner(parent, r)
-	return new("UICorner", { CornerRadius = UDim.new(0, r or 10) }, parent)
+	return new("UICorner", { CornerRadius = r or UDim.new(0, 12) }, parent)
 end
 
-local function stroke(parent, color, thick, transp)
-	return new("UIStroke", { Color = color or Color3.new(1, 1, 1), Thickness = thick or 1.5, Transparency = transp or 0.6, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, parent)
+local function stroke(parent, thick, color, transp)
+	return new("UIStroke", { Thickness = thick or 2.5, Color = color or C.ink, Transparency = transp or 0, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, parent)
+end
+
+local function textStroke(parent, thick)
+	return new("UIStroke", { Thickness = thick or 2, Color = C.ink, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, parent)
+end
+
+local function gradient(parent, top, bottom)
+	return new("UIGradient", { Rotation = 90, Color = ColorSequence.new(top, bottom) }, parent)
 end
 
 local function panel(props, parent)
-	local f = new("Frame", {
-		BackgroundColor3 = Color3.fromRGB(18, 18, 28),
-		BackgroundTransparency = 0.25,
-		BorderSizePixel = 0,
-	}, parent)
+	local f = new("Frame", { BackgroundColor3 = C.panel, BackgroundTransparency = 0.12, BorderSizePixel = 0 }, parent)
 	for k, v in pairs(props) do
 		f[k] = v
 	end
-	corner(f, 12)
-	stroke(f, Color3.fromRGB(255, 255, 255), 1.2, 0.8)
+	corner(f)
+	stroke(f, 2.5)
 	return f
 end
 
-local function label(props, parent)
+local function text(props, parent)
 	local l = new("TextLabel", {
 		BackgroundTransparency = 1,
-		Font = Enum.Font.GothamBold,
-		TextColor3 = Color3.new(1, 1, 1),
+		Font = BODY,
+		TextColor3 = C.white,
 		TextScaled = true,
-		TextStrokeTransparency = 0.6,
 	}, parent)
 	for k, v in pairs(props) do
 		l[k] = v
 	end
+	textStroke(l, props.Font == TITLE and 3 or 2)
 	return l
 end
 
----------------------------------------------------------------------
--- costruzione
----------------------------------------------------------------------
-local function buildIdeaBar()
-	local bar = panel({
-		Name = "Idea",
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -112),
-		Size = UDim2.new(0.5, 0, 0, 46),
-	}, gui)
-	new("UISizeConstraint", { MinSize = Vector2.new(280, 40), MaxSize = Vector2.new(620, 52) }, bar)
-	ideaBox = new("TextBox", {
-		Name = "Box",
-		BackgroundTransparency = 1,
-		Position = UDim2.new(0, 14, 0, 0),
-		Size = UDim2.new(1, -110, 1, 0),
-		Font = Enum.Font.GothamMedium,
-		PlaceholderText = "Scrivi un'idea... (casa, drago, spada di fuoco)",
-		PlaceholderColor3 = Color3.fromRGB(160, 160, 180),
+local function button(props, parent, onClick)
+	local b = new("TextButton", {
+		AutoButtonColor = false,
+		BorderSizePixel = 0,
+		Font = TITLE,
+		TextColor3 = C.white,
+		TextScaled = true,
 		Text = "",
-		TextColor3 = Color3.new(1, 1, 1),
-		TextSize = 20,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		ClearTextOnFocus = false,
-	}, bar)
-	local send = new("TextButton", {
-		Name = "Send",
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -6, 0.5, 0),
-		Size = UDim2.new(0, 88, 1, -10),
-		BackgroundColor3 = Color3.fromRGB(255, 190, 60),
-		Font = Enum.Font.GothamBlack,
-		Text = "CREA",
-		TextColor3 = Color3.fromRGB(30, 20, 10),
-		TextSize = 18,
-		AutoButtonColor = true,
-	}, bar)
-	corner(send, 9)
-	-- pulsante "IDEE": suggerimenti presi a caso dall'archivio
-	local tips = new("TextButton", {
-		Name = "Tips",
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -100, 0.5, 0),
-		Size = UDim2.new(0, 64, 1, -10),
-		BackgroundColor3 = Color3.fromRGB(70, 60, 110),
-		Font = Enum.Font.GothamBlack,
-		Text = "IDEE",
-		TextColor3 = Color3.new(1, 1, 1),
-		TextSize = 15,
-	}, bar)
-	corner(tips, 9)
-	ideaBox.Size = UDim2.new(1, -180, 1, 0)
-	tips.Activated:Connect(function()
-		Ui.toggleTips()
+	}, parent)
+	for k, v in pairs(props) do
+		b[k] = v
+	end
+	corner(b)
+	stroke(b, 3)
+	textStroke(b, 2.5)
+	new("UIPadding", { PaddingTop = UDim.new(0.12, 0), PaddingBottom = UDim.new(0.12, 0), PaddingLeft = UDim.new(0.08, 0), PaddingRight = UDim.new(0.08, 0) }, b)
+	local scale = new("UIScale", {}, b)
+	b.MouseEnter:Connect(function()
+		TweenService:Create(scale, TweenInfo.new(0.12), { Scale = 1.06 }):Play()
 	end)
-	local function submit()
-		local text = ideaBox.Text
-		ideaBox.Text = ""
-		if string.len(text) > 0 then
-			cb.onIdea(text)
+	b.MouseLeave:Connect(function()
+		TweenService:Create(scale, TweenInfo.new(0.12), { Scale = 1 }):Play()
+	end)
+	b.Activated:Connect(function()
+		scale.Scale = 0.9
+		TweenService:Create(scale, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+		if cb.sound then
+			cb.sound("click")
+		end
+		if onClick then
+			onClick()
+		end
+	end)
+	return b
+end
+
+local function pop(o, from)
+	local s = o:FindFirstChildOfClass("UIScale") or new("UIScale", {}, o)
+	s.Scale = from or 0.6
+	TweenService:Create(s, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+end
+
+local function fmtTime(sec)
+	sec = math.max(0, math.ceil(sec))
+	return string.format("%d:%02d", math.floor(sec / 60), sec % 60)
+end
+
+---------------------------------------------------------------------
+-- top: timer + scoreboard
+---------------------------------------------------------------------
+local timerPill, phaseLabel, timeLabel, scoreRow
+local scoreEntries = {}
+
+local PHASE_NAMES = { lobby = "NEXT ROUND", countdown = "GET READY", round = "ROUND", results = "RESULTS" }
+
+local function buildTop()
+	local inset = GuiService:GetGuiInset()
+	timerPill = panel({
+		Name = "Timer",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, inset.Y + 6),
+		Size = UDim2.fromOffset(200, 58),
+	}, gui)
+	gradient(timerPill, Color3.fromRGB(255, 255, 255), Color3.fromRGB(190, 190, 215))
+	phaseLabel = text({ Size = UDim2.new(1, -16, 0.34, 0), Position = UDim2.new(0, 8, 0, 4), Font = TITLE, Text = "NEXT ROUND", TextColor3 = C.gold }, timerPill)
+	timeLabel = text({ Size = UDim2.new(1, -16, 0.58, 0), Position = UDim2.new(0, 8, 0.38, 0), Font = TITLE, Text = "0:00" }, timerPill)
+	scoreRow = new("Frame", {
+		Name = "Scores",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, inset.Y + 70),
+		Size = UDim2.fromOffset(520, 30),
+		BackgroundTransparency = 1,
+	}, gui)
+	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, scoreRow)
+end
+
+local function renderScores()
+	for i = 1, math.max(#scores, #scoreEntries) do
+		local s = scores[i]
+		local e = scoreEntries[i]
+		if s and not e then
+			e = panel({ Size = UDim2.fromOffset(122, 28), LayoutOrder = i }, scoreRow)
+			e.BackgroundTransparency = 0.25
+			local dot = new("Frame", { Name = "Dot", Size = UDim2.fromOffset(14, 14), Position = UDim2.new(0, 7, 0.5, -7), BorderSizePixel = 0 }, e)
+			corner(dot, UDim.new(1, 0))
+			stroke(dot, 2)
+			text({ Name = "Title", Size = UDim2.new(1, -66, 0.8, 0), Position = UDim2.new(0, 26, 0.1, 0), TextXAlignment = Enum.TextXAlignment.Left }, e)
+			text({ Name = "Pts", Size = UDim2.new(0, 38, 0.8, 0), Position = UDim2.new(1, -42, 0.1, 0), Font = TITLE, TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = C.gold }, e)
+			scoreEntries[i] = e
+		end
+		if e then
+			e.Visible = s ~= nil
+			if s then
+				e.Dot.BackgroundColor3 = typeof(s.color) == "Color3" and s.color or C.white
+				local pen = (s.me and state and state.pen) and " ✎" or ""
+				e.Title.Text = (s.bot and "🤖 " or "") .. tostring(s.name) .. pen
+				e.Pts.Text = tostring(s.points or 0)
+				local st = e:FindFirstChildOfClass("UIStroke")
+				if st then
+					st.Color = s.me and C.gold or C.ink
+					st.Thickness = s.me and 3 or 2.5
+				end
+			end
 		end
 	end
-	send.Activated:Connect(submit)
-	ideaBox.FocusLost:Connect(function(enter)
-		typing = false
-		if enter then
-			submit()
+end
+
+---------------------------------------------------------------------
+-- kill feed
+---------------------------------------------------------------------
+local feedFrame
+local feedRows = {}
+
+local function buildFeed()
+	local inset = GuiService:GetGuiInset()
+	feedFrame = new("Frame", {
+		Name = "Feed",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -10, 0, inset.Y + 8),
+		Size = UDim2.fromOffset(330, 140),
+		BackgroundTransparency = 1,
+	}, gui)
+	new("UIListLayout", { Padding = UDim.new(0, 4), HorizontalAlignment = Enum.HorizontalAlignment.Right, SortOrder = Enum.SortOrder.LayoutOrder }, feedFrame)
+end
+
+local feedOrder = 0
+local function feedRow(parts)
+	feedOrder = feedOrder + 1
+	local row = panel({ Size = UDim2.fromOffset(330, 30), LayoutOrder = feedOrder, AutomaticSize = Enum.AutomaticSize.None }, feedFrame)
+	row.BackgroundTransparency = 0.3
+	local rich = {}
+	for i = 1, #parts do
+		local p = parts[i]
+		local c = p[2] or C.white
+		rich[#rich + 1] = string.format('<font color="rgb(%d,%d,%d)">%s</font>', math.floor(c.R * 255), math.floor(c.G * 255), math.floor(c.B * 255), p[1])
+	end
+	local l = text({ Size = UDim2.new(1, -14, 0.8, 0), Position = UDim2.new(0, 7, 0.1, 0), RichText = true, Text = table.concat(rich, " "), TextXAlignment = Enum.TextXAlignment.Right }, row)
+	l.TextScaled = true
+	pop(row, 0.7)
+	feedRows[#feedRows + 1] = { row = row, t = os.clock() }
+	local max = touch and 3 or 4
+	while #feedRows > max do
+		local old = table.remove(feedRows, 1)
+		old.row:Destroy()
+	end
+end
+
+local function escape(s)
+	s = tostring(s or "")
+	s = string.gsub(s, "&", "&amp;")
+	s = string.gsub(s, "<", "&lt;")
+	s = string.gsub(s, ">", "&gt;")
+	return s
+end
+
+---------------------------------------------------------------------
+-- announcements (one at a time, priority queue)
+---------------------------------------------------------------------
+local annFrame, annText, annSub
+local annQueue = {}
+local annBusyUntil = 0
+local ANN_STYLE = {
+	ready = { C.white, 1.2, 1 }, count = { C.gold, 0.85, 2 }, go = { C.good, 1.3, 3 }, finale = { C.finale, 1.8, 5 },
+	win = { C.gold, 3, 4 }, legend = { Color3.fromRGB(255, 120, 255), 1.8, 4 }, pen = { C.gold, 2, 3 },
+	ko = { C.bad, 1, 2 }, finisher = { Color3.fromRGB(200, 120, 255), 1.6, 6 }, info = { C.white, 1.4, 1 },
+}
+
+local function buildAnnounce()
+	annFrame = new("Frame", { Name = "Announce", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.36), Size = UDim2.fromScale(0.7, 0.2), BackgroundTransparency = 1, Visible = false }, gui)
+	annText = text({ Size = UDim2.fromScale(1, 0.68), Font = TITLE, Text = "" }, annFrame)
+	annText:FindFirstChildOfClass("UIStroke").Thickness = 5
+	annSub = text({ Size = UDim2.fromScale(0.8, 0.26), Position = UDim2.fromScale(0.1, 0.72), Text = "" }, annFrame)
+	new("UIScale", {}, annFrame)
+end
+
+local function showAnnounce(a)
+	local st = ANN_STYLE[a.style] or ANN_STYLE.info
+	annText.Text = escape(a.text)
+	annText.TextColor3 = typeof(a.c) == "Color3" and a.c or st[1]
+	annSub.Text = escape(a.sub or "")
+	annSub.Visible = (a.sub or "") ~= ""
+	annFrame.Visible = true
+	pop(annFrame, a.style == "count" and 1.8 or 0.4)
+	annBusyUntil = os.clock() + st[2]
+	if cb.sound then
+		if a.style == "count" then
+			cb.sound("beep")
+		elseif a.style == "go" then
+			cb.sound("go")
+		elseif a.style == "finale" then
+			cb.sound("finale")
+		elseif a.style == "win" then
+			cb.sound("victory")
 		end
+	end
+end
+
+function Ui.announce(a)
+	local st = ANN_STYLE[a.style] or ANN_STYLE.info
+	a.prio = st[3]
+	-- piu' importante di quella in corso: subito
+	if os.clock() < annBusyUntil and annQueue.current and a.prio > (annQueue.current.prio or 0) then
+		annQueue.current = a
+		showAnnounce(a)
+		return
+	end
+	if a.style == "count" or a.style == "go" then
+		-- il conto alla rovescia non aspetta in coda
+		annQueue.current = a
+		showAnnounce(a)
+		return
+	end
+	annQueue[#annQueue + 1] = a
+	table.sort(annQueue, function(x, y)
+		return x.prio > y.prio
 	end)
+	while #annQueue > 3 do
+		table.remove(annQueue)
+	end
+end
+
+local function stepAnnounce()
+	local now = os.clock()
+	if now >= annBusyUntil then
+		if #annQueue > 0 then
+			local a = table.remove(annQueue, 1)
+			annQueue.current = a
+			showAnnounce(a)
+		elseif annFrame.Visible then
+			annFrame.Visible = false
+			annQueue.current = nil
+		end
+	end
+end
+
+-- +100 KO popup
+local function popup(textStr, color)
+	local l = text({ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5 + (math.random() - 0.5) * 0.08, 0.55), Size = UDim2.fromScale(0.22, 0.06), Font = TITLE, Text = textStr, TextColor3 = color or C.gold }, gui)
+	pop(l, 0.3)
+	TweenService:Create(l, TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = l.Position + UDim2.fromScale(0, -0.08), TextTransparency = 1 }):Play()
+	task.delay(1.15, function()
+		l:Destroy()
+	end)
+end
+
+---------------------------------------------------------------------
+-- bottom: slots, bars, input
+---------------------------------------------------------------------
+local bottom, chipsRow, ideaChips, weaponChip, hpBar, hpFill, hpText, inspBar, inspFill, inspGhost, inspText, inspShakeT
+local inputRow, ideaBox, createBtn, suggRow, suggBtns, tipLabel, penCaption
+
+local function bar(parent, name, color, height, order)
+	local b = new("Frame", { Name = name, Size = UDim2.new(1, 0, 0, height), BackgroundColor3 = C.ink, BackgroundTransparency = 0.2, BorderSizePixel = 0, LayoutOrder = order }, parent)
+	corner(b, UDim.new(0, height / 2))
+	stroke(b, 2.5)
+	local fill = new("Frame", { Name = "Fill", Size = UDim2.fromScale(1, 1), BackgroundColor3 = color, BorderSizePixel = 0 }, b)
+	corner(fill, UDim.new(0, height / 2))
+	gradient(fill, Color3.new(1, 1, 1), Color3.fromRGB(190, 190, 200))
+	local label = text({ Name = "Label", Size = UDim2.new(1, -16, 0.86, 0), Position = UDim2.new(0, 8, 0.07, 0), ZIndex = 3, Text = "" }, b)
+	return b, fill, label
+end
+
+local function chip(parent, order)
+	local f = panel({ Size = UDim2.new(0.235, 0, 1, 0), LayoutOrder = order }, parent)
+	f.BackgroundTransparency = 0.35
+	local name = text({ Name = "Title", Size = UDim2.new(1, -10, 0.58, 0), Position = UDim2.new(0, 5, 0.08, 0), Text = "" }, f)
+	local life = new("Frame", { Name = "Life", Size = UDim2.new(1, -14, 0, 6), Position = UDim2.new(0, 7, 1, -12), BackgroundColor3 = C.ink, BorderSizePixel = 0 }, f)
+	corner(life, UDim.new(0, 3))
+	local fill = new("Frame", { Name = "Fill", Size = UDim2.fromScale(1, 1), BorderSizePixel = 0, BackgroundColor3 = C.good }, life)
+	corner(fill, UDim.new(0, 3))
+	local cd = new("Frame", { Name = "Cd", Size = UDim2.fromScale(1, 0), Position = UDim2.fromScale(0, 1), AnchorPoint = Vector2.new(0, 1), BackgroundColor3 = C.ink, BackgroundTransparency = 0.45, BorderSizePixel = 0, ZIndex = 2, Visible = false }, f)
+	corner(cd)
+	return f
+end
+
+local function buildBottom()
+	bottom = new("Frame", {
+		Name = "Bottom",
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -10),
+		Size = UDim2.new(0.44, 0, 0, 236),
+		BackgroundTransparency = 1,
+	}, gui)
+	new("UISizeConstraint", { MinSize = Vector2.new(340, 0), MaxSize = Vector2.new(640, 1000) }, bottom)
+	new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, VerticalAlignment = Enum.VerticalAlignment.Bottom }, bottom)
+
+	tipLabel = text({ Name = "Tip", Size = UDim2.new(1, 0, 0, 24), LayoutOrder = 0, Text = "", TextColor3 = Color3.fromRGB(230, 230, 255) }, bottom)
+
+	chipsRow = new("Frame", { Name = "Chips", Size = UDim2.new(1, 0, 0, 46), BackgroundTransparency = 1, LayoutOrder = 1 }, bottom)
+	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0.02, 0), SortOrder = Enum.SortOrder.LayoutOrder }, chipsRow)
+	ideaChips = {}
+	for i = 1, 3 do
+		ideaChips[i] = chip(chipsRow, i)
+	end
+	weaponChip = chip(chipsRow, 4)
+	weaponChip.BackgroundColor3 = Color3.fromRGB(70, 45, 40)
+
+	hpBar, hpFill, hpText = bar(bottom, "Health", C.hp, 18, 2)
+	inspBar, inspFill, inspText = bar(bottom, "Inspiration", C.insp, 24, 3)
+	inspFill.UIGradient.Color = ColorSequence.new(C.insp, C.insp2)
+	inspGhost = new("Frame", { Name = "Ghost", Size = UDim2.fromScale(0, 1), BackgroundColor3 = C.white, BackgroundTransparency = 0.35, BorderSizePixel = 0, ZIndex = 2 }, inspBar)
+	corner(inspGhost, UDim.new(0, 12))
+	for _, v in ipairs(config.CostByTier or {}) do
+		local tick = new("Frame", { Size = UDim2.new(0, 2, 0.6, 0), Position = UDim2.new(v / (config.InspirationMax or 100), -1, 0.2, 0), BackgroundColor3 = C.ink, BackgroundTransparency = 0.3, BorderSizePixel = 0, ZIndex = 2 }, inspBar)
+		tick.Name = "Tick"
+	end
+
+	suggRow = new("Frame", { Name = "Suggestions", Size = UDim2.new(1, 0, 0, 34), BackgroundTransparency = 1, LayoutOrder = 4 }, bottom)
+	new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0.02, 0), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Center }, suggRow)
+	suggBtns = {}
+	for i = 1, 3 do
+		local b = button({ Size = UDim2.new(0.31, 0, 1, 0), BackgroundColor3 = Color3.fromRGB(80, 70, 140), Font = BODY, LayoutOrder = i }, suggRow, function()
+			local s = suggestions[i]
+			if s then
+				cb.onIdea(s)
+				Ui.refreshSuggestions()
+			end
+		end)
+		gradient(b, Color3.new(1, 1, 1), Color3.fromRGB(190, 180, 230))
+		suggBtns[i] = b
+	end
+
+	inputRow = new("Frame", { Name = "Input", Size = UDim2.new(1, 0, 0, 52), BackgroundTransparency = 1, LayoutOrder = 5 }, bottom)
+	local boxBack = panel({ Size = UDim2.new(0.7, 0, 1, 0) }, inputRow)
+	boxBack.BackgroundColor3 = Color3.fromRGB(250, 248, 255)
+	boxBack.BackgroundTransparency = 0
+	ideaBox = new("TextBox", {
+		Name = "IdeaBox",
+		Size = UDim2.new(1, -20, 0.8, 0),
+		Position = UDim2.new(0, 10, 0.1, 0),
+		BackgroundTransparency = 1,
+		Font = BODY,
+		TextScaled = true,
+		TextColor3 = C.ink,
+		PlaceholderText = "Type anything... (Enter)",
+		PlaceholderColor3 = Color3.fromRGB(140, 135, 165),
+		Text = "",
+		ClearTextOnFocus = false,
+		TextXAlignment = Enum.TextXAlignment.Left,
+	}, boxBack)
+	createBtn = button({ Size = UDim2.new(0.28, 0, 1, 0), Position = UDim2.new(0.72, 0, 0, 0), BackgroundColor3 = Color3.fromRGB(255, 170, 40), Text = "CREATE" }, inputRow, function()
+		Ui.submit()
+	end)
+	gradient(createBtn, Color3.new(1, 1, 1), Color3.fromRGB(220, 160, 120))
+	penCaption = text({ Name = "Pen", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 4, 0, -2), Size = UDim2.new(0.7, 0, 0, 18), Text = "GOLDEN PEN: NEXT IDEA HITS EVERYONE", TextColor3 = C.gold, Visible = false, TextXAlignment = Enum.TextXAlignment.Left }, inputRow)
+
 	ideaBox.Focused:Connect(function()
 		typing = true
+		Ui.layoutTyping(true)
+	end)
+	ideaBox.FocusLost:Connect(function(enter)
+		typing = false
+		Ui.layoutTyping(false)
+		if enter then
+			Ui.submit()
+		end
+	end)
+	ideaBox:GetPropertyChangedSignal("Text"):Connect(function()
+		Ui.preview()
+		if cb.sound and #ideaBox.Text > 0 then
+			cb.sound("type")
+		end
 	end)
 end
 
-local function buildSlots()
-	slotsFrame = new("Frame", {
-		Name = "Slots",
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -12),
-		Size = UDim2.new(0, 5 * 96 + 4 * 8, 0, 92),
-		BackgroundTransparency = 1,
-	}, gui)
-	new("UIListLayout", {
-		FillDirection = Enum.FillDirection.Horizontal,
-		HorizontalAlignment = Enum.HorizontalAlignment.Center,
-		Padding = UDim.new(0, 8),
-		SortOrder = Enum.SortOrder.LayoutOrder,
-	}, slotsFrame)
-	new("UIScale", { Name = "Scale", Scale = 1 }, slotsFrame)
-	for i = 1, (config.MaxSlots or 5) do
-		local b = new("TextButton", {
-			Name = "Slot" .. i,
-			LayoutOrder = i,
-			Size = UDim2.new(0, 96, 0, 92),
-			BackgroundColor3 = Color3.fromRGB(18, 18, 28),
-			BackgroundTransparency = 0.25,
-			Text = "",
-			AutoButtonColor = false,
-		}, slotsFrame)
-		corner(b, 12)
-		local st = stroke(b, Color3.new(1, 1, 1), 2, 0.75)
-		local key = label({ Name = "Key", Position = UDim2.new(0, 6, 0, 4), Size = UDim2.new(0, 18, 0, 18), Text = tostring(i), TextColor3 = Color3.fromRGB(200, 200, 215), TextXAlignment = Enum.TextXAlignment.Left }, b)
-		local chip = new("Frame", { Name = "Chip", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 6), Size = UDim2.new(0, 14, 0, 14), BorderSizePixel = 0, BackgroundColor3 = Color3.new(1, 1, 1) }, b)
-		corner(chip, 7)
-		local name = label({ Name = "Name", Position = UDim2.new(0, 6, 0, 24), Size = UDim2.new(1, -12, 0, 34), Text = "", TextWrapped = true }, b)
-		local kind = label({ Name = "Kind", Position = UDim2.new(0, 6, 1, -26), Size = UDim2.new(1, -12, 0, 16), Text = "", Font = Enum.Font.GothamMedium, TextColor3 = Color3.fromRGB(190, 190, 210) }, b)
-		local uses = label({ Name = "Uses", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -6, 1, -4), Size = UDim2.new(0, 30, 0, 14), Text = "", TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = Color3.fromRGB(255, 220, 120) }, b)
-		local shade = new("Frame", { Name = "Cooldown", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, 0), Size = UDim2.new(1, 0, 0, 0), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.45, BorderSizePixel = 0, ZIndex = 3 }, b)
-		corner(shade, 12)
-		local cdText = label({ Name = "Wait", Size = UDim2.new(1, 0, 1, 0), Text = "", ZIndex = 4, TextSize = 26, TextScaled = false }, b)
-		b.Activated:Connect(function()
-			cb.onSelect(i)
-		end)
-		slots[i] = { button = b, stroke = st, key = key, chip = chip, name = name, kind = kind, uses = uses, shade = shade, wait = cdText }
-	end
+---------------------------------------------------------------------
+-- right: finisher, dash, punch
+---------------------------------------------------------------------
+local right, finBtn, finFill, finLabel, dashBtn, punchBtn, dashFill
+local finisherTarget = false
+
+local function roundButton(name, size, color, label, parent, onClick)
+	local b = button({ Name = name, Size = UDim2.fromScale(size, size), BackgroundColor3 = color, Text = "" }, parent, onClick)
+	b.UICorner.CornerRadius = UDim.new(1, 0)
+	new("UIAspectRatioConstraint", { AspectRatio = 1 }, b)
+	new("UISizeConstraint", { MinSize = Vector2.new(60, 60) }, b)
+	gradient(b, Color3.new(1, 1, 1), Color3.fromRGB(170, 170, 190))
+	local fill = new("Frame", { Name = "Fill", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0), BackgroundColor3 = C.ink, BackgroundTransparency = 0.45, BorderSizePixel = 0, ZIndex = 2 }, b)
+	corner(fill, UDim.new(1, 0))
+	local l = text({ Name = "L", Size = UDim2.fromScale(1, 0.4), Position = UDim2.fromScale(0, 0.3), Font = TITLE, Text = label, ZIndex = 3 }, b)
+	return b, fill, l
 end
 
-local function buildUlt()
-	ultButton = new("TextButton", {
-		Name = "Ult",
-		AnchorPoint = Vector2.new(1, 1),
-		Position = UDim2.new(1, -16, 1, -16),
-		Size = UDim2.new(0, 96, 0, 96),
-		BackgroundColor3 = Color3.fromRGB(30, 22, 40),
-		BackgroundTransparency = 0.15,
-		Text = "",
-		AutoButtonColor = false,
-	}, gui)
-	corner(ultButton, 48)
-	stroke(ultButton, Color3.fromRGB(255, 215, 90), 3, 0.3)
-	ultFill = new("Frame", { Name = "Fill", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, 0), Size = UDim2.new(1, 0, 0, 0), BackgroundColor3 = Color3.fromRGB(255, 200, 70), BackgroundTransparency = 0.35, BorderSizePixel = 0 }, ultButton)
-	corner(ultFill, 48)
-	ultLabel = label({ Name = "Text", Size = UDim2.new(1, -14, 0.5, 0), Position = UDim2.new(0, 7, 0.25, 0), Text = "ULTI", ZIndex = 2 }, ultButton)
-	label({ Name = "Key", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -6), Size = UDim2.new(0, 30, 0, 14), Text = touch and "" or "Q", ZIndex = 2, TextColor3 = Color3.fromRGB(230, 230, 240) }, ultButton)
-	ultButton.Activated:Connect(function()
-		cb.onUlt()
+local function buildRight()
+	right = new("Frame", { Name = "Right", AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -14, 1, -14), Size = UDim2.fromScale(0.26, 0.5), BackgroundTransparency = 1 }, gui)
+	new("UIAspectRatioConstraint", { AspectRatio = 0.75 }, right)
+	finBtn, finFill, finLabel = roundButton("Finisher", 0.46, Color3.fromRGB(150, 90, 255), "FINISH", right, function()
+		cb.onFinisher()
 	end)
-end
-
-local function buildHud()
-	local hp = panel({ Name = "Vita", Position = UDim2.new(0, 16, 1, -58), AnchorPoint = Vector2.new(0, 0), Size = UDim2.new(0, 230, 0, 26) }, gui)
-	hpFill = new("Frame", { Name = "Fill", Size = UDim2.new(1, 0, 1, 0), BackgroundColor3 = Color3.fromRGB(90, 220, 110), BorderSizePixel = 0 }, hp)
-	corner(hpFill, 12)
-	hpLabel = label({ Name = "Text", Size = UDim2.new(1, 0, 1, -6), Position = UDim2.new(0, 0, 0, 3), Text = "", ZIndex = 2 }, hp)
-
-	waveLabel = label({ Name = "Ondata", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 10), Size = UDim2.new(0, 360, 0, 30), Text = "" }, gui)
-
-	descLabel = label({
-		Name = "Descrizione",
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -162),
-		Size = UDim2.new(0.6, 0, 0, 22),
-		Font = Enum.Font.GothamMedium,
-		Text = "",
-		TextColor3 = Color3.fromRGB(230, 230, 240),
-	}, gui)
-	new("UISizeConstraint", { MaxSize = Vector2.new(700, 24) }, descLabel)
-
-	feed = new("Frame", { Name = "Notifiche", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 50), Size = UDim2.new(0, 320, 0, 260), BackgroundTransparency = 1 }, gui)
-	new("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder, VerticalAlignment = Enum.VerticalAlignment.Top, HorizontalAlignment = Enum.HorizontalAlignment.Right }, feed)
-
-	if touch then
-		useButton = new("TextButton", {
-			Name = "Usa",
-			AnchorPoint = Vector2.new(1, 1),
-			Position = UDim2.new(1, -124, 1, -40),
-			Size = UDim2.new(0, 86, 0, 86),
-			BackgroundColor3 = Color3.fromRGB(235, 90, 80),
-			BackgroundTransparency = 0.1,
-			Font = Enum.Font.GothamBlack,
-			Text = "USA",
-			TextColor3 = Color3.new(1, 1, 1),
-			TextSize = 22,
-		}, gui)
-		corner(useButton, 43)
-		stroke(useButton, Color3.new(1, 1, 1), 2, 0.4)
-		useButton.Activated:Connect(function()
-			cb.onUse()
-		end)
-	end
+	finBtn.Position = UDim2.fromScale(0.02, 0.05)
+	dashBtn, dashFill = roundButton("Dash", 0.34, Color3.fromRGB(70, 190, 255), "DASH", right, function()
+		cb.onDash()
+	end)
+	dashBtn.Position = UDim2.fromScale(0.62, 0.12)
+	punchBtn = roundButton("Punch", 0.5, Color3.fromRGB(255, 90, 80), "PUNCH", right, function()
+		cb.onPunch()
+	end)
+	punchBtn.Position = UDim2.fromScale(0.08, 0.5)
+	local keys = text({ Name = "Keys", Size = UDim2.fromScale(1, 0.08), Position = UDim2.fromScale(0, 0.92), Text = "Click: punch/use   Q: dash   E: finish", TextColor3 = Color3.fromRGB(220, 220, 240) }, right)
+	keys.Visible = not touch
 end
 
 ---------------------------------------------------------------------
--- suggerimenti
+-- results
 ---------------------------------------------------------------------
-local tipsPanel = nil
-local MOD_TIPS = { " di fuoco", " gigante", " d'oro", " di ghiaccio", " fantasma", " turbo", " elettrico", " mini" }
-local COUNT_TIPS = { "tre ", "due " }
-local TEMPLATE_TIPS = { "pioggia di ", "esercito di ", "ulti " }
-local archivio = nil
-
-local function randomIdeas(n)
-	if not archivio then
-		local ok, res = pcall(function()
-			local a = require(game:GetService("ReplicatedStorage"):WaitForChild("ArenaIdee"):WaitForChild("Shared"):WaitForChild("Archivio"))
-			a.load()
-			return a
-		end)
-		archivio = ok and res or false
-	end
-	local out = {}
-	local items = archivio and archivio.Items or nil
-	for i = 1, n do
-		local word = "casa"
-		if items and #items > 0 then
-			local e = items[math.random(1, #items)]
-			word = string.lower(e.name or e.id)
-		end
-		local r = math.random()
-		if r < 0.18 then
-			word = word .. MOD_TIPS[math.random(1, #MOD_TIPS)]
-		elseif r < 0.24 then
-			word = TEMPLATE_TIPS[math.random(1, #TEMPLATE_TIPS)] .. word
-		elseif r < 0.28 then
-			word = COUNT_TIPS[math.random(1, #COUNT_TIPS)] .. word
-		end
-		out[i] = word
-	end
-	return out
+local resultsFrame
+local function buildResults()
+	resultsFrame = panel({ Name = "Results", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.52), Size = UDim2.fromScale(0.42, 0.52), Visible = false }, gui)
+	new("UISizeConstraint", { MinSize = Vector2.new(320, 260), MaxSize = Vector2.new(560, 520) }, resultsFrame)
+	gradient(resultsFrame, Color3.new(1, 1, 1), Color3.fromRGB(180, 180, 210))
+	text({ Name = "Title", Size = UDim2.new(1, -20, 0.14, 0), Position = UDim2.new(0, 10, 0.03, 0), Font = TITLE, Text = "RESULTS", TextColor3 = C.gold }, resultsFrame)
+	local list = new("Frame", { Name = "List", Size = UDim2.new(1, -30, 0.58, 0), Position = UDim2.new(0, 15, 0.19, 0), BackgroundTransparency = 1 }, resultsFrame)
+	new("UIListLayout", { Padding = UDim.new(0.02, 0), SortOrder = Enum.SortOrder.LayoutOrder }, list)
+	text({ Name = "Mine", Size = UDim2.new(1, -20, 0.1, 0), Position = UDim2.new(0, 10, 0.79, 0), Text = "" , TextColor3 = C.gold }, resultsFrame)
+	text({ Name = "Next", Size = UDim2.new(1, -20, 0.07, 0), Position = UDim2.new(0, 10, 0.9, 0), Text = "" }, resultsFrame)
 end
 
-local function fillTips()
-	for _, c in ipairs(tipsPanel.List:GetChildren()) do
-		if c:IsA("TextButton") then
+local function showResults(d)
+	local list = resultsFrame.List
+	for _, c in ipairs(list:GetChildren()) do
+		if c:IsA("Frame") then
 			c:Destroy()
 		end
 	end
-	local list = randomIdeas(12)
-	for i = 1, #list do
-		local word = list[i]
-		local b = new("TextButton", {
-			Name = "Tip" .. i,
-			LayoutOrder = i,
-			Size = UDim2.new(0, 0, 0, 34),
-			AutomaticSize = Enum.AutomaticSize.X,
-			BackgroundColor3 = Color3.fromRGB(40, 36, 60),
-			Font = Enum.Font.GothamBold,
-			Text = "  " .. word .. "  ",
-			TextColor3 = Color3.new(1, 1, 1),
-			TextSize = 16,
-		}, tipsPanel.List)
-		corner(b, 8)
-		b.Activated:Connect(function()
-			tipsPanel.Visible = false
-			cb.onIdea(word)
+	local rank = d.ranking or {}
+	local medals = { "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th" }
+	for i = 1, #rank do
+		local r = rank[i]
+		local row = panel({ Size = UDim2.new(1, 0, 0.22, 0), LayoutOrder = i }, list)
+		row.BackgroundColor3 = typeof(r.color) == "Color3" and r.color:Lerp(C.panel, 0.55) or C.panel
+		text({ Size = UDim2.new(0.16, 0, 0.8, 0), Position = UDim2.new(0.02, 0, 0.1, 0), Font = TITLE, Text = medals[i] or tostring(i), TextColor3 = i == 1 and C.gold or C.white }, row)
+		text({ Size = UDim2.new(0.44, 0, 0.6, 0), Position = UDim2.new(0.2, 0, 0.08, 0), Text = escape(r.name), TextXAlignment = Enum.TextXAlignment.Left }, row)
+		text({ Size = UDim2.new(0.44, 0, 0.32, 0), Position = UDim2.new(0.2, 0, 0.64, 0), Text = r.best and ("Best idea: " .. escape(r.best)) or "", TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(220, 220, 240) }, row)
+		text({ Size = UDim2.new(0.32, 0, 0.7, 0), Position = UDim2.new(0.66, 0, 0.15, 0), Font = TITLE, Text = tostring(r.points) .. " pts  " .. tostring(r.kos) .. " KO", TextXAlignment = Enum.TextXAlignment.Right }, row)
+		if i > 4 then
+			row.Visible = false
+		end
+	end
+	resultsFrame.Mine.Text = string.format("You placed %s  +%d coins", medals[d.place or 1] or "?", d.coins or 0)
+	resultsFrame.Visible = true
+	pop(resultsFrame, 0.5)
+	if cb.sound and (d.coins or 0) > 0 then
+		task.delay(0.6, function()
+			cb.sound("coin")
 		end)
 	end
 end
 
-function Ui.toggleTips()
-	if not tipsPanel then
-		tipsPanel = panel({
-			Name = "Suggerimenti",
-			AnchorPoint = Vector2.new(0.5, 1),
-			Size = UDim2.new(0.5, 0, 0, 150),
-			Visible = false,
-		}, gui)
-		new("UISizeConstraint", { MinSize = Vector2.new(280, 120), MaxSize = Vector2.new(620, 170) }, tipsPanel)
-		label({ Name = "Title", Position = UDim2.new(0, 12, 0, 6), Size = UDim2.new(1, -110, 0, 20), Text = "Prova a scrivere... (tocca per crearla)", TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamMedium }, tipsPanel)
-		local more = new("TextButton", { Name = "More", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 4), Size = UDim2.new(0, 90, 0, 26), BackgroundColor3 = Color3.fromRGB(255, 190, 60), Font = Enum.Font.GothamBlack, Text = "ALTRE", TextColor3 = Color3.fromRGB(30, 20, 10), TextSize = 14 }, tipsPanel)
-		corner(more, 8)
-		more.Activated:Connect(fillTips)
-		local list = new("Frame", { Name = "List", Position = UDim2.new(0, 10, 0, 34), Size = UDim2.new(1, -20, 1, -40), BackgroundTransparency = 1 }, tipsPanel)
-		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Wraps = true, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, list)
+---------------------------------------------------------------------
+-- enemy markers: name, health bar, skull when finishable
+---------------------------------------------------------------------
+local markers = {} -- model -> billboard
+local function markerFor(model)
+	local bb = markers[model]
+	if bb and bb.Parent then
+		return bb
 	end
-	local bar = gui:FindFirstChild("Idea")
-	if bar then
-		tipsPanel.Position = UDim2.new(bar.Position.X.Scale, bar.Position.X.Offset, bar.Position.Y.Scale, bar.Position.Y.Offset - 56)
+	local head = model:FindFirstChild("Head") or model:FindFirstChild("HumanoidRootPart")
+	if not head then
+		return nil
 	end
-	tipsPanel.Visible = not tipsPanel.Visible
-	if tipsPanel.Visible then
-		fillTips()
-	end
+	bb = new("BillboardGui", { Name = "ArenaIdeeMarker", Size = UDim2.fromOffset(110, 34), StudsOffset = Vector3.new(0, 2.6, 0), AlwaysOnTop = true, MaxDistance = 160, LightInfluence = 0, ResetOnSpawn = false }, nil)
+	text({ Name = "Title", Size = UDim2.new(1, 0, 0.5, 0), Text = "" }, bb)
+	local back = new("Frame", { Name = "Back", Size = UDim2.new(0.8, 0, 0.22, 0), Position = UDim2.new(0.1, 0, 0.58, 0), BackgroundColor3 = C.ink, BorderSizePixel = 0 }, bb)
+	corner(back, UDim.new(0, 4))
+	local fill = new("Frame", { Name = "Fill", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.hp, BorderSizePixel = 0 }, back)
+	corner(fill, UDim.new(0, 4))
+	text({ Name = "Skull", Size = UDim2.fromOffset(30, 30), Position = UDim2.new(1, -2, 0.1, 0), Text = "☠", TextColor3 = Color3.fromRGB(220, 160, 255), Visible = false }, bb)
+	bb.Adornee = head
+	bb.Parent = gui
+	markers[model] = bb
+	return bb
 end
 
--- telefono: tutto un po' piu' piccolo e la barra delle idee piu' in alto
-local function layout()
-	local cam = workspace.CurrentCamera
-	local size = cam and cam.ViewportSize or Vector2.new(1280, 720)
-	local scale = math.clamp(size.X / 760, 0.6, 1)
-	slotsFrame.Scale.Scale = scale
-	if touch then
-		slotsFrame.Position = UDim2.new(0.5, -40, 1, -8)
-		ultButton.Position = UDim2.new(1, -12, 1, -140)
-		ultButton.Size = UDim2.new(0, 78, 0, 78)
+local markT = 0
+local function stepMarkers(dt)
+	markT = markT + dt
+	if markT < 0.15 then
+		return
 	end
-	local bar = gui:FindFirstChild("Idea")
-	if bar then
-		bar.Position = UDim2.new(0.5, touch and -40 or 0, 1, -(92 * scale + 22))
+	markT = 0
+	local me = player.Character
+	local myRoot = me and me:FindFirstChild("HumanoidRootPart")
+	local seen = {}
+	local anyFinishable = false
+	local chars = {}
+	for _, p in ipairs(Players:GetPlayers()) do
+		if p ~= player and p.Character then
+			chars[#chars + 1] = p.Character
+		end
 	end
-	descLabel.Position = UDim2.new(0.5, 0, 1, -(92 * scale + 76))
+	local a = workspace:FindFirstChild("ArenaIdee")
+	local botFolder = a and a:FindFirstChild("Bots")
+	if botFolder then
+		for _, c in ipairs(botFolder:GetChildren()) do
+			chars[#chars + 1] = c
+		end
+	end
+	local charged = state and (state.charge or 0) >= 100 and not state.finisherUsed
+	for _, c in ipairs(chars) do
+		local hum = c:FindFirstChildOfClass("Humanoid")
+		if hum and hum.Health > 0 and c:GetAttribute("FighterName") then
+			seen[c] = true
+			local bb = markerFor(c)
+			if bb then
+				local col = c:GetAttribute("FighterColor")
+				bb.Title.Text = escape(c:GetAttribute("FighterName"))
+				bb.Title.TextColor3 = typeof(col) == "Color3" and col or C.white
+				local f = math.clamp(hum.Health / math.max(1, hum.MaxHealth), 0, 1)
+				bb.Back.Fill.Size = UDim2.fromScale(f, 1)
+				bb.Back.Fill.BackgroundColor3 = f < (config.FinisherHpThreshold or 0.35) and C.bad or C.hp
+				local inRange = myRoot and (c:GetPivot().Position - myRoot.Position).Magnitude <= (config.FinisherRange or 40)
+				local finishable = f < (config.FinisherHpThreshold or 0.35) and inRange and not c:GetAttribute("Protected")
+				bb.Skull.Visible = finishable and charged or false
+				if finishable then
+					anyFinishable = true
+				end
+			end
+		end
+	end
+	for m, bb in pairs(markers) do
+		if not seen[m] then
+			bb:Destroy()
+			markers[m] = nil
+		end
+	end
+	finisherTarget = anyFinishable
 end
 
 ---------------------------------------------------------------------
--- pubblico
+-- public
 ---------------------------------------------------------------------
 function Ui.init(p, cfg, callbacks)
 	player = p
 	config = cfg
 	cb = callbacks
 	touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
-	local pg = player:FindFirstChildOfClass("PlayerGui")
-	local old = pg and pg:FindFirstChild("ArenaIdeeUI")
-	if old then
-		old:Destroy()
-	end
-	gui = new("ScreenGui", { Name = "ArenaIdeeUI", ResetOnSpawn = false, IgnoreGuiInset = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, nil)
-	buildIdeaBar()
-	buildSlots()
-	buildUlt()
-	buildHud()
-	gui.Parent = pg
-	layout()
-	local cam = workspace.CurrentCamera
-	if cam then
-		cam:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
-	end
-	Ui.setState({ slots = {}, selected = 0, ult = { label = "", desc = "" } })
+	pcall(function()
+		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, false)
+		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
+	end)
+	gui = new("ScreenGui", { Name = "ArenaIdeeUI", ResetOnSpawn = false, IgnoreGuiInset = true, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, DisplayOrder = 10 }, nil)
+	buildTop()
+	buildFeed()
+	buildAnnounce()
+	buildBottom()
+	buildRight()
+	buildResults()
+	punchBtn.Visible = touch
+	gui.Parent = p:WaitForChild("PlayerGui")
+	Ui.refreshSuggestions()
+	Ui.preview()
 end
 
 function Ui.isTyping()
-	return typing or UserInputService:GetFocusedTextBox() ~= nil
+	return typing
+end
+
+function Ui.isTouch()
+	return touch
 end
 
 function Ui.focusIdea()
@@ -420,149 +667,285 @@ function Ui.focusIdea()
 	end
 end
 
-function Ui.isTouch()
-	return touch
-end
-
-function Ui.selected()
-	return state and state.selected or 0
-end
-
-function Ui.selectedItem()
-	if not state or not state.slots then
-		return nil
+-- while typing on a phone the keyboard covers half the screen: hide the fighting buttons
+function Ui.layoutTyping(on)
+	if right then
+		right.Visible = not (on and touch)
 	end
-	return state.slots[state.selected] or nil
+	if suggRow then
+		suggRow.Visible = not (on and touch)
+	end
+end
+
+function Ui.submit()
+	local s = ideaBox.Text
+	if string.match(s, "%S") then
+		cb.onIdea(s)
+		ideaBox.Text = ""
+		Ui.refreshSuggestions()
+	elseif not touch then
+		ideaBox:CaptureFocus()
+	end
+end
+
+function Ui.refreshSuggestions()
+	if cb.suggest then
+		suggestions = cb.suggest(3)
+	end
+	for i = 1, 3 do
+		local s = suggestions[i]
+		local b = suggBtns and suggBtns[i]
+		if b then
+			b.Visible = s ~= nil
+			if s then
+				local cost = cb.preview and select(2, cb.preview(s)) or nil
+				b.Text = string.upper(s) .. (cost and ("  " .. cost) or "")
+			end
+		end
+	end
+end
+
+-- live cost preview on CREATE and on the Inspiration bar
+local previewCost = nil
+function Ui.preview()
+	if not ideaBox then
+		return
+	end
+	local s = ideaBox.Text
+	previewCost = nil
+	if string.match(s, "%S") and cb.preview then
+		local label, cost = cb.preview(s)
+		previewCost = cost
+		if state and state.pen then
+			previewCost = 0
+		end
+	end
 end
 
 function Ui.setState(s)
 	state = s
-	local now = os.clock()
-	for i = 1, #slots do
-		local ui = slots[i]
-		local it = s.slots and s.slots[i]
-		if it then
-			ui.name.Text = it.label or "?"
-			ui.kind.Text = KIND_NAMES[it.kind] or it.kind or ""
-			ui.chip.BackgroundColor3 = it.color or KIND_COLORS[it.kind] or Color3.new(1, 1, 1)
-			ui.uses.Text = (it.uses and it.uses > 0) and ("x" .. it.uses) or ""
-			readyAt[it.uid] = now + (it.wait or 0)
-			ui.uid = it.uid
-			ui.cd = it.cd or 1
+	stateAt = os.clock()
+	if s.pen ~= Ui._pen then
+		Ui._pen = s.pen
+		penCaption.Visible = s.pen and true or false
+	end
+end
+
+function Ui.notify(msg, kind)
+	local col = C.white
+	if kind == "warn" then
+		col = Color3.fromRGB(255, 180, 90)
+	elseif kind == "item" or kind == "good" then
+		col = C.good
+	end
+	feedRow({ { escape(msg), col } })
+end
+
+function Ui.event(name, d)
+	if type(d) ~= "table" then
+		d = {}
+	end
+	if name == "announce" then
+		Ui.announce(d)
+	elseif name == "kill" then
+		local parts = {}
+		if d.killer and d.killer ~= "" then
+			parts[#parts + 1] = { escape(d.killer), d.kc }
+			parts[#parts + 1] = { d.void and "pushed off" or "KO", C.bad }
 		else
-			ui.name.Text = ""
-			ui.kind.Text = ""
-			ui.uses.Text = ""
-			ui.chip.BackgroundColor3 = Color3.fromRGB(60, 60, 70)
-			ui.uid = nil
+			parts[#parts + 1] = { d.void and "FELL:" or "KO:", C.bad }
 		end
-		local sel = (s.selected == i)
-		ui.stroke.Color = sel and Color3.fromRGB(255, 210, 80) or Color3.new(1, 1, 1)
-		ui.stroke.Transparency = sel and 0 or 0.75
-		ui.stroke.Thickness = sel and 3 or 2
-	end
-	local it = Ui.selectedItem()
-	descLabel.Text = it and it.desc or ""
-	if s.ult then
-		ultLabel.Text = string.upper(s.ult.label or "ULTI")
-	end
-	if useButton then
-		useButton.Text = s.riding and "SCENDI" or "USA"
+		parts[#parts + 1] = { escape(d.victim), d.vc }
+		if d.what and d.what ~= "" and not d.void then
+			parts[#parts + 1] = { "(" .. escape(d.what) .. ")", Color3.fromRGB(200, 200, 220) }
+		end
+		feedRow(parts)
+	elseif name == "scores" then
+		scores = d
+		renderScores()
+	elseif name == "points" then
+		popup("+" .. tostring(d.amt) .. " " .. tostring(d.why or ""), d.why == "KO" and C.gold or C.good)
+		if cb.sound then
+			cb.sound(d.why == "KO" and "ko" or "assist")
+		end
+	elseif name == "ko" then
+		Ui.announce({ text = "KO!", sub = escape(d.victim), style = "ko" })
+	elseif name == "died" then
+		Ui.announce({ text = "KNOCKED OUT", sub = d.by ~= "" and ("by " .. escape(d.by)) or "", style = "ko" })
+		if cb.sound then
+			cb.sound("died")
+		end
+	elseif name == "nocost" then
+		inspShakeT = os.clock()
+		if cb.sound then
+			cb.sound("nocost")
+		end
+	elseif name == "results" then
+		showResults(d)
 	end
 end
 
--- dopo un uso: il server manda lo stato, ma l'attesa parte subito anche qui
-function Ui.markUsed(i)
-	local ui = slots[i]
-	if ui and ui.uid then
-		readyAt[ui.uid] = os.clock() + (ui.cd or 1)
-	end
-end
+local TIPS = {
+	"Type anything: DRAGON, VENDING MACHINE, GIANT FIRE FROG...",
+	"Add a word to change it: FIRE, ICE, GOLDEN, GIANT, TINY, ELECTRIC",
+	"Big things fall from the sky onto the enemy in front of you",
+	"Weapons fly into your hand for 15 seconds",
+	"Low health enemies show a skull: hit FINISH!",
+	"Repeating the same word costs more each time",
+	"Last place gets the GOLDEN PEN: the next idea rains on everyone",
+	"Push enemies off the island for a KO",
+}
+local tipI = 1
+local tipT = 0
 
-function Ui.notify(text, kind)
-	if not feed then
-		return
-	end
-	local n = #feed:GetChildren()
-	if n > 8 then
-		local oldest, order = nil, math.huge
-		for _, c in ipairs(feed:GetChildren()) do
-			if c:IsA("TextLabel") and c.LayoutOrder < order then
-				oldest, order = c, c.LayoutOrder
-			end
-		end
-		if oldest then
-			oldest:Destroy()
-		end
-	end
-	local l = new("TextLabel", {
-		Size = UDim2.new(1, 0, 0, 24),
-		BackgroundColor3 = Color3.fromRGB(15, 15, 25),
-		BackgroundTransparency = 0.35,
-		Font = Enum.Font.GothamBold,
-		Text = "  " .. tostring(text) .. "  ",
-		TextColor3 = NOTE_COLORS[kind] or NOTE_COLORS.info,
-		TextSize = 16,
-		TextXAlignment = Enum.TextXAlignment.Right,
-		AutomaticSize = Enum.AutomaticSize.X,
-		LayoutOrder = math.floor(os.clock() * 100),
-	}, feed)
-	corner(l, 8)
-	task.delay(5, function()
-		if l.Parent then
-			local t = TweenService:Create(l, TweenInfo.new(0.6), { TextTransparency = 1, BackgroundTransparency = 1 })
-			t:Play()
-			task.delay(0.65, function()
-				l:Destroy()
-			end)
-		end
-	end)
-end
-
-function Ui.update()
+function Ui.update(dt)
+	dt = dt or 1 / 60
 	local now = os.clock()
-	for i = 1, #slots do
-		local ui = slots[i]
-		if ui.uid then
-			local left = (readyAt[ui.uid] or 0) - now
-			if left > 0 then
-				ui.shade.Size = UDim2.new(1, 0, math.clamp(left / math.max(ui.cd or 1, 0.1), 0, 1), 0)
-				ui.wait.Text = left >= 1 and tostring(math.ceil(left)) or string.format("%.1f", left)
-			else
-				ui.shade.Size = UDim2.new(1, 0, 0, 0)
-				ui.wait.Text = ""
-			end
-		else
-			ui.shade.Size = UDim2.new(1, 0, 0, 0)
-			ui.wait.Text = ""
-		end
+	local root = game:GetService("ReplicatedStorage"):FindFirstChild("ArenaIdee")
+	if root then
+		phase = root:GetAttribute("Phase") or phase
+		phaseEnd = root:GetAttribute("PhaseEnd") or phaseEnd
+		finale = root:GetAttribute("Finale") or false
 	end
-	-- ultimate
-	local charge = player:GetAttribute("UltCharge") or 0
-	ultFill.Size = UDim2.new(1, 0, math.clamp(charge / 100, 0, 1), 0)
-	ultFill.BackgroundTransparency = charge >= 100 and (0.1 + 0.2 * math.abs(math.sin(now * 5))) or 0.35
-	-- vita
+	local left = phaseEnd - workspace:GetServerTimeNow()
+	timeLabel.Text = fmtTime(left)
+	phaseLabel.Text = finale and "FINALE x2" or (PHASE_NAMES[phase] or "")
+	if finale then
+		local k = 0.5 + 0.5 * math.sin(now * 8)
+		timerPill.BackgroundColor3 = C.finale:Lerp(C.panel, k * 0.6)
+		phaseLabel.TextColor3 = C.white
+	else
+		timerPill.BackgroundColor3 = C.panel
+		phaseLabel.TextColor3 = C.gold
+	end
+	if phase ~= "results" and resultsFrame.Visible then
+		resultsFrame.Visible = false
+	end
+	if resultsFrame.Visible then
+		resultsFrame.Next.Text = "Next round soon..."
+	end
+	-- lobby tips
+	local inRound = phase == "round"
+	tipLabel.Visible = not inRound
+	if not inRound then
+		tipT = tipT + dt
+		if tipT > 4 then
+			tipT = 0
+			tipI = tipI % #TIPS + 1
+		end
+		tipLabel.Text = phase == "lobby" and TIPS[tipI] or ""
+	end
+	-- health
 	local char = player.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	if hum then
-		local f = math.clamp(hum.Health / math.max(hum.MaxHealth, 1), 0, 1)
-		hpFill.Size = UDim2.new(f, 0, 1, 0)
-		hpFill.BackgroundColor3 = Color3.fromRGB(255, 80, 70):Lerp(Color3.fromRGB(90, 220, 110), f)
-		hpLabel.Text = math.floor(hum.Health + 0.5) .. " / " .. math.floor(hum.MaxHealth + 0.5)
-	end
-	-- ondata
-	local wave = workspace:GetAttribute("Wave")
-	local wstate = workspace:GetAttribute("WaveState")
-	local left = workspace:GetAttribute("WaveLeft")
-	if wave and wave > 0 then
-		if wstate == "break" then
-			waveLabel.Text = "Prossima ondata: " .. (wave + 1)
-		else
-			waveLabel.Text = "Ondata " .. wave .. ((left and left > 0) and ("  -  nemici: " .. left) or "")
+		local f = math.clamp(hum.Health / math.max(1, hum.MaxHealth), 0, 1)
+		hpFill.Size = UDim2.fromScale(f, 1)
+		hpFill.BackgroundColor3 = f < 0.35 and C.bad or C.hp
+		hpText.Text = math.ceil(hum.Health) .. " / " .. math.floor(hum.MaxHealth)
+		if cb.vignette then
+			cb.vignette(f < 0.35 and hum.Health > 0 and (0.35 - f) * 1.8 + 0.15 * (0.5 + 0.5 * math.sin(now * 6)) or 0)
 		end
-	else
-		waveLabel.Text = ""
 	end
+	-- inspiration (predicted between server updates)
+	local insp, max = 0, config.InspirationMax or 100
+	if state then
+		insp = math.min(max, (state.insp or 0) + (inRound and (state.regen or 0) * (now - stateAt) or 0))
+	end
+	inspFill.Size = UDim2.fromScale(insp / max, 1)
+	local shake = 0
+	if inspShakeT and now - inspShakeT < 0.4 then
+		shake = math.sin((now - inspShakeT) * 60) * 6 * (1 - (now - inspShakeT) / 0.4)
+	end
+	inspBar.Position = UDim2.fromOffset(shake, 0)
+	if previewCost and previewCost > 0 then
+		local a = math.max(0, insp - previewCost) / max
+		inspGhost.Visible = true
+		inspGhost.Position = UDim2.fromScale(a, 0)
+		inspGhost.Size = UDim2.fromScale(math.min(previewCost, insp) / max, 1)
+		local can = insp + 0.5 >= previewCost
+		createBtn.Text = "CREATE " .. previewCost
+		createBtn.BackgroundColor3 = can and Color3.fromRGB(255, 170, 40) or Color3.fromRGB(150, 90, 90)
+		inspText.Text = can and "INSPIRATION" or string.format("ready in %.1fs", (previewCost - insp) / math.max(1, state and state.regen or 10))
+	else
+		inspGhost.Visible = false
+		createBtn.Text = (state and state.pen) and "CREATE ✎" or "CREATE"
+		createBtn.BackgroundColor3 = Color3.fromRGB(255, 170, 40)
+		inspText.Text = "INSPIRATION " .. math.floor(insp)
+	end
+	-- pen glow on the text box
+	local boxStroke = ideaBox.Parent:FindFirstChildOfClass("UIStroke")
+	if boxStroke then
+		if state and state.pen then
+			boxStroke.Color = C.gold:Lerp(Color3.new(1, 1, 1), 0.5 + 0.5 * math.sin(now * 6))
+			boxStroke.Thickness = 4
+		else
+			boxStroke.Color = C.ink
+			boxStroke.Thickness = 2.5
+		end
+	end
+	-- idea chips (always 3: empty ones are ghosts)
+	local elapsed = now - stateAt
+	for i = 1, 3 do
+		local ch = ideaChips[i]
+		local a = state and state.active and state.active[i]
+		if a then
+			local lft = math.max(0, (a.left or 0) - elapsed)
+			ch.Title.Text = escape(a.label)
+			ch.BackgroundTransparency = 0.15
+			ch.Life.Visible = true
+			ch.Life.Fill.Size = UDim2.fromScale(lft / math.max(1, a.life or 20), 1)
+			ch.Life.Fill.BackgroundColor3 = typeof(a.color) == "Color3" and a.color or C.good
+			ch.Life.Fill.BackgroundTransparency = (lft < 3 and math.sin(now * 14) > 0) and 0.7 or 0
+		else
+			ch.Title.Text = "-"
+			ch.BackgroundTransparency = 0.7
+			ch.Life.Visible = false
+		end
+	end
+	local w = state and state.weapon
+	weaponChip.Visible = w ~= nil
+	if w then
+		local lft = math.max(0, (w.left or 0) - elapsed)
+		local wait = math.max(0, (w.wait or 0) - elapsed)
+		weaponChip.Title.Text = "✋ " .. escape(w.label)
+		weaponChip.Life.Fill.Size = UDim2.fromScale(lft / math.max(1, w.life or 15), 1)
+		weaponChip.Life.Fill.BackgroundColor3 = Color3.fromRGB(255, 190, 90)
+		weaponChip.Cd.Visible = wait > 0
+		weaponChip.Cd.Size = UDim2.fromScale(1, math.clamp(wait / math.max(0.1, w.cd or 1), 0, 1))
+	end
+	-- finisher
+	local charge = state and state.charge or 0
+	local used = state and state.finisherUsed
+	finFill.Size = UDim2.fromScale(1, 1 - math.clamp(charge / 100, 0, 1))
+	if used then
+		finLabel.Text = "USED"
+		finBtn.BackgroundColor3 = Color3.fromRGB(90, 80, 110)
+	elseif charge >= 100 and finisherTarget then
+		finLabel.Text = "READY!"
+		finBtn.BackgroundColor3 = Color3.fromRGB(190, 110, 255):Lerp(Color3.new(1, 1, 1), 0.3 + 0.3 * math.sin(now * 10))
+	elseif charge >= 100 then
+		finLabel.Text = "FINISH"
+		finBtn.BackgroundColor3 = Color3.fromRGB(170, 110, 255)
+	else
+		finLabel.Text = math.floor(charge) .. "%"
+		finBtn.BackgroundColor3 = Color3.fromRGB(110, 80, 170)
+	end
+	-- dash cooldown
+	if cb.dashWait then
+		local wdash = cb.dashWait()
+		dashFill.Size = UDim2.fromScale(1, math.clamp(wdash / (config.DashCooldown or 2.5), 0, 1))
+	end
+	-- feed fade
+	for i = #feedRows, 1, -1 do
+		local r = feedRows[i]
+		if now - r.t > 6 then
+			r.row:Destroy()
+			table.remove(feedRows, i)
+		end
+	end
+	stepAnnounce()
+	stepMarkers(dt)
 end
 
 return Ui

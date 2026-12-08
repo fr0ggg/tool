@@ -1,12 +1,13 @@
 --[[
-	ARENA DELLE IDEE - script del giocatore (lo consegna da solo lo Script del server).
+	ARENA DELLE IDEE - script del giocatore (PvP). Lo consegna da solo lo Script del server.
 
 	Comandi:
-	  computer: scrivi nella barra in basso (o premi Invio / T) e poi CREA;  clic sinistro = usa;
-	            1-5 = scegli lo slot (di nuovo lo stesso = mani libere);  Q = ultimate;  F = usa
+	  computer: Invio / T = scrivi un'idea, Invio = CREATE;  clic o F = pugno / usa l'arma in mano;
+	            Q = scatto;  E = finisher (quando la barra e' piena e un nemico e' sotto il 35%)
 	            in volo: Spazio sale, Ctrl scende
-	  telefono: barra in basso, slot da toccare, pulsanti USA e ULTI (la mira va da sola sul nemico
+	  telefono: barra in basso, pulsanti PUNCH / DASH / FINISH (la mira va da sola sul nemico
 	            davanti a te)
+	Il testo scritto parte solo verso il server: agli altri arriva solo l'etichetta della voce.
 ]]
 
 local Players = game:GetService("Players")
@@ -27,25 +28,40 @@ local remotes = root:WaitForChild("Remotes")
 local Config = require(shared:WaitForChild("Config"))
 
 local R = {}
-for _, name in ipairs({ "Idea", "Use", "Select", "Ulti", "Aim", "Steer", "State", "Notify", "Fx", "Motion" }) do
+for _, name in ipairs({ "Idea", "Use", "Ulti", "Aim", "State", "Notify", "Fx", "Motion", "Event" }) do
 	R[name] = remotes:WaitForChild(name)
+end
+
+local function safeRequire(inst, what)
+	if not inst then
+		warn("[ArenaIdee] manca " .. what)
+		return nil
+	end
+	local ok, m = pcall(require, inst)
+	if not ok then
+		warn("[ArenaIdee] " .. what .. " non caricato: " .. tostring(m))
+		return nil
+	end
+	return m
 end
 
 local Ui = require(script:WaitForChild("Ui"))
 local Anim = require(script:WaitForChild("Anim"))
-local fxModule = script:FindFirstChild("Fx")
-local okFx, Fx = false, "manca il modulo Fx"
-if fxModule then
-	okFx, Fx = pcall(require, fxModule)
-end
-if not okFx then
-	warn("[ArenaIdee] effetti non caricati: " .. tostring(Fx))
-	Fx = { init = function() end, play = function() end }
-end
+local Juice = safeRequire(script:FindFirstChild("Juice"), "Juice")
+local Fx = safeRequire(script:FindFirstChild("Fx"), "Fx") or { init = function() end, play = function() end }
+local Fx2 = safeRequire(script:FindFirstChild("Fx2"), "Fx2")
+local Suoni = safeRequire(shared:FindFirstChild("Suoni"), "Suoni") or {}
+local Parser = safeRequire(shared:FindFirstChild("Parser"), "Parser")
+local Costo = safeRequire(shared:FindFirstChild("Costo"), "Costo")
+local modelli = shared:FindFirstChild("Modelli")
+local Elenco = safeRequire(modelli and modelli:FindFirstChild("Elenco"), "Elenco")
+local Archivio = safeRequire(shared:FindFirstChild("Archivio"), "Archivio")
 
 local fxFolder = Instance.new("Folder")
 fxFolder.Name = "ArenaIdeeFxLocali"
 fxFolder.Parent = workspace
+
+local lastState = {}
 
 ---------------------------------------------------------------------
 -- mira
@@ -56,6 +72,11 @@ aimParams.FilterType = Enum.RaycastFilterType.Exclude
 local function myRoot()
 	local c = player.Character
 	return c and c:FindFirstChild("HumanoidRootPart")
+end
+
+local function hum()
+	local c = player.Character
+	return c and c:FindFirstChildOfClass("Humanoid")
 end
 
 local function ignoreList()
@@ -77,29 +98,44 @@ local function ignoreList()
 	return list
 end
 
--- telefono: il nemico piu' vicino davanti a te
-local function autoAim()
+-- tutti i combattenti nemici (giocatori e bot): modelli con l'attributo FighterName
+local function enemies()
+	local out = {}
+	for _, p in ipairs(Players:GetPlayers()) do
+		if p ~= player and p.Character then
+			table.insert(out, p.Character)
+		end
+	end
+	local a = workspace:FindFirstChild("ArenaIdee")
+	local bots = a and a:FindFirstChild("Bots")
+	if bots then
+		for _, m in ipairs(bots:GetChildren()) do
+			table.insert(out, m)
+		end
+	end
+	return out
+end
+
+-- il nemico piu' vicino davanti a te (telefono, e aiuto mira per il pugno)
+local function autoAim(maxDist)
 	local hrp = myRoot()
 	if not hrp then
 		return nil
 	end
 	local look = hrp.CFrame.LookVector
 	local best, bestScore = nil, math.huge
-	local a = workspace:FindFirstChild("ArenaIdee")
-	local npcs = a and a:FindFirstChild("Npcs")
-	if npcs then
-		for _, m in ipairs(npcs:GetChildren()) do
-			if m:GetAttribute("Team") == "enemies" then
-				local p = m:GetPivot().Position
-				local d = p - hrp.Position
-				local dist = d.Magnitude
-				if dist < 140 and dist > 0.1 then
-					local facing = d.Unit:Dot(look)
-					if facing > 0.2 then
-						local score = dist * (2 - facing)
-						if score < bestScore then
-							best, bestScore = p + Vector3.new(0, 2, 0), score
-						end
+	for _, m in ipairs(enemies()) do
+		local h = m:FindFirstChildOfClass("Humanoid")
+		local r = m:FindFirstChild("HumanoidRootPart")
+		if h and r and h.Health > 0 then
+			local d = r.Position - hrp.Position
+			local dist = d.Magnitude
+			if dist < (maxDist or 140) and dist > 0.1 then
+				local facing = d.Unit:Dot(look)
+				if facing > 0.2 then
+					local score = dist * (2 - facing)
+					if score < bestScore then
+						best, bestScore = r.Position, score
 					end
 				end
 			end
@@ -126,9 +162,6 @@ local function aimPoint()
 	return ray.Origin + ray.Direction * 300
 end
 
----------------------------------------------------------------------
--- azioni
----------------------------------------------------------------------
 -- si gira verso il punto mirato (cosi' il colpo parte dove guardi)
 local function faceAim(p)
 	local hrp = myRoot()
@@ -142,35 +175,137 @@ local function faceAim(p)
 	end
 end
 
-local function useSelected()
-	local sel = Ui.selected()
-	if sel and sel > 0 then
-		local p = aimPoint()
-		faceAim(p)
-		R.Use:FireServer(sel, p)
-		Ui.markUsed(sel)
-	end
-end
-
-local function ulti()
+---------------------------------------------------------------------
+-- azioni
+---------------------------------------------------------------------
+local function use()
 	local p = aimPoint()
 	faceAim(p)
+	R.Use:FireServer(nil, p)
+end
+
+local function finisher()
+	local p = aimPoint()
 	R.Ulti:FireServer(p)
+end
+
+local dashReady = 0
+local motion -- definito sotto
+
+local function dash()
+	local now = os.clock()
+	local hrp = myRoot()
+	local h = hum()
+	if now < dashReady or not hrp or not h or h.Health <= 0 or hrp.Anchored then
+		return
+	end
+	dashReady = now + (Config.DashCooldown or 2.5)
+	local dir = h.MoveDirection
+	if dir.Magnitude < 0.1 then
+		dir = hrp.CFrame.LookVector
+	end
+	dir = Vector3.new(dir.X, 0, dir.Z).Unit
+	motion.drive = { vel = dir * (Config.DashSpeed or 90), untilT = now + 0.18 }
+	if Juice then
+		Juice.sound("dash", hrp.Position)
+		Juice.fov(6, 0.25)
+	end
+	Fx.play("dash", { model = player.Character, pos = hrp.Position, dir = dir })
+end
+
+---------------------------------------------------------------------
+-- anteprima costo e suggerimenti (stesso calcolo del server, solo per mostrarlo)
+---------------------------------------------------------------------
+local SUGGEST = {
+	"fire dragon", "vending machine", "giant frog", "ice sword", "rain of sharks", "golden hammer",
+	"thunder cloud", "laser cannon", "ninja cat", "lava golem", "magic wand", "tornado",
+	"rocket", "flying shark", "zombie chicken", "black hole", "crystal shield", "spiky cactus",
+	"ice bear", "banana bomb", "robot", "pirate ship", "volcano", "electric eel",
+}
+
+local function preview(text)
+	if not Parser or not Costo then
+		return nil, nil
+	end
+	local ok, r = pcall(Parser.parse, text)
+	if not ok or type(r) ~= "table" or not r.ok then
+		return nil, nil
+	end
+	if lastState.pen then
+		return (r.label or "?") .. " (Golden Pen)", 0
+	end
+	if r.template and not r.ult then
+		r.template = nil
+	end
+	local rep = 0
+	if r.entry and type(lastState.rep) == "table" then
+		rep = lastState.rep[r.entry.id] or 0
+	end
+	local ok2, cost = pcall(Costo.compute, r, rep, Config, Elenco)
+	if not ok2 then
+		cost = nil
+	end
+	local label = r.label
+	if Parser.label then
+		local ok3, l = pcall(Parser.label, r)
+		if ok3 and l then
+			label = l
+		end
+	end
+	return label, cost
+end
+
+local function suggest(n)
+	local out, used = {}, {}
+	local guard = 0
+	while #out < n and guard < 50 do
+		guard = guard + 1
+		local s = SUGGEST[math.random(1, #SUGGEST)]
+		if not used[s] then
+			used[s] = true
+			table.insert(out, s)
+		end
+	end
+	return out
+end
+
+---------------------------------------------------------------------
+-- interfaccia
+---------------------------------------------------------------------
+if Juice then
+	Juice.init(Config, Suoni)
 end
 
 Ui.init(player, Config, {
 	onIdea = function(text)
 		R.Idea:FireServer(text)
+		if Juice then
+			Juice.sound("create")
+		end
 	end,
-	onSelect = function(i)
-		R.Select:FireServer(i)
+	onPunch = use,
+	onDash = dash,
+	onFinisher = finisher,
+	suggest = suggest,
+	preview = preview,
+	sound = function(key)
+		if Juice then
+			Juice.sound(key)
+		end
 	end,
-	onUlt = ulti,
-	onUse = useSelected,
+	vignette = function(x)
+		if Juice then
+			Juice.vignette(x)
+		end
+	end,
+	dashWait = function()
+		return math.max(0, dashReady - os.clock())
+	end,
 })
 
 R.State.OnClientEvent:Connect(function(s)
 	if type(s) == "table" then
+		lastState = s
 		Ui.setState(s)
 	end
 end)
@@ -179,24 +314,81 @@ R.Notify.OnClientEvent:Connect(function(text, kind)
 	Ui.notify(text, kind)
 end)
 
+R.Event.OnClientEvent:Connect(function(name, d)
+	if type(d) ~= "table" then
+		d = {}
+	end
+	Ui.event(name, d)
+	if not Juice then
+		return
+	end
+	if name == "ko" then
+		Juice.shake(0.8, 0.25)
+	elseif name == "died" then
+		Juice.flash(Color3.fromRGB(120, 0, 0), 0.5, 0.6)
+		Juice.shake(1.2, 0.4)
+	elseif name == "announce" and d.style == "legend" then
+		Juice.shake(1.5, 0.6)
+		Juice.sound("thunder")
+	end
+end)
+
 Fx.init({ player = player, config = Config, folder = fxFolder })
+if Fx2 then
+	Fx2.init({ juice = Juice, folder = fxFolder })
+end
 Anim.init()
 
+-- suoni e scossoni per gli effetti "vecchi" (Fx.luau non ne ha)
+local FX_SOUND = {
+	boom = "explosion", blast = "explosion", nova = "bigExplosion", nuke = "bigExplosion",
+	bolt = "zap", beamhit = "laser", muzzle = "shoot", swing = "swing", dash = "dash",
+	shieldhit = "shield", heal = "heal", quake = "quake", poof = "poof", spawn = "poof",
+	hit = "hit", coins = "coin", geyser = "splash", build = "clank", bite = "hit",
+}
+local FX_SHAKE = { boom = 0.8, blast = 0.8, nova = 1.6, nuke = 2.4, quake = 1.4, crater = 1.2, uproot = 1 }
+
+local function fxPos(data)
+	if typeof(data.pos) == "Vector3" then
+		return data.pos
+	end
+	if typeof(data.model) == "Instance" and data.model.Parent then
+		local ok, p = pcall(function()
+			return data.model:GetPivot().Position
+		end)
+		if ok then
+			return p
+		end
+	end
+	return nil
+end
+
 R.Fx.OnClientEvent:Connect(function(name, data)
-	if name == "use" and type(data) == "table" then
+	if type(data) ~= "table" then
+		data = {}
+	end
+	if name == "use" then
 		Anim.use(data.model, data.kind, data.style)
 	end
-	Fx.play(name, data or {})
+	if Fx2 and Fx2.play(name, data) then
+		return
+	end
+	Fx.play(name, data)
+	if Juice then
+		local p = fxPos(data)
+		if FX_SOUND[name] then
+			Juice.sound(FX_SOUND[name], p)
+		end
+		if FX_SHAKE[name] and p then
+			Juice.shakeAt(p, FX_SHAKE[name], 0.35, 60)
+		end
+	end
 end)
 
 ---------------------------------------------------------------------
 -- tastiera e mouse
 ---------------------------------------------------------------------
 local holding = false
-local KEYS = {
-	[Enum.KeyCode.One] = 1, [Enum.KeyCode.Two] = 2, [Enum.KeyCode.Three] = 3, [Enum.KeyCode.Four] = 4, [Enum.KeyCode.Five] = 5,
-	[Enum.KeyCode.KeypadOne] = 1, [Enum.KeyCode.KeypadTwo] = 2, [Enum.KeyCode.KeypadThree] = 3, [Enum.KeyCode.KeypadFour] = 4, [Enum.KeyCode.KeypadFive] = 5,
-}
 
 UserInputService.InputBegan:Connect(function(input, processed)
 	if Ui.isTyping() then
@@ -205,7 +397,7 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	if input.UserInputType == Enum.UserInputType.MouseButton1 then
 		if not processed then
 			holding = true
-			useSelected()
+			use()
 		end
 		return
 	end
@@ -213,12 +405,14 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		return
 	end
 	local k = input.KeyCode
-	if KEYS[k] then
-		R.Select:FireServer(KEYS[k])
-	elseif k == Enum.KeyCode.Q then
-		ulti()
-	elseif k == Enum.KeyCode.F then
-		useSelected()
+	if k == Enum.KeyCode.F then
+		use()
+	elseif k == Enum.KeyCode.Q or k == Enum.KeyCode.ButtonB then
+		dash()
+	elseif k == Enum.KeyCode.E or k == Enum.KeyCode.ButtonY then
+		finisher()
+	elseif k == Enum.KeyCode.ButtonR2 then
+		use()
 	elseif k == Enum.KeyCode.Return or k == Enum.KeyCode.T then
 		task.defer(Ui.focusIdea)
 	end
@@ -230,15 +424,10 @@ UserInputService.InputEnded:Connect(function(input)
 	end
 end)
 
-local jumpQueued = false
-UserInputService.JumpRequest:Connect(function()
-	jumpQueued = true
-end)
-
 ---------------------------------------------------------------------
 -- movimenti speciali mandati dal server (remote "Motion")
 ---------------------------------------------------------------------
-local motion = {
+motion = {
 	drive = nil, -- { vel, untilT }      scatto: velocita' fissa per un po'
 	push = Vector3.new(), -- spostamento da applicare (calamite, vortici, spinte)
 	pushUntil = 0,
@@ -246,11 +435,6 @@ local motion = {
 	jetUntil = 0,
 	freezeUntil = 0,
 }
-
-local function hum()
-	local c = player.Character
-	return c and c:FindFirstChildOfClass("Humanoid")
-end
 
 R.Motion.OnClientEvent:Connect(function(kind, a, b)
 	local hrp = myRoot()
@@ -268,6 +452,9 @@ R.Motion.OnClientEvent:Connect(function(kind, a, b)
 		end
 		motion.push = Vector3.new(v.X, 0, v.Z)
 		motion.pushUntil = now + 0.35
+		if Juice and v.Magnitude > 30 then
+			Juice.shake(0.6, 0.2)
+		end
 	elseif kind == "push" and typeof(a) == "Vector3" then
 		motion.push = Vector3.new(a.X, 0, a.Z)
 		motion.pushUntil = now + 0.22
@@ -300,7 +487,6 @@ local function stepMotion(dt)
 	end
 	local now = os.clock()
 	local char = player.Character
-	-- congelato (tempo fermo)
 	if motion.freezeUntil > 0 then
 		if now >= motion.freezeUntil then
 			motion.freezeUntil = 0
@@ -313,7 +499,6 @@ local function stepMotion(dt)
 		return
 	end
 	local v = hrp.AssemblyLinearVelocity
-	-- scatto
 	if motion.drive then
 		if now >= motion.drive.untilT then
 			motion.drive = nil
@@ -323,13 +508,11 @@ local function stepMotion(dt)
 			v = hrp.AssemblyLinearVelocity
 		end
 	end
-	-- spinte: si sposta il personaggio (il controllo del passo non le annulla)
 	if now < motion.pushUntil then
 		local left = motion.pushUntil - now
 		local fade = math.clamp(left / 0.35, 0.2, 1)
 		hrp.CFrame = hrp.CFrame + motion.push * dt * fade
 	end
-	-- volo
 	if char:GetAttribute("Flying") then
 		local up = 0
 		if UserInputService:IsKeyDown(Enum.KeyCode.Space) or UserInputService:IsKeyDown(Enum.KeyCode.ButtonA) then
@@ -344,7 +527,6 @@ local function stepMotion(dt)
 		end
 		return
 	end
-	-- jetpack: sale tenendo premuto salto (sul telefono sale da solo)
 	if now < motion.jetUntil then
 		local press = UserInputService:IsKeyDown(Enum.KeyCode.Space) or Ui.isTouch()
 		if press then
@@ -357,59 +539,29 @@ local function stepMotion(dt)
 		end
 		return
 	end
-	-- planata: cade piano e va avanti
 	if now < motion.glideUntil and v.Y < -6 then
 		local mv = h.MoveDirection * (h.WalkSpeed * 1.6)
 		hrp.AssemblyLinearVelocity = Vector3.new(mv.X, -6, mv.Z)
 	end
-	-- gravita' bassa: quando sei in aria si cade piu' piano
 	if char:GetAttribute("LowGravity") and v.Y < 0 then
 		hrp.AssemblyLinearVelocity = v + Vector3.new(0, workspace.Gravity * 0.6 * dt, 0)
 	end
 end
 
 ---------------------------------------------------------------------
--- guida dei veicoli e cavalcature
----------------------------------------------------------------------
-local steerT = 0
-local lastSent = nil
-local function stepSteer(dt)
-	local char = player.Character
-	if not char or not char:GetAttribute("Riding") then
-		jumpQueued = false
-		return
-	end
-	steerT = steerT + dt
-	if steerT < 1 / 15 and not jumpQueued then
-		return
-	end
-	steerT = 0
-	local h = hum()
-	local cam = workspace.CurrentCamera
-	local move = h and h.MoveDirection or Vector3.new()
-	local look = cam and cam.CFrame.LookVector or Vector3.new(0, 0, -1)
-	local key = string.format("%.2f %.2f %.2f %.2f", move.X, move.Z, look.X, look.Z)
-	if key ~= lastSent or jumpQueued then
-		lastSent = key
-		R.Steer:FireServer(move, look, jumpQueued)
-		jumpQueued = false
-	end
-end
-
----------------------------------------------------------------------
--- mira continua (raggi, armi automatiche), tenere premuto, invisibilita'
+-- mira continua (armi a raggio/automatiche), tenere premuto, invisibilita'
 ---------------------------------------------------------------------
 local aimT, holdT, invisT = 0, 0, 0
 local lastAim = nil
-local AIM_KINDS = { beam = true, force = true, shoot = true, mount = true, aura = true }
+local AIM_KINDS = { beam = true, force = true, shoot = true, aura = true }
 
 local function stepAim(dt)
 	aimT = aimT + dt
 	holdT = holdT + dt
+	local w = lastState.weapon
 	if aimT >= 0.12 then
 		aimT = 0
-		local it = Ui.selectedItem()
-		if (it and AIM_KINDS[it.kind]) or holding or (player.Character and player.Character:GetAttribute("Riding")) then
+		if (w and AIM_KINDS[w.kind]) or holding then
 			local p = aimPoint()
 			if p and (not lastAim or (p - lastAim).Magnitude > 1.5) then
 				lastAim = p
@@ -417,12 +569,10 @@ local function stepAim(dt)
 			end
 		end
 	end
-	if holding and holdT >= 0.15 then
+	-- tenendo premuto: con un'arma in mano spara/colpisce di continuo (il server limita la cadenza)
+	if holding and w and holdT >= 0.15 then
 		holdT = 0
-		local it = Ui.selectedItem()
-		if it and it.kind ~= "mount" and it.kind ~= "move" then
-			useSelected()
-		end
+		use()
 	end
 end
 
@@ -432,20 +582,26 @@ local function stepInvisible(dt)
 		return
 	end
 	invisT = 0
-	for _, p in ipairs(Players:GetPlayers()) do
-		local c = p.Character
-		if c then
-			local inv = c:GetAttribute("Invisible")
-			local want = 0
-			if inv then
-				want = (p == player) and 0.6 or 0.92
+	for _, c in ipairs(enemies()) do
+		local inv = c:GetAttribute("Invisible")
+		local want = inv and 0.92 or 0
+		if c:GetAttribute("ArenaIdeeLT") ~= want then
+			c:SetAttribute("ArenaIdeeLT", want)
+			for _, d in ipairs(c:GetDescendants()) do
+				if d:IsA("BasePart") then
+					d.LocalTransparencyModifier = want
+				end
 			end
-			if c:GetAttribute("ArenaIdeeLT") ~= want then
-				c:SetAttribute("ArenaIdeeLT", want)
-				for _, d in ipairs(c:GetDescendants()) do
-					if d:IsA("BasePart") then
-						d.LocalTransparencyModifier = want
-					end
+		end
+	end
+	local me = player.Character
+	if me then
+		local want = me:GetAttribute("Invisible") and 0.6 or 0
+		if me:GetAttribute("ArenaIdeeLT") ~= want then
+			me:SetAttribute("ArenaIdeeLT", want)
+			for _, d in ipairs(me:GetDescendants()) do
+				if d:IsA("BasePart") then
+					d.LocalTransparencyModifier = want
 				end
 			end
 		end
@@ -454,11 +610,11 @@ end
 
 RunService.Heartbeat:Connect(function(dt)
 	stepMotion(dt)
-	stepSteer(dt)
 	stepAim(dt)
 	stepInvisible(dt)
-	Ui.update()
+	Ui.update(dt)
 end)
+
 
 player.CharacterAdded:Connect(function()
 	motion.drive = nil
@@ -466,6 +622,13 @@ player.CharacterAdded:Connect(function()
 	motion.glideUntil = 0
 	motion.jetUntil = 0
 	motion.freezeUntil = 0
+	if Juice then
+		Juice.vignette(0)
+	end
 end)
 
-Ui.notify("Scrivi una parola e trasformala in un'arma! (casa, drago, spada di fuoco...)", "ult")
+if Archivio and Archivio.load then
+	task.defer(function()
+		pcall(Archivio.load)
+	end)
+end

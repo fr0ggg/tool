@@ -29,7 +29,7 @@ const Colori = toJS(B.require(B.find('Shared/Colori')), 2);
 const kinds = Tipi.get('List');
 const fxList = Tipi.get('Fx');
 
-const ALLOWED = new Set(['id', 'n', 'k', 'm', 'c', 's', 'd', 'cd', 'fx', 'x', 'desc', 'cat', 'name', 'p']);
+const ALLOWED = new Set(['id', 'nameIt', 'n', 'k', 'm', 'c', 's', 'd', 'cd', 'fx', 'x', 'desc', 'cat', 'name', 'p']);
 
 function checkColors(where, c) {
   if (c === undefined) return;

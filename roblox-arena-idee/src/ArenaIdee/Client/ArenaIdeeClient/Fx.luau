@@ -1747,16 +1747,16 @@ H.warn = function(d)
 	local ring = newRing(CFrame.new(g + Vector3.new(0, 0.35, 0)), r, c, clamp(r * 0.04, 0.35, 2), 0.2, time + 2)
 	local fill = newPart({
 		shape = "Cylinder",
-		size = Vector3.new(0.12, 0.2, 0.2),
-		cf = CFrame.new(g + Vector3.new(0, 0.1, 0)) * CYL_UP,
+		size = Vector3.new(0.08, 0.2, 0.2),
+		cf = CFrame.new(g + Vector3.new(0, 0.16, 0)) * CYL_UP,
 		color = c,
 		transp = 0.55,
 		life = time + 2,
 	})
 	local base = newPart({
 		shape = "Cylinder",
-		size = Vector3.new(0.1, r * 2, r * 2),
-		cf = CFrame.new(g + Vector3.new(0, 0.07, 0)) * CYL_UP,
+		size = Vector3.new(0.06, r * 2, r * 2),
+		cf = CFrame.new(g + Vector3.new(0, 0.05, 0)) * CYL_UP,
 		color = c,
 		transp = 0.85,
 		life = time + 2,
@@ -1773,7 +1773,7 @@ H.warn = function(d)
 		base:Destroy()
 		-- lampo finale del disco
 		if fill.Parent then
-			grow(fill, 0.25, fill.Size, Vector3.new(0.12, r * 2.1, r * 2.1), 0.3, 1, linear)
+			grow(fill, 0.25, fill.Size, Vector3.new(0.08, r * 2.1, r * 2.1), 0.3, 1, linear)
 		end
 	end)
 end

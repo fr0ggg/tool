@@ -206,6 +206,23 @@ function addPlayer(i) {
 context = 'ingresso';
 for (let i = 0; i < NPLAYERS; i++) addPlayer(i);
 
+// script del giocatore (la copia messa dal server in StarterPlayerScripts), per il primo giocatore
+const NOCLIENT = flag('--noclient');
+let clientOk = false;
+if (!NOCLIENT) {
+  context = 'script del giocatore';
+  guard(() => {
+    const sps = env.services.StarterPlayer.child('StarterPlayerScripts');
+    const ls = sps && sps.child('ArenaIdeeClient');
+    if (!ls) throw new LuaError('manca ArenaIdeeClient in StarterPlayerScripts');
+    const fn = vm.load(ls.source, ls.chunkName, { script: ls, require: (a) => [B.require(a[0])] });
+    fn([]);
+    clientOk = true;
+    for (const n of ['Fx', 'Fx2']) { const m = ls.child(n); if (m) B.require(m).set('debug', true); }
+  });
+  console.log('CLIENT: ' + (clientOk ? 'caricato' : 'NON caricato'));
+}
+
 // il giocatore finto: va verso il nemico piu' vicino, tira pugni, scrive una parola ogni 3 s
 const MYWORDS = WORDS.length ? WORDS : ['dragon', 'fire frog', 'vending machine', 'house', 'giant sword', 'bomb', 'laser gun', 'shark', 'tank', 'ice wall', 'tsunami', 'shield', 'rocket', 'cannon', 'bees'];
 let wordI = 0;
@@ -288,6 +305,27 @@ if (ALL) {
   process.exit(errors.size || wcount.size ? 1 : 0);
 }
 
+// ------------------------------------------------------------ prova dell'interfaccia (scrivi, anteprima costo, Invio)
+const uiProbe = {
+  t0: 30, done: false, out: [],
+  run() {
+    this.done = true;
+    const gui = players[0].child('PlayerGui').child('ArenaIdeeUI');
+    const box = gui && gui.descendants().find((d) => d.name === 'IdeaBox');
+    if (!box) { this.out.push('IdeaBox mancante'); return; }
+    const btn = box.parent.parent.children.find((c) => c.className === 'TextButton');
+    const setText = (t) => { box.props.set('Text', t); box.signal('prop:Text').fire(); };
+    for (const w of ['fire dragon', 'giant fire frog', 'vending machine', 'asdfgh']) {
+      setText(w);
+      guard(() => env.frame(DT));
+      this.out.push(`"${w}" -> bottone "${btn ? btn.props.get('Text') : '?'}"`);
+    }
+    setText('ice sword');
+    box.signal('FocusLost').fire(true);
+    this.out.push('Invio con "ice sword": casella ora "' + box.props.get('Text') + '"');
+  },
+};
+
 // ------------------------------------------------------------ tempo
 const cfg = (k) => B.call(g('Config') ? () => [g('Config').get(k)] : () => [0]);
 const C = g('Config');
@@ -304,6 +342,7 @@ for (let i = 0; i < n; i++) {
   guard(() => env.frame(DT));
   walk(DT);
   if (phase === 'round' && i % 4 === 0) for (const p of players) guard(() => act(p));
+  if (phase === 'round' && clientOk && !uiProbe.done && env.clock > uiProbe.t0) uiProbe.run();
   if (i % 20 === 0) {
     const npcs = g('npcs');
     if (npcs) maxNpcs = Math.max(maxNpcs, npcs.arr.length);
@@ -324,6 +363,7 @@ console.log('effetti: ' + fx);
 const warns = B.out.warns.filter((w) => String(w).includes('[ArenaIdee]'));
 const wcount = new Map();
 for (const w of warns) wcount.set(w, (wcount.get(w) || 0) + 1);
+if (uiProbe.out.length) console.log('\nINTERFACCIA:\n  ' + uiProbe.out.join('\n  '));
 console.log(`\nERRORI non catturati: ${errors.size}`);
 for (const [m, e] of errors) console.log(`  x${e.n} [${e.ctx.join(', ')}] ${m}`);
 console.log(`ERRORI segnalati dal gioco ([ArenaIdee]): ${wcount.size}`);

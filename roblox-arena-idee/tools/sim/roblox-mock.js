@@ -470,7 +470,7 @@ class Env {
     this.game = new Instance(this, 'DataModel');
     this.game.name = 'game';
     this.services = {};
-    for (const s of ['Workspace', 'Players', 'Lighting', 'ReplicatedStorage', 'ServerScriptService', 'StarterPlayer', 'StarterGui', 'RunService', 'ContextActionService', 'Debris', 'TweenService', 'SoundService', 'UserInputService', 'ReplicatedFirst', 'ServerStorage', 'HttpService', 'CollectionService', 'Teams', 'TextChatService', 'PhysicsService', 'StarterPack']) {
+    for (const s of ['Workspace', 'Players', 'Lighting', 'ReplicatedStorage', 'ServerScriptService', 'StarterPlayer', 'StarterGui', 'RunService', 'ContextActionService', 'Debris', 'TweenService', 'SoundService', 'UserInputService', 'ReplicatedFirst', 'ServerStorage', 'HttpService', 'CollectionService', 'Teams', 'TextChatService', 'PhysicsService', 'StarterPack', 'GuiService', 'TextService']) {
       const inst = new Instance(this, s);
       inst.setParent(this.game);
       this.services[s] = inst;
@@ -651,6 +651,7 @@ class Env {
       }, true)];
     };
     M['UserInputService.GetMouseLocation'] = () => [new Vector2(640, 360)];
+    M['GuiService.GetGuiInset'] = () => [new Vector2(0, 36), new Vector2(0, 0)];
     M['UserInputService.IsKeyDown'] = () => [false];
     M['UserInputService.GetFocusedTextBox'] = () => [undefined];
     A['Players.LocalPlayer'] = { get: (s) => s.env.localPlayer };

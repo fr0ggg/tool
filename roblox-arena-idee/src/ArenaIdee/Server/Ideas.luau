@@ -288,14 +288,9 @@ function Ideas.tier(item)
 end
 
 function Ideas.cost(ps, item, r)
-	local cfg = G.Config
-	local c = cfg.CostByTier[Ideas.tier(item)] + #(r.mods or {}) * cfg.CostPerMod
-	if (r.count or 0) > 0 then
-		c = c * cfg.CostQuantity
-	end
-	local rep = ps.repeats[item.id] or 0
-	c = c * (1 + cfg.RepeatPenalty * rep)
-	return math.floor(math.min(c, cfg.InspirationMax) + 0.5)
+	local Costo = require(G.Shared.Costo)
+	local c = Costo.compute(r, ps.repeats[item.id] or 0, G.Config, G.Elenco)
+	return c
 end
 
 local function rainTemplate()
@@ -1048,7 +1043,7 @@ function Ideas.punch(ps)
 	if final then
 		ps.combo = 0
 	end
-	G.fx("punch", { model = u.model, hit = best ~= nil, pos = best and G.pos(best) or (pos + look * 3), final = final, c = ps.color })
+	G.fx("punch", { model = u.model, target = best and best.model, hit = best ~= nil, pos = best and G.pos(best) or (pos + look * 3), final = final, c = ps.color })
 	if best then
 		u.heldLabel = "Punch"
 		G.damage(u, best, cfg.PunchDamage * (final and 2 or 1), { dir = look, knock = final and 60 or 22, pos = G.pos(best) + Vector3.new(0, 1, 0) })
@@ -1171,6 +1166,7 @@ function Ideas.sendState(key)
 		charge = ps.charge or 0,
 		finisherUsed = ps.finisherUsed or false,
 		pen = ps.goldenPen or false,
+		rep = ps.repeats,
 		color = ps.color,
 		move = ps.move,
 	})
