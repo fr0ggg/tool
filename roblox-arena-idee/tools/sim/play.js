@@ -146,6 +146,9 @@ guard(() => {
   const fn = vm.load(ls.source, ls.chunkName, { script: ls, require: requireFn });
   fn([]);
   clientOk = true;
+  // gli effetti nascondono i propri errori (pcall): qui li vogliamo vedere
+  const fxm = ls.child('Fx');
+  if (fxm) B.require(fxm).set('debug', true);
 });
 
 function hookFx() {
@@ -400,7 +403,7 @@ console.log(`slot: ${slotsInfo().join(' ')}   morti del giocatore: ${deaths}   c
     console.log(`notifiche: ${notes.slice(-5).join('  //  ')}`);
   }
 }
-const warns = B.out.warns.filter((w) => w.includes('[ArenaIdee]'));
+const warns = B.out.warns.filter((w) => w.includes('[ArenaIdee]') || w.includes('[Fx]'));
 const wmap = new Map();
 for (const w of warns) {
   const k = w.replace(/\s+/g, ' ').slice(0, 300);
