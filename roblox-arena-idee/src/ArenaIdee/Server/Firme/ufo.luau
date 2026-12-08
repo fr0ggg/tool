@@ -89,13 +89,26 @@ return function(G, S)
 			})
 		end
 		-- 2) rapimento: sopra il nemico, raggio (avviso 0,8 s), su, giro, sgancio sugli altri
-		local function abduct()
+		local abduct
+		abduct = function(retry)
 			if not (S.alive(rec) and u and u.alive) then
 				return
 			end
 			local t = target(u, G.pos(u), S.dir(u), nil)
-			local over = t and S.ground(G.pos(t)) or S.ground(state.cur)
-			moveTo(over + UP * ALT, 0.7, function()
+			if not t and not retry then
+				-- nessuno in vista: gira un attimo e riprova
+				S.say(ufo, "BIP BIP?", c, 0.6)
+				G.after(0.8, function()
+					abduct(true)
+				end, "ufo")
+				return
+			end
+			-- vola sopra il bersaglio seguendolo (l'avviso parte quando e' sopra)
+			local from = state.cur
+			S.anim(0.7, function(a)
+				local over = (t and t.alive) and S.ground(G.pos(t)) or S.ground(from)
+				state.cur = from:Lerp(over + UP * ALT, S.ease.inOut(a))
+			end, function()
 				if not (S.alive(rec) and u.alive) then
 					return
 				end
@@ -168,8 +181,12 @@ return function(G, S)
 			end)
 		end
 		S.seq({
-			{ 1.3, abduct },
-			{ 5.2, abduct },
+			{ 1.3, function()
+				abduct(false)
+			end },
+			{ 5.2, function()
+				abduct(false)
+			end },
 			-- 3) riparte verso il cielo
 			{ 9.0, function()
 				state.beam = nil

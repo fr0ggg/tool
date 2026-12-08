@@ -71,10 +71,11 @@ return function(G, S)
 							return
 						end
 						local d = (dir + Vector3.new(-dir.Z, 0, dir.X) * ((i - 1) * 0.3)).Unit
-						local from = me.pos + d * ((me.radius or 2) + 1) + UP * h * 0.5
-						S.fx("cone", { from = from, dir = d, range = 20, c = c })
-						S.fx("line", { from = from, to = S.ground(from + d * 18), c = c, w = 1.2 })
-						S.cone(me, from, d, 20, 45, 4 * k, { knock = 40, fx = item.fx, bag = rec })
+						local tipNow = me.pos + d * ((me.radius or 2) + 1) + UP * h * 0.5
+						S.fx("cone", { from = tipNow, dir = d, range = 20, c = c })
+						S.fx("line", { from = tipNow, to = S.ground(tipNow + d * 18), c = c, w = 1.2 })
+						-- il cono parte dal centro dell'elefante: prende anche chi gli sta addosso
+						S.cone(me, me.pos + UP * h * 0.5, d, 21 + (me.radius or 2), 50, 4 * k, { knock = 40, fx = item.fx, bag = rec })
 					end, "idrante")
 				end
 			end },

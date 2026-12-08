@@ -196,6 +196,10 @@ return function(G, S)
 					return
 				end
 				local from = me.pos
+				-- se la preda si e' spostata di poco (resta vicino all'avviso), il balzo la segue
+				if best.alive and (S.ground(G.pos(best)) - spot).Magnitude < 6 then
+					spot = S.ground(G.pos(best))
+				end
 				local land = spot - G.flatDir(from, spot) * 1.5
 				S.fx("dash", { model = model, c = MANE })
 				S.anim(0.45, function(a)
