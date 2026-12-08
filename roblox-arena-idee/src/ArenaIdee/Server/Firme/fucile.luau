@@ -9,8 +9,14 @@ return function(G, S)
 	local BRASS = Color3.fromRGB(210, 170, 70)
 	local GLASS = Color3.fromRGB(150, 220, 255)
 
+	-- bocca dell'arma (se l'arma in mano non e' ancora al suo posto, davanti al petto)
 	local function muzzleOf(u)
-		return (G.muzzle and G.muzzle(u)) or (u.root.Position + UP * 1.5)
+		local m = G.muzzle and G.muzzle(u)
+		local chest = u.root.Position + UP * 1.5
+		if typeof(m) ~= "Vector3" or (m - chest).Magnitude > 8 then
+			return chest + u.root.CFrame.LookVector * 1.5
+		end
+		return m
 	end
 
 	local function snipe(ps, item, w)

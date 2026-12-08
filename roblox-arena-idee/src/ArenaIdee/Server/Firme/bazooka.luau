@@ -8,8 +8,14 @@ return function(G, S)
 	local SMOKE = Color3.fromRGB(190, 190, 190)
 	local FLAME = Color3.fromRGB(255, 170, 60)
 
+	-- bocca dell'arma (se l'arma in mano non e' ancora al suo posto, davanti al petto)
 	local function muzzleOf(u)
-		return (G.muzzle and G.muzzle(u)) or (u.root.Position + UP * 1.5)
+		local m = G.muzzle and G.muzzle(u)
+		local chest = u.root.Position + UP * 1.5
+		if typeof(m) ~= "Vector3" or (m - chest).Magnitude > 8 then
+			return chest + u.root.CFrame.LookVector * 1.5
+		end
+		return m
 	end
 
 	local function special(ps, item, w)
