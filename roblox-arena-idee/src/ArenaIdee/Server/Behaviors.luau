@@ -1839,6 +1839,25 @@ end
 
 local HOVER = { fly = 6, flap = 6, hover = 3, glide = 7, float = 2, levitate = 2, drift = 3, orbit = 2, swim = 2 }
 
+-- voce: un suono suo ogni tanto (abbaia, ronza, cigola...), con un cenno del corpo
+local function startVoice(e, u)
+	if type(e.vo) ~= "string" or e.vo == "" or u.bhVoice then
+		return
+	end
+	u.bhVoice = true
+	local function speak()
+		if not u.alive then
+			return
+		end
+		G.fx("sfx", { key = e.vo, pos = G.pos(u), p = (tonumber(e.vp) or 1) * (0.93 + math.random() * 0.14) })
+		if u.isNpc and not u.moveAnim then
+			anim(u, "nod", 0.4)
+		end
+		G.after(5 + math.random() * 4, speak, "voce comportamento")
+	end
+	G.after(0.6 + math.random() * 0.6, speak, "voce comportamento")
+end
+
 -- unita' (creatura, oggetto, cosa caduta): movimento + mossa speciale a turno
 local function setupUnit(e, item, u, rec)
 	if e.mv then
@@ -1851,20 +1870,7 @@ local function setupUnit(e, item, u, rec)
 	local acts = e.a
 	local S0 = ctxUnit(e, item, u, rec, nil)
 	runPassives(S0)
-	-- voce: un suono suo ogni tanto (abbaia, ronza, cigola...), con un cenno del corpo
-	if type(e.vo) == "string" and e.vo ~= "" then
-		local function speak()
-			if not u.alive then
-				return
-			end
-			G.fx("sfx", { key = e.vo, pos = G.pos(u), p = (tonumber(e.vp) or 1) * (0.93 + math.random() * 0.14) })
-			if u.isNpc and not u.moveAnim then
-				anim(u, "nod", 0.4)
-			end
-			G.after(5 + math.random() * 4, speak, "voce comportamento")
-		end
-		G.after(0.6 + math.random() * 0.6, speak, "voce comportamento")
-	end
+	startVoice(e, u)
 	if type(acts) ~= "table" or #acts == 0 then
 		return
 	end
@@ -2070,6 +2076,7 @@ function Behaviors.merge(sig, item)
 			u.seed = u.seed or math.random() * 6
 		end
 		runPassives(ctxUnit(e, item, u, rec, nil))
+		startVoice(e, u)
 	end
 	m.behavior = e
 	m.bhBase = sig

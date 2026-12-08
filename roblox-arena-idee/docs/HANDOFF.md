@@ -124,7 +124,17 @@ come sopra: creature che si allontanano, armi, coppie già prese da una combo pr
   male, es. razzo/laser/chihuahua; vincono su tutto). Oggi: 1692 voci a mano, 3261 da concetto. Il generatore garantisce che nessuna voce abbia la
   stessa firma visibile di un'altra (aggiunge varianti) e valida azioni/suoni/aspetti contro il codice.
   Le voci nuove dell'archivio: rilanciare genera.py (prende tutto da `Shared/Archivio/Oggetti`).
-- Client `Fx3.luau`: effetto "sfx" (suoni dei comportamenti) e 15 suoni in più nella tabella dei suoni.
+- Client `Fx3.luau`: effetto "sfx" (suoni anche a strati: `laser@1.3+zap2@0.8`) e 26 suoni in più nella tabella.
+- **Eventi di scena** (`ACT.show` + `Client/Scena.luau`, 14 tipi: glyphs, screen, label, tint, glitch, props, bolt,
+  spot, ring, confetti, holo, smoke, sparkle, beamto) e passiva `intro` (evento d'entrata): es. il virus informatico
+  fa scorrere 0/1 su uno schermo, scrive HACKED! sopra i nemici, fa piovere 0/1, appare con un glitch.
+  Uno `show` non consuma il turno (parte con l'azione dopo).
+- **Animazione**: 16 animazioni del corpo per le mosse (`an=`, con una scelta adatta per ogni azione), carica `wu=`,
+  suono di lancio `cs=`, voce ricorrente `vo`; `Client/Anim2.luau` trasforma in articolazioni le parti dei modelli
+  veri con nomi riconoscibili (ali, ruote, eliche, gambe, braccia, coda, testa, bocca, sportelli) e le anima, e fa
+  una posa per tipo di mossa (attacco, magia, urlo, schianto, difesa) anche sulle articolazioni del kit.
+  Da controllare in Studio: che i nomi delle parti dei modelli scaricati vengano riconosciuti.
+- **Guida del formato**: `tools/comportamenti/GUIDA.md` (tutto quello che serve per scrivere una riga).
 - Test: `pvp.js --all --per 2 --bh`: 4953 voci, 0 errori, mossa partita per 4009 in 2 usi. `pvp.js --all --per 3 --bh` (conta le voci che hanno fatto la loro mossa; quelle senza sono quasi tutte
   firme fatte a mano o armi che in 3 colpi non arrivano al colpo speciale). Non provato in Studio.
 
