@@ -467,6 +467,80 @@ H.super = function(d)
 	end
 end
 
+-- combo: due idee vicine fanno una scena. Linea tra le due, anello, scritta grande "COMBO!" + nome
+H.combo = function(d)
+	local pos = vec(d.pos)
+	if not pos or far(pos, 400) then
+		return
+	end
+	local c = colr(d.c, Color3.fromRGB(255, 120, 220))
+	local a, b = vec(d.a), vec(d.b)
+	if a and b then
+		local mid = (a + b) / 2
+		local len = (b - a).Magnitude
+		if len > 0.5 then
+			local beam = part({ size = Vector3.new(0.5, 0.5, len), cf = CFrame.lookAt(mid, b), color = c, transp = 0.1, life = 0.7 })
+			tween(beam, 0.5, { Size = Vector3.new(0.05, 0.05, len), Transparency = 1 })
+		end
+	end
+	local g = groundAt(pos)
+	local w = ring(g, 1, 0.22, c, 0.14, 1)
+	tween(w, 0.5, { Size = Vector3.new(0.14, 26, 26), Transparency = 1 })
+	local w2 = ring(g, 1, 0.35, Color3.new(1, 1, 1), 0.1, 0.7)
+	tween(w2, 0.35, { Size = Vector3.new(0.1, 16, 16), Transparency = 1 })
+	local flash = part({ shape = Enum.PartType.Ball, size = Vector3.new(2, 2, 2), cf = CFrame.new(pos + Vector3.new(0, 2, 0)), color = Color3.new(1, 1, 1), transp = 0, life = 0.35 })
+	tween(flash, 0.25, { Size = Vector3.new(12, 12, 12), Transparency = 1 })
+	sparks(pos + Vector3.new(0, 2, 0), c, 18, 12, 0.6)
+	local holder = part({ size = Vector3.new(0.2, 0.2, 0.2), cf = CFrame.new(pos + Vector3.new(0, 6, 0)), transp = 1, life = 1.8 })
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.fromOffset(300, 110)
+	bb.AlwaysOnTop = true
+	bb.LightInfluence = 0
+	bb.Parent = holder
+	local top = Instance.new("TextLabel")
+	top.BackgroundTransparency = 1
+	top.Size = UDim2.fromScale(1, 0.62)
+	top.Font = Enum.Font.LuckiestGuy
+	top.TextScaled = true
+	top.Text = "COMBO!"
+	top.TextColor3 = c
+	top.TextStrokeTransparency = 0
+	top.Rotation = math.random(-8, 8)
+	top.Parent = bb
+	local sub = Instance.new("TextLabel")
+	sub.BackgroundTransparency = 1
+	sub.Position = UDim2.fromScale(0, 0.62)
+	sub.Size = UDim2.fromScale(1, 0.38)
+	sub.Font = Enum.Font.FredokaOne
+	sub.TextScaled = true
+	sub.Text = type(d.name) == "string" and string.sub(d.name, 1, 28) or ""
+	sub.TextColor3 = Color3.new(1, 1, 1)
+	sub.TextStrokeTransparency = 0
+	sub.Parent = bb
+	local sc = Instance.new("UIScale")
+	sc.Scale = 0.1
+	sc.Parent = top
+	tween(sc, 0.22, { Scale = 1.2 }, Enum.EasingStyle.Back)
+	tween(holder, 1.6, { CFrame = CFrame.new(pos + Vector3.new(0, 10, 0)) })
+	task.delay(1.1, function()
+		if top.Parent then
+			tween(top, 0.5, { TextTransparency = 1, TextStrokeTransparency = 1 })
+			tween(sub, 0.5, { TextTransparency = 1, TextStrokeTransparency = 1 })
+		end
+	end)
+	if Juice then
+		Juice.sound("unlock", pos, 1, 1.1)
+		Juice.sound("explosion", pos, 0.6, 1.4)
+		local mine = typeof(d.owner) == "Instance" and d.owner == player
+		if mine then
+			Juice.impact(nil, { color = c, shake = 1.8 })
+			Juice.fov(5, 0.3)
+		else
+			Juice.shakeAt(pos, 1, 0.3, 60)
+		end
+	end
+end
+
 function Fx2.init(opts)
 	Juice = opts.juice
 	folder = opts.folder or workspace

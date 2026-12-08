@@ -511,6 +511,7 @@ function Ideas.spawn(ps, item, spot, dir)
 		expires = t + G.Config.IdeaLife,
 		route = route,
 		sig = sig,
+		pos = typeof(spot) == "Vector3" and spot or nil,
 	}
 	Ideas.track(rec)
 	if route == "custom" and sig.custom then
@@ -530,6 +531,9 @@ function Ideas.spawn(ps, item, spot, dir)
 		if not ok then
 			G.report("firma " .. tostring(item.id), err)
 		end
+	end
+	if G.Combos then
+		G.Combos.later(rec)
 	end
 	Ideas.sendState(ps.player)
 	return rec
@@ -805,7 +809,14 @@ function Ideas.power(ps, item, sig)
 			end
 		end
 	end, "potere")
-	ps.lastPower = { label = item.label, at = now() }
+	ps.lastPower = { label = item.label, at = now(), item = item }
+	if G.Combos then
+		G.after(0.8, function()
+			if u.alive then
+				pcall(G.Combos.check, { ps = ps, item = item, power = true, alive = true })
+			end
+		end, "combo potere")
+	end
 	Ideas.sendState(ps.player)
 end
 
@@ -882,11 +893,23 @@ local function rightHand(char)
 end
 
 function Ideas.giveWeapon(ps, item, spot, sig)
+	if ps.weapon and ps.weapon.item then
+		-- l'arma appena lasciata conta ancora per le combo per qualche secondo
+		ps.lastWeapon = { item = ps.weapon.item, at = now() }
+	end
 	Ideas.dropWeapon(ps)
 	local t = now()
 	item.ready = 0
 	item.usesLeft = (item.p.uses and item.p.uses > 0) and item.p.uses or nil
 	ps.weapon = { item = item, expires = t + G.Config.WeaponLife, life = G.Config.WeaponLife, sig = sig }
+	if G.Combos then
+		local w = ps.weapon
+		G.after(0.8, function()
+			if ps.weapon == w then
+				pcall(G.Combos.check, { ps = ps, item = item, weapon = w, alive = true })
+			end
+		end, "combo arma")
+	end
 	if ps.unit and G.Elementi then
 		ps.unit.element = G.Elementi.of(item.fx)
 	end

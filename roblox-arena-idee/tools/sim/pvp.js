@@ -468,6 +468,75 @@ if (flag('--shop')) {
   const ok = c1 > c0 && c2 === c1 && poorMove === 'Eclipse' && boughtMove === 'Fenice' && eqMove === 'Eclipse' && notOwned === 'Eclipse' && shopRows === 11 && diaryRows >= 1 && !errors.size && !ws.length;
   process.exit(ok ? 0 : 1);
 }
+// ------------------------------------------------------------ --combos: per ogni combo due voci che combaciano, vicine
+if (flag('--combos')) {
+  const Round = g('Round');
+  const Ideas = g('Ideas');
+  const Stats = g('Stats');
+  const C = g('Combos');
+  guard(() => B.call(Round.get('startCountdown')));
+  run0(4);
+  guard(() => B.call(Round.get('startRound')));
+  Round.set('phaseEnd', 1e12);
+  run0(2);
+  const p = players[0];
+  const ps = g('players').get(p);
+  const items = g('Archivio').get('Items').arr;
+  const tagged = [];
+  for (const e of items) {
+    guard(() => {
+      const it = B.call(Stats.get('make'), e, new LuaTable(), 0);
+      const tg = B.call(C.get('tagsOf'), it);
+      tagged.push({ e, tg });
+    });
+  }
+  const has = (tg, alts) => alts.some((a) => tg.get(a) === true);
+  const list = C.get('LIST').arr;
+  const fired = [], missed = [], nopair = [];
+  for (const c of list) {
+    const A = c.get('A').arr.map(String), Bl = c.get('B').arr.map(String);
+    const ea = tagged.find((x) => has(x.tg, A) && !x.e.get('mystery'));
+    const eb = tagged.find((x) => has(x.tg, Bl) && x !== ea && !x.e.get('mystery'));
+    if (!ea || !eb) { nopair.push(c.get('id')); continue; }
+    const before = (C.get('count').get(c.get('id')) || 0);
+    ps.set('comboAt', undefined);
+    guard(() => {
+      const u = ps.get('unit');
+      if (!u.get('alive')) return;
+      const spot = B.call(Ideas.get('frontSpot'), u);
+      const dir = u.get('root').cf.col(2).mul(-1);
+      B.call(Ideas.get('spawn'), ps, B.call(Stats.get('make'), eb.e, new LuaTable(), 0), spot, dir);
+    });
+    run0(0.4);
+    ps.set('comboAt', undefined);
+    guard(() => {
+      const u = ps.get('unit');
+      const spot = B.call(Ideas.get('frontSpot'), u);
+      const dir = u.get('root').cf.col(2).mul(-1);
+      B.call(Ideas.get('spawn'), ps, B.call(Stats.get('make'), ea.e, new LuaTable(), 0), spot, dir);
+    });
+    run0(4);
+    if (process.env.DBG) {
+      const act = ps.get('active').arr.map((r) => { const us = r.get('units').arr.filter((x) => x.get('alive')); return r.get('item').get('id') + ' alive=' + r.get('alive') + ' units=' + us.length + (us[0] ? ' pos=' + (()=>{const v=B.call(g('pos'), us[0]); return v.x.toFixed(0)+','+v.y.toFixed(0)+','+v.z.toFixed(0);})() : ''); });
+      console.log('DBG', c.get('id'), act.join(' | '), 'weapon=', ps.get('weapon') && ps.get('weapon').get('item').get('id'));
+    }
+    const after = (C.get('count').get(c.get('id')) || 0);
+    if (after > before) fired.push(c.get('id'));
+    else missed.push(`${c.get('id')}(${ea.e.get('id')}+${eb.e.get('id')})`);
+    guard(() => B.call(g('clearAllIdeas')));
+    guard(() => { const u = ps.get('unit'); if (u && u.get('alive')) B.call(g('heal'), u, 1000, u); });
+    run0(0.5);
+  }
+  console.log(`COMBO: scattate ${fired.length}/${list.length}`);
+  if (missed.length) console.log(`  non scattate (un'altra combo puo' avere precedenza): ${missed.join(', ')}`);
+  if (nopair.length) console.log(`  senza coppia nell'archivio: ${nopair.join(', ')}`);
+  console.log(`ERRORI non catturati: ${errors.size}`);
+  for (const [m, e] of errors) console.log(`  x${e.n} ${m}`);
+  const ws = B.out.warns.filter((w) => String(w).includes('[ArenaIdee]'));
+  console.log(`ERRORI segnalati dal gioco ([ArenaIdee]): ${ws.length}`);
+  for (const w of [...new Set(ws)].slice(0, 15)) console.log(`  ${w}`);
+  process.exit(!errors.size && !ws.length && fired.length >= list.length * 0.7 ? 0 : 1);
+}
 function run0(sec) { for (let i = 0; i < sec / DT; i++) guard(() => env.frame(DT)); }
 
 // ------------------------------------------------------------ tempo

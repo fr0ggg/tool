@@ -125,6 +125,21 @@ con attesa per bersaglio (non sono coperti dall'immunità dei blocchi).
 - palla_di_neve: rotola e cresce in 3 scatti (x1,3), 8→18 danni.
 - albero: 3 mele in 10 s, +10 HP a CHIUNQUE le raccolga.
 
+## Combo — `Shared/Combos.luau` (dati) + `Server/Combos.luau` (motore)
+Richiesta dell'utente: "oggetti che hanno particolari scenari se ci sono altri oggetti".
+- Due idee vicine (raggio ~18; una nuova o che si incontrano dopo: controllo ogni secondo) → scena.
+- Si combacia per id, ma soprattutto per etichette che valgono per migliaia di voci: `fx:` (anche dai
+  modificatori), `mat:` (dai colori: legno, metallo, pietra...), `k:`, `m:`, `cat:`, `flammable`, `metal`,
+  `creature`, `legend`, `any`. Vince la prima della lista (le precise prima delle generiche).
+- 44 combo: 27 coppie famose (cat+mouse, vending machine+coin = JACKPOT, dragon+egg = baby dragon,
+  ufo+cow, bear+honey, axe+tree = TIMBER...), legend+anything = Blessed, 16 elementali
+  (fire+water = Steam Cloud, shock+water, shock+metal, magnet+metal, fire+flammable = Wildfire...).
+- 15 scene generiche con parametri (cloud, zone, burst, chain, pull, pounce, eat, bless, hatch, swarm,
+  jackpot, banish, launch, heal, timber): aggiungere una combo = una riga di dati.
+- La scena e' di chi ha creato l'idea piu' giovane. Ogni coppia una volta, 3 s tra due combo dello
+  stesso giocatore, tetto 40 danni per bersaglio, avviso visibile prima dei danni. +10 carica finisher.
+- Popup "COMBO!" + nome (Fx2 `combo`: linea tra le due idee, anello, lampo, impact frame per chi la fa).
+
 ## Progressi — `Server/Progress.luau`
 - Monete: fine turno (10 + 5 per KO + 60/40/25 podio) e Diario (+5 alla prima volta di ogni voce).
 - Diario: solo le proprie voci, solo etichette dell'archivio (mai il testo scritto).

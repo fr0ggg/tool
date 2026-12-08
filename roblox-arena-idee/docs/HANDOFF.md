@@ -97,5 +97,12 @@ Non provato in Studio (in Studio serve "Enable Studio Access to API Services" pe
 (parata) e `u.sleepBonus` (danni extra a chi dorme). Test: `pvp.js --all --sigs [--per 10] [--only id,...]`;
 `Signatures.fired` conta le firme che non fanno danni. Non provato in Studio.
 
+## Combo
+`Shared/Combos.luau` (44 combo, formato in testa al file) + `Server/Combos.luau` (etichette, scene, controllo
+all'entrata e ogni secondo). Agganci in `Ideas.spawn` (rec.pos, `Combos.later`), `giveWeapon` (arma e arma
+appena lasciata), `power` (potere usato da poco). Client: `Fx2` "combo". Test: `pvp.js --combos`
+(35/44 scattano nel sim; le altre sono creature che si allontanano subito o la leggenda, che il test non crea).
+Non provato in Studio.
+
 ## Prossimo passo
-Rifinitura (bilanciamento firme, più firme per voci popolari).
+Più combo per categoria; comportamento per categoria per ogni oggetto; rifinitura (bilanciamento firme, più firme per voci popolari).
