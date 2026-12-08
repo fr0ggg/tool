@@ -72,9 +72,8 @@ Design: `DESIGN_PVP.md` · Stato traguardi: `ROADMAP.md`.
    `ServerScriptService` lo Script `EclipseBlade` giri (messaggio "[EclipseBlade] pronto").
 
 ## Rischi noti
-- `Players:CreateHumanoidModelFromDescription` nei bot (dentro pcall, ricade su un rig semplice);
-  da passare a `...Async`.
-- `tools/sim/play.js` è il vecchio banco (slot/ondate): rotto, usare `pvp.js`.
+- I bot provano `CreateHumanoidModelFromDescriptionAsync`, poi la versione vecchia, poi un rig semplice.
+- `tools/sim/play.js` è ritirato (stampa un avviso); il vecchio banco è in `old-play.js`. Usare `pvp.js`.
 - Gli NPC sopra il vuoto usano il pavimento di riserva (non cadono).
 
 ## Archivio meme (traguardo 11)
@@ -94,5 +93,4 @@ UI: in alto a sinistra monete + SHOP + DIARY con pannelli. Test: `node tools/sim
 Non provato in Studio (in Studio serve "Enable Studio Access to API Services" per il DataStore).
 
 ## Prossimo passo
-Piccoli seguiti: aggiornare/ritirare `play.js`, bot con `CreateHumanoidModelFromDescriptionAsync`,
-poi rifinitura (bilanciamento firme, più firme per voci popolari).
+Rifinitura (bilanciamento firme, più firme per voci popolari).

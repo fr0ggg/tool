@@ -33033,7 +33033,14 @@ local function makeCharacter(b)
 		desc.TorsoColor = c
 		desc.LeftLegColor = c:Lerp(Color3.new(0, 0, 0), 0.35)
 		desc.RightLegColor = desc.LeftLegColor
-		char = Players:CreateHumanoidModelFromDescription(desc, Enum.HumanoidRigType.R15)
+		local okA, res = pcall(function()
+			return Players:CreateHumanoidModelFromDescriptionAsync(desc, Enum.HumanoidRigType.R15)
+		end)
+		if okA and res then
+			char = res
+		else
+			char = Players:CreateHumanoidModelFromDescription(desc, Enum.HumanoidRigType.R15)
+		end
 	end)
 	if not ok or not char then
 		char = simpleRig(ps.name, ps.color)
