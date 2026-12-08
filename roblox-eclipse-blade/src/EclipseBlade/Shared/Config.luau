@@ -23,7 +23,17 @@ Config.ShowMoveBar = true -- barra in basso con il nome della mossa e le frecce 
 -- La prima e' quella scelta all'inizio.
 ---------------------------------------------------------------------
 Config.Moves = {
-	"Eclipse", -- Lama dell'Eclissi
+	"Eclipse", -- Lama dell'Eclissi (viola, fulmine + eclissi)
+	"Fenice", -- Fenice Cremisi (spadone di fuoco)
+	"ZeroAssoluto", -- Zero Assoluto (ghiaccio)
+	"Tuono", -- Giudizio del Tuono (scatti fulminei)
+	"Ombra", -- Mietitore d'Ombre (cloni d'ombra)
+	"Stellare", -- Lama Stellare (costellazioni e meteore)
+	"Petali", -- Danza dei Petali (ciliegio)
+	"Drago", -- Drago Ascendente (drago di giada)
+	"MilleLame", -- Mille Lame (spade evocate)
+	"Vuoto", -- Fenditura del Vuoto (squarci e buco nero)
+	"Tempesta", -- Gemelle Tempesta (due lame, vento)
 }
 
 ---------------------------------------------------------------------

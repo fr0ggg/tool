@@ -25,6 +25,7 @@ const useR6 = args.includes('--r6'); // attaccante con rig R6 (solo movimento de
 const twice = args.includes('--twice'); // usa la mossa due volte di fila (pulizia + ricarica)
 const configOverride = JSON.parse(opt('--config', '{}')); // es. --config '{"ReducedFlashing":true}'
 const moveId = opt('--move', 'Eclipse'); // quale mossa provare
+const soloOff = args.includes('--all-moves'); // lascia attive tutte le mosse di Config.Moves
 const doCheck = args.includes('--check'); // controlli "a occhio" automatici: piedi, camera, inquadratura
 
 
@@ -56,8 +57,13 @@ function makeRequire(cache) {
         value.set(k, configOverride[k]);
       }
       // la mossa in prova deve essere tra quelle attive
+      // (con --move diverso da Eclipse restano attive solo quella e l'Eclissi: cosi' una mossa
+      //  ancora in lavorazione non disturba la prova delle altre)
       const moves = value.get('Moves');
-      if (moves instanceof LuaTable && !moves.arr.includes(moveId)) moves.arr.push(moveId);
+      if (moves instanceof LuaTable) {
+        if (moveId !== 'Eclipse' && !soloOff) moves.arr.splice(0, moves.arr.length, moveId, 'Eclipse');
+        else if (!moves.arr.includes(moveId)) moves.arr.push(moveId);
+      }
     }
   });
 }

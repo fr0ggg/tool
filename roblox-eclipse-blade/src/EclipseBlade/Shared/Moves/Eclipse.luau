@@ -403,6 +403,8 @@ Choreography.Events = ev
 --
 -- Ogni sequenza e' una lista di frame. Ogni frame dura "n" tick (1 tick = 1/60 s)
 -- e descrive ESATTAMENTE cosa si vede in quell'istante (vedi ImpactFrames per i campi).
+-- I frame "tavola di manga" (carta + china + tratteggio) durano 3-5 tick e hanno il
+-- tratto che trema (boil): sono quelli che si riescono a leggere.
 ---------------------------------------------------------------------
 local Seq = {}
 
@@ -420,8 +422,18 @@ Seq.dash = {
 	{
 		n = 2, bg = "black", fig = "white",
 		rays = { n = 14, seed = 12, r0 = 0.34, r1 = 1.7, w = 0.020, col = "white" },
-		streaks = { { 0.02, 0, -7, 3.2, 0.10, "white" }, { 0, -0.01, -7, 3.4, 0.02, "edge" } },
+		ink = { { 0.02, 0, -7, 3.3, 0.13, "white", 3 } },
+		streaks = { { 0, -0.01, -7, 3.4, 0.02, "edge" } },
 		cam = { dx = 0.5, dy = 0.1, zoom = 1.2, roll = -4 },
+	},
+	{
+		-- tavola di manga: carta, china, linee di velocita' (tenuta 4 tick: il tratto trema)
+		n = 4, bg = "white", tint = "paper", fig = "ink", boil = 1.3,
+		lines = { angle = -7, n = 34, seed = 5, w = 0.007, col = "ink", gap = 0.16, len = 1.7 },
+		ink = { { -0.04, 0.005, -7, 3.0, 0.07, "ink", 8 } },
+		hatch = { { -0.55, 0.3, 0.55, 0.28, 38, 13, 2, "ink", 0.005 }, { 0.6, -0.3, 0.4, 0.2, 38, 9, 6, "ink", 0.005 } },
+		splat = { { 0.26, -0.05, 0.022, "ink", 4 } },
+		cam = { dx = -0.3, dy = -0.06, zoom = 1.22, roll = 2 },
 	},
 	{
 		n = 1, bg = "black", fig = "white", out = "hot",
@@ -430,7 +442,7 @@ Seq.dash = {
 		cam = { dx = -0.45, dy = -0.1, zoom = 1.2, roll = 3 },
 	},
 	{
-		n = 2, bg = "white", fig = "black",
+		n = 3, bg = "white", fig = "black",
 		rays = { n = 40, seed = 13, r0 = 0.30, r1 = 1.7, w = 0.014, col = "black" },
 		streaks = { { 0.05, 0.01, -7, 2.4, 0.02, "black" } },
 		cam = { dx = 0.25, dy = 0.05, zoom = 1.1, roll = -1 },
@@ -440,7 +452,7 @@ Seq.dash = {
 		rays = { n = 18, seed = 14, r0 = 0.55, r1 = 1.7, w = 0.012, col = "white" },
 		cam = { dx = -0.12, dy = 0, zoom = 1.05, roll = 0 },
 	},
-	{ n = 1, bg = "tone", flash = { "white", 0.12 } },
+	{ n = 2, bg = "tone", flash = { "white", 0.12 } },
 }
 
 ---------------------------------------------------------------------
@@ -451,13 +463,14 @@ Seq.light1 = {
 	{
 		n = 2, bg = "black", fig = "white",
 		rays = { n = 10, seed = 21, r0 = 0.30, r1 = 1.6, w = 0.018, col = "white" },
-		streaks = { { 0, 0, 52, 2.6, 0.07, "white" } },
+		ink = { { 0, 0, 52, 2.7, 0.10, "white", 12 } },
 		cam = { dx = 0.3, dy = 0.3, zoom = 1.1, roll = 5 },
 	},
 	{
-		n = 1, bg = "white", fig = "black",
+		n = 3, bg = "white", fig = "black", boil = 1.2,
 		rays = { n = 30, seed = 22, r0 = 0.24, r1 = 1.6, w = 0.016, col = "black" },
 		streaks = { { 0.02, -0.02, 52, 3.0, 0.03, "black" } },
+		hatch = { { 0.42, 0.3, 0.4, 0.22, -38, 9, 3, "black", 0.005 } },
 		cam = { dx = -0.2, dy = -0.2, zoom = 1.12, roll = -3 },
 	},
 	{
@@ -472,7 +485,7 @@ Seq.light2 = {
 	{
 		n = 2, bg = "white", fig = "black",
 		rays = { n = 16, seed = 23, r0 = 0.22, r1 = 1.6, w = 0.026, col = "black" },
-		streaks = { { 0, 0, -58, 2.8, 0.06, "black" } },
+		ink = { { 0, 0, -58, 2.8, 0.08, "black", 14 } },
 		cam = { dx = -0.3, dy = 0.35, zoom = 1.12, roll = -5 },
 	},
 	{
@@ -482,8 +495,9 @@ Seq.light2 = {
 		cam = { dx = 0.25, dy = -0.25, zoom = 1.16, roll = 4 },
 	},
 	{
-		n = 1, bg = "white", fig = "black",
-		rays = { n = 34, seed = 24, r0 = 0.30, r1 = 1.6, w = 0.012, col = "black" },
+		n = 3, bg = "white", tint = "paper", fig = "ink", boil = 1.2,
+		lines = { angle = -58, n = 26, seed = 9, w = 0.007, col = "ink", gap = 0.2, len = 1.4 },
+		splat = { { -0.12, 0.2, 0.02, "ink", 5 } },
 		cam = { dx = -0.1, dy = 0.1, zoom = 1.08, roll = -1 },
 	},
 	{
@@ -506,17 +520,26 @@ Seq.launch = {
 	},
 	{
 		n = 2, bg = "black", fig = "white",
-		streaks = { { 0, 0, 88, 3.4, 0.14, "white" }, { 0.04, 0, 88, 3.4, 0.03, "edge" } },
+		ink = { { 0, 0, 88, 3.4, 0.17, "white", 21 } },
+		streaks = { { 0.04, 0, 88, 3.4, 0.03, "edge" } },
 		cam = { dx = 0.2, dy = 0.6, zoom = 1.25, roll = 6 },
+	},
+	{
+		-- il terreno si spacca: crepe a china che partono dai piedi
+		n = 4, bg = "white", tint = "paper", fig = "ink", boil = 1.4,
+		lines = { angle = 88, n = 30, seed = 7, w = 0.008, col = "ink", gap = 0.14, len = 1.3 },
+		cracks = { n = 6, seed = 3, len = 0.5, w = 0.014, col = "ink", r0 = 0.05 },
+		hatch = { { -0.5, 0.36, 0.5, 0.2, 20, 10, 5, "ink", 0.005 }, { 0.5, 0.36, 0.5, 0.2, -20, 10, 7, "ink", 0.005 } },
+		cam = { dx = -0.3, dy = 0.9, zoom = 1.2, roll = -5 },
 	},
 	{
 		n = 1, bg = "black", fig = "white", out = "edge",
 		rays = { n = 16, seed = 32, r0 = 0.40, r1 = 1.8, w = 0.020, col = "edge" },
 		blobs = { { 0, -0.1, 0.09, "white" } },
-		cam = { dx = -0.3, dy = 0.9, zoom = 1.2, roll = -5 },
+		cam = { dx = 0.2, dy = 0.7, zoom = 1.2, roll = 4 },
 	},
 	{
-		n = 2, bg = "white", fig = "black",
+		n = 3, bg = "white", fig = "black",
 		rays = { n = 44, seed = 33, r0 = 0.32, r1 = 1.8, w = 0.012, col = "black" },
 		streaks = { { 0, -0.2, 88, 2.6, 0.02, "black" } },
 		cam = { dx = 0.1, dy = 0.5, zoom = 1.1, roll = 2 },
@@ -535,7 +558,7 @@ Seq.f1 = {
 
 Seq.f2 = {
 	focus = "T",
-	{ n = 1, bg = "black", fig = "white", streaks = { { 0, 0, -40, 3.2, 0.06, "white" } }, cam = { dx = -0.3, dy = 0.2, zoom = 1.1, roll = -4 } },
+	{ n = 1, bg = "black", fig = "white", ink = { { 0, 0, -40, 3.2, 0.09, "white", 42 } }, cam = { dx = -0.3, dy = 0.2, zoom = 1.1, roll = -4 } },
 	{ n = 2, bg = "white", fig = "black", streaks = { { 0, 0, -40, 3.4, 0.02, "black" } }, rays = { n = 12, seed = 42, r0 = 0.28, r1 = 1.5, w = 0.016, col = "black" }, cam = { dx = 0.15, dy = -0.1, zoom = 1.06, roll = 2 } },
 }
 
@@ -547,8 +570,8 @@ Seq.f3 = {
 
 Seq.f4 = {
 	focus = "T",
-	{ n = 1, bg = "black", fig = "white", streaks = { { 0, 0, -12, 3.4, 0.07, "white" }, { 0, 0, -40, 3.0, 0.012, "white" } }, cam = { dx = -0.35, dy = 0, zoom = 1.12, roll = -3 } },
-	{ n = 2, bg = "white", fig = "black", streaks = { { 0, 0, -12, 3.4, 0.02, "black" } }, rays = { n = 16, seed = 44, r0 = 0.26, r1 = 1.5, w = 0.018, col = "black" }, cam = { dx = 0.2, dy = 0.05, zoom = 1.07, roll = 1 } },
+	{ n = 1, bg = "black", fig = "white", ink = { { 0, 0, -12, 3.4, 0.10, "white", 44 } }, streaks = { { 0, 0, -40, 3.0, 0.012, "white" } }, cam = { dx = -0.35, dy = 0, zoom = 1.12, roll = -3 } },
+	{ n = 2, bg = "white", tint = "paper", fig = "ink", streaks = { { 0, 0, -12, 3.4, 0.02, "ink" } }, lines = { angle = -12, n = 22, seed = 44, w = 0.007, col = "ink", gap = 0.2 }, cam = { dx = 0.2, dy = 0.05, zoom = 1.07, roll = 1 } },
 }
 
 Seq.f5 = {
@@ -559,10 +582,11 @@ Seq.f5 = {
 
 Seq.f6 = {
 	focus = "T",
-	{ n = 1, bg = "black", fig = "white", streaks = { { 0, 0, -75, 3.6, 0.09, "white" } }, cam = { dx = 0, dy = -0.4, zoom = 1.16, roll = -6 } },
+	{ n = 1, bg = "black", fig = "white", ink = { { 0, 0, -75, 3.6, 0.12, "white", 46 } }, cam = { dx = 0, dy = -0.4, zoom = 1.16, roll = -6 } },
 	{
-		n = 1, bg = "white", fig = "black",
-		streaks = { { 0, 0, -75, 3.4, 0.014, "black" }, { 0, 0, 25, 3.4, 0.014, "black" }, { 0, 0, -40, 3.4, 0.014, "black" }, { 0, 0, 70, 3.4, 0.014, "black" }, { 0, 0, -12, 3.4, 0.014, "black" }, { 0, 0, 48, 3.4, 0.014, "black" } },
+		-- tutti e sei i tagli insieme, a china su carta
+		n = 3, bg = "white", tint = "paper", fig = "ink", boil = 1.5,
+		ink = { { 0, 0, -75, 3.4, 0.03, "ink", 1 }, { 0, 0, 25, 3.4, 0.03, "ink", 2 }, { 0, 0, -40, 3.4, 0.03, "ink", 3 }, { 0, 0, 70, 3.4, 0.03, "ink", 4 }, { 0, 0, -12, 3.4, 0.03, "ink", 5 }, { 0, 0, 48, 3.4, 0.03, "ink", 6 } },
 		cam = { dx = 0.2, dy = 0.2, zoom = 1.12, roll = 3 },
 	},
 	{ n = 2, bg = "black", fig = "white", out = "hot", rays = { n = 28, seed = 46, r0 = 0.3, r1 = 1.6, w = 0.014, col = "hot" }, blobs = { { 0, 0, 0.08, "white" } }, cam = { dx = -0.1, dy = -0.1, zoom = 1.08, roll = -1 } },
@@ -581,17 +605,26 @@ Seq.slam = {
 	},
 	{
 		n = 2, bg = "black", fig = "white",
-		streaks = { { 0, 0, 90, 3.8, 0.18, "white" }, { -0.13, 0, 90, 3.8, 0.02, "edge" }, { 0.13, 0, 90, 3.8, 0.02, "edge" } },
+		ink = { { 0, 0, 90, 3.8, 0.22, "white", 51 } },
+		streaks = { { -0.13, 0, 90, 3.8, 0.02, "edge" }, { 0.13, 0, 90, 3.8, 0.02, "edge" } },
 		cam = { dx = 0.1, dy = -0.8, zoom = 1.28, roll = 2 },
+	},
+	{
+		-- tavola a china: la lama enorme che cala, tratteggio ai lati
+		n = 4, bg = "white", tint = "paper", fig = "ink", boil = 1.5,
+		lines = { angle = 90, n = 40, seed = 52, w = 0.009, col = "ink", gap = 0.12, len = 1.5 },
+		ink = { { 0, -0.1, 90, 3.6, 0.10, "ink", 53 } },
+		hatch = { { -0.62, 0, 0.36, 0.7, 62, 16, 4, "ink", 0.005 }, { 0.62, 0, 0.36, 0.7, -62, 16, 9, "ink", 0.005 } },
+		cam = { dx = -0.3, dy = 0.5, zoom = 1.24, roll = -4 },
 	},
 	{
 		n = 1, bg = "black", fig = "white", out = "hot",
 		rays = { n = 24, seed = 52, r0 = 0.30, r1 = 1.9, w = 0.022, col = "hot" },
 		blobs = { { 0, 0, 0.12, "white" } },
-		cam = { dx = -0.3, dy = 0.5, zoom = 1.24, roll = -4 },
+		cam = { dx = 0.3, dy = 0.6, zoom = 1.2, roll = 4 },
 	},
 	{
-		n = 1, bg = "white", fig = "black",
+		n = 2, bg = "white", fig = "black",
 		rays = { n = 60, seed = 53, r0 = 0.28, r1 = 1.9, w = 0.010, col = "black" },
 		cam = { dx = 0.3, dy = 0.6, zoom = 1.18, roll = 4 },
 	},
@@ -601,8 +634,9 @@ Seq.slam = {
 		cam = { dx = -0.15, dy = -0.3, zoom = 1.14, roll = -2 },
 	},
 	{
-		n = 2, bg = "white", fig = "black",
+		n = 3, bg = "white", fig = "black", boil = 1.2,
 		rays = { n = 36, seed = 54, r0 = 0.40, r1 = 1.9, w = 0.016, col = "black" },
+		cracks = { n = 8, seed = 6, len = 0.7, w = 0.016, col = "black", r0 = 0.06 },
 		cam = { dx = 0.1, dy = 0.2, zoom = 1.1, roll = 1 },
 	},
 	{
@@ -624,9 +658,9 @@ Seq.iai = {
 		cam = { dx = 0, dy = 0, zoom = 1.05, roll = 0 },
 	},
 	{
-		n = 2, bg = "white", fig = "black",
-		rays = { n = 12, seed = 61, r0 = 0.30, r1 = 1.8, w = 0.012, col = "black" },
-		streaks = { { 0, 0, -2, 4.2, 0.05, "black" } },
+		n = 3, bg = "white", tint = "paper", fig = "ink", boil = 1.2,
+		lines = { angle = -2, n = 30, seed = 61, w = 0.006, col = "ink", gap = 0.1, len = 1.8 },
+		ink = { { 0, 0, -2, 4.0, 0.06, "ink", 62 } },
 		cam = { dx = 0.4, dy = 0, zoom = 1.1, roll = -1 },
 	},
 	{
@@ -636,13 +670,20 @@ Seq.iai = {
 		cam = { dx = -0.3, dy = 0.05, zoom = 1.12, roll = 2 },
 	},
 	{
+		-- due bande nere stringono l'inquadratura sugli occhi: resta solo la riga
+		n = 3, bg = "white", fig = "black",
+		rects = { { 0, -0.5, 4, 0.62, -2, "black", 1 }, { 0, 0.5, 4, 0.62, -2, "black", 1 } },
+		streaks = { { 0, 0, -2, 4.4, 0.02, "black" } },
+		cam = { dx = 0.1, dy = 0, zoom = 1.3, roll = -1 },
+	},
+	{
 		-- tutto nero, resta solo la riga: il silenzio prima del botto
-		n = 3, bg = "black", fig = "black", out = "black",
+		n = 5, bg = "black", fig = "black", out = "black", boil = 0.5,
 		streaks = { { 0, 0, -2, 4.4, 0.016, "white" } },
 		cam = { dx = 0, dy = 0, zoom = 1.08, roll = 0 },
 	},
 	{
-		n = 2, bg = "tone", flash = { "dark", 0.4 },
+		n = 3, bg = "tone", flash = { "dark", 0.4 },
 		streaks = { { 0, 0, -2, 4.4, 0.008, "white" } },
 		cam = { dx = 0, dy = 0, zoom = 1.03, roll = 0 },
 	},
@@ -655,48 +696,56 @@ Seq.final = {
 	focus = "T",
 	{
 		n = 2, bg = "black", fig = "white",
-		streaks = { { 0, 0, 35, 3.6, 0.06, "white" } },
+		ink = { { 0, 0, 35, 3.6, 0.08, "white", 71 } },
 		cam = { dx = 0.2, dy = 0, zoom = 1.06, roll = 2 },
 	},
 	{
 		n = 2, bg = "black", fig = "white",
-		streaks = { { 0, 0, 35, 3.6, 0.03, "white" }, { 0, 0, -35, 3.6, 0.06, "white" } },
+		streaks = { { 0, 0, 35, 3.6, 0.03, "white" } },
+		ink = { { 0, 0, -35, 3.6, 0.08, "white", 72 } },
 		cam = { dx = -0.2, dy = 0.1, zoom = 1.1, roll = -2 },
 	},
 	{
 		n = 2, bg = "black", fig = "white", out = "edge",
-		streaks = { { 0, 0, 35, 3.6, 0.02, "white" }, { 0, 0, -35, 3.6, 0.03, "white" }, { 0, 0, 80, 3.6, 0.06, "white" }, { 0, 0, -10, 3.8, 0.06, "edge" } },
+		streaks = { { 0, 0, 35, 3.6, 0.02, "white" }, { 0, 0, -35, 3.6, 0.03, "white" }, { 0, 0, -10, 3.8, 0.06, "edge" } },
+		ink = { { 0, 0, 80, 3.6, 0.08, "white", 73 } },
 		cam = { dx = 0.15, dy = -0.15, zoom = 1.14, roll = 3 },
 	},
 	{
-		n = 1, bg = "white", fig = "black",
-		rays = { n = 30, seed = 71, r0 = 0.26, r1 = 1.9, w = 0.016, col = "black" },
-		streaks = { { 0, 0, 35, 3.6, 0.02, "black" }, { 0, 0, -35, 3.6, 0.02, "black" }, { 0, 0, 80, 3.6, 0.02, "black" }, { 0, 0, -10, 3.8, 0.02, "black" } },
+		-- tavola a china: tutti i tagli insieme, tenuta 4 tick
+		n = 4, bg = "white", tint = "paper", fig = "ink", boil = 1.6,
+		ink = { { 0, 0, 35, 3.6, 0.035, "ink", 1 }, { 0, 0, -35, 3.6, 0.035, "ink", 2 }, { 0, 0, 80, 3.6, 0.035, "ink", 3 }, { 0, 0, -10, 3.8, 0.035, "ink", 4 } },
+		hatch = { { -0.6, -0.3, 0.5, 0.26, 35, 12, 3, "ink", 0.005 }, { 0.6, 0.3, 0.5, 0.26, 35, 12, 5, "ink", 0.005 } },
+		splat = { { 0.14, 0.1, 0.03, "ink", 2 }, { -0.2, -0.12, 0.02, "ink", 9 } },
 		cam = { dx = -0.3, dy = 0.2, zoom = 1.18, roll = -4 },
 	},
 	{
-		n = 2, bg = "white", fig = "black",
+		-- il kanji: tenuto abbastanza da leggerlo, con il tratto che trema
+		n = 5, bg = "white", fig = "black", boil = 1.4,
 		rays = { n = 18, seed = 72, r0 = 0.22, r1 = 1.9, w = 0.040, col = "black" },
-		glyph = { "斬", 0.52, -0.06, 0.62, -8, "black" },
+		rects = { { 0.34, -0.2, 0.5, 0.5, -8, "red", 1 } },
+		glyph = { "斬", 0.34, -0.2, 0.42, -8, "white" },
 		cam = { dx = 0.3, dy = -0.1, zoom = 1.22, roll = 4 },
 	},
 	{
 		n = 1, bg = "black", fig = "white", out = "hot",
 		streaks = { { 0, 0, 35, 3.8, 0.11, "white" }, { 0, 0, -35, 3.8, 0.11, "white" } },
-		glyph = { "斬", 0.50, -0.05, 0.66, -8, "hot" },
+		glyph = { "斬", 0.33, -0.19, 0.46, -8, "hot" },
 		cam = { dx = -0.4, dy = 0.3, zoom = 1.26, roll = -5 },
 	},
 	{
 		n = 2, bg = "black", fig = "white",
 		rays = { n = 50, seed = 73, r0 = 0.24, r1 = 2.0, w = 0.010, col = "white" },
+		rings = { { 0, 0, 0.32, 0.014, "white" }, { 0, 0, 0.46, 0.006, "edge" } },
 		blobs = { { 0, 0, 0.2, "white" } },
 		cam = { dx = 0.2, dy = -0.3, zoom = 1.3, roll = 3 },
 	},
 	{
 		-- il frame piu' pesante di tutta la mossa
-		n = 2, bg = "white", fig = "black",
+		n = 3, bg = "white", fig = "black", boil = 1.5,
 		rays = { n = 24, seed = 74, r0 = 0.30, r1 = 2.0, w = 0.055, col = "black" },
-		blobs = { { 0, 0, 0.26, "black" }, { 0.36, -0.2, 0.04, "black" }, { -0.3, 0.24, 0.05, "black" }, { -0.42, -0.16, 0.025, "black" } },
+		splat = { { 0, 0, 0.2, "black", 74 }, { 0.36, -0.2, 0.04, "black", 5 }, { -0.3, 0.24, 0.05, "black", 8 } },
+		cracks = { n = 9, seed = 8, len = 0.8, w = 0.018, col = "black", r0 = 0.2 },
 		cam = { dx = -0.5, dy = 0.4, zoom = 1.34, roll = -6 },
 	},
 	{
@@ -705,9 +754,10 @@ Seq.final = {
 		cam = { dx = 0.4, dy = -0.2, zoom = 1.26, roll = 5 },
 	},
 	{
-		n = 2, bg = "white", fig = "black",
-		rays = { n = 64, seed = 76, r0 = 0.50, r1 = 2.0, w = 0.009, col = "black" },
-		streaks = { { 0, 0.34, 3, 2.8, 0.018, "black" }, { -0.2, 0.38, -6, 1.4, 0.01, "black" } },
+		n = 3, bg = "white", tint = "paper", fig = "ink", boil = 1.2,
+		rays = { n = 64, seed = 76, r0 = 0.50, r1 = 2.0, w = 0.009, col = "ink" },
+		dots = { { 0.55, 0.3, 0.7, 0.4, 0, 0.05, 0.016, "ink" }, { -0.55, -0.3, 0.7, 0.4, 180, 0.05, 0.016, "ink" } },
+		streaks = { { 0, 0.34, 3, 2.8, 0.018, "ink" }, { -0.2, 0.38, -6, 1.4, 0.01, "ink" } },
 		cam = { dx = -0.2, dy = 0.2, zoom = 1.18, roll = -3 },
 	},
 	{

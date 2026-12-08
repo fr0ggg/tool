@@ -514,7 +514,14 @@ function MoveKit.finalize(move)
 	move.EndTarget = move.EndTarget or { 0, 0, 0 }
 	move.Impact = move.Impact or {}
 	move.Events = move.Events or {}
+	move.Beats = move.Beats or {}
 	move.Duration = move.Duration or move.Beats.finish
+	if type(move.Duration) ~= "number" then
+		error("mossa " .. move.Id .. ": manca Duration (o Beats.finish)")
+	end
+	move.Beats.finish = move.Beats.finish or move.Duration
+	-- "release": da quando la camera torna dietro al giocatore
+	move.Beats.release = move.Beats.release or (move.Duration - 0.35)
 
 	checkTrack(move, "AttackerPoses")
 	checkTrack(move, "TargetPoses")
