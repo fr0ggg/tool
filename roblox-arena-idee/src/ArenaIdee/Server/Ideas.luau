@@ -1201,7 +1201,8 @@ function Ideas.step(dt)
 	for i = #records, 1, -1 do
 		local rec = records[i]
 		if rec and rec.alive then
-			local any = #rec.units == 0 and (t - rec.born) < 2
+			-- le idee "custom" (firme che fanno tutto da sole) senza unita' vivono fino a rec.expires
+			local any = #rec.units == 0 and ((t - rec.born) < 2 or rec.route == "custom" or rec.keepAlive)
 			for k = 1, #rec.units do
 				if rec.units[k].alive then
 					any = true

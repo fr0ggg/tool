@@ -649,7 +649,8 @@ local function applyOpts(u, t, dmg, opts, from)
 	local tp = G.pos(t)
 	local dir = G.flatDir(from or G.pos(u), tp)
 	if dmg > 0 then
-		local done = G.damage(u, t, dmg, { fx = opts.fx or {}, dir = dir, knock = opts.knock or 30, pos = tp, up = opts.up }) or 0
+		-- noChain/noExplode: gli effetti a catena di item.fx non devono superare il tetto
+		local done = G.damage(u, t, dmg, { fx = opts.fx or {}, dir = dir, knock = opts.knock or 30, pos = tp, up = opts.up, noChain = bag ~= nil, noExplode = bag ~= nil }) or 0
 		if bag then
 			bag.sceneDmg = bag.sceneDmg + ((type(done) == "number" and done > 0) and done or dmg)
 			-- per i test (pvp.js --sigs): stessi conti delle firme semplici
@@ -723,7 +724,13 @@ function S.line(u, a, b, width, dmg, opts)
 end
 
 function S.boom(u, pos, radius, dmg, opts)
-	G.explode(u, pos, radius, dmg, opts or {})
+	opts = opts or {}
+	if opts.bag then
+		-- con il tetto: effetto + colpo d'area che passa dal tetto
+		G.fx("boom", { pos = pos, r = radius, c = opts.c or G.fxColor(opts.fx, Color3.fromRGB(255, 150, 60)) })
+		return S.hit(u, pos, radius, dmg, opts)
+	end
+	G.explode(u, pos, radius, dmg, opts)
 end
 
 function S.status(t, name, time, power, src)
