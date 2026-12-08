@@ -19,7 +19,6 @@ return function(G, S)
 		local stage = 0
 		S.loop(function(dt, t)
 			if not (S.alive(rec) and u and u.alive and o.alive and pile.Parent) then
-				print("NEVEDBG stop", t, S.alive(rec), u.alive, o.alive, pile.Parent ~= nil)
 				S.remove(pile)
 				return false
 			end
@@ -66,7 +65,6 @@ return function(G, S)
 								S.fade(arms[i], 0.3)
 							end
 						end)
-						print("NEVEDBG", S.hit(u, g + UP * 1.5, 4.5, 9 * k, { knock = 25, freeze = 1, fx = item.fx, bag = rec }), rec.sceneDmg)
 						S.hit(u, g + UP * 1.5, 4.5, 9 * k, { knock = 25, freeze = 1, fx = item.fx, bag = rec })
 						S.show("props", g + UP * 2, { mode = "ball", c = SNOW, n = 10, size = 0.6 })
 					end },
@@ -81,13 +79,13 @@ return function(G, S)
 		route = "custom",
 		custom = function(rec, spot, dir)
 			local u = S.owner(rec)
-			rec.life = 6.5
-			rec.expires = G.now() + 6.5
-			local foes = G.targets(u.team, G.pos(u), 45)
-			local center = foes[1] and S.ground(G.pos(foes[1].u)) or S.ground(spot + (dir or S.dir(u)) * 8)
+			rec.life = 8
+			rec.expires = G.now() + 8
+			local first = S.enemy(u, 50)
+			local center = first and S.ground(G.pos(first)) or S.ground(spot + (dir or S.dir(u)) * 8)
 			local r = 10 * math.max(1, math.sqrt(rec.item.size or 1))
 			-- la nuvola che si gonfia
-			local cloud = S.part({ shape = "Ball", size = Vector3.new(2, 1, 2), cf = CFrame.new(center + UP * 14), color = SNOW, transp = 0.25, life = 6.5 })
+			local cloud = S.part({ shape = "Ball", size = Vector3.new(2, 1, 2), cf = CFrame.new(center + UP * 14), color = SNOW, transp = 0.25, life = 7.5 })
 			S.anim(0.8, function(a)
 				if cloud.Parent then
 					cloud.Size = Vector3.new(2 + r * 2 * a, 1 + 3 * a, 2 + r * 2 * a)
@@ -95,24 +93,39 @@ return function(G, S)
 			end)
 			S.say(center + UP * 17, "FFFFF...", SNOW, 1)
 			S.show("glyphs", center + UP * 12, { tx = "*", c = SNOW, mode = "rain", n = 30, dur = 4, size = 1.2 })
-			S.seq({
-				{ 4.5, function()
-					if cloud.Parent then
-						S.fade(cloud, 1)
-					end
-				end },
-			})
+			-- per 3,5 s la nuvola scivola verso i nemici e ogni nemico sotto la neve comincia ad accumulare
+			-- (al massimo due mucchi)
+			local taken = {}
 			local n = 0
-			print("NEVEDBG foes", #foes, u.alive)
-			for i = 1, #foes do
-				if n < 3 and (G.pos(foes[i].u) - center).Magnitude <= r + 4 then
-					n = n + 1
-					drift(rec, foes[i].u, cloud)
+			local nextLook = 0
+			S.loop(function(dt, t)
+				if not (S.alive(rec) and u and u.alive and cloud.Parent) then
+					return false
 				end
-			end
-			if n == 0 then
-				S.say(center + UP * 3, "NESSUNO?", SNOW, 1)
-			end
+				if t > 3.5 then
+					S.fade(cloud, 1.5)
+					return false
+				end
+				local e = S.enemy(u, 60)
+				if e then
+					local d = Vector3.new(G.pos(e).X - center.X, 0, G.pos(e).Z - center.Z)
+					if d.Magnitude > 1 then
+						center = S.ground(center + d.Unit * math.min(d.Magnitude, 4 * dt))
+						cloud.CFrame = CFrame.new(center + UP * 14)
+					end
+				end
+				if t >= nextLook then
+					nextLook = t + 0.25
+					for _, ee in ipairs(G.targets(u.team, center + UP * 1.5, r)) do
+						if n < 2 and not taken[ee.u] then
+							taken[ee.u] = true
+							n = n + 1
+							drift(rec, ee.u, cloud)
+						end
+					end
+				end
+				return true
+			end, 5)
 		end,
 	}
 end
