@@ -406,6 +406,56 @@ if (flag('--finisher')) {
   for (const [m, e] of errors) console.log(`  x${e.n} ${m}`);
   process.exit(started && killed && !again && !errors.size ? 0 : 1);
 }
+// ------------------------------------------------------------ --shop: Diario (monete alla prima idea), negozio mosse, pannelli
+if (flag('--shop')) {
+  const Round = g('Round');
+  guard(() => B.call(Round.get('startCountdown')));
+  run0(4);
+  guard(() => B.call(Round.get('startRound')));
+  Round.set('phaseEnd', 1e12);
+  run0(4);
+  const P = g('Progress');
+  const ps = g('players').get(players[0]);
+  const coins = () => ps.get('data').get('coins');
+  const c0 = coins();
+  guard(() => B.call(g('Ideas').get('submit'), players[0], 'dragon'));
+  run0(2);
+  const c1 = coins();
+  guard(() => B.call(g('Ideas').get('submit'), players[0], 'dragon'));
+  run0(2);
+  const c2 = coins();
+  guard(() => B.call(P.get('request'), players[0], 'buy', 'Fenice'));
+  const poorMove = ps.get('move');
+  guard(() => B.call(P.get('addCoins'), ps, 500));
+  guard(() => B.call(P.get('request'), players[0], 'buy', 'Fenice'));
+  const boughtMove = ps.get('move');
+  const left = coins();
+  guard(() => B.call(P.get('request'), players[0], 'equip', 'Eclipse'));
+  const eqMove = ps.get('move');
+  guard(() => B.call(P.get('request'), players[0], 'equip', 'Vuoto'));
+  const notOwned = ps.get('move');
+  // pannelli del client
+  const gui = players[0].child('PlayerGui').child('ArenaIdeeUI');
+  const find = (n) => gui && gui.descendants().find((d) => d.name === n);
+  const click = (b) => b && b.signal('Activated').fire();
+  click(find('ShopBtn'));
+  run0(0.5);
+  const shopRows = find('Shop') ? find('Shop').child('List').children.filter((c) => c.className === 'Frame').length : -1;
+  click(find('DiaryBtn'));
+  run0(0.5);
+  const diaryRows = find('Diary') ? find('Diary').child('List').children.filter((c) => c.className === 'TextLabel').length : -1;
+  const coinTxt = find('Coins') ? find('Coins').child('N').props.get('Text') : '?';
+  console.log(`DIARIO: monete ${c0} -> ${c1} (prima volta) -> ${c2} (seconda volta)`);
+  console.log(`NEGOZIO: senza soldi mossa=${poorMove}, comprata=${boughtMove} resto=${left}, equip Eclipse=${eqMove}, equip non posseduta=${notOwned}`);
+  console.log(`UI: righe negozio=${shopRows} righe diario=${diaryRows} monete="${coinTxt}"`);
+  console.log(`ERRORI non catturati: ${errors.size}`);
+  for (const [m, e] of errors) console.log(`  x${e.n} ${m}`);
+  const ws = B.out.warns.filter((w) => String(w).includes('[ArenaIdee]'));
+  console.log(`ERRORI segnalati dal gioco ([ArenaIdee]): ${ws.length}`);
+  for (const w of ws.slice(0, 10)) console.log(`  ${w}`);
+  const ok = c1 > c0 && c2 === c1 && poorMove === 'Eclipse' && boughtMove === 'Fenice' && eqMove === 'Eclipse' && notOwned === 'Eclipse' && shopRows === 11 && diaryRows >= 1 && !errors.size && !ws.length;
+  process.exit(ok ? 0 : 1);
+}
 function run0(sec) { for (let i = 0; i < sec / DT; i++) guard(() => env.frame(DT)); }
 
 // ------------------------------------------------------------ tempo

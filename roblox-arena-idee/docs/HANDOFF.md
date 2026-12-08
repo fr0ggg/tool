@@ -84,5 +84,15 @@ backrooms → Yellow Rooms, brainrot, 6 7, sigma, mewing, ohio, fanum tax, tung 
 "loch ness" aggiunto come sinonimo del mostro già esistente (etichetta ora "Lake Monster").
 Folklore (yeti, kraken, lupo mannaro...) era già in archivio. Provato in sim (0 errori), non provato in Studio.
 
+## Progressi (traguardo 7, resto)
+`Server/Progress.luau`: monete (fine turno + Diario), Diario (prima volta di ogni voce: +`Config.CoinsPerDiscovery`,
+lista solo propria, solo etichette), negozio delle 11 mosse di Eclipse Blade (Eclipse gratis, altre 150-500),
+`ps.move` usata dal finisher. Remote `Shop`: ("buy", id) / ("equip", id) / ("diary").
+Salvataggio: DataStore `ArenaIdee_v1` (chiave `p_<UserId>`), all'uscita, ogni 120 s e in BindToClose; se la
+lettura fallisce non sovrascrive. Senza DataStore (Studio senza API, sim, bot) resta in una tabella di sessione.
+UI: in alto a sinistra monete + SHOP + DIARY con pannelli. Test: `node tools/sim/pvp.js --shop`.
+Non provato in Studio (in Studio serve "Enable Studio Access to API Services" per il DataStore).
+
 ## Prossimo passo
-Resto del 7: negozio Mosse, Diario, DataStore con ripiego di sessione.
+Piccoli seguiti: aggiornare/ritirare `play.js`, bot con `CreateHumanoidModelFromDescriptionAsync`,
+poi rifinitura (bilanciamento firme, più firme per voci popolari).

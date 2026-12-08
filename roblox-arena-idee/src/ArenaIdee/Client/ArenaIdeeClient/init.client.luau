@@ -28,7 +28,7 @@ local remotes = root:WaitForChild("Remotes")
 local Config = require(shared:WaitForChild("Config"))
 
 local R = {}
-for _, name in ipairs({ "Idea", "Use", "Ulti", "Aim", "State", "Notify", "Fx", "Motion", "Event" }) do
+for _, name in ipairs({ "Idea", "Use", "Ulti", "Aim", "State", "Notify", "Fx", "Motion", "Event", "Shop" }) do
 	R[name] = remotes:WaitForChild(name)
 end
 
@@ -295,6 +295,11 @@ Ui.init(player, Config, {
 	onPunch = use,
 	onDash = dash,
 	onFinisher = finisher,
+	shop = function(action, id)
+		if R.Shop then
+			R.Shop:FireServer(action, id)
+		end
+	end,
 	suggest = suggest,
 	preview = preview,
 	sound = function(key)

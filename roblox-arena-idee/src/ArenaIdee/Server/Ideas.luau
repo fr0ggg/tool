@@ -429,7 +429,7 @@ function Ideas.submit(key, text)
 		ps.bestIdea = label
 	end
 	if G.Progress and item and not r.mystery then
-		G.Progress.discover(ps, item.id, label)
+		G.Progress.discover(ps, item.id, (r.entry and r.entry.name) or label)
 	end
 	G.stat(key, "Ideas", 1)
 
@@ -1216,7 +1216,7 @@ function Ideas.sendState(key)
 			uses = item.usesLeft or 0,
 		}
 	end
-	G.Remotes.State:FireClient(key, {
+	local st = {
 		active = active,
 		max = G.Config.MaxActive,
 		weapon = weapon,
@@ -1230,7 +1230,11 @@ function Ideas.sendState(key)
 		legends = ps.legendsUsed,
 		color = ps.color,
 		move = ps.move,
-	})
+	}
+	if G.Progress and G.Progress.stateFields then
+		G.Progress.stateFields(ps, st)
+	end
+	G.Remotes.State:FireClient(key, st)
 end
 
 return Ideas

@@ -7,6 +7,7 @@
 	  bottom center   3 idea slots + weapon chip, health bar, Inspiration bar with cost preview,
 	                  text box + CREATE (cost) button, 3 suggestion chips (one tap = create)
 	  bottom right    FINISHER (charge), DASH, PUNCH (phone)
+	  top left        coins, SHOP (finisher moves), DIARY (ideas discovered)
 	  results         podium list, your place, coins, next round
 	The text a player types is never shown to anyone else: only archive labels arrive from the server.
 ]]
@@ -548,6 +549,131 @@ local function showResults(d)
 end
 
 ---------------------------------------------------------------------
+-- top left: coins, SHOP (finisher moves), DIARY (ideas discovered)
+---------------------------------------------------------------------
+local coinsLabel, shopFrame, diaryFrame
+local shopRendered = ""
+
+local function closePanels()
+	if shopFrame then
+		shopFrame.Visible = false
+	end
+	if diaryFrame then
+		diaryFrame.Visible = false
+	end
+end
+
+local function sheet(name, title)
+	local f = panel({ Name = name, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.4, 0.62), Visible = false, ZIndex = 20 }, gui)
+	new("UISizeConstraint", { MinSize = Vector2.new(300, 300), MaxSize = Vector2.new(540, 600) }, f)
+	gradient(f, Color3.new(1, 1, 1), Color3.fromRGB(180, 180, 210))
+	text({ Name = "Title", Size = UDim2.new(0.8, 0, 0.1, 0), Position = UDim2.new(0.03, 0, 0.02, 0), Font = TITLE, Text = title, TextColor3 = C.gold, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 21 }, f)
+	text({ Name = "Sub", Size = UDim2.new(0.94, 0, 0.06, 0), Position = UDim2.new(0.03, 0, 0.12, 0), Text = "", TextColor3 = Color3.fromRGB(220, 220, 240), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 21 }, f)
+	local x = button({ Name = "Close", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(0.97, 0, 0.02, 0), Size = UDim2.fromScale(0.12, 0.1), BackgroundColor3 = C.bad, Text = "X", ZIndex = 22 }, f, function()
+		f.Visible = false
+	end)
+	new("UIAspectRatioConstraint", { AspectRatio = 1 }, x)
+	local list = new("ScrollingFrame", { Name = "List", Size = UDim2.new(0.94, 0, 0.78, 0), Position = UDim2.new(0.03, 0, 0.2, 0), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 6, CanvasSize = UDim2.new(0, 0, 0, 0), AutomaticCanvasSize = Enum.AutomaticSize.Y, ZIndex = 21 }, f)
+	new("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, list)
+	return f, list
+end
+
+local function clearList(list)
+	for _, c in ipairs(list:GetChildren()) do
+		if c:IsA("GuiObject") then
+			c:Destroy()
+		end
+	end
+end
+
+local function renderShop()
+	if not shopFrame or not state or type(state.shop) ~= "table" then
+		return
+	end
+	local owned = state.owned or {}
+	local sig = tostring(state.coins) .. "|" .. tostring(state.move)
+	for id in pairs(owned) do
+		sig = sig .. id
+	end
+	if sig == shopRendered then
+		return
+	end
+	shopRendered = sig
+	shopFrame.Sub.Text = "Coins: " .. tostring(state.coins or 0) .. "   Finisher: press E on a low health enemy"
+	local list = shopFrame.List
+	clearList(list)
+	for i = 1, #state.shop do
+		local m = state.shop[i]
+		local row = panel({ Size = UDim2.new(1, -8, 0, 46), LayoutOrder = i, ZIndex = 21 }, list)
+		text({ Size = UDim2.new(0.58, 0, 0.7, 0), Position = UDim2.new(0.03, 0, 0.15, 0), Text = m.name, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 22 }, row)
+		local label, col, action
+		if state.move == m.id then
+			label, col, action = "EQUIPPED", Color3.fromRGB(90, 90, 120), nil
+		elseif owned[m.id] then
+			label, col, action = "EQUIP", Color3.fromRGB(70, 190, 255), "equip"
+		else
+			label = tostring(m.price) .. " C"
+			action = "buy"
+			col = (state.coins or 0) >= m.price and C.gold:Lerp(Color3.fromRGB(255, 140, 40), 0.3) or Color3.fromRGB(110, 100, 120)
+		end
+		local id = m.id
+		button({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(0.98, 0, 0.5, 0), Size = UDim2.fromScale(0.34, 0.8), BackgroundColor3 = col, Text = label, ZIndex = 22 }, row, function()
+			if action and cb.shop then
+				cb.shop(action, id)
+			end
+		end)
+	end
+end
+
+local function buildMenu()
+	local bar = new("Frame", { Name = "Menu", Position = UDim2.new(0, 14, 0, 58), Size = UDim2.fromScale(0.2, 0.06), BackgroundTransparency = 1 }, gui)
+	new("UISizeConstraint", { MinSize = Vector2.new(220, 36), MaxSize = Vector2.new(340, 52) }, bar)
+	local coin = panel({ Name = "Coins", Size = UDim2.fromScale(0.36, 1) }, bar)
+	coinsLabel = text({ Name = "N", Size = UDim2.fromScale(0.9, 0.8), Position = UDim2.fromScale(0.05, 0.1), Font = TITLE, Text = "0 C", TextColor3 = C.gold }, coin)
+	local shopBtn = button({ Name = "ShopBtn", Position = UDim2.fromScale(0.39, 0), Size = UDim2.fromScale(0.29, 1), BackgroundColor3 = Color3.fromRGB(150, 90, 255), Text = "SHOP" }, bar, function()
+		local open = not shopFrame.Visible
+		closePanels()
+		shopFrame.Visible = open
+		if open then
+			shopRendered = ""
+			renderShop()
+			pop(shopFrame, 0.6)
+		end
+	end)
+	local diaryBtn = button({ Name = "DiaryBtn", Position = UDim2.fromScale(0.71, 0), Size = UDim2.fromScale(0.29, 1), BackgroundColor3 = Color3.fromRGB(80, 170, 110), Text = "DIARY" }, bar, function()
+		local open = not diaryFrame.Visible
+		closePanels()
+		diaryFrame.Visible = open
+		if open then
+			pop(diaryFrame, 0.6)
+			if cb.shop then
+				cb.shop("diary")
+			end
+		end
+	end)
+	shopFrame = sheet("Shop", "FINISHER SHOP")
+	diaryFrame = sheet("Diary", "IDEA DIARY")
+	diaryFrame.Sub.Text = "Every new idea you create: +coins"
+	Ui._menu = { shop = shopBtn, diary = diaryBtn }
+end
+
+local function showDiary(d)
+	if not diaryFrame then
+		return
+	end
+	diaryFrame.Sub.Text = string.format("Discovered %d / %d   (new idea = +coins)", d.count or 0, d.total or 0)
+	local list = diaryFrame.List
+	clearList(list)
+	local items = type(d.list) == "table" and d.list or {}
+	if #items == 0 then
+		text({ Size = UDim2.new(1, -8, 0, 30), Text = "Nothing yet: create your first idea!", ZIndex = 22 }, list)
+	end
+	for i = 1, #items do
+		text({ Size = UDim2.new(1, -8, 0, 26), LayoutOrder = i, Text = escape(items[i]), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 22 }, list)
+	end
+end
+
+---------------------------------------------------------------------
 -- enemy markers: name, health bar, skull when finishable
 ---------------------------------------------------------------------
 local markers = {} -- model -> billboard
@@ -647,6 +773,7 @@ function Ui.init(p, cfg, callbacks)
 	buildBottom()
 	buildRight()
 	buildResults()
+	buildMenu()
 	punchBtn.Visible = touch
 	gui.Parent = p:WaitForChild("PlayerGui")
 	Ui.refreshSuggestions()
@@ -725,6 +852,12 @@ end
 function Ui.setState(s)
 	state = s
 	stateAt = os.clock()
+	if coinsLabel and s.coins then
+		coinsLabel.Text = tostring(s.coins) .. " C"
+	end
+	if shopFrame and shopFrame.Visible then
+		renderShop()
+	end
 	if s.pen ~= Ui._pen then
 		Ui._pen = s.pen
 		penCaption.Visible = s.pen and true or false
@@ -782,6 +915,13 @@ function Ui.event(name, d)
 		end
 	elseif name == "results" then
 		showResults(d)
+	elseif name == "diary" then
+		showDiary(d)
+	elseif name == "discover" then
+		popup("NEW IDEA! " .. tostring(d.count or "") .. "/" .. tostring(d.total or ""), C.gold)
+		if cb.sound then
+			cb.sound("coin")
+		end
 	end
 end
 

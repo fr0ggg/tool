@@ -20,6 +20,7 @@ Config.FallCreditWindow = 6 -- caduta nel vuoto: il KO va all'ultimo che ti ha c
 Config.CoinsPerPlace = { 60, 40, 25 } -- monete per 1o, 2o, 3o posto
 Config.CoinsPerRound = 10 -- monete a tutti quelli che hanno giocato il turno
 Config.CoinsPerKO = 5
+Config.CoinsPerDiscovery = 5 -- prima volta che usi una voce dell'archivio (Diario)
 
 -- giocatore
 Config.PlayerHealth = 150
