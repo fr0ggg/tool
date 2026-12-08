@@ -78,6 +78,21 @@ local function verticalCrescent(ctx, x, y, z, tilt, o)
 	Vfx.crescent(ctx, o)
 end
 
+-- Il lampo a tutto schermo sta SOPRA gli impact frame e li slava: negli eventi che hanno una
+-- sequenza ("impact") lo faccio partire quando la sequenza e' finita, cosi' il mondo "torna" nel lampo.
+local function flashAfterImpact(ctx, ev, color, alpha, dur)
+	local ticks = 0
+	local seq = ev and ev.impact and ctx.move.Impact[ev.impact]
+	if seq then
+		for i = 1, #seq do
+			ticks = ticks + (seq[i].n or 1)
+		end
+	end
+	ctx.after(ticks / 60, function()
+		ctx.screenFlash(color, alpha, dur)
+	end)
+end
+
 -- la picchiata: direzione (mondo) dall'apice al punto d'impatto
 local function diveDir(ctx)
 	return (P(ctx, ctx.move.CrashPoint) - P(ctx, ctx.move.Apex)).Unit
@@ -143,7 +158,7 @@ function Scene.meteorFall(ctx)
 	ctx.sound("Thunder", 0.6, 1.5)
 end
 
-function Scene.meteorLand(ctx)
+function Scene.meteorLand(ctx, ev)
 	local planted = ctx.move.Planted
 	local entry = P(ctx, ctx.move.Entry)
 	local dir = K.dir(ctx, planted.dir[1], planted.dir[2], planted.dir[3]).Unit
@@ -169,7 +184,7 @@ function Scene.meteorLand(ctx)
 		size = { { 0, 1.6 }, { 1, 0 } }, color = ctx.palette.Edge, color2 = ctx.palette.Hot,
 	})
 	ctx.shake(0.95)
-	ctx.screenFlash("gold", 0.55, 0.3)
+	flashAfterImpact(ctx, ev, "gold", 0.45, 0.3)
 	ctx.sound("Boom", 1, 0.7)
 	ctx.sound("Thunder", 0.7, 0.9)
 end
@@ -227,7 +242,7 @@ function Scene.groundRip(ctx)
 	ctx.sound("Slash", 0.9, 0.7)
 end
 
-function Scene.ignite(ctx)
+function Scene.ignite(ctx, ev)
 	local feet = feetOf(ctx, ctx.rigA)
 	local tip = swordTip(ctx)
 	local mid = swordMid(ctx)
@@ -254,7 +269,7 @@ function Scene.ignite(ctx)
 	end
 	ctx.grade({ Brightness = -0.02, Contrast = 0.24, Saturation = 0.05, TintColor = Color3.fromRGB(255, 208, 160) }, 0.25)
 	ctx.shake(0.85)
-	ctx.screenFlash("gold", 0.6, 0.3)
+	flashAfterImpact(ctx, ev, "gold", 0.5, 0.3)
 	ctx.sound("Thunder", 0.9, 0.6)
 	ctx.sound("Boom", 0.6, 1.3)
 end
@@ -350,7 +365,7 @@ function Scene.overheadCharge(ctx)
 	ctx.sound("Lunge", 0.5, 1.6)
 end
 
-function Scene.smashDown(ctx)
+function Scene.smashDown(ctx, ev)
 	local p = P(ctx, ctx.move.SmashPoint)
 	local along = K.dir(ctx, 0, 0, -1)
 	verticalCrescent(ctx, 0.4, 3.6, 5.0, 20, { arc = 170, r0 = 5, r1 = 10.5, width = 3.4, dur = 0.36 })
@@ -390,7 +405,7 @@ function Scene.smashDown(ctx)
 		ctx.sword.setGlow(2.5)
 	end
 	ctx.shake(1.2)
-	ctx.screenFlash("white", 0.4, 0.22)
+	flashAfterImpact(ctx, ev, "white", 0.4, 0.22)
 	ctx.sound("Boom", 1, 0.6)
 	ctx.sound("Thunder", 0.7, 0.9)
 end
@@ -663,7 +678,7 @@ function Scene.diveThrough(ctx)
 	bowWave(ctx, air, crash, ctx.palette.Edge)
 end
 
-function Scene.crash(ctx)
+function Scene.crash(ctx, ev)
 	local pos = P(ctx, ctx.move.CrashPoint) + Vector3.new(0, 0.05, 0)
 	ctx.state.crater = Vfx.crater(ctx, { pos = pos, radius = 7.5, count = 16, color = ctx.ground.color, material = ctx.ground.material })
 	Vfx.debris(ctx, { pos = pos, count = 32, power = 62, color = ctx.ground.color, material = ctx.ground.material, dur = 1.9 })
@@ -704,7 +719,7 @@ function Scene.crash(ctx)
 		ctx.grade({ Brightness = -0.06, Contrast = 0.2, Saturation = -0.05, TintColor = Color3.fromRGB(255, 200, 160) }, 0.9)
 	end)
 	ctx.shake(1.7)
-	ctx.screenFlash("white", 0.9, 0.5)
+	flashAfterImpact(ctx, ev, "white", 0.6, 0.3)
 	ctx.sound("Boom", 1, 0.5)
 	ctx.sound("Thunder", 0.9, 0.8)
 end
