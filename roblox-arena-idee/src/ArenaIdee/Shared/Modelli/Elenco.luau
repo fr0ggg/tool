@@ -47,11 +47,11 @@ return {
 	pan = { "Armi", 2.4, "pan/pot/wok", "padella, pentola, wok" },
 	broom = { "Armi", 5, "broom/mop/rake/shovel/hoe", "scopa, mocio, rastrello, pala, zappa" },
 	umbrella = { "Armi", 3.5, "", "ombrello" },
-	tool = { "Armi", 1.6, "wrench/screwdriver/saw/drill/plunger/scissors/pliers/hose", "chiave inglese, cacciavite, sega, trapano, sturalavandini, forbici, pinze, lancia antincendio col tubo arrotolato" },
+	tool = { "Armi", 1.6, "wrench/screwdriver/saw/drill/plunger/scissors/pliers/hose/gear", "chiave inglese, cacciavite, sega, trapano, sturalavandini, forbici, pinze, lancia antincendio col tubo arrotolato, ingranaggio (ruota dentata impugnata per il mozzo)" },
 	rod = { "Armi", 5.5, "fishing/golf/hockey/racket/tennis/pool/oar", "canna da pesca, mazza da golf, da hockey, racchetta, da tennis, stecca da biliardo, remo" },
 	torch = { "Armi", 2.2, "torch/flashlight/candle/lantern", "torcia, torcia elettrica, candela, lanterna" },
 	sign_held = { "Armi", 5, "sign/flag/pirate/sail", "cartello stradale tenuto come arma, bandiera, bandiera pirata col teschio, albero con vela" },
-	instrument = { "Armi", 3.5, "guitar/electric/violin/trumpet/sax/flute/microphone/drumstick/trombone/tuba/maracas/bagpipe/triangle/harmonica/castanets/megaphone/accordion/banjo/mandolin/sitar/balalaika", "chitarra, chitarra elettrica, violino, tromba, sax, flauto, microfono, bacchetta, trombone, tuba, maracas, cornamusa, triangolo, armonica a bocca, nacchere, megafono, fisarmonica, banjo, mandolino, sitar, balalaika" },
+	instrument = { "Armi", 3.5, "guitar/electric/violin/trumpet/sax/flute/microphone/drumstick/trombone/tuba/maracas/bagpipe/triangle/harmonica/castanets/megaphone/accordion/banjo/mandolin/sitar/balalaika/alphorn", "chitarra, chitarra elettrica, violino, tromba, sax, flauto, microfono, bacchetta, trombone, tuba, maracas, cornamusa, triangolo, armonica a bocca, nacchere, megafono, fisarmonica, banjo, mandolino, sitar, balalaika, corno delle alpi (lungo ~6, padiglione curvo in fondo)" },
 
 	-- ======================================================= OGGETTI (piccoli e medi)
 	ball = { "Oggetti", 2, "soccer/basket/tennis/bowling/beach/volley/rugby/eight/disco/snow/football", "pallone, basket, tennis, bowling, da spiaggia, pallavolo, rugby, palla 8, palla da discoteca, palla di neve, football americano" },

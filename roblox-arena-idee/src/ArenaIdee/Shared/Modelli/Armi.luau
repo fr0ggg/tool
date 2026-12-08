@@ -1544,8 +1544,21 @@ function R.umbrella(k, p)
 end
 
 function R.tool(k, p)
-	local v = pick(p.v, { "wrench", "screwdriver", "saw", "drill", "plunger", "scissors", "pliers", "hose" })
-	if v == "hose" then
+	local v = pick(p.v, { "wrench", "screwdriver", "saw", "drill", "plunger", "scissors", "pliers", "hose", "gear" })
+	if v == "gear" then
+		-- ingranaggio (ruota dentata) che guarda verso -Z, impugnato per il mozzo nell'origine
+		k:cyl(0.24, 1.5, nil, { 90, 0, 0 }, 1, "Metal")
+		for i = 0, 9 do
+			k:at({ 0, 0, 0 }, { 0, 0, i * 36 }):box({ 0.3, 0.3, 0.24 }, { 0, 0.85, 0 }, nil, 1, "Metal")
+		end
+		k:cyl(0.34, 0.5, nil, { 90, 0, 0 }, 2, "Metal")
+		k:cyl(0.4, 0.2, nil, { 90, 0, 0 }, "nero")
+		for i = 0, 3 do
+			local a = math.rad(i * 90 + 45)
+			k:cyl(0.25, 0.3, { math.cos(a) * 0.5, math.sin(a) * 0.5, 0 }, { 90, 0, 0 }, "grigio_scuro", "Metal")
+		end
+		k:mark("Tip", { 0, 1.0, 0 })
+	elseif v == "hose" then
 		-- lancia antincendio: tubo (1) in mano, raccordo e lancia d'ottone (2) verso +Y, il resto del tubo arrotolato sotto
 		k:cyl(1.0, 0.34, { 0, 0, 0 }, nil, 1, "Fabric")
 		k:cyl(0.2, 0.46, { 0, 0.55, 0 }, nil, 2, "Metal") -- raccordo
@@ -1831,7 +1844,7 @@ function R.sign_held(k, p)
 end
 
 function R.instrument(k, p)
-	local v = pick(p.v, { "guitar", "electric", "violin", "trumpet", "sax", "flute", "microphone", "drumstick", "trombone", "tuba", "maracas", "bagpipe", "triangle", "harmonica", "castanets", "megaphone", "accordion", "banjo", "mandolin", "sitar", "balalaika" })
+	local v = pick(p.v, { "guitar", "electric", "violin", "trumpet", "sax", "flute", "microphone", "drumstick", "trombone", "tuba", "maracas", "bagpipe", "triangle", "harmonica", "castanets", "megaphone", "accordion", "banjo", "mandolin", "sitar", "balalaika", "alphorn" })
 	-- si impugna per il manico; il corpo sta verso +Y, la faccia (corde) verso -Z
 	if v == "electric" then
 		k:box({ 0.2, 1.8, 0.1 }, { 0, 0.35, 0 }, nil, "nero", "Wood")
@@ -1899,6 +1912,23 @@ function R.instrument(k, p)
 			k:cyl(0.04, 0.1, { 0, -0.4 + i * 0.22, -0.13 + i * 0.008 }, { 90, 0, 0 }, 3, "Metal")
 		end
 		k:mark("Tip", { 0, 0.2, 0.55 })
+	elseif v == "alphorn" then
+		-- corno delle alpi: lunghissimo tubo di legno che si allarga, fasce intrecciate, in fondo curva in avanti col padiglione
+		local P = { { 0, -0.4, 0 }, { 0, 1.4, 0 }, { 0, 3.0, 0 }, { 0, 4.3, -0.05 }, { 0, 4.9, -0.3 }, { 0, 5.2, -0.7 }, { 0, 5.3, -1.05 } }
+		local D = { 0.12, 0.17, 0.23, 0.3, 0.38, 0.48 }
+		for i = 1, #P - 1 do
+			rod(k, P[i], P[i + 1], D[i], 1, "Wood", 0.06)
+		end
+		for i = 1, 3 do
+			k:cyl(0.12, D[i] + 0.06, { 0, 0.5 + (i - 1) * 1.5, 0 }, nil, 2, "Wood")
+		end
+		k:cyl(0.12, 0.2, { 0, -0.45, 0 }, nil, 3, "Wood")
+		local b = k:at({ 0, 5.3, -1.05 }, { -90, 0, 0 })
+		b:cyl(0.2, 0.62, { 0, 0.1, 0 }, nil, 1, "Wood")
+		b:cyl(0.16, 0.85, { 0, 0.28, 0 }, nil, 1, "Wood")
+		b:cyl(0.1, 1.05, { 0, 0.41, 0 }, nil, 2, "Wood")
+		b:cyl(0.03, 0.85, { 0, 0.47, 0 }, nil, "nero")
+		k:mark("Tip", { 0, 5.3, -1.5 })
 	elseif v == "flute" then
 		k:cyl(2.8, 0.12, { 0, 0.8, 0 }, nil, 1, "Metal")
 		k:cyl(0.1, 0.14, { 0, 2.22, 0 }, nil, 1, "Metal")

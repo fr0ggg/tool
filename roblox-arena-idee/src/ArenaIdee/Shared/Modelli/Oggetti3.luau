@@ -3235,7 +3235,7 @@ function TECH.newton_cradle(k)
 		end
 		s:ball(bd, { 0, -L, 0 }, "argento", "Metal")
 		for sz = -1, 1, 2 do
-			s:box({ 0.02, sl, 0.02 }, { 0, -L + bd / 2 + (L - bd / 2) / 2, sz * 0.24 }, { sz * a, 0, 0 }, "nero")
+			s:box({ 0.015, sl, 0.015 }, { 0, -L + bd / 2 + (L - bd / 2) / 2, sz * 0.24 }, { sz * a, 0, 0 }, "grigio")
 		end
 	end
 end

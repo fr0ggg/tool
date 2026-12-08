@@ -1993,7 +1993,7 @@ function STRUCT.ski_lift(k)
 		end
 	end
 	-- seggiolini: braccio dalla fune, sedile, schienale, barra di sicurezza col poggiapiedi
-	local chairs = { { 2.4, -4.2, 0 }, { -2.4, 4.2, 180 } }
+	local chairs = { { 2.4, -5.2, 0 }, { -2.4, 5.2, 180 } }
 	for i = 1, 2 do
 		local q = chairs[i]
 		local h = k:at({ q[1], 0, q[2] }, { 0, q[3], 0 })
