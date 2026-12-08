@@ -59,6 +59,20 @@ local function capitalize(s)
 	return string.upper(string.sub(s, 1, 1)) .. string.sub(s, 2)
 end
 
+-- nome inglese da mostrare: il primo nome dopo "|", con le iniziali maiuscole ("fire dragon" -> "Fire Dragon")
+function Archivio.englishName(n, fallback)
+	local en = type(n) == "string" and string.match(n, "|%s*([^,|]+)") or nil
+	if not en or en == "" then
+		local names = Archivio.splitNames(n)
+		en = names[1] or tostring(fallback)
+	end
+	en = string.match(en, "^%s*(.-)%s*$")
+	return (string.gsub(en, "(%a)([%w']*)", function(a, b)
+		return string.upper(a) .. b
+	end))
+end
+local englishName = Archivio.englishName
+
 local function addKeys(kind, entry, label)
 	local names = Archivio.splitNames(entry.n)
 	if #names == 0 then
@@ -84,7 +98,8 @@ end
 local function finishItem(e, cat)
 	e.cat = cat
 	local names = Archivio.splitNames(e.n)
-	e.name = capitalize(names[1] or tostring(e.id))
+	e.nameIt = capitalize(names[1] or tostring(e.id))
+	e.name = englishName(e.n, e.id)
 	local t = Tipi.List[e.k]
 	if t then
 		if e.d == nil then
@@ -119,6 +134,7 @@ end
 function Archivio.addMods(list)
 	for i = 1, #list do
 		local m = list[i]
+		m.en = englishName(m.n, m.id)
 		Archivio.Mods[#Archivio.Mods + 1] = m
 		Archivio.ModById[m.id] = m
 		addKeys("mod", m, "modificatore")
@@ -130,7 +146,8 @@ function Archivio.addUltimates(data)
 	for i = 1, #(data.List or {}) do
 		local u = data.List[i]
 		local names = Archivio.splitNames(u.n)
-		u.name = capitalize(names[1] or u.id)
+		u.nameIt = capitalize(names[1] or u.id)
+		u.name = englishName(u.n, u.id)
 		u.isUlt = true
 		Archivio.Ults[#Archivio.Ults + 1] = u
 		Archivio.UltById[u.id] = u
@@ -139,7 +156,8 @@ function Archivio.addUltimates(data)
 	for i = 1, #(data.Templates or {}) do
 		local t = data.Templates[i]
 		local names = Archivio.splitNames(t.n)
-		t.name = capitalize(names[1] or t.id)
+		t.nameIt = capitalize(names[1] or t.id)
+		t.name = englishName(t.n, t.id)
 		Archivio.Templates[#Archivio.Templates + 1] = t
 		addKeys("tpl", t, "schema")
 	end

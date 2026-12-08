@@ -1,53 +1,96 @@
 --[[
-	CONFIGURAZIONE di Arena delle Idee. Cambia i numeri qui: niente altro da toccare.
+	CONFIGURAZIONE di Arena delle Idee (PvP). Cambia i numeri qui: niente altro da toccare.
 ]]
 
 local Config = {}
 
+-- turni
+Config.LobbyTime = 20 -- secondi di intervallo in lobby tra un turno e l'altro
+Config.CountdownTime = 3 -- 3-2-1 prima della partita
+Config.RoundTime = 150 -- durata della partita (tutti contro tutti)
+Config.FinaleTime = 30 -- ultimi secondi: punti doppi
+Config.ResultsTime = 8 -- schermata dei risultati
+Config.FirstLobbyTime = 8 -- il primo intervallo dopo l'avvio del server (piu' corto)
+
+-- punti
+Config.PointsKO = 100
+Config.PointsAssist = 40
+Config.AssistWindow = 8 -- secondi: chi ti ha colpito entro questo tempo prende l'assist
+Config.FallCreditWindow = 6 -- caduta nel vuoto: il KO va all'ultimo che ti ha colpito entro questo tempo
+Config.CoinsPerPlace = { 60, 40, 25 } -- monete per 1o, 2o, 3o posto
+Config.CoinsPerRound = 10 -- monete a tutti quelli che hanno giocato il turno
+Config.CoinsPerKO = 5
+
+-- giocatore
+Config.PlayerHealth = 150
+Config.RespawnTime = 3
+Config.SpawnProtection = 3 -- secondi di protezione dopo la rinascita (finisce prima se attacchi)
+Config.PunchDamage = 8
+Config.PunchCooldown = 0.45
+Config.PunchReach = 6
+Config.DashCooldown = 2.5
+Config.DashSpeed = 90
+Config.KnockScale = 1
+
 -- idee
-Config.IdeaCooldown = 2.5 -- secondi tra un'idea e l'altra (per giocatore)
-Config.MaxSlots = 5 -- oggetti tenuti insieme (tasti 1-5)
+Config.InspirationMax = 100
+Config.InspirationRegen = 10 -- punti al secondo
+Config.CostByTier = { 20, 35, 55 } -- costo per livello della parola (1, 2, 3)
+Config.CostPerMod = 10 -- in piu' per ogni modificatore
+Config.CostQuantity = 1.5 -- moltiplicatore con "tre ...", "doppio ..."
+Config.RepeatPenalty = 0.5 -- +50% a ogni ripetizione della stessa parola nello stesso turno
+Config.MaxActive = 3 -- idee attive per giocatore (la quarta fa sparire la piu' vecchia)
+Config.MaxActiveServer = 24
+Config.IdeaLife = 20 -- secondi di vita di un'idea nel mondo (creature e oggetti)
+Config.WeaponLife = 15 -- secondi di un'arma in mano
+Config.ManifestTime = 0.5 -- il cerchio runico prima dell'entrata
+Config.SpawnDistance = 9 -- quanto davanti al giocatore appare l'idea
+Config.MaxIdeaLength = 60
 Config.ChatIdeas = true -- anche i messaggi in chat diventano idee
-Config.ChatPrefix = "" -- es. "!" = solo i messaggi che iniziano con "!" diventano idee ("" = tutti)
-Config.MaxIdeaLength = 60 -- caratteri letti di una frase
+Config.ChatPrefix = "" -- es. "!" = solo i messaggi che iniziano con "!"
+Config.GoldenPenEvery = 40 -- ogni N secondi l'ultimo in classifica riceve la Penna d'oro (0 = mai)
 
--- combattimento
-Config.PlayerHealth = 200
-Config.PvP = false -- true = i giocatori si possono colpire tra loro
-Config.RespawnTime = 4
-Config.KnockScale = 1 -- quanto forte scaraventano gli oggetti
-Config.FriendlyFire = false
+-- mossa finale (Eclipse Blade)
+Config.FinisherChargePerKO = 50 -- 100 = pronta (circa 2 KO)
+Config.FinisherChargePerDamage = 0.15
+Config.FinisherRange = 40
+Config.FinisherHpThreshold = 0.35 -- il bersaglio deve avere meno di questa frazione di vita
+Config.FinisherOncePerRound = true
 
--- ultimate
-Config.UltChargePerSecond = 0.6 -- punti al secondo (100 = pronta)
-Config.UltChargePerDamage = 0.12 -- punti per ogni punto di danno fatto
-Config.DefaultUlt = "supernova" -- id in Archivio/Ultimate.luau
+-- bot (per giocare da soli o in pochi)
+Config.Bots = true
+Config.BotsFillTo = 4 -- combattenti totali (giocatori + bot)
+Config.BotIdeaEvery = { 4, 7 } -- secondi tra un'idea e l'altra di un bot
+Config.BotNames = { "Pixel", "Biscotto", "Turbo", "Nuvola", "Scintilla", "Gomitolo", "Razzo", "Muffin" }
 
--- limiti (per giocatore)
-Config.MaxSummons = 8
-Config.MaxBuilds = 6
-Config.MaxTraps = 10
+-- limiti
+Config.MaxSummons = 6
+Config.MaxBuilds = 4
+Config.MaxTraps = 6
 Config.MaxProjectiles = 50
-Config.MaxObjectSize = 40 -- studs: niente oggetti piu' grandi di cosi'
-Config.HeldMaxHeight = 9 -- un oggetto in mano non supera questa altezza (studs)
+Config.MaxObjectSize = 40
+Config.HeldMaxHeight = 7
+Config.FriendlyFire = false
+Config.PvP = true
 
--- ondate di nemici
-Config.Waves = true
-Config.WaveFirstDelay = 8
-Config.WaveBreak = 6 -- secondi tra un'ondata e l'altra
-Config.WaveBaseCount = 4 -- nemici della prima ondata
-Config.WaveGrowth = 2 -- nemici in piu' a ogni ondata
-Config.WaveMaxAlive = 30
-Config.BossEvery = 5 -- un boss ogni N ondate
-Config.EnemyHealthGrowth = 0.12 -- +12% di vita a ogni ondata
+-- mappa
+Config.BuildArena = true -- crea arena e lobby (spegnilo solo se hai una mappa tua con ArenaSpawns)
+Config.ArenaY = 40 -- altezza del pavimento dell'arena (sopra la Baseplate, cosi' niente sovrapposizioni)
+Config.ArenaRadius = 95
+Config.LobbyPos = Vector3.new(0, 260, 0)
+Config.VoidY = 5 -- sotto questa altezza sei caduto nel vuoto
+Config.HideBaseplate = true
 
--- arena
-Config.BuildArena = true -- crea il pavimento e i bordi (spegnilo se usi una mappa tua)
-Config.ArenaSize = 260
-Config.ArenaCenter = Vector3.new(0, 0, 0)
+-- vecchie impostazioni ancora lette da alcuni moduli
+Config.UltChargePerSecond = 0
+Config.UltChargePerDamage = 0
+Config.DefaultUlt = "supernova"
+Config.MaxSlots = 3
+Config.IdeaCooldown = 0.6
 
 -- grafica
 Config.DamageNumbers = true
 Config.ReducedFlashing = false
+Config.Lighting = true -- cielo, nebbia e colori dell'arena
 
 return Config

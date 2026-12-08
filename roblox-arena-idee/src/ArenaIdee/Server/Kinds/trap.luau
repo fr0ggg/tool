@@ -82,8 +82,8 @@ return function(G)
 			endTime = G.now() + (p.life or 30),
 			hitCd = {},
 		}
-		local list = traps[u.player] or {}
-		traps[u.player] = list
+		local list = traps[u.player or u.owner or "?"] or {}
+		traps[u.player or u.owner or "?"] = list
 		while #list >= G.Config.MaxTraps do
 			local old = table.remove(list, 1)
 			old.dead = true

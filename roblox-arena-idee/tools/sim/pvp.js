@@ -1,0 +1,331 @@
+// Banco di prova del PvP: avvia lo Script del server nel Roblox finto, fa entrare N giocatori finti,
+// i bot riempiono la partita, e fa girare turni interi (lobby -> 3-2-1 -> partita -> risultati).
+//
+//   node pvp.js                     1 giocatore + bot, un turno intero
+//   node pvp.js --players 2 --rounds 2 --verbose
+//   node pvp.js --map               solo il controllo della mappa (facce complanari sovrapposte)
+//   opzioni: --seconds S (tempo di gioco totale, se no quanto serve per --rounds)
+'use strict';
+const boot = require('./boot.js');
+const { Vector3, CFrame } = require('./datatypes.js');
+const { LuaTable, LuaError } = require('./luavm.js');
+
+const argv = process.argv.slice(2);
+const opt = (n, d) => { const i = argv.indexOf(n); if (i < 0) return d; const v = argv[i + 1]; argv.splice(i, 2); return v; };
+const flag = (n) => { const i = argv.indexOf(n); if (i < 0) return false; argv.splice(i, 1); return true; };
+const NPLAYERS = Number(opt('--players', 1));
+const ROUNDS = Number(opt('--rounds', 1));
+const VERBOSE = flag('--verbose');
+const MAPONLY = flag('--map');
+const WORDS = (opt('--words', '') || '').split(',').filter(Boolean);
+let SECONDS = Number(opt('--seconds', 0));
+const ALL = flag('--all');
+const FROM = Number(opt('--from', 0));
+const LIMIT = Number(opt('--limit', 1e9));
+const CAT = opt('--cat', null);
+const PER = Number(opt('--per', 1.5));
+
+const B = boot({ quiet: !VERBOSE });
+const { env, vm } = B;
+env.floorY = 40;
+const DT = 1 / 20;
+
+// ------------------------------------------------------------ errori
+const errors = new Map();
+let context = 'avvio';
+function record(msg) {
+  msg = String(msg).replace(/\s+/g, ' ').slice(0, 400);
+  const e = errors.get(msg);
+  if (e) { e.n++; if (e.ctx.length < 4 && !e.ctx.includes(context)) e.ctx.push(context); } else errors.set(msg, { n: 1, ctx: [context] });
+}
+function guard(fn) {
+  try { fn(); } catch (e) {
+    if (e instanceof LuaError) record(e.luaMessage);
+    else record('JS: ' + (e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e));
+  }
+}
+const SignalProto = Object.getPrototypeOf(env.workspace.signal('ChildAdded'));
+SignalProto.fire = function (...args) {
+  for (const c of this.conns.slice()) {
+    if (!c.connected) continue;
+    if (c.once) c.connected = false;
+    guard(() => this.env.vm.call(c.fn, args));
+  }
+  this.conns = this.conns.filter((c) => c.connected);
+};
+env.runTasks = function () {
+  let n = 0;
+  while (true) {
+    const due = this.tasks.filter((t) => t.time <= this.clock + 1e-9);
+    if (!due.length) break;
+    due.sort((a, b) => a.time - b.time || a.seq - b.seq);
+    this.tasks = this.tasks.filter((t) => !due.includes(t));
+    for (const t of due) guard(() => (t.native ? t.fn() : this.vm.call(t.fn, t.args)));
+    if (++n > 1000) { record('scheduler: troppi task a tempo zero'); break; }
+  }
+};
+
+// ------------------------------------------------------------ Humanoid:MoveTo (camminata finta, senza fisica)
+const walkers = new Set();
+env.methods['Humanoid.MoveTo'] = (e, s, a) => { s.simGoal = a[0]; walkers.add(s); return []; };
+function walk(dt) {
+  for (const h of walkers) {
+    const m = h.parent;
+    if (!m || !m.parent || !h.simGoal) { walkers.delete(h); continue; }
+    const hrp = m.child('HumanoidRootPart') || m.props.get('PrimaryPart');
+    if (!hrp || !hrp.cf) continue;
+    if (hrp.props.get('Anchored')) continue;
+    const p = hrp.cf.p;
+    const g = h.simGoal;
+    const d = new Vector3(g.x - p.x, 0, g.z - p.z);
+    const dist = d.mag();
+    if (dist < 0.5) continue;
+    const ws = h.props.has('WalkSpeed') ? h.props.get('WalkSpeed') : 16;
+    const step = d.unit().mul(Math.min(dist, ws * dt));
+    const delta = new CFrame(step);
+    for (const x of m.descendants()) if (x.isA('BasePart') && x.cf) x.cf = delta.mulCF(x.cf);
+  }
+}
+
+// ------------------------------------------------------------ avvio
+const script = B.root;
+script.setParent(env.services.ServerScriptService);
+const requireFn = (a) => [B.require(a[0])];
+guard(() => { vm.load(script.source, script.chunkName, { script, require: requireFn })([]); });
+const G = B.require(B.find('Server/Core'));
+const g = (k) => G.get(k);
+
+// ------------------------------------------------------------ controllo mappa: facce orizzontali complanari sovrapposte
+function mapCheck() {
+  const ws = env.workspace.child('ArenaIdeeMappa');
+  if (!ws) return ['manca ArenaIdeeMappa'];
+  const parts = ws.descendants().filter((d) => d.isA('BasePart') && d.cf && (d.props.get('Transparency') || 0) < 0.95);
+  const faces = [];
+  for (const p of parts) {
+    const cf = p.cf;
+    const size = p.props.get('Size');
+    const shape = p.props.get('Shape');
+    const isCyl = shape && String(shape.name || shape).includes('Cylinder');
+    const isWedge = p.className === 'WedgePart';
+    // asse locale che punta in su (o in giu')
+    const ax = [cf.rightVector ? cf.rightVector() : null];
+    const R = cf.m; // matrice 3x3 riga per riga
+    const cols = [new Vector3(R[0], R[3], R[6]), new Vector3(R[1], R[4], R[7]), new Vector3(R[2], R[5], R[8])];
+    const dims = [size.x, size.y, size.z];
+    for (let k = 0; k < 3; k++) {
+      const up = cols[k].y;
+      if (Math.abs(Math.abs(up) - 1) > 1e-3) continue;
+      if (isWedge && k !== 1) continue;
+      // le due facce perpendicolari a questo asse
+      for (const sgn of [1, -1]) {
+        if (isWedge && sgn * up > 0) continue; // la cima del cuneo e' inclinata
+        const y = cf.p.y + sgn * up * dims[k] / 2;
+        const others = [0, 1, 2].filter((j) => j !== k);
+        let poly;
+        if (isCyl && k === 0) poly = { circle: true, c: cf.p, r: Math.min(dims[1], dims[2]) / 2 };
+        else if (isCyl) continue;
+        else poly = { circle: false, c: cf.p, a: cols[others[0]], ha: dims[others[0]] / 2, b: cols[others[1]], hb: dims[others[1]] / 2 };
+        faces.push({ part: p, y, dir: sgn * up > 0 ? 1 : -1, poly });
+      }
+    }
+  }
+  const inside = (poly, x, z) => {
+    if (poly.circle) return (x - poly.c.x) ** 2 + (z - poly.c.z) ** 2 < poly.r * poly.r * 0.98;
+    const dx = x - poly.c.x, dz = z - poly.c.z;
+    const ua = dx * poly.a.x + dz * poly.a.z, ub = dx * poly.b.x + dz * poly.b.z;
+    return Math.abs(ua) < poly.ha * 0.99 && Math.abs(ub) < poly.hb * 0.99;
+  };
+  const sample = (poly) => {
+    const pts = [];
+    for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) {
+      if (poly.circle) pts.push([poly.c.x + (i / 4.2) * poly.r, poly.c.z + (j / 4.2) * poly.r]);
+      else pts.push([poly.c.x + poly.a.x * poly.ha * i / 4.2 + poly.b.x * poly.hb * j / 4.2, poly.c.z + poly.a.z * poly.ha * i / 4.2 + poly.b.z * poly.hb * j / 4.2]);
+    }
+    return pts;
+  };
+  const problems = [];
+  for (let i = 0; i < faces.length; i++) for (let j = i + 1; j < faces.length; j++) {
+    const A = faces[i], Bf = faces[j];
+    if (A.part === Bf.part || A.dir !== Bf.dir || Math.abs(A.y - Bf.y) > 0.02) continue;
+    const hit = sample(A.poly).some(([x, z]) => inside(A.poly, x, z) && inside(Bf.poly, x, z)) || sample(Bf.poly).some(([x, z]) => inside(A.poly, x, z) && inside(Bf.poly, x, z));
+    if (hit) problems.push(`${A.part.name} e ${Bf.part.name}: facce ${A.dir > 0 ? 'di sopra' : 'di sotto'} complanari a y=${A.y.toFixed(2)}`);
+  }
+  // la Baseplate di Studio non deve avere il pavimento allo stesso livello
+  return problems;
+}
+if (flag('--selftest')) {
+  // due parti con la cima alla stessa altezza e sovrapposte: il controllo deve trovarle
+  const f = env.workspace.child('ArenaIdeeMappa');
+  const a = env.create('Part', { Name: 'ProvaA', Size: new Vector3(10, 2, 10) }, f); a.cf = new CFrame(new Vector3(300, 39, 0));
+  const b = env.create('Part', { Name: 'ProvaB', Size: new Vector3(6, 4, 6) }, f); b.cf = new CFrame(new Vector3(302, 38, 0));
+}
+const mapProblems = mapCheck();
+console.log(mapProblems.length ? `MAPPA: ${mapProblems.length} sovrapposizioni complanari\n  ` + mapProblems.slice(0, 15).join('\n  ') : 'MAPPA: OK (nessuna faccia complanare sovrapposta)');
+if (MAPONLY) process.exit(mapProblems.length ? 1 : 0);
+
+// ------------------------------------------------------------ eventi verso i client
+const log = [];
+const tally = { announce: [], kills: 0, ideas: 0, fx: new Map(), results: null, killsBy: new Map() };
+function remote(name) { return env.services.ReplicatedStorage.child('ArenaIdee').child('Remotes').child(name); }
+function hook(name, fn) { remote(name).signal('OnClientEvent').conns.push({ connected: true, fn: (a) => { fn(a); return []; } }); }
+const tbl = (v) => B.toJS(v, 5);
+hook('Event', (a) => {
+  const kind = a[0];
+  const d = a[1] instanceof LuaTable ? tbl(a[1]) : a[1];
+  const t = env.clock.toFixed(1);
+  if (kind === 'announce') { tally.announce.push(d.text); log.push(`${t}s  ANNUNCIO ${d.text}${d.sub ? ' (' + d.sub + ')' : ''}`); }
+  else if (kind === 'kill') { tally.kills++; log.push(`${t}s  KO  ${d.killer || '(vuoto)'} -> ${d.victim}  [${d.what || ''}]${d.assist ? ' assist ' + d.assist : ''}${d.void ? ' (caduta)' : ''}`); }
+  else if (kind === 'idea') { tally.ideas++; if (VERBOSE) log.push(`${t}s  idea  ${d.who}: ${d.label}`); }
+  else if (kind === 'results') { tally.results = d; }
+});
+hook('Fx', (a) => { tally.fx.set(a[0], (tally.fx.get(a[0]) || 0) + 1); });
+
+// ------------------------------------------------------------ giocatori finti
+const players = [];
+const lobby = new Vector3(0, 264, 12);
+function spawnChar(p, i) {
+  const char = env.buildRig(p.name, new CFrame(lobby.add(new Vector3(i * 4, 0, 0))));
+  char.setParent(env.workspace);
+  p.props.set('Character', char);
+  const hum = char.child('Humanoid');
+  hum.signal('Died').conns.push({ connected: true, fn: () => { env.tasks.push({ time: env.clock + 3, seq: 0, native: true, fn: () => { char.destroy(); spawnChar(p, i); } }); return []; } });
+  p.signal('CharacterAdded').fire(char);
+}
+function addPlayer(i) {
+  const p = env.create('Player', {});
+  p.name = 'Giocatore' + (i + 1);
+  p.props.set('UserId', 1000 + i);
+  p.props.set('DisplayName', 'Player' + (i + 1));
+  env.create('PlayerGui', {}, p).name = 'PlayerGui';
+  p.setParent(env.services.Players);
+  if (!env.localPlayer) env.localPlayer = p;
+  env.services.Players.signal('PlayerAdded').fire(p);
+  spawnChar(p, i);
+  players.push(p);
+}
+context = 'ingresso';
+for (let i = 0; i < NPLAYERS; i++) addPlayer(i);
+
+// il giocatore finto: va verso il nemico piu' vicino, tira pugni, scrive una parola ogni 3 s
+const MYWORDS = WORDS.length ? WORDS : ['dragon', 'fire frog', 'vending machine', 'house', 'giant sword', 'bomb', 'laser gun', 'shark', 'tank', 'ice wall', 'tsunami', 'shield', 'rocket', 'cannon', 'bees'];
+let wordI = 0;
+let nextWord = 0;
+function act(p) {
+  const char = p.props.get('Character');
+  const hrp = char && char.child('HumanoidRootPart');
+  if (!hrp) return;
+  let best = null, bd = 1e9;
+  for (const u of g('units').arr) {
+    if (!(u instanceof LuaTable) || !u.get('alive') || !u.get('isFighter') || u.get('player') === p) continue;
+    const pos = B.call(g('pos'), u);
+    const d = pos.sub(hrp.cf.p).mag();
+    if (d < bd) { bd = d; best = pos; }
+  }
+  if (!best) return;
+  const hum = char.child('Humanoid');
+  env.methods['Humanoid.MoveTo'](env, hum, [best]);
+  const look = new Vector3(best.x, hrp.cf.p.y, best.z);
+  if (look.sub(hrp.cf.p).mag() > 0.5) hrp.cf = CFrame.lookAt(hrp.cf.p, look);
+  remote('Use').signal('OnServerEvent').fire(p, 0, best);
+  if (env.clock >= nextWord) {
+    nextWord = env.clock + 3;
+    remote('Idea').signal('OnServerEvent').fire(p, MYWORDS[wordI++ % MYWORDS.length]);
+  }
+}
+
+// ------------------------------------------------------------ --all: ogni voce dell'archivio appare e agisce
+if (ALL) {
+  const Round = g('Round');
+  const Ideas = g('Ideas');
+  const Stats = g('Stats');
+  g('Config').set('BotsFillTo', NPLAYERS + 1);
+  guard(() => B.call(g('Bots').get('sync')));
+  guard(() => B.call(Round.get('startCountdown')));
+  for (let i = 0; i < 70; i++) guard(() => env.frame(DT));
+  guard(() => B.call(Round.get('startRound')));
+  Round.set('phaseEnd', 1e12);
+  const items = g('Archivio').get('Items').arr.filter((e) => !CAT || String(e.get('cat')).includes(CAT));
+  const list = items.slice(FROM, FROM + LIMIT);
+  const p = players[0];
+  const ps = g('players').get(p);
+  const routes = new Map();
+  const t1 = Date.now();
+  const bad = [];
+  let k = 0;
+  for (const e of list) {
+    k++;
+    context = String(e.get('id')) + ' (' + e.get('k') + ')';
+    const before = errors.size + B.out.warns.length;
+    guard(() => {
+      const item = B.call(Stats.get('make'), e, new LuaTable(), 0);
+      const r = B.call(Ideas.get('route'), item);
+      routes.set(r, (routes.get(r) || 0) + 1);
+      const u = ps.get('unit');
+      if (!u || !u.get('alive')) return;
+      const spot = B.call(Ideas.get('frontSpot'), u);
+      const hrp = u.get('root');
+      B.call(Ideas.get('spawn'), ps, item, spot, hrp.cf.col(2).mul(-1));
+    });
+    const steps = Math.round(PER / DT);
+    for (let i = 0; i < steps; i++) {
+      guard(() => env.frame(DT));
+      walk(DT);
+      if (i % 6 === 0) guard(() => remote('Use').signal('OnServerEvent').fire(p, 0, undefined));
+    }
+    guard(() => B.call(g('clearAllIdeas')));
+    if (errors.size + B.out.warns.length > before) bad.push(context);
+    if (k % 250 === 0) console.log(`  ${k}/${list.length}  ${((Date.now() - t1) / 1000).toFixed(0)}s`);
+  }
+  console.log(`\nvoci provate: ${list.length}  strade: ${[...routes].map(([a, b]) => a + ' ' + b).join(', ')}`);
+  console.log(`voci con errori: ${bad.length}  ${bad.slice(0, 20).join(' | ')}`);
+  const warns = B.out.warns.filter((w) => String(w).includes('[ArenaIdee]'));
+  const wcount = new Map();
+  for (const w of warns) wcount.set(w, (wcount.get(w) || 0) + 1);
+  console.log(`ERRORI non catturati: ${errors.size}`);
+  for (const [m, e] of errors) console.log(`  x${e.n} [${e.ctx.join(', ')}] ${m}`);
+  console.log(`ERRORI segnalati dal gioco ([ArenaIdee]): ${wcount.size}`);
+  for (const [m, c] of [...wcount].slice(0, 30)) console.log(`  x${c} ${m}`);
+  process.exit(errors.size || wcount.size ? 1 : 0);
+}
+
+// ------------------------------------------------------------ tempo
+const cfg = (k) => B.call(g('Config') ? () => [g('Config').get(k)] : () => [0]);
+const C = g('Config');
+const roundLen = C.get('FirstLobbyTime') + C.get('CountdownTime') + C.get('RoundTime') + C.get('ResultsTime');
+if (!SECONDS) SECONDS = roundLen + (ROUNDS - 1) * (C.get('LobbyTime') + C.get('CountdownTime') + C.get('RoundTime') + C.get('ResultsTime')) + 2;
+const root = env.services.ReplicatedStorage.child('ArenaIdee');
+let lastPhase = '';
+const n = Math.round(SECONDS / DT);
+const t0 = Date.now();
+let maxNpcs = 0, maxParts = 0;
+for (let i = 0; i < n; i++) {
+  const phase = root.attrs.get('Phase');
+  if (phase !== lastPhase) { log.push(`${env.clock.toFixed(1)}s  FASE ${phase}`); lastPhase = phase; context = 'fase ' + phase; }
+  guard(() => env.frame(DT));
+  walk(DT);
+  if (phase === 'round' && i % 4 === 0) for (const p of players) guard(() => act(p));
+  if (i % 20 === 0) {
+    const npcs = g('npcs');
+    if (npcs) maxNpcs = Math.max(maxNpcs, npcs.arr.length);
+    maxParts = Math.max(maxParts, env.workspace.descendants().length);
+  }
+}
+
+// ------------------------------------------------------------ riassunto
+console.log(log.slice(0, VERBOSE ? 1000 : 80).join('\n'));
+const R = tally.results;
+if (R) {
+  console.log('\nRISULTATI (visti dal giocatore 1, posto ' + R.place + ', monete ' + R.coins + '):');
+  for (const k of Object.keys(R.ranking)) { const r = R.ranking[k]; console.log(`  ${k}. ${r.name}${r.bot ? ' (bot)' : ''}  punti ${r.points}  KO ${r.kos}  idea migliore: ${r.best || '-'}`); }
+}
+const fx = [...tally.fx].sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => `${k}x${v}`).join(' ');
+console.log(`\nidee scritte ${tally.ideas}, KO ${tally.kills}, npc max ${maxNpcs}, istanze max ${maxParts}, tempo di gioco ${SECONDS}s, reale ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+console.log('effetti: ' + fx);
+const warns = B.out.warns.filter((w) => String(w).includes('[ArenaIdee]'));
+const wcount = new Map();
+for (const w of warns) wcount.set(w, (wcount.get(w) || 0) + 1);
+console.log(`\nERRORI non catturati: ${errors.size}`);
+for (const [m, e] of errors) console.log(`  x${e.n} [${e.ctx.join(', ')}] ${m}`);
+console.log(`ERRORI segnalati dal gioco ([ArenaIdee]): ${wcount.size}`);
+for (const [m, c] of [...wcount].slice(0, 30)) console.log(`  x${c} ${m}`);
+process.exit(errors.size || wcount.size ? 1 : 0);

@@ -684,10 +684,11 @@ class Env {
         if (ft !== undefined && (!(ft instanceof EnumItem) || ft.enumName !== 'RaycastFilterType')) vm.error('RaycastParams.FilterType non valido');
         if (!(a[2].fields.FilterDescendantsInstances instanceof LuaTable)) vm.error('RaycastParams.FilterDescendantsInstances deve essere una tabella');
       }
-      // l'unico ostacolo del mondo finto e' il pavimento a y = 0
-      if (o.y > 0 && d.y < 0 && o.y + d.y <= 0) {
-        const t = o.y / -d.y;
-        const hit = new Vector3(o.x + d.x * t, 0, o.z + d.z * t);
+      // l'unico ostacolo del mondo finto e' il pavimento a y = env.floorY (0 se non detto)
+      const fy = env.floorY || 0;
+      if (o.y > fy && d.y < 0 && o.y + d.y <= fy) {
+        const t = (o.y - fy) / -d.y;
+        const hit = new Vector3(o.x + d.x * t, fy, o.z + d.z * t);
         return [new Struct('RaycastResult', { Position: hit, Normal: new Vector3(0, 1, 0), Instance: env.baseplate, Material: env.enumItem('Material', 'Slate'), Distance: d.mag() * t }, true)];
       }
       return [undefined];

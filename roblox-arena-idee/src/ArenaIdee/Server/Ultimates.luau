@@ -607,7 +607,7 @@ function T.timestop(u, ult, aim)
 	G.fx("timestop", { time = 5, model = u.model })
 	for p, ps in pairs(G.players) do
 		if ps.unit and ps.unit.alive and ps.unit.team ~= u.team then
-			G.Remotes.Motion:FireClient(p, "freeze", 5)
+			G.motion(ps.unit, "freeze", 5)
 		end
 	end
 end

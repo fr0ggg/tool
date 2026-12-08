@@ -54,7 +54,7 @@ return function(G)
 		end
 		local M = G.Remotes.Motion
 		if mode == "dash" then
-			M:FireClient(u.player, "dash", look * (dist / 0.3), 0.3)
+			G.motion(u, "dash", look * (dist / 0.3), 0.3)
 			G.fx("dash", { model = u.model, c = item.colors[1] })
 			if p.hit then
 				hitAlong(u, item, 0.4)
@@ -73,16 +73,16 @@ return function(G)
 				d = d.Unit * dist * 1.5
 			end
 			G.fx("grapple", { model = u.model, to = root.Position + d, c = item.colors[1] })
-			M:FireClient(u.player, "dash", d / 0.45 + Vector3.new(0, 18, 0), 0.45)
+			G.motion(u, "dash", d / 0.45 + Vector3.new(0, 18, 0), 0.45)
 			if p.hit then
 				hitAlong(u, item, 0.5)
 			end
 		elseif mode == "superjump" then
 			local h = math.max(15, dist)
-			M:FireClient(u.player, "impulse", Vector3.new(look.X * 20, math.sqrt(2 * workspace.Gravity * h), look.Z * 20))
+			G.motion(u, "impulse", Vector3.new(look.X * 20, math.sqrt(2 * workspace.Gravity * h), look.Z * 20))
 			G.fx("jump", { pos = G.ground(root.Position), c = item.colors[1] })
 		elseif mode == "glide" or mode == "jetpack" then
-			M:FireClient(u.player, mode, time)
+			G.motion(u, mode, time)
 			if mode == "jetpack" then
 				G.fx("jet", { model = u.model, time = time })
 			end

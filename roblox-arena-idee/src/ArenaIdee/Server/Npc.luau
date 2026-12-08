@@ -108,6 +108,14 @@ function Npc.spawn(spec)
 	if u.atk == "tank" then
 		u.speed = u.speed * 0.7
 	end
+	if u.atk == "cast" or spec.still then
+		u.speed = 0
+		u.castCd = spec.castCd
+		u.castRange = spec.castRange
+	end
+	if spec.build then
+		u.isBuild = true
+	end
 	if u.atk == "decoy" then
 		u.taunt = true
 		u.speed = 0
@@ -118,9 +126,14 @@ function Npc.spawn(spec)
 	Npc.place(u)
 	G.addUnit(u)
 	healthBar(u)
+	if spec.barColor and u.barFill then
+		u.barFill.BackgroundColor3 = spec.barColor
+	end
 	u.onDeath = Npc.onDeath
 	npcs[#npcs + 1] = u
-	G.fx("spawn", { pos = ground, r = u.radius + 1, c = u.color })
+	if not spec.quiet then
+		G.fx("spawn", { pos = ground, r = u.radius + 1, c = u.color })
+	end
 	return u
 end
 
@@ -177,7 +190,7 @@ end
 local function pickTarget(u)
 	local best, bestScore = nil, math.huge
 	local myPos = u.pos
-	local aggro = u.team == "enemies" and 400 or 90
+	local aggro = u.aggro or (u.team == "enemies" and 400 or 120)
 	for i = 1, #G.units do
 		local o = G.units[i]
 		if o.alive and o.team ~= u.team and not o.untargetable and not o.invisible then
@@ -306,6 +319,24 @@ function ATTACK.grab(u, t, d)
 	end
 end
 
+-- oggetto fermo che usa il suo comportamento (distributore, cannone, vulcano...) sul bersaglio
+function ATTACK.cast(u, t, d)
+	if d < (u.castRange or 45) then
+		local k = G.Kinds[u.item.kind]
+		if k then
+			local ok, err = pcall(k.use, u, u.item, { pos = G.pos(t) + Vector3.new(0, 2, 0) }, nil)
+			if not ok then
+				G.report("oggetto " .. tostring(u.item.id), err)
+			end
+			G.fx("cast", { model = u.model, c = u.color, kind = u.item.kind })
+			if u.onCast then
+				pcall(u.onCast, u, t)
+			end
+		end
+		return u.castCd or 2
+	end
+end
+
 function ATTACK.heal(u, t, d)
 	return nil
 end
@@ -345,6 +376,9 @@ function Npc.think(u)
 	end
 	if G.has(u, "confuse") then
 		u.goal = u.pos + Vector3.new(math.random(-12, 12), 0, math.random(-12, 12))
+		return
+	end
+	if u.skyDrop then
 		return
 	end
 	local t = pickTarget(u)
@@ -395,6 +429,25 @@ function Npc.think(u)
 end
 
 function Npc.move(u, dt)
+	-- cade dal cielo (cose grandi)
+	if u.skyDrop then
+		local d = u.skyDrop
+		d.v = d.v + 260 * dt
+		d.h = d.h - d.v * dt
+		if d.h <= 0 then
+			u.skyDrop = nil
+			u.hover = u.fly and 8 or 0
+			if u.onLand then
+				local ok, err = pcall(u.onLand, u)
+				if not ok then
+					G.report("atterraggio", err)
+				end
+			end
+		else
+			u.hover = d.h
+		end
+		return 0
+	end
 	-- in aria (spinta, salto)
 	if u.airborne then
 		u.vel = u.vel - Vector3.new(0, GRAV * dt, 0)

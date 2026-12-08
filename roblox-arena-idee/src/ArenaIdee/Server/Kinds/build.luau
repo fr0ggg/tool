@@ -47,7 +47,7 @@ return function(G)
 			model = model,
 			root = model.PrimaryPart,
 			team = u.team,
-			owner = u.player,
+			owner = u.player or u.owner,
 			isBuild = true,
 			hp = p.hp or 300,
 			maxHp = p.hp or 300,
@@ -56,7 +56,7 @@ return function(G)
 			taunt = mode == "wall" or mode == "fort",
 		})
 		G.healthBar(b)
-		track(u.player, b)
+		track(u.player or u.owner, b)
 		b.onDeath = function(self, killer)
 			G.removeUnit(self)
 			if model.Parent then
@@ -64,7 +64,7 @@ return function(G)
 			end
 			if p.drop then
 				G.fx("coins", { pos = spot })
-				G.charge(u.player, 10)
+				G.charge(u.player or u.owner, 0)
 			end
 		end
 		G.fx("build", { pos = spot, r = b.radius + 2, c = item.colors[1] })

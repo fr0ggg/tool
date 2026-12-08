@@ -203,7 +203,7 @@ function Parser.mystery(text)
 	local kind = pick(MYSTERY_KINDS, 1)
 	local e = {
 		id = "mistero_" .. tostring(h % 100000),
-		name = "Idea misteriosa",
+		name = "Mystery Idea",
 		cat = "Misteri",
 		k = kind.k,
 		m = pick(kind.m, 2),
@@ -340,15 +340,16 @@ end
 
 -- nome da mostrare (solo testo dell'archivio: mai quello scritto dal giocatore)
 function Parser.label(r)
+	-- in inglese: i modificatori vanno davanti ("Giant Fire Dragon")
 	local s = r.entry.name
 	for i = 1, #r.mods do
-		s = s .. " " .. r.mods[i].a
+		s = (r.mods[i].en or r.mods[i].a) .. " " .. s
+	end
+	if r.template then
+		s = s .. " " .. r.template.name
 	end
 	if r.count > 0 then
 		s = s .. " x" .. tostring(r.count + 1)
-	end
-	if r.template then
-		s = r.template.name .. ": " .. s
 	end
 	return s
 end
