@@ -68,3 +68,148 @@ trench ; creep ; vanish t=4 | dash d=8 dist=12 ; NOIR DISGUISE ; cloth,trick,pol
 giaccone ; waddle ; buff stat=armor amt=2 t=8 | shield amt=25 t=6 ; PUFFER MODE ; cloth,cold,shield ; body@0.8
 giacca_di_pelle ; march ; roar r=8 st=slow stt=2 | aura z=dark r=6 t=6 ; TOUGH GUY ; leather,cloth,villain ; bass@0.7
 jeans ; flip ; lob d=13 n=1 r=4 look=water z=water zt=3 ; WET DENIM ; cloth,water,heavy ; splash@0.7
+pantaloni ; wobble ; roar r=8 st=stun stt=2 | aura z=confuse r=6 t=4 ; PANTS DOWN ; cloth,funny,body ; slap@1.5
+gonna ; twirl ; spin d=10 r=6 t=1.5 ; TWIRL SKIRT ; cloth,pretty,dance ; swish@1.4
+maglione ; wobble ; aura z=confuse r=6 t=6 | hex st=confuse stt=1.5 rg=6 ; ITCHY WOOL ; cloth,fur,cold ; body@1.1
+costume_da_bagno ; bounce ; leap d=12 r=6 z=water fx=water | push rg=7 pw=70 ; CANNONBALL ; beach,water,cloth ; splash@1.0
+collant ; sway ; mine d=4 n=2 r=5 st=glue stt=2.5 | zone z=sticky r=5 t=6 ; FISHNET SNARE ; cloth,trap,rope ; swish@1.6
+tuta_da_ginnastica ; hop ; buff stat=speed amt=1.5 t=8 | buff stat=jump amt=1.5 t=8 ; TRACKSUIT RUN ; cloth,sports,fast ; go@1.3 ; fast k=1.4
+scaldamuscoli ; dance ; aura z=sound r=6 t=6 | nova d=6 r=6 st=stun stt=1 ; AEROBIC BLAST ; music,sports,cloth ; bass@1.3
+camicia ; rock ; shield amt=40 t=6 | push rg=5 pw=40 ; STARCHED WALL ; cloth,shield,clean ; shield@0.9
+vestaglia ; sway ; heal amt=30 r=3 | buff stat=regen amt=5 t=8 ; ROBE BREAK ; cloth,sleep,heal ; heal@0.9
+crinolina ; wobble ; shield amt=60 t=6 | push rg=6 pw=50 ; HOOP DOME ; cloth,shield,pretty ; shield@0.7
+gorgiera ; spin ; push rg=9 pw=100 | nova d=5 r=6 kb=40 ; RUFF REPEL ; cloth,king,shield ; swish@0.9
+kilt ; stomp ; drop_on d=16 r=4 rg=16 st=stun stt=1 fx=earth ; CABER TOSS ; wood,sports,tree,cloth ; thud@0.7
+cosplay ; march ; buff stat=armor amt=1.5 t=10 | proj d=8 n=2 look=rocket sp=70 ; BOX MECH ; box,robot,paper,funny ; clank@1.2
+taglia_xxl ; stomp ; buff stat=armor amt=2 t=8 | buff stat=power amt=1.3 t=8 | nova d=8 r=6 kb=30 ; XXL SIZE ; cloth,big,heavy ; body@0.6 ; tough k=1.3
+borchie ; shake ; buff stat=reflect amt=0.4 t=8 | spin d=6 r=4 t=1 ; STUDDED ; metal,leather,cloth ; metal@1.2
+paillettes ; twirl ; hex st=blind stt=2 rg=9 | ring n=12 look=star d=3 ; SEQUIN DAZZLE ; pretty,light,cloth,party ; shimmer@1.5
+colbacco ; bob ; aura z=ice r=7 t=6 | hex st=freeze stt=1.5 rg=7 ; SIBERIAN CHILL ; fur,hat,cold,ice ; ice@0.8
+bandana ; hop ; buff stat=lifesteal amt=0.3 t=8 | buff stat=power amt=1.2 t=8 ; WAR BANDANA ; cloth,martial,pirate ; punch@1.1
+spilla ; spin ; proj d=13 n=1 look=nail sp=100 ; HATPIN TOSS ; gold,pretty,small ; swish@1.7
+bottoni ; shake ; proj d=4 n=10 look=coin sp=90 spr=20 burst=10 ; BUTTON BURST ; cloth,small,funny ; pop@1.6
+cerniera ; slither ; strike d=9 n=4 r=3 gap=0.15 st=glue stt=2 ; ZZZIP ; metal,cloth,trap ; swish@1.9
+medaglione ; pulse ; heal amt=18 r=10 | buff stat=power amt=1.3 t=6 ; GRANNY LOCKET ; love,gold,heal ; ding2@1.1
+orecchini ; roll ; proj d=8 n=2 look=ball sp=60 bounce=3 ; HOOP ROLL ; gold,pretty,ball ; ding@1.6
+collanona ; strut ; spin d=11 r=6 t=1.5 | drop amt=2 n=4 coin=1 ; BLING SWING ; gold,coin,metal ; coin@0.7
+borse_shopping ; waddle ; lob d=7 n=5 r=3 look=ball ; SHOPPING SPREE ; cloth,city,funny ; swish@1.0
+etichetta ; twirl ; proj d=7 n=3 look=star sp=110 spr=15 ; PRICE STARS ; paper,ninja,coin ; swish@1.8
+gemelli_da_polso ; pulse ; proj d=9 n=2 look=coin sp=100 burst=2 ; TWIN CUFFS ; metal,gold,small ; ding@1.3
+bigiotteria ; jitter ; proj d=4 n=9 look=ball sp=75 spr=40 size=0.5 ; BEAD SCATTER ; plastic,pretty,small ; pop@1.8
+rossetto ; bob ; proj d=8 n=3 look=ball sp=60 fx=love | hex st=charm stt=1.5 rg=12 ; MUAH ; love,pretty,art ; slap@1.7
+smalto ; tilt ; spray d=4 n=8 look=goo sp=50 | hex st=glue stt=2 rg=10 ; NAIL GLOSS ; sticky,pretty,paint ; splash@1.6
+cipria ; drift ; aura z=confuse r=6 t=5 | nova d=3 r=6 st=stun stt=1 fx=wind ; POWDER PUFF ; cloud,pretty,funny ; poof@1.4
+trousse ; hover ; buff stat=jump amt=2 t=10 | hex st=charm stt=2 rg=10 ; DIVA MODE ; pretty,star,love ; finale@1.3
+lima_per_unghie ; vibrate ; dash d=9 dist=6 t=0.3 ; ZIC ZIC ; tool,small,pretty ; swish@2.0
+forcine ; tilt ; proj d=7 n=3 look=nail sp=100 spr=20 ; PIN FAN ; metal,small,ninja ; shoot@1.6
+crema_antirughe ; zigzag ; buff stat=speed amt=1.7 t=8 | heal amt=10 r=3 ; YOUTH CREAM ; baby,heal,fast ; heal@1.8 ; dodge n=1
+ago_da_cucito ; glide ; chain d=10 n=4 rg=12 fx=sticky ; STITCH THROUGH ; metal,cloth,small ; swish@1.5
+rocchetto ; roll ; dash d=8 dist=16 z=sticky ; THREAD ROLL ; cloth,rope,wood ; spin@1.3 ; trail z=sticky
+ditale ; peck ; dash d=12 dist=4 kb=30 ; THIMBLE FLICK ; metal,small,funny ; punch@1.6
+puntaspilli ; bob ; mine d=8 n=5 r=6 st=stun stt=0.6 ; PIN CUSHION ; trap,cloth,small ; hit@1.5
+uncinetto ; twirl ; pull d=7 rg=18 pw=70 ; HOOK AND YANK ; cloth,rope,art ; swish@1.2
+ferri_da_maglia ; vibrate ; proj d=5 n=4 look=nail sp=100 burst=4 ; KNIT FRENZY ; cloth,metal,fast ; swish@1.7
+telaio ; rock ; zone z=sticky r=6 t=6 | hex st=glue stt=2 rg=8 ; WOVEN CAGE ; wood,cloth,trap ; clank@1.3
+toppa ; bob ; heal amt=30 r=3 | shield amt=15 t=5 ; PATCH UP ; cloth,heal,medical ; heal@1.1
+sfilata ; strut ; dash d=6 dist=14 | hex st=charm stt=2 rg=8 ; CATWALK ; pretty,love,cloth ; whoosh@1.1
+modella ; strut ; summon n=1 hp=70 d=3 t=12 | roar r=10 st=charm stt=2 ; STRIKE A POSE ; human,pretty,love ; shimmer@1.0
+boutique ; tilt ; heal amt=25 r=8 | buff stat=armor amt=1.3 t=8 | zone z=heal r=6 t=6 ; NEW OUTFIT ; building,cloth,city,heal ; coin@1.3
+moda ; twirl ; roar r=10 st=stun stt=1.5 | aura z=love r=7 t=6 ; ON TREND ; star,pretty,love ; finale@1.2
+fascia_da_miss ; sway ; buff stat=power amt=1.3 t=8 | heal amt=12 r=10 ; QUEEN WAVE ; king,pretty,love ; victory@1.2
+corsetto ; pulse ; buff stat=armor amt=2.2 t=8 ; TIGHT LACE ; cloth,armor,king ; body@1.3
+mascara ; peck ; proj d=6 n=1 look=goo sp=70 | hex st=blind stt=2.5 rg=12 ; LASH SPLASH ; paint,dark,pretty,ink ; splash@1.3
+spalline ; march ; dash d=12 dist=12 kb=60 ; SHOULDER BASH ; cloth,big,martial ; punch@0.8
+fez ; spin ; spin d=8 r=5 t=1.5 | hex st=confuse stt=1.5 rg=5 ; TASSEL SPIN ; hat,funny,magic ; spin@1.5
+vestito_a_pois ; dance ; mine d=6 n=8 r=7 ; POLKA MINES ; trap,cloth,pretty ; pop@1.2
+tacco_rotto ; wobble ; mine d=6 n=1 r=4 st=stun stt=2 | zone z=slip r=4 t=6 ; ANKLE TWIST ; shoe,trap,funny ; slap@0.9
+trapiantatoio ; hop ; dash d=10 dist=5 | hex st=blind stt=1.5 rg=6 ; DIRT SCOOP ; garden,earth,tool ; swing@1.2
+sarchiello ; crawl ; strike d=6 n=3 r=2 gap=0.1 st=slow stt=1 fx=earth ; GARDEN CLAW ; garden,tool,earth ; slash@1.3
+diserbante ; sway ; zone z=poison r=7 t=8 self=1 | spray d=4 n=6 look=water sp=40 ; WEED KILLER ; poison,garden,plant ; splash@0.8 ; trail z=poison
+trappola_birra ; bob ; mine d=3 n=1 r=4 st=sleep stt=3 | zone z=water r=4 t=6 ; SLUG PUB ; trap,garden,drink ; splash@0.6
+fertilizzante ; pulse ; buff stat=power amt=1.4 t=8 | heal amt=15 r=5 ; GROW BIG ; garden,plant,seed ; create@0.9
+sacco_terriccio ; rock ; rain d=6 n=10 r=6 look=ball | zone z=mud r=6 t=5 ; SOIL BURST ; earth,garden,bomb ; thud@0.9
+tutore ; tilt ; proj d=15 n=1 look=arrow sp=110 arc=1 ; STAKE JAVELIN ; wood,garden,sports ; swish@0.9
+spalliera_giardino ; sway ; shield amt=45 t=6 | zone z=glue r=4 t=6 ; GREEN WALL ; plant,wood,garden,building ; create@1.1
+pacciamatura ; sink ; zone z=mud r=6 t=8 | mine d=3 n=3 r=5 st=slow stt=1.5 ; SOFT MULCH ; wood,garden,trap ; thud@1.1
+avvolgitubo ; roll ; pull d=6 rg=18 pw=60 | spray d=4 n=6 look=water ; REEL IN ; garden,water,rope ; spin@0.9
+spruzzino_piante ; jitter ; spray d=3 n=12 look=water sp=50 | hex st=confuse stt=1.5 rg=10 ; PSST PSST ; water,garden,plant ; splash@1.8
+svettatoio ; sway ; beam d=12 rg=12 w=4 fx=earth ; LONG PRUNE ; garden,tool,wood ; slash@0.9
+biotrituratore ; vibrate ; proj d=4 n=12 look=dart sp=90 spr=30 burst=12 | pull rg=8 pw=30 ; WOOD CHIPPER ; wood,garden,tool,metal ; casings@0.9
+telo_antigelo ; drift ; shield amt=30 t=8 | heal amt=10 r=3 ; FROST CLOTH ; cloth,cold,garden,shield ; shield@1.0
+sottovaso ; spin ; boomerang look=water d=9 ; SAUCER SPLASH ; garden,water,plastic ; splash@1.2
+orto ; hop ; summon n=4 hp=25 d=4 t=12 scale=0.6 mv=hop | heal amt=10 r=6 ; GARDEN GANG ; garden,plant,food,fruit ; create@1.2
+bagnetto_uccelli ; flap ; summon n=5 hp=12 d=3 t=10 scale=0.5 mv=flap | spray d=3 n=6 look=water sp=40 ; BIRD FLOCK ; bird,water,garden,animal ; splash@1.7
+laghetto_giardino ; sink ; zone z=water r=7 t=8 | mine d=4 n=1 r=5 st=slow stt=2 ; POND PLUNGE ; water,garden,trap,fish ; splash@0.8
+carpa_koi ; swim ; summon n=3 hp=20 d=4 t=12 mv=swim | drop amt=2 n=3 coin=1 ; LUCKY KOI ; fish,water,luck,coin ; splash@1.5
+pietre_sentiero ; hop ; leap d=6 r=3 | blink rg=14 d=5 ; STEPPING STONES ; rock,garden,jump ; land@1.3
+torcia_citronella ; sway ; push rg=10 pw=80 | aura z=poison r=5 t=6 ; CITRONELLA ; fire,garden,bug ; fire@1.1
+putto_giardino ; hover ; summon n=1 hp=50 d=4 t=14 mv=hover | spray d=4 n=10 look=water sp=55 ; CHERUB SPRAY ; rock,holy,water,garden ; splash@1.6
+pollice_verde ; wobble ; heal amt=20 r=10 | buff stat=regen amt=4 t=8 | zone z=heal r=7 t=6 ; GREEN THUMB ; plant,garden,heal ; heal@1.2
+legnaia ; shake ; shield amt=50 t=8 | spew n=5 d=6 ; WOODPILE WALL ; wood,building,tree ; thud@0.8 ; death act=spew n=6 d=5
+erbe_aromatiche ; sway ; heal amt=15 r=4 | buff stat=speed amt=1.3 t=6 ; HERB SNIFF ; plant,garden,heal,food ; heal@1.4
+raccolto ; rock ; heal amt=35 r=12 | spew n=8 heal=8 look=seed ; HARVEST TIME ; farm,food,fruit,heal ; coin@1.0
+frutteto ; shake ; rain d=8 n=10 r=7 look=ball fx=earth ; FRUIT FALL ; fruit,tree,food,garden ; thud@1.2
+orchidea ; bob ; zone z=love r=7 t=6 self=1 | hex st=charm stt=2 rg=10 ; EXOTIC SCENT ; plant,love,pretty ; shimmer@1.4
+papavero ; sway ; zone z=sleep r=8 t=7 self=1 | hex st=sleep stt=2 rg=8 ; POPPY FIELD ; plant,sleep,garden ; heal@0.6
+giglio ; levitate ; beam d=11 rg=24 w=3 fx=holy ; PURE LIGHT ; plant,holy,light ; shimmer@1.1
+lavanda ; sway ; aura z=heal r=8 t=7 | heal amt=10 r=8 ; LAVENDER CALM ; plant,heal,garden ; heal@1.0
+geranio ; tilt ; drop_on d=14 r=3 rg=18 st=stun stt=1.2 ; FLOWERPOT DROP ; plant,garden,funny ; thud@1.3
+nontiscordardime ; drift ; aura z=confuse r=7 t=6 | hex st=confuse stt=2.5 rg=10 ; WHO AM I ; plant,trick,garden ; shimmer@1.6
+campanula ; rock ; nova d=5 r=7 st=stun stt=1.2 fx=sound | ring n=6 look=note d=3 ; BELL CHIME ; plant,sound,music ; ding@1.8
+mughetto ; bob ; nova d=10 r=6 fx=poison | lob d=6 n=4 r=3 look=seed z=poison zt=3 ; POISON BELLS ; plant,poison,bomb,pretty ; pop@1.5
+ortensia ; pulse ; shield amt=50 t=7 | heal amt=8 r=3 ; HYDRANGEA BALL ; plant,shield,pretty ; shield@1.2
+narciso ; tilt ; buff stat=reflect amt=0.6 t=7 | hex st=charm stt=1 rg=6 ; MIRROR SELF ; plant,mirror,pretty ; shimmer@1.3
+garofano ; spin ; proj d=12 n=1 look=dart sp=100 fx=love ; BUTTONHOLE ; plant,love,pretty ; swish@1.5
+gelsomino ; drift ; buff stat=speed amt=1.4 t=8 | zone z=heal r=4 t=5 self=1 ; JASMINE BREEZE ; plant,sweet,wind ; whoosh@1.2
+glicine ; creep ; mine d=5 n=3 r=6 st=glue stt=2 | zone z=sticky r=5 t=6 ; WISTERIA DROP ; plant,trap,pretty ; swish@0.8
+peonia ; pulse ; nova d=12 r=6 fx=love | ring n=10 look=star d=3 ; PETAL BOOM ; plant,pretty,bomb,love ; explosion@1.5
+dalia ; spin ; ring n=10 look=seed d=5 sp=60 ; PETAL WHEEL ; plant,garden,pretty ; shoot@1.4
+crisantemo ; rock ; aura z=holy r=8 t=7 | nova d=8 r=7 fx=holy ; GRAVE FLOWER ; plant,holy,undead,halloween ; shimmer@0.8
+calendula ; bob ; heal amt=30 r=4 | buff stat=regen amt=3 t=5 ; MARIGOLD BALM ; plant,heal,medical ; heal@1.3
+iris ; twirl ; beam d=9 rg=22 w=3 fx=confuse ; RAINBOW EYE ; plant,light,magic ; laser@1.4
+mimosa ; sway ; proj d=4 n=6 look=ball sp=50 spr=40 size=0.6 | hex st=stun stt=0.6 rg=8 ; POLLEN PUFF ; plant,pretty,wind ; pop@1.9
+magnolia ; tumble ; lob d=16 n=1 r=6 look=ball fx=earth | rain d=4 n=10 r=6 look=star ; MAGNOLIA HURL ; tree,plant,big,pretty ; thud@0.6
+petali ; float ; rain d=4 n=14 r=7 look=star | hex st=slow stt=2 rg=10 ; PETAL SHOWER ; plant,love,pretty ; shimmer@1.7
+nettare ; hover ; buff stat=regen amt=5 t=8 | buff stat=jump amt=1.6 t=8 ; HUMMINGBIRD SIP ; sweet,drink,plant,bird ; heal@1.6
+germoglio ; wobble ; buff stat=speed amt=1.3 t=10 | heal amt=12 r=2 ; SPROUT UP ; plant,seed,small,cute ; create@1.8 ; dodge n=1
+pianta_monstera ; creep ; summon n=1 hp=70 d=8 t=14 scale=1.2 mv=creep | drain d=6 rg=8 k=0.5 ; HOUSEPLANT BITE ; plant,monster,house ; slap@0.7
+saguaro ; rock ; strike d=14 n=1 r=4 st=slow stt=1.5 fx=earth | ring n=8 look=nail d=4 ; CACTUS TIMBER ; plant,sand,big ; thud@0.7
+agave ; jitter ; mine d=10 n=5 r=5 ; AGAVE SPIKES ; plant,sand,trap ; slash@1.2
+nepente ; boil ; vortex r=5 t=2.5 pw=40 d=4 | zone z=poison r=4 t=6 ; PITCHER GULP ; plant,trap,poison ; splash@0.7
+drosera ; wobble ; mine d=4 n=3 r=5 st=glue stt=2 | drain d=5 rg=7 k=0.6 ; STICKY DEW ; plant,sticky,trap ; slap@1.3
+menta ; bob ; breath d=8 rg=12 fx=ice z=ice ; MINT BREATH ; plant,cold,ice ; ice@1.4
+rosmarino ; march ; buff stat=power amt=1.5 t=8 | heal amt=10 r=2 ; ROAST READY ; plant,food,kitchen ; fire2@1.1
+salvia ; pulse ; heal amt=22 r=5 | shield amt=20 t=6 ; SAGE SAVE ; plant,heal,holy ; heal@1.1
+prezzemolo ; zigzag ; blink rg=16 d=5 | spew n=5 d=3 look=seed ; EVERYWHERE ; plant,food,kitchen,trick ; poof@1.6
+origano ; drift ; rain d=3 n=16 r=5 look=seed | hex st=blind stt=1.5 rg=12 ; OREGANO DUST ; plant,food,kitchen ; shimmer@1.9
+timo ; rock ; aura z=gravity r=7 t=6 | hex st=slow stt=2.5 rg=8 ; THYME WARP ; plant,time,clock ; shimmer@0.7
+rapa ; stomp ; lob d=15 n=1 r=5 look=ball ; TURNIP YANK ; food,farm,heavy ; thud@0.8
+ravanello ; hop ; bounce d=8 n=5 fx=fire ; SPICY HOP ; food,farm,hot ; pop@1.7
+barbabietola ; roll ; lob d=10 n=1 r=4 look=goo | hex st=blind stt=2 rg=12 ; BEET SPLAT ; food,farm,paint ; splash@1.0
+asparago ; sway ; wave d=8 n=5 r=3 look=nail step=3 ; SPEAR ROW ; plant,food,farm ; slash@1.4
+rabarbaro ; sway ; dash d=10 dist=5 fx=poison | zone z=poison r=3 t=4 ; RHUBARB SLAP ; plant,poison,food ; slap@0.9
+vigna ; creep ; pull d=4 rg=10 pw=40 st=glue stt=2 | zone z=sticky r=4 t=6 ; GRAPEVINE TRAP ; plant,fruit,trap ; swish@1.0
+erbaccia ; jitter ; mine d=4 n=6 r=7 st=slow stt=1.5 | zone z=glue r=6 t=8 ; WEED SPREAD ; plant,grass,trap ; create@1.5
+cardo ; tumble ; proj d=11 n=1 look=seed sp=80 kb=5 ; THISTLE BURR ; plant,trap,sticky ; slap@1.4
+lappola ; roll ; proj d=6 n=4 look=seed sp=70 spr=20 | hex st=glue stt=1.5 rg=12 ; BURR STICK ; plant,sticky,seed ; pop@1.4
+viola_del_pensiero ; tilt ; meteor d=14 r=5 kb=20 | hex st=confuse stt=1 rg=10 ; HEAVY THOUGHT ; plant,funny,heavy ; thud@1.0
+bouganville ; sway ; zone z=glue r=6 t=6 | ring n=8 look=nail d=4 ; THORN CAGE ; plant,trap,pretty ; slash@1.1
+oleandro ; rock ; aura z=poison r=6 t=8 | shield amt=30 t=6 ; TOXIC HEDGE ; plant,poison,building ; shield@0.8
+ibisco ; pulse ; aura z=fire r=7 t=6 | nova d=7 r=6 fx=fire ; TROPIC HEAT ; plant,hot,fire,beach ; fire@1.2
+nido_uccellini ; wobble ; lob d=9 n=3 r=3 look=ball ; NEST EGGS ; bird,egg,bomb ; pop@1.3
+seminare ; march ; wave d=7 n=6 r=3 look=seed step=3 | zone z=glue r=3 t=4 ; SOW A ROW ; seed,plant,farm,garden ; create@1.3
+annaffiare ; tilt ; heal amt=18 r=9 | zone z=water r=6 t=6 self=1 ; WATERING CAN ; water,garden,heal ; splash@1.1
+potare ; jitter ; spin d=9 r=5 t=1.2 ; SNIP SNIP SNIP ; tool,garden,plant ; slash@1.5
+zappare ; stomp ; geyser d=12 r=5 up=40 fx=earth ; HOE HEAVE ; garden,earth,tool,farm ; quake@1.0
+pulire ; shake ; heal amt=20 r=4 | shield amt=15 t=5 | buff stat=regen amt=2 t=6 ; SPRING CLEAN ; clean,soap,water ; splash@1.2
+panno_microfibra ; spin ; buff stat=reflect amt=0.5 t=6 | shield amt=25 t=6 ; MIRROR POLISH ; clean,cloth,mirror ; shimmer@1.6
+spazzola_pavimenti ; shake ; spin d=6 r=4 t=2 | zone z=slip r=3 t=4 self=1 ; SCRUB SCRUB ; clean,tool,soap ; swish@1.1
+paglietta_acciaio ; roll ; bounce d=8 n=4 fx=shock ; STEEL WOOL ; metal,clean,shock ; zap@1.4
+tergivetro ; sway ; push rg=8 pw=70 st=slow | zone z=slip r=5 t=4 ; SQUEEGEE SWEEP ; clean,glass,water ; swish@0.8
+scovolino ; spin ; dash d=10 dist=14 fx=wind ; CORKSCREW ; clean,tool,fast ; spin@1.6
+lavasciuga ; roll ; dash d=10 dist=16 z=slip kb=30 | spray d=4 n=8 look=bubble ; SCRUB RIDE ; vehicle,clean,soap,water ; hover@0.8 ; trail z=slip
+aspirabriciole ; vibrate ; pull rg=12 pw=60 ; CRUMB SUCK ; clean,electric,small ; hover@1.6
+aspiraliquidi ; shake ; vortex r=7 t=3 pw=50 d=4 | zone z=water r=6 t=5 ; WET VORTEX ; clean,water,metal ; hover@0.7
+cera_pavimenti ; tilt ; zone z=slip r=8 t=8 | mine d=3 n=2 r=6 st=stun stt=1 ; WAXED FLOOR ; clean,trap,oil ; swish@1.5
+chiuso_per_pulizie ; tilt ; shield amt=55 t=7 | zone z=slip r=5 t=7 ; OUT OF ORDER ; toilet,clean,building ; clank@1.1
+candeggina ; wobble ; lob d=10 n=1 r=5 look=water z=poison zt=3 | hex st=blind stt=2 rg=10 ; BLEACH BLAST ; clean,poison,soap ; splash@1.3
