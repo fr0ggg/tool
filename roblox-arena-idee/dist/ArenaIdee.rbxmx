@@ -32525,10 +32525,149 @@ H.glyphs = function(d)
 	end
 end
 
+
+-- righe che scorrono su una faccia di una parte vera del modello (solo su questo client, poi si toglie)
+H.screenOn = function(d, p, face, dur)
+	local sg = Instance.new("SurfaceGui")
+	sg.Face = face
+	sg.CanvasSize = Vector2.new(400, 240)
+	sg.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
+	sg.LightInfluence = 0
+	sg.Brightness = 2
+	sg.Adornee = p
+	sg.Parent = p
+	Debris:AddItem(sg, dur + 0.2)
+	local bg = Instance.new("Frame")
+	bg.Size = UDim2.fromScale(1, 1)
+	bg.BackgroundColor3 = Color3.new(0, 0.02, 0.02)
+	bg.BackgroundTransparency = 0.05
+	bg.BorderSizePixel = 0
+	bg.Parent = sg
+	local words = {}
+	for wd in string.gmatch(d.tx or "01", "[^_]+") do
+		words[#words + 1] = wd
+	end
+	local lines = {}
+	for i = 1, 8 do
+		local l = Instance.new("TextLabel")
+		l.BackgroundTransparency = 1
+		l.Size = UDim2.new(1, -10, 0, 30)
+		l.Position = UDim2.fromOffset(5, (i - 1) * 30)
+		l.Font = Enum.Font.Code
+		l.TextSize = 26
+		l.TextXAlignment = Enum.TextXAlignment.Left
+		l.TextColor3 = d.c
+		l.Text = ""
+		l.Parent = bg
+		lines[i] = l
+	end
+	every(dur, 0.09, function()
+		if not sg.Parent then
+			return false
+		end
+		for i = 1, 7 do
+			lines[i].Text = lines[i + 1].Text
+			lines[i].TextColor3 = lines[i + 1].TextColor3
+		end
+		local t = {}
+		for _ = 1, rnd(2, 5) do
+			local wd = words[rnd(1, #words)]
+			if #words == 1 and #wd <= 3 then
+				local cs = chars(wd)
+				local g = {}
+				for _ = 1, rnd(4, 8) do
+					g[#g + 1] = cs[rnd(1, #cs)]
+				end
+				wd = table.concat(g)
+			end
+			t[#t + 1] = wd
+		end
+		lines[8].Text = table.concat(t, " ")
+		lines[8].TextColor3 = (d.c2 and rnd() < 0.3) and d.c2 or d.c
+	end)
+	-- lo schermo si accende anche di luce
+	local light = Instance.new("SurfaceLight")
+	light.Face = face
+	light.Color = d.c
+	light.Brightness = 2
+	light.Range = 10
+	light.Parent = p
+	Debris:AddItem(light, dur + 0.2)
+end
+
+-- lo schermo vero del modello (computer, tv, telefono...): una parte con un nome da schermo
+local SCREEN_WORDS = { "screen", "monitor", "display", "lcd", "tv", "schermo", "panel", "glass", "visor", "face" }
+local FACES = {
+	{ Enum.NormalId.Front, Vector3.new(0, 0, -1) },
+	{ Enum.NormalId.Back, Vector3.new(0, 0, 1) },
+	{ Enum.NormalId.Left, Vector3.new(-1, 0, 0) },
+	{ Enum.NormalId.Right, Vector3.new(1, 0, 0) },
+	{ Enum.NormalId.Top, Vector3.new(0, 1, 0) },
+}
+local function realScreen(model)
+	if typeof(model) ~= "Instance" or not model.Parent then
+		return nil
+	end
+	local best, bestA = nil, 0
+	for _, p in ipairs(model:GetDescendants()) do
+		if p:IsA("BasePart") then
+			local n = string.lower(p.Name)
+			for _, w in ipairs(SCREEN_WORDS) do
+				if string.find(n, w, 1, true) then
+					local sz = p.Size
+					local a = math.max(sz.X * sz.Y, sz.X * sz.Z, sz.Y * sz.Z)
+					if a > bestA and a > 0.5 then
+						best, bestA = p, a
+					end
+					break
+				end
+			end
+		end
+	end
+	if not best then
+		-- modelli del kit (parti senza nome): il pannello Neon sottile piu' grande e' lo schermo
+		for _, p in ipairs(model:GetDescendants()) do
+			if p:IsA("BasePart") and p.Material == Enum.Material.Neon then
+				local sz = p.Size
+				local dims = { sz.X, sz.Y, sz.Z }
+				table.sort(dims)
+				if dims[1] <= 0.12 and dims[2] >= 0.45 then
+					local a = dims[2] * dims[3]
+					if a > bestA and a > 0.4 then
+						best, bestA = p, a
+					end
+				end
+			end
+		end
+	end
+	if not best then
+		return nil
+	end
+	-- la faccia grande piu' girata verso la telecamera
+	local cam = workspace.CurrentCamera
+	local toCam = cam and (cam.CFrame.Position - best.Position).Unit or V3(0, 0, 1)
+	local face, score = Enum.NormalId.Front, -2
+	local sz = best.Size
+	for _, fv in ipairs(FACES) do
+		local f, loc = fv[1], fv[2]
+		local nrm = best.CFrame:VectorToWorldSpace(loc)
+		local area = (loc.X ~= 0 and sz.Y * sz.Z) or (loc.Y ~= 0 and sz.X * sz.Z) or sz.X * sz.Y
+		local sc = nrm:Dot(toCam) + math.min(area / bestA, 1) * 0.6
+		if sc > score then
+			face, score = f, sc
+		end
+	end
+	return best, face
+end
+
 H.screen = function(d)
 	local top, hgt = topOf(d)
 	local w = math.clamp((d.size or 1) * math.max(4, hgt * 0.9), 3, 16)
 	local dur = math.clamp(d.dur or 3, 0.5, 8)
+	local onPart, onFace = realScreen(d.model)
+	if onPart then
+		return H.screenOn(d, onPart, onFace, dur)
+	end
 	local scr = part({ size = V3(w, w * 0.6, 0.15), cf = CFrame.new(top + V3(0, w * 0.4 + 0.6, 0)), color = Color3.new(0.02, 0.03, 0.03), material = Enum.Material.SmoothPlastic, transp = 0.1, life = dur + 0.5 })
 	local cam = workspace.CurrentCamera
 	if cam then
@@ -57872,6 +58011,123 @@ return {
 	{ patch = true, id = "growth_spurt", v = { { k = "glyphs", tx = "↑", c = "6ad16a", mode = "rise", n = 16, r = 5 }, { k = "label", tx = "SPROING!", c = "6ad16a" } } },
 	{ patch = true, id = "thunderstorm", v = { { k = "bolt", c = "fff27a", on = "enemies" }, { k = "flash", c = "fff27a", r = 30 } } },
 	{ patch = true, id = "wildfire", v = { { k = "glyphs", tx = "▲", c = "ff6a2a", c2 = "ffd23a", mode = "rain", n = 26, r = 9 }, { k = "label", tx = "IT_SPREADS!", c = "ff6a2a", on = "area" } } },
+
+	-- ================================================= ALTRE 100 (prefisso x_): coppie precise legate a COSA sono le due idee
+	-- casa e animali di casa
+	{ first = true, id = "x_home_sweet_home", name = "Home Sweet Home", a = "id:pinguino", b = "id:frigorifero", s = "freeze", p = { r = 12, time = 2, dmg = 6 }, c = "#bfe9ff", v = { { k = "bubble", tx = "FINALLY,_SOME_DECENT_WEATHER.", c = "bfe9ff" }, { k = "glyphs", tx = "❄", c = "ffffff", c2 = "bfe9ff", mode = "rain", n = 24, r = 8 } } },
+	{ first = true, id = "x_box_fort", name = "If I Fits, I Sits", a = "id:gatto", b = "id:scatola_cartone,id:scatola_pizza", s = "shield", p = { amt = 1.8, time = 8, heal = 30 }, c = "#c89b5a", v = { { k = "bubble", tx = "THIS_IS_MY_CASTLE_NOW.", c = "ffa040" }, { k = "label", tx = "FITS!", c = "c89b5a", size = 1.4 } } },
+	{ first = true, id = "x_cat_keyboard", name = "Cat on Keyboard", a = "id:gatto", b = "id:tastiera_computer,id:computer_portatile,id:computer_fisso", s = "status", p = { r = 13, st = "confuse", time = 2.5, dmg = 6 }, c = "#ffa040", v = { { k = "screen", tx = "ASDFGHJKL_QWERTYYYY_MEOWWW_ZZZZZZZZ_.........", c = "ffa040", dur = 2.5 }, { k = "label", tx = "SYNTAX_ERROR!", c = "ff4a4a", on = "enemies" } } },
+	{ first = true, id = "x_yarn_chaos", name = "Yarn Tornado", a = "id:gatto", b = "id:gomitolo", s = "tornado", p = { r = 7, time = 4, dmg = 14, speed = 14 }, c = "#ff6b9a", v = { { k = "glyphs", tx = "∞~", c = "ff6b9a", c2 = "ffa040", mode = "swirl", n = 22, r = 7 }, { k = "bubble", tx = "MUST..._UNRAVEL..._EVERYTHING.", c = "ffa040" } } },
+	{ first = true, id = "x_cucumber_scare", name = "Cucumber Panic", a = "id:gatto", b = "id:cetriolo", s = "launch", p = { r = 12, up = 110, dmg = 14 }, c = "#5fae3f", v = { { k = "label", tx = "HISSSSS!", c = "5fae3f", size = 1.6 }, { k = "shake", r = 30, size = 1.2, dur = 0.8 } } },
+	{ first = true, id = "x_fishbowl", name = "Fishbowl Heist", a = "id:gatto", b = "id:pesce_rosso,id:acquario", s = "eat", p = { heal = 50, power = 1.3, time = 8 }, c = "#ff9a2a", v = { { k = "bubble", tx = "I_WAS_JUST_LOOKING._HONEST.", c = "ffa040" }, { k = "glyphs", tx = "○◯", c = "9fe3ff", mode = "rise", n = 12, r = 4 } } },
+	{ first = true, id = "x_dog_homework", name = "The Dog Ate It", a = "id:cane", b = "id:compiti", s = "eat", p = { heal = 40, power = 1.3, time = 8 }, c = "#a0703a", v = { { k = "bubble", tx = "HOMEWORK?_WHAT_HOMEWORK?", c = "a0703a" }, { k = "props", mode = "cube", c = "ffffff", c2 = "dfe8ff", n = 12, size = 0.4 } } },
+	{ first = true, id = "x_mail_call", name = "Mail Call Mayhem", a = "id:cane", b = "id:postino", s = "pounce", p = { dmg = 28, kill = 60 }, c = "#3d6fd6", v = { { k = "bubble", tx = "WE_HAVE_BEEN_OVER_THIS,_REX!", c = "3d6fd6" }, { k = "props", mode = "cube", c = "f4ecd8", n = 14, size = 0.5 }, { k = "label", tx = "WOOF!WOOF!", c = "a0703a", on = "enemies" } } },
+	{ first = true, id = "x_vacuum_panic", name = "Vacuum Panic", a = "id:cane,id:gatto,id:criceto", b = "id:aspirapolvere", s = "stampede", p = { len = 30, w = 4, dmg = 18, knock = 55 }, c = "#8a8a99", v = { { k = "bubble", tx = "THE_LOUD_MONSTER_IS_BACK!", c = "ffffff" }, { k = "shake", r = 30, size = 1, dur = 1 } } },
+	{ first = true, id = "x_fetch", name = "Endless Fetch", a = "id:cane", b = "id:frisbee,id:osso_boomerang", s = "stampede", p = { len = 32, w = 4, dmg = 20, knock = 50 }, c = "#ffcf3a", v = { { k = "bubble", tx = "AGAIN!_AGAIN!_AGAIN!_AGAIN!", c = "ffcf3a" }, { k = "glyphs", tx = "♥", c = "ff7ab8", mode = "rise", n = 10, r = 4 } } },
+	{ first = true, id = "x_hamster_power", name = "Hamster Power", a = "id:criceto", b = "id:batteria", s = "chain", p = { r = 14, dmg = 11, jumps = 5 }, c = "#ffe14a", v = { { k = "meter", tx = "HAMSTER_POWER", c = "ffe14a", c2 = "e0a060", dur = 1.5 }, { k = "bolt", c = "fff27a", on = "enemies" } } },
+
+	-- mostri, fiabe e magia
+	{ first = true, id = "x_blood_drive", name = "Blood Drive", a = "id:vampiro", b = "id:flebo,id:ospedale", s = "eat", p = { heal = 90, power = 1.5, time = 10 }, c = "#b0102a", v = { { k = "bubble", tx = "JUST_A_LITTLE_TOP-UP,_THANK_YOU.", c = "b0102a" }, { k = "meter", tx = "THIRST", c = "b0102a", c2 = "ff4a6a", dur = 1.5 } } },
+	{ first = true, id = "x_bloodsuckers", name = "Bloodsuckers Union", a = "id:vampiro", b = "id:zanzara", s = "clone", p = { n = 3, hp = 20, dmg = 6, life = 8, scale = 0.6 }, c = "#5b1030", v = { { k = "bubble", tx = "BROTHERS!_WE_SHOULD_UNIONIZE.", c = "b0102a" }, { k = "glyphs", tx = "▼", c = "5b1030", c2 = "ff4a6a", mode = "orbit", n = 14, r = 6 } } },
+	{ first = true, id = "x_brain_food", name = "Brain Food", a = "id:zombie", b = "id:cervello_barattolo,id:budino_cervello", s = "eat", p = { heal = 80, power = 1.5, time = 10 }, c = "#ff9ab0", v = { { k = "bubble", tx = "BRAAAINS..._WITH_A_SIDE_SALAD.", c = "7ab04a" }, { k = "label", tx = "SLURP!", c = "ff9ab0" } } },
+	{ first = true, id = "x_tp_mummy", name = "Two-Ply Pharaoh", a = "id:mummia", b = "id:carta_igienica", s = "status", p = { r = 12, st = "glue", time = 2.5, dmg = 8 }, c = "#f4f0e0", v = { { k = "bubble", tx = "FINALLY,_THE_SOFT_STUFF.", c = "e8dcb8" }, { k = "props", mode = "cyl", c = "ffffff", n = 12, size = 0.6 } } },
+	{ first = true, id = "x_calcium", name = "Calcium Boost", a = "id:scheletro", b = "id:latte", s = "bless", p = { heal = 80, power = 1.5, time = 10 }, c = "#f0ede0", v = { { k = "bubble", tx = "STRONG_BONES!_HEH_HEH_HEH.", c = "f0ede0" }, { k = "label", tx = "GULP!", c = "ffffff" } } },
+	{ first = true, id = "x_bone_xylophone", name = "Bone Xylophone", a = "id:scheletro", b = "id:xilofono", s = "quake", p = { rings = 3, r = 16, dmg = 12, up = 35 }, c = "#f0ede0", v = { { k = "glyphs", tx = "♪♫", c = "f0ede0", c2 = "ffd23c", mode = "burst", n = 18, r = 7 }, { k = "label", tx = "TINK_TONK_TINK!", c = "f0ede0" } } },
+	{ first = true, id = "x_black_cat", name = "Bad Luck Charm", a = "id:strega", b = "id:gatto_nero", s = "cloud", p = { r = 10, time = 5, dmg = 3, status = "confuse" }, c = "#3a2a5a", v = { { k = "bubble", tx = "MEOW-CADABRA.", c = "b06bff" }, { k = "glyphs", tx = "☾✦", c = "b06bff", c2 = "1a1a1a", mode = "swirl", n = 18, r = 6 } } },
+	{ first = true, id = "x_poison_apple", name = "Poison Apple", a = "id:strega", b = "id:mela,id:mela_caramellata", s = "zone", p = { r = 8, time = 5, status = "poison", power = 1, dmg = 3 }, c = "#7be04a", v = { { k = "bubble", tx = "JUST_ONE_LITTLE_BITE,_DEARIE...", c = "7be04a" }, { k = "tint", c = "7be04a", on = "enemies", dur = 2 } } },
+	{ first = true, id = "x_rabbit_hat", name = "Rabbit Out of a Hat", a = "id:cilindro,id:cappello", b = "id:coniglio", s = "swarm", p = { n = 3, hp = 8, dmg = 5, life = 8, scale = 0.6 }, c = "#ffffff", v = { { k = "label", tx = "TA-DAAA!", c = "ffffff", size = 1.5 }, { k = "confetti", c = "ff4f9a", c2 = "ffd23c", n = 30, r = 6 } } },
+	{ first = true, id = "x_three_wishes", name = "Three Wishes", a = "id:genio", b = "id:lampada", s = "jackpot", p = { n = 9, dmg = 6, coins = 6 }, c = "#3fb8ff", v = { { k = "count", n = 3, tx = "WISH!", c = "3fb8ff", c2 = "ffd23c" }, { k = "bubble", tx = "THREE_WISHES._NO_WISHING_FOR_MORE_WISHES.", c = "3fb8ff" } } },
+	{ first = true, id = "x_tooth_fairy", name = "Tooth Fairy", a = "id:fata", b = "id:dente", s = "jackpot", p = { n = 6, dmg = 5, coins = 5 }, c = "#ffc8f0", v = { { k = "bubble", tx = "ONE_TOOTH,_ONE_COIN._STANDARD_RATE.", c = "ffc8f0" }, { k = "sparkle", c = "ffc8f0", c2 = "ffffff", n = 20 } } },
+	{ first = true, id = "x_glitter_bomb", name = "Glitter Bomb", a = "id:unicorno", b = "id:brillantini", s = "status", p = { r = 13, st = "blind", time = 2, dmg = 6 }, c = "#ff9ae8", v = { { k = "confetti", c = "ff9ae8", c2 = "9ae8ff", n = 50, r = 9 }, { k = "sparkle", c = "ffffff", n = 24 }, { k = "label", tx = "SO_SPARKLY!", c = "ff9ae8", on = "enemies" } } },
+	{ first = true, id = "x_beanstalk", name = "Beanstalk", a = "id:fagioli_magici,id:pianta_di_fagioli", b = "id:gigante_delle_nuvole", s = "launch", p = { r = 14, up = 130, dmg = 16 }, c = "#5fbf3a", v = { { k = "glyphs", tx = "↑✿", c = "5fbf3a", mode = "rise", n = 20, r = 5 }, { k = "bubble", tx = "FEE-FI-FO-FUM!", c = "c8d4ff", size = 1.3 } } },
+	{ first = true, id = "x_big_teeth", name = "What Big Teeth", a = "id:lupo", b = "id:nonna,id:cappuccetto_rosso,id:cestino_della_nonna", s = "pounce", p = { dmg = 30, kill = 60 }, c = "#c0392b", v = { { k = "bubble", tx = "ALL_THE_BETTER_TO_EAT_YOU_WITH!", c = "7a7a80" }, { k = "label", tx = "CHOMP!", c = "c0392b", on = "enemies" } } },
+	{ first = true, id = "x_huff_puff", name = "Huff and Puff", a = "id:lupo", b = "id:maiale", s = "burst", p = { r = 14, dmg = 18, knock = 70 }, c = "#c8d4ff", v = { { k = "bubble", tx = "I'LL_HUFF..._AND_I'LL_PUFF...", c = "a0a0b0" }, { k = "glyphs", tx = "~≈", c = "ffffff", mode = "swirl", n = 20, r = 7 }, { k = "shake", r = 30, size = 1.3, dur = 0.8 } } },
+	{ first = true, id = "x_golden_eggs", name = "Golden Eggs", a = "id:gallina_uova_d_oro", b = "id:salvadanaio,id:banca,id:cestino_pasqua", s = "jackpot", p = { n = 12, dmg = 6, coins = 8 }, c = "#ffcf3a", v = { { k = "props", mode = "ball", c = "ffcf3a", c2 = "fff0b0", n = 14, size = 0.6 }, { k = "label", tx = "BAWK!_KA-CHING!", c = "ffcf3a" } } },
+	{ first = true, id = "x_royal_jester", name = "Royal Jester", a = "id:giullare", b = "id:re,id:regina", s = "party", p = { r = 15, time = 3, heal = 40 }, c = "#e3262b", v = { { k = "bubble", tx = "WHY_DID_THE_KING_JOIN_THE_BAND?_HE_HAD_THE_CROWN_JEWELS!", c = "ffcf3a" }, { k = "label", tx = "HA!_HA!", c = "e3262b", on = "enemies" } } },
+	{ first = true, id = "x_scarecrow", name = "Scarecrow Duty", a = "id:spaventapasseri", b = "id:corvo", s = "status", p = { r = 13, st = "stun", time = 1.5, dmg = 8 }, c = "#c8a040", v = { { k = "bubble", tx = "OH._IT'S_JUST_YOU_AGAIN.", c = "303030" }, { k = "label", tx = "CAW!", c = "303030", on = "enemies" } } },
+
+	-- mare e pirati
+	{ first = true, id = "x_pieces_of_eight", name = "Pieces of Eight", a = "id:capitano_pirata", b = "id:pappagallo", s = "jackpot", p = { n = 8, dmg = 6, coins = 5 }, c = "#3fbf4a", v = { { k = "bubble", tx = "SQUAWK!_SHINY!_SHINY!_SQUAWK!", c = "3fbf4a" }, { k = "props", mode = "cyl", c = "ffcf3a", n = 12, size = 0.5 } } },
+	{ first = true, id = "x_walk_plank", name = "Walk the Plank", a = "id:asse_pirata,id:bandiera_pirata", b = "id:squalo", s = "burst", p = { r = 14, dmg = 20, knock = 60 }, c = "#2b6cb0", v = { { k = "count", n = 3, tx = "SPLASH!", c = "ffffff", c2 = "2b6cb0" }, { k = "bubble", tx = "ANY_LAST_WORDS,_LANDLUBBER?", c = "4a3a2a" } } },
+	{ first = true, id = "x_iceberg", name = "Iceberg Ahead!", a = "id:iceberg", b = "id:nave_pirata,id:banana_boat,id:sottomarino", s = "quake", p = { rings = 3, r = 16, dmg = 14, up = 40 }, c = "#cfefff", v = { { k = "label", tx = "ICEBERG_AHEAD!", c = "cfefff", size = 1.5 }, { k = "shake", r = 40, size = 1.6, dur = 1.2 } } },
+	{ first = true, id = "x_surf_up", name = "Surf's Up", a = "id:onda", b = "id:tavola_surf,id:bodyboard", s = "stampede", p = { len = 32, w = 5, dmg = 20, knock = 60 }, c = "#3fd6ff", v = { { k = "bubble", tx = "TOTALLY_TUBULAR,_DUDE!", c = "3fd6ff" }, { k = "glyphs", tx = "≈~", c = "3fd6ff", c2 = "ffffff", mode = "swirl", n = 18, r = 6 } } },
+	{ first = true, id = "x_ink_cloud", name = "Ink Cloud", a = "id:polpo,id:calamaro", b = "id:inchiostro_simpatico,id:cartuccia_inchiostro", s = "cloud", p = { r = 10, time = 5, dmg = 3, status = "blind" }, c = "#1a1a2a", v = { { k = "smoke", c = "1a1a2a", c2 = "3a2a5a", n = 12, r = 6 }, { k = "label", tx = "SPLOTCH!", c = "a33b6b", on = "enemies" } } },
+	{ first = true, id = "x_cage_dive", name = "Cage Dive", a = "id:squalo", b = "id:casco_palombaro,id:campana_subacquea", s = "pounce", p = { dmg = 30, kill = 60 }, c = "#2b5c8a", v = { { k = "count", n = 3, tx = "CHOMP!", c = "ffffff", c2 = "ff3b3b" }, { k = "bubble", tx = "BLUB..._THE_BARS_LOOKED_THICKER_ONLINE.", c = "9fe3ff" } } },
+	{ first = true, id = "x_clown_school", name = "Clown School", a = "id:pesce_pagliaccio", b = "id:pagliaccio,id:scarpe_da_pagliaccio", s = "party", p = { r = 14, time = 3, heal = 35 }, c = "#ff8a1c", v = { { k = "bubble", tx = "HONK_HONK..._BLUB?", c = "ff8a1c" }, { k = "confetti", c = "ff8a1c", c2 = "ffffff", n = 40 } } },
+	{ first = true, id = "x_slow_steady", name = "Slow and Steady", a = "id:tartaruga_marina,id:guscio_tartaruga", b = "id:lepre", s = "shield", p = { amt = 2, time = 8, heal = 30 }, c = "#3e8a5a", v = { { k = "bubble", tx = "WAKE_ME_WHEN_YOU_CROSS_THE_FINISH_LINE.", c = "3e8a5a" }, { k = "label", tx = "...ZOOM?", c = "c0a080" } } },
+	{ first = true, id = "x_turbo_snail", name = "Turbo Snail", a = "id:lumaca", b = "id:razzo", s = "stampede", p = { len = 36, w = 4, dmg = 22, knock = 60 }, c = "#c0a0ff", v = { { k = "count", n = 3, tx = "LAUNCH!", c = "c0a0ff", c2 = "ff8a1c" }, { k = "bubble", tx = "SLOW_IS_A_STATE_OF_MIND!", c = "c0a0ff" } } },
+
+	-- spazio
+	{ first = true, id = "x_low_gravity", name = "One Small Hop", a = "id:astronauta", b = "id:luna", s = "status", p = { r = 14, st = "slow", time = 3, power = 0.5, dmg = 6 }, c = "#c8d4ff", v = { { k = "bubble", tx = "GRAVITY_IS_MORE_OF_A_SUGGESTION_UP_HERE.", c = "ffffff" }, { k = "glyphs", tx = "★✦", c = "c8d4ff", mode = "rise", n = 18, r = 7 } } },
+	{ first = true, id = "x_cow_moon", name = "Over the Moon", a = "id:mucca", b = "id:luna", s = "launch", p = { r = 14, up = 130, dmg = 16 }, c = "#fff6d0", v = { { k = "label", tx = "MOOOON!", c = "fff6d0", size = 1.5 }, { k = "glyphs", tx = "★☾", c = "fff6d0", c2 = "c8d4ff", mode = "orbit", n = 14, r = 6 } } },
+	{ first = true, id = "x_moon_cheese", name = "Moon Cheese", a = "id:topo", b = "id:luna,id:luna_vulcanica", s = "eat", p = { heal = 60, power = 1.4, time = 8 }, c = "#ffe680", v = { { k = "bubble", tx = "I_KNEW_IT!_IT'S_CHEDDAR!", c = "b8b8c0" }, { k = "props", mode = "wedge", c = "ffd84a", n = 10, size = 0.6 } } },
+
+	-- tecnologia
+	{ first = true, id = "x_hacker", name = "Mainframe Breach", a = "id:hacker", b = "id:computer_portatile,id:computer_fisso,id:supercomputer,id:pc_gaming", s = "status", p = { r = 14, st = "stun", time = 1.5, dmg = 10 }, c = "#3dff6b", v = { { k = "screen", tx = "ACCESS_GRANTED_ROOT_PING_404_FIREWALL_DOWN_LOADING", c = "3dff6b", dur = 2.5 }, { k = "label", tx = "HACKED!", c = "3dff6b", on = "enemies" } } },
+	{ first = true, id = "x_quarantine", name = "Quarantine", a = "id:antivirus", b = "id:virus_informatico", s = "banish", p = { r = 10, dmg = 14 }, c = "#3d8bff", v = { { k = "meter", tx = "SCANNING", c = "3d8bff", c2 = "3dff6b", dur = 1.2 }, { k = "label", tx = "THREAT_DELETED!", c = "3d8bff", size = 1.3 } } },
+	{ first = true, id = "x_paper_jam", name = "Paper Jam", a = "id:stampante", b = "id:martello,id:mazza_da_baseball", s = "burst", p = { r = 12, dmg = 18, knock = 40 }, c = "#e8e8f0", v = { { k = "bubble", tx = "PAPER_JAM_IN_TRAY_SEVEN._AGAIN.", c = "e8e8f0" }, { k = "props", mode = "cube", c = "ffffff", n = 16, size = 0.5 }, { k = "label", tx = "SMASH!", c = "ff4a4a" } } },
+	{ first = true, id = "x_infinite_monkeys", name = "Infinite Monkeys", a = "id:scimmia", b = "id:macchina_da_scrivere", s = "rain", p = { r = 14, n = 10, dmg = 6, look = "card" }, c = "#8a5a2b", v = { { k = "screen", tx = "TO_BE_OR_NOT_TO_BANANA_ASDF_OOK_CHAPTER_ONE", c = "f4ecd8", dur = 2.5 }, { k = "bubble", tx = "MY_MASTERPIECE:_BANANA_BANANA_BANANA.", c = "8a5a2b" } } },
+	{ first = true, id = "x_oil_change", name = "Oil Change", a = "id:robot", b = "id:olio", s = "bless", p = { heal = 90, power = 1.5, time = 10 }, c = "#4a4a3a", v = { { k = "bubble", tx = "AAAH._THAT_HITS_THE_GEARS.", c = "bfe6ff" }, { k = "label", tx = "SQUEAK-FREE!", c = "ffd23c" } } },
+	{ first = true, id = "x_tech_support", name = "Tech Support", a = "id:nonna", b = "id:wifi,id:computer_vecchio,id:telefono_senza_fili", s = "status", p = { r = 13, st = "stun", time = 1.5, dmg = 8 }, c = "#c9a0ff", v = { { k = "bubble", tx = "DEAR,_WHERE_IS_THE_ANY_KEY?", c = "c9a0ff" }, { k = "label", tx = "BUFFERING...", c = "ffffff", on = "enemies" } } },
+
+	-- cibo
+	{ first = true, id = "x_pineapple_pizza", name = "The Great Debate", a = "id:pizza", b = "id:ananas", s = "status", p = { r = 14, st = "confuse", time = 3, dmg = 6 }, c = "#ffd23c", v = { { k = "bubble", tx = "PINEAPPLE_BELONGS_HERE._FIGHT_ME.", c = "ffd23c" }, { k = "label", tx = "CONTROVERSIAL!", c = "ff4a4a", on = "enemies" } } },
+	{ first = true, id = "x_milk_cookies", name = "Milk and Cookies", a = "id:biscotto", b = "id:latte", s = "heal", p = { r = 11, amt = 7, time = 7 }, c = "#c6865a", v = { { k = "bubble", tx = "DUNK_IT._DUNK_IT_ALL.", c = "c6865a" }, { k = "props", mode = "cyl", c = "c6865a", c2 = "ffffff", n = 10, size = 0.5 } } },
+	{ first = true, id = "x_grandma_batch", name = "Grandma's Batch", a = "id:nonna", b = "id:biscotto,id:torta", s = "bless", p = { heal = 80, power = 1.3, time = 10 }, c = "#ffb88a", v = { { k = "bubble", tx = "YOU_LOOK_THIN._HAVE_TWELVE_MORE.", c = "ffb88a" }, { k = "glyphs", tx = "♥", c = "ff7ab8", mode = "rise", n = 12, r = 5 } } },
+	{ first = true, id = "x_smores", name = "Campfire S'mores", a = "id:marshmallow", b = "id:falo", s = "heal", p = { r = 12, amt = 7, time = 7 }, c = "#ffe8d0", v = { { k = "bubble", tx = "GOLDEN..._BROWN..._AAAND_IT'S_ON_FIRE.", c = "ffe8d0" }, { k = "smoke", c = "ffffff", c2 = "c0a080", n = 8, r = 3 } } },
+	{ first = true, id = "x_spicy_breath", name = "Spicy Breath", a = "id:drago,id:dinosauro", b = "id:peperoncino,id:caramella_piccante,id:spray_al_peperoncino", s = "rain", p = { r = 14, n = 10, dmg = 7, look = "flame", fx = "fire" }, c = "#ff3a1a", v = { { k = "label", tx = "TOO_HOT!", c = "ff3a1a", size = 1.5 }, { k = "flash", c = "ff6a2a", r = 25 } } },
+	{ first = true, id = "x_tearjerker", name = "Tearjerker", a = "id:cipolla", b = "id:coltello", s = "cloud", p = { r = 10, time = 5, dmg = 3, status = "blind" }, c = "#f0e8ff", v = { { k = "bubble", tx = "I'M_NOT_CRYING,_IT'S_THE_ONION.", c = "c9a0ff" }, { k = "glyphs", tx = "°,", c = "9fe3ff", mode = "rain", n = 20, r = 6, on = "enemies" } } },
+	{ first = true, id = "x_brunch", name = "Brunch Mode", a = "id:avocado", b = "id:toast", s = "heal", p = { r = 11, amt = 7, time = 6 }, c = "#9ac43a", v = { { k = "bubble", tx = "THAT'LL_BE_TWELVE_COINS,_PLEASE.", c = "9ac43a" }, { k = "label", tx = "BRUNCH!", c = "9ac43a" } } },
+	{ first = true, id = "x_royal_tea", name = "Royal Tea", a = "id:regina", b = "id:te,id:teiera", s = "shield", p = { amt = 1.8, time = 8, heal = 40 }, c = "#c6865a", v = { { k = "bubble", tx = "PINKY_UP,_PEASANTS.", c = "ffcf3a" }, { k = "smoke", c = "ffffff", c2 = "e8d8c0", n = 6, r = 3 } } },
+	{ first = true, id = "x_seagull", name = "Seagull Heist", a = "id:gabbiano", b = "id:patatine,id:hot_dog,id:hamburger", s = "eat", p = { heal = 50, power = 1.4, time = 8 }, c = "#f0f0f0", v = { { k = "label", tx = "FINDERS_KEEPERS!_SQUAWK!", c = "f0f0f0", size = 1.3 }, { k = "props", mode = "cube", c = "ffd23c", n = 10, size = 0.4 } } },
+	{ first = true, id = "x_statue_duty", name = "Statue Duty", a = "id:piccione", b = "id:statua", s = "status", p = { r = 12, st = "blind", time = 2, dmg = 5 }, c = "#9aa0aa", v = { { k = "bubble", tx = "NOTHING_PERSONAL,_SIR.", c = "9aa0aa" }, { k = "glyphs", tx = "•", c = "ffffff", mode = "rain", n = 18, r = 6, on = "enemies" } } },
+	{ first = true, id = "x_turkey", name = "Not Today, Oven", a = "id:tacchino", b = "id:forno", s = "stampede", p = { len = 32, w = 4, dmg = 18, knock = 55 }, c = "#a0603a", v = { { k = "bubble", tx = "NOPE._NOPE._NOPE._NOPE.", c = "a0603a" }, { k = "props", mode = "wedge", c = "a0603a", c2 = "e3262b", n = 10, size = 0.5 } } },
+	{ first = true, id = "x_carrot_crunch", name = "Carrot Crunch", a = "id:coniglio,id:cavallo", b = "id:carota", s = "eat", p = { heal = 50, power = 1.4, time = 8 }, c = "#ff8a1c", v = { { k = "bubble", tx = "FIBER_IS_MY_SECRET_WEAPON.", c = "ff8a1c" }, { k = "label", tx = "NOM_NOM!", c = "ff8a1c" } } },
+	{ first = true, id = "x_nose_job", name = "Nose Job", a = "id:pupazzo_di_neve", b = "id:carota", s = "bless", p = { heal = 80, power = 1.5, time = 10 }, c = "#eef6ff", v = { { k = "bubble", tx = "AT_LAST..._I_CAN_SMELL_VICTORY.", c = "eef6ff" }, { k = "label", tx = "SNIFF!", c = "ff8a1c" } } },
+	{ first = true, id = "x_picnic_raid", name = "Picnic Raid", a = "id:orso", b = "id:cestino_picnic,id:tavolo_da_picnic", s = "eat", p = { heal = 90, power = 1.5, time = 10 }, c = "#8a5a2b", v = { { k = "bubble", tx = "THIS_BASKET_HAD_MY_NAME_ON_IT.", c = "8a5a2b" }, { k = "props", mode = "ball", c = "e33b2e", c2 = "ffd23c", n = 12, size = 0.5 } } },
+	{ first = true, id = "x_ant_army", name = "Ant Army", a = "id:formica", b = "id:cestino_picnic,id:tavolo_da_picnic,id:cestino_della_nonna", s = "clone", p = { n = 3, hp = 15, dmg = 5, life = 8, scale = 0.5 }, c = "#5a2a1a", v = { { k = "bubble", tx = "WE_BROUGHT_THE_WHOLE_COLONY.", c = "5a2a1a" }, { k = "glyphs", tx = "•••", c = "3a1a0a", mode = "swirl", n = 20, r = 6 } } },
+	{ first = true, id = "x_trash_panda", name = "Trash Panda", a = "id:procione", b = "id:bidone_carrellato,id:sacco_della_spazzatura,id:cestino", s = "jackpot", p = { n = 8, dmg = 6, coins = 4 }, c = "#6a6a72", v = { { k = "bubble", tx = "ONE_RACCOON'S_TRASH_IS..._ALSO_MY_TRASH.", c = "a0a0aa" }, { k = "props", mode = "cube", c = "6a6a72", c2 = "9ac43a", n = 12, size = 0.5 } } },
+	{ first = true, id = "x_espresso_sloth", name = "Espresso Sloth", a = "id:bradipo", b = "id:caffe", s = "stampede", p = { len = 34, w = 4, dmg = 20, knock = 55 }, c = "#6b3e26", v = { { k = "bubble", tx = "I..._CAN..._SEE..._SOUNDS!", c = "a08060" }, { k = "label", tx = "WHEEEE!", c = "6b3e26", size = 1.4 } } },
+
+	-- animali buffi
+	{ first = true, id = "x_head_sand", name = "Head in the Sand", a = "id:struzzo", b = "id:sabbia", s = "shield", p = { amt = 2, time = 8, heal = 20 }, c = "#e8c88a", v = { { k = "bubble", tx = "IF_I_CAN'T_SEE_THEM,_THEY_CAN'T_SEE_ME.", c = "e8c88a" }, { k = "smoke", c = "e8c88a", c2 = "c0a060", n = 8, r = 4 } } },
+	{ first = true, id = "x_whack_mole", name = "Whack-a-Mole", a = "id:martello", b = "id:talpa", s = "burst", p = { r = 12, dmg = 16, knock = 30, up = 40 }, c = "#8a5a3a", v = { { k = "count", n = 3, tx = "WHACK!", c = "ffd23c", c2 = "8a5a3a" }, { k = "label", tx = "BONK!", c = "8a5a3a", on = "enemies" } } },
+	{ first = true, id = "x_vanity", name = "Vanity Fair", a = "id:pavone", b = "id:specchio", s = "status", p = { r = 14, st = "charm", time = 2.5, dmg = 5 }, c = "#2bb0a0", v = { { k = "bubble", tx = "WHO_IS_THIS_GORGEOUS_BIRD?", c = "2bb0a0" }, { k = "sparkle", c = "2bb0a0", c2 = "3d6fd6", n = 22 } } },
+	{ first = true, id = "x_fish_bike", name = "Fish on a Bike", a = "id:pesce,id:pesce_rosso", b = "id:bicicletta,id:monoruota", s = "stampede", p = { len = 32, w = 4, dmg = 18, knock = 50 }, c = "#ff9a2a", v = { { k = "bubble", tx = "WHO_SAID_I_DIDN'T_NEED_ONE?", c = "ff9a2a" }, { k = "label", tx = "DING_DING!", c = "ffffff" } } },
+	{ first = true, id = "x_night_owl", name = "Night Owl", a = "id:gufo", b = "id:libro", s = "bless", p = { heal = 60, power = 1.4, time = 10 }, c = "#8b6a3e", v = { { k = "bubble", tx = "HOO_KNEW?_I_DID._I_READ_IT.", c = "8b6a3e" }, { k = "glyphs", tx = "?!", c = "ffd23c", mode = "orbit", n = 12, r = 5 } } },
+	{ first = true, id = "x_pigs_fly", name = "When Pigs Fly", a = "id:maiale", b = "id:ali", s = "launch", p = { r = 14, up = 130, dmg = 16 }, c = "#ffaac0", v = { { k = "bubble", tx = "OINK!_I_TOLD_YOU_ONE_DAY!", c = "ffaac0" }, { k = "label", tx = "IMPOSSIBLE!", c = "ffffff", on = "enemies" } } },
+	{ first = true, id = "x_mud_spa", name = "Mud Spa", a = "id:maiale,id:ippopotamo", b = "id:fango", s = "heal", p = { r = 12, amt = 8, time = 7 }, c = "#7a5a3a", v = { { k = "bubble", tx = "AAAH._PURE_LUXURY.", c = "ffaac0" }, { k = "smoke", c = "7a5a3a", c2 = "5a3a1a", n = 10, r = 5 } } },
+	{ first = true, id = "x_double_alarm", name = "Double Alarm", a = "id:gallo", b = "id:sveglia", s = "status", p = { r = 15, st = "stun", time = 1.5, dmg = 8 }, c = "#e3262b", v = { { k = "label", tx = "COCK-A-DOODLE-BEEP!", c = "e3262b", size = 1.4 }, { k = "shake", r = 35, size = 1.2, dur = 1 } } },
+	{ first = true, id = "x_five_minutes", name = "Five More Minutes", a = "id:sveglia", b = "id:letto,id:cuscino", s = "status", p = { r = 13, st = "sleep", time = 2.5, dmg = 0 }, c = "#c9c9ff", v = { { k = "count", n = 5, tx = "SNOOZE", c = "c9c9ff", c2 = "ffffff" }, { k = "bubble", tx = "FIIIVE_MORE_MINUTES...", c = "c9c9ff" } } },
+	{ first = true, id = "x_lost_sock", name = "The Lost Sock", a = "id:lavatrice", b = "id:calzino,id:calzino_rosso_bucato", s = "banish", p = { r = 8, dmg = 12 }, c = "#9fe3ff", v = { { k = "bubble", tx = "WHERE_DO_THEY_EVEN_GO?", c = "9fe3ff" }, { k = "glitch", c = "9fe3ff", c2 = "ffffff", dur = 1 } } },
+	{ first = true, id = "x_boxing_roo", name = "Boxing Day", a = "id:canguro", b = "id:sacco_boxe", s = "burst", p = { r = 12, dmg = 20, knock = 70 }, c = "#c0392b", v = { { k = "label", tx = "POW!_POW!", c = "c0392b", size = 1.5 }, { k = "shake", r = 30, size = 1.4, dur = 0.8 } } },
+	{ first = true, id = "x_glow_up", name = "Glow Up", a = "id:bruco", b = "id:bozzolo", s = "hatch", p = { item = "farfalla", hp = 50, scale = 0.8, life = 12, atk = "fly" }, c = "#ff9ae8", v = { { k = "label", tx = "GLOW_UP!", c = "ff9ae8", size = 1.4 }, { k = "sparkle", c = "ff9ae8", c2 = "9ae8ff", n = 24 } } },
+	{ first = true, id = "x_jar_of_stars", name = "Jar of Stars", a = "id:lucciola", b = "id:barattolo_per_insetti,id:barattoli", s = "heal", p = { r = 11, amt = 6, time = 7 }, c = "#e8ff6b", v = { { k = "sparkle", c = "e8ff6b", c2 = "ffffff", n = 26 }, { k = "bubble", tx = "NIGHT-LIGHT_MODE:_ON.", c = "e8ff6b" } } },
+	{ first = true, id = "x_wool_storm", name = "Wool Storm", a = "id:forbici", b = "id:pecora", s = "cloud", p = { r = 10, time = 5, dmg = 3, status = "blind" }, c = "#ffffff", v = { { k = "props", mode = "ball", c = "ffffff", c2 = "f0f0f0", n = 20, size = 0.6 }, { k = "bubble", tx = "BRRR._BIT_DRAFTY_NOW.", c = "ffffff" } } },
+	{ first = true, id = "x_counting_sheep", name = "Counting Sheep", a = "id:pecora", b = "id:nuvola,id:letto", s = "status", p = { r = 14, st = "sleep", time = 2.5, dmg = 0 }, c = "#e8e8ff", v = { { k = "count", n = 3, tx = "Zzz...", c = "e8e8ff", c2 = "c9c9ff" }, { k = "glyphs", tx = "Zz", c = "c9c9ff", mode = "rise", n = 14, on = "enemies" } } },
+	{ first = true, id = "x_harvest", name = "Harvest Time", a = "id:contadino", b = "id:trattore", s = "stampede", p = { len = 34, w = 5, dmg = 22, knock = 60 }, c = "#3a9a3a", v = { { k = "bubble", tx = "BEEP_BEEP!_FRESH_VEGGIES_COMING_THROUGH!", c = "3a9a3a" }, { k = "props", mode = "ball", c = "ff8a1c", c2 = "5fbf3a", n = 12, size = 0.5 } } },
+	{ first = true, id = "x_echo_cave", name = "Echo Cave", a = "id:pipistrello", b = "id:grotta", s = "clone", p = { n = 3, hp = 20, dmg = 6, life = 8, scale = 0.6 }, c = "#4a3a5a", v = { { k = "label", tx = "ECHO..._echo..._echo...", c = "c8b0ff" }, { k = "ring", c = "c8b0ff", c2 = "4a3a5a", n = 4, r = 10 } } },
+	{ first = true, id = "x_top_shelf", name = "Top Shelf", a = "id:giraffa", b = "id:albero", s = "eat", p = { heal = 60, power = 1.4, time = 8 }, c = "#e8b04a", v = { { k = "bubble", tx = "THE_GOOD_LEAVES_ARE_ALWAYS_UP_TOP.", c = "e8b04a" }, { k = "props", mode = "wedge", c = "5fbf3a", n = 12, size = 0.5 } } },
+	{ first = true, id = "x_hive_mind", name = "Hive Mind", a = "id:alveare", b = "id:ape", s = "swarm", p = { n = 4, hp = 8, dmg = 5, life = 8, scale = 0.6 }, c = "#ffcf1a", v = { { k = "bubble", tx = "BZZ._WE_ARE_ONE._BZZ.", c = "ffcf1a" }, { k = "glyphs", tx = "⬡", c = "ffcf1a", c2 = "1a1a1a", mode = "orbit", n = 16, r = 6 } } },
+	{ first = true, id = "x_dentist", name = "Open Wide", a = "id:dentista", b = "id:caramellina,id:caramella_piccante,id:mela_caramellata,id:dente", s = "banish", p = { r = 10, dmg = 14 }, c = "#bfefff", v = { { k = "bubble", tx = "THIS_WON'T_HURT._MUCH.", c = "bfefff" }, { k = "label", tx = "DING!", c = "ffffff" } } },
+	{ first = true, id = "x_art_heist", name = "Art Heist", a = "id:ladro", b = "id:museo,id:statua", s = "jackpot", p = { n = 10, dmg = 6, coins = 6 }, c = "#3a3a4a", v = { { k = "bubble", tx = "I'M_JUST_HERE_FOR_THE_GIFT_SHOP.", c = "3a3a4a" }, { k = "spot", c = "fff3a0", r = 4, dur = 2 } } },
+	{ first = true, id = "x_mad_science", name = "Mad Science", a = "id:scienziato", b = "id:pozione,id:vulcano_bicarbonato", s = "chain", p = { r = 14, dmg = 11, jumps = 4 }, c = "#6bff9a", v = { { k = "bubble", tx = "FOR_SCIENCE!_PROBABLY.", c = "6bff9a" }, { k = "glyphs", tx = "⚗✦", c = "6bff9a", c2 = "c04bff", mode = "burst", n = 18, r = 6 } } },
+	{ first = true, id = "x_downhill", name = "Downhill Rush", a = "id:sciatore", b = "id:montagna", s = "stampede", p = { len = 36, w = 5, dmg = 22, knock = 65 }, c = "#eef6ff", v = { { k = "bubble", tx = "BRAKES?_WHAT_BRAKES?", c = "3d6fd6" }, { k = "glyphs", tx = "❄", c = "ffffff", mode = "swirl", n = 22, r = 6 } } },
+	{ first = true, id = "x_ice_palace", name = "Ice Palace", a = "id:pinguino,id:orso_polare", b = "id:igloo", s = "shield", p = { amt = 1.8, time = 8, heal = 40 }, c = "#cfefff", v = { { k = "bubble", tx = "COZY._ONLY_MINUS_FORTY_INSIDE.", c = "cfefff" }, { k = "glyphs", tx = "❄", c = "ffffff", mode = "orbit", n = 14, r = 6 } } },
+	{ first = true, id = "x_polar_snack", name = "Polar Snack", a = "id:orso_polare", b = "id:foca,id:tricheco", s = "pounce", p = { dmg = 32, kill = 70 }, c = "#f4f8ff", v = { { k = "label", tx = "SNACK_TIME!", c = "f4f8ff", size = 1.4 }, { k = "bubble", tx = "ARF?!_ARF_ARF!", c = "6f8aa0" } } },
+	{ first = true, id = "x_noble_steed", name = "Noble Steed", a = "id:cavaliere", b = "id:cavallo", s = "stampede", p = { len = 34, w = 5, dmg = 24, knock = 60 }, c = "#c0c0d0", v = { { k = "label", tx = "CHAAARGE!", c = "c0c0d0", size = 1.5 }, { k = "shake", r = 35, size = 1.3, dur = 1 } } },
+	{ first = true, id = "x_wire_transfer", name = "Wire Transfer", a = "id:hacker", b = "id:banca,id:salvadanaio,id:cassaforte", s = "jackpot", p = { n = 10, dmg = 6, coins = 7 }, c = "#3dff6b", v = { { k = "screen", tx = "TRANSFER_100%_BALANCE_$$$_COMPLETE_OOPS", c = "3dff6b", dur = 2 }, { k = "label", tx = "KA-CHING!", c = "ffd23c" } } },
+	{ first = true, id = "x_smoke_bomb", name = "Smoke Bomb", a = "id:guerriero_ninja,id:ninja_ombra", b = "id:fumo", s = "status", p = { r = 13, st = "blind", time = 2, dmg = 8 }, c = "#3a3a44", v = { { k = "smoke", c = "dcdce6", c2 = "6a6a7a", n = 14, r = 6 }, { k = "label", tx = "POOF!_GONE.", c = "3a3a44" } } },
+	{ first = true, id = "x_lion_tamer", name = "Lion Tamer", a = "id:domatore", b = "id:leone,id:tigre", s = "bless", p = { heal = 80, power = 1.5, time = 10 }, c = "#e0a030", v = { { k = "bubble", tx = "GOOD_KITTY._VERY_LARGE_KITTY.", c = "e0a030" }, { k = "label", tx = "HUP!", c = "ffffff" } } },
+
+	-- per etichetta (famiglie di comportamenti)
+	{ id = "x_g_space_snack", name = "Space Snack", a = "g:alien", b = "g:food", s = "eat", p = { heal = 60, power = 1.4, time = 8 }, c = "#7dff6b", v = { { k = "holo", tx = "EARTH_FOOD:_10/10", c = "7dff6b", mode = "ball" }, { k = "bubble", tx = "TAKE_ME_TO_YOUR_KITCHEN.", c = "7dff6b" } } },
+	{ id = "x_g_haunted_tech", name = "Haunted Tech", a = "g:ghost", b = "g:tech,g:screen,g:computer", s = "status", p = { r = 13, st = "confuse", time = 2.5, dmg = 7 }, c = "#c8b0ff", v = { { k = "glitch", c = "c8b0ff", c2 = "3dff6b", dur = 1.5 }, { k = "screen", tx = "BOO_BOO_BOO_I_SEE_YOU_404_BOO", c = "c8b0ff", dur = 2 } } },
+	{ id = "x_g_on_the_rocks", name = "On the Rocks", a = "g:ice,g:cold", b = "g:drink", s = "heal", p = { r = 11, amt = 6, time = 6 }, c = "#bfe9ff", v = { { k = "props", mode = "cube", c = "bfe9ff", c2 = "ffffff", n = 10, size = 0.5 }, { k = "label", tx = "CLINK!", c = "bfe9ff" } } },
+	{ id = "x_g_bird_feeder", name = "Bird Feeder", a = "g:bird", b = "g:seed,g:bread", s = "eat", p = { heal = 40, power = 1.3, time = 8 }, c = "#e3a33a", v = { { k = "label", tx = "PECK_PECK_PECK!", c = "e3a33a" }, { k = "props", mode = "ball", c = "e8c88a", n = 14, size = 0.3 } } },
+	{ id = "x_g_robo_rave", name = "Robo Rave", a = "g:robot", b = "g:music,g:party", s = "party", p = { r = 15, time = 3, heal = 35 }, c = "#3fd6ff", v = { { k = "bubble", tx = "BEEP_BOOP_DROP_THE_BASS.", c = "3fd6ff" }, { k = "ring", c = "3fd6ff", c2 = "c04bff", n = 5, r = 12 } } },
+	{ id = "x_g_shoulder_buddy", name = "Shoulder Buddy", a = "g:pirate", b = "g:bird", s = "clone", p = { n = 2, hp = 30, dmg = 7, life = 9, scale = 0.7 }, c = "#3fbf4a", v = { { k = "bubble", tx = "SQUAWK!_ARR!_SQUAWK!", c = "3fbf4a" }, { k = "glyphs", tx = "☠", c = "ffffff", mode = "rise", n = 10, r = 5 } } },
+	{ id = "x_g_sugar_ants", name = "Sugar Ants", a = "g:bug", b = "g:sweet,g:candy", s = "clone", p = { n = 3, hp = 15, dmg = 5, life = 8, scale = 0.5 }, c = "#ff9ad5", v = { { k = "bubble", tx = "SUGAR!_TELL_THE_OTHERS!", c = "ff9ad5" }, { k = "glyphs", tx = "•", c = "3a1a0a", mode = "swirl", n = 18, r = 5 } } },
 }
 ]]></ProtectedString>
         </Properties>
