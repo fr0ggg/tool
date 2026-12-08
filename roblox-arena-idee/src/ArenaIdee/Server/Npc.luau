@@ -105,6 +105,13 @@ function Npc.spawn(spec)
 	}
 	u.fly = u.atk == "fly"
 	u.hover = u.fly and 8 or 0
+	-- mossa firma dell'alleato (Server/Firme/<id>.npc)
+	local firma = spec.item and G.Firme and G.Firme[spec.item.id]
+	if firma and type(firma.npc) == "function" and u.team ~= "enemies" then
+		u.special = firma.npc
+		u.specialCd = firma.npcCd or 6
+		u.specialAt = G.now() + 1.5
+	end
 	if u.atk == "tank" then
 		u.speed = u.speed * 0.7
 	end
@@ -385,6 +392,16 @@ function Npc.think(u)
 		u.goal = tp
 	end
 	u.facing = G.flatDir(u.pos, tp)
+	if u.special and now >= (u.specialAt or 0) and d < 40 then
+		u.specialAt = now + (u.specialCd or 6)
+		local ok, w = pcall(u.special, u, t, d)
+		if not ok then
+			G.report("mossa firma dell'alleato " .. tostring(u.item and u.item.id), w)
+		else
+			u.cool = now + (type(w) == "number" and w or 1.2)
+			return
+		end
+	end
 	if now >= u.cool then
 		local fn = ATTACK[u.atk] or ATTACK.bite
 		local wait = fn(u, t, d)

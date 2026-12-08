@@ -16,8 +16,34 @@ local Players = game:GetService("Players")
 local Ideas = {}
 local G
 local Kinds = {}
+local Firme = {}
 
-function Ideas.init(g, kindsFolder)
+-- mosse firma degli oggetti stella (Server/Firme/<id>): vedi Server/Scena
+local function loadFirme(folder)
+	local n = 0
+	if not folder then
+		return n
+	end
+	for _, m in ipairs(folder:GetChildren()) do
+		if m:IsA("ModuleScript") then
+			local ok, f = pcall(require, m)
+			if ok and type(f) == "function" then
+				local ok2, mod = pcall(f, G, G.Scena)
+				if ok2 and type(mod) == "table" and (type(mod.use) == "function" or type(mod.npc) == "function") then
+					Firme[m.Name] = mod
+					n = n + 1
+				else
+					G.report("mossa firma " .. m.Name, mod)
+				end
+			else
+				G.report("mossa firma " .. m.Name, f)
+			end
+		end
+	end
+	return n
+end
+
+function Ideas.init(g, kindsFolder, firmeFolder)
 	G = g
 	for _, m in ipairs(kindsFolder:GetChildren()) do
 		if m:IsA("ModuleScript") then
@@ -35,6 +61,8 @@ function Ideas.init(g, kindsFolder)
 		end
 	end
 	G.Kinds = Kinds
+	G.Firme = Firme
+	G.FirmeCount = loadFirme(firmeFolder)
 	G.muzzle = Ideas.muzzle
 	G.handPos = Ideas.handPos
 	G.consume = Ideas.consume
@@ -195,7 +223,13 @@ end
 -- testo -> idea
 ---------------------------------------------------------------------
 function Ideas.chat(player, msg)
-	if type(msg) ~= "string" or string.sub(msg, 1, 1) == "/" then
+	if type(msg) ~= "string" then
+		return
+	end
+	if string.sub(msg, 1, 1) == "/" then
+		if G.Conteggi then
+			pcall(G.Conteggi.command, player, msg)
+		end
 		return
 	end
 	local prefix = G.Config.ChatPrefix or ""
@@ -241,6 +275,9 @@ function Ideas.submit(player, text)
 	end
 	Ideas.give(player, item)
 	G.stat(player, "Idee", 1)
+	if G.Conteggi then
+		G.Conteggi.add(item.id)
+	end
 	local msg = "Hai creato: " .. item.label
 	if r.mystery then
 		msg = "Idea misteriosa! Nessuno sa cosa fara'..."
@@ -452,7 +489,18 @@ function Ideas.use(player, idx, aimPos)
 		Ideas.equip(player)
 	end
 	item.ready = now + item.cd
-	local ok, err = pcall(kind.use, u, item, ps.aim, ps)
+	local firma = (not item.mystery) and Firme[item.id] or nil
+	local ok, err = true, nil
+	if firma and firma.use then
+		item.ready = now + item.cd * (firma.cdMul or 1)
+		ok, err = pcall(firma.use, u, item, ps.aim, ps)
+		if not ok then
+			G.report("mossa firma di " .. tostring(item.id), err)
+			ok, err = pcall(kind.use, u, item, ps.aim, ps)
+		end
+	else
+		ok, err = pcall(kind.use, u, item, ps.aim, ps)
+	end
 	if not ok then
 		G.report("uso di " .. tostring(item.id) .. " (" .. tostring(item.kind) .. ")", err)
 	end

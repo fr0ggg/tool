@@ -3078,6 +3078,175 @@ H.timestop = function(d)
 end
 
 -- uso di un oggetto: lo script principale anima il braccio; qui solo un piccolo bagliore alla mano
+-- ============================================================ cinema (mosse firma)
+-- dati: { shots = { { from = Vector3, at = Vector3, t = secondi, fov = numero }, ... }, title = "TESTO", c = Color3, bars = true }
+-- Arriva solo a chi ha usato l'oggetto. Senza shots mostra solo il titolo.
+local cineState = { conn = nil, gui = nil, token = nil }
+
+local function cineGui()
+	local player = state.player or Players.LocalPlayer
+	if not player then
+		return nil
+	end
+	local pg = player:FindFirstChildOfClass("PlayerGui") or player:FindFirstChild("PlayerGui")
+	if not pg then
+		return nil
+	end
+	local gui = pg:FindFirstChild("ArenaIdeeCinema")
+	if not gui then
+		gui = Instance.new("ScreenGui")
+		gui.Name = "ArenaIdeeCinema"
+		gui.ResetOnSpawn = false
+		gui.IgnoreGuiInset = true
+		gui.DisplayOrder = 50
+		local top = Instance.new("Frame")
+		top.Name = "Top"
+		top.BackgroundColor3 = BLACK
+		top.BorderSizePixel = 0
+		top.Size = UDim2.new(1, 0, 0, 0)
+		top.Parent = gui
+		local bottom = top:Clone()
+		bottom.Name = "Bottom"
+		bottom.AnchorPoint = Vector2.new(0, 1)
+		bottom.Position = UDim2.new(0, 0, 1, 0)
+		bottom.Parent = gui
+		local title = Instance.new("TextLabel")
+		title.Name = "Title"
+		title.BackgroundTransparency = 1
+		title.AnchorPoint = Vector2.new(0.5, 0.5)
+		title.Position = UDim2.new(0.5, 0, 0.78, 0)
+		title.Size = UDim2.new(0.8, 0, 0.1, 0)
+		title.Font = Enum.Font.FredokaOne
+		title.TextScaled = true
+		title.TextColor3 = WHITE
+		title.TextStrokeTransparency = 0
+		title.TextTransparency = 1
+		title.TextStrokeTransparency = 1
+		title.Text = ""
+		title.Parent = gui
+		gui.Parent = pg
+	end
+	return gui
+end
+
+local function cineRestore(camToo)
+	if cineState.conn then
+		cineState.conn:Disconnect()
+		cineState.conn = nil
+	end
+	local cam = Workspace.CurrentCamera
+	if cam and camToo then
+		cam.CameraType = Enum.CameraType.Custom
+		cam.FieldOfView = 70
+		local player = state.player or Players.LocalPlayer
+		local char = player and player.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if hum then
+			cam.CameraSubject = hum
+		end
+	end
+	local gui = cineState.gui
+	if gui then
+		local top, bottom = gui:FindFirstChild("Top"), gui:FindFirstChild("Bottom")
+		if top then
+			top.Size = UDim2.new(1, 0, 0, 0)
+		end
+		if bottom then
+			bottom.Size = UDim2.new(1, 0, 0, 0)
+		end
+	end
+end
+
+H.cine = function(d)
+	local gui = cineGui()
+	cineState.gui = gui
+	local token = {}
+	cineState.token = token
+	local shots = type(d.shots) == "table" and d.shots or nil
+	local valid = {}
+	if shots then
+		for i = 1, math.min(#shots, 6) do
+			local s = shots[i]
+			if type(s) == "table" and isVec(s.from) and isVec(s.at) then
+				valid[#valid + 1] = { from = s.from, at = s.at, t = math.clamp(num(s.t, 1), 0.2, 2.5), fov = math.clamp(num(s.fov, 60), 20, 100), to = isVec(s.to) and s.to or nil }
+			end
+		end
+	end
+	local total = 0
+	for i = 1, #valid do
+		total = total + valid[i].t
+	end
+	total = math.min(total, 4)
+	local titleTime = math.max(total, 1.6)
+	local title = gui and gui:FindFirstChild("Title")
+	local top = gui and gui:FindFirstChild("Top")
+	local bottom = gui and gui:FindFirstChild("Bottom")
+	if title then
+		title.Text = type(d.title) == "string" and d.title or ""
+		title.TextColor3 = typeof(d.c) == "Color3" and d.c or WHITE
+	end
+	local wasCam = cineState.camOn
+	if cineState.conn then
+		cineState.conn:Disconnect()
+		cineState.conn = nil
+	end
+	local cam = Workspace.CurrentCamera
+	local useCam = #valid > 0 and cam ~= nil
+	cineState.camOn = useCam or wasCam
+	if useCam then
+		cam.CameraType = Enum.CameraType.Scriptable
+	end
+	local t = 0
+	cineState.conn = RunService.RenderStepped:Connect(function(dt)
+		if cineState.token ~= token then
+			return
+		end
+		local ok = pcall(function()
+			t = t + dt
+			-- bande nere e titolo
+			local bars = (useCam and d.bars ~= false) and math.clamp(math.min(t / 0.25, (total - t) / 0.25), 0, 1) or 0
+			if top then
+				top.Size = UDim2.new(1, 0, 0.11 * bars, 0)
+				bottom.Size = UDim2.new(1, 0, 0.11 * bars, 0)
+			end
+			if title then
+				local a = math.clamp(math.min(t / 0.2, (titleTime - t) / 0.3), 0, 1)
+				title.TextTransparency = 1 - a
+				title.TextStrokeTransparency = 1 - a
+				title.Size = UDim2.new(0.8, 0, 0.1 + 0.02 * (1 - a), 0)
+			end
+			-- inquadrature
+			if useCam then
+				local acc = 0
+				for i = 1, #valid do
+					local s = valid[i]
+					if t <= acc + s.t or i == #valid then
+						local a = math.clamp((t - acc) / s.t, 0, 1)
+						local e = a * a * (3 - 2 * a)
+						local from = s.from
+						if s.to then
+							from = s.from:Lerp(s.to, e)
+						end
+						cam.CFrame = CFrame.lookAt(from, s.at)
+						cam.FieldOfView = s.fov
+						break
+					end
+					acc = acc + s.t
+				end
+			end
+		end)
+		if not ok or t >= math.max(total, titleTime) then
+			cineState.token = nil
+			if title then
+				title.TextTransparency = 1
+				title.TextStrokeTransparency = 1
+			end
+			cineRestore(cineState.camOn)
+			cineState.camOn = false
+		end
+	end)
+end
+
 H.use = function(d)
 	local m = d.model
 	if not alive(m) or busy() or not m:IsA("Model") then

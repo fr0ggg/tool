@@ -46,6 +46,11 @@ Config.BuildArena = true -- crea il pavimento e i bordi (spegnilo se usi una map
 Config.ArenaSize = 260
 Config.ArenaCenter = Vector3.new(0, 0, 0)
 
+-- mosse firma e statistiche
+Config.Cinematics = true -- le stelle A mostrano una breve cinematica a chi le usa (max una ogni 15 s)
+Config.CountIdeas = true -- conta le voci piu' create (DataStore "ArenaIdeeConteggi"); comando "/topidee"
+Config.CountFlush = 60 -- ogni quanti secondi salvare i conteggi
+
 -- grafica
 Config.DamageNumbers = true
 Config.ReducedFlashing = false

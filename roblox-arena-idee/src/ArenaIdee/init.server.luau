@@ -86,6 +86,8 @@ local Ultimates = require(serverFolder.Ultimates)
 local Ideas = require(serverFolder.Ideas)
 local Waves = require(serverFolder.Waves)
 local Arena = require(serverFolder.Arena)
+local Scena = require(serverFolder.Scena)
+local Conteggi = require(serverFolder.Conteggi)
 
 G.Stats = Stats
 G.Models = Models
@@ -95,7 +97,11 @@ Projectiles.init(G)
 Npc.init(G)
 Ultimates.init(G)
 Arena.build(G)
-Ideas.init(G, serverFolder.Kinds)
+Scena.init(G)
+G.Scena = Scena
+Conteggi.init(G)
+G.Conteggi = Conteggi
+Ideas.init(G, serverFolder.Kinds, serverFolder:FindFirstChild("Firme"))
 Waves.init(G)
 
-print(string.format("[ArenaIdee] pronto: %d voci nell'archivio, %d modificatori, %d ultimate", #G.Archivio.Items, #G.Archivio.Mods, #G.Archivio.Ults))
+print(string.format("[ArenaIdee] pronto: %d voci nell'archivio, %d modificatori, %d ultimate, %d mosse firma", #G.Archivio.Items, #G.Archivio.Mods, #G.Archivio.Ults, G.FirmeCount or 0))
