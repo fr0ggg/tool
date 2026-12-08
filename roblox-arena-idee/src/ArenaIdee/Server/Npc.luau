@@ -506,6 +506,18 @@ function Npc.think(u)
 		end
 		local o = ownerUnit(u)
 		u.goal = o and G.pos(o) + Vector3.new(4, 0, 4) or nil
+		-- anche chi cura puo' avere una mossa della firma (angelo, fata...)
+		local sp = u.special
+		if sp and t and now >= (sp.next or 0) then
+			local d = (G.pos(t) - u.pos).Magnitude - (t.radius or 1)
+			if d <= (sp.range or 40) then
+				sp.next = now + (sp.every or 3)
+				local ok, res = pcall(sp.fn, u, t, d, G)
+				if not ok then
+					G.report("firma " .. tostring(u.item and u.item.id), res)
+				end
+			end
+		end
 		return
 	end
 	if not t then
