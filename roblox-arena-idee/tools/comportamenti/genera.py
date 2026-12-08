@@ -112,7 +112,7 @@ def parse_actions(s):
             if "=" in t:
                 k, v = t.split("=", 1)
                 # testi e colori restano testo ("01" non deve diventare 1, "000000" non deve diventare 0)
-                a[1][k] = v if k in ("tx", "c", "c2", "mode", "k", "on", "an", "cs", "ws", "s") else parse_val(v)
+                a[1][k] = v if (k in ("tx", "c", "c2", "mode", "on", "an", "cs", "ws", "s") or (k == "k" and a[0] == "show")) else parse_val(v)
         acts.append(a)
     return acts
 
