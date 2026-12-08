@@ -77,6 +77,12 @@ Design: `DESIGN_PVP.md` · Stato traguardi: `ROADMAP.md`.
 - `tools/sim/play.js` è il vecchio banco (slot/ondate): rotto, usare `pvp.js`.
 - Gli NPC sopra il vuoto usano il pavimento di riserva (non cadono).
 
+## Archivio meme (traguardo 11)
+`Shared/Archivio/Oggetti/46_Meme.luau`: 14 voci con nomi generici nostri (slenderman → Faceless
+Stalker, skibidi → Dancing Toilet, siren head → Loudspeaker Giant, herobrine → Hollow Eyed Miner,
+backrooms → Yellow Rooms, brainrot, 6 7, sigma, mewing, ohio, fanum tax, tung tung, mothman, obby).
+"loch ness" aggiunto come sinonimo del mostro già esistente (etichetta ora "Lake Monster").
+Folklore (yeti, kraken, lupo mannaro...) era già in archivio. Provato in sim (0 errori), non provato in Studio.
+
 ## Prossimo passo
-Traguardo 11 (archivio meme/folklore con nomi generici), poi resto del 7 (negozio Mosse, Diario,
-DataStore con ripiego di sessione).
+Resto del 7: negozio Mosse, Diario, DataStore con ripiego di sessione.
