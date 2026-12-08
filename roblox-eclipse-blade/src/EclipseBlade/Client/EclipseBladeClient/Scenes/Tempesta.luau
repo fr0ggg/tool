@@ -53,10 +53,6 @@ local function stageCF(ctx, pos)
 	return CFrame.new(pos) * ctx.stage.Rotation
 end
 
-local function ground(ctx, pos)
-	return Vector3.new(pos.X, ctx.groundY + 0.15, pos.Z)
-end
-
 -- bianco / menta / turchese a rotazione
 local function windColor(ctx, i)
 	local k = i % 4

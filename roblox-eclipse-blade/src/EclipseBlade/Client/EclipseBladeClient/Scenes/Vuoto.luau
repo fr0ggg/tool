@@ -655,14 +655,13 @@ end
 -- due dita tracciano un filo nell'aria
 function Scene.fingerLine(ctx, ev)
 	local B = ctx.move.Beats
-	local down = K.dir(ctx, 0, -1, 0)
 	tracer(ctx, {
 		t0 = ev.t, t1 = B.rift0 + 0.02, kill = B.rift0 + 0.08, width = 0.05, step = 0.12,
 		getPos = function()
 			local hand = ctx.rigA.rightHand()
 			if hand then
 				-- la punta delle dita, non il polso
-				return hand.Position + hand.CFrame:VectorToWorldSpace(Vector3.new(0, -0.45, 0)) + down * 0
+				return hand.Position + hand.CFrame:VectorToWorldSpace(Vector3.new(0, -0.45, 0))
 			end
 			return nil
 		end,
