@@ -169,7 +169,7 @@
     function frame(parts, yaw, pitch, opts = {}) {
       const b = bounds(parts);
       const d = b.radius / Math.tan((20 * Math.PI) / 180) * 1.05;
-      const pos = [b.center[0] + Math.sin(yaw) * Math.cos(pitch) * d, b.center[1] + Math.sin(pitch) * d, b.center[2] + Math.cos(yaw) * Math.cos(pitch) * d];
+      const pos = [b.center[0] + Math.sin(yaw) * Math.cos(pitch) * d, b.center[1] + Math.sin(pitch) * d, b.center[2] - Math.cos(yaw) * Math.cos(pitch) * d]; // camera sul lato -Z: si vede il davanti
       setCamera(pos, b.center, 40);
       draw(parts, Object.assign({ groundY: 0, groundSize: Math.max(4, Math.ceil(b.radius * 1.5)) }, opts));
       return b;

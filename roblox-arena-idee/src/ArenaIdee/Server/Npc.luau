@@ -20,6 +20,8 @@ local THINK = 0.25 -- secondi tra un "pensiero" e l'altro
 local GRAV = 110
 local npcs = {}
 
+local healthBar, onHp
+
 function Npc.init(g)
 	G = g
 	G.spawnNpc = Npc.spawn
@@ -30,10 +32,14 @@ function Npc.init(g)
 		return Npc.ownedBy(p)
 	end
 	G.npcs = npcs
+	G.healthBar = function(u)
+		u.onHp = onHp
+		healthBar(u)
+	end
 	G.step(Npc.update, "npc")
 end
 
-local function healthBar(u)
+function healthBar(u)
 	local root = u.root
 	local bb = Instance.new("BillboardGui")
 	bb.Name = "Bar"
@@ -57,7 +63,7 @@ local function healthBar(u)
 	u.barFill = fill
 end
 
-local function onHp(u)
+function onHp(u)
 	if u.barFill then
 		u.barFill.Size = UDim2.new(math.clamp(u.hp / math.max(1, u.maxHp), 0, 1), 0, 1, 0)
 	end

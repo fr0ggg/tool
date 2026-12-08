@@ -17,6 +17,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
 local G = {}
+local zoneStepProxy -- impostato in fondo al file
 
 G.units = {}
 G.unitByModel = {}
@@ -55,6 +56,7 @@ function G.init(shared, remotes, config)
 		G.Folders[names[i]] = f
 	end
 
+	G.step(zoneStepProxy, "zone")
 	RunService.Heartbeat:Connect(G.tick)
 end
 
@@ -844,5 +846,154 @@ function G.aimDir(u, aim, from)
 	end
 	return d.Unit
 end
+
+
+-- trascina un'unita' di "delta" studs (forze continue: calamite, vortici, risucchi)
+function G.pull(u, delta)
+	if not u or not u.alive or u.isBuild or u.anchoredKnock then
+		return
+	end
+	if u.player then
+		u.pullAcc = (u.pullAcc or Vector3.new()) + delta
+		local now = G.now()
+		if (u.pullSent or 0) + 0.2 <= now then
+			local dt = now - (u.pullSent or (now - 0.2))
+			u.pullSent = now
+			G.Remotes.Motion:FireClient(u.player, "push", u.pullAcc / math.clamp(dt, 0.1, 0.5))
+			u.pullAcc = Vector3.new()
+		end
+	elseif u.isNpc then
+		u.pos = G.ground(u.pos + Vector3.new(delta.X, 0, delta.Z))
+		if delta.Y > 0.05 and not u.airborne then
+			u.vel = Vector3.new(0, delta.Y * 30, 0)
+			u.airborne = true
+		end
+	end
+end
+
+-- direzione con un po' di dispersione (gradi)
+function G.spread(dir, deg)
+	if not deg or deg <= 0 then
+		return dir
+	end
+	local r = math.rad(deg)
+	local cf = CFrame.lookAt(Vector3.new(), dir) * CFrame.Angles((math.random() - 0.5) * r, (math.random() - 0.5) * r, 0)
+	return cf.LookVector
+end
+
+-- velocita' per arrivare in "t" secondi a "to" con gravita' g
+function G.arcVel(from, to, t, g)
+	local d = to - from
+	return Vector3.new(d.X / t, d.Y / t + 0.5 * g * t, d.Z / t)
+end
+
+---------------------------------------------------------------------
+-- ZONE: aree che fanno qualcosa ogni tot secondi (aure, scie, nuvole, pozze)
+--   G.zone({ owner, pos, r, time, every, dmg, heal, fx, follow (unita'), visual (Part), onTick(z), onEnd(z) })
+---------------------------------------------------------------------
+local zones = {}
+function G.zone(z)
+	z.t = 0
+	z.every = z.every or 0.5
+	z.acc = z.every
+	z.fx = z.fx or {}
+	zones[#zones + 1] = z
+	if z.visual then
+		z.visual.Parent = G.Folders.Effects
+		if z.visual:GetAttribute("Disc") then
+			z.rot = CFrame.Angles(0, 0, math.rad(90))
+		end
+	end
+	return z
+end
+
+function G.endZone(z)
+	if z.dead then
+		return
+	end
+	z.dead = true
+	if z.onEnd then
+		pcall(z.onEnd, z)
+	end
+	if z.visual then
+		z.visual:Destroy()
+	end
+end
+
+local function zoneStep(dt)
+	local keep = {}
+	for i = 1, #zones do
+		local z = zones[i]
+		if not z.dead then
+			z.t = z.t + dt
+			if z.follow then
+				if z.follow.alive then
+					z.pos = G.pos(z.follow) - Vector3.new(0, z.follow.isPlayer and 2.5 or 0, 0)
+				else
+					G.endZone(z)
+				end
+			end
+			if not z.dead and z.visual then
+				z.visual.CFrame = CFrame.new(z.pos + (z.offset or Vector3.new())) * (z.rot or CFrame.new())
+			end
+			z.acc = z.acc + dt
+			if not z.dead and z.acc >= z.every then
+				z.acc = 0
+				if z.onTick then
+					local ok, err = pcall(z.onTick, z)
+					if not ok then
+						G.report("zona", err)
+					end
+				else
+					local team = z.owner and z.owner.team or "none"
+					if z.heal then
+						local list = G.allies(team, z.pos, z.r)
+						for k = 1, #list do
+							G.heal(list[k].u, z.heal, z.owner)
+						end
+					end
+					if z.dmg and z.dmg > 0 then
+						local list = G.targets(team, z.pos, z.r)
+						for k = 1, #list do
+							G.damage(z.owner, list[k].u, z.dmg, { fx = z.fx, pos = G.pos(list[k].u), noChain = true, knock = z.knock })
+						end
+					end
+				end
+			end
+			if z.t >= z.time then
+				G.endZone(z)
+			end
+		end
+		if not z.dead then
+			keep[#keep + 1] = z
+		end
+	end
+	zones = keep
+end
+
+-- una sfera/disco trasparente per mostrare una zona
+function G.zonePart(r, color, shape, transp)
+	local p = Instance.new("Part")
+	p.Name = "Zone"
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Material = Enum.Material.ForceField
+	p.Color = color or Color3.fromRGB(255, 255, 255)
+	p.Transparency = transp or 0.2
+	if shape == "disc" then
+		p.Shape = Enum.PartType.Cylinder
+		p.Size = Vector3.new(0.4, r * 2, r * 2)
+		p:SetAttribute("Disc", true)
+	else
+		p.Shape = Enum.PartType.Ball
+		p.Size = Vector3.new(r * 2, r * 2, r * 2)
+	end
+	return p
+end
+
+zoneStepProxy = zoneStep
 
 return G

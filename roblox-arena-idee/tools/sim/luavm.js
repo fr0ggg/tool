@@ -1126,6 +1126,14 @@ function installStdlib(vm, host) {
   G.tostring = (a) => [tostr(a[0])];
   G.tonumber = (a) => {
     const v = a[0];
+    if (a[1] !== undefined && a[1] !== null) {
+      const base = Number(a[1]);
+      if (typeof v !== 'string' && typeof v !== 'number') return [undefined];
+      const str = String(v).trim().toLowerCase();
+      const digits = '0123456789abcdefghijklmnopqrstuvwxyz'.slice(0, base);
+      if (!str || ![...str].every((ch) => digits.includes(ch))) return [undefined];
+      return [parseInt(str, base)];
+    }
     if (typeof v === 'number') return [v];
     if (typeof v === 'string' && v.trim() !== '' && !isNaN(Number(v))) return [Number(v)];
     return [undefined];

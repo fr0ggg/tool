@@ -969,4 +969,860 @@ function R.cabinet(k, p)
 	end
 end
 
+-- ======================================================================= SCREEN
+function R.screen(k, p)
+	local v = pick(p, { "tv", "computer", "laptop", "phone", "tablet", "console" })
+	if v == "tv" then
+		k:box({ 4.2, 2.5, 0.16 }, { 0, 1.8, 0 }, nil, "nero")
+		k:box({ 3.95, 2.25, 0.04 }, { 0, 1.8, -0.1 }, nil, "azzurro", "Neon")
+		k:box({ 1.2, 0.5, 0.04 }, { 0.9, 1.0, -0.13 }, nil, "verde_chiaro", "Neon")
+		k:box({ 0.3, 0.55, 0.2 }, { 0, 0.32, 0.05 }, nil, "grigio_scuro")
+		k:box({ 1.8, 0.1, 0.8 }, { 0, 0.05, 0 }, nil, "grigio_scuro")
+		k:box({ 0.12, 0.06, 0.04 }, { 1.85, 0.6, -0.09 }, nil, "rosso", "Neon")
+	elseif v == "computer" then
+		k:box({ 2.6, 1.6, 0.12 }, { 0, 1.55, 0 }, nil, "grigio_scuro")
+		k:box({ 2.4, 1.4, 0.04 }, { 0, 1.55, -0.07 }, nil, "blu", "Neon")
+		k:box({ 1.2, 0.8, 0.02 }, { -0.3, 1.65, -0.09 }, nil, "bianco", "Neon")
+		k:box({ 2.4, 0.12, 0.02 }, { 0, 0.91, -0.09 }, nil, "grigio_chiaro")
+		k:box({ 0.2, 0.7, 0.15 }, { 0, 0.4, 0.1 }, nil, "grigio_scuro")
+		k:box({ 1.0, 0.08, 0.6 }, { 0, 0.04, 0.1 }, nil, "grigio_scuro")
+		k:box({ 2.0, 0.08, 0.6 }, { 0, 0.04, -0.85 }, nil, "grigio")
+		k:box({ 1.85, 0.04, 0.45 }, { 0, 0.09, -0.85 }, nil, "grigio_scuro")
+		k:box({ 0.2, 0.08, 0.3 }, { 1.35, 0.04, -0.85 }, nil, "grigio")
+		k:box({ 0.8, 1.9, 1.8 }, { 2.0, 0.95, 0.2 }, nil, 1)
+		k:box({ 0.06, 0.15, 0.15 }, { 2.0, 1.6, -0.71 }, nil, "verde", "Neon")
+		k:box({ 0.5, 0.06, 0.04 }, { 2.0, 1.3, -0.71 }, nil, "nero")
+	elseif v == "laptop" then
+		k:box({ 1.8, 0.1, 1.2 }, { 0, 0.05, 0 }, nil, 1, "Metal")
+		k:box({ 1.6, 0.03, 0.55 }, { 0, 0.11, 0.15 }, nil, "nero")
+		k:box({ 0.5, 0.02, 0.3 }, { 0, 0.105, -0.35 }, nil, "grigio_scuro")
+		local lid = k:at({ 0, 0.1, 0.58 }, { 15, 0, 0 })
+		lid:box({ 1.8, 1.15, 0.06 }, { 0, 0.575, 0 }, nil, 1, "Metal")
+		lid:box({ 1.65, 1.0, 0.02 }, { 0, 0.6, -0.04 }, nil, "azzurro", "Neon")
+		lid:box({ 0.6, 0.35, 0.02 }, { 0.3, 0.7, -0.05 }, nil, "bianco", "Neon")
+	elseif v == "phone" then
+		k:box({ 0.8, 0.12, 0.5 }, { 0, 0.06, 0 }, nil, "grigio_scuro")
+		local ph = k:at({ 0, 0.1, 0.05 }, { 12, 0, 0 })
+		ph:box({ 0.66, 1.3, 0.08 }, { 0, 0.65, 0 }, nil, 1)
+		ph:box({ 0.6, 1.16, 0.02 }, { 0, 0.66, -0.05 }, nil, "blu_notte", "Neon")
+		local ic = { "rosso", "verde", "giallo", "azzurro", "fucsia", "arancione" }
+		for i = 0, 5 do
+			ph:box({ 0.12, 0.12, 0.02 }, { -0.16 + (i % 3) * 0.16, 1.0 - math.floor(i / 3) * 0.2, -0.06 }, nil, ic[i + 1], "Neon")
+		end
+		ph:cyl(0.02, 0.06, { 0, 1.22, -0.05 }, { 90, 0, 0 }, "nero")
+		ph:box({ 0.15, 0.15, 0.03 }, { -0.18, 1.1, 0.05 }, nil, "nero")
+	elseif v == "tablet" then
+		local tb = k:at({ 0, 0, 0 }, { 14, 0, 0 })
+		tb:box({ 1.9, 1.3, 0.07 }, { 0, 0.67, 0 }, nil, 1)
+		tb:box({ 1.7, 1.12, 0.02 }, { 0, 0.67, -0.045 }, nil, "azzurro", "Neon")
+		tb:box({ 0.7, 0.45, 0.02 }, { -0.35, 0.8, -0.055 }, nil, "bianco", "Neon")
+		tb:box({ 0.6, 0.3, 0.02 }, { 0.45, 0.45, -0.055 }, nil, "giallo", "Neon")
+		tb:cyl(0.02, 0.06, { 0.9, 0.67, -0.045 }, { 90, 0, 0 }, "nero")
+		k:box({ 1.0, 0.9, 0.05 }, { 0, 0.42, 0.42 }, { -30, 0, 0 }, 2)
+	elseif v == "console" then
+		k:box({ 0.5, 1.6, 1.3 }, { 0, 0.85, 0.2 }, nil, "nero")
+		k:box({ 0.12, 1.75, 1.4 }, { -0.31, 0.88, 0.2 }, nil, 1)
+		k:box({ 0.12, 1.75, 1.4 }, { 0.31, 0.88, 0.2 }, nil, 1)
+		k:box({ 0.06, 1.5, 0.04 }, { 0, 0.85, -0.46 }, nil, "neon_blu", "Neon")
+		k:box({ 0.9, 0.06, 0.6 }, { 0, 0.03, 0.2 }, nil, "grigio_scuro")
+		-- controller davanti
+		local c = k:at({ 0.2, 0.12, -1.0 }, { 0, -15, 0 })
+		c:box({ 0.7, 0.16, 0.35 }, { 0, 0, 0 }, nil, 1)
+		c:ball(0.32, { -0.35, -0.02, 0.08 }, 1)
+		c:ball(0.32, { 0.35, -0.02, 0.08 }, 1)
+		c:cyl(0.08, 0.12, { -0.15, 0.1, 0.05 }, nil, "nero")
+		c:cyl(0.08, 0.12, { 0.15, 0.1, 0.05 }, nil, "nero")
+		c:box({ 0.12, 0.04, 0.12 }, { -0.32, 0.09, -0.05 }, nil, "grigio_scuro")
+		c:ball(0.08, { 0.32, 0.09, -0.08 }, "rosso")
+	end
+end
+
+-- ======================================================================= TOILET
+function R.toilet(k, p)
+	local v = pick(p, { "toilet", "bathtub", "sink", "shower" })
+	local w = "bianco"
+	if v == "toilet" then
+		k:cyl(0.9, 0.8, { 0, 0.45, -0.1 }, nil, w)
+		k:cyl(0.5, 1.4, { 0, 1.1, -0.3 }, nil, w)
+		k:cyl(0.12, 1.5, { 0, 1.41, -0.3 }, nil, 1)
+		k:cyl(0.05, 1.1, { 0, 1.48, -0.3 }, nil, "acqua", nil, 0.2)
+		k:box({ 1.4, 1.3, 0.1 }, { 0, 2.05, 0.45 }, { -6, 0, 0 }, 1)
+		k:box({ 1.6, 1.3, 0.6 }, { 0, 2.0, 0.85 }, nil, w)
+		k:box({ 1.7, 0.12, 0.7 }, { 0, 2.7, 0.85 }, nil, w)
+		k:cyl(0.06, 0.3, { 0, 2.78, 0.85 }, nil, "argento", "Metal")
+		k:box({ 0.8, 0.6, 0.6 }, { 0, 1.0, 0.45 }, nil, w)
+	elseif v == "bathtub" then
+		k:box({ 5, 0.3, 2.6 }, { 0, 0.55, 0 }, nil, w)
+		k:box({ 5, 1.4, 0.25 }, { 0, 1.2, -1.18 }, nil, w)
+		k:box({ 5, 1.4, 0.25 }, { 0, 1.2, 1.18 }, nil, w)
+		k:box({ 0.25, 1.4, 2.6 }, { -2.38, 1.2, 0 }, nil, w)
+		k:box({ 0.25, 1.4, 2.6 }, { 2.38, 1.2, 0 }, nil, w)
+		k:box({ 5.2, 0.12, 0.35 }, { 0, 1.95, -1.18 }, nil, 1)
+		k:box({ 5.2, 0.12, 0.35 }, { 0, 1.95, 1.18 }, nil, 1)
+		k:box({ 4.5, 0.9, 2.1 }, { 0, 1.15, 0 }, nil, "acqua", nil, 0.35)
+		for sx = -1, 1, 2 do
+			for sz = -1, 1, 2 do
+				k:ball(0.45, { sx * 2.1, 0.22, sz * 1.0 }, "oro", "Metal")
+			end
+		end
+		k:cyl(0.8, 0.15, { 2.35, 2.3, 0 }, nil, "argento", "Metal")
+		k:box({ 0.6, 0.12, 0.12 }, { 2.1, 2.65, 0 }, nil, "argento", "Metal")
+		k:ball(0.5, { -1.0, 1.65, -0.3 }, "bianco")
+		k:ball(0.4, { -0.6, 1.65, 0.2 }, "bianco")
+		k:ball(0.35, { 0.8, 1.65, 0.4 }, "giallo")
+	elseif v == "sink" then
+		k:cyl(1.9, 0.55, { 0, 0.95, 0.1 }, nil, w)
+		k:cyl(0.2, 0.9, { 0, 0.1, 0.1 }, nil, w)
+		k:box({ 2.2, 0.45, 1.5 }, { 0, 2.1, 0 }, nil, w)
+		k:cyl(0.06, 1.3, { 0, 2.33, -0.1 }, nil, "grigio_chiaro")
+		k:cyl(0.05, 0.15, { 0, 2.36, -0.1 }, nil, "grigio_scuro")
+		k:cyl(0.5, 0.14, { 0, 2.55, 0.6 }, nil, "argento", "Metal")
+		k:box({ 0.12, 0.12, 0.45 }, { 0, 2.78, 0.42 }, nil, "argento", "Metal")
+		k:cyl(0.15, 0.18, { -0.4, 2.4, 0.6 }, nil, "rosso")
+		k:cyl(0.15, 0.18, { 0.4, 2.4, 0.6 }, nil, "azzurro")
+		k:box({ 2.0, 1.6, 0.1 }, { 0, 3.6, 0.8 }, nil, "vetro", "Glass")
+		k:box({ 2.2, 1.8, 0.06 }, { 0, 3.6, 0.86 }, nil, 1)
+	elseif v == "shower" then
+		k:box({ 3, 0.25, 3 }, { 0, 0.12, 0 }, nil, w)
+		k:cyl(0.05, 0.3, { 0, 0.26, 0 }, nil, "grigio_scuro")
+		k:box({ 3, 6, 0.15 }, { 0, 3.1, 1.45 }, nil, 1)
+		k:box({ 0.15, 6, 3 }, { -1.45, 3.1, 0 }, nil, 1)
+		k:box({ 0.06, 5.5, 2.9 }, { 1.45, 2.95, 0 }, nil, "vetro", "Glass")
+		k:box({ 1.5, 5.5, 0.06 }, { 0.72, 2.95, -1.45 }, nil, "vetro", "Glass")
+		k:box({ 0.1, 0.8, 0.1 }, { 0.15, 3.0, -1.52 }, nil, "argento", "Metal")
+		k:cyl(4.6, 0.12, { 0, 3.0, 1.3 }, nil, "argento", "Metal")
+		k:box({ 0.12, 0.12, 0.9 }, { 0, 5.3, 0.9 }, nil, "argento", "Metal")
+		k:cyl(0.12, 0.7, { 0, 5.2, 0.45 }, nil, "argento", "Metal")
+		for i = 0, 3 do
+			k:box({ 0.04, 3.2, 0.04 }, { -0.2 + (i % 2) * 0.35, 3.4, 0.3 + math.floor(i / 2) * 0.25 }, nil, "acqua", "Neon", 0.5)
+		end
+		k:cyl(0.12, 0.3, { -0.8, 2.5, 1.3 }, { 90, 0, 0 }, "argento", "Metal")
+	end
+end
+
+-- ========================================================================= LAMP
+function R.lamp(k, p)
+	local v = pick(p, { "floor", "desk", "lava", "disco", "chandelier" })
+	if v == "floor" then
+		k:cyl(0.15, 1.3, { 0, 0.075, 0 }, nil, 2, "Metal")
+		k:cyl(4.0, 0.12, { 0, 2.1, 0 }, nil, 2, "Metal")
+		stack(k, 0, 3.8, 0, { { 0.4, 1.8 }, { 0.4, 1.55 }, { 0.4, 1.3 } }, 1, "Fabric")
+		k:ball(0.5, { 0, 3.95, 0 }, "luce", "Neon")
+		k:light({ 0, 4.0, 0 }, "luce", 14, 1.5)
+	elseif v == "desk" then
+		k:cyl(0.16, 1.1, { 0, 0.08, 0.3 }, nil, 1, "Metal")
+		k:ball(0.25, { 0, 0.2, 0.3 }, 2, "Metal")
+		k:box({ 0.12, 1.4, 0.12 }, { 0, 0.85, 0.5 }, { 18, 0, 0 }, 1, "Metal")
+		k:ball(0.22, { 0, 1.52, 0.72 }, 2, "Metal")
+		k:box({ 0.12, 1.2, 0.12 }, { 0, 1.78, 0.25 }, { -60, 0, 0 }, 1, "Metal")
+		local h = k:at({ 0, 1.95, -0.3 }, { 35, 0, 0 })
+		h:cyl(0.35, 0.4, { 0, 0.05, 0 }, nil, 1, "Metal")
+		h:cyl(0.3, 0.65, { 0, -0.25, 0 }, nil, 1, "Metal")
+		h:cyl(0.06, 0.55, { 0, -0.41, 0 }, nil, "luce", "Neon")
+		k:light({ 0, 1.4, -0.5 }, "luce", 10, 1.5)
+	elseif v == "lava" then
+		stack(k, 0, 0, 0, { { 0.3, 0.9 }, { 0.3, 0.7 } }, 2, "Metal")
+		stack(k, 0, 0.6, 0, { { 0.25, 0.55 }, { 0.5, 0.65 }, { 0.4, 0.55 }, { 0.3, 0.45 } }, "vetro", "Glass")
+		k:cyl(1.4, 0.4, { 0, 1.3, 0 }, nil, 1, "Neon", 0.6)
+		k:ball(0.35, { 0.02, 0.85, 0 }, 3, "Neon")
+		k:ball(0.25, { -0.05, 1.35, 0.03 }, 3, "Neon")
+		k:ball(0.2, { 0.05, 1.75, 0 }, 3, "Neon")
+		stack(k, 0, 2.05, 0, { { 0.15, 0.5 }, { 0.15, 0.35 } }, 2, "Metal")
+		k:light({ 0, 1.3, 0 }, 3, 8, 1)
+	elseif v == "disco" then
+		for i = 0, 2 do
+			k:at({ 0, 0, 0 }, { 0, i * 120, 0 }):box({ 0.1, 1.8, 0.1 }, { 0, 0.8, -0.45 }, { -30, 0, 0 }, "grigio_scuro", "Metal")
+		end
+		k:cyl(2.6, 0.12, { 0, 2.6, 0 }, nil, "grigio_scuro", "Metal")
+		k:box({ 1.8, 0.1, 0.1 }, { 0, 3.9, 0 }, nil, "grigio_scuro", "Metal")
+		k:box({ 1.6, 0.8, 0.8 }, { 0, 4.25, 0 }, nil, "nero")
+		local lc = { "neon_rosso", "neon_verde", "neon_blu", "neon_giallo" }
+		for i = 1, 4 do
+			k:cyl(0.06, 0.32, { -0.6 + (i - 1) * 0.4, 4.25, -0.42 }, { 90, 0, 0 }, lc[i], "Neon")
+		end
+		k:ball(0.35, { 0, 4.8, 0 }, 1, "Neon")
+		k:light({ 0, 4.2, -1 }, "neon_rosa", 16, 2)
+		k:sparkles({ 0, 4.3, -0.5 }, "neon_viola")
+	elseif v == "chandelier" then
+		k:cyl(1.6, 0.1, { 0, 3.8, 0 }, nil, "grigio_scuro", "Metal")
+		k:cyl(0.12, 0.8, { 0, 4.65, 0 }, nil, 1, "Metal")
+		k:ball(0.8, { 0, 2.6, 0 }, 1, "Metal")
+		k:cyl(0.8, 0.3, { 0, 2.0, 0 }, nil, 1, "Metal")
+		k:ball(0.4, { 0, 1.5, 0 }, "vetro", "Glass")
+		for i = 0, 5 do
+			local a = k:at({ 0, 0, 0 }, { 0, i * 60, 0 })
+			a:box({ 0.1, 0.1, 1.5 }, { 0, 2.5, -0.85 }, nil, 1, "Metal")
+			a:cyl(0.12, 0.3, { 0, 2.6, -1.55 }, nil, 1, "Metal")
+			a:cyl(0.45, 0.14, { 0, 2.9, -1.55 }, nil, "crema")
+			a:ball(0.14, { 0, 3.2, -1.55 }, "fiamma", "Neon")
+		end
+		k:light({ 0, 2.8, 0 }, "fiamma", 16, 1.5)
+	end
+end
+
+-- ========================================================================= DOOR
+function R.door(k, p)
+	local v = pick(p, { "door", "gate", "portal_door" })
+	if v == "door" then
+		k:box({ 0.35, 7.3, 0.6 }, { -2.18, 3.65, 0 }, nil, 2, "Wood")
+		k:box({ 0.35, 7.3, 0.6 }, { 2.18, 3.65, 0 }, nil, 2, "Wood")
+		k:box({ 4.7, 0.35, 0.6 }, { 0, 7.3, 0 }, nil, 2, "Wood")
+		k:box({ 4, 7, 0.25 }, { 0, 3.55, 0 }, nil, 1, "Wood")
+		for sx = -1, 1, 2 do
+			k:box({ 1.4, 2.6, 0.06 }, { sx * 0.95, 5.0, -0.15 }, nil, 2, "Wood")
+			k:box({ 1.4, 2.6, 0.06 }, { sx * 0.95, 1.8, -0.15 }, nil, 2, "Wood")
+		end
+		k:ball(0.35, { -1.55, 3.4, -0.3 }, 3, "Metal")
+		k:box({ 0.3, 0.6, 0.06 }, { -1.55, 3.3, -0.15 }, nil, 3, "Metal")
+		k:box({ 4.6, 0.1, 1.0 }, { 0, 0.05, 0 }, nil, "pietra")
+	elseif v == "gate" then
+		for sx = -1, 1, 2 do
+			k:box({ 0.9, 6.2, 0.9 }, { sx * 3.05, 3.1, 0 }, nil, "pietra", "Brick")
+			k:box({ 1.1, 0.3, 1.1 }, { sx * 3.05, 6.35, 0 }, nil, "pietra_scura")
+			k:ball(0.7, { sx * 3.05, 6.75, 0 }, "pietra_scura")
+			k:box({ 2.5, 0.15, 0.12 }, { sx * 1.3, 0.8, 0 }, nil, 1, "Metal")
+			k:box({ 2.5, 0.15, 0.12 }, { sx * 1.3, 4.6, 0 }, nil, 1, "Metal")
+			k:box({ 0.15, 5.4, 0.15 }, { sx * 2.5, 2.9, 0 }, nil, 1, "Metal")
+			for i = 0, 3 do
+				local x = sx * (0.12 + i * 0.6)
+				local h = 5.0 + i * 0.2 * (1 - i / 4)
+				h = 5.6 - math.abs(i - 1.5) * 0.1 - i * 0.12
+				k:cyl(h, 0.1, { x, h / 2 + 0.2, 0 }, nil, 1, "Metal")
+				k:ball(0.22, { x, h + 0.25, 0 }, 3, "Metal")
+			end
+		end
+		k:box({ 0.2, 0.3, 0.2 }, { 0, 2.9, -0.1 }, nil, 3, "Metal")
+	elseif v == "portal_door" then
+		for sx = -1, 1, 2 do
+			k:box({ 0.9, 5.2, 0.9 }, { sx * 2.2, 2.6, 0 }, nil, "pietra_scura", "Slate")
+			k:box({ 1.2, 0.4, 1.2 }, { sx * 2.2, 0.2, 0 }, nil, "pietra", "Slate")
+			for i = 0, 2 do
+				k:box({ 0.3, 0.3, 0.05 }, { sx * 2.2, 1.6 + i * 1.2, -0.47 }, { 0, 0, 45 }, 3, "Neon")
+			end
+		end
+		for i = 0, 4 do
+			local a = -72 + i * 36
+			k:at({ 0, 5.2, 0 }, { 0, 0, a }):box({ 1.45, 0.9, 0.9 }, { 0, 2.2, 0 }, nil, "pietra_scura", "Slate")
+		end
+		k:box({ 3.5, 5.2, 0.2 }, { 0, 2.6, 0 }, nil, 1, "Neon", 0.25)
+		k:cyl(0.2, 3.5, { 0, 5.2, 0 }, { 90, 0, 0 }, 1, "Neon", 0.25)
+		ringZ(k, 8, 1.0, { 0, 3.6, -0.12 }, 0.14, 0.05, 3, "Neon")
+		k:ball(0.5, { 0, 3.6, -0.1 }, 3, "Neon")
+		k:sparkles({ 0, 3.6, -0.3 }, 3)
+		k:light({ 0, 3.6, -1 }, 1, 16, 2)
+	end
+end
+
+-- ======================================================================== CLOCK
+local function clockFace(k, c, d, ticks)
+	k:cyl(0.04, d, { c[1], c[2], c[3] }, { 90, 0, 0 }, "bianco")
+	for i = 0, ticks - 1 do
+		local big = (i % (ticks / 4)) == 0
+		local l = d * 0.08
+		if big then
+			l = d * 0.14
+		end
+		k:at(c, { 0, 0, i * 360 / ticks }):box({ d * 0.035, l, 0.04 }, { 0, d * 0.42 - l / 2, -0.03 }, nil, "nero")
+	end
+	k:at(c, { 0, 0, -60 }):box({ d * 0.05, d * 0.26, 0.03 }, { 0, d * 0.12, -0.06 }, nil, "nero")
+	k:at(c, { 0, 0, 30 }):box({ d * 0.035, d * 0.38, 0.03 }, { 0, d * 0.18, -0.08 }, nil, "nero")
+	k:cyl(0.06, d * 0.08, { c[1], c[2], c[3] - 0.1 }, { 90, 0, 0 }, "rosso")
+end
+
+function R.clock(k, p)
+	local v = pick(p, { "clock", "alarm", "grandfather", "hourglass", "watch" })
+	if v == "clock" then
+		k:cyl(0.3, 1.9, { 0, 1.15, 0 }, { 90, 0, 0 }, 1)
+		clockFace(k, { 0, 1.15, -0.16 }, 1.65, 12)
+		k:box({ 0.9, 0.2, 0.6 }, { 0, 0.1, 0 }, nil, 2)
+	elseif v == "alarm" then
+		k:cyl(0.5, 1.3, { 0, 0.95, 0 }, { 90, 0, 0 }, 1, "Metal")
+		clockFace(k, { 0, 0.95, -0.26 }, 1.1, 4)
+		for sx = -1, 1, 2 do
+			k:ball(0.5, { sx * 0.42, 1.65, 0 }, 3, "Metal")
+			k:cyl(0.1, 0.5, { sx * 0.42, 1.55, 0 }, { 0, 0, -sx * 35 }, 3, "Metal")
+			k:box({ 0.1, 0.4, 0.1 }, { sx * 0.45, 0.2, 0 }, { 0, 0, sx * 20 }, 2, "Metal")
+		end
+		k:box({ 0.06, 0.4, 0.06 }, { 0, 1.75, 0 }, nil, 2, "Metal")
+		k:ball(0.14, { 0, 1.95, 0 }, 2, "Metal")
+	elseif v == "grandfather" then
+		k:box({ 1.6, 0.9, 0.9 }, { 0, 0.45, 0 }, nil, 1, "Wood")
+		k:box({ 1.2, 1.9, 0.7 }, { 0, 1.85, 0 }, nil, 1, "Wood")
+		k:box({ 0.7, 1.5, 0.04 }, { 0, 1.85, -0.36 }, nil, "vetro", "Glass")
+		k:box({ 0.06, 1.1, 0.04 }, { 0, 2.0, -0.3 }, nil, "oro", "Metal")
+		k:cyl(0.06, 0.4, { 0, 1.4, -0.3 }, { 90, 0, 0 }, "oro", "Metal")
+		k:box({ 1.6, 1.3, 0.9 }, { 0, 3.45, 0 }, nil, 1, "Wood")
+		clockFace(k, { 0, 3.45, -0.47 }, 1.1, 12)
+		k:wedge({ 1.7, 0.6, 0.85 }, { 0.425, 4.4, 0 }, { 0, -90, 0 }, 2, "Wood")
+		k:wedge({ 1.7, 0.6, 0.85 }, { -0.425, 4.4, 0 }, { 0, 90, 0 }, 2, "Wood")
+		k:box({ 1.8, 0.15, 1.0 }, { 0, 4.12, 0 }, nil, 2, "Wood")
+	elseif v == "hourglass" then
+		k:cyl(0.15, 1.3, { 0, 0.075, 0 }, nil, 1, "Wood")
+		k:cyl(0.15, 1.3, { 0, 1.95, 0 }, nil, 1, "Wood")
+		for i = 0, 2 do
+			k:at({ 0, 0, 0 }, { 0, i * 120 + 30, 0 }):cyl(1.75, 0.1, { 0, 1.0, -0.55 }, nil, 1, "Wood")
+		end
+		k:ball(0.9, { 0, 0.58, 0 }, "vetro", "Glass")
+		k:ball(0.9, { 0, 1.42, 0 }, "vetro", "Glass")
+		k:cyl(0.3, 0.2, { 0, 1.0, 0 }, nil, "vetro", "Glass")
+		k:cyl(0.3, 0.7, { 0, 0.32, 0 }, nil, "sabbia", "Sand")
+		k:ball(0.4, { 0, 0.45, 0 }, "sabbia", "Sand")
+		k:ball(0.45, { 0, 1.3, 0 }, "sabbia", "Sand")
+		k:cyl(0.6, 0.04, { 0, 0.9, 0 }, nil, "sabbia")
+	elseif v == "watch" then
+		local c = { 0, 0.68, 0 }
+		for i = 0, 11 do
+			k:at(c, { i * 30, 0, 0 }):box({ 0.42, 0.34, 0.08 }, { 0, 0, -0.6 }, nil, 2, "Fabric")
+		end
+		k:cyl(0.2, 0.85, { 0, 0.68, -0.68 }, { 90, 0, 0 }, 1, "Metal")
+		k:cyl(0.04, 0.7, { 0, 0.68, -0.79 }, { 90, 0, 0 }, "bianco")
+		k:at(c, { 0, 0, 30 }):box({ 0.04, 0.3, 0.02 }, { 0, 0.13, -0.82 }, nil, "nero")
+		k:at(c, { 0, 0, -70 }):box({ 0.05, 0.2, 0.02 }, { 0, 0.09, -0.82 }, nil, "nero")
+		k:cyl(0.12, 0.1, { 0.46, 0.68, -0.68 }, { 0, 0, 90 }, 1, "Metal")
+	end
+end
+
+-- ========================================================================= BELL
+function R.bell(k, p)
+	local v = pick(p, { "bell", "cowbell", "gong" })
+	if v == "bell" then
+		for sx = -1, 1, 2 do
+			k:box({ 0.3, 3.0, 0.3 }, { sx * 1.3, 1.5, 0 }, nil, "legno_scuro", "Wood")
+			k:box({ 0.5, 0.2, 1.0 }, { sx * 1.3, 0.1, 0 }, nil, "legno_scuro", "Wood")
+		end
+		k:box({ 3.0, 0.3, 0.4 }, { 0, 3.0, 0 }, nil, "legno_scuro", "Wood")
+		local top = stack(k, 0, 0.55, 0, { { 0.15, 1.9 }, { 0.2, 1.65 }, { 0.3, 1.42 }, { 0.5, 1.28 }, { 0.3, 1.18 } }, 1, "Metal")
+		k:ball(1.18, { 0, top - 0.05, 0 }, 1, "Metal")
+		k:cyl(0.2, 0.3, { 0, top + 0.6, 0 }, nil, 1, "Metal")
+		k:cyl(0.12, 1.92, { 0, 0.82, 0 }, nil, 3, "Metal")
+		k:cyl(0.35, 0.08, { 0, 0.4, 0 }, nil, "grigio_scuro", "Metal")
+		k:ball(0.35, { 0, 0.25, 0 }, "grigio_scuro", "Metal")
+	elseif v == "cowbell" then
+		k:box({ 1.0, 0.5, 0.7 }, { 0, 0.55, 0 }, nil, 1, "Metal")
+		k:box({ 0.85, 0.45, 0.6 }, { 0, 1.0, 0 }, nil, 1, "Metal")
+		k:box({ 0.7, 0.3, 0.5 }, { 0, 1.35, 0 }, nil, 1, "Metal")
+		k:box({ 1.06, 0.1, 0.76 }, { 0, 0.35, 0 }, nil, 3, "Metal")
+		k:box({ 0.4, 0.4, 0.1 }, { 0, 1.7, 0 }, nil, "grigio_scuro", "Metal")
+		k:box({ 0.25, 0.9, 0.1 }, { -0.2, 2.1, 0 }, { 0, 0, -28 }, "cuoio", "Fabric")
+		k:box({ 0.25, 0.9, 0.1 }, { 0.2, 2.1, 0 }, { 0, 0, 28 }, "cuoio", "Fabric")
+		k:cyl(0.12, 0.3, { 0, 2.55, 0 }, { 90, 0, 0 }, "grigio_scuro", "Metal")
+		k:box({ 0.12, 0.3, 0.12 }, { 0, 0.2, 0 }, nil, "grigio_scuro", "Metal")
+		k:ball(0.25, { 0, 0.13, 0 }, "grigio_scuro", "Metal")
+	elseif v == "gong" then
+		for sx = -1, 1, 2 do
+			k:box({ 0.25, 3.4, 0.25 }, { sx * 1.7, 1.7, 0 }, nil, "rosso_scuro", "Wood")
+			k:box({ 0.4, 0.2, 1.2 }, { sx * 1.7, 0.1, 0 }, nil, "rosso_scuro", "Wood")
+			k:box({ 0.04, 0.5, 0.04 }, { sx * 0.6, 3.05, 0 }, nil, "nero")
+		end
+		k:box({ 4.0, 0.3, 0.35 }, { 0, 3.4, 0 }, nil, "rosso_scuro", "Wood")
+		k:cyl(0.1, 2.6, { 0, 1.75, 0 }, { 90, 0, 0 }, 1, "Metal")
+		k:cyl(0.14, 2.7, { 0, 1.75, 0.02 }, { 90, 0, 0 }, 2, "Metal")
+		k:cyl(0.2, 0.7, { 0, 1.75, -0.06 }, { 90, 0, 0 }, 3, "Metal")
+		k:box({ 0.08, 1.4, 0.08 }, { 1.3, 0.65, -0.6 }, { 0, 0, -18 }, "legno", "Wood")
+		k:ball(0.4, { 1.1, 1.3, -0.6 }, "rosso", "Fabric")
+	end
+end
+
+-- ========================================================================== KEY
+function R.key(k, p)
+	local v = pick(p, { "key", "lock", "padlock" })
+	if v == "key" then
+		ringZ(k, 10, 0.32, { 0, 1.25, 0 }, 0.12, 0.1, 1, "Metal")
+		k:box({ 0.14, 0.95, 0.1 }, { 0, 0.5, 0 }, nil, 1, "Metal")
+		k:cyl(0.08, 0.2, { 0, 0.88, 0 }, nil, 1, "Metal")
+		k:box({ 0.3, 0.12, 0.1 }, { 0.2, 0.08, 0 }, nil, 1, "Metal")
+		k:box({ 0.22, 0.1, 0.1 }, { 0.16, 0.3, 0 }, nil, 1, "Metal")
+		k:box({ 0.12, 0.08, 0.1 }, { 0.12, 0.45, 0 }, nil, 1, "Metal")
+		k:ball(0.14, { 0, 1.25, 0 }, 3, "Metal")
+	elseif v == "lock" then
+		k:box({ 1.0, 1.4, 0.35 }, { 0, 0.7, 0 }, nil, 1, "Metal")
+		k:box({ 0.7, 1.1, 0.05 }, { 0, 0.72, -0.19 }, nil, 3, "Metal")
+		k:cyl(0.06, 0.2, { 0, 0.62, -0.22 }, { 90, 0, 0 }, "nero")
+		k:box({ 0.08, 0.2, 0.06 }, { 0, 0.5, -0.22 }, nil, "nero")
+		k:cyl(0.25, 0.18, { 0, 1.0, -0.3 }, { 90, 0, 0 }, 3, "Metal")
+		k:box({ 0.6, 0.12, 0.12 }, { -0.25, 1.0, -0.42 }, nil, 3, "Metal")
+		k:box({ 0.35, 0.2, 0.2 }, { 0.6, 0.95, 0 }, nil, "argento", "Metal")
+		k:box({ 0.35, 0.12, 0.12 }, { 0.6, 0.55, 0 }, nil, "argento", "Metal")
+	elseif v == "padlock" then
+		k:box({ 1.0, 0.8, 0.35 }, { 0, 0.42, 0 }, nil, 1, "Metal")
+		k:box({ 1.04, 0.12, 0.38 }, { 0, 0.55, 0 }, nil, 3, "Metal")
+		k:cyl(0.06, 0.16, { 0, 0.32, -0.19 }, { 90, 0, 0 }, "nero")
+		k:box({ 0.06, 0.16, 0.05 }, { 0, 0.2, -0.19 }, nil, "nero")
+		k:cyl(0.45, 0.14, { -0.3, 1.02, 0 }, nil, "argento", "Metal")
+		k:cyl(0.45, 0.14, { 0.3, 1.02, 0 }, nil, "argento", "Metal")
+		for i = 0, 4 do
+			k:at({ 0, 1.24, 0 }, { 0, 0, -90 + i * 45 }):box({ 0.26, 0.14, 0.14 }, { 0, 0.3, 0 }, nil, "argento", "Metal")
+		end
+	end
+end
+
+-- ======================================================================== CROWN
+-- punta triangolare (due cunei) appoggiata in y, nel piano tangente a distanza r, all'angolo a
+local function spike(k, a, r, y, w, h, color, mat)
+	local s = k:at({ 0, 0, 0 }, { 0, a, 0 })
+	s:wedge({ 0.08, h, w / 2 }, { -w / 4, y + h / 2, -r }, { 0, 90, 0 }, color, mat)
+	s:wedge({ 0.08, h, w / 2 }, { w / 4, y + h / 2, -r }, { 0, -90, 0 }, color, mat)
+end
+
+-- corno curvo fatto di cilindri sempre piu' piccoli (side = 1 destra, -1 sinistra)
+local function horn(k, base, side, len, d, color, mat)
+	local s = k:at(base, { 0, 0, -side * 50 })
+	for i = 1, 4 do
+		local l = len / 4
+		s:cyl(l + 0.05, d, { 0, l / 2, 0 }, nil, color, mat)
+		s = s:at({ 0, l, 0 }, { 0, 0, side * 28 })
+		d = d * 0.75
+	end
+	s:ball(d, { 0, 0, 0 }, color, mat)
+end
+
+local function crownOn(k, y, r, color)
+	ring(k, 8, r, y + 0.18, 0.36, 0.1, color, "Metal")
+	for i = 0, 4 do
+		spike(k, i * 72, r, y + 0.36, 0.42, 0.45, color, "Metal")
+		k:at({ 0, 0, 0 }, { 0, i * 72, 0 }):ball(0.14, { 0, y + 0.86, -r }, color, "Metal")
+	end
+	local gc = { "rosso", "verde", "blu" }
+	for i = -1, 1 do
+		k:at({ 0, 0, 0 }, { 0, i * 36, 0 }):ball(0.16, { 0, y + 0.18, -r - 0.04 }, gc[i + 2], "Neon")
+	end
+end
+
+function R.crown(k, p)
+	local v = pick(p, { "crown", "tiara", "halo", "horns" })
+	if v == "crown" then
+		crownOn(k, 0, 0.62, 1)
+		k:ball(0.95, { 0, 0.3, 0 }, 2, "Fabric")
+		k:cyl(0.1, 0.25, { 0, 0.82, 0 }, nil, 1, "Metal")
+	elseif v == "tiara" then
+		for i = -2, 2 do
+			k:at({ 0, 0, 0 }, { 0, i * 25, 0 }):box({ 0.3, 0.12, 0.06 }, { 0, 0.1, -0.6 }, nil, 1, "Metal")
+		end
+		k:at({ 0, 0, 0 }, { 0, -62, 0 }):box({ 0.35, 0.1, 0.05 }, { 0, 0.06, -0.6 }, nil, 1, "Metal")
+		k:at({ 0, 0, 0 }, { 0, 62, 0 }):box({ 0.35, 0.1, 0.05 }, { 0, 0.06, -0.6 }, nil, 1, "Metal")
+		spike(k, 0, 0.6, 0.16, 0.36, 0.55, 1, "Metal")
+		spike(k, 25, 0.6, 0.16, 0.26, 0.32, 1, "Metal")
+		spike(k, -25, 0.6, 0.16, 0.26, 0.32, 1, "Metal")
+		spike(k, 48, 0.6, 0.14, 0.2, 0.18, 1, "Metal")
+		spike(k, -48, 0.6, 0.14, 0.2, 0.18, 1, "Metal")
+		k:ball(0.2, { 0, 0.42, -0.64 }, 3, "Neon")
+		k:at({ 0, 0, 0 }, { 0, 25, 0 }):ball(0.1, { 0, 0.32, -0.64 }, 3, "Neon")
+		k:at({ 0, 0, 0 }, { 0, -25, 0 }):ball(0.1, { 0, 0.32, -0.64 }, 3, "Neon")
+		k:ball(0.12, { 0, 0.8, -0.6 }, "bianco")
+		k:sparkles({ 0, 0.5, -0.6 }, 3)
+	elseif v == "halo" then
+		ring(k:at({ 0, 0.75, 0 }, { 18, 0, 0 }), 14, 0.62, 0, 0.1, 0.14, 1, "Neon")
+		k:light({ 0, 0.75, 0 }, 1, 8, 1.5)
+		k:sparkles({ 0, 0.75, 0 }, 1)
+	elseif v == "horns" then
+		ring(k, 10, 0.6, 0.1, 0.2, 0.08, 2, "Fabric")
+		horn(k, { 0.45, 0.15, 0 }, 1, 1.0, 0.3, 1)
+		horn(k, { -0.45, 0.15, 0 }, -1, 1.0, 0.3, 1)
+	end
+end
+
+-- ========================================================================== HAT
+function R.hat(k, p)
+	local v = pick(p, { "top", "cowboy", "wizard", "cap", "helmet", "chef", "pirate", "party", "beanie", "viking", "crown_hat" })
+	if v == "top" then
+		k:cyl(0.08, 2.0, { 0, 0.04, 0 }, nil, 1)
+		k:cyl(1.5, 1.3, { 0, 0.83, 0 }, nil, 1)
+		k:cyl(0.3, 1.33, { 0, 0.3, 0 }, nil, 2, "Fabric")
+	elseif v == "cowboy" then
+		k:cyl(0.08, 1.8, { 0, 0.15, 0 }, nil, 1, "Fabric")
+		k:box({ 0.6, 0.07, 1.6 }, { 1.05, 0.28, 0 }, { 0, 0, 28 }, 1, "Fabric")
+		k:box({ 0.6, 0.07, 1.6 }, { -1.05, 0.28, 0 }, { 0, 0, -28 }, 1, "Fabric")
+		k:box({ 1.5, 0.07, 0.5 }, { 0, 0.12, -1.0 }, { 8, 0, 0 }, 1, "Fabric")
+		k:box({ 1.5, 0.07, 0.5 }, { 0, 0.12, 1.0 }, { -8, 0, 0 }, 1, "Fabric")
+		k:cyl(0.75, 1.2, { 0, 0.55, 0 }, nil, 1, "Fabric")
+		k:cyl(0.2, 1.23, { 0, 0.3, 0 }, nil, 2, "Fabric")
+		k:wedge({ 1.2, 0.3, 0.6 }, { 0, 1.07, -0.3 }, nil, 1, "Fabric")
+		k:wedge({ 1.2, 0.3, 0.6 }, { 0, 1.07, 0.3 }, { 0, 180, 0 }, 1, "Fabric")
+		k:box({ 0.15, 0.15, 0.05 }, { 0, 0.3, -0.62 }, nil, 3, "Metal")
+	elseif v == "wizard" then
+		k:cyl(0.08, 1.4, { 0, 0.04, 0 }, nil, 1, "Fabric")
+		ring(k, 8, 0.85, 0.04, 0.08, 0.6, 1, "Fabric", 22.5)
+		local top = stack(k, 0, 0.08, 0, { { 0.35, 1.3 }, { 0.35, 1.1 }, { 0.35, 0.9 }, { 0.3, 0.7 }, { 0.3, 0.5 } }, 1, "Fabric")
+		local tip = k:at({ 0, top - 0.05, 0 }, { 0, 0, -35 })
+		tip:cyl(0.3, 0.36, { 0, 0.15, 0 }, nil, 1, "Fabric")
+		tip:cyl(0.25, 0.22, { 0, 0.42, 0 }, nil, 1, "Fabric")
+		tip:ball(0.2, { 0, 0.58, 0 }, 3, "Neon")
+		k:cyl(0.12, 1.33, { 0, 0.2, 0 }, nil, 2, "Fabric")
+		k:box({ 0.2, 0.2, 0.05 }, { 0.2, 0.9, -0.52 }, { -15, 0, 45 }, 3, "Neon")
+		k:box({ 0.14, 0.14, 0.05 }, { -0.25, 1.3, -0.4 }, { -15, 0, 45 }, 3, "Neon")
+		k:box({ 0.12, 0.12, 0.05 }, { 0.42, 0.5, -0.45 }, { -10, -30, 45 }, 3, "Neon")
+	elseif v == "cap" then
+		stack(k, 0, 0, 0, { { 0.3, 1.3 }, { 0.15, 1.18 }, { 0.12, 0.98 }, { 0.08, 0.66 } }, 1, "Fabric")
+		k:cyl(0.06, 0.12, { 0, 0.68, 0 }, nil, 1, "Fabric")
+		k:box({ 1.15, 0.06, 0.75 }, { 0, 0.08, -0.95 }, { -6, 0, 0 }, 2, "Fabric")
+		k:box({ 0.3, 0.2, 0.04 }, { 0, 0.32, -0.66 }, nil, 3)
+		k:box({ 0.5, 0.08, 0.06 }, { 0, 0.1, 0.65 }, nil, 2)
+	elseif v == "helmet" then
+		k:ball(1.6, { 0, 0.82, 0 }, 1)
+		k:cyl(0.16, 1.35, { 0, 0.08, 0 }, nil, "nero")
+		k:box({ 1.1, 0.45, 0.25 }, { 0, 0.92, -0.68 }, nil, "nero", "Glass")
+		k:box({ 1.0, 0.4, 0.3 }, { 0, 0.4, -0.62 }, nil, 1)
+		k:cyl(0.24, 1.63, { 0, 0.82, 0 }, { 0, 90, 90 }, 3)
+		k:box({ 0.5, 0.06, 0.05 }, { 0, 0.4, -0.78 }, nil, "grigio_scuro")
+	elseif v == "chef" then
+		k:cyl(0.45, 1.25, { 0, 0.225, 0 }, nil, "bianco", "Fabric")
+		for i = 0, 4 do
+			k:at({ 0, 0, 0 }, { 0, i * 72, 0 }):ball(0.75, { 0, 0.75, -0.4 }, "bianco", "Fabric")
+		end
+		k:ball(0.95, { 0, 0.95, 0 }, "bianco", "Fabric")
+		k:cyl(0.08, 1.27, { 0, 0.4, 0 }, nil, 3)
+	elseif v == "pirate" then
+		stack(k, 0, 0, 0, { { 0.45, 1.25 }, { 0.15, 1.05 }, { 0.1, 0.7 } }, 1, "Fabric")
+		for i = 0, 2 do
+			local s = k:at({ 0, 0, 0 }, { 0, 60 + i * 120, 0 })
+			s:box({ 1.9, 0.6, 0.08 }, { 0, 0.4, -0.62 }, { -18, 0, 0 }, 1, "Fabric")
+			s:box({ 1.9, 0.07, 0.1 }, { 0, 0.69, -0.72 }, { -18, 0, 0 }, 3, "Metal")
+		end
+		k:ball(0.3, { 0, 0.55, -0.62 }, "bianco")
+		k:box({ 0.45, 0.07, 0.04 }, { 0, 0.38, -0.66 }, { 0, 0, 35 }, "bianco")
+		k:box({ 0.45, 0.07, 0.04 }, { 0, 0.38, -0.66 }, { 0, 0, -35 }, "bianco")
+	elseif v == "party" then
+		local cols = { 1, 2, 1, 2, 1 }
+		local list = { { 0.28, 1.0 }, { 0.28, 0.8 }, { 0.28, 0.62 }, { 0.28, 0.44 }, { 0.28, 0.26 } }
+		local y = 0
+		for i = 1, 5 do
+			k:cyl(list[i][1], list[i][2], { 0, y + list[i][1] / 2, 0 }, nil, cols[i])
+			y = y + list[i][1]
+		end
+		k:ball(0.4, { 0, y + 0.12, 0 }, 3, "Fabric")
+		k:ball(0.12, { 0.3, 0.45, -0.3 }, 3)
+		k:ball(0.1, { -0.25, 0.75, -0.2 }, 3)
+	elseif v == "beanie" then
+		k:cyl(0.32, 1.36, { 0, 0.16, 0 }, nil, 2, "Fabric")
+		stack(k, 0, 0.32, 0, { { 0.25, 1.28 }, { 0.2, 1.14 }, { 0.15, 0.94 }, { 0.1, 0.64 } }, 1, "Fabric")
+		k:ball(0.5, { 0, 1.15, 0 }, 3, "Fabric")
+		k:box({ 0.3, 0.2, 0.04 }, { 0, 0.16, -0.69 }, nil, 3, "Fabric")
+	elseif v == "viking" then
+		stack(k, 0, 0, 0, { { 0.35, 1.4 }, { 0.22, 1.24 }, { 0.15, 1.0 }, { 0.1, 0.66 } }, 1, "Metal")
+		k:cyl(0.2, 1.44, { 0, 0.12, 0 }, nil, 2, "Metal")
+		k:box({ 0.2, 1.0, 0.12 }, { 0, 0.48, -0.68 }, nil, 2, "Metal")
+		k:box({ 0.12, 0.82, 1.4 }, { 0, 0.5, 0 }, nil, 2, "Metal")
+		horn(k, { 0.62, 0.45, 0 }, 1, 1.1, 0.32, "osso")
+		horn(k, { -0.62, 0.45, 0 }, -1, 1.1, 0.32, "osso")
+	elseif v == "crown_hat" then
+		crownOn(k, 0.12, 0.66, 3)
+		k:cyl(0.22, 1.5, { 0, 0.11, 0 }, nil, "bianco", "Fabric")
+		k:ball(1.2, { 0, 0.55, 0 }, 1, "Fabric")
+		k:cyl(0.14, 0.2, { 0, 1.18, 0 }, nil, 3, "Metal")
+		k:ball(0.22, { 0, 1.3, 0 }, 3, "Metal")
+	end
+end
+
+-- ========================================================================= SHOE
+-- scarpa base: punta verso -Z
+local function shoeBody(k, upper, sole, soleH)
+	k:box({ 0.78, soleH, 0.93 }, { 0, soleH / 2, 0.46 }, nil, sole)
+	k:box({ 0.78, soleH, 0.93 }, { 0, soleH / 2, -0.46 }, nil, sole)
+	k:cyl(soleH, 0.78, { 0, soleH / 2, -0.85 }, nil, sole)
+	k:box({ 0.72, 0.5, 1.0 }, { 0, soleH + 0.25, 0.4 }, nil, upper)
+	k:box({ 0.72, 0.28, 0.75 }, { 0, soleH + 0.14, -0.45 }, nil, upper)
+	k:cyl(0.28, 0.72, { 0, soleH + 0.14, -0.82 }, nil, upper)
+	k:wedge({ 0.72, 0.22, 0.5 }, { 0, soleH + 0.39, -0.35 }, nil, upper)
+	k:box({ 0.5, 0.04, 0.55 }, { 0, soleH + 0.5, 0.5 }, nil, "nero")
+end
+
+function R.shoe(k, p)
+	local v = pick(p, { "shoe", "boot", "sneaker", "heel", "skate", "flipper" })
+	if v == "shoe" then
+		shoeBody(k, 1, "nero", 0.1)
+		k:box({ 0.7, 0.18, 0.4 }, { 0, 0.09, 0.7 }, nil, "nero")
+		for i = 0, 2 do
+			k:box({ 0.4, 0.04, 0.05 }, { 0, 0.5 + i * 0.04, -0.4 + i * 0.13 }, { -24, 0, 0 }, 2)
+		end
+	elseif v == "boot" then
+		shoeBody(k, 1, "nero", 0.15)
+		k:box({ 0.74, 1.1, 0.85 }, { 0, 0.85, 0.42 }, nil, 1)
+		k:box({ 0.8, 0.22, 0.9 }, { 0, 1.42, 0.42 }, nil, 2)
+		k:box({ 0.7, 0.2, 0.4 }, { 0, 0.1, 0.7 }, nil, "nero")
+		k:box({ 0.06, 0.12, 0.3 }, { 0.38, 0.9, 0.2 }, nil, 3, "Metal")
+		k:box({ 0.76, 0.08, 0.86 }, { 0, 0.9, 0.42 }, nil, 2)
+	elseif v == "sneaker" then
+		shoeBody(k, 1, "bianco", 0.25)
+		k:cyl(0.12, 0.74, { 0, 0.31, -0.82 }, nil, "bianco")
+		k:box({ 0.5, 0.35, 0.12 }, { 0, 0.85, 0.05 }, { -20, 0, 0 }, 2)
+		for sx = -1, 1, 2 do
+			k:box({ 0.04, 0.12, 0.7 }, { sx * 0.37, 0.55, 0.15 }, { 30, 0, 0 }, 3)
+			k:box({ 0.04, 0.12, 0.5 }, { sx * 0.37, 0.48, 0.3 }, { 30, 0, 0 }, 3)
+		end
+		for i = 0, 2 do
+			k:box({ 0.45, 0.05, 0.06 }, { 0, 0.66 + i * 0.05, -0.4 + i * 0.14 }, { -24, 0, 0 }, "bianco")
+		end
+		k:box({ 0.3, 0.3, 0.1 }, { 0, 0.85, 0.92 }, nil, 3)
+	elseif v == "heel" then
+		k:box({ 0.5, 0.08, 0.7 }, { 0, 0.04, -0.55 }, nil, 2)
+		k:box({ 0.5, 0.08, 1.15 }, { 0, 0.48, 0.25 }, { -38, 0, 0 }, 2)
+		k:box({ 0.54, 0.1, 0.12 }, { 0, 0.55, 0.15 }, { -38, 0, 0 }, 1)
+		k:box({ 0.52, 0.28, 0.55 }, { 0, 0.18, -0.55 }, nil, 1)
+		k:wedge({ 0.52, 0.28, 0.35 }, { 0, 0.14, -1.0 }, { 0, 180, 0 }, 1)
+		k:box({ 0.52, 0.32, 0.14 }, { 0, 0.98, 0.72 }, { -10, 0, 0 }, 1)
+		k:box({ 0.06, 0.2, 0.7 }, { 0.26, 0.82, 0.4 }, { 30, 0, 0 }, 1)
+		k:box({ 0.06, 0.2, 0.7 }, { -0.26, 0.82, 0.4 }, { 30, 0, 0 }, 1)
+		k:cyl(0.82, 0.1, { 0, 0.41, 0.72 }, nil, 1)
+		k:ball(0.12, { 0, 0.32, -0.83 }, 3)
+	elseif v == "skate" then
+		shoeBody(k:at({ 0, 0.42, 0 }), 1, "grigio_scuro", 0.1)
+		k:box({ 0.74, 0.9, 0.85 }, { 0, 1.35, 0.42 }, nil, 1)
+		k:box({ 0.8, 0.15, 0.9 }, { 0, 1.85, 0.42 }, nil, 2)
+		k:box({ 0.4, 0.15, 1.6 }, { 0, 0.35, 0 }, nil, "argento", "Metal")
+		for sx = -1, 1, 2 do
+			for sz = -1, 1, 2 do
+				k:cyl(0.16, 0.42, { sx * 0.3, 0.21, sz * 0.6 }, { 0, 0, 90 }, 3)
+			end
+		end
+		k:cyl(0.25, 0.28, { 0, 0.3, -1.05 }, nil, "gomma")
+		for i = 0, 2 do
+			k:box({ 0.6, 0.05, 0.06 }, { 0, 1.1 + i * 0.25, -0.02 }, nil, "bianco")
+		end
+	elseif v == "flipper" then
+		k:box({ 0.8, 0.4, 0.9 }, { 0, 0.2, 0.6 }, nil, 1)
+		k:box({ 0.6, 0.05, 0.4 }, { 0, 0.41, 0.75 }, nil, "nero")
+		k:box({ 0.84, 0.3, 0.2 }, { 0, 0.32, 1.02 }, nil, 2)
+		k:box({ 0.9, 0.06, 0.6 }, { 0, 0.05, -0.1 }, nil, 1, nil, 0.1)
+		k:box({ 1.2, 0.06, 0.8 }, { 0, 0.04, -0.75 }, nil, 1, nil, 0.1)
+		k:box({ 1.45, 0.06, 0.7 }, { 0, 0.03, -1.45 }, nil, 1, nil, 0.1)
+		k:box({ 0.1, 0.12, 2.0 }, { 0.5, 0.08, -0.85 }, { 0, 8, 0 }, 2)
+		k:box({ 0.1, 0.12, 2.0 }, { -0.5, 0.08, -0.85 }, { 0, -8, 0 }, 2)
+	end
+end
+
+-- ====================================================================== CLOTHES
+local function stand(k, h)
+	k:cyl(0.12, 1.3, { 0, 0.06, 0 }, nil, "grigio_scuro", "Metal")
+	k:cyl(h, 0.12, { 0, h / 2, 0 }, nil, "grigio_scuro", "Metal")
+end
+
+local function head(k, y)
+	stand(k, y)
+	k:cyl(0.4, 0.45, { 0, y, 0 }, nil, "grigio_chiaro")
+	k:ball(1.2, { 0, y + 0.65, 0 }, "grigio_chiaro")
+end
+
+function R.clothes(k, p)
+	local v = pick(p, { "shirt", "cape", "armor", "jacket", "dress", "scarf", "belt", "glasses", "mask" })
+	if v == "shirt" then
+		stand(k, 2.0)
+		k:box({ 1.8, 1.7, 0.8 }, { 0, 1.95, 0 }, nil, 1, "Fabric")
+		k:box({ 0.6, 0.6, 0.72 }, { 1.12, 2.5, 0 }, { 0, 0, -35 }, 1, "Fabric")
+		k:box({ 0.6, 0.6, 0.72 }, { -1.12, 2.5, 0 }, { 0, 0, 35 }, 1, "Fabric")
+		k:box({ 0.62, 0.12, 0.74 }, { 1.27, 2.27, 0 }, { 0, 0, -35 }, 2, "Fabric")
+		k:box({ 0.62, 0.12, 0.74 }, { -1.27, 2.27, 0 }, { 0, 0, 35 }, 2, "Fabric")
+		k:cyl(0.06, 0.65, { 0, 2.8, 0 }, nil, 2, "Fabric")
+		k:box({ 0.6, 0.6, 0.04 }, { 0, 2.0, -0.41 }, { 0, 0, 45 }, 3)
+		k:box({ 1.82, 0.12, 0.82 }, { 0, 1.15, 0 }, nil, 2, "Fabric")
+	elseif v == "cape" then
+		stand(k, 2.9)
+		k:box({ 1.5, 0.22, 0.7 }, { 0, 2.8, 0 }, nil, 1, "Fabric")
+		k:box({ 1.5, 0.55, 0.08 }, { 0, 3.05, 0.4 }, { 15, 0, 0 }, 2, "Fabric")
+		k:box({ 1.9, 2.5, 0.08 }, { 0, 1.6, 0.5 }, { 6, 0, 0 }, 1, "Fabric")
+		k:box({ 1.8, 2.4, 0.04 }, { 0, 1.62, 0.44 }, { 6, 0, 0 }, 2, "Fabric")
+		k:box({ 0.08, 2.4, 0.7 }, { 1.0, 1.65, 0.15 }, { 6, 25, -6 }, 1, "Fabric")
+		k:box({ 0.08, 2.4, 0.7 }, { -1.0, 1.65, 0.15 }, { 6, -25, 6 }, 1, "Fabric")
+		k:ball(0.22, { 0.35, 2.75, -0.36 }, 3, "Metal")
+		k:ball(0.22, { -0.35, 2.75, -0.36 }, 3, "Metal")
+		k:box({ 0.6, 0.05, 0.04 }, { 0, 2.75, -0.38 }, nil, 3, "Metal")
+	elseif v == "armor" then
+		stand(k, 1.5)
+		k:box({ 1.6, 1.1, 0.8 }, { 0, 2.25, 0 }, nil, 1, "Metal")
+		k:box({ 0.75, 1.0, 0.75 }, { 0, 2.25, -0.15 }, { 0, 45, 0 }, 1, "Metal")
+		k:box({ 1.5, 0.25, 0.76 }, { 0, 1.6, 0 }, nil, 1, "Metal")
+		k:box({ 1.4, 0.25, 0.72 }, { 0, 1.38, 0 }, nil, 1, "Metal")
+		k:box({ 1.5, 0.15, 0.8 }, { 0, 1.2, 0 }, nil, 2, "Fabric")
+		k:ball(0.15, { 0, 1.2, -0.42 }, 3, "Metal")
+		for sx = -1, 1, 2 do
+			k:ball(0.85, { sx * 0.95, 2.7, 0 }, 1, "Metal")
+			k:cyl(0.12, 0.95, { sx * 0.95, 2.45, 0 }, nil, 2, "Metal")
+			k:box({ 0.6, 0.6, 0.08 }, { sx * 0.4, 0.88, -0.32 }, { 0, 0, sx * 6 }, 1, "Metal")
+		end
+		k:cyl(0.3, 0.7, { 0, 2.9, 0 }, nil, 2, "Metal")
+	elseif v == "jacket" then
+		stand(k, 1.2)
+		k:box({ 1.8, 1.9, 0.85 }, { 0, 2.0, 0 }, nil, 1, "Fabric")
+		k:box({ 0.5, 1.6, 0.05 }, { 0, 2.2, -0.44 }, nil, "bianco", "Fabric")
+		k:box({ 0.25, 0.9, 0.06 }, { 0.32, 2.45, -0.45 }, { 0, 0, -18 }, 2, "Fabric")
+		k:box({ 0.25, 0.9, 0.06 }, { -0.32, 2.45, -0.45 }, { 0, 0, 18 }, 2, "Fabric")
+		k:box({ 1.2, 0.4, 0.4 }, { 0, 2.95, 0.25 }, nil, 2, "Fabric")
+		for sx = -1, 1, 2 do
+			k:box({ 0.5, 1.8, 0.55 }, { sx * 1.12, 1.95, 0 }, { 0, 0, sx * 6 }, 1, "Fabric")
+			k:box({ 0.52, 0.2, 0.57 }, { sx * 1.2, 1.12, 0 }, { 0, 0, sx * 6 }, 2, "Fabric")
+			k:box({ 0.45, 0.06, 0.04 }, { sx * 0.55, 1.5, -0.44 }, nil, 2, "Fabric")
+			k:ball(0.1, { sx * 0.32, 1.6, -0.45 }, 3, "Metal")
+		end
+		k:ball(0.1, { 0.32, 1.9, -0.45 }, 3, "Metal")
+		k:ball(0.1, { -0.32, 1.9, -0.45 }, 3, "Metal")
+	elseif v == "dress" then
+		stand(k, 2.0)
+		k:box({ 1.2, 0.9, 0.7 }, { 0, 2.45, 0 }, nil, 1, "Fabric")
+		k:box({ 0.12, 0.45, 0.1 }, { 0.4, 3.1, 0 }, nil, 1, "Fabric")
+		k:box({ 0.12, 0.45, 0.1 }, { -0.4, 3.1, 0 }, nil, 1, "Fabric")
+		k:cyl(0.16, 1.15, { 0, 1.98, 0 }, nil, 3, "Fabric")
+		stack(k, 0, 0.3, 0, { { 0.4, 2.3 }, { 0.4, 2.0 }, { 0.4, 1.65 }, { 0.5, 1.25 } }, 1, "Fabric")
+		k:cyl(0.12, 2.32, { 0, 0.36, 0 }, nil, 2, "Fabric")
+		k:ball(0.3, { 0, 2.0, -0.58 }, 3, "Fabric")
+	elseif v == "scarf" then
+		stand(k, 1.8)
+		k:box({ 1.5, 0.7, 0.7 }, { 0, 2.1, 0 }, nil, "grigio_chiaro")
+		k:cyl(0.5, 0.45, { 0, 2.7, 0 }, nil, "grigio_chiaro")
+		k:ball(0.9, { 0, 3.3, 0 }, "grigio_chiaro")
+		ring(k, 8, 0.32, 2.62, 0.32, 0.18, 1, "Fabric")
+		k:box({ 0.35, 1.3, 0.12 }, { 0.18, 1.95, -0.45 }, { 0, 0, -6 }, 1, "Fabric")
+		k:box({ 0.35, 1.0, 0.12 }, { -0.22, 2.05, -0.5 }, { 0, 0, 10 }, 1, "Fabric")
+		k:box({ 0.37, 0.12, 0.14 }, { 0.15, 1.6, -0.45 }, { 0, 0, -6 }, 2, "Fabric")
+		k:box({ 0.37, 0.12, 0.14 }, { -0.19, 1.75, -0.5 }, { 0, 0, 10 }, 2, "Fabric")
+		k:box({ 0.35, 0.12, 0.13 }, { 0.12, 1.32, -0.45 }, { 0, 0, -6 }, 2, "Fabric")
+		k:box({ 0.35, 0.12, 0.13 }, { -0.15, 1.58, -0.5 }, { 0, 0, 10 }, 2, "Fabric")
+	elseif v == "belt" then
+		stand(k, 1.0)
+		k:cyl(1.0, 1.4, { 0, 1.5, 0 }, nil, "grigio_chiaro")
+		ring(k, 12, 0.72, 1.5, 0.25, 0.08, 1, "Fabric")
+		k:box({ 0.45, 0.4, 0.06 }, { 0, 1.5, -0.78 }, nil, 3, "Metal")
+		k:box({ 0.3, 0.26, 0.04 }, { 0, 1.5, -0.8 }, nil, 1, "Fabric")
+		k:box({ 0.04, 0.4, 0.04 }, { 0, 1.5, -0.83 }, nil, 3, "Metal")
+		k:box({ 0.4, 0.24, 0.06 }, { -0.35, 1.38, -0.8 }, { 0, 0, 20 }, 1, "Fabric")
+	elseif v == "glasses" then
+		head(k, 2.0)
+		for sx = -1, 1, 2 do
+			k:cyl(0.06, 0.48, { sx * 0.28, 2.75, -0.6 }, { 90, 0, 0 }, 1, "Metal")
+			k:cyl(0.04, 0.38, { sx * 0.28, 2.75, -0.63 }, { 90, 0, 0 }, "nero", "Glass")
+			k:box({ 0.05, 0.06, 0.65 }, { sx * 0.52, 2.78, -0.3 }, nil, 1, "Metal")
+		end
+		k:box({ 0.12, 0.05, 0.05 }, { 0, 2.8, -0.6 }, nil, 1, "Metal")
+	elseif v == "mask" then
+		head(k, 2.0)
+		k:cyl(0.14, 1.0, { 0, 2.62, -0.52 }, { 90, 0, 0 }, 1)
+		k:cyl(0.06, 0.24, { 0.2, 2.75, -0.6 }, { 90, 0, 0 }, "nero")
+		k:cyl(0.06, 0.24, { -0.2, 2.75, -0.6 }, { 90, 0, 0 }, "nero")
+		k:box({ 0.3, 0.06, 0.04 }, { 0, 2.35, -0.6 }, nil, "nero")
+		k:box({ 0.1, 0.25, 0.04 }, { 0.3, 2.5, -0.6 }, { 0, 0, 20 }, 3)
+		k:box({ 0.1, 0.25, 0.04 }, { -0.3, 2.5, -0.6 }, { 0, 0, -20 }, 3)
+		ring(k, 10, 0.6, 2.75, 0.1, 0.06, 2)
+	end
+end
+
+-- ========================================================================= COIN
+local function dollar(k, x, y, z, s, color)
+	k:box({ 0.06 * s, 0.9 * s, 0.04 }, { x, y, z }, nil, color)
+	for i = -1, 1 do
+		k:box({ 0.4 * s, 0.08 * s, 0.04 }, { x, y + i * 0.3 * s, z - 0.01 }, nil, color)
+	end
+	k:box({ 0.08 * s, 0.3 * s, 0.04 }, { x + 0.16 * s, y + 0.15 * s, z - 0.01 }, nil, color)
+	k:box({ 0.08 * s, 0.3 * s, 0.04 }, { x - 0.16 * s, y - 0.15 * s, z - 0.01 }, nil, color)
+end
+
+function R.coin(k, p)
+	local v = pick(p, { "coin", "bag", "bill", "card", "diamond", "chest_small" })
+	if v == "coin" then
+		k:cyl(0.15, 1.0, { 0, 0.5, 0 }, { 90, 0, 0 }, 1, "Metal")
+		k:cyl(0.18, 0.78, { 0, 0.5, 0 }, { 90, 0, 0 }, 2, "Metal")
+		k:box({ 0.28, 0.28, 0.2 }, { 0, 0.5, 0 }, { 0, 0, 45 }, 1, "Metal")
+		for i = 0, 2 do
+			k:cyl(0.1, 0.8, { 0.85, 0.05 + i * 0.1, 0.2 }, nil, 1, "Metal")
+		end
+		k:sparkles({ 0, 0.6, 0 }, "giallo_chiaro")
+	elseif v == "bag" then
+		k:ball(1.3, { 0, 0.6, 0 }, 1, "Fabric")
+		k:ball(0.95, { 0, 1.0, 0 }, 1, "Fabric")
+		k:cyl(0.3, 0.42, { 0, 1.45, 0 }, nil, 1, "Fabric")
+		k:cyl(0.1, 0.5, { 0, 1.42, 0 }, nil, 2, "Fabric")
+		k:cyl(0.15, 0.7, { 0, 1.65, 0 }, nil, 1, "Fabric")
+		k:ball(0.25, { 0.15, 1.75, 0.1 }, 1, "Fabric")
+		dollar(k, 0, 0.65, -0.64, 0.7, 3)
+		k:cyl(0.06, 0.4, { 0.6, 0.03, -0.4 }, nil, "oro", "Metal")
+		k:cyl(0.06, 0.4, { 0.65, 0.09, -0.35 }, nil, "oro", "Metal")
+	elseif v == "bill" then
+		k:box({ 1.6, 0.4, 0.75 }, { 0, 0.2, 0 }, nil, 1)
+		k:box({ 0.3, 0.42, 0.77 }, { 0, 0.2, 0 }, nil, "bianco")
+		k:cyl(0.02, 0.3, { -0.5, 0.41, 0 }, nil, 2)
+		k:cyl(0.02, 0.3, { 0.5, 0.41, 0 }, nil, 2)
+		local b = k:at({ 0, 0.42, -0.1 }, { -30, 0, 0 })
+		b:box({ 1.6, 0.75, 0.02 }, { 0, 0.3, -0.05 }, nil, 1)
+		b:cyl(0.02, 0.36, { 0, 0.3, -0.07 }, { 90, 0, 0 }, 2)
+		b:box({ 1.4, 0.6, 0.02 }, { 0, 0.3, -0.06 }, nil, 2, nil, 0.7)
+	elseif v == "card" then
+		k:box({ 0.9, 0.12, 0.5 }, { 0, 0.06, 0 }, nil, "grigio_scuro")
+		local c = k:at({ 0, 0.1, 0 }, { 10, 0, 0 })
+		c:box({ 1.4, 0.9, 0.05 }, { 0, 0.45, 0 }, nil, 1)
+		c:box({ 0.24, 0.18, 0.02 }, { -0.4, 0.5, -0.035 }, nil, "oro", "Metal")
+		for i = 0, 3 do
+			c:box({ 0.22, 0.06, 0.02 }, { -0.45 + i * 0.3, 0.26, -0.035 }, nil, "bianco")
+		end
+		c:cyl(0.02, 0.22, { 0.4, 0.13 + 0.0, -0.035 }, { 90, 0, 0 }, "rosso")
+		c:cyl(0.02, 0.22, { 0.52, 0.13, -0.038 }, { 90, 0, 0 }, "giallo")
+		c:box({ 1.4, 0.16, 0.02 }, { 0, 0.68, 0.035 }, nil, "nero")
+		c:box({ 0.5, 0.06, 0.02 }, { -0.3, 0.75, -0.035 }, nil, 2)
+	elseif v == "diamond" then
+		k:box({ 1.4, 0.3, 1.4 }, { 0, 0.15, 0 }, nil, 2, "Fabric")
+		for sx = -1, 1, 2 do
+			for sz = -1, 1, 2 do
+				k:ball(0.15, { sx * 0.68, 0.3, sz * 0.68 }, 3, "Fabric")
+			end
+		end
+		cutGem(k, 0.15, 0.55, 0.3, 0.55, 8, 1, "Glass")
+		k:sparkles({ 0, 0.9, 0 }, "bianco")
+	elseif v == "chest_small" then
+		k:box({ 1.4, 0.7, 0.9 }, { 0, 0.35, 0 }, nil, "legno", "Wood")
+		k:cyl(1.4, 0.9, { 0, 0.7, 0 }, { 0, 0, 90 }, "legno", "Wood")
+		for i = -1, 1, 2 do
+			k:box({ 0.12, 0.72, 0.94 }, { i * 0.5, 0.36, 0 }, nil, 1, "Metal")
+			k:cyl(0.12, 0.94, { i * 0.5, 0.7, 0 }, { 0, 0, 90 }, 1, "Metal")
+		end
+		k:box({ 1.44, 0.1, 0.94 }, { 0, 0.7, 0 }, nil, 1, "Metal")
+		k:box({ 0.25, 0.3, 0.06 }, { 0, 0.62, -0.47 }, nil, 1, "Metal")
+		k:box({ 0.06, 0.1, 0.04 }, { 0, 0.58, -0.51 }, nil, "nero")
+	end
+end
+
+-- ========================================================================== GEM
+function R.gem(k, p)
+	local v = pick(p, { "gem", "ruby", "emerald", "sapphire", "amethyst", "pearl" })
+	if v == "gem" then
+		cutGem(k, 0, 0.5, 0.25, 0.5, 8, 1, "Glass")
+		k:sparkles({ 0, 0.6, 0 }, 1)
+	elseif v == "ruby" then
+		-- cuore
+		local c = "rosso"
+		k:ball(0.6, { 0.22, 0.78, 0 }, c, "Glass")
+		k:ball(0.6, { -0.22, 0.78, 0 }, c, "Glass")
+		k:box({ 0.62, 0.62, 0.42 }, { 0, 0.47, 0 }, { 0, 0, 45 }, c, "Glass")
+		k:ball(0.2, { 0.2, 0.85, -0.22 }, "bianco", "Neon", 0.4)
+		k:sparkles({ 0, 0.7, 0 }, c)
+	elseif v == "emerald" then
+		-- taglio a gradini, rettangolare
+		local c = "verde"
+		k:box({ 0.5, 0.12, 0.3 }, { 0, 0.06, 0 }, nil, c, "Glass")
+		k:box({ 0.75, 0.15, 0.45 }, { 0, 0.19, 0 }, nil, c, "Glass")
+		k:box({ 1.0, 0.18, 0.62 }, { 0, 0.35, 0 }, nil, c, "Glass")
+		k:box({ 0.85, 0.12, 0.52 }, { 0, 0.5, 0 }, nil, c, "Glass")
+		k:box({ 0.65, 0.1, 0.38 }, { 0, 0.6, 0 }, nil, c, "Glass")
+		k:sparkles({ 0, 0.5, 0 }, c)
+	elseif v == "sapphire" then
+		-- goccia
+		local c = "blu"
+		k:ball(0.75, { 0, 0.38, 0 }, c, "Glass")
+		stack(k, 0, 0.55, 0, { { 0.18, 0.62 }, { 0.18, 0.46 }, { 0.16, 0.3 }, { 0.14, 0.15 } }, c, "Glass")
+		k:sparkles({ 0, 0.6, 0 }, c)
+	elseif v == "amethyst" then
+		local c = "viola"
+		k:box({ 1.0, 0.3, 0.8 }, { 0, 0.15, 0 }, { 0, 20, 0 }, "pietra", "Slate")
+		crystal(k, { 0, 0.2, 0 }, { 0, 45, 0 }, 0.3, 0.45, c, "Glass")
+		crystal(k, { 0.25, 0.2, 0.05 }, { 0, 10, -30 }, 0.22, 0.35, c, "Glass")
+		crystal(k, { -0.25, 0.2, -0.05 }, { 10, 60, 32 }, 0.24, 0.3, c, "Glass")
+		crystal(k, { 0.05, 0.2, -0.25 }, { -30, 30, 0 }, 0.2, 0.28, c, "Glass")
+	elseif v == "pearl" then
+		k:cyl(0.16, 1.3, { 0, 0.08, 0 }, nil, "conchiglia")
+		k:cyl(0.08, 1.1, { 0, 0.18, 0 }, nil, "rosa_chiaro")
+		local lid = k:at({ 0, 0.16, 0.6 }, { 70, 0, 0 })
+		lid:cyl(0.12, 1.3, { 0, 0, -0.62 }, nil, "conchiglia")
+		lid:box({ 0.1, 0.06, 1.1 }, { 0, -0.08, -0.6 }, nil, "rosa_chiaro")
+		lid:box({ 0.08, 0.06, 1.0 }, { 0.3, -0.08, -0.6 }, { 0, 15, 0 }, "rosa_chiaro")
+		lid:box({ 0.08, 0.06, 1.0 }, { -0.3, -0.08, -0.6 }, { 0, -15, 0 }, "rosa_chiaro")
+		k:ball(0.5, { 0, 0.45, -0.05 }, "bianco")
+		k:sparkles({ 0, 0.5, 0 }, "bianco")
+	end
+end
+
 return R

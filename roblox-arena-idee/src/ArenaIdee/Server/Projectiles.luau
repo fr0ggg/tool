@@ -30,6 +30,7 @@ local GRAVITY = 110
 function Projectiles.init(g)
 	G = g
 	G.launch = Projectiles.launch
+	G.Projectiles = Projectiles
 	G.projVisual = Projectiles.visual
 	G.step(Projectiles.update, "proiettili")
 end
@@ -276,7 +277,7 @@ function Projectiles.move(p, dt)
 			elseif p.fx.explode then
 				G.explode(p.owner, pos, p.blast or 8, p.dmg * 0.6, { fx = p.fx, noExplode = true })
 			end
-			if p.dead then
+			if p.dead or p.stuckCF then
 				return
 			end
 			if p.roll then
