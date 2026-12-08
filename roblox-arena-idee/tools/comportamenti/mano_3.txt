@@ -1,0 +1,110 @@
+sospiro ; drift ; push rg=12 pw=60 | breath d=4 rg=10 fx=wind ; HEAVY SIGH ; wind,cloud,funny ; whoosh@0.7 ; -
+entusiasmo ; hop ; buff stat=speed amt=1.4 t=8 | buff stat=jump amt=1.5 t=8 ; HYPE TRAIN ; party,funny,jump ; victory@1.4 ; -
+timido ; tilt ; vanish t=4 | shield amt=25 t=5 ; SHRINK AWAY ; cute,small,funny ; poof@1.6 ; dodge n=1
+bleah ; wobble ; roar r=9 st=confuse stt=1.5 | spray d=4 n=6 look=goo sp=40 ; YUCK FACE ; funny,dirty,poison ; slap@0.8 ; -
+stanchezza ; sink ; hex st=sleep stt=2.5 rg=30 d=4 ; NAP TIME ; sleep,funny,night ; hover@0.6 ; -
+sollievo ; float ; heal amt=35 r=0 | buff stat=regen amt=4 t=6 ; PHEW ; heal,wind,funny ; heal@1.2 ; -
+dispetto ; zigzag ; proj d=7 n=1 look=ball bounce=4 sp=55 ; PRANK PEBBLE ; trick,funny,rock ; punchMiss@1.5 ; -
+curiosita ; peck ; pull rg=18 pw=50 st=confuse stt=1 ; NOSY PULL ; trick,funny,gravity ; ding@1.3 ; -
+sciocchezza ; jitter ; proj d=6 n=3 look=star spr=25 sp=60 fx=confuse ; NONSENSE ; funny,trick,magic ; pop@1.4 ; -
+gonfiarsi ; levitate ; buff stat=reflect amt=0.5 t=7 | shield amt=30 t=7 ; BALLOON BODY ; balloon,rubber,funny ; pop@0.9 ; -
+gambe_molli ; wobble ; mine d=4 n=2 r=5 st=slow stt=3 t=20 | zone z=slip r=7 t=12 ; JELLY LEGS ; trap,funny,sticky ; splash@1.3 ; -
+facepalm ; stomp ; drop_on d=14 r=5 rg=30 st=stun stt=1 ; FACEPALM ; body,funny,heavy ; slap@0.7 ; -
+dab ; dance ; aura z=confuse r=10 t=8 | roar r=8 st=confuse stt=1.2 ; DAB ON EM ; dance,funny,party ; swish@1.2 ; -
+spaccata ; flip ; wave d=10 n=5 r=3 step=4 ; GROUND SPLIT ; martial,earth,funny ; quake@1.2 ; -
+verticale ; tumble ; buff stat=reflect amt=0.6 t=6 | shield amt=20 t=6 ; UPSIDE DOWN ; martial,shoe,trick ; land@1.3 ; -
+trenino_conga ; march ; summon n=4 hp=40 d=6 t=20 scale=0.8 atk=dash mv=dance ; CONGA LINE ; dance,party,human,music ; finale@1.1 ; -
+camminata_buffa ; waddle ; dash d=6 dist=18 kb=20 | aura z=confuse r=7 t=5 ; SILLY WALK ; funny,bird,shoe ; slap@1.4 ; trail z=confuse
+inchino ; rock ; shield amt=35 t=4 | buff stat=armor amt=0.5 t=5 ; GRAND BOW ; hat,king,pretty ; ding2@1.0 ; -
+bubusettete ; pounce ; vanish t=2 d=10 r=6 | blink d=8 rg=20 ; PEEKABOO ; trick,funny,baby ; poof@1.5 ; -
+stretta_elettrica ; vibrate ; strike d=15 n=1 r=3 st=stun stt=1 fx=shock ; JOY BUZZER ; electric,shock,trick ; zap@1.4 ; -
+cerume ; sink ; mine d=3 n=2 r=4 st=glue stt=3 t=25 ; EARWAX TRAP ; sticky,body,dirty,trap ; splash@0.7 ; -
+braccio_allungabile ; sway ; pull d=10 rg=28 pw=70 ; GRABBER ARM ; tool,metal,trick ; clank@1.3 ; -
+marchingegno ; jitter ; drop_on d=17 r=6 rg=35 st=stun stt=1.2 | spew n=5 d=4 heal=0 ; RUBE MACHINE ; tech,metal,funny,tool ; clank@0.8 ; death act=spew n=6 d=4
+piedi_palmati ; waddle ; buff stat=speed amt=1.6 t=10 ; FLIPPER FEET ; bird,water,shoe,fast ; splash@1.6 ; trail z=water
+mal_di_testa ; pulse ; hex st=confuse stt=2 rg=30 d=8 | strike d=8 n=1 r=3 st=stun stt=0.8 fx=shock ; MIGRAINE ; body,lightning,funny ; thunder@1.5 ; -
+mal_di_pancia ; boil ; mine d=5 n=3 r=4 st=slow stt=3 t=20 | zone z=poison r=6 t=10 ; TUMMY TROUBLE ; body,poison,trap,funny ; body@0.8 ; -
+vocione ; pulse ; push rg=16 pw=90 | roar r=12 st=stun stt=0.8 d=6 ; BOOMING VOICE ; sound,music,big ; bass@0.6 ; -
+conta_fino_a_dieci ; tilt ; nova d=18 r=12 kb=50 fx=sound ; COUNT TO TEN ; clock,time,bomb ; bigExplosion@1.0 ; -
+inchiostro_simpatico ; wobble ; lob d=6 n=4 r=5 look=goo z=dark zt=6 ; INK SPLAT ; ink,trick,bomb,dark ; splash@1.0 ; -
+pigiama_a_reazione ; glide ; dash d=8 dist=40 sp=90 fx=fire | buff stat=jump amt=2 t=8 ; JET PAJAMAS ; cloth,sleep,fire,fast ; skydrop@1.1 ; trail z=sleep
+pantofole_a_razzo ; zigzag ; dash d=10 dist=35 sp=100 z=fire fx=fire ; ROCKET SLIPPER ; shoe,fire,fast ; dash@1.2 ; trail z=fire
+tempura ; bob ; proj d=9 n=2 look=flame sp=60 fx=fire ; CRISPY SHRIMP ; food,hot,fire,fish ; fire@1.3 ; -
+matcha ; sway ; buff stat=speed amt=1.5 t=10 | buff stat=regen amt=3 t=10 ; GREEN RUSH ; drink,ninja,plant,fast ; shimmer@1.2 ; -
+bento ; rock ; heal amt=25 r=12 | spew n=6 d=0 heal=6 look=seed ; LUNCH SHARE ; food,box,heal ; create@1.1 ; -
+mochi ; bounce ; mine d=4 n=1 r=6 st=glue stt=2 t=25 | bounce d=6 n=3 ; MOCHI BOUNCE ; food,sweet,sticky,rubber ; pop@1.2 ; -
+takoyaki ; hop ; lob d=9 n=3 r=4 look=ball z=fire zt=3 ; OCTO BALLS ; food,hot,sea ; fire2@1.3 ; -
+edamame ; jitter ; proj d=4 n=8 look=seed sp=80 spr=10 burst=1 ; POD BURST ; food,plant,seed ; pop@1.7 ; -
+okonomiyaki ; spin ; boomerang look=card d=10 | spray d=3 n=6 look=flame sp=35 ; SAUCY PANCAKE ; food,hot,kitchen ; swish@1.0 ; -
+dango ; twirl ; proj d=8 n=3 look=ball sp=70 spr=0 burst=1 ; SKEWER SHOT ; food,sweet,wood ; shoot@1.4 ; -
+kakigori ; wobble ; mine d=6 n=2 r=5 st=freeze stt=2 t=20 | zone z=ice r=6 t=10 ; SHAVED ICE ; food,ice,cold,sweet ; ice@1.3 ; -
+soba ; slither ; pull rg=25 pw=60 | dash d=6 dist=20 ; NOODLE ROPE ; food,rope,kitchen ; swish@1.3 ; -
+salsa_di_soia ; boil ; zone z=slip r=8 t=12 | spray d=3 n=5 look=goo sp=40 ; SOY SPLASH ; food,water,dark,trap ; splash@0.9 ; -
+fugu ; float ; mine d=8 n=1 r=5 st=slow stt=3 t=25 | nova d=10 r=6 st=slow stt=2 fx=poison ; RISKY BITE ; fish,poison,sea,food ; pop@1.1 ; death act=nova d=10 r=7 fx=poison
+carta_di_riso ; glide ; buff stat=jump amt=1.8 t=10 | buff stat=speed amt=1.3 t=10 ; PAPER GLIDER ; paper,food,wind,sky ; whoosh@1.4 ; -
+baozi ; bounce ; summon n=1 hp=120 d=8 t=20 scale=1.4 atk=pull mv=bounce ; BIG BAO ; food,bread,big,monster ; thud@0.9 ; -
+gyoza ; hop ; summon n=5 hp=25 d=5 t=18 scale=0.6 atk=leap mv=hop ; DUMPLING GANG ; food,small,cute ; pop@1.5 ; -
+riso_cantonese ; shake ; proj d=4 n=9 look=seed spr=40 sp=55 ; FRIED RICE FAN ; food,seed,kitchen ; casings@1.3 ; -
+tofu ; wobble ; shield amt=40 t=10 | buff stat=reflect amt=0.4 t=10 ; TOFU WALL ; food,building,shield ; thud@1.4 ; -
+kimchi ; vibrate ; nova d=12 r=8 st=confuse stt=1.5 fx=poison | zone z=poison r=7 t=8 ; FERMENT BOMB ; food,poison,bomb,hot ; explosion@1.2 ; -
+bibimbap ; spin ; buff stat=armor amt=0.6 t=10 | aura z=fire r=5 t=8 ; STONE BOWL ; food,rock,hot,armor ; metal@0.8 ; -
+pho ; boil ; heal amt=12 r=12 | aura z=heal r=10 t=10 ; NOODLE STEAM ; food,heal,hot,drink ; heal@1.0 ; -
+pad_thai ; slither ; strike d=13 n=1 r=4 st=glue stt=1.5 ; NOODLE WHIP ; food,rope,sticky ; slash@1.2 ; -
+tom_yum ; boil ; aura z=fire r=8 t=8 | buff stat=speed amt=1.4 t=8 ; SOUR BLAZE ; food,hot,fire,drink ; fire@0.9 ; -
+germogli_di_soia ; creep ; mine d=4 n=4 r=3 st=slow stt=2.5 t=20 ; SPROUT SNARE ; plant,seed,trap,food ; create@1.5 ; -
+vermicelli_di_riso ; sway ; mine d=3 n=1 r=8 st=glue stt=3 t=25 ; GLASS NET ; food,trap,rope,glass ; swish@1.6 ; -
+durian ; rock ; aura z=confuse r=14 t=10 | zone z=poison r=8 t=8 ; STINK BOMB ; fruit,poison,dirty,food ; body@0.7 ; -
+calamari_fritti ; swim ; summon n=1 hp=60 d=6 t=20 scale=1 atk=spray mv=swim ; FRY SQUID ; sea,food,ink,hot ; splash@1.2 ; -
+curry ; boil ; breath d=9 rg=14 z=fire fx=fire ; CURRY BREATH ; food,hot,fire ; fire2@0.9 ; -
+naan ; sway ; shield amt=45 t=8 ; NAAN SHIELD ; bread,food,shield ; thud@1.1 ; -
+samosa ; tumble ; lob d=10 n=1 r=5 look=ball fx=fire | spew n=3 d=6 heal=0 ; TRIPLE SAMOSA ; food,bomb,hot ; explosion@1.3 ; -
+tandoor ; rock ; breath d=10 rg=12 z=lava fx=fire | aura z=fire r=6 t=15 ; CLAY FURNACE ; building,fire,hot,earth ; fire@0.6 ; -
+chai ; sway ; buff stat=regen amt=5 t=12 | buff stat=power amt=1.2 t=8 ; SPICED CHAI ; drink,hot,heal ; heal@0.9 ; -
+lassi ; pulse ; heal amt=30 r=0 | shield amt=15 t=6 ; MANGO COOLER ; drink,milk,fruit,cold ; splash@1.4 ; -
+falafel ; roll ; proj d=11 n=2 look=ball sp=60 kb=30 | strike d=6 n=2 r=4 fx=earth ; ROCK FALAFEL ; food,rock,earth ; punch@1.0 ; -
+girarrosto_kebab ; spin ; strike d=16 n=1 r=5 fx=fire | spin d=6 r=5 t=3 ; SPIT SLAM ; food,meat,hot,heavy ; thud@0.7 ; -
+baklava ; tilt ; proj d=9 n=1 look=goo sp=50 | zone z=sticky r=5 t=8 ; HONEY LAYERS ; food,honey,sticky,sweet ; slap@1.2 ; -
+lokum ; float ; aura z=love r=10 t=8 | hex st=charm stt=2 rg=20 ; ROSE DELIGHT ; candy,love,sweet,pretty ; shimmer@1.5 ; -
+tzatziki ; sway ; aura z=slip r=8 t=10 | roar r=7 st=slow stt=2 ; GARLIC CLOUD ; food,cold,poison ; body@1.1 ; -
+couscous ; drift ; rain d=4 n=14 r=9 look=seed | zone z=mud r=9 t=8 ; GRAIN STORM ; food,sand,seed,wind ; whoosh@1.0 ; -
+tajine ; stomp ; shield amt=50 t=6 | heal amt=15 r=0 ; CONE LID ; kitchen,hot,shield,earth ; clank@0.7 ; -
+harissa ; shake ; beam d=10 rg=25 w=2 fx=fire ; CHILI BEAM ; food,hot,fire ; laser@0.8 ; -
+dattero ; bob ; heal amt=20 r=0 | buff stat=speed amt=1.3 t=6 ; DATE ENERGY ; fruit,sweet,sand ; coin@1.4 ; -
+mercato_delle_spezie ; sway ; aura z=confuse r=12 t=15 | spew n=6 d=3 heal=3 look=seed ; SPICE BAZAAR ; building,food,cloth ; manifest@1.0 ; -
+carovana_delle_spezie ; gallop ; dash d=10 dist=25 kb=40 | breath d=5 rg=10 z=fire ; SPICE CARAVAN ; animal,sand,travel,food ; thud@0.8 ; trail z=fire
+fondue ; boil ; zone z=sticky r=7 t=15 | aura z=fire r=5 t=15 ; MELTING POT ; cheese,hot,sticky,kitchen ; splash@0.7 ; -
+canederli ; roll ; proj d=12 n=1 look=ball size=2 sp=45 kb=40 ; DUMPLING ROLL ; food,bread,ball,heavy ; thud@0.9 ; -
+gulasch ; boil ; buff stat=armor amt=0.5 t=10 | breath d=7 rg=10 fx=fire ; PAPRIKA STEW ; food,hot,meat ; fire@0.7 ; -
+paprika ; drift ; breath d=6 rg=12 z=fire fx=fire | hex st=blind stt=1.5 rg=12 ; RED DUST ; food,hot,wind ; whoosh@1.3 ; -
+pierogi ; march ; summon n=3 hp=35 d=7 t=18 scale=0.7 atk=dash mv=march ; PIEROGI CHARGE ; food,small,funny ; punch@1.3 ; -
+caviale ; jitter ; proj d=5 n=6 look=bubble sp=60 spr=15 | drop amt=5 n=4 coin=1 ; CAVIAR PEARLS ; food,sea,gold,coin ; coin@1.6 ; -
+souffle ; pulse ; shield amt=40 t=8 | buff stat=jump amt=1.6 t=8 ; PUFF UP ; food,kitchen,sweet,funny ; pop@0.8 ; death act=nova d=8 r=6
+escargot ; crawl ; summon n=3 hp=50 d=4 t=25 scale=0.7 atk=mine mv=crawl ; BUTTER SNAILS ; animal,sticky,food,small ; slap@0.6 ; trail z=sticky
+macaron ; twirl ; proj d=5 n=5 look=ball spr=30 sp=60 fx=confuse ; PASTEL VOLLEY ; food,sweet,pretty ; pop@1.6 ; -
+croquembouche ; tilt ; rain d=6 n=8 r=6 look=ball | heal amt=10 r=8 ; PUFF TOWER ; food,sweet,building,big ; create@0.9 ; -
+crema_catalana ; pulse ; strike d=14 n=1 r=6 z=fire fx=fire ; TORCH TOP ; food,fire,sweet ; fire@1.1 ; -
+churros ; twirl ; strike d=12 n=2 r=3 gap=0.3 ; CHURRO COMBO ; food,sweet,hot ; swing@1.2 ; -
+gazpacho ; slither ; vanish t=3 | dash d=5 dist=20 z=slip ; COLD SOUP ; food,cold,water ; splash@1.1 ; trail z=slip
+paellera ; spin ; spin d=10 r=6 t=3 | spew n=6 d=3 heal=0 look=seed ; PAELLA SPIN ; kitchen,metal,food ; metal@1.0 ; -
+quesadilla ; flip ; bounce d=8 n=4 | zone z=sticky r=4 t=6 ; CHEESY BOUNCE ; food,cheese,sticky ; slap@1.0 ; -
+salsa_piccante ; boil ; rage amt=1.5 t=8 | aura z=fire r=6 t=8 ; DEVIL SAUCE ; fire,hot,food ; fire2@1.1 ; trail z=fire
+sriracha ; hop ; leap d=10 r=6 z=fire fx=fire | buff stat=jump amt=2 t=5 ; HOT LAUNCH ; food,hot,fire,jump ; boom@1.3 ; -
+empanada ; glide ; proj d=12 n=1 look=rocket sp=55 ; HOMING PASTRY ; food,bread,hot ; shoot@1.1 ; -
+brigadeiro ; bob ; proj d=6 n=4 look=ball sp=50 burst=1 fx=gold ; FUDGE BITES ; food,sweet,candy ; pop@1.8 ; -
+ceviche ; sway ; wave d=9 n=5 r=4 look=water step=3 ; LIME TIDE ; food,fish,water,sea ; splash@1.0 ; -
+yerba_mate ; sway ; buff stat=jump amt=1.7 t=10 | buff stat=regen amt=2 t=10 ; GAUCHO JUMP ; drink,plant,hot ; whoosh@1.2 ; -
+poutine ; sink ; zone z=mud r=8 t=15 | mine d=4 n=2 r=4 st=slow stt=2 t=20 ; GRAVY PIT ; food,cheese,trap,dirty ; splash@0.6 ; -
+costine ; rock ; strike d=12 n=1 r=4 | buff stat=lifesteal amt=0.4 t=8 ; RIB SMACK ; meat,bone,food ; punch@0.8 ; -
+pavlova ; float ; buff stat=jump amt=2.2 t=10 | shield amt=15 t=10 ; MERINGUE LEAP ; food,sweet,cloud ; whoosh@1.6 ; -
+poke_bowl ; bob ; buff stat=power amt=1.3 t=10 | buff stat=speed amt=1.3 t=10 ; POWER BOWL ; food,fish,heal ; go@1.2 ; -
+cassata ; wobble ; nova d=12 r=8 st=stun stt=1 | spew n=8 d=3 heal=0 look=star ; CANDIED BLAST ; food,sweet,bomb,cake ; bigExplosion@1.3 ; -
+sfogliatella ; spin ; proj d=13 n=1 look=card sp=70 ; FLAKY BLADE ; food,bread,knife ; slash@1.4 ; -
+baba ; bounce ; proj d=8 n=1 look=ball bounce=4 sp=50 fx=water ; RUM BOUNCE ; food,cake,sweet ; pop@1.0 ; -
+struffoli ; shake ; proj d=4 n=7 look=ball spr=35 sp=55 | zone z=sticky r=4 t=5 ; HONEY BALLS ; food,honey,sweet,sticky ; pop@1.3 ; -
+pesto ; sway ; buff stat=reflect amt=0.7 t=6 ; GREEN GREASE ; food,plant,oil ; splash@1.3 ; -
+orecchiette ; flip ; proj d=7 n=3 look=card sp=75 spr=12 ; PASTA DISCS ; food,kitchen,small ; swish@1.5 ; -
+taralli ; spin ; boomerang look=ball d=11 ; TARALLO RANG ; food,bread,trick ; swish@1.1 ; -
+nduja ; slither ; proj d=8 n=1 look=goo sp=50 fx=fire | zone z=fire r=5 t=6 ; SPICY SPREAD ; food,meat,hot,fire ; fire@1.0 ; -
+maritozzo ; bob ; proj d=7 n=1 look=goo sp=55 | hex st=blind stt=2 rg=25 ; CREAM FACE ; food,bread,milk,sweet ; slap@1.5 ; -
+zampone ; stomp ; strike d=16 n=1 r=4 st=stun stt=0.8 ; TROTTER CLUB ; food,meat,heavy ; punchFinal@0.8 ; -
+panforte ; stomp ; buff stat=armor amt=0.8 t=8 | shield amt=30 t=8 ; STONE CAKE ; food,cake,rock,armor ; quake@1.1 ; -

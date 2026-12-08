@@ -1,0 +1,70 @@
+incognito ; drift ; vanish t=3 | buff stat=speed amt=1.5 t=5 ; PRIVATE MODE ; tech,screen,trick,ninja ; whoosh@1.3 ; dodge n=1
+pacchetto_dati ; jitter ; proj d=7 n=3 look=card sp=90 spr=25 ; DATA BURST ; tech,wifi,box,fast ; beep@1.6
+codice_binario ; levitate ; beam d=10 rg=30 w=2 fx=shock | ring n=8 look=bolt d=4 ; BINARY STREAM ; tech,screen,electric,laser ; scifi@1.4
+download ; float ; rain d=7 n=8 r=7 look=card | strike d=10 n=1 r=4 st=stun stt=0.8 ; DOWNLOADING ; tech,paper,wifi ; skydrop@1.2
+upload ; drift ; lift d=8 rg=12 t=2 up=25 | geyser d=6 r=5 up=40 fx=wind ; UPLOAD SKY ; tech,cloud,wifi,sky ; whoosh@1.5
+terabyte ; stomp ; meteor d=16 r=6 kb=40 | drop_on d=10 r=5 rg=16 st=stun stt=1 ; TERABYTE DROP ; heavy,tech,big,metal ; thud@0.6 ; tough k=1.3
+motore_ricerca ; levitate ; strike d=12 n=3 r=3 gap=0.4 st=blind stt=0.8 fx=shock ; FIRST RESULT ; tech,screen,light ; ding@1.4
+algoritmo ; pulse ; chain d=9 n=4 rg=14 fx=shock | proj d=6 n=3 look=laser sp=80 spr=12 ; FOR YOU PAGE ; tech,screen,trick ; scifi@1.1
+codice_qr ; tilt ; mine d=4 n=1 r=4 st=confuse stt=2 | push rg=8 pw=90 ; SCAN ME ; tech,trap,box,screen ; beep@1.8
+pagina_404 ; spin ; mine d=10 n=1 r=4 st=stun stt=1.5 | vortex r=6 t=2 pw=30 ; NOT FOUND ; tech,screen,trap,dark ; portal@0.8
+sito_in_costruzione ; rock ; buff stat=jump amt=2 t=6 | zone z=glue r=5 t=6 ; UNDER WORKS ; building,tech,tool,jump ; clank@1.0
+paywall ; pulse ; shield amt=40 t=6 | drop amt=3 n=4 coin=1 ; PAY TO PASS ; gold,coin,building,tech ; coin@0.9
+email ; glide ; proj d=11 n=1 look=card sp=130 kb=10 ; SEND NOW ; paper,tech,fast,wifi ; whoosh@1.7
+allegato ; hop ; lob d=14 n=1 r=5 look=goo z=sticky zt=3 fx=sticky ; HEAVY FILE ; box,bomb,tech,sticky ; explosion@1.0
+sta_scrivendo ; bob ; proj d=5 n=3 look=bubble sp=60 burst=3 ; TYPING... ; phone,tech,funny,bubble ; type@1.3
+visualizzato ; tilt ; hex st=stun stt=2 rg=14 d=6 ; LEFT ON READ ; phone,tech,funny ; ding2@1.5
+messaggio_vocale ; sway ; wave d=6 n=4 r=10 look=note | roar r=8 st=confuse stt=1.5 ; TEN MIN AUDIO ; sound,phone,music,tech ; bass@1.1
+chat_di_gruppo ; march ; summon n=4 hp=30 d=4 t=12 scale=0.8 | roar r=6 st=confuse stt=1 ; GROUP CHAT ; human,phone,party,funny ; type@0.9
+videochiamata ; shake ; roar r=10 st=stun stt=1.2 d=4 | zone z=sound r=8 t=5 ; MIC IS ON ; screen,tech,sound ; beep@0.6
+buongiornissimo ; rock ; heal amt=20 r=10 | zone z=love r=6 t=5 self=1 | buff stat=speed amt=1.3 t=6 ; GOOD MORNING ; drink,love,funny,hot ; heal@1.3
+diretta_streaming ; hover ; buff stat=power amt=1.4 t=8 | spew n=8 d=3 heal=3 look=star ; GOING LIVE ; tech,screen,party ; go@1.2
+video_virale ; pulse ; hex st=charm stt=2.5 rg=12 | aura z=love r=8 t=6 ; GONE VIRAL ; phone,love,screen ; shimmer@1.2
+dislike ; stomp ; drop_on d=16 r=5 rg=20 st=stun stt=1 ; THUMBS DOWN ; body,funny,heavy ; thud@0.8
+faccina_piange ; wobble ; spray d=5 n=10 look=water sp=60 | push rg=10 pw=60 ; SOB FOUNTAIN ; water,funny,cute ; splash@1.4
+faccina_arrabbiata ; shake ; breath d=9 rg=14 fx=fire z=fire | rage amt=1.3 t=5 ; RED RAGE ; fire,hot,funny ; fire@1.3
+unboxing ; hop ; spew n=10 d=6 heal=4 look=star | nova d=8 r=6 ; UNBOX IT ; box,party,toy ; pop@1.1
+profilo_falso ; strut ; summon n=2 hp=40 d=3 t=12 | hex st=charm stt=2 rg=10 ; CATFISH ; human,trick,phone ; poof@1.2
+clickbait ; tilt ; pull rg=20 pw=60 st=confuse stt=1 ; YOU WONT BELIEVE ; paper,trick,screen ; ding@1.0
+notizia_falsa ; drift ; pull rg=14 pw=40 | strike d=8 n=1 r=5 st=confuse stt=2 ; FAKE NEWS ; paper,book,trick ; type@0.8
+spoiler ; flip ; roar r=9 st=stun stt=1.6 d=6 ; SPOILER ALERT ; book,paper,funny ; slap@1.2
+gif_animata ; twirl ; strike d=8 n=3 r=3 gap=0.3 ; LOOP LOOP ; paper,screen,funny ; click@1.5
+hashtag ; jitter ; mine d=9 n=4 r=6 st=slow stt=1 ; TRENDING ; trap,phone,screen ; click@1.1
+avatar ; flip ; buff stat=jump amt=2 t=8 | dash d=10 dist=14 | leap d=12 r=5 ; LEVEL UP ; hero,game,tech,screen ; unlock@1.0
+pixelato ; jitter ; breath d=6 rg=12 fx=confuse | hex st=blind stt=2 rg=10 ; CENSORED ; screen,box,trick ; click@0.7
+scroll_infinito ; vibrate ; mine d=3 n=1 r=4 st=sleep stt=3 | zone z=sleep r=5 t=6 ; DOOMSCROLL ; phone,screen,sleep,trap ; type@0.6
+risparmio_energetico ; sink ; buff stat=armor amt=2 t=8 | buff stat=regen amt=4 t=8 ; LOW POWER ; electric,tech,shield ; nocost@0.8
+modalita_scura ; levitate ; aura z=dark r=9 t=6 | hex st=blind stt=2 rg=9 ; DARK MODE ; dark,phone,night ; shimmer@0.6
+trojan ; gallop ; summon n=1 hp=60 d=6 t=10 mv=gallop ; GIFT HORSE ; horse,tech,trick,wood,bomb ; clank@0.9 ; death act=nova d=14 r=6
+bug_informatico ; scuttle ; summon n=3 hp=20 d=4 t=12 scale=0.6 | hex st=confuse stt=1.5 rg=10 ; GLITCH BUGS ; bug,tech,electric ; zap@1.6
+file_corrotto ; wobble ; lob d=12 n=1 r=5 look=goo z=poison zt=4 | nova d=8 r=5 fx=poison ; CORRUPTED ; paper,poison,tech,bomb ; explosion@1.3
+ransomware ; tilt ; zone z=glue r=6 t=5 | hex st=glue stt=3 rg=8 ; LOCKED FILES ; tech,trap,metal,villain ; click@0.8
+quarantena ; rock ; mine d=5 n=1 r=4 st=glue stt=3 | aura z=poison r=4 t=6 ; QUARANTINE ; trap,tech,metal ; shield@0.8
+phishing ; sway ; pull d=10 rg=22 pw=80 st=stun stt=0.6 ; TAKE THE BAIT ; fish,trick,tech,rope ; swish@1.1
+attacco_ddos ; vibrate ; proj d=3 n=20 look=bullet sp=110 spr=8 burst=20 ; REQUEST FLOOD ; tech,gun,fast ; casings@1.3
+crittografia ; spin ; proj d=9 n=3 look=card sp=80 spr=18 | hex st=confuse stt=2 rg=14 ; CIPHER SHOT ; tech,trick,metal ; scifi@0.9
+copia_sicurezza ; hover ; shield amt=50 t=6 | heal amt=10 r=8 | zone z=heal r=6 t=6 self=1 ; BACKUP DOME ; tech,shield,electric ; shield@1.1
+autenticazione ; tilt ; shield amt=45 t=5 | hex st=stun stt=1 rg=6 ; CODE REQUIRED ; tech,phone,shield ; beep@1.2
+password_debole ; wobble ; shield amt=15 t=3 | buff stat=regen amt=3 t=8 ; PASSWORD 1234 ; tech,funny,shield ; pop@1.4
+correzione_bug ; pulse ; heal amt=25 r=4 | buff stat=armor amt=1.5 t=6 ; PATCH NOTES ; tech,heal,electric ; unlock@1.3
+tecnico_informatico ; waddle ; summon n=1 hp=50 d=3 t=15 | heal amt=8 r=8 ; TRY REBOOTING ; human,tech,heal ; type@1.0
+captcha ; jitter ; mine d=3 n=1 r=5 st=stun stt=2.5 | zone z=confuse r=5 t=5 ; NOT A ROBOT ; tech,screen,trap ; click@1.3
+popup ; bounce ; mine d=7 n=3 r=6 st=blind stt=1.5 ; SURPRISE ADS ; screen,tech,trap,funny ; pop@1.0
+correttore_automatico ; sway ; beam d=8 rg=20 w=2 fx=confuse | hex st=confuse stt=2.5 rg=20 ; AUTOCORRECT ; school,tech,art,trick ; type@1.6
+salta_pubblicita ; zigzag ; blink rg=16 d=6 | buff stat=speed amt=1.3 t=4 ; SKIP AD ; tech,fast,screen ; whoosh@1.4
+zeppe ; bounce ; buff stat=jump amt=2.2 t=8 | buff stat=armor amt=1.3 t=8 ; PLATFORM SOLES ; shoe,jump,cloth ; land@1.2
+zoccoli ; stomp ; bounce d=9 n=4 ; CLOG CLOP ; shoe,wood,funny ; thud@1.4
+calzascarpe ; sway ; lift d=10 rg=6 t=1 up=30 ; SHOEHORN FLIP ; shoe,tool,funny ; swing@1.1
+babbucce ; dance ; leap d=10 r=5 flip=1 fx=wind ; CURLY TOE HOP ; shoe,magic,jump ; poof@1.3
+bretelle ; rock ; proj d=13 n=1 look=dart sp=110 kb=20 ; SUSPENDER SNAP ; cloth,rubber,funny ; slap@1.0
+paraorecchie ; bob ; buff stat=armor amt=1.5 t=8 | shield amt=20 t=8 ; MUFFLED ; cloth,sound,cold,shield ; shield@1.3
+basco ; twirl ; boomerang look=card d=10 ; BERET TOSS ; hat,cloth,art ; swish@1.3
+sombrero ; spin ; drop_on d=13 r=6 rg=18 st=blind stt=2 ; BIG SOMBRERO ; hat,funny,big,sun ; land@0.8
+smoking ; strut ; buff stat=power amt=1.6 t=8 | buff stat=armor amt=1.2 t=8 ; BLACK TIE ; cloth,king,human ; ding@0.9
+pigiama ; rock ; aura z=sleep r=7 t=6 | hex st=sleep stt=2.5 rg=7 ; BEDTIME ; sleep,cloth,night ; heal@0.7
+poncho ; sway ; shield amt=35 t=6 | zone z=slip r=4 t=5 self=1 ; UNDER PONCHO ; cloth,water,shield ; splash@0.9
+impermeabile ; glide ; buff stat=reflect amt=0.5 t=7 ; WATERPROOF ; cloth,water,shield ; shield@1.2
+trench ; creep ; vanish t=4 | dash d=8 dist=12 ; NOIR DISGUISE ; cloth,trick,police,night ; whoosh@0.8
+giaccone ; waddle ; buff stat=armor amt=2 t=8 | shield amt=25 t=6 ; PUFFER MODE ; cloth,cold,shield ; body@0.8
+giacca_di_pelle ; march ; roar r=8 st=slow stt=2 | aura z=dark r=6 t=6 ; TOUGH GUY ; leather,cloth,villain ; bass@0.7
+jeans ; flip ; lob d=13 n=1 r=4 look=water z=water zt=3 ; WET DENIM ; cloth,water,heavy ; splash@0.7

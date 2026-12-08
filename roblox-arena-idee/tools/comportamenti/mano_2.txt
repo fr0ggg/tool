@@ -1,0 +1,140 @@
+ascella ; sway ; push rg=10 pw=70 st=confuse | aura z=poison r=6 t=4 ; STINK WAVE ; body,funny,dirty,wind ; whoosh@0.7 ; trail z=poison
+caccola ; wobble ; proj d=6 n=3 look=goo spr=12 fx=sticky ; BOOGER FLICK ; body,sticky,funny,dirty ; slap@1.4 ; -
+unghie ; jitter ; proj d=5 n=5 look=nail spr=20 sp=90 ; NAIL VOLLEY ; body,small,funny ; swish@1.6 ; -
+dente ; hop ; summon n=2 hp=40 d=7 t=14 scale=0.8 atk=bite mv=hop | leap d=8 r=3 ; ANKLE BITERS ; body,bone,funny,monster ; punch@1.5 ; -
+naso ; pulse ; pull rg=16 pw=80 | drain d=6 rg=10 ; MEGA SNIFF ; body,funny,wind ; whoosh@0.6 ; -
+mano ; creep ; mine d=8 n=1 r=4 st=stun stt=1.5 | lift d=6 rg=6 t=1.5 up=12 ; GRABBY HAND ; body,trap,undead ; slap@0.8 ; -
+intelligenza ; levitate ; proj d=7 n=2 look=bolt sp=40 fx=confuse | hex st=confuse stt=2 rg=18 ; BRAIN WAVE ; magic,human,tech ; scifi@1.3 ; -
+ginocchiata ; strut ; dash d=12 dist=6 kb=40 | nova d=6 r=4 st=stun stt=1.2 ; KNEE STRIKE ; body,martial,human ; punchFinal@1.1 ; -
+dito ; tilt ; proj d=9 n=1 look=bullet sp=120 ; FINGER GUN ; body,gun,funny,human ; shoot@1.6 ; -
+cacca ; wobble ; mine d=5 n=1 r=4 st=slow stt=2 | zone z=slip r=6 t=6 ; STINKY SLIP ; dirty,funny,toilet,trap ; slap@0.9 ; -
+festa ; dance ; aura z=confuse r=10 t=6 | spew n=8 d=4 heal=3 look=star ; PARTY TIME ; party,music,sound,funny ; finale@1.1 ; -
+vacanze ; rock ; buff stat=regen amt=6 t=8 | shield amt=25 t=6 ; BEACH MODE ; beach,sun,travel,sleep ; heal@0.9 ; -
+gioco ; bounce ; bounce d=8 n=5 ; LET'S PLAY ; ball,toy,game,beach ; pop@1.3 ; -
+acchiapparella ; zigzag ; dash d=7 dist=8 sp=60 | strike d=5 n=1 r=3 st=freeze stt=1.2 ; YOU'RE IT ; game,human,fast ; slap@1.5 ; fast k=1.4
+gol ; roll ; proj d=16 n=1 look=ball sp=110 kb=80 size=1.4 ; GOLAZO ; ball,sports,game ; boom@1.0 ; -
+arbitro ; march ; summon n=1 hp=70 d=6 t=16 atk=whistle mv=march | roar r=9 st=stun stt=1.5 ; RED CARD ; sports,human,sound ; beep@1.6 ; -
+fumetto ; flip ; strike d=12 n=1 r=5 st=stun stt=1 fx=sound ; KA-POW ; paper,art,funny,book ; punchFinal@1.3 ; -
+desiderio ; twirl ; heal amt=45 r=0 | buff stat=power amt=1.2 t=8 ; WISH GRANTED ; star,magic,luck,holy ; shimmer@1.3 ; -
+ricco ; float ; spray d=5 n=8 look=coin sp=70 | drop amt=10 n=3 coin=1 ; MONEY SHOWER ; coin,gold,human ; coin@1.0 ; -
+gentilezza ; float ; proj d=4 n=3 look=star spr=15 fx=love | hex st=charm stt=2 rg=14 | heal amt=15 r=0 ; KIND WORDS ; love,heal,pretty,human ; ding2@1.4 ; -
+figo ; strut ; buff stat=speed amt=1.3 t=8 | buff stat=reflect amt=0.4 t=6 ; TOO COOL ; human,funny,sun ; whoosh@1.2 ; dodge n=1
+strano ; orbit ; summon n=1 hp=35 d=6 t=15 scale=0.8 atk=spit mv=flap | proj d=5 n=2 look=goo fx=sticky ; WEIRD THING ; monster,funny,magic ; manifest@1.5 ; -
+matto ; spin ; bounce d=6 n=7 | hex st=confuse stt=2 rg=6 ; CRAZY TOP ; toy,funny,trick ; spin@1.7 ; -
+proteggere ; march ; summon n=1 hp=140 d=5 t=18 scale=1.2 atk=punch mv=march | shield amt=30 t=6 ; BODYGUARD ; human,shield,armor,strong ; shield@0.8 ; tough k=1.3
+sorriso ; pulse ; beam d=6 rg=20 w=4 fx=holy | hex st=blind stt=2 rg=14 ; DAZZLING GRIN ; light,human,pretty,funny ; shimmer@1.6 ; -
+abbassati ; crawl ; buff stat=armor amt=0.5 t=5 | vanish t=2 d=0 r=0 ; DUCK DOWN ; human,small,trick ; swish@1.8 ; dodge n=1
+spiare ; creep ; vanish t=4 d=10 r=4 | buff stat=power amt=1.3 t=6 ; SPY MODE ; ninja,trick,dark,human ; nocost@1.2 ; -
+trasformazione ; pulse ; rage amt=1.5 t=10 | buff stat=armor amt=0.3 t=10 ; GIANT FORM ; magic,big,strong ; manifest@0.6 ; -
+schiacciare ; stomp ; drop_on d=16 r=5 rg=20 st=slow stt=3 ; PANCAKE SMASH ; metal,heavy,funny ; thud@0.6 ; -
+sbrigati ; jitter ; buff stat=speed amt=1.5 t=8 | zone z=wind r=8 t=6 self=1 ; HURRY UP ; clock,time,fast ; dash@1.5 ; fast k=1.4
+basta ; stomp ; shield amt=50 t=5 | push rg=8 pw=60 st=stun ; STOP RIGHT THERE ; body,shield,human ; shield@1.0 ; -
+mandolino ; sway ; proj d=4 n=4 look=note burst=4 sp=80 fx=sound ; TREMOLO ; music,wood,sound ; swish@1.7 ; -
+banjo ; hop ; proj d=6 n=3 look=note spr=25 fx=sound ; COUNTRY TWANG ; music,wood,farm,sound ; click@1.3 ; -
+sitar ; sway ; aura z=confuse r=9 t=6 | wave d=5 n=3 r=8 look=note step=3 ; HYPNO RAGA ; music,sound,magic ; shimmer@0.9 ; -
+balalaika ; spin ; boomerang look=note d=10 ; TRIANGLE TOSS ; music,wood,sound ; swing@1.2 ; -
+ghironda ; rock ; aura z=sound r=11 t=8 | hex st=slow stt=3 rg=12 ; SLOW LAMENT ; music,wood,sound ; bass@0.7 ; -
+clavicembalo ; vibrate ; ring n=8 look=note d=5 sp=50 | proj d=6 n=2 look=note arc=1 ; BAROQUE FUGUE ; music,wood,furniture,sound ; ding@1.2 ; -
+vibrafono ; pulse ; chain d=7 n=4 rg=12 fx=shock | aura z=shock r=6 t=5 ; VIBE SHOCK ; music,metal,electric,sound ; zap@1.5 ; -
+marimba ; tumble ; wave d=8 n=5 r=5 look=note step=3 ; WOODEN WAVE ; music,wood,sound ; clank@1.1 ; -
+timpani ; stomp ; strike d=14 n=1 r=7 st=stun stt=1 fx=earth | nova d=6 r=10 kb=30 ; ORCHESTRA BOOM ; music,big,sound,heavy ; quake@0.8 ; -
+campane_tubolari ; sway ; strike d=9 n=3 r=4 gap=0.4 fx=sound ; TOLLING BELLS ; music,metal,sound ; ding@0.8 ; -
+djembe ; bounce ; buff stat=speed amt=1.4 t=8 | buff stat=jump amt=1.3 t=8 ; JUNGLE RHYTHM ; music,wood,sound ; bass@1.2 ; -
+tabla ; hop ; proj d=6 n=2 look=note sp=55 fx=sound burst=2 ; TABLA BEAT ; music,sound,small ; punch@1.4 ; -
+cajon ; shake ; nova d=10 r=6 kb=40 fx=earth ; BOX SLAM ; music,wood,box,sound ; thud@1.0 ; -
+kalimba ; bob ; buff stat=regen amt=5 t=10 | spew n=5 d=2 heal=5 look=water ; WATER DROPS ; music,water,heal,sound ; ding2@1.7 ; -
+handpan ; spin ; shield amt=45 t=6 | buff stat=reflect amt=0.5 t=6 ; STEEL DOME ; music,metal,shield,sound ; metal@1.3 ; -
+ocarina ; float ; geyser d=10 r=4 up=40 look=water fx=water ; CLAY MELODY ; music,water,earth,sound ; splash@1.4 ; -
+corno_francese ; tilt ; beam d=8 rg=22 w=5 fx=sound | push rg=14 pw=80 ; BRASS BELLOW ; music,metal,sound ; bass@0.8 ; -
+corno_alpino ; sway ; push rg=24 pw=120 | breath d=6 rg=20 fx=wind ; ALPINE BLAST ; music,wood,wind,sound,big ; whoosh@0.5 ; -
+vuvuzela ; vibrate ; aura z=sound r=12 t=8 | hex st=confuse stt=2 rg=12 ; STADIUM BUZZ ; music,sound,sports,plastic ; beep@0.6 ; -
+theremin ; levitate ; beam d=7 rg=18 w=3 fx=sound | hex st=slow stt=2 rg=18 ; GHOST TONE ; music,electric,ghost,sound ; scifi@0.8 ; -
+launchpad ; pulse ; mine d=6 n=4 r=3 st=stun stt=1 | push rg=6 pw=110 ; SAMPLE PADS ; music,tech,screen,trap ; beep@1.4 ; -
+keytar ; strut ; proj d=7 n=2 look=laser spr=10 sp=100 ; RETRO LASERS ; music,electric,laser,tech ; laser@1.3 ; -
+autotune ; vibrate ; rage amt=1.3 t=10 | ring n=6 look=bolt d=5 sp=50 ; ROBO VOICE ; music,robot,tech,sound ; scifi@1.6 ; -
+pedale_distorsore ; vibrate ; mine d=9 n=1 r=5 st=stun stt=1.5 | aura z=shock r=5 t=6 ; FUZZ PEDAL ; music,electric,trap,metal ; zap@0.8 ; -
+heavy_metal ; shake ; breath d=10 rg=16 fx=sound | push rg=14 pw=100 ; METAL CHORD ; music,metal,electric,sound ; boom@0.7 ; -
+headbanging ; shake ; nova d=7 r=6 st=stun stt=1.5 | rage amt=1.2 t=6 ; HEADBANG ; music,human,sound ; punch@0.9 ; -
+punk ; strut ; buff stat=power amt=1.3 t=8 | buff stat=speed amt=1.3 t=8 ; PUNK SPIRIT ; music,human,hat ; slash@1.1 ; -
+rap ; strut ; proj d=5 n=5 look=note burst=5 sp=90 fx=confuse ; RHYME BARRAGE ; music,sound,human ; type@1.5 ; -
+beatbox ; pulse ; nova d=8 r=9 kb=35 fx=sound | aura z=sound r=6 t=4 ; BOOTS N CATS ; music,sound,body ; bass@1.4 ; -
+hip_hop ; dance ; summon n=2 hp=45 d=7 t=14 atk=kick mv=flip | spin d=6 r=4 t=1.5 ; BREAKDANCE ; music,human,dance,sound ; swish@1.2 ; -
+techno ; pulse ; nova d=6 r=10 kb=50 fx=sound | aura z=sound r=10 t=8 ; TUNZ TUNZ ; music,sound,electric,big ; bass@0.9 ; -
+dubstep ; shake ; meteor d=16 r=8 kb=60 | wave d=6 n=3 r=6 look=note step=4 ; THE DROP ; music,sound,electric,explosive ; bigExplosion@0.9 ; -
+reggae ; sway ; aura z=heal r=9 t=8 | hex st=slow stt=3 rg=10 ; CHILL VIBES ; music,sound,heal,plant ; heal@0.8 ; -
+blues ; sway ; drain d=6 rg=10 k=0.6 | aura z=dark r=7 t=6 ; SAD SAX ; music,sound,dark,metal ; bass@0.7 ; -
+jazz ; wobble ; proj d=6 n=5 look=note spr=40 bounce=1 fx=sound ; IMPROV SOLO ; music,sound,metal ; swish@0.9 ; -
+opera_lirica ; float ; beam d=12 rg=26 w=3 fx=sound | nova d=5 r=6 st=stun stt=1 ; HIGH C ; music,sound,glass,human ; shimmer@2.0 ; -
+coro ; sway ; summon n=3 hp=40 d=3 t=15 atk=heal mv=sway | heal amt=20 r=12 ; HOLY CHOIR ; music,holy,human,heal ; heal@1.1 ; -
+gospel ; levitate ; heal amt=50 r=12 | buff stat=regen amt=4 t=6 ; HALLELUJAH ; music,holy,heal,love ; victory@1.1 ; -
+ninna_nanna ; drift ; aura z=sleep r=10 t=6 | hex st=sleep stt=3 rg=12 ; LULLABY ; music,sleep,moon,night ; shimmer@0.7 ; -
+marcia_militare ; march ; summon n=4 hp=35 d=5 t=15 atk=shoot mv=march | ring n=6 look=note d=4 sp=45 ; MARCHING BAND ; music,human,sound,police ; go@1.0 ; -
+inno ; levitate ; buff stat=armor amt=0.4 t=8 | buff stat=power amt=1.25 t=8 ; ALL RISE ; music,star,hero,sound ; victory@0.9 ; -
+yodel ; hop ; push rg=18 pw=90 | wave d=5 n=4 r=7 look=note step=4 ; YODEL ECHO ; music,sound,hat,wind ; whoosh@1.6 ; -
+tango ; twirl ; aura z=love r=8 t=6 | hex st=charm stt=2.5 rg=10 ; ROSE DIP ; music,love,plant,pretty ; swish@1.0 ; -
+valzer ; twirl ; vortex r=10 t=3 pw=50 lift=0 d=4 ; ONE TWO THREE ; music,sound,dance ; spin@1.0 ; -
+twist ; spin ; vortex r=8 t=3 pw=80 lift=8 d=6 | spin d=5 r=4 t=2 ; HIP TWIST ; music,wind,dance ; spin@1.3 ; -
+samba ; bounce ; push rg=9 pw=70 | aura z=love r=8 t=5 | buff stat=jump amt=1.4 t=6 ; SAMBA HOPS ; music,party,plant,dance ; finale@1.3 ; -
+flamenco ; stomp ; strike d=8 n=4 r=3 gap=0.3 fx=earth ; HEEL STOMP ; music,shoe,dance,sound ; clank@1.4 ; -
+tarantella ; scuttle ; aura z=poison r=8 t=6 | hex st=confuse stt=2 rg=8 d=4 ; TARANTA BITE ; music,spider,poison,dance ; punch@1.6 ; -
+polka ; hop ; leap d=10 r=5 | leap d=8 r=4 flip=1 ; POLKA HOP ; music,dance,funny ; land@1.2 ; -
+can_can ; strut ; dash d=12 dist=5 kb=70 | spin d=6 r=3 t=1 ; HIGH KICKS ; music,cloth,dance,pretty ; swish@1.5 ; -
+limbo ; crawl ; buff stat=armor amt=0.6 t=6 | buff stat=speed amt=1.2 t=6 ; HOW LOW ; music,wood,party,beach ; swish@0.8 ; dodge n=1
+cha_cha_cha ; zigzag ; blink d=6 rg=14 | dash d=6 dist=4 ; CHA CHA SHIFT ; music,dance,trick ; dash@1.3 ; -
+riflettore ; tilt ; beam d=6 rg=24 w=6 fx=holy | hex st=blind stt=2.5 rg=24 ; SPOTLIGHT ; light,electric,tool ; laser@0.8 ; -
+luci_strobo ; jitter ; aura z=confuse r=10 t=6 | vanish t=3 d=0 r=0 ; STROBE FLASH ; light,party,electric ; zap@1.7 ; -
+laser_show ; spin ; beam d=10 rg=30 w=1 fx=fire ; LASER SWEEP ; laser,light,tech,party ; laser@1.6 ; -
+autografo ; flip ; proj d=4 n=1 look=card sp=60 | hex st=charm stt=3 rg=14 ; FAN SIGNING ; paper,star,funny ; type@1.3 ; -
+pass_backstage ; drift ; blink d=0 rg=20 | vanish t=2 d=0 r=0 ; BACKSTAGE ; paper,trick,star ; unlock@1.2 ; -
+statuetta_premio ; twirl ; buff stat=power amt=1.35 t=8 | heal amt=20 r=0 ; AND THE WINNER ; gold,star,metal ; victory@1.2 ; -
+trapezio ; flip ; leap d=10 r=4 flip=1 | blink d=6 rg=16 ; FLYING TRAPEZE ; rope,circus,jump ; swing@1.1 ; -
+contorsionista ; wobble ; buff stat=armor amt=0.5 t=8 | buff stat=reflect amt=0.3 t=8 ; RUBBER BODY ; human,circus,rubber ; swish@1.1 ; dodge n=1
+organetto_barberia ; waddle ; summon n=1 hp=40 d=6 t=15 scale=0.7 atk=grab mv=hop | ring n=5 look=note d=4 sp=40 ; MONKEY GRINDER ; monkey,music,circus,animal ; ding@1.5 ; -
+acquerelli ; sway ; proj d=5 n=3 look=water spr=18 fx=sticky | zone z=glue r=4 t=4 ; WATERCOLOR DRIP ; paint,art,water ; splash@1.5 ; -
+tempere ; tumble ; lob d=8 n=3 r=4 look=goo z=sticky zt=4 | hex st=blind stt=2 rg=12 ; PAINT BOMBS ; paint,art,glass ; splash@1.1 ; -
+aerografo ; tilt ; spray d=4 n=10 look=water sp=60 | hex st=blind stt=2 rg=10 ; SPRAY HAZE ; paint,art,tool ; whoosh@1.4 ; -
+pennino ; twirl ; dash d=10 dist=6 sp=80 fx=ink | strike d=6 n=2 r=2 gap=0.2 ; INK FLOURISH ; art,ink,sword,metal ; slash@1.6 ; -
+mosaico ; pulse ; shield amt=60 t=8 | ring n=8 look=card d=3 sp=40 ; TILE WALL ; art,rock,building,glass ; clank@1.0 ; tough k=1.3
+murales ; rock ; hex st=confuse stt=3 rg=14 | zone z=confuse r=8 t=8 ; TROMPE L'OEIL ; art,paint,building,city ; create@0.9 ; -
+affresco ; float ; drop_on d=14 r=6 rg=22 fx=holy | rain d=4 n=6 r=5 look=star ; CEILING FALL ; art,paint,holy,building ; quake@0.9 ; -
+capolavoro ; stomp ; geyser d=12 r=5 up=30 look=card | drop_on d=10 r=5 rg=16 st=stun stt=1 ; MASTERPIECE ; art,paint,big,wood ; thud@0.7 ; -
+autoritratto ; strut ; summon n=1 hp=60 d=8 t=16 atk=punch mv=strut | mimic d=6 rg=12 stt=2 ; SELF PORTRAIT ; art,paint,human,mirror ; manifest@1.1 ; -
+cubismo ; jitter ; aura z=confuse r=9 t=6 | hex st=slow stt=3 rg=9 d=4 ; CUBIFY ; art,box,magic ; cube@1.0 ; -
+pop_art ; pulse ; strike d=11 n=1 r=6 st=stun stt=0.8 fx=fire | spew n=6 d=3 heal=0 look=star ; POP BLAST ; art,paint,funny,explosive ; boom@1.4 ; -
+busto_marmo ; tumble ; lob d=17 n=1 r=4 look=ball t=1.2 fx=earth ; MARBLE BUST ; rock,art,heavy,human ; thud@0.6 ; -
+ciak ; flip ; strike d=9 n=1 r=3 st=freeze stt=1.8 fx=sound ; TAKE ONE ; wood,screen,sound ; slap@1.2 ; -
+pellicola ; roll ; proj d=7 n=1 look=ball sp=50 fx=sticky | zone z=glue r=5 t=5 ; FILM REEL ; screen,plastic,rope,trap ; spin@1.1 ; -
+regista ; strut ; summon n=5 hp=20 d=3 t=12 scale=0.8 atk=punch mv=wobble | roar r=8 st=confuse stt=1.5 ; ACTION CALL ; human,screen,sound ; go@1.1 ; -
+green_screen ; sway ; vanish t=5 d=0 r=0 | buff stat=speed amt=1.25 t=5 ; CHROMA KEY ; screen,trick,cloth ; nocost@1.0 ; -
+effetti_speciali ; shake ; nova d=16 r=8 kb=70 fx=fire | lob d=7 n=3 r=4 look=rocket z=fire zt=3 ; ACTION MOVIE ; bomb,explosive,fire,screen ; bigExplosion@1.0 ; -
+treppiede ; vibrate ; hex st=blind stt=2 rg=18 | beam d=5 rg=18 w=4 fx=holy ; AUTO FLASH ; screen,tech,light,tool ; click@1.2 ; -
+fermo_immagine ; pulse ; nova d=3 r=10 st=freeze stt=2.5 fx=ice ; FREEZE FRAME ; screen,tech,time ; click@0.7 ; -
+titoli_di_coda ; drift ; wave d=7 n=6 r=10 look=card step=3 | push rg=16 pw=70 ; ROLL CREDITS ; screen,paper,book ; finale@0.8 ; -
+film_muto ; jitter ; aura z=sticky r=10 t=7 | hex st=slow stt=3 rg=10 ; SILENT REEL ; screen,dark,time ; click@0.9 ; -
+opera_dei_pupi ; march ; summon n=2 hp=55 d=8 t=16 atk=slash mv=march | dash d=8 dist=8 ; PALADIN PUPPETS ; knight,wood,toy,armor ; metal@1.2 ; -
+poesia ; drift ; proj d=5 n=2 look=card sp=45 fx=love | hex st=charm stt=2 rg=14 ; LOVE VERSE ; paper,love,book ; shimmer@1.2 ; -
+rima ; bob ; strike d=9 n=2 r=4 gap=0.5 fx=sound ; RHYME TIME ; sound,book,music ; ding2@1.1 ; -
+sonetto ; float ; shield amt=35 t=6 | buff stat=reflect amt=0.6 t=6 ; SONNET GUARD ; paper,book,shield ; ding@0.9 ; -
+haiku ; glide ; strike d=8 n=3 r=3 gap=0.25 fx=wind | dash d=7 dist=7 sp=90 ; FIVE SEVEN FIVE ; sword,ninja,metal,paper ; slash@1.3 ; -
+poema_eroico ; levitate ; rage amt=1.35 t=10 | buff stat=speed amt=1.4 t=10 | buff stat=jump amt=1.6 t=10 ; EPIC HERO ; book,hero,magic ; victory@1.0 ; -
+filastrocca ; flap ; summon n=3 hp=25 d=4 t=14 scale=0.6 atk=shoot mv=flap | proj d=4 n=3 look=note spr=20 ; NURSERY OWLS ; bird,animal,music,book ; ding2@1.6 ; -
+punto_esclamativo ; pulse ; meteor d=15 r=5 kb=40 | roar r=6 st=stun stt=1 ; EXCLAMATION ; sound,funny,book ; skydrop@1.1 ; -
+blocco_scrittore ; stomp ; drop_on d=13 r=5 rg=18 st=confuse stt=2 ; WRITER'S BLOCK ; rock,heavy,book,paper ; thud@0.8 ; -
+cartuccia_inchiostro ; wobble ; nova d=8 r=8 st=blind stt=2.5 fx=dark | zone z=glue r=7 t=5 ; INK SPLAT ; ink,plastic,dirty ; splash@0.8 ; -
+sputacchini ; tilt ; proj d=4 n=4 look=goo burst=4 sp=80 fx=water ; SPITBALL ; paper,school,dirty,funny ; pop@1.8 ; -
+foglio_protocollo ; flip ; strike d=12 n=1 r=2 fx=drain ; PAPER CUT ; paper,school,knife ; slash@1.9 ; -
+risma_fogli ; tumble ; lob d=7 n=1 r=6 look=card z=confuse zt=4 | rain d=3 n=10 r=6 look=card ; PAPER STORM ; paper,school,box,wind ; whoosh@1.3 ; -
+sussidiario ; tumble ; lob d=14 n=1 r=3 look=ball t=0.9 | hex st=stun stt=1.5 rg=6 ; HEAVY TEXTBOOK ; book,school,paper,heavy ; thud@1.0 ; -
+atlante ; float ; vortex r=10 t=4 pw=70 lift=0 d=5 | zone z=water r=8 t=5 ; OCEAN PAGE ; book,school,water,travel ; splash@0.7 ; -
+bigliettino ; creep ; vanish t=5 d=8 r=3 ; CHEAT NOTE ; paper,school,trick,small ; nocost@1.6 ; -
+registro_classe ; stomp ; dash d=13 dist=4 kb=50 | hex st=confuse stt=2 rg=5 ; ROLL CALL ; book,school,heavy ; thud@0.9 ; -
+nota_registro ; float ; strike d=7 n=1 r=3 st=stun stt=2.5 fx=fire ; DETENTION NOTE ; paper,school,ink ; type@1.0 ; -
+pagella ; pulse ; aura z=sticky r=10 t=5 | roar r=10 st=freeze stt=1.5 ; REPORT CARD ; paper,school,cold ; ding@0.7 ; -
+dieci_e_lode ; twirl ; buff stat=power amt=1.5 t=8 | buff stat=lifesteal amt=0.2 t=8 ; STRAIGHT A ; star,school,gold ; victory@1.4 ; -
+promosso ; dance ; heal amt=35 r=12 | spew n=8 d=0 heal=5 look=star ; YOU PASSED ; paper,school,party,heal ; finale@1.2 ; -
+giustificazione ; float ; shield amt=80 t=4 ; EXCUSED ; paper,school,shield ; shield@1.3 ; -
+aula ; rock ; aura z=gravity r=10 t=8 | pull rg=14 pw=60 st=slow stt=2 ; DETENTION ROOM ; building,school,big ; bass@0.8 ; tough k=1.3
+capoclasse ; march ; summon n=1 hp=50 d=3 t=18 atk=heal mv=march | heal amt=20 r=6 ; TEACHER'S PET ; human,school,medical,heal ; heal@1.4 ; -
+lavoro_di_gruppo ; waddle ; summon n=3 hp=30 d=5 t=14 atk=punch mv=waddle ; TEAM PROJECT ; human,school,funny ; assist@1.0 ; -
+sciopero ; march ; zone z=glue r=9 t=6 | hex st=stun stt=2 rg=9 ; ON STRIKE ; city,human,sound ; beep@0.9 ; -
+tabelline ; march ; proj d=4 n=7 look=dart burst=7 sp=85 ; TIMES TABLE ; school,game,small ; click@1.4 ; -
