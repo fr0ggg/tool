@@ -342,13 +342,17 @@ if (ALL) {
   for (const u of Archivio.get('Ults').arr) {
     const name = String(u.get('n') || u.get('id')).split(/[,|]/)[0];
     context = 'ulti ' + u.get('id');
+    resetTally();
     fireServer('Idea', 'ulti ' + name);
     run(0.1);
     me.SetAttribute;
     const ps = psOf(me);
     if (ps) ps.set('charge', 100);
+    approach();
     fireServer('Ulti', aimPoint());
     run(SECONDS + 3);
+    const cur = psOf(me) && psOf(me).get('ult');
+    console.log(`  ulti ${String(name).padEnd(16)} -> ${(cur ? cur.get('label') + ' [' + cur.get('type') + ']' : '?').padEnd(30)} ${tallyText()}`);
     heal();
   }
 } else {

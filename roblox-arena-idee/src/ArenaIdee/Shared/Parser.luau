@@ -141,6 +141,15 @@ local function findBest(tokens, kinds)
 			for ki = 1, #kinds do
 				local kind = kinds[ki].kind
 				local e, q = Parser.lookup(kind, words, true)
+				-- un nome solo "simile" non ruba le parole che sono modificatori ("forte", "veloce")
+				if e and q == 1 then
+					for w = 1, #words do
+						if isModWord(words[w]) then
+							e = nil
+							break
+						end
+					end
+				end
 				if e then
 					local score = n * 10 + q * 3 + kinds[ki].bonus
 					-- un nome lungo "simile" non deve battere un nome corto esatto ("aglio di fuoco")
@@ -276,10 +285,12 @@ function Parser.parse(text)
 		kinds[2] = { kind = "ult", bonus = 2 }
 	end
 	local best = findBest(tokens, kinds)
-	if not best and not result.ult then
-		-- "tsunami" anche senza "ulti" diventa l'ultimate
-		best = findBest(tokens, { { kind = "ult", bonus = 0 } })
-		if best then
+	if not result.ult then
+		-- "tsunami" anche senza "ulti" diventa l'ultimate; e un'ultimate scritta giusta
+		-- vince su un oggetto trovato solo "simile" ("tempo fermo" non e' "tempio")
+		local ultBest = findBest(tokens, { { kind = "ult", bonus = 0 } })
+		if ultBest and (not best or (ultBest.q >= 2 and (best.q == 1 or ultBest.n > best.n))) then
+			best = ultBest
 			result.ult = true
 		end
 	end
