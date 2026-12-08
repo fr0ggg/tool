@@ -103,10 +103,10 @@ all'entrata e ogni secondo). Agganci in `Ideas.spawn` (rec.pos, `Combos.later`),
 appena lasciata), `power` (potere usato da poco). Client: `Fx2` "combo". Test: `pvp.js --combos`
 (35/44 scattano nel sim; le altre sono creature che si allontanano subito o la leggenda, che il test non crea).
 Non provato in Studio.
-**Combo Plus** (sessione comportamenti): `Shared/CombosPlus.luau` (+165 combo, 209 in tutto; `first = true` = coppia
+**Combo Plus** (sessione comportamenti): `Shared/CombosPlus.luau` (+265 combo, 309 in tutto, di cui 100 `x_`; `first = true` = coppia
 precisa, va prima delle generiche) e `Server/CombosPlus.luau` (11 scene nuove: freeze, status, rain, fireworks,
 beam, quake, clone, stampede, shield, party, tornado). Etichetta in più `g:<tag>` = etichette del comportamento
-unico della voce (es. `g:music`, `g:pirate`, `g:frog`). `pvp.js --combos`: 144/209 scattano, 0 errori (le altre
+unico della voce (es. `g:music`, `g:pirate`, `g:frog`). `pvp.js --combos`: 220/309 scattano, 0 errori (le altre
 come sopra: creature che si allontanano, armi, coppie già prese da una combo prima nella lista).
 Ogni combo (Plus e le 44 originali, queste con righe `patch = true`) ha `v` = eventi di scena che partono con la combo
 (fumetti, conti alla rovescia, scosse, arcobaleni...), emessi dal wrapper di `C.run` in `Server/CombosPlus.luau`.
