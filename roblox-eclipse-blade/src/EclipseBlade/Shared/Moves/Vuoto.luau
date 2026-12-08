@@ -78,9 +78,9 @@ M.Duration = B.finish
 M.StartZ = 14
 local START = { 0, 0, 14 }
 local HOME = { 0, 0, 13.8 }
-local HOLE = { 0, 6.4, -4.5 } -- centro del buco nero
+local HOLE = { 0, 6.8, -5.5 } -- centro del buco nero
 M.HolePoint = HOLE
-M.HoleRadius = 3.4
+M.HoleRadius = 4.6
 M.LineY = 4.8 -- altezza della riga finale
 M.EndAttacker = HOME
 M.EndTarget = { 0.2, 0, 0.6 }
@@ -612,19 +612,19 @@ M.Camera = {
 	{ t = 1.20, pos = { 6.5, 5.0, 21.5 }, look = { 0.6, 3.6, 12 }, fov = 40, e = "hold" }, -- la mano entra
 	{ t = 1.85, pos = { -3.6, 1.0, 4.6 }, look = { 0, 3.6, 14 }, fov = 42, e = "hold" }, -- dal basso, spada in mano
 	{ t = 2.12, pos = { -4.5, 6.2, 25 }, look = { 0.2, 3.3, 4 }, fov = 36, e = "hold" }, -- da dietro la spalla: e' lontanissimo
-	{ t = 2.30, pos = { 4.0, 3.6, 11.0 }, look = { -0.2, 3.1, -0.4 }, fov = 40, e = "hold" }, -- eppure il taglio arriva
+	{ t = 2.30, pos = { 4.0, 3.6, 11.0 }, look = { -0.2, 3.1, -0.4 }, fov = 44, e = "hold" }, -- eppure il taglio arriva
 	{ t = 2.72, pos = { 0, 3.9, 1.5 }, look = { 0, 3.9, 14 }, fov = 42, e = "hold" }, -- frontale, simmetrica
-	{ t = 2.96, pos = { -4.4, 4.0, 10.0 }, look = { 0, 3.4, -1 }, fov = 40, e = "hold" },
+	{ t = 2.96, pos = { -4.4, 4.0, 10.0 }, look = { 0, 3.4, -1 }, fov = 44, e = "hold" },
 	{ t = 3.20, pos = { 10.5, 3.8, 24.5 }, look = { 0, 3.2, 11.5 }, fov = 40, e = "hold" }, -- la porta
 	{ t = 3.88, pos = { 9.5, 3.9, 3.0 }, look = { 0, 3.3, -3.2 }, fov = 46, e = "hold" }, -- scavalco di campo: e' dietro
-	{ t = 4.60, pos = { 4.6, 4.4, 9.5 }, look = { 0.2, 3.6, -2.5 }, fov = 36, e = "hold" }, -- il bersaglio si volta: nessuno
+	{ t = 4.60, pos = { 4.6, 4.4, 9.5 }, look = { 0.2, 3.6, -2.5 }, fov = 48, e = "hold" }, -- il bersaglio si volta: nessuno
 	{ t = 4.86, pos = { 6.5, 0.8, 9.5 }, look = { -1.0, 4.8, 0.8 }, fov = 56, e = "hold" }, -- dal basso: la botola
 	{ t = 5.36, pos = { 0.8, 19, 5.5 }, look = { 0.8, 0, 1.0 }, fov = 38, e = "hold" }, -- a piombo
-	{ t = 5.88, pos = { 2.6, 3.0, 1.6 }, look = { 0, 3.4, 15 }, fov = 36, e = "hold" }, -- riappare a casa
-	{ t = 6.26, pos = { -6.0, 4.8, 8.5 }, look = { -0.2, 4.3, 13.6 }, fov = 34, e = "hold" }, -- la mano
-	{ t = 6.48, pos = { 10, 6.5, 10 }, look = { 0, 4.2, 0 }, fov = 46, e = "hold" }, -- tutti gli squarci
-	{ t = B.merge, pos = { 0, 4.4, 12.0 }, look = { 0, 5.4, 0 }, fov = 40, e = "hold" }, -- carrellata + zoom contrario
-	{ t = 7.86, pos = { 0, 4.9, 6.4 }, look = { 0, 5.6, 0 }, fov = 68, e = "sineInOut" },
+	{ t = 5.88, pos = { 2.6, 3.0, 1.6 }, look = { 0, 3.4, 15 }, fov = 44, e = "hold" }, -- riappare a casa
+	{ t = 6.26, pos = { -13, 4.4, 12.8 }, look = { 0, 4.2, 12.4 }, fov = 40, e = "hold" }, -- la mano
+	{ t = 6.48, pos = { 10, 6.5, 10 }, look = { 0, 4.0, 0 }, fov = 56, e = "hold" }, -- tutti gli squarci
+	{ t = B.merge, pos = { 0, 4.0, 17.0 }, look = { 0, 5.8, 0 }, fov = 34, e = "hold" }, -- carrellata + zoom contrario
+	{ t = 7.86, pos = { 0, 4.6, 8.5 }, look = { 0, 6.0, 0 }, fov = 62, e = "sineInOut" },
 	{ t = 7.88, pos = { 0, 4.6, 2.0 }, look = { 0, 4.5, 13.8 }, fov = 46, e = "hold" }, -- la lama in orizzontale
 	{ t = 8.32, pos = { 0, 10, 30 }, look = { 0, 4.6, 0 }, fov = 44, e = "hold" }, -- il quadro intero
 	{ t = 9.08, pos = { 5.5, 4.2, 9.5 }, look = { 0, 4.9, 0 }, fov = 40, e = "hold" }, -- e la riga lo attraversa

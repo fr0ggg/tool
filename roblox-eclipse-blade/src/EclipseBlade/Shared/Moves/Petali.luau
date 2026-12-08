@@ -166,23 +166,25 @@ A.draw = {
 	Off = { 0, 0.08, 0 },
 }
 
--- inchino: mano sinistra al petto, lama tenuta bassa dietro di se'
+-- inchino: mano sinistra al petto, lama tenuta bassa dietro di se', con il filo verso l'alto
+-- (filo rovesciato = rispetto; e la presa resta vicina a quella di "draw", cosi' la lama non
+-- puo' girare dalla parte sbagliata)
 A.bow = {
 	Ro = { -8, 0, 0 }, W = { -40, 0, 0 }, N = { -16, 0, 0 },
 	RS = { -34, 0, 26 }, RE = { 8, 0, 0 },
 	LS = { 46, 34, 0 }, LE = { 112, 0, 0 },
 	RH = { 12, 0, 3 }, RK = { -12, 0, 0 }, LH = { -14, 0, -3 }, LK = { -4, 0, 0 },
-	G = { -68, -175, -1 },
+	G = { -69, -170, 156 },
 	Off = { 0, 0.05, 0 },
 }
 
--- tra la lama alzata e l'inchino: il braccio scende in avanti, la lama passa alta sopra la spalla
--- (senza questa posa la presa potrebbe girare dalla parte sbagliata, attraverso il terreno)
+-- a meta' tra la lama alzata e l'inchino: il braccio scende di lato, la lama disegna un arco
+-- largo a destra (se scendesse in avanti la punta finirebbe nel terreno)
 A.drawDown = mix(A.draw, {
 	Ro = { -4, 0, 0 }, W = { -16, -8, 0 }, N = { 0, -4, 0 },
-	RS = { 46, -4, 30 }, RE = { 10, 0, 0 },
+	RS = { 40, 0, 78 }, RE = { 8, 0, 0 },
 	LS = { 18, 16, -26 }, LE = { 60, 0, 0 },
-	G = { -89, 12, -111 },
+	G = { -50, -119, 105 },
 	Off = { 0, 0.08, 0 },
 })
 

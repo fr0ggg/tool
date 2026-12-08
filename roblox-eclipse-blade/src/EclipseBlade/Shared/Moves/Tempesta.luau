@@ -666,7 +666,7 @@ local cam = {
 	{ t = 0.55, pos = { -3.6, 4.6, 5.4 }, follow = "A", lo = { 0, 0.9, 0 }, fov = 38, e = "hold" },
 	{ t = 0.84, pos = { -3.2, 4.4, 6.0 }, follow = "A", lo = { 0, 0.9, 0 }, fov = 34, e = "quadIn" },
 	-- le lame compaiono: totale di fronte
-	{ t = 0.86, pos = { 0.8, 2.2, 1.6 }, look = { 0, 3.0, 14 }, fov = 58, e = "hold" },
+	{ t = 0.86, pos = { 2.2, 2.2, 3.2 }, look = { 0, 3.0, 14 }, fov = 58, e = "hold" },
 	{ t = 1.50, pos = { -3.6, 1.8, 3.2 }, look = { 0, 3.0, 14 }, fov = 50, e = "quadOut" },
 	-- da dietro la spalla: il bersaglio in fondo
 	{ t = 1.52, pos = { 4.6, 5.4, 27.5 }, look = { 0, 2.4, 0 }, fov = 40, e = "hold" },

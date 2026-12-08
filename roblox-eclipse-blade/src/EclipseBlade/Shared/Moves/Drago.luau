@@ -43,7 +43,7 @@ M.Palette = {
 -- un dao: lama larga, lunga e molto curva, guardia tonda d'oro
 M.Sword = {
 	style = "saber",
-	bladeLength = 4.9, bladeWidth = 0.96, bladeThick = 0.13, tipLength = 1.3, handleLength = 1.5,
+	bladeLength = 4.4, bladeWidth = 0.96, bladeThick = 0.13, tipLength = 1.3, handleLength = 1.5,
 	curve = 20, guard = "disc", guardSize = 1.15, gem = true, rune = true, trailLife = 0.24,
 }
 
