@@ -57,7 +57,7 @@ function Conteggi.flush()
 	end
 	local batch = pending
 	pending = {}
-	coroutine.wrap(function()
+	task.spawn(function()
 		local ok, err = pcall(function()
 			store:UpdateAsync("totali", function(old)
 				local t = type(old) == "table" and old or {}
@@ -78,7 +78,7 @@ function Conteggi.flush()
 				warn("[ArenaIdee] conteggi non salvati (DataStore non disponibile): restano in memoria. " .. tostring(err))
 			end
 		end
-	end)()
+	end)
 end
 
 -- le voci piu' create: { {id, n}, ... }

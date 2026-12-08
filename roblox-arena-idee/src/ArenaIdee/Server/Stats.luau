@@ -64,6 +64,7 @@ function Stats.make(entry, mods, extraCount, label)
 		p = copy(entry.p),
 		fx = G.fxSet(entry.fx),
 		mystery = entry.mystery,
+		mods = {},
 	}
 	local recipe, variant = splitModel(entry.m)
 	item.model = recipe
@@ -74,6 +75,9 @@ function Stats.make(entry, mods, extraCount, label)
 	local speed, time, hp = 1, 1, 1
 	for i = 1, #mods do
 		local m = mods[i]
+		if m.id then
+			table.insert(item.mods, m.id)
+		end
 		item.d = item.d * (m.dmg or 1)
 		item.cd = item.cd * (m.cd or 1)
 		item.size = item.size * (m.size or 1)

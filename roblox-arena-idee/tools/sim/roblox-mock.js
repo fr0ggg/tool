@@ -470,7 +470,7 @@ class Env {
     this.game = new Instance(this, 'DataModel');
     this.game.name = 'game';
     this.services = {};
-    for (const s of ['Workspace', 'Players', 'Lighting', 'ReplicatedStorage', 'ServerScriptService', 'StarterPlayer', 'StarterGui', 'RunService', 'ContextActionService', 'Debris', 'TweenService', 'SoundService', 'UserInputService', 'ReplicatedFirst', 'ServerStorage', 'HttpService', 'CollectionService', 'Teams', 'TextChatService', 'PhysicsService', 'StarterPack']) {
+    for (const s of ['Workspace', 'Players', 'Lighting', 'ReplicatedStorage', 'ServerScriptService', 'StarterPlayer', 'StarterGui', 'RunService', 'ContextActionService', 'Debris', 'TweenService', 'SoundService', 'UserInputService', 'ReplicatedFirst', 'ServerStorage', 'HttpService', 'CollectionService', 'Teams', 'TextChatService', 'PhysicsService', 'StarterPack', 'GuiService', 'TextService', 'DataStoreService']) {
       const inst = new Instance(this, s);
       inst.setParent(this.game);
       this.services[s] = inst;
@@ -651,6 +651,57 @@ class Env {
       }, true)];
     };
     M['UserInputService.GetMouseLocation'] = () => [new Vector2(640, 360)];
+    M['GuiService.GetGuiInset'] = () => [new Vector2(0, 36), new Vector2(0, 0)];
+    // DataStore in memoria (copie profonde, come il vero: niente riferimenti condivisi)
+    const dsCopy = (v) => {
+      if (!(v instanceof LuaTable)) return v;
+      const t = new LuaTable();
+      for (let i = 0; i < v.arr.length; i++) t.arr.push(dsCopy(v.arr[i]));
+      for (const [k, x] of v.hash) t.hash.set(k, dsCopy(x));
+      return t;
+    };
+    M['DataStoreService.GetDataStore'] = (env, s, a) => {
+      env.dataStores = env.dataStores || {};
+      const name = String(a[0]);
+      if (!env.dataStores[name]) {
+        const ds = new Instance(env, 'DataStore');
+        ds.name = name;
+        ds.data = new Map();
+        env.dataStores[name] = ds;
+      }
+      return [env.dataStores[name]];
+    };
+    M['DataStoreService.GetOrderedDataStore'] = (env, s, a) => {
+      env.dataStores = env.dataStores || {};
+      const name = 'ordered:' + String(a[0]);
+      if (!env.dataStores[name]) {
+        const ds = new Instance(env, 'OrderedDataStore');
+        ds.name = String(a[0]);
+        ds.data = new Map();
+        env.dataStores[name] = ds;
+      }
+      return [env.dataStores[name]];
+    };
+    M['DataStore.GetAsync'] = (env, s, a) => [dsCopy(s.data.get(String(a[0])))];
+    M['DataStore.SetAsync'] = (env, s, a) => { s.data.set(String(a[0]), dsCopy(a[1])); return []; };
+    M['DataStore.RemoveAsync'] = (env, s, a) => { const o = s.data.get(String(a[0])); s.data.delete(String(a[0])); return [o]; };
+    M['DataStore.IncrementAsync'] = (env, s, a) => { const v = (s.data.get(String(a[0])) || 0) + (a[1] || 1); s.data.set(String(a[0]), v); return [v]; };
+    M['DataStore.UpdateAsync'] = (env, s, a, vm) => {
+      const key = String(a[0]);
+      const res = vm.call(a[1], [dsCopy(s.data.get(key))]);
+      const v = Array.isArray(res) ? res[0] : res;
+      if (v !== undefined) s.data.set(key, dsCopy(v));
+      return [dsCopy(v === undefined ? s.data.get(key) : v)];
+    };
+    M['DataStore.GetSortedAsync'] = (env, s, a) => {
+      const asc = !!a[0], size = a[1] || 50;
+      const rows = [...s.data].filter(([, v]) => typeof v === 'number').sort((x, y) => (asc ? x[1] - y[1] : y[1] - x[1])).slice(0, size);
+      const pages = new Instance(env, 'DataStorePages');
+      pages.rows = rows;
+      return [pages];
+    };
+    for (const k of ['GetAsync', 'SetAsync', 'RemoveAsync', 'IncrementAsync', 'UpdateAsync', 'GetSortedAsync']) M['OrderedDataStore.' + k] = M['DataStore.' + k];
+    M['DataStorePages.GetCurrentPage'] = (env, s) => [LuaTable.fromArray(s.rows.map(([k, v]) => { const t = new LuaTable(); t.set('key', k); t.set('value', v); return t; }))];
     M['UserInputService.IsKeyDown'] = () => [false];
     M['UserInputService.GetFocusedTextBox'] = () => [undefined];
     A['Players.LocalPlayer'] = { get: (s) => s.env.localPlayer };
@@ -660,6 +711,20 @@ class Env {
       if (s.cf) return [s.cf];
       const pp = s.props.get('PrimaryPart') || s.child('HumanoidRootPart') || s.descendants().find((d) => d.cf && d.isA('BasePart'));
       return [pp ? pp.cf : new CFrame()];
+    };
+    M['Model.GetBoundingBox'] = (env, s) => {
+      let lo = null, hi = null;
+      for (const d of s.descendants()) {
+        if (!d.cf || !d.isA('BasePart')) continue;
+        const sz = d.props.get('Size') || new Vector3(1, 1, 1);
+        for (const sx of [-0.5, 0.5]) for (const sy of [-0.5, 0.5]) for (const sz2 of [-0.5, 0.5]) {
+          const w = d.cf.mulV(new Vector3(sz.x * sx, sz.y * sy, sz.z * sz2));
+          lo = lo ? new Vector3(Math.min(lo.x, w.x), Math.min(lo.y, w.y), Math.min(lo.z, w.z)) : w;
+          hi = hi ? new Vector3(Math.max(hi.x, w.x), Math.max(hi.y, w.y), Math.max(hi.z, w.z)) : w;
+        }
+      }
+      if (!lo) return [new CFrame(), new Vector3()];
+      return [new CFrame(lo.add(hi).mul(0.5)), hi.sub(lo)];
     };
     M['PVInstance.PivotTo'] = (env, s, a, vm) => {
       if (!(a[0] instanceof CFrame)) vm.error('PivotTo: atteso CFrame');
@@ -684,10 +749,11 @@ class Env {
         if (ft !== undefined && (!(ft instanceof EnumItem) || ft.enumName !== 'RaycastFilterType')) vm.error('RaycastParams.FilterType non valido');
         if (!(a[2].fields.FilterDescendantsInstances instanceof LuaTable)) vm.error('RaycastParams.FilterDescendantsInstances deve essere una tabella');
       }
-      // l'unico ostacolo del mondo finto e' il pavimento a y = 0
-      if (o.y > 0 && d.y < 0 && o.y + d.y <= 0) {
-        const t = o.y / -d.y;
-        const hit = new Vector3(o.x + d.x * t, 0, o.z + d.z * t);
+      // l'unico ostacolo del mondo finto e' il pavimento a y = env.floorY (0 se non detto)
+      const fy = env.floorY || 0;
+      if (o.y > fy && d.y < 0 && o.y + d.y <= fy) {
+        const t = (o.y - fy) / -d.y;
+        const hit = new Vector3(o.x + d.x * t, fy, o.z + d.z * t);
         return [new Struct('RaycastResult', { Position: hit, Normal: new Vector3(0, 1, 0), Instance: env.baseplate, Material: env.enumItem('Material', 'Slate'), Distance: d.mag() * t }, true)];
       }
       return [undefined];
@@ -699,6 +765,7 @@ class Env {
     M['Workspace.GetServerTimeNow'] = (env) => [env.clock + 5000];
 
     // Players
+    M['Players.GetPlayerByUserId'] = (env, s, a) => [env.services.Players.children.find((c) => c.className === 'Player' && c.props.get('UserId') === a[0])];
     M['Players.GetPlayers'] = (env) => [LuaTable.fromArray(env.services.Players.children.filter((c) => c.className === 'Player'))];
     M['Players.GetPlayerFromCharacter'] = (env, s, a) => [env.services.Players.children.find((p) => p.className === 'Player' && p.props.get('Character') === a[0])];
     M['Players.CreateHumanoidModelFromDescriptionAsync'] = (env, s, a, vm) => {

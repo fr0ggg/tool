@@ -61,6 +61,7 @@ local function adopt(src, height)
 		w.Parent = p
 	end
 	model.PrimaryPart = root
+	model:SetAttribute("External", true)
 	-- attributo "Yaw" (gradi) sul modello originale: lo gira se il davanti non guarda verso -Z
 	local yaw = src:GetAttribute("Yaw")
 	if type(yaw) == "number" and yaw ~= 0 then

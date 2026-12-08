@@ -137,6 +137,9 @@ const serverCache = new Map();
 const clientCache = new Map();
 guard('server', () => runScript(serverScript, serverCache));
 guard('server (task iniziali)', () => env.runTasks());
+// il manichino arriva dopo 2 s (se il gioco non e' dentro Arena delle Idee)
+env.clock += 2.1;
+guard('server (manichino)', () => env.runTasks());
 
 // il manichino creato dal server: appoggialo a terra come farebbe la fisica
 const dummy = ws.child('Manichino');

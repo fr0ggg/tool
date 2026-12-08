@@ -396,6 +396,13 @@ class UDim2 {
     if (k === 'Y' || k === 'Height') return this.y;
     fail(vm, `${k} is not a valid member of UDim2`);
   }
+  luaArith(op, o, selfLeft) {
+    if (!(o instanceof UDim2) || (op !== '+' && op !== '-')) return undefined;
+    const a = selfLeft ? this : o;
+    const b = selfLeft ? o : this;
+    const k = op === '+' ? 1 : -1;
+    return new UDim2(a.x.s + k * b.x.s, a.x.o + k * b.x.o, a.y.s + k * b.y.s, a.y.o + k * b.y.o);
+  }
 }
 
 class NumberRange {

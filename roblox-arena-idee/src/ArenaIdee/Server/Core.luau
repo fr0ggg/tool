@@ -35,6 +35,7 @@ function G.init(shared, remotes, config)
 	G.Parser = require(shared.Parser)
 	G.Kit = require(shared.Modelli.Kit)
 	G.Elenco = require(shared.Modelli.Elenco)
+	G.Elementi = require(shared.Elementi)
 	G.Archivio.load()
 
 	local world = workspace:FindFirstChild("ArenaIdee")
@@ -253,13 +254,18 @@ function G.heal(u, amount, src)
 	G.fx("heal", { pos = G.pos(u), amt = math.floor(amount + 0.5) })
 end
 
--- carica dell'ultimate (per il giocatore che possiede l'unita')
+-- carica della mossa finale (per il giocatore che possiede l'unita')
 function G.charge(player, amount)
 	local ps = player and G.players[player]
-	if not ps then
+	if not ps or not amount or amount <= 0 then
 		return
 	end
 	ps.charge = math.min(100, (ps.charge or 0) + amount)
+end
+
+-- vero se "player" e' un giocatore vero (un bot e' una tabella)
+function G.isRealPlayer(player)
+	return typeof(player) == "Instance" and player:IsA("Player")
 end
 
 function G.ownerOf(u)
@@ -280,15 +286,19 @@ function G.kill(u, killer)
 			G.report("onDeath", err)
 		end
 	end
-	local p = G.ownerOf(killer)
-	if p and G.players[p] and not u.isBuild and u.team == "enemies" then
-		G.players[p].kills = (G.players[p].kills or 0) + 1
-		G.stat(p, "Uccisioni", 1)
+	if G.onKill then
+		local ok, err = pcall(G.onKill, u, killer)
+		if not ok then
+			G.report("onKill", err)
+		end
 	end
 end
 
 -- classifica di Roblox (leaderstats): aggiunge "amt" alla voce "name" del giocatore
 function G.stat(player, name, amt)
+	if not G.isRealPlayer(player) then
+		return
+	end
 	local ls = player:FindFirstChild("leaderstats")
 	local v = ls and ls:FindFirstChild(name)
 	if v then
@@ -368,7 +378,7 @@ function G.status(u, name, time, power, src)
 			return
 		end
 		time = time * 0.5
-		u.ccImmune = now + time + 1.5
+		u.ccImmune = now + time + 2
 	end
 	local s = u.status[name]
 	if s and s.t > now + time then
@@ -412,11 +422,26 @@ function G.knock(u, vel)
 		vel = vel * 0.3
 	end
 	vel = vel * G.Config.KnockScale
-	if u.player then
+	if u.player and G.isRealPlayer(u.player) then
 		G.Remotes.Motion:FireClient(u.player, "knock", vel)
+	elseif u.player and u.root then
+		-- bot: spinta fisica sul suo personaggio
+		u.root.AssemblyLinearVelocity = vel
 	else
 		u.vel = vel
 		u.airborne = true
+	end
+end
+
+-- movimento speciale del personaggio (lo esegue il client; per un bot lo fa il server)
+function G.motion(u, kind, a, b)
+	if not u or not u.player then
+		return
+	end
+	if G.isRealPlayer(u.player) then
+		G.Remotes.Motion:FireClient(u.player, kind, a, b)
+	elseif u.root and typeof(a) == "Vector3" then
+		u.root.AssemblyLinearVelocity = a
 	end
 end
 
@@ -448,6 +473,13 @@ function G.damage(src, target, amount, info)
 	if target.invulnerable then
 		return 0
 	end
+	-- schivata (firma del gatto): il primo colpo va a vuoto
+	if target.dodge and target.dodge > 0 and src then
+		target.dodge = target.dodge - 1
+		G.fx("super", { pos = G.pos(target) + Vector3.new(0, 3, 0), text = "8 LIVES!", c = Color3.fromRGB(255, 200, 120) })
+		G.fx("poof", { pos = G.pos(target), r = 3 })
+		return 0
+	end
 	local fx = info.fx or {}
 	local now = G.now()
 	if src and src.mods then
@@ -458,6 +490,26 @@ function G.damage(src, target, amount, info)
 	end
 	if target.mods then
 		amount = amount * (1 - math.min(0.9, target.mods.armor))
+	end
+	-- contromossa elementale: acqua > fuoco > ghiaccio > elettrico > acqua (x1.5, scritta SUPER!)
+	local superHit = nil
+	if src and G.Elementi then
+		local atkEl = G.Elementi.of(fx)
+		local defEl = target.element or (target.item and G.Elementi.of(target.item.fx))
+		if G.Elementi.mult(atkEl, defEl) > 1 then
+			amount = amount * G.Elementi.BONUS
+			superHit = atkEl
+		end
+	end
+	-- parata (firma dello scudo): il primo colpo nella finestra torna indietro al 70%
+	if target.parryUntil and now < target.parryUntil and src and src ~= target and not info.reflected then
+		target.parryUntil = nil
+		G.fx("super", { pos = G.pos(target) + Vector3.new(0, 3, 0), text = "PARRY!", c = Color3.fromRGB(150, 220, 255) })
+		G.fx("shieldhit", { model = target.model, pos = info.pos or G.pos(target) })
+		if src.alive then
+			G.damage(target, src, amount * 0.7, { fx = {}, reflected = true, noChain = true, noExplode = true })
+		end
+		return 0
 	end
 	-- scudo
 	local sh = target.shield
@@ -484,6 +536,13 @@ function G.damage(src, target, amount, info)
 		end
 	end
 
+	-- chi vola prende il doppio dai raggi
+	if info.beam and (target.flying or target.animStyle == "fly") then
+		amount = amount * 2
+	end
+	if target.sleepBonus and G.has(target, "sleep") then
+		amount = amount * target.sleepBonus
+	end
 	amount = math.max(1, math.floor(amount + 0.5))
 	if target.status.sleep and not fx.sleep and (target.sleepSince or 0) < now - 0.3 then
 		G.clearStatus(target, "sleep")
@@ -491,17 +550,31 @@ function G.damage(src, target, amount, info)
 	local hp = G.getHp(target)
 	setHp(target, hp - amount)
 	target.lastHit = now
+	target.hitAt = now
 	target.lastAttacker = src
 
 	local pos = info.pos or G.pos(target)
 	if G.Config.DamageNumbers then
 		G.fx("hit", { pos = pos + Vector3.new(0, 2, 0), amt = amount, c = G.fxColor(fx, nil) })
 	end
+	if superHit and (not target.superAt or now - target.superAt > 0.6) then
+		target.superAt = now
+		G.fx("super", { pos = pos + Vector3.new(0, 3.5, 0), c = G.Elementi.COLOR[superHit], el = superHit })
+	end
 
-	-- carica dell'ultimate
+	-- carica della mossa finale (solo colpendo combattenti) e registro per gli assist
 	local owner = G.ownerOf(src)
-	if owner then
-		G.charge(owner, amount * G.Config.UltChargePerDamage)
+	if owner and target.isFighter then
+		G.charge(owner, amount * (G.Config.FinisherChargePerDamage or 0))
+		target.damagers = target.damagers or {}
+		target.killedBy = (src.item and src.item.label) or src.heldLabel or nil
+		if owner ~= target.player then
+			target.damagers[owner] = now
+		end
+		local ops = G.players[owner]
+		if ops then
+			ops.damageDone = (ops.damageDone or 0) + amount
+		end
 	end
 
 	G.applyFx(src, target, amount, fx, info)
@@ -655,7 +728,7 @@ end
 
 -- messaggio a un giocatore (solo testi del gioco: mai quello che ha scritto un altro)
 function G.notify(player, text, kind)
-	if player then
+	if player and G.isRealPlayer(player) then
 		G.Remotes.Notify:FireClient(player, text, kind or "info")
 	end
 end
@@ -886,7 +959,7 @@ function G.ground(pos)
 	if hit then
 		return hit.Position
 	end
-	return Vector3.new(pos.X, 0, pos.Z)
+	return Vector3.new(pos.X, G.floorY or 0, pos.Z)
 end
 
 -- cosa i raggi devono ignorare: personaggi, alleati, effetti, proiettili
@@ -950,7 +1023,7 @@ function G.pull(u, delta)
 		if (u.pullSent or 0) + 0.2 <= now then
 			local dt = now - (u.pullSent or (now - 0.2))
 			u.pullSent = now
-			G.Remotes.Motion:FireClient(u.player, "push", u.pullAcc / math.clamp(dt, 0.1, 0.5))
+			G.motion(u, "push", u.pullAcc / math.clamp(dt, 0.1, 0.5))
 			u.pullAcc = Vector3.new()
 		end
 	elseif u.isNpc then

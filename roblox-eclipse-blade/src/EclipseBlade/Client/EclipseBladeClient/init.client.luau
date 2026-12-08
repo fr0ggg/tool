@@ -35,6 +35,11 @@ local ATTRIBUTE = "EclipseBladeMove"
 
 local readyAt = 0
 
+-- dentro un altro gioco (es. Arena delle Idee) le scene le fa partire quel gioco:
+-- niente tasti, bottone touch o barra delle mosse di Eclipse Blade
+local embedded = Shared.Root:GetAttribute("Embedded") == true
+	or game:GetService("ReplicatedStorage"):WaitForChild("ArenaIdee", 3) ~= nil
+
 ---------------------------------------------------------------------
 -- mossa scelta
 ---------------------------------------------------------------------
@@ -150,6 +155,7 @@ end
 ---------------------------------------------------------------------
 -- tasti
 ---------------------------------------------------------------------
+if not embedded then
 ContextActionService:BindAction(ACTION, function(_, inputState)
 	if inputState == Enum.UserInputState.Begin then
 		tryUse()
@@ -171,6 +177,7 @@ ContextActionService:BindAction(ACTION_NEXT, function(_, inputState)
 	end
 	return Enum.ContextActionResult.Pass
 end, false, Config.NextKey, Config.GamepadNextKey)
+end
 
 ---------------------------------------------------------------------
 -- barra in basso: ◀  NOME DELLA MOSSA  ▶
@@ -178,7 +185,7 @@ end, false, Config.NextKey, Config.GamepadNextKey)
 local nameLabel = nil
 local countLabel = nil
 
-if Config.ShowMoveBar and #ids > 1 then
+if Config.ShowMoveBar and #ids > 1 and not embedded then
 	local playerGui = player:WaitForChild("PlayerGui")
 	local old = playerGui:FindFirstChild("EclipseBladeHud")
 	if old then

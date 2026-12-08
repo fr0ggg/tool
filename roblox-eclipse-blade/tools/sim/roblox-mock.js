@@ -383,6 +383,8 @@ class Env {
       if (optional || refLike) return;
       vm.error(`${what}: nil non e' valido (atteso ${type})`);
     }
+    // proprieta' callback (OnInvoke, OnServerInvoke...): si assegna una funzione
+    if (type.includes('->') && (typeof value === 'function' || (value && (value.luaType === 'function' || value.constructor && /Closure|Function/.test(value.constructor.name))))) return;
     for (let a of alts) {
       a = a.replace(/\?$/, '');
       if (a === 'any' || a === 'unknown') return;
@@ -470,7 +472,7 @@ class Env {
     this.game = new Instance(this, 'DataModel');
     this.game.name = 'game';
     this.services = {};
-    for (const s of ['Workspace', 'Players', 'Lighting', 'ReplicatedStorage', 'ServerScriptService', 'StarterPlayer', 'StarterGui', 'RunService', 'ContextActionService', 'Debris', 'TweenService', 'SoundService', 'UserInputService', 'ReplicatedFirst']) {
+    for (const s of ['Workspace', 'Players', 'Lighting', 'ReplicatedStorage', 'ServerScriptService', 'StarterPlayer', 'StarterGui', 'RunService', 'ContextActionService', 'Debris', 'TweenService', 'SoundService', 'UserInputService', 'ReplicatedFirst', 'ServerStorage']) {
       const inst = new Instance(this, s);
       inst.setParent(this.game);
       this.services[s] = inst;

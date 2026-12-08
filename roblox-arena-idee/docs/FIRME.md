@@ -7,28 +7,34 @@ cinematica. Tutti gli altri oggetti usano uno dei 17 comportamenti generici.
 ## Dove e come
 
 - Un file per oggetto: `src/ArenaIdee/Server/Firme/<id>.luau` (id della voce dell'archivio, es. `casa.luau`).
-- Il gioco la usa da solo: se esiste `Firme/<id>`, quando il giocatore usa l'oggetto parte `F.use`
-  al posto del comportamento normale. Se `F.use` dà errore, il gioco usa il comportamento normale.
-- Le idee "misteriose" non usano mai le mosse firma.
-- Attrezzi: `src/ArenaIdee/Server/Scena.luau` (leggi il commento in cima: è l'elenco completo).
-- Esempi già fatti: `Firme/casa.luau` (stella A, cinematica + zampe + corsa + tetto che sputa mobili),
-  `Firme/drago.luau` (evocazione con cinematica + soffio di fuoco quando combatte da solo),
-  `Firme/banana.luau` (bucce che fanno scivolare a catena + banana boomerang).
+- Il gioco è PvP (vedi `docs/HANDOFF.md`): ciò che scrivi **appare davanti a te e agisce da solo**
+  (creature, armi in mano, poteri, oggetti, cose grandi dal cielo). Le firme semplici sono in
+  `Server/Signatures.luau` (50, fatte combinando pezzi esistenti). Una mossa firma in `Firme/<id>`
+  **prende il posto** della firma semplice con lo stesso id (`Signatures.get`).
+- Formato: lo stesso di Signatures (vedi il commento in cima a `Server/Signatures.luau` e a `Server/Scena.luau`).
+- Le idee "misteriose" non usano mai le firme. Se una firma dà errore, il gioco lo segnala e va avanti.
+- Esempi: `Firme/casa.luau` (route custom: esce da terra, zampe di gallina, corsa, schianto, tetto che
+  sputa mobili, cinematica), `Firme/drago.luau` (creatura normale + onSpawn con ombra, cinematica e
+  ruggito; onUnit con soffio a ventaglio e fauci che si aprono), `Firme/banana.luau` (route custom:
+  bucce a ventaglio che fanno scivolare a catena + banana boomerang).
 
 ```lua
 return function(G, S)
-	local F = {}
-	F.cdMul = 1            -- facoltativo: moltiplica la ricarica dell'oggetto
-	function F.use(u, item, aim, ps)
-		-- u = chi la usa (u.model, u.root, u.team, u.player), item = l'oggetto, aim.pos = punto mirato
-	end
-	-- facoltativo, per le evocazioni: mossa speciale dell'alleato ogni F.npcCd secondi
-	F.npcCd = 6
-	function F.npc(npc, target, dist)
-		-- npc.model, npc.pos, npc.facing, npc.dmg, npc.fx; target = nemico; ritorna i secondi di pausa
-		return 1.2
-	end
-	return F
+	return {
+		route = "custom",                  -- facoltativo: "creature" | "weapon" | "power" | "object" | "big" | "custom"
+		custom = function(rec, spot, dir)  -- route "custom": fai tutto tu (spot = punto davanti, dir = direzione)
+			local u = S.owner(rec)         -- l'unita' del giocatore (u.model, u.root, u.team)
+			rec.life = 8; rec.expires = G.now() + 8
+		end,
+		onSpawn = function(rec) end,       -- dopo lo spawn normale (rec.units = le creature)
+		onUnit = function(u, rec)          -- per ogni creatura: mossa a ciclo
+			u.special = { every = 5, range = 25, pause = 1, fn = function(me, target, dist) return true end }
+		end,
+		onLand = function(rec, unit) end,  -- route "big": all'atterraggio
+		replaceUse = function(ps, item, w) return true end, -- arma: al posto del colpo normale
+		onUse = function(ps, item, w) end,  -- arma/potere: dopo il colpo (w.n = numero del colpo)
+		onEnd = function(rec) end,          -- quando l'idea sparisce (togli i tuoi modelli)
+	}
 end
 ```
 
@@ -36,20 +42,18 @@ end
 
 1. **Luau compatibile con Lua 5.1**: niente `+=`, `continue`, tipi, stringhe con backtick, if-espressioni.
    **Niente `task.wait` / `wait` / `:Wait()`**: si usano `S.seq`, `S.anim`, `S.loop`, `G.after`.
-2. **I modificatori devono contare**: usa `item.d` (danno), `item.colors[1..3]`, `item.size`,
-   `item.fx` (insieme di effetti: fire, ice, shock, poison...), `item.count` (copie), `item.speedMul`.
-   "drago di ghiaccio gigante" deve essere più grande e congelare.
-3. **Durata**: la mossa intera dura al massimo ~6 secondi; tutto quello che crei sparisce da solo
-   (`life =`, `S.fade`, `S.remove`). Niente oggetti che restano per sempre.
-4. **Potenza**: simile al comportamento normale dell'oggetto (guarda `d`, `cd` e `k` della voce);
-   una mossa più spettacolare non deve essere 5 volte più forte. Danno totale a bersaglio circa 1–2× `item.d`.
-5. **Cinematica** (`S.cine`) solo per le stelle A: 1,5–3 s in tutto, 1–3 inquadrature, sempre con un titolo
-   corto in maiuscolo. Il gioco la mostra al massimo una volta ogni 15 s (le altre volte solo il titolo).
-   Gli altri giocatori non si fermano: la mossa deve funzionare anche durante la cinematica.
-6. **Testi**: solo testi del gioco (fumetti con `S.say` come "MUUU!", "BOOM!", titoli). Mai il testo
-   scritto dal giocatore.
+2. **PvP leale**: ogni colpo ha un **avviso visibile di almeno 0,5 s** (`S.warn`, un fumetto, un'animazione
+   chiara). Tutti i danni passano `{ bag = rec }` (tetto `S.CAP` = 70 per idea; la vita di un giocatore è 150).
+   Danni base piccoli (4–20 a colpo) moltiplicati per `S.mul(item)`. L'entrata non deve uccidere.
+3. **I modificatori devono contare**: `S.mul(item)` per i danni, `item.colors[1..3]`, `item.size`,
+   `item.fx` (fire, ice, shock, poison...), `item.count`, `item.speedMul`.
+4. **Durata**: al massimo ~10 s; controlla `S.alive(rec)` nei cicli e nelle sequenze; tutto quello che crei
+   sparisce da solo (`life =`, `S.fade`, `S.remove`, `onEnd`).
+5. **Cinematica** (`S.cine`) solo per le stelle A: 1–2 inquadrature, al massimo 2,2 s, titolo corto in maiuscolo.
+   Solo per chi crea l'idea (mai i bot), al massimo una ogni 15 s; intanto quel giocatore non prende danni.
+6. **Testi**: solo testi del gioco (fumetti con `S.say` come "MUUU!", titoli). Mai il testo del giocatore.
 7. **Originale**: niente personaggi, nomi, battute o mosse famose di film, cartoni o altri giochi.
-8. **Prestazioni**: al massimo ~40 parti create per uso, al massimo ~3 cicli `S.loop` attivi insieme.
+8. **Prestazioni**: al massimo ~40 parti create per idea, al massimo ~3 cicli `S.loop` insieme.
 9. Non modificare altri file oltre a `Server/Firme/<id>.luau` (se manca un attrezzo, dillo nel resoconto).
 
 ## Effetti (S.fx(nome, dati)) e i loro campi
@@ -110,11 +114,9 @@ I giunti delle creature (per `S.pose`): Head, Jaw, Tail, WingL, WingR, ArmL, Arm
 
 ```
 cd tools/sim
-node play.js <parola> --seconds 8            # con il client (effetti e cinematica)
-node play.js <parola> --server --seconds 8   # solo server
+node pvp.js --all --sigs --only <id>[,<id>...] --per 9    # crea la voce davanti a un bot fermo e la lascia agire
 ```
 
-Deve finire con `ERRORI non catturati: 0` e `ERRORI segnalati dal gioco ([ArenaIdee]): 0`, senza righe
-`mossa firma` negli errori, e la riga dell'oggetto deve mostrare danni e gli effetti che ti aspetti.
-La prima riga dice quante mosse firma sono state caricate: controlla che la tua sia contata.
-Prova anche con un modificatore (`"<parola> di fuoco gigante"`) e con due copie (`"due <parola>"`).
+Deve finire con `voci con errori: 0`, `ERRORI non catturati: 0` e `ERRORI segnalati dal gioco ([ArenaIdee]): 0`,
+e la riga `FIRME con danni` deve contare la tua voce (o `fired` se non fa danni). Nella riga `effetti`
+controlla che ci siano gli effetti che ti aspetti (cine, warn, ...).

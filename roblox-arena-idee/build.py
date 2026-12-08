@@ -48,10 +48,10 @@ def read(path):
         return f.read()
 
 
-def build(path, name, depth):
+def build(path, name, depth, extra=None):
     entries = sorted(os.listdir(path))
     init = next((e for e in entries if e in INIT), None)
-    children = []
+    children = list(extra or [])
     for e in entries:
         full = os.path.join(path, e)
         if e == init:
@@ -66,7 +66,15 @@ def build(path, name, depth):
 
 
 def main():
-    body = build(SRC, "ArenaIdee", 1)
+    # Eclipse Blade (le mosse finali) viaggia dentro lo stesso file: ArenaIdee/Pacchetti/EclipseBlade.
+    # E' uno Script: gira da solo dentro ServerScriptService e offre ServerStorage.EclipseBladeApi.
+    extra = []
+    eb = os.path.join(ROOT, "..", "roblox-eclipse-blade", "src", "EclipseBlade")
+    if os.path.isdir(eb):
+        extra.append(item("Folder", "Pacchetti", None, [build(eb, "EclipseBlade", 3)], 2))
+    else:
+        print("attenzione: roblox-eclipse-blade non trovato, il finisher usera' la versione semplice")
+    body = build(SRC, "ArenaIdee", 1, extra)
     xml = (
         '<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" '
         'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '

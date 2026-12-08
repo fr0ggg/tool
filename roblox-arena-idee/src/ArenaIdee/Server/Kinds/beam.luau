@@ -70,7 +70,7 @@ return function(G)
 						local d = G.hitDist(o, from, to)
 						if d <= o.radius + width * 0.6 + 0.5 then
 							hits = hits + 1
-							G.damage(u, o, item.d * 0.2 * (1 + 0.3 * (count - 1)), { fx = item.fx, dir = dir, knock = item.fx.knock and 10 or 3, pos = G.pos(o), noChain = (t % 1) > 0.25 })
+							G.damage(u, o, item.d * 0.2 * (1 + 0.3 * (count - 1)), { fx = item.fx, dir = dir, knock = item.fx.knock and 10 or 3, pos = G.pos(o), noChain = (t % 1) > 0.25, beam = true })
 						end
 					end
 				end

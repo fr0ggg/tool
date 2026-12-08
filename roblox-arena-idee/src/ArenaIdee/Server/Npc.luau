@@ -105,30 +105,147 @@ function Npc.spawn(spec)
 	}
 	u.fly = u.atk == "fly"
 	u.hover = u.fly and 8 or 0
-	-- mossa firma dell'alleato (Server/Firme/<id>.npc)
-	local firma = spec.item and G.Firme and G.Firme[spec.item.id]
-	if firma and type(firma.npc) == "function" and u.team ~= "enemies" then
-		u.special = firma.npc
-		u.specialCd = firma.npcCd or 6
-		u.specialAt = G.now() + 1.5
-	end
 	if u.atk == "tank" then
 		u.speed = u.speed * 0.7
+	end
+	if u.atk == "cast" or spec.still then
+		u.speed = 0
+		u.castCd = spec.castCd
+		u.castRange = spec.castRange
+	end
+	if spec.build then
+		u.isBuild = true
 	end
 	if u.atk == "decoy" then
 		u.taunt = true
 		u.speed = 0
 	end
+	u.animStyle = Npc.styleFor(u, spec)
+	u.born = G.now()
+	u.seed = math.random() * 6
+	model:SetAttribute("AnimStyle", u.animStyle)
 	model:SetAttribute("Team", u.team)
 	model:SetAttribute("Moving", 0)
 	model.Parent = G.Folders.Npcs
 	Npc.place(u)
 	G.addUnit(u)
 	healthBar(u)
+	if spec.barColor and u.barFill then
+		u.barFill.BackgroundColor3 = spec.barColor
+	end
 	u.onDeath = Npc.onDeath
 	npcs[#npcs + 1] = u
-	G.fx("spawn", { pos = ground, r = u.radius + 1, c = u.color })
+	if not spec.quiet then
+		G.fx("spawn", { pos = ground, r = u.radius + 1, c = u.color })
+	end
 	return u
+end
+
+---------------------------------------------------------------------
+-- ANIMAZIONE PROCEDURALE: qualsiasi modello (anche statico, della Toolbox) si muove secondo
+-- il suo stile, scelto dalla ricetta del modello:
+--   walk (passo con oscillazione), hop (saltelli), fly (volo con ondeggio e virate),
+--   slither (serpeggia), swim (nuota a mezz'aria), roll (veicoli: vibrazione e beccheggio),
+--   float (fluttua e gira piano), machine (fermo, sobbalza quando spara)
+-- In piu' per tutti: entrata "a molla" (sale da terra con rimbalzo), sussulto quando e' colpito.
+---------------------------------------------------------------------
+local STYLE_BY_RECIPE = {
+	quad = "walk", biped = "walk", dino = "walk", golem = "walk", mech = "walk", monster = "walk",
+	reptile = "walk", sea = "walk", snake = "slither", blob = "hop", bird = "fly", dragon = "fly",
+	fish = "swim", bug = "walk", car = "roll", truck = "roll", train = "roll", tank = "roll",
+	bike = "roll", boat = "roll", aircraft = "fly", planet = "float",
+}
+local STYLE_BY_VARIANT = {
+	frog = "hop", toad = "hop", rabbit = "hop", kangaroo = "hop", slime = "hop", jelly = "hop",
+	butterfly = "fly", bee = "fly", fly = "fly", mosquito = "fly", dragonfly = "fly", firefly = "fly",
+	moth = "fly", ghost = "float", spirit = "float", wisp = "float", ufo = "float", blimp = "float",
+	penguin = "walk", chicken = "walk", duck = "walk", ostrich = "walk", turtle = "walk",
+}
+Npc.STYLE_BY_RECIPE = STYLE_BY_RECIPE
+
+function Npc.styleFor(u, spec)
+	if spec and spec.animStyle then
+		return spec.animStyle
+	end
+	local it = u.item
+	local recipe = it and it.model
+	local variant = it and it.variant
+	local st = (variant and STYLE_BY_VARIANT[variant]) or (recipe and STYLE_BY_RECIPE[recipe])
+	if u.speed <= 0 then
+		if st == "float" or st == "fly" then
+			return "float"
+		end
+		return "machine"
+	end
+	return st or "walk"
+end
+
+local function easeOutBack(k)
+	local c = 1.9
+	return 1 + (c + 1) * (k - 1) ^ 3 + c * (k - 1) ^ 2
+end
+
+function Npc.offset(u, now)
+	local h = math.max(1, u.height or 4)
+	local mv = u.lastSpeed or 0
+	local moving = math.clamp(mv / 14, 0, 1)
+	local dt = math.clamp(now - (u.animT or now), 0, 0.1)
+	u.animT = now
+	u.phase = (u.phase or math.random() * 6) + dt * (2 + mv * 0.9 / math.sqrt(h))
+	local ph = u.phase
+	local y, pitch, roll, yaw, x = 0, 0, 0, 0, 0
+	local st = u.animStyle
+	if st == "walk" then
+		y = math.abs(math.sin(ph)) * 0.1 * h ^ 0.6 * moving + math.sin(now * 2.2) * 0.02 * h * (1 - moving)
+		roll = math.sin(ph) * math.rad(6) * moving
+		pitch = -math.rad(4) * moving
+	elseif st == "hop" then
+		local s = math.abs(math.sin(ph * 0.75))
+		y = s * 0.45 * h * moving + math.sin(now * 3) * 0.03 * h * (1 - moving)
+		pitch = -math.rad(12) * math.cos(ph * 0.75) * moving
+	elseif st == "fly" or st == "swim" then
+		local amp = st == "fly" and 0.5 or 0.25
+		y = math.sin(now * 2.6 + (u.seed or 0)) * amp * math.sqrt(h)
+		pitch = -math.rad(10) * moving + math.sin(now * 2.6) * math.rad(3)
+		local f = u.facing
+		local lf = u.lastFacing or f
+		local turn = lf:Cross(f).Y
+		u.bank = (u.bank or 0) + (math.clamp(turn * 25, -1, 1) * math.rad(25) - (u.bank or 0)) * math.clamp(dt * 6, 0, 1)
+		roll = u.bank + (st == "swim" and math.sin(ph * 2) * math.rad(8) or 0)
+		u.lastFacing = f
+	elseif st == "slither" then
+		yaw = math.sin(ph * 1.5) * math.rad(18) * (0.3 + moving)
+	elseif st == "roll" then
+		y = math.sin(now * 28) * 0.04 * math.sqrt(h) * moving
+		pitch = (u.dash and math.rad(6) or 0) + math.sin(now * 13) * math.rad(1) * moving
+		if u.item and u.item.model == "boat" then
+			roll = math.sin(now * 1.6) * math.rad(6)
+		end
+	elseif st == "float" then
+		y = math.sin(now * 1.5 + (u.seed or 0)) * 0.5 * math.sqrt(h)
+		yaw = now * 0.6
+	elseif st == "machine" then
+		y = math.sin(now * 1.7) * 0.015 * h
+	end
+	-- sobbalzo quando spara (macchine, cannoni, distributori...)
+	if u.joltUntil and now < u.joltUntil then
+		local k = (u.joltUntil - now) / 0.3
+		y = y - 0.08 * h * k
+		x = math.sin(now * 70) * 0.06 * h * k
+		pitch = pitch + math.rad(6) * k
+	end
+	-- sussulto quando e' colpito
+	if u.hitAt and now - u.hitAt < 0.18 then
+		local k = 1 - (now - u.hitAt) / 0.18
+		pitch = pitch + math.rad(12) * k
+	end
+	-- entrata a molla
+	if u.born and now - u.born < 0.45 then
+		local k = (now - u.born) / 0.45
+		y = y - (1 - easeOutBack(k)) * h * 0.55
+		roll = roll + math.sin(k * 14) * math.rad(10) * (1 - k)
+	end
+	return CFrame.new(x, y, 0) * CFrame.Angles(pitch, yaw, roll)
 end
 
 function Npc.place(u)
@@ -137,7 +254,11 @@ function Npc.place(u)
 		look = Vector3.new(0, 0, -1)
 	end
 	local p = u.pos + Vector3.new(0, u.hover or 0, 0)
-	G.Models.place(u.model, CFrame.lookAt(p, p + look.Unit))
+	local cf = CFrame.lookAt(p, p + look.Unit)
+	if u.animStyle then
+		cf = cf * Npc.offset(u, G.now())
+	end
+	G.Models.place(u.model, cf)
 end
 
 function Npc.onDeath(u, killer)
@@ -184,7 +305,7 @@ end
 local function pickTarget(u)
 	local best, bestScore = nil, math.huge
 	local myPos = u.pos
-	local aggro = u.team == "enemies" and 400 or 90
+	local aggro = u.aggro or (u.team == "enemies" and 400 or 120)
 	for i = 1, #G.units do
 		local o = G.units[i]
 		if o.alive and o.team ~= u.team and not o.untargetable and not o.invisible then
@@ -313,6 +434,25 @@ function ATTACK.grab(u, t, d)
 	end
 end
 
+-- oggetto fermo che usa il suo comportamento (distributore, cannone, vulcano...) sul bersaglio
+function ATTACK.cast(u, t, d)
+	if d < (u.castRange or 45) then
+		local k = G.Kinds[u.item.kind]
+		if k then
+			local ok, err = pcall(k.use, u, u.item, { pos = G.pos(t) + Vector3.new(0, 2, 0) }, nil)
+			if not ok then
+				G.report("oggetto " .. tostring(u.item.id), err)
+			end
+			G.fx("cast", { model = u.model, c = u.color, kind = u.item.kind })
+			u.joltUntil = G.now() + 0.3
+			if u.onCast then
+				pcall(u.onCast, u, t)
+			end
+		end
+		return u.castCd or 2
+	end
+end
+
 function ATTACK.heal(u, t, d)
 	return nil
 end
@@ -354,6 +494,9 @@ function Npc.think(u)
 		u.goal = u.pos + Vector3.new(math.random(-12, 12), 0, math.random(-12, 12))
 		return
 	end
+	if u.skyDrop then
+		return
+	end
 	local t = pickTarget(u)
 	u.target = t
 	if u.atk == "heal" then
@@ -392,14 +535,16 @@ function Npc.think(u)
 		u.goal = tp
 	end
 	u.facing = G.flatDir(u.pos, tp)
-	if u.special and now >= (u.specialAt or 0) and d < 40 then
-		u.specialAt = now + (u.specialCd or 6)
-		local ok, w = pcall(u.special, u, t, d)
+	-- mossa della firma (Server/Signatures): ogni "every" secondi se il bersaglio e' entro "range"
+	local sp = u.special
+	if sp and now >= (sp.next or 0) and d <= (sp.range or 40) then
+		sp.next = now + (sp.every or 3)
+		local ok, res = pcall(sp.fn, u, t, d, G)
 		if not ok then
-			G.report("mossa firma dell'alleato " .. tostring(u.item and u.item.id), w)
-		else
-			u.cool = now + (type(w) == "number" and w or 1.2)
-			return
+			G.report("firma " .. tostring(u.item and u.item.id), res)
+		elseif res then
+			u.cool = math.max(u.cool, now + (sp.pause or 0.8))
+			u.joltUntil = now + 0.3
 		end
 	end
 	if now >= u.cool then
@@ -412,6 +557,25 @@ function Npc.think(u)
 end
 
 function Npc.move(u, dt)
+	-- cade dal cielo (cose grandi)
+	if u.skyDrop then
+		local d = u.skyDrop
+		d.v = d.v + 260 * dt
+		d.h = d.h - d.v * dt
+		if d.h <= 0 then
+			u.skyDrop = nil
+			u.hover = u.fly and 8 or 0
+			if u.onLand then
+				local ok, err = pcall(u.onLand, u)
+				if not ok then
+					G.report("atterraggio", err)
+				end
+			end
+		else
+			u.hover = d.h
+		end
+		return 0
+	end
 	-- in aria (spinta, salto)
 	if u.airborne then
 		u.vel = u.vel - Vector3.new(0, GRAV * dt, 0)
@@ -495,6 +659,7 @@ function Npc.update(dt)
 					speed = 0
 				end
 				if u.alive and u.model.Parent then
+					u.lastSpeed = speed or 0
 					Npc.place(u)
 					local moving = math.floor((speed or 0) + 0.5)
 					if u.model:GetAttribute("Moving") ~= moving then

@@ -2,19 +2,29 @@
 	SCENA: gli attrezzi per scrivere le MOSSE FIRMA degli oggetti stella (cartella Server/Firme).
 
 	Una mossa firma e' un ModuleScript in Server/Firme che si chiama come l'id della voce
-	(es. Firme/casa) e ritorna:
+	(es. Firme/casa). Se c'e', prende il posto della firma semplice in Server/Signatures.
+	Ritorna una funzione che riceve G e S e restituisce una firma, nello stesso formato di Signatures
+	(tutti i campi facoltativi):
 
 	  return function(G, S)
-	  	local F = {}
-	  	function F.use(u, item, aim, ps)  ... end   -- obbligatoria: cosa succede quando la usi
-	  	F.npc = function(npc, target, dist) ... end -- facoltativa: mossa speciale di un alleato evocato
-	  	F.npcCd = 6                                 -- ogni quanti secondi l'alleato la rifa'
-	  	return F
+	  	return {
+	  		route = "custom",                        -- "creature" | "weapon" | "power" | "object" | "big" | "custom"
+	  		custom = function(rec, spot, dir) end,   -- route "custom": fa tutto da sola
+	  		onSpawn = function(rec) end,             -- dopo lo spawn normale (creature, oggetti, cose dal cielo)
+	  		onUnit = function(u, rec) end,           -- per ogni unita': qui si mette u.special
+	  		onLand = function(rec, unit) end,        -- cose che cadono dal cielo: all'atterraggio
+	  		onEnd = function(rec) end,               -- quando l'idea sparisce
+	  		replaceUse = function(ps, item, w) return true end, -- arma: al posto del colpo normale
+	  		onUse = function(ps, item, w) end,       -- arma/potere: dopo il colpo (w.n = numero del colpo)
+	  	}
 	  end
+	  u.special = { every = 5, range = 30, pause = 0.8, fn = function(u, target, dist) return true end }
 
-	Regole: niente task.wait/wait (si usa S.seq, S.anim, G.after); usare item.d, item.colors,
-	item.size, item.fx cosi' i modificatori ("di fuoco", "gigante", "d'oro") contano ancora.
-	Se F.use da' errore, il gioco usa il comportamento normale dell'oggetto.
+	rec: rec.ps (giocatore: rec.ps.unit = la sua unita'), rec.item, rec.units, rec.alive, rec.expires.
+	Regole PvP: ogni colpo ha un avviso visibile >= 0,5 s; tutti i danni passano { bag = rec } (tetto S.CAP
+	per idea); niente task.wait/wait (S.seq, S.anim, G.after); controllare S.alive(rec) nei cicli;
+	usare item.d, item.colors, item.size, item.fx cosi' i modificatori contano ancora.
+	Se la firma da' errore, il gioco lo segnala e continua.
 
 	Attrezzi (S.*):
 	  tempo      S.seq({ {0, fn}, {0.4, fn}, ... })      passi a tempi fissi (secondi dall'inizio)
@@ -41,11 +51,13 @@
 	             S.boom(u, pos, raggio, danno, opts)                    esplosione (con effetto)
 	             S.status(bersaglio, "stun"/"freeze"/"burn"/"slow"/"sleep"/"confuse"..., secondi)
 	             S.shoot(u, { pos, vel, dmg, radius, gravity, visual, fx, onHit })  proiettile
-	  alleati    S.summon(u, item, { pos, hp, dmg, speed, atk, life, scale, model })  ritorna l'alleato
+	  alleati    S.summon(u, item, { pos, hp, dmg, speed, atk, life, scale, model, rec })  ritorna l'alleato
+	  avviso     S.warn(pos, raggio, secondi, colore)   S.mul(item) moltiplicatore dei modificatori (danni base x S.mul)
+	  idea       S.owner(rec) unita' del creatore   S.alive(rec)   S.realPlayer(u) (nil per i bot)
 	  effetti    S.fx(nome, dati)   (vedi Client/Fx: boom, quake, bolt, swing, cone, spawn, poof, nova...)
 	             S.shake(pos, forza)   S.flash(pos, colore, raggio)
 	  cinema     S.cine(u, { shots = { { from = Vector3, at = Vector3, t = 1.2, fov = 60 }, ... }, title = "TESTO" })
-	               solo per chi usa l'oggetto; al massimo una ogni 15 s (le altre volte mostra solo il titolo)
+	               solo per chi crea l'idea (non i bot); al massimo una ogni 15 s, max 2,2 s; intanto non prende danni
 	             S.title(u, "TESTO", colore)   scritta grande a centro schermo per chi usa l'oggetto
 	  base       S.base(u, item, aim, ps)   il comportamento normale dell'oggetto (per fare "normale + tocco unico")
 ]]
@@ -620,11 +632,34 @@ end
 ---------------------------------------------------------------------
 -- colpi
 ---------------------------------------------------------------------
+-- tetto dei danni per idea: passa opts.bag = rec (o l'arma); come le firme dell'altra sessione
+S.CAP = 70
 local function applyOpts(u, t, dmg, opts, from)
 	opts = opts or {}
+	local bag = opts.bag
+	if bag then
+		bag.sceneDmg = bag.sceneDmg or 0
+		local left = (bag.cap or S.CAP) - bag.sceneDmg
+		if left <= 0 then
+			dmg = 0
+		elseif dmg > left then
+			dmg = left
+		end
+	end
 	local tp = G.pos(t)
 	local dir = G.flatDir(from or G.pos(u), tp)
-	G.damage(u, t, dmg, { fx = opts.fx or {}, dir = dir, knock = opts.knock or 30, pos = tp, up = opts.up })
+	if dmg > 0 then
+		local done = G.damage(u, t, dmg, { fx = opts.fx or {}, dir = dir, knock = opts.knock or 30, pos = tp, up = opts.up }) or 0
+		if bag then
+			bag.sceneDmg = bag.sceneDmg + ((type(done) == "number" and done > 0) and done or dmg)
+			-- per i test (pvp.js --sigs): stessi conti delle firme semplici
+			local id = bag.item and bag.item.id
+			local st = G.Signatures and G.Signatures.stats
+			if id and st and type(done) == "number" then
+				st[id] = (st[id] or 0) + done
+			end
+		end
+	end
 	if opts.stun then
 		G.status(t, "stun", opts.stun, 1, u)
 	end
@@ -733,6 +768,14 @@ function S.summon(u, item, opts)
 		life = opts.life or (item.p and item.p.life) or 25,
 		facing = S.dir(u),
 	})
+	-- nel PvP: l'alleato appartiene all'idea (sparisce con lei)
+	if npc and opts.rec then
+		npc.rec = opts.rec
+		opts.rec.units[#opts.rec.units + 1] = npc
+		if G.Ideas and G.Ideas.decorate and npc.model then
+			pcall(G.Ideas.decorate, npc.model, opts.rec)
+		end
+	end
 	return npc
 end
 
@@ -751,21 +794,35 @@ function S.flash(pos, color, radius)
 	G.fx("nova", { pos = pos, r = radius or 8, c = color or Color3.new(1, 1, 1) })
 end
 
+local function realPlayer(u)
+	local p = u and u.player
+	if typeof(p) == "Instance" and p:IsA("Player") then
+		return p
+	end
+	return nil
+end
+S.realPlayer = realPlayer
+
 function S.title(u, text, color)
-	if u and u.player then
-		G.Remotes.Fx:FireClient(u.player, "cine", { title = tostring(text), c = color })
+	local p = realPlayer(u)
+	if p then
+		G.Remotes.Fx:FireClient(p, "cine", { title = tostring(text), c = color })
 	end
 end
 
+-- cutscene per chi ha creato l'idea (solo giocatori veri, non i bot).
+-- Nel PvP dura al massimo CINE_MAX secondi e chi la guarda non prende danni intanto.
+local CINE_MAX = 2.2
 function S.cine(u, spec)
-	if not (u and u.player) then
+	local p = realPlayer(u)
+	if not p then
 		return false
 	end
 	if G.Config.Cinematics == false then
 		S.title(u, spec.title or "", spec.c)
 		return false
 	end
-	local ps = G.players[u.player]
+	local ps = G.players[p]
 	local now = G.now()
 	if ps and ps.lastCine and now - ps.lastCine < CINE_GAP then
 		S.title(u, spec.title or "", spec.c)
@@ -774,8 +831,53 @@ function S.cine(u, spec)
 	if ps then
 		ps.lastCine = now
 	end
-	G.Remotes.Fx:FireClient(u.player, "cine", { shots = spec.shots, title = spec.title, c = spec.c, bars = spec.bars ~= false })
+	local total = 0
+	local shots = {}
+	for i, sh in ipairs(spec.shots or {}) do
+		local t = math.clamp(sh.t or 1, 0.2, 1.5)
+		if total + t > CINE_MAX then
+			t = CINE_MAX - total
+		end
+		if t < 0.2 then
+			break
+		end
+		total = total + t
+		shots[i] = { from = sh.from, at = sh.at, to = sh.to, t = t, fov = sh.fov }
+	end
+	if total > 0 and not u.invulnerable then
+		u.invulnerable = true
+		u.cineGuard = true
+		G.after(total, function()
+			if u.cineGuard then
+				u.cineGuard = nil
+				u.invulnerable = nil
+			end
+		end, "cine")
+	end
+	G.Remotes.Fx:FireClient(p, "cine", { shots = shots, title = spec.title, c = spec.c, bars = spec.bars ~= false })
 	return true
+end
+
+-- quanto i modificatori ("gigante", "di fuoco"...) cambiano il danno della voce: 0,5..2,5
+function S.mul(item)
+	local base = (item.entry and item.entry.d) or item.d or 10
+	if base <= 0 then
+		return 1
+	end
+	return math.clamp((item.d or base) / base, 0.5, 2.5)
+end
+
+-- avviso a terra prima di un colpo (regola PvP: almeno 0,5 s)
+function S.warn(pos, r, time, color)
+	G.fx("warn", { pos = pos, r = r, time = time or 0.5, c = color or Color3.fromRGB(255, 70, 50) })
+end
+
+-- l'unita' del giocatore che ha creato l'idea, e se l'idea e' ancora viva
+function S.owner(rec)
+	return rec and rec.ps and rec.ps.unit
+end
+function S.alive(rec)
+	return rec and rec.alive
 end
 
 function S.base(u, item, aim, ps)
