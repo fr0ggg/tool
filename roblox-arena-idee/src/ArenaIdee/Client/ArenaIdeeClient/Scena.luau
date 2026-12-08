@@ -198,10 +198,149 @@ H.glyphs = function(d)
 	end
 end
 
+
+-- righe che scorrono su una faccia di una parte vera del modello (solo su questo client, poi si toglie)
+H.screenOn = function(d, p, face, dur)
+	local sg = Instance.new("SurfaceGui")
+	sg.Face = face
+	sg.CanvasSize = Vector2.new(400, 240)
+	sg.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
+	sg.LightInfluence = 0
+	sg.Brightness = 2
+	sg.Adornee = p
+	sg.Parent = p
+	Debris:AddItem(sg, dur + 0.2)
+	local bg = Instance.new("Frame")
+	bg.Size = UDim2.fromScale(1, 1)
+	bg.BackgroundColor3 = Color3.new(0, 0.02, 0.02)
+	bg.BackgroundTransparency = 0.05
+	bg.BorderSizePixel = 0
+	bg.Parent = sg
+	local words = {}
+	for wd in string.gmatch(d.tx or "01", "[^_]+") do
+		words[#words + 1] = wd
+	end
+	local lines = {}
+	for i = 1, 8 do
+		local l = Instance.new("TextLabel")
+		l.BackgroundTransparency = 1
+		l.Size = UDim2.new(1, -10, 0, 30)
+		l.Position = UDim2.fromOffset(5, (i - 1) * 30)
+		l.Font = Enum.Font.Code
+		l.TextSize = 26
+		l.TextXAlignment = Enum.TextXAlignment.Left
+		l.TextColor3 = d.c
+		l.Text = ""
+		l.Parent = bg
+		lines[i] = l
+	end
+	every(dur, 0.09, function()
+		if not sg.Parent then
+			return false
+		end
+		for i = 1, 7 do
+			lines[i].Text = lines[i + 1].Text
+			lines[i].TextColor3 = lines[i + 1].TextColor3
+		end
+		local t = {}
+		for _ = 1, rnd(2, 5) do
+			local wd = words[rnd(1, #words)]
+			if #words == 1 and #wd <= 3 then
+				local cs = chars(wd)
+				local g = {}
+				for _ = 1, rnd(4, 8) do
+					g[#g + 1] = cs[rnd(1, #cs)]
+				end
+				wd = table.concat(g)
+			end
+			t[#t + 1] = wd
+		end
+		lines[8].Text = table.concat(t, " ")
+		lines[8].TextColor3 = (d.c2 and rnd() < 0.3) and d.c2 or d.c
+	end)
+	-- lo schermo si accende anche di luce
+	local light = Instance.new("SurfaceLight")
+	light.Face = face
+	light.Color = d.c
+	light.Brightness = 2
+	light.Range = 10
+	light.Parent = p
+	Debris:AddItem(light, dur + 0.2)
+end
+
+-- lo schermo vero del modello (computer, tv, telefono...): una parte con un nome da schermo
+local SCREEN_WORDS = { "screen", "monitor", "display", "lcd", "tv", "schermo", "panel", "glass", "visor", "face" }
+local FACES = {
+	{ Enum.NormalId.Front, Vector3.new(0, 0, -1) },
+	{ Enum.NormalId.Back, Vector3.new(0, 0, 1) },
+	{ Enum.NormalId.Left, Vector3.new(-1, 0, 0) },
+	{ Enum.NormalId.Right, Vector3.new(1, 0, 0) },
+	{ Enum.NormalId.Top, Vector3.new(0, 1, 0) },
+}
+local function realScreen(model)
+	if typeof(model) ~= "Instance" or not model.Parent then
+		return nil
+	end
+	local best, bestA = nil, 0
+	for _, p in ipairs(model:GetDescendants()) do
+		if p:IsA("BasePart") then
+			local n = string.lower(p.Name)
+			for _, w in ipairs(SCREEN_WORDS) do
+				if string.find(n, w, 1, true) then
+					local sz = p.Size
+					local a = math.max(sz.X * sz.Y, sz.X * sz.Z, sz.Y * sz.Z)
+					if a > bestA and a > 0.5 then
+						best, bestA = p, a
+					end
+					break
+				end
+			end
+		end
+	end
+	if not best then
+		-- modelli del kit (parti senza nome): il pannello Neon sottile piu' grande e' lo schermo
+		for _, p in ipairs(model:GetDescendants()) do
+			if p:IsA("BasePart") and p.Material == Enum.Material.Neon then
+				local sz = p.Size
+				local dims = { sz.X, sz.Y, sz.Z }
+				table.sort(dims)
+				if dims[1] <= 0.12 and dims[2] >= 0.45 then
+					local a = dims[2] * dims[3]
+					if a > bestA and a > 0.4 then
+						best, bestA = p, a
+					end
+				end
+			end
+		end
+	end
+	if not best then
+		return nil
+	end
+	-- la faccia grande piu' girata verso la telecamera
+	local cam = workspace.CurrentCamera
+	local toCam = cam and (cam.CFrame.Position - best.Position).Unit or V3(0, 0, 1)
+	local face, score = Enum.NormalId.Front, -2
+	local sz = best.Size
+	for _, fv in ipairs(FACES) do
+		local f, loc = fv[1], fv[2]
+		local nrm = best.CFrame:VectorToWorldSpace(loc)
+		local area = (loc.X ~= 0 and sz.Y * sz.Z) or (loc.Y ~= 0 and sz.X * sz.Z) or sz.X * sz.Y
+		local sc = nrm:Dot(toCam) + math.min(area / bestA, 1) * 0.6
+		if sc > score then
+			face, score = f, sc
+		end
+	end
+	return best, face
+end
+
 H.screen = function(d)
 	local top, hgt = topOf(d)
 	local w = math.clamp((d.size or 1) * math.max(4, hgt * 0.9), 3, 16)
 	local dur = math.clamp(d.dur or 3, 0.5, 8)
+	local onPart, onFace = realScreen(d.model)
+	if onPart then
+		return H.screenOn(d, onPart, onFace, dur)
+	end
 	local scr = part({ size = V3(w, w * 0.6, 0.15), cf = CFrame.new(top + V3(0, w * 0.4 + 0.6, 0)), color = Color3.new(0.02, 0.03, 0.03), material = Enum.Material.SmoothPlastic, transp = 0.1, life = dur + 0.5 })
 	local cam = workspace.CurrentCamera
 	if cam then
