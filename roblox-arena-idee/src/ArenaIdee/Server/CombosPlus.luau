@@ -2,6 +2,8 @@
 	COMBO PLUS: altre scene e altre combo per Server/Combos.luau, senza cambiarne il motore.
 	Dati: Shared/CombosPlus.luau (stesso formato di Shared/Combos.luau, piu' le scene qui sotto).
 	Una combo con first = true va prima delle combo generiche (elementi, leggende), le altre in fondo.
+	Campo v = uno o piu' eventi di scena (come ACT.show: { k, tx, c, c2, n, r, dur, mode, size, on }) che partono
+	con la combo. { patch = true, id = ..., v = ... } aggiunge solo l'evento a una combo di Combos.luau.
 
 	Scene nuove (s) e parametri (p):
 	  freeze    congela i nemici vicini al secondo         { r, time, dmg }
@@ -349,11 +351,20 @@ function CombosPlus.init(g)
 		seen[c.id] = true
 	end
 	local added = 0
+	local byId = {}
+	for _, row in ipairs(LIST) do
+		byId[row.id] = row
+	end
 	for i = 1, #data do
 		local c = data[i]
-		if not seen[c.id] and C.S[c.s] then
+		if c.patch then
+			-- solo l'evento di scena per una combo che c'e' gia'
+			if byId[c.id] then
+				byId[c.id].v = c.v
+			end
+		elseif not seen[c.id] and C.S[c.s] then
 			seen[c.id] = true
-			local row = { id = c.id, name = c.name, A = C.parse(c.a), B = C.parse(c.b), r = c.r, s = c.s, p = c.p, c = c.c }
+			local row = { id = c.id, name = c.name, A = C.parse(c.a), B = C.parse(c.b), r = c.r, s = c.s, p = c.p, c = c.c, v = c.v }
 			if c.first then
 				table.insert(LIST, cut, row)
 				cut = cut + 1
@@ -366,6 +377,53 @@ function CombosPlus.init(g)
 		end
 	end
 	CombosPlus.added = added
+	-- eventi di scena delle combo (campo v: uno o piu' { k, tx, c, c2, n, r, dur, mode, size, on }), come ACT.show
+	local Kit = G.Kit
+	local function col(x, def)
+		if type(x) == "string" and Kit and Kit.color then
+			local ok, c = pcall(Kit.color, (string.sub(x, 1, 1) == "#") and x or ("#" .. x), def)
+			if ok and typeof(c) == "Color3" then
+				return c
+			end
+		end
+		return def
+	end
+	local origRun = C.run
+	C.run = function(combo, newRec, other, swapped)
+		local ok = origRun(combo, newRec, other, swapped)
+		if ok and type(combo.v) == "table" then
+			pcall(function()
+				local list = combo.v[1] and combo.v or { combo.v }
+				local pa = C.posOf(newRec)
+				local pb = C.posOf(other)
+				local mid = (pa and pb) and (pa + pb) / 2 or pa or pb
+				if not mid then
+					return
+				end
+				for i, v in ipairs(list) do
+					G.after(0.15 * (i - 1), function()
+						local function emit(pos, model)
+							G.fx("bhfx", { k = v.k or "glyphs", tx = v.tx, c = col(v.c, Color3.fromRGB(255, 220, 80)), c2 = v.c2 and col(v.c2, nil) or nil, n = v.n, r = v.r, dur = v.dur, mode = v.mode, size = v.size, pos = pos, from = pa or mid, model = model, h = 5 })
+						end
+						if v.on == "enemies" then
+							local team = newRec.ps and newRec.ps.unit and newRec.ps.unit.team
+							local n = 0
+							for _, e in ipairs(G.targets(team, mid, v.rg or 20)) do
+								n = n + 1
+								if n > 6 then
+									break
+								end
+								emit(G.pos(e.u), e.u.model)
+							end
+						else
+							emit(mid, nil)
+						end
+					end, "combo scena")
+				end
+			end)
+		end
+		return ok
+	end
 end
 
 return CombosPlus

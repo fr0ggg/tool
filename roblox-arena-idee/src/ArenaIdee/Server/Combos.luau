@@ -603,6 +603,7 @@ Combos.enemiesNear = enemiesNear
 Combos.aliveUnits = aliveUnits
 Combos.remove = remove
 Combos.buffUnit = buffUnit
+Combos.posOf = posOf
 
 ---------------------------------------------------------------------
 -- ricerca
