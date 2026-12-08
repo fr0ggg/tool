@@ -189,7 +189,7 @@ selfie_col_monumento ; tilt ; drop_on d=17 r=6 rg=25 st=stun stt=1 ; TOWER TOPPL
 giro_del_mondo ; orbit ; vortex r=12 t=3 pw=70 lift=5 d=5 | pull rg=20 pw=60 ; WORLD SPIN ; planet,space,travel,gravity ; portal@0.8 ; -
 diario_di_viaggio ; flip ; heal amt=20 r=0 | shield amt=15 t=8 ; MEMORY LANE ; book,paper,travel,love ; shimmer@1.0 ; -
 foto_mossa ; jitter ; aura z=dark r=9 t=10 | buff stat=speed amt=1.2 t=6 ; BLURRY SHOT ; tech,trick,funny ; click@0.8 ; dodge n=1
-cittadini_in_fuga ; zigzag ; summon n=6 hp=15 d=2 t=12 scale=0.7 atk=dash mv=zigzag ; PANIC CROWD ; human,city,funny ; died@1.4 ; -
+cittadini_in_fuga ; zigzag ; summon n=6 hp=15 d=3 t=12 scale=0.7 atk=dash mv=zigzag ; PANIC CROWD ; human,city,funny ; died@1.4 ; -
 giornalista_coraggiosa ; strut ; summon n=1 hp=60 d=5 t=20 scale=1 atk=hex mv=strut ; SCOOP FLASH ; human,hero,tech,light ; click@1.3 ; -
 giustiziere_mascherato ; creep ; summon n=1 hp=80 d=10 t=20 scale=1 atk=pull mv=creep ; NIGHT JUSTICE ; hero,dark,night,ninja ; swish@0.8 ; -
 eroina_del_mare ; swim ; summon n=1 hp=75 d=8 t=20 scale=1 atk=push mv=swim | spray d=5 n=5 look=water sp=50 ; TIDE HEROINE ; hero,sea,water,fish ; splash@1.3 ; -
@@ -256,7 +256,7 @@ gallio ; sink ; zone z=slip r=8 t=15 | mine d=3 n=2 r=4 st=slow stt=2 t=20 ; MEL
 piombo ; stomp ; proj d=14 n=1 look=ball size=1.5 sp=35 | hex st=slow stt=3 rg=25 ; LEAD WEIGHT ; metal,heavy,rock ; thud@0.5 ; -
 bismuto ; hop ; proj d=8 n=1 look=ball bounce=3 sp=60 fx=confuse ; RAINBOW STEPS ; crystal,metal,pretty ; ding2@1.5 ; -
 solfato_di_rame ; vibrate ; shield amt=40 t=12 | buff stat=reflect amt=0.3 t=12 ; BLUE CRYSTALS ; crystal,school,building ; ice@1.5 ; -
-gas_esilarante ; float ; aura z=love r=10 t=10 | hex st=charm stt=2 rg=15 ; LAUGHING GAS ; cloud,funny,party ; pop@1.1 ; -
+gas_esilarante ; drift ; aura z=love r=10 t=10 | hex st=charm stt=2 rg=15 ; LAUGHING GAS ; cloud,funny,party ; pop@1.1 ; -
 molecola ; jitter ; proj d=6 n=3 look=ball bounce=3 spr=40 sp=55 ; PINBALL ATOMS ; school,ball,toy ; pop@1.4 ; -
 atomo ; orbit ; orbit d=7 n=3 r=4 look=ball t=8 | shield amt=25 t=8 ; NUCLEUS GUARD ; school,space,shield,electric ; scifi@1.2 ; -
 elettrone ; zigzag ; proj d=6 n=4 look=bolt sp=80 spr=30 fx=shock ; ELECTRON SWARM ; electric,school,fast,small ; zap@1.7 ; -

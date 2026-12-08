@@ -213,3 +213,78 @@ aspiraliquidi ; shake ; vortex r=7 t=3 pw=50 d=4 | zone z=water r=6 t=5 ; WET VO
 cera_pavimenti ; tilt ; zone z=slip r=8 t=8 | mine d=3 n=2 r=6 st=stun stt=1 ; WAXED FLOOR ; clean,trap,oil ; swish@1.5
 chiuso_per_pulizie ; tilt ; shield amt=55 t=7 | zone z=slip r=5 t=7 ; OUT OF ORDER ; toilet,clean,building ; clank@1.1
 candeggina ; wobble ; lob d=10 n=1 r=5 look=water z=poison zt=3 | hex st=blind stt=2 rg=10 ; BLEACH BLAST ; clean,poison,soap ; splash@1.3
+sgrassatore ; shake ; spray d=6 n=10 look=bubble sp=80 | push rg=8 pw=50 ; GREASE CUTTER ; clean,soap,oil ; splash@1.0
+anticalcare ; vibrate ; beam d=11 rg=16 w=2 fx=poison ; SCALE MELTER ; clean,poison,water ; splash@1.5
+vaporizzatore ; peck ; spray d=4 n=8 look=water sp=60 | hex st=blind stt=1.5 rg=10 ; GLASS SPRAY ; clean,glass,water ; splash@1.9
+ammorbidente ; float ; buff stat=armor amt=1.8 t=8 | heal amt=10 r=3 ; SOFT AS CLOUD ; clean,soap,cloud ; poof@1.2
+smacchiatore ; tilt ; strike d=10 n=1 r=4 | push rg=10 pw=70 ; STAIN BE GONE ; clean,soap ; splash@1.4
+amido_spray ; march ; buff stat=armor amt=2.5 t=6 | buff stat=speed amt=0.7 t=6 ; STIFF SHIRT ; clean,cloth,armor ; body@1.0 ; tough k=1.3
+naftalina ; roll ; mine d=5 n=4 r=6 st=stun stt=1.2 | zone z=poison r=5 t=7 ; MOTHBALLS ; trap,poison,ball ; pop@1.1
+disgorgante ; boil ; geyser d=13 r=4 up=30 fx=poison | zone z=poison r=4 t=5 ; DRAIN ERUPTION ; poison,toilet,clean ; splash@0.8
+ammoniaca ; shake ; nova d=6 r=7 st=stun stt=1.4 fx=poison | aura z=poison r=6 t=5 ; NOSE BURNER ; poison,clean,dirty ; splash@0.6
+schiuma ; pulse ; zone z=sticky r=7 t=7 self=1 | spew n=10 d=2 look=bubble ; FOAM MOUNTAIN ; soap,bubble,clean ; poof@0.9
+sacchetto_lavanda ; bob ; aura z=sleep r=6 t=7 | heal amt=8 r=6 ; SWEET DREAMS ; plant,sleep,cloth ; heal@0.8
+cesto_biancheria ; wobble ; drop_on d=8 r=5 rg=14 st=glue stt=3 ; HAMPER DROP ; cloth,trap,box ; thud@1.1
+pelucchi ; drift ; aura z=confuse r=6 t=6 | hex st=slow stt=2 rg=7 ; LINT CLOUD ; cloth,cloud,dirty ; poof@1.6
+levapelucchi ; roll ; dash d=9 dist=5 | hex st=glue stt=2.5 rg=5 ; LINT ROLLER ; sticky,cloth,clean ; slap@1.2
+maglione_ristretto ; flip ; proj d=8 n=1 look=ball sp=60 | hex st=slow stt=3 rg=12 ; SHRINK WASH ; cloth,funny,small ; pop@1.4
+asse_per_lavare ; rock ; wave d=6 n=4 r=4 look=note | dash d=8 dist=4 ; WASHBOARD JAM ; wood,music,clean ; clank@1.5
+tinozza ; rock ; mine d=5 n=1 r=4 st=freeze stt=2 | zone z=water r=4 t=6 ; TUB DUNK ; water,trap,wood ; splash@0.9
+panni_sporchi ; roll ; summon n=1 hp=40 d=4 t=10 mv=roll ; LAUNDRY BLOB ; dirty,cloth,poison ; body@0.7 ; death act=nova d=10 r=6 fx=poison
+bruciatura_ferro ; pulse ; zone z=fire r=4 t=6 | mine d=10 n=1 r=4 st=stun stt=1 ; IRON SCORCH ; hot,fire,cloth,trap ; fire@0.9
+acqua_sporca ; boil ; lob d=8 n=1 r=7 look=water z=poison zt=4 ; MOP BUCKET ; water,dirty,clean ; splash@0.7
+sali_da_bagno ; bob ; buff stat=regen amt=6 t=8 | heal amt=8 r=3 ; BATH CRYSTALS ; crystal,water,heal,soap ; shimmer@1.4
+tappo_vasca ; spin ; pull d=8 rg=16 pw=70 st=slow stt=1 ; PLUG YANK ; rubber,toilet,rope ; pop@0.8
+pettine ; spin ; proj d=6 n=5 look=nail sp=100 spr=12 ; COMB TEETH ; plastic,small,ninja ; swish@1.6
+filo_interdentale ; slither ; pull d=6 rg=18 pw=75 | hex st=glue stt=1 rg=18 ; FLOSS LASSO ; rope,clean,medical ; swish@1.8
+collutorio ; boil ; wave d=6 n=4 r=8 look=ice | nova d=5 r=6 st=freeze stt=1 fx=ice ; MINT RINSE ; cold,ice,clean,drink ; splash@1.3
+cotton_fioc ; twirl ; proj d=7 n=1 look=dart sp=90 | hex st=stun stt=1.5 rg=12 ; EAR TICKLE ; clean,funny,cloth ; pop@2.0
+schiuma_da_barba ; shake ; spray d=4 n=8 look=bubble sp=60 | hex st=blind stt=2.5 rg=10 ; FOAM BEARD ; soap,funny,bubble ; poof@1.1
+dopobarba ; jitter ; buff stat=power amt=1.5 t=7 | rage amt=1.3 t=5 ; AFTERSHAVE SLAP ; body,human,hot ; slap@1.2
+tagliaunghie ; peck ; strike d=5 n=4 r=2 gap=0.1 ; CLIP CLIP ; metal,small,tool ; click@1.9
+sciacquone ; shake ; wave d=9 n=5 r=6 look=water step=4 | push rg=12 pw=90 ; BIG FLUSH ; toilet,water,funny ; splash@0.6
+salviette ; bounce ; heal amt=22 r=3 | shield amt=10 t=4 ; QUICK WIPE ; clean,baby,heal ; swish@1.6
+rubinetto_gocciola ; sink ; strike d=4 n=2 r=2 gap=1 fx=water | drop_on d=14 r=3 rg=16 st=stun stt=1 ; PLIC PLOC ; water,kitchen,funny ; splash@1.8
+vasino ; wobble ; drop_on d=13 r=4 rg=18 st=blind stt=2 ; LOOK OUT BELOW ; toilet,dirty,funny,baby ; splash@1.0
+crema_mani ; drift ; buff stat=reflect amt=0.5 t=7 | zone z=slip r=3 t=5 self=1 ; SMOOTH SKIN ; body,soap,heal ; shimmer@1.2
+talco ; float ; zone z=confuse r=6 t=5 self=1 | vanish t=2 ; BABY POWDER ; baby,cloud,clean ; poof@1.5
+piastrella ; spin ; proj d=9 n=3 look=card sp=100 spr=30 ; TILE TOSS ; building,ninja,glass ; clank@1.6
+occupato ; shake ; shield amt=60 t=5 | push rg=4 pw=60 ; OCCUPIED ; toilet,building,shield,funny ; slap@0.8
+asciugamani_elettrico ; vibrate ; push rg=10 pw=90 | breath d=6 rg=10 fx=fire ; HOT AIR BLAST ; electric,wind,hot,toilet ; hover@1.3
+spazzola_schiena ; sway ; spin d=7 r=8 t=1 ; LONG SCRATCH ; clean,tool,body ; swish@1.0
+luffa ; bounce ; lob d=8 n=1 r=5 look=bubble z=slip zt=3 ; SOAPY SQUEEZE ; soap,plant,water ; splash@1.2
+vasca_piedini ; pounce ; leap d=14 r=6 z=water | dash d=8 dist=10 ; CLAWFOOT STOMP ; toilet,vehicle,water,heavy ; thud@0.6 ; tough k=1.3
+scendibagno ; bounce ; mine d=4 n=1 r=4 st=stun stt=1 | lift d=6 rg=5 t=1.5 up=45 ; SPRING MAT ; trap,cloth,jump,toilet ; land@1.4
+macchia_unto ; sink ; zone z=glue r=5 t=8 | mine d=3 n=1 r=4 st=glue stt=3 ; GREASE STAIN ; dirty,oil,sticky,trap ; slap@0.7
+muffa ; creep ; zone z=poison r=8 t=9 self=1 | drain d=3 rg=8 k=0.4 ; MOLD SPREAD ; dirty,poison,plant ; poof@0.6 ; trail z=poison
+deumidificatore ; vibrate ; drain d=6 rg=10 k=0.7 | aura z=wind r=6 t=6 ; DRY OUT ; electric,wind,drain ; hover@0.9
+piatti_sporchi ; wobble ; drop_on d=10 r=5 rg=16 | ring n=8 look=card d=4 ; DISH TOWER ; kitchen,glass,dirty ; clank@1.4
+brillantante ; levitate ; hex st=blind stt=2.5 rg=10 | aura z=holy r=6 t=5 ; SPARKLE RINSE ; clean,light,glass ; shimmer@1.8
+bottiglia_plastica ; tumble ; bounce d=7 n=5 fx=sound ; CRINKLE BOUNCE ; plastic,sound,drink ; can@1.5
+lattina_schiacciata ; roll ; proj d=9 n=1 look=coin sp=80 bounce=4 ; CAN KICK ; metal,drink,dirty ; can@1.0
+lisca ; flip ; proj d=10 n=1 look=nail sp=90 fx=poison ; STINKY BONE ; fish,bone,dirty ; slash@1.4
+discarica ; stomp ; meteor d=17 r=7 kb=40 | zone z=poison r=6 t=6 ; JUNK AVALANCHE ; dirty,big,heavy,metal ; bigExplosion@0.6
+inceneritore ; boil ; aura z=fire r=6 t=8 | breath d=9 rg=12 fx=fire ; INCINERATE ; fire,hot,building,dirty ; fire2@0.7
+schiaccialattine ; stomp ; strike d=14 n=1 r=3 st=slow stt=3 ; CAN CRUSHER ; metal,heavy,tool ; thud@0.9
+pinza_raccogli ; peck ; pull d=8 rg=8 pw=40 | drop amt=2 n=3 coin=1 ; LITTER PICK ; tool,clean,coin ; click@1.2
+riciclo ; spin ; boomerang look=arrow d=10 | drain d=5 rg=10 k=0.5 ; RECYCLE ; clean,plant,trick ; swish@1.1
+sacchetto_cacca ; sway ; lob d=12 n=1 r=5 look=goo z=poison zt=5 | roar r=6 st=confuse stt=1 ; STINK BOMB ; dirty,dog,bomb,funny ; splash@0.9
+formicaio ; jitter ; aura z=poison r=5 t=8 | summon n=6 hp=8 d=2 t=10 scale=0.3 mv=scuttle ; ANT HILL ; bug,earth,building ; hit@1.8
+formicaleone ; sink ; vortex r=5 t=3 pw=40 d=6 | zone z=mud r=5 t=6 ; SAND FUNNEL ; bug,sand,trap ; quake@1.2
+cordyceps ; pulse ; zone z=confuse r=7 t=7 self=1 | hex st=confuse stt=2 rg=9 ; SPORE CONTROL ; plant,poison,bug,dark ; poof@0.8
+termitaio ; rock ; lob d=6 n=4 r=3 look=goo z=mud zt=3 ; TERMITE SPIT ; bug,earth,building ; splash@0.9
+maggiolino ; flap ; bounce d=8 n=4 fx=earth ; CLUMSY BUZZ ; bug,fly,funny ; hit@1.4
+punteruolo ; scuttle ; dash d=8 dist=4 t=0.6 kb=10 | spin d=5 r=2 t=0.8 ; SNOUT DRILL ; bug,tool,plant ; spin@1.4
+trappola_per_scarafaggi ; rock ; mine d=6 n=1 r=4 st=glue stt=2 | push rg=6 pw=120 ; ROACH MOTEL ; bug,trap,box ; slap@1.2
+cimice ; scuttle ; zone z=poison r=6 t=10 | roar r=5 st=confuse stt=1 ; STINK CLOUD ; bug,poison,dirty ; poof@1.0 ; trail z=poison
+cimice_dei_letti ; jitter ; zone z=sleep r=5 t=6 | drain d=5 rg=6 k=0.6 ; BITE NIGHT ; bug,sleep,trap,drain ; slap@1.6
+pettine_per_pidocchi ; shake ; dash d=6 dist=3 t=0.2 | hex st=stun stt=1 rg=4 ; NIT PICKER ; tool,bug,clean ; swish@1.9
+afide ; crawl ; summon n=6 hp=10 d=1 t=10 scale=0.3 mv=crawl ; SWEET APHIDS ; bug,sweet,small ; pop@1.9
+tafano ; zigzag ; summon n=2 hp=20 d=6 t=12 scale=0.6 mv=zigzag ; HORSEFLY BITE ; bug,fly,drain ; hit@1.7
+moscone_verde ; hover ; rain d=4 n=14 r=7 look=dart fx=poison | zone z=poison r=6 t=5 ; BUZZ STORM ; bug,fly,dirty,poison ; hover@1.8
+effimera ; flap ; summon n=4 hp=8 d=3 t=6 scale=0.4 mv=flap ; ONE DAY LIFE ; bug,fly,bomb ; pop@1.7 ; death act=nova d=6 r=4
+damigella ; glide ; proj d=12 n=1 look=dart sp=140 ; NEEDLE DART ; bug,fly,fast ; whoosh@1.9
+pungiglione ; zigzag ; dash d=10 dist=6 fx=poison | drain d=4 rg=5 k=0.3 ; BEE STING ; bee,bug,poison ; slash@1.8
+pappa_reale ; pulse ; buff stat=power amt=1.8 t=8 | buff stat=armor amt=1.4 t=8 | heal amt=15 r=3 ; QUEEN JELLY ; bee,honey,king,sweet ; victory@1.4
+cera_d_api ; bob ; zone z=slip r=6 t=8 self=1 | mine d=4 n=1 r=4 st=slow stt=2 ; BEESWAX FLOOR ; bee,honey,trap ; slap@1.1
+morfo_blu ; flap ; proj d=7 n=3 look=star sp=80 spr=20 | hex st=blind stt=1.5 rg=12 ; BLUE FLASH ; bug,pretty,light ; shimmer@1.3
