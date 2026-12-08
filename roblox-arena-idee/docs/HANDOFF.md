@@ -103,6 +103,29 @@ all'entrata e ogni secondo). Agganci in `Ideas.spawn` (rec.pos, `Combos.later`),
 appena lasciata), `power` (potere usato da poco). Client: `Fx2` "combo". Test: `pvp.js --combos`
 (35/44 scattano nel sim; le altre sono creature che si allontanano subito o la leggenda, che il test non crea).
 Non provato in Studio.
+**Combo Plus** (sessione comportamenti): `Shared/CombosPlus.luau` (+165 combo, 209 in tutto; `first = true` = coppia
+precisa, va prima delle generiche) e `Server/CombosPlus.luau` (11 scene nuove: freeze, status, rain, fireworks,
+beam, quake, clone, stampede, shield, party, tornado). Etichetta in più `g:<tag>` = etichette del comportamento
+unico della voce (es. `g:music`, `g:pirate`, `g:frog`). `pvp.js --combos`: 153/209 scattano, 0 errori (le altre
+come sopra: creature che si allontanano, armi, coppie già prese da una combo prima nella lista).
+
+## Comportamenti unici (una voce per ogni id)
+- `Server/Behaviors.luau`: motore di azioni componibili. Movimenti procedurali (circa 40: hop, bounce, slither,
+  flap, hover, gallop, waddle, spin, boil...) applicati con `Npc.offset` sul modello vero (mai ricostruito);
+  circa 40 azioni (proj, lob, leap, dash, beam, breath, geyser, vortex, chain, summon, spew, meteor, rain,
+  zone, mine, heal, shield, buff, hex, blink, drain...), passive (trail, aura, dodge, tough, fast, death).
+  Creature: abilità a ciclo (`u.special`); armi: ogni `w` colpi; poteri: tutte le azioni; oggetti/strutture:
+  emettitore nel punto dove sono apparsi. Le 50 firme fatte a mano restano e prendono solo movimento e passive.
+- Dati: `Shared/Comportamenti/*.luau` (19 file per tema, tutti sotto 101k caratteri), 4953 voci, GENERATI da
+  `python3 tools/comportamenti/genera.py` (`--check` per validare, `--report id,id` per vedere le voci).
+  Fonti: `tools/comportamenti/concetti.txt` (circa 900 concetti tematici, DSL
+  `parole ; movimento ; azioni ; TITOLO ; etichette ; suono@intonazione ; passive`) + regole per tipo +
+  `mano.txt` (righe per id esatto, vincono su tutto). Il generatore garantisce che nessuna voce abbia la
+  stessa firma visibile di un'altra (aggiunge varianti) e valida azioni/suoni/aspetti contro il codice.
+  Le voci nuove dell'archivio: rilanciare genera.py (prende tutto da `Shared/Archivio/Oggetti`).
+- Client `Fx3.luau`: effetto "sfx" (suoni dei comportamenti) e 15 suoni in più nella tabella dei suoni.
+- Test: `pvp.js --all --per 3 --bh` (conta le voci che hanno fatto la loro mossa; quelle senza sono quasi tutte
+  firme fatte a mano o armi che in 3 colpi non arrivano al colpo speciale). Non provato in Studio.
 
 ## Ritenzione (piano dell'altra sessione, 15 punti) — stato
 - 1-3 [fatto in sim]: lobby 15 s, turno 180 s, FINAL RUSH ultimi 30 s (punti x2, ispirazione x2, ricariche armi a metà),
@@ -125,4 +148,4 @@ Non provato in Studio.
   chi lo elimina prende metà punti. Test: `pvp.js --profile` (il sim ora ha un DataStore in memoria).
 
 ## Prossimo passo
-Più combo per categoria; comportamento per categoria per ogni oggetto; rifinitura (bilanciamento firme, più firme per voci popolari).
+Riempire `tools/comportamenti/mano.txt` per le voci più popolari; più combo per categoria; rifinitura (bilanciamento firme, più firme per voci popolari).

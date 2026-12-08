@@ -611,7 +611,8 @@ def vary(b, e, key, attempt):
     """rende la voce diversa: ogni tentativo cambia qualcosa di visibile"""
     k = e.get("k", "summon")
     pool = POOL.get(k, POOL["summon"])
-    step = attempt % 4
+    # prima si AGGIUNGE (passiva, terza azione), solo dopo si cambiano i parametri scelti nel concetto
+    step = (3, 1, 0, 2)[attempt % 4]
     acts = b.setdefault("a", [])
     salt = "%d" % attempt
     if step == 0 and acts:
@@ -663,7 +664,11 @@ def best_concept(e, concepts):
                 if bs is None or sc > bs:
                     best, bs = c, sc
                 break
+    MATCH[e["id"]] = bs[0] if bs else 0
     return best
+
+
+MATCH = {}  # id -> peso del campo che ha trovato il concetto (6 = nome inglese principale)
 
 
 def build(e, concepts, manual, pri):
@@ -781,10 +786,18 @@ def main():
     concepts = load_lines("concetti.txt")
     for c in concepts:
         c["re"] = re.compile(r"\b(" + c["key"] + r")\b")
-    manual = {m["key"]: m for m in load_lines("mano.txt")}
+    # mano.txt e mano_*.txt: righe per id esatto (vincono su tutto)
+    manual = {}
+    for f in sorted(os.listdir(HERE)):
+        if f.startswith("mano") and f.endswith(".txt"):
+            for m in load_lines(f):
+                manual[m["key"]] = m
     built = {}
     sigs = {}
-    order = sorted(entries, key=lambda e: (pri.get(e["id"], 9), e["file"], e["id"]))
+    # chi corrisponde meglio al concetto (nome inglese principale / id) tiene la versione pulita
+    for e in entries:
+        best_concept(e, concepts)
+    order = sorted(entries, key=lambda e: (0 if e["id"] in manual else 1, -min(MATCH.get(e["id"], 0), 5), pri.get(e["id"], 9), e["file"], e["id"]))
     collisions = 0
     for e in order:
         b = build(e, concepts, manual, pri)
