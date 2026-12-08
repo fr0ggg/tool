@@ -337,10 +337,10 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 1	sci	Sci	Sport e tech	mount	3	skis low poly
 1	tavola_surf	Tavola da surf	Sport e tech	mount	3	surfboard low poly
 1	pattini_ghiaccio	Pattini da ghiaccio	Sport e tech	mount	1	ice skates low poly
-1	scacchi	Scacchi	Sport e tech	summon	3	chess low poly
-1	pedone	Pedone	Sport e tech	summon	2.5	pawn low poly
-1	alfiere	Alfiere	Sport e tech	summon	3.5	bishop low poly
-1	regina_scacchi	Regina degli scacchi	Sport e tech	summon	5	chess queen low poly
+1	scacchi	Scacchi	Sport e tech	summon	3.6	chess low poly
+1	pedone	Pedone	Sport e tech	summon	3.6	pawn low poly
+1	alfiere	Alfiere	Sport e tech	summon	2.9	bishop low poly
+1	regina_scacchi	Regina degli scacchi	Sport e tech	summon	3.1	chess queen low poly
 1	flauto	Flauto	Sport e tech	summon	3	flute low poly
 1	orchestra	Orchestra	Sport e tech	summon	5	orchestra low poly
 1	scultura	Scultura	Sport e tech	summon	4	sculpture low poly
@@ -559,7 +559,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 1	nemico	Nemico	Parole e azioni	summon	5	enemy low poly
 1	mostro	Mostro	Parole e azioni	summon	5	monster low poly
 1	noob	Noob	Parole e azioni	summon	5	noob low poly
-1	emoji	Emoji	Parole e azioni	summon	1.3	emoji low poly
+1	emoji	Emoji	Parole e azioni	summon	1.2	emoji low poly
 1	follower	Follower	Parole e azioni	summon	5	follower low poly
 1	npc	Npc	Parole e azioni	summon	5	npc low poly
 1	bot	Bot	Parole e azioni	summon	5	bot low poly
@@ -602,8 +602,8 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 1	piccione_viaggiatore	Piccione viaggiatore	Scuola e negozi	summon	2	carrier pigeon low poly
 1	libro_pop_up	Libro pop up	Scuola e negozi	summon	8	pop up book low poly
 1	tarli	Tarli	Scuola e negozi	summon	0.3	woodworm low poly
-1	cavallo_scacchi	Cavallo degli scacchi	Giochi e luna park	summon	2.1	chess knight low poly
-1	re_scacchi	Re degli scacchi	Giochi e luna park	summon	4.5	chess king low poly
+1	cavallo_scacchi	Cavallo degli scacchi	Giochi e luna park	summon	3.2	chess knight low poly
+1	re_scacchi	Re degli scacchi	Giochi e luna park	summon	3.1	chess king low poly
 1	gioco_oca	Gioco dell oca	Giochi e luna park	summon	2.4	game of the goose low poly
 1	soldatini	Soldatini	Giochi e luna park	summon	1.8	toy soldiers low poly
 1	topolino_carica	Topolino a carica	Giochi e luna park	summon	1.8	wind-up mouse low poly
@@ -808,7 +808,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 1	regina_delle_nevi	Regina delle nevi	Fiabe e leggende	summon	5	snow queen low poly
 1	acciarino_magico	Acciarino magico	Fiabe e leggende	summon	3	tinderbox low poly
 1	usignolo_meccanico	Usignolo meccanico	Fiabe e leggende	summon	2	mechanical nightingale low poly
-1	burattino_di_legno	Burattino di legno	Fiabe e leggende	summon	5	wooden puppet low poly
+1	burattino_di_legno	Burattino di legno	Fiabe e leggende	summon	1.8	wooden puppet low poly
 1	grillo_parlante	Grillo parlante	Fiabe e leggende	summon	1	talking cricket low poly
 1	quaranta_ladroni	Quaranta ladroni	Fiabe e leggende	summon	5	forty thieves low poly
 1	cavallo_d_ebano	Cavallo d'ebano	Fiabe e leggende	mount	3	ebony horse low poly
@@ -933,7 +933,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 2	cassetta_attrezzi	Cassetta degli attrezzi	Oggetti	build	1.2	toolbox low poly
 2	banco_scuola	Banco di scuola	Oggetti	build	3	school desk low poly
 2	mattoncini	Mattoncini	Oggetti	build	1.8	building blocks low poly
-2	parrucca	Parrucca	Oggetti	transform	1.2	wig low poly
+2	parrucca	Parrucca	Oggetti	transform	1.5	wig low poly
 2	bandiera	Bandiera	Oggetti	build	5	flag low poly
 2	gabbia	Gabbia	Oggetti	build	3	cage low poly
 2	puzzle	Puzzle	Oggetti	build	1.6	jigsaw puzzle low poly
@@ -945,7 +945,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 2	calcio_balilla	Calcio balilla	Sport e tech	build	3	foosball low poly
 2	mascotte	Mascotte	Sport e tech	transform	5	mascot low poly
 2	pixel	Pixel	Sport e tech	transform	0.8	pixel low poly
-2	torre_scacchi	Torre degli scacchi	Sport e tech	build	9	rook low poly
+2	torre_scacchi	Torre degli scacchi	Sport e tech	build	8.1	rook low poly
 2	jukebox	Jukebox	Sport e tech	build	6	jukebox low poly
 2	cavalletto	Cavalletto	Sport e tech	build	2	easel low poly
 2	monitor	Monitor	Sport e tech	build	2.5	monitor low poly
@@ -1550,7 +1550,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 3	righello	Righello	Oggetti	melee	2	ruler low poly
 3	forbici	Forbici	Oggetti	melee	1.6	scissors low poly
 3	compasso	Compasso	Oggetti	melee	1.6	drawing compass low poly
-3	spillatrice	Spillatrice	Oggetti	shoot	1	stapler low poly
+3	spillatrice	Spillatrice	Oggetti	shoot	2	stapler low poly
 3	astuccio	Astuccio	Oggetti	shoot	1	pencil case low poly
 3	quaderno	Quaderno	Oggetti	shoot	1.2	notebook low poly
 3	libro	Libro	Oggetti	throw	1.2	book low poly
@@ -1986,9 +1986,9 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 3	gentilezza	Gentilezza	Parole e azioni	shoot	1.2	kindness low poly
 3	matto	Matto	Parole e azioni	throw	1.8	nuts low poly
 3	basta	Basta	Parole e azioni	shield	1.6	stop low poly
-3	mandolino	Mandolino	Musica e arte	shoot	2.4	mandolin low poly
+3	mandolino	Mandolino	Musica e arte	shoot	3.5	mandolin low poly
 3	banjo	Banjo	Musica e arte	shoot	3	banjo low poly
-3	balalaika	Balalaika	Musica e arte	throw	2.8	balalaika low poly
+3	balalaika	Balalaika	Musica e arte	throw	3.2	balalaika low poly
 3	sega_musicale	Sega musicale	Musica e arte	melee	1.6	musical saw low poly
 3	plettro	Plettro	Musica e arte	throw	0.5	guitar pick low poly
 3	rullante	Rullante	Musica e arte	shoot	2.4	snare drum low poly
@@ -1998,7 +1998,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 3	tammorra	Tammorra	Musica e arte	throw	2.6	frame drum low poly
 3	handpan	Handpan	Musica e arte	shield	3.2	handpan low poly
 3	keytar	Keytar	Musica e arte	shoot	3.5	keytar low poly
-3	spartito	Spartito	Musica e arte	shoot	1.2	sheet music low poly
+3	spartito	Spartito	Musica e arte	shoot	1	sheet music low poly
 3	chiave_di_violino	Chiave di violino	Musica e arte	throw	2	treble clef low poly
 3	do_re_mi	Do re mi	Musica e arte	shoot	2	do re mi low poly
 3	rap	Rap	Musica e arte	shoot	3.5	rap low poly
@@ -2023,7 +2023,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 3	pennino	Pennino	Musica e arte	melee	1.4	calligraphy low poly
 3	vetrata_colorata	Vetrata colorata	Musica e arte	shield	2.8	stained glass low poly
 3	busto_marmo	Busto di marmo	Musica e arte	throw	2.5	marble bust low poly
-3	ciak	Ciak	Musica e arte	melee	1.2	clapperboard low poly
+3	ciak	Ciak	Musica e arte	melee	1	clapperboard low poly
 3	pellicola	Pellicola	Musica e arte	throw	1	film reel low poly
 3	effetti_speciali	Effetti speciali	Musica e arte	bomb	1.5	special effects low poly
 3	poesia	Poesia	Musica e arte	shoot	1	poem low poly
@@ -2035,7 +2035,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 3	cartuccia_inchiostro	Cartuccia d'inchiostro	Scuola e negozi	bomb	0.6	ink cartridge low poly
 3	pallina_carta	Pallina di carta	Scuola e negozi	throw	0.8	paper ball low poly
 3	sputacchini	Sputacchini	Scuola e negozi	shoot	1.4	spitballs low poly
-3	foglio_protocollo	Foglio protocollo	Scuola e negozi	melee	1.6	lined paper low poly
+3	foglio_protocollo	Foglio protocollo	Scuola e negozi	melee	1.3	lined paper low poly
 3	risma_fogli	Risma di fogli	Scuola e negozi	throw	1.2	ream of paper low poly
 3	diario_scuola	Diario	Scuola e negozi	shield	1.9	school diary low poly
 3	sussidiario	Sussidiario	Scuola e negozi	throw	1.8	schoolbook low poly
@@ -2143,9 +2143,9 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 3	scoppio_di_vapore	Scoppio di vapore	Meteo ed elementi	bomb	2	steam explosion low poly
 3	sfera_del_vuoto	Sfera del vuoto	Meteo ed elementi	shoot	0.8	void orb low poly
 3	mezzogiorno	Mezzogiorno	Meteo ed elementi	shoot	1.4	noon low poly
-3	manica_a_vento	Manica a vento	Meteo ed elementi	melee	5	windsock low poly
+3	manica_a_vento	Manica a vento	Meteo ed elementi	melee	6.4	windsock low poly
 3	barometro	Barometro	Meteo ed elementi	throw	2	barometer low poly
-3	anemometro	Anemometro	Meteo ed elementi	melee	2	anemometer low poly
+3	anemometro	Anemometro	Meteo ed elementi	melee	4.8	anemometer low poly
 3	palla_di_neve_rotolante	Palla di neve rotolante	Meteo ed elementi	throw	5	rolling snowball low poly
 3	cristallo_di_neve	Cristallo di neve	Meteo ed elementi	throw	1	snow crystal low poly
 3	sampietrini	Sampietrino	Città e mestieri	throw	0.6	cobblestone low poly
@@ -2159,7 +2159,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 3	cavi_avviamento	Cavi di avviamento	Città e mestieri	melee	1.2	jumper cables low poly
 3	cartello_stradale	Cartello stradale	Città e mestieri	melee	5	road sign low poly
 3	triangolo_emergenza	Triangolo di emergenza	Città e mestieri	throw	1.6	warning triangle low poly
-3	lancia_antincendio	Lancia antincendio	Città e mestieri	melee	1	hose nozzle low poly
+3	lancia_antincendio	Lancia antincendio	Città e mestieri	melee	1.6	hose nozzle low poly
 3	ascia_pompiere	Ascia del pompiere	Città e mestieri	melee	3.5	firefighter axe low poly
 3	fabbro	Fabbro	Città e mestieri	melee	3.5	blacksmith low poly
 3	vetraio	Vetraio	Città e mestieri	shoot	1.6	glassblower low poly
@@ -2184,8 +2184,8 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 3	tatuatore	Tatuatore	Città e mestieri	shoot	1	tattoo artist low poly
 3	martelletto_riflessi	Martelletto dei riflessi	Città e mestieri	melee	1.8	reflex hammer low poly
 3	ombelico	Ombelico	Corpo e cose buffe	shoot	0.5	belly button low poly
-3	baffi	Baffi	Corpo e cose buffe	melee	1.2	moustache low poly
-3	barba	Barba	Corpo e cose buffe	shield	1.5	beard low poly
+3	baffi	Baffi	Corpo e cose buffe	melee	1.5	moustache low poly
+3	barba	Barba	Corpo e cose buffe	shield	1.2	beard low poly
 3	occhiolino	Occhiolino	Corpo e cose buffe	shoot	0.6	wink low poly
 3	bulbo_oculare	Bulbo oculare	Corpo e cose buffe	throw	0.9	eyeball low poly
 3	occhi_a_molla	Occhi a molla	Corpo e cose buffe	shoot	0.8	eyes popping out low poly
@@ -2195,10 +2195,10 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 3	brufolo	Brufolo	Corpo e cose buffe	bomb	0.5	pimple low poly
 3	braccia_a_mulino	Braccia a mulino	Corpo e cose buffe	melee	1.2	windmill arms low poly
 3	scappellotto	Scappellotto	Corpo e cose buffe	melee	1.2	smack on the head low poly
-3	ciuffo	Ciuffo	Corpo e cose buffe	shoot	1	cowlick low poly
+3	ciuffo	Ciuffo	Corpo e cose buffe	shoot	0.8	cowlick low poly
 3	guance_da_criceto	Guance da criceto	Corpo e cose buffe	shoot	0.6	chipmunk cheeks low poly
 3	cappello_ombrello	Cappello ombrello	Corpo e cose buffe	shield	2.1	umbrella hat low poly
-3	broncio	Broncio	Corpo e cose buffe	shield	2	pout low poly
+3	broncio	Broncio	Corpo e cose buffe	shield	1.5	pout low poly
 3	dispetto	Dispetto	Corpo e cose buffe	throw	0.9	mischief low poly
 3	sciocchezza	Sciocchezza	Corpo e cose buffe	shoot	1	silliness low poly
 3	verticale	Verticale	Corpo e cose buffe	shield	1	handstand low poly
@@ -2399,9 +2399,9 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 3	sta_scrivendo	Sta scrivendo	Computer e internet	shoot	0.6	is typing low poly
 3	commento_cattivo	Commento cattivo	Computer e internet	shoot	1.2	mean comment low poly
 3	recensione_cinque_stelle	Recensione a cinque stelle	Computer e internet	shoot	1	five star review low poly
-3	faccina_piange	Faccina che piange	Computer e internet	shoot	1	crying emoji low poly
-3	faccina_arrabbiata	Faccina arrabbiata	Computer e internet	shoot	1	angry emoji low poly
-3	faccina_bacio	Faccina col bacio	Computer e internet	shoot	1	kiss emoji low poly
+3	faccina_piange	Faccina che piange	Computer e internet	shoot	0.9	crying emoji low poly
+3	faccina_arrabbiata	Faccina arrabbiata	Computer e internet	shoot	0.9	angry emoji low poly
+3	faccina_bacio	Faccina col bacio	Computer e internet	shoot	0.9	kiss emoji low poly
 3	unboxing	Unboxing	Computer e internet	bomb	2	unboxing low poly
 3	file_corrotto	File corrotto	Computer e internet	bomb	1.2	corrupted file low poly
 3	phishing	Phishing	Computer e internet	shoot	1	phishing low poly
@@ -2793,7 +2793,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 4	zaino	Zaino	Oggetti	buff	2	backpack low poly
 4	enciclopedia	Enciclopedia	Oggetti	strike	3.6	encyclopedia low poly
 4	calcolatrice	Calcolatrice	Oggetti	buff	2	calculator low poly
-4	lavagna	Lavagna	Oggetti	aura	3	blackboard low poly
+4	lavagna	Lavagna	Oggetti	aura	1.6	blackboard low poly
 4	timbro	Timbro	Oggetti	strike	2	rubber stamp low poly
 4	evidenziatore	Evidenziatore	Oggetti	beam	2	highlighter low poly
 4	casco	Casco	Oggetti	buff	1.2	helmet low poly
@@ -2820,7 +2820,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 4	biglie	Biglie	Oggetti	trap	1	marbles low poly
 4	coriandoli	Coriandoli	Oggetti	strike	1	confetti low poly
 4	trombetta	Trombetta	Oggetti	strike	1.8	party horn low poly
-4	pupazzo_a_molla	Pupazzo a molla	Oggetti	trap	2	jack in the box low poly
+4	pupazzo_a_molla	Pupazzo a molla	Oggetti	trap	1.1	jack in the box low poly
 4	cuscino_pernacchia	Cuscino scoreggione	Oggetti	trap	0.8	whoopee cushion low poly
 4	carillon	Carillon	Oggetti	aura	2	music box low poly
 4	hula_hoop	Hula hoop	Oggetti	aura	2	hula hoop low poly
@@ -2979,13 +2979,13 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 4	musica	Musica	Poteri	aura	1.6	music low poly
 4	onda_sonora	Onda sonora	Poteri	beam	2	sound wave low poly
 4	applauso	Applauso	Poteri	force	1.2	clap low poly
-4	ridere	Ridere	Poteri	aura	2	laugh low poly
-4	sbadiglio	Sbadiglio	Poteri	aura	2	yawn low poly
-4	rabbia	Rabbia	Poteri	buff	3	rage low poly
+4	ridere	Ridere	Poteri	aura	1.5	laugh low poly
+4	sbadiglio	Sbadiglio	Poteri	aura	1.5	yawn low poly
+4	rabbia	Rabbia	Poteri	buff	1.8	rage low poly
 4	paura	Paura	Poteri	aura	1.3	fear low poly
 4	amore	Amore	Poteri	aura	2.8	love low poly
-4	felicita	Felicita	Poteri	aura	2.4	happiness low poly
-4	tristezza	Tristezza	Poteri	aura	1.6	sadness low poly
+4	felicita	Felicita	Poteri	aura	1.8	happiness low poly
+4	tristezza	Tristezza	Poteri	aura	1.5	sadness low poly
 4	coraggio	Coraggio	Poteri	buff	2	courage low poly
 4	fame	Fame	Poteri	force	1	hunger low poly
 4	telepatia	Telepatia	Poteri	strike	1.5	telepathy low poly
@@ -3374,12 +3374,12 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 4	fumetto	Fumetto	Parole e azioni	strike	1	comic low poly
 4	desiderio	Desiderio	Parole e azioni	buff	2	wish low poly
 4	figo	Figo	Parole e azioni	buff	3	cool low poly
-4	sorriso	Sorriso	Parole e azioni	beam	2	grin low poly
+4	sorriso	Sorriso	Parole e azioni	beam	1.5	grin low poly
 4	abbassati	Abbassati	Parole e azioni	buff	2	crouch low poly
 4	spiare	Spiare	Parole e azioni	buff	3	peek low poly
 4	schiacciare	Schiacciare	Parole e azioni	strike	2	squash low poly
 4	sbrigati	Sbrigati	Parole e azioni	buff	2	hurry low poly
-4	sitar	Sitar	Musica e arte	aura	4.2	sitar low poly
+4	sitar	Sitar	Musica e arte	aura	3.2	sitar low poly
 4	vibrafono	Vibrafono	Musica e arte	aura	4	vibraphone low poly
 4	marimba	Marimba	Musica e arte	strike	4	marimba low poly
 4	timpani	Timpani	Musica e arte	strike	5.6	timpani low poly
@@ -3642,8 +3642,8 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 4	ora_dorata	Ora dorata	Meteo ed elementi	buff	0.9	golden hour low poly
 4	grandine_gigante	Grandine a palle da tennis	Meteo ed elementi	strike	2	giant hail low poly
 4	pentola_dell_arcobaleno	Pentola in fondo all arcobaleno	Meteo ed elementi	trap	2	pot at the end of the rainbow low poly
-4	strisce_pedonali	Strisce pedonali	Città e mestieri	trap	7.5	crosswalk low poly
-4	dosso	Dosso	Città e mestieri	trap	3.3	speed bump low poly
+4	strisce_pedonali	Strisce pedonali	Città e mestieri	trap	6.4	crosswalk low poly
+4	dosso	Dosso	Città e mestieri	trap	8	speed bump low poly
 4	buca_stradale	Buca stradale	Città e mestieri	trap	2.4	pothole low poly
 4	marciapiede	Marciapiede	Città e mestieri	strike	3	sidewalk low poly
 4	rotatoria	Rotatoria	Città e mestieri	force	7.5	roundabout low poly
@@ -3669,7 +3669,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 4	tassametro	Tassametro	Città e mestieri	buff	1	taxi meter low poly
 4	camion_traslochi	Camion dei traslochi	Città e mestieri	strike	2	moving truck low poly
 4	vagone_affollato	Vagone affollato	Città e mestieri	aura	5	crowded subway car low poly
-4	palo_barbiere	Palo del barbiere	Città e mestieri	aura	2.4	barber pole low poly
+4	palo_barbiere	Palo del barbiere	Città e mestieri	aura	4.8	barber pole low poly
 4	metronotte	Metronotte	Città e mestieri	beam	2.2	security guard low poly
 4	artificiere	Artificiere	Città e mestieri	buff	5	bomb disposal expert low poly
 4	metal_detector	Metal detector	Città e mestieri	force	5.5	metal detector low poly
@@ -3713,7 +3713,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 4	addominali_scolpiti	Addominali scolpiti	Corpo e cose buffe	buff	3	abs low poly
 4	strabico	Occhi storti	Corpo e cose buffe	aura	0.9	cross eyed low poly
 4	pacca_sulla_spalla	Pacca sulla spalla	Corpo e cose buffe	buff	1.2	pat on the back low poly
-4	riccioli	Riccioli	Corpo e cose buffe	trap	1.2	curls low poly
+4	riccioli	Riccioli	Corpo e cose buffe	trap	0.9	curls low poly
 4	pelata	Pelata	Corpo e cose buffe	beam	0.9	bald head low poly
 4	alluce	Alluce	Corpo e cose buffe	strike	1.5	big toe low poly
 4	culata	Culata	Corpo e cose buffe	move	2	butt bump low poly
@@ -3737,25 +3737,25 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 4	mantello_asciugamano	Mantello di asciugamano	Corpo e cose buffe	move	3	towel cape low poly
 4	occhiali_col_naso	Occhiali col naso	Corpo e cose buffe	buff	3	nose glasses low poly
 4	testardo	Testardo	Corpo e cose buffe	buff	0.9	stubborn low poly
-4	arrossire	Arrossire	Corpo e cose buffe	aura	2	blush low poly
+4	arrossire	Arrossire	Corpo e cose buffe	aura	1.5	blush low poly
 4	iperattivo	Iperattivo	Corpo e cose buffe	buff	1	hyper low poly
-4	capriccio	Capriccio	Corpo e cose buffe	aura	2	tantrum low poly
-4	stupore	Stupore	Corpo e cose buffe	aura	2	astonishment low poly
-4	grinta	Grinta	Corpo e cose buffe	buff	2	grit low poly
+4	capriccio	Capriccio	Corpo e cose buffe	aura	1.5	tantrum low poly
+4	stupore	Stupore	Corpo e cose buffe	aura	1.5	astonishment low poly
+4	grinta	Grinta	Corpo e cose buffe	buff	1.5	grit low poly
 4	orgoglio	Orgoglio	Corpo e cose buffe	buff	0.6	pride low poly
 4	nervoso	Nervoso	Corpo e cose buffe	move	1	nervous low poly
-4	buonumore	Buonumore	Corpo e cose buffe	aura	2	good mood low poly
+4	buonumore	Buonumore	Corpo e cose buffe	aura	1.5	good mood low poly
 4	malumore	Malumore	Corpo e cose buffe	strike	2	bad mood low poly
-4	fifone	Fifone	Corpo e cose buffe	move	2	scaredy cat low poly
+4	fifone	Fifone	Corpo e cose buffe	move	1.5	scaredy cat low poly
 4	sospiro	Sospiro	Corpo e cose buffe	force	1.6	sigh low poly
-4	entusiasmo	Entusiasmo	Corpo e cose buffe	buff	2	enthusiasm low poly
-4	timido	Timido	Corpo e cose buffe	buff	1	shy low poly
-4	bleah	Bleah	Corpo e cose buffe	force	1	eww low poly
-4	stanchezza	Stanchezza	Corpo e cose buffe	strike	2	tired low poly
+4	entusiasmo	Entusiasmo	Corpo e cose buffe	buff	1.5	enthusiasm low poly
+4	timido	Timido	Corpo e cose buffe	buff	0.8	shy low poly
+4	bleah	Bleah	Corpo e cose buffe	force	0.8	eww low poly
+4	stanchezza	Stanchezza	Corpo e cose buffe	strike	1.5	tired low poly
 4	lacrime_di_coccodrillo	Lacrime di coccodrillo	Corpo e cose buffe	buff	1.2	crocodile tears low poly
-4	fontana_di_lacrime	Fontana di lacrime	Corpo e cose buffe	strike	4	flood of tears low poly
-4	risata_contagiosa	Risata contagiosa	Corpo e cose buffe	aura	2	contagious laughter low poly
-4	sollievo	Sollievo	Corpo e cose buffe	buff	2	relief low poly
+4	fontana_di_lacrime	Fontana di lacrime	Corpo e cose buffe	strike	1.5	flood of tears low poly
+4	risata_contagiosa	Risata contagiosa	Corpo e cose buffe	aura	1.5	contagious laughter low poly
+4	sollievo	Sollievo	Corpo e cose buffe	buff	1.5	relief low poly
 4	curiosita	Curiosita	Corpo e cose buffe	force	0.9	curiosity low poly
 4	gonfiarsi	Gonfiarsi	Corpo e cose buffe	buff	1.8	puff up low poly
 4	gambe_molli	Gambe di gelatina	Corpo e cose buffe	trap	0.5	jelly legs low poly
@@ -3784,7 +3784,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 4	mal_di_pancia	Mal di pancia	Corpo e cose buffe	trap	0.5	stomach ache low poly
 4	vocione	Vocione	Corpo e cose buffe	strike	3.5	deep voice low poly
 4	occhi_dolci	Occhi dolci	Corpo e cose buffe	buff	0.9	puppy eyes low poly
-4	salto_di_gioia	Salto di gioia	Corpo e cose buffe	aura	2	jump for joy low poly
+4	salto_di_gioia	Salto di gioia	Corpo e cose buffe	aura	1.5	jump for joy low poly
 4	conta_fino_a_dieci	Conta fino a dieci	Corpo e cose buffe	strike	2	count to ten low poly
 4	pigiama_a_reazione	Pigiama a reazione	Corpo e cose buffe	move	2	rocket pajamas low poly
 4	pantofole_a_razzo	Pantofole a razzo	Corpo e cose buffe	move	1	rocket slippers low poly
