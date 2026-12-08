@@ -2174,12 +2174,14 @@ end
 V.santa = function(k)
 	local B = body(k, { shirt = 1, sleeveC = 1, glove = 3, pants = 1, shoes = 3, shoeH = 0.6, bw = 1.35, deep = 1.35, mouth = false })
 	local H, K = B.hk, B.k
-	K:ball(B.tw * 0.95, { 0, B.hipY + 0.65, -B.td * 0.12 }, 1)
+	-- pancione
+	K:box({ B.tw * 0.92, B.th * 0.62, 0.4 }, { 0, B.hipY + B.th * 0.3, -B.td / 2 - 0.18 }, nil, 1)
 	skirt(B, 1, 0.75, 0.3)
 	K:box({ B.tw + 0.36, 0.22, B.td + 0.36 }, { 0, B.hipY - 0.62, 0 }, nil, 2, "Fabric")
-	K:box({ 0.34, B.th + 0.6, 0.08 }, { 0, B.hipY + B.th / 2 - 0.3, -B.td / 2 - 0.42 }, nil, 2, "Fabric")
-	K:box({ B.tw + 0.06, 0.3, B.td + 0.1 }, { 0, B.hipY + 0.2, -0.08 }, nil, 3)
-	K:box({ 0.45, 0.4, 0.08 }, { 0, B.hipY + 0.2, -B.td / 2 - 0.42 }, nil, "oro", "Metal")
+	K:box({ 0.34, B.th * 0.62 + 0.75, 0.08 }, { 0, B.hipY + B.th * 0.31 - 0.37, -B.td / 2 - 0.4 }, nil, 2, "Fabric")
+	K:box({ 0.34, B.th * 0.4, 0.08 }, { 0, B.hipY + B.th * 0.8, -B.td / 2 - 0.03 }, nil, 2, "Fabric")
+	K:box({ B.tw + 0.06, 0.3, B.td + 0.5 }, { 0, B.hipY + 0.2, -0.2 }, nil, 3)
+	K:box({ 0.45, 0.4, 0.08 }, { 0, B.hipY + 0.2, -B.td / 2 - 0.47 }, nil, "oro", "Metal")
 	for i = -1, 1, 2 do
 		local a = B.aL
 		local l = B.lL
@@ -2192,7 +2194,8 @@ V.santa = function(k)
 	end
 	-- faccia: naso tondo, guance rosse, barbone e baffi bianchi
 	H:ball(0.28, { 0, B.hcy - 0.05, B.hf - 0.06 }, "rosa")
-	beard(B, 2, 1.1, 1.05)
+	H:box({ B.hw * 1.06, 0.6, 0.45 }, { 0, B.hcy - 0.33, B.hf + 0.06 }, nil, 2)
+	H:box({ B.hw * 1.0, 0.9, 0.45 }, { 0, B.hcy - 1.0, -0.95 }, { -8, 0, 0 }, 2)
 	moustache(B, 2, 0.85)
 	H:box({ B.hw + 0.1, 0.4, B.hd * 0.7 }, { 0, B.hcy + 0.2, 0.15 }, nil, 2)
 	-- berretto piegato col pompon

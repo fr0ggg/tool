@@ -673,6 +673,109 @@ local Q = {
 		x = function(k, C)
 			k:ball(0.55, add(C.F, { 0, -0.25, -0.38 }), 2)
 		end },
+	-- lamassu: toro alato di pietra con la testa umana barbuta e la tiara cilindrica
+	lamassu = { L = 3.4, H = 1.8, leg = 2.0, lt = 0.5, foot = "hoof", footc = 2, nl = 0.55, na = 15, nt = 1.0, hs = 1.05, hshape = "box", sa = 0, sl = 0, ears = "none", eye = 0.05, eyec = 1, tail = "thin", tl = 1.4, ta = -70, tt = 0.12, tuft = true, tuftc = 2, seat = true,
+		hx = function(hk, P)
+			hk:box({ 0.2, 0.3, 0.16 }, { 0, -0.05, -0.56 }, nil, 1)
+			for s = -1, 1, 2 do
+				hk:box({ 0.2, 0.09, 0.05 }, { s * 0.2, 0.15, -0.54 }, nil, "nero")
+				hk:box({ 0.12, 0.35, 0.25 }, { s * 0.45, 0.0, -0.05 }, nil, 1)
+			end
+			-- barba a riccioli e capelli dietro
+			hk:box({ 0.86, 1.15, 0.4 }, { 0, -0.85, -0.38 }, nil, 2)
+			for i = 0, 2 do
+				hk:box({ 0.9, 0.07, 0.42 }, { 0, -0.55 - i * 0.32, -0.39 }, nil, 3)
+			end
+			hk:box({ 0.95, 0.9, 0.35 }, { 0, -0.25, 0.42 }, nil, 2)
+			-- tiara con le corna
+			hk:cyl(0.9, 0.95, { 0, 0.88, 0 }, nil, 2)
+			hk:cyl(0.1, 1.0, { 0, 0.62, 0 }, nil, 3)
+			hk:cyl(0.1, 1.0, { 0, 0.92, 0 }, nil, 3)
+			hk:cyl(0.14, 1.08, { 0, 1.32, 0 }, nil, 3)
+		end,
+		x = function(k, C)
+			wingsOn(k, C, 3.0, 1, 2, 58)
+		end },
+	-- sfinge: corpo di leone, testa umana col copricapo a strisce (nemes)
+	sphinx = { L = 2.8, H = 1.25, leg = 1.3, lt = 0.38, nl = 0.45, na = 20, nt = 0.8, hs = 0.95, hshape = "box", sl = 0, ears = "none", eye = 0.05, eyec = 1, tail = "thin", tl = 1.3, ta = -30, tt = 0.12, tuft = true, chest = true, chestc = 1, seat = true,
+		hx = function(hk, P)
+			hk:box({ 0.17, 0.26, 0.14 }, { 0, -0.05, -0.52 }, nil, 1)
+			hk:box({ 0.3, 0.06, 0.05 }, { 0, -0.24, -0.49 }, nil, "marrone_scuro")
+			for s = -1, 1, 2 do
+				hk:box({ 0.18, 0.08, 0.05 }, { s * 0.18, 0.13, -0.49 }, nil, "nero")
+				hk:box({ 0.2, 1.1, 0.5 }, { s * 0.48, -0.3, 0.05 }, nil, 2)
+				hk:box({ 0.22, 0.08, 0.52 }, { s * 0.48, -0.1, 0.05 }, nil, 3)
+				hk:box({ 0.22, 0.08, 0.52 }, { s * 0.48, -0.45, 0.05 }, nil, 3)
+			end
+			hk:box({ 1.0, 0.32, 1.05 }, { 0, 0.42, 0.05 }, nil, 2)
+			hk:box({ 1.02, 0.08, 1.07 }, { 0, 0.3, 0.05 }, nil, 3)
+			hk:box({ 0.8, 1.0, 0.25 }, { 0, -0.25, 0.55 }, nil, 2)
+			hk:box({ 0.12, 0.25, 0.1 }, { 0, 0.5, -0.55 }, nil, 3)
+			hk:box({ 0.16, 0.45, 0.14 }, { 0, -0.62, -0.42 }, nil, 3)
+		end },
+	-- bisonte: gobba enorme e pelo folto davanti, testa bassa con barbetta, corna corte
+	bison = { L = 3.4, H = 1.9, leg = 1.4, lt = 0.5, foot = "hoof", footc = "nero", nl = 0.2, na = 80, nt = 1.1, hs = 1.0, hshape = "box", sa = -35, sl = 0.4, sw = 0.75, sh = 0.6, snc = 1, nose = false, ears = "side", es = 0.3, horns = "cow", hornc = "nero", tail = "thin", tl = 1.0, ta = -70, tt = 0.1, tuft = true, seat = true,
+		hx = function(hk, P)
+			hk:box({ 0.5, 0.6, 0.4 }, { 0, -0.7, -0.3 }, nil, 2, "Fabric")
+			hk:ball(0.95, { 0, 0.3, 0.05 }, 2, "Fabric")
+		end,
+		x = function(k, C)
+			k:ball(C.H * 1.12, add(C.F, { 0, C.H * 0.38, 0.35 }), 2, "Fabric")
+			k:ball(C.H * 1.0, add(C.F, { 0, -0.05, -0.1 }), 2, "Fabric")
+		end },
+	-- formichiere: muso lunghissimo a tubo, artigli, coda enorme a bandiera, fascia scura sulla spalla
+	anteater = { L = 2.6, H = 1.0, leg = 0.9, lt = 0.28, foot = "claw", clawc = "osso", nl = 0.35, na = 60, nt = 0.6, hs = 0.55, sa = -25, sl = 1.3, sw = 0.22, snout = "cyl", snc = 1, nosec = "nero", ears = "round", es = 0.16, tail = "bushy", tl = 1.6, ta = 15, tt = 0.75,
+		x = function(k, C)
+			segBox(k, add(C.F, { 0, C.H * 0.35, -0.15 }), add(C.F, { 0, -C.H * 0.1, 0.45 }), C.H * 1.04, 0.28, 2)
+		end },
+	-- castoro: dentoni, coda piatta a paletta
+	beaver = { L = 1.6, H = 0.95, leg = 0.35, lt = 0.24, nl = 0, na = 70, hs = 0.72, sl = 0.25, sw = 0.42, sh = 0.3, snc = 1, nosec = "nero", ears = "round", es = 0.18, tail = "none", cute = true,
+		hx = function(hk, P)
+			hk:box({ 0.16, 0.2, 0.05 }, { 0, -0.34, -0.44 }, nil, "bianco")
+		end,
+		x = function(k, C)
+			k:box({ 0.75, 0.14, 1.2 }, add(C.B, { 0, -C.H * 0.38, C.H * 0.5 + 0.55 }), { -8, 0, 0 }, 2)
+		end },
+	-- armadillo: guscio a fasce, muso a punta, orecchie lunghe, coda a punta
+	armadillo = { L = 1.5, H = 0.85, leg = 0.3, lt = 0.16, foot = "claw", nl = 0.1, na = 60, nt = 0.4, hs = 0.45, sa = -15, sl = 0.42, sw = 0.22, sh = 0.2, nosec = "rosa", ears = "long", es = 0.24, eic = 1, tail = "thin", tl = 0.9, ta = -40, tt = 0.15, stripes = 7, stc = 2,
+		x = function(k, C)
+			k:ball(C.H * 0.95, add(C.F, { 0, C.H * 0.08, -0.05 }), 2)
+			k:ball(C.H * 0.95, add(C.B, { 0, C.H * 0.08, 0.05 }), 2)
+		end },
+	-- montone / stambecco: corna grosse arrotolate ai lati della testa
+	ram = { L = 2.3, H = 1.15, leg = 1.2, lt = 0.24, foot = "hoof", nl = 0.5, na = 45, nt = 0.55, hs = 0.72, hshape = "box", sa = -30, sl = 0.42, sw = 0.4, sh = 0.36, nose = false, ears = "side", es = 0.28, tail = "stub", tt = 0.24, chest = true, chestc = 1, seat = true,
+		hx = function(hk, P)
+			for s = -1, 1, 2 do
+				chain(hk, { { s * 0.2, 0.3, 0.05 }, { s * 0.42, 0.45, 0.28 }, { s * 0.55, 0.15, 0.42 }, { s * 0.55, -0.18, 0.22 }, { s * 0.48, -0.22, -0.05 }, { s * 0.44, -0.02, -0.1 } }, 0.26, 0.1, 2, nil, true)
+			end
+		end },
+	-- manticora: leone con la criniera, ali da pipistrello e coda da scorpione
+	manticore = { L = 2.8, H = 1.25, leg = 1.3, lt = 0.38, nl = 0.4, na = 45, nt = 0.8, hs = 1.0, sl = 0.38, sw = 0.5, sh = 0.36, snc = 2, nosec = "marrone_scuro", ears = "round", es = 0.32, ec = 2, mane = "lion", tail = "none", eyec = "rosso", seat = true,
+		hx = function(hk, P)
+			for s = -1, 1, 2 do
+				hk:wedge({ 0.06, 0.16, 0.08 }, { s * 0.13, -0.42, -0.62 }, { 180, 0, 0 }, "bianco")
+			end
+		end,
+		x = function(k, C)
+			k:ball(C.H * 0.95, add(C.F, { 0, C.H * 0.15, -C.H * 0.25 }), 2)
+			local j = k:joint("Tail", C.T)
+			local pts = { { 0, 0, 0 }, { 0, 0.5, 0.5 }, { 0, 1.3, 0.75 }, { 0, 2.0, 0.5 }, { 0, 2.3, -0.1 } }
+			chain(j, pts, 0.32, 0.18, 1, nil, true)
+			j:ball(0.42, { 0, 2.25, -0.25 }, 3)
+			j:wedge({ 0.1, 0.4, 0.25 }, { 0, 2.0, -0.45 }, { 180, 0, 0 }, 3, "Neon")
+			local w = lerp(C.F, C.B, 0.3)
+			for s = -1, 1, 2 do
+				local name = "WingL"
+				if s > 0 then
+					name = "WingR"
+				end
+				local wj = k:joint(name, add(w, { s * C.H * 0.3, C.H * 0.4, 0 }))
+				local f = wj:at({ 0, 0, 0 }, { 0, 0, s * 35 })
+				f:box({ 2.2, 0.14, 0.14 }, { s * 1.1, 0, 0 }, nil, 1)
+				f:box({ 2.0, 0.05, 1.1 }, { s * 1.0, -0.02, 0.6 }, { 0, -s * 6, 0 }, 2)
+				f:wedge({ 0.1, 0.3, 0.2 }, { s * 2.2, 0.15, 0 }, nil, "osso")
+			end
+		end },
 }
 
 function R.quad(k, p)
@@ -724,7 +827,18 @@ local function reptile(k, P)
 			z = B[3]
 		end
 		local j = k:joint(names[i], { s * H * 0.32, hip, z })
-		sprawlLeg(j, s, hip, sp, lt, P)
+		if P.flippers then
+			-- pinna piatta, spinta all'indietro e verso il basso (rettili marini)
+			local fl = P.flippers
+			if i > 2 then
+				fl = fl * 0.8
+			end
+			local f = j:at({ 0, 0, 0 }, { 0, -s * 35, -s * 18 })
+			f:box({ fl, H * 0.12, fl * 0.6 }, { s * fl * 0.5, 0, 0 }, nil, P.bc or 1)
+			f:box({ fl * 0.5, H * 0.1, fl * 0.4 }, { s * fl * 1.15, 0, fl * 0.08 }, nil, P.fc or 2)
+		else
+			sprawlLeg(j, s, hip, sp, lt, P)
+		end
 	end
 	-- testa
 	local hs = P.hs
@@ -932,6 +1046,16 @@ end
 local RP = {
 	"crocodile",
 	crocodile = { L = 4.2, H = 0.95, by = 0.6, lt = 0.28, sp = 0.55, hs = 0.7, hshape = "box", sl = 1.6, sw = 0.5, sh = 0.3, teeth = true, eyetop = true, eyec = "giallo", tl = 3.2, tt = 0.8, tn = 3, ridge = 4, rh = 0.16, rc = 1 },
+	-- mosasauro: lucertola marina col muso da coccodrillo, pinne al posto delle zampe e la coda a pinna
+	mosasaur = { L = 4.6, H = 1.05, by = 0.8, hs = 0.8, hshape = "box", sl = 1.7, sw = 0.55, sh = 0.34, teeth = true, eyec = "giallo", tl = 3.4, tt = 0.85, tn = 4, tip = 0.12, belly = true, flippers = 1.3, fc = 3, ridge = 5, rh = 0.14, rc = 1,
+		hx = function(hk, P)
+			hk:box({ P.sw * 0.95, 0.16, P.sl * 0.9 }, { 0, -P.hs * 0.12 - P.sh / 2 - 0.1, -P.hs * 0.3 - P.sl / 2 + 0.05 }, nil, 2)
+		end,
+		tailx = function(j, pts)
+			local e = pts[#pts]
+			j:box({ 0.08, 1.1, 0.42 }, add(e, { 0, 0.42, 0.25 }), { 35, 0, 0 }, 1)
+			j:box({ 0.08, 0.8, 0.38 }, add(e, { 0, 0.05, 0.45 }), { 100, 0, 0 }, 1)
+		end },
 	lizard = { L = 1.2, H = 0.42, by = 0.32, lt = 0.11, sp = 0.3, hs = 0.38, sl = 0.24, sw = 0.22, sh = 0.15, tl = 1.6, tt = 0.3, tw = 0.35, belly = true, eye = 0.08 },
 	turtle = { turtle = true, sea = true, D = 2.2, cute = true, seat = true },
 	tortoise = { turtle = true, D = 1.8, cute = true, seat = true },
@@ -2329,6 +2453,20 @@ local BG = {
 			end
 		end },
 	tarantula = { y = 0.8, hs = 0.5, ts = 0.75, ad = 1.2, al = 1.2, ay = 0.12, legs = 8, span = 1.7, knee = 0.7, lt = 0.16, ant = "none", eyec = 2, mand = true, mat = "Fabric", legc = 1, amat = "Fabric" },
+	-- insetto alieno: cranio lungo all'indietro, nero lucido, tubi sul dorso, coda a segmenti con la lama
+	xeno = { y = 0.6, hs = 0.42, ts = 0.5, ad = 0.6, al = 1.1, atilt = 0.2, hy = 0.2, ant = "none", span = 0.85, knee = 0.45, lt = 0.06, legc = 1, amat = "Metal", eye = 0.09, eyec = 2, mand = true, mandc = 3,
+		x = function(k, C)
+			capsule(C.hk, { 0, 0.08, 0.05 }, { 0, 0.5, 0.95 }, 0.38, 1, "Metal")
+			C.hk:box({ 0.24, 0.16, 0.36 }, { 0, -0.12, -0.3 }, nil, 1, "Metal")
+			C.hk:box({ 0.2, 0.05, 0.05 }, { 0, -0.19, -0.47 }, nil, "bianco")
+			for s = -1, 1, 2 do
+				seg(k, add(C.T, { s * 0.12, 0.18, 0.05 }), add(C.T, { s * 0.22, 0.62, 0.35 }), 0.08, 1, "Metal")
+			end
+			local j = k:joint("Tail", add(C.A2, { 0, 0, C.ad * 0.4 }))
+			local pts = { { 0, 0, 0 }, { 0, 0.18, 0.45 }, { 0, 0.5, 0.85 }, { 0, 0.88, 1.0 }, { 0, 1.18, 0.85 } }
+			chain(j, pts, 0.16, 0.07, 1, "Metal", true)
+			j:box({ 0.04, 0.3, 0.3 }, { 0, 1.32, 0.72 }, { 45, 0, 0 }, 2, "Neon")
+		end },
 	wasp = { y = 0.75, hs = 0.42, ts = 0.5, ad = 0.55, al = 1.1, waist = 0.18, atilt = -0.05, stripes = 3, sting = 0.25, wings = "clear", wl = 0.95, ant = "elbow", antl = 0.5, span = 0.9, legc = 1, mand = true, eyec = "nero" },
 }
 

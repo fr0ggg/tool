@@ -505,6 +505,34 @@ function APP.printer(k)
 	k:box({ 0.08, 0.04, 0.08 }, { 0.3, 0.63, -0.35 }, nil, 3)
 end
 
+-- registratore di cassa: cassetto, tastiera inclinata, display sul paletto, rotolo dello scontrino
+function APP.register(k)
+	k:box({ 1.7, 0.45, 1.3 }, { 0, 0.225, 0 }, nil, 1)
+	k:box({ 1.4, 0.3, 0.9 }, { 0, 0.22, -0.32 }, nil, 2)
+	k:box({ 0.4, 0.06, 0.06 }, { 0, 0.25, -0.79 }, nil, 3, "Metal")
+	for i = 0, 3 do
+		disc(k, { -0.45 + i * 0.3, 0.38, -0.55 }, 0.16, 0.04, "oro", "Metal")
+	end
+	k:box({ 1.7, 0.4, 0.75 }, { 0, 0.62, 0.27 }, nil, 1)
+	k:wedge({ 1.7, 0.35, 0.55 }, { 0, 0.62, -0.38 }, { 0, 180, 0 }, 1)
+	local kp = k:at({ 0, 0.82, -0.36 }, { 32, 0, 0 })
+	for r = 0, 2 do
+		for c = 0, 3 do
+			local cc = "grigio_chiaro"
+			if c == 3 then
+				cc = 3
+			end
+			kp:box({ 0.2, 0.06, 0.12 }, { -0.4 + c * 0.27, 0, -0.15 + r * 0.16 }, nil, cc)
+		end
+	end
+	k:box({ 0.1, 0.5, 0.1 }, { 0, 1.05, 0.45 }, nil, 2)
+	local d = k:at({ 0, 1.42, 0.45 }, { -10, 0, 0 })
+	d:box({ 1.0, 0.36, 0.18 }, { 0, 0, 0 }, nil, 1)
+	d:box({ 0.84, 0.22, 0.02 }, { 0, 0, -0.1 }, nil, "neon_verde", "Neon")
+	k:cyl(0.3, 0.3, { 0.55, 0.95, 0.35 }, { 0, 0, 90 }, "bianco")
+	k:box({ 0.26, 0.02, 0.45 }, { 0.55, 1.02, 0.05 }, { -20, 0, 0 }, "bianco")
+end
+
 function R.appliance(k, p)
 	run(APP, "fan", k, p)
 end
@@ -683,6 +711,59 @@ function STREET.parkingmeter(k)
 	disc(k, { 0.18, 3.5, -0.27 }, 0.14, 0.08, "argento", "Metal")
 end
 
+-- banderuola: palo, croce dei punti cardinali, freccia che gira e gallo di ferro sopra
+function STREET.weathervane(k)
+	k:box({ 1.2, 0.2, 1.2 }, { 0, 0.1, 0 }, nil, 2, "Metal")
+	pole(k, 3.6, 0.14, 1)
+	k:ball(0.3, { 0, 2.35, 0 }, 1, "Metal")
+	k:box({ 2.2, 0.08, 0.08 }, { 0, 2.35, 0 }, nil, 1, "Metal")
+	k:box({ 0.08, 0.08, 2.2 }, { 0, 2.35, 0 }, nil, 1, "Metal")
+	-- N (sul lato -Z), S, E, O come placchette
+	local let = { { 0, -1.15 }, { 0, 1.15 }, { 1.15, 0 }, { -1.15, 0 } }
+	for i = 1, 4 do
+		k:box({ 0.24, 0.3, 0.24 }, { let[i][1], 2.35, let[i][2] }, nil, 3, "Metal")
+	end
+	-- freccia (lungo X) con la coda
+	k:box({ 2.6, 0.08, 0.08 }, { 0, 3.3, 0 }, nil, 1, "Metal")
+	tip(k:at({ -1.3, 3.3, 0 }, { 0, 0, 90 }), { 0, 0, 0 }, 0.4, 0.45, 0.06, 1, "Metal")
+	k:wedge({ 0.06, 0.55, 0.6 }, { 1.1, 3.6, 0 }, { 0, -90, 0 }, 1, "Metal")
+	k:wedge({ 0.06, 0.55, 0.6 }, { 1.1, 3.0, 0 }, { 180, -90, 0 }, 1, "Metal")
+	-- gallo (di profilo, guarda verso -X come la freccia)
+	local g = k:at({ 0, 3.35, 0 })
+	g:box({ 0.08, 0.5, 0.06 }, { 0.05, 0.25, 0 }, nil, 1, "Metal")
+	g:ball(0.6, { 0, 0.62, 0 }, 1, "Metal")
+	g:ball(0.42, { -0.25, 0.68, 0 }, 1, "Metal")
+	g:ball(0.32, { -0.4, 1.0, 0 }, 1, "Metal")
+	g:box({ 0.2, 0.06, 0.06 }, { -0.6, 1.0, 0 }, nil, 3, "Metal")
+	g:box({ 0.08, 0.2, 0.06 }, { -0.42, 1.2, 0 }, nil, 3, "Metal")
+	g:box({ 0.08, 0.16, 0.06 }, { -0.32, 1.2, 0 }, nil, 3, "Metal")
+	for i = 0, 2 do
+		g:at({ 0.25, 0.65, 0 }, { 0, 0, -20 - i * 30 }):box({ 0.16, 0.7, 0.06 }, { 0, 0.35, 0 }, nil, 1, "Metal")
+	end
+end
+
+-- fermata dell'autobus: pensilina con tetto e vetro dietro, panca, palina col cartello tondo
+function STREET.busstop(k)
+	k:box({ 3.6, 0.15, 0.08 }, { 0, 3.3, 0.6 }, nil, 2, "Metal")
+	k:box({ 4.0, 0.15, 1.8 }, { 0, 3.45, 0.05 }, { -3, 0, 0 }, 1, "Metal")
+	k:box({ 3.4, 2.8, 0.06 }, { 0, 1.75, 0.6 }, nil, "vetro", "Glass")
+	for sx = -1, 1, 2 do
+		k:box({ 0.15, 3.4, 0.15 }, { sx * 1.8, 1.7, 0.6 }, nil, 2, "Metal")
+		k:box({ 0.06, 2.6, 1.0 }, { sx * 1.8, 1.7, 0.05 }, nil, "vetro", "Glass")
+	end
+	k:box({ 2.4, 0.12, 0.45 }, { 0, 0.85, 0.3 }, nil, 3, "Wood")
+	for sx = -1, 1, 2 do
+		k:box({ 0.1, 0.8, 0.1 }, { sx * 1.0, 0.4, 0.35 }, nil, 2, "Metal")
+	end
+	k:box({ 1.2, 1.6, 0.04 }, { -1.0, 1.9, 0.56 }, nil, "bianco")
+	k:box({ 1.0, 0.25, 0.03 }, { -1.0, 2.4, 0.53 }, nil, 3)
+	pole(k:at({ 2.6, 0, -0.6 }), 3.8, 0.14, 2)
+	disc(k, { 2.6, 3.9, -0.68 }, 1.0, 0.06, 1)
+	disc(k, { 2.6, 3.9, -0.72 }, 0.7, 0.03, "bianco")
+	k:box({ 0.5, 0.18, 0.02 }, { 2.6, 3.9, -0.74 }, nil, 1)
+	k:box({ 0.5, 0.7, 0.05 }, { 2.6, 2.8, -0.68 }, nil, "giallo")
+end
+
 function R.street(k, p)
 	run(STREET, "sign", k, p)
 end
@@ -742,6 +823,25 @@ function TIRE.lifebuoy(k)
 	for i = 0, 3 do
 		arc(s, 1.32, i * 90 + 8, i * 90 + 82, 3, 0.07, 0.07, "beige", "Fabric")
 	end
+end
+
+-- timone della nave: ruota a raggi con le maniglie che sporgono, mozzo d'ottone, colonnina dietro
+function TIRE.helm(k)
+	local c = { 0, 1.45, 0 }
+	ring(k, c, nil, 0.95, 0.18, 0.2, 10, 1, "Wood")
+	disc(k, c, 0.55, 0.3, 1, "Wood")
+	disc(k, { 0, 1.45, -0.17 }, 0.3, 0.06, 2, "Metal")
+	for i = 0, 3 do
+		k:at(c, { 0, 0, i * 45 + 22.5 }):cyl(2.3, 0.1, { 0, 0, 0 }, nil, 1, "Wood")
+	end
+	for i = 0, 7 do
+		local s = k:at(c, { 0, 0, i * 45 + 22.5 })
+		s:cyl(0.32, 0.13, { 0, 1.28, 0 }, nil, 1, "Wood")
+		s:ball(0.14, { 0, 1.44, 0 }, 1, "Wood")
+	end
+	k:cyl(0.6, 0.14, { 0, 1.45, 0.4 }, { 90, 0, 0 }, 2, "Metal")
+	k:box({ 0.45, 1.25, 0.45 }, { 0, 0.62, 0.75 }, nil, 1, "Wood")
+	k:box({ 0.6, 0.12, 0.6 }, { 0, 1.28, 0.75 }, nil, 2, "Metal")
 end
 
 function R.tire(k, p)
@@ -1243,6 +1343,46 @@ function BONE.fossil(k)
 	k:ball(0.3, { 0.9, 0.1, -0.4 }, 2, "Slate")
 end
 
+-- dentatura a ferro di cavallo (gengiva + denti) davanti verso -Z; up = 1 denti verso il basso (arcata di sopra)
+local function teethArch(k, y, r, up, gum)
+	for i = 0, 6 do
+		local a = math.rad(195 + i * 25)
+		local th = math.deg(math.atan2(-math.cos(a), -math.sin(a)))
+		k:box({ 0.28, 0.14, 0.2 }, { r * math.cos(a), y, r * math.sin(a) }, { 0, th, 0 }, gum)
+	end
+	for i = 0, 5 do
+		local a = math.rad(207 + i * 25.2)
+		local th = math.deg(math.atan2(-math.cos(a), -math.sin(a)))
+		k:box({ 0.17, 0.16, 0.1 }, { (r - 0.04) * math.cos(a), y - up * 0.14, (r - 0.04) * math.sin(a) }, { 0, th, 0 }, "bianco")
+	end
+end
+
+-- dentiera a molla che batte i denti: piedini arancioni e chiavetta di carica
+function BONE.teeth(k)
+	for sx = -1, 1, 2 do
+		k:box({ 0.3, 0.16, 0.5 }, { sx * 0.25, 0.08, -0.05 }, nil, "arancione")
+	end
+	k:box({ 0.8, 0.12, 0.5 }, { 0, 0.2, 0.15 }, nil, 2)
+	teethArch(k, 0.33, 0.45, -1, 2)
+	teethArch(k:at({ 0, 0.42, 0.35 }, { 28, 0, 0 }):at({ 0, 0, -0.35 }), 0.12, 0.45, 1, 2)
+	k:cyl(0.3, 0.08, { 0.55, 0.45, 0.3 }, { 0, 0, 90 }, "grigio", "Metal")
+	k:box({ 0.05, 0.3, 0.16 }, { 0.72, 0.45, 0.3 }, nil, "grigio", "Metal")
+end
+
+-- canini da vampiro: dentiera con le gengive rosse e due zanne lunghe
+function BONE.fangs(k)
+	teethArch(k, 0.1, 0.5, -1, 2)
+	teethArch(k, 0.85, 0.5, 1, 2)
+	for sx = -1, 1, 2 do
+		local a = math.rad(270 + sx * 30)
+		local f = k:at({ 0.5 * math.cos(a), 0.72, 0.5 * math.sin(a) }, { 0, 0, 180 })
+		tip(f, { 0, 0, 0 }, 0.16, 0.42, 0.12, "bianco")
+	end
+	k:box({ 0.9, 0.12, 0.5 }, { 0, 0.92, 0.2 }, nil, 2)
+	k:box({ 0.9, 0.12, 0.5 }, { 0, 0.04, 0.2 }, nil, 2)
+	k:box({ 0.12, 0.75, 0.12 }, { 0, 0.48, 0.42 }, nil, 2)
+end
+
 function R.bone(k, p)
 	run(BONE, "bone", k, p)
 end
@@ -1327,6 +1467,25 @@ function PAPER.photo(k)
 	f:box({ 0.3, 0.3, 0.02 }, { -0.15, 0.6, -0.045 }, { 0, 0, 45 }, "verde_scuro")
 	f:box({ 0.35, 0.12, 0.02 }, { 0, 1.22, -0.03 }, { 0, 0, 5 }, 1, nil, 0.2)
 	k:box({ 0.06, 0.9, 0.06 }, { 0, 0.45, 0.28 }, { 20, 0, 0 }, "bianco")
+end
+
+-- tappeto: rettangolo con bordo, medaglione al centro, motivi agli angoli e le frange
+function PAPER.rug(k)
+	local W, D = 3.0, 4.6
+	k:box({ W, 0.06, D }, { 0, 0.03, 0 }, nil, 2, "Fabric")
+	k:box({ W - 0.5, 0.07, D - 0.5 }, { 0, 0.035, 0 }, nil, 1, "Fabric")
+	k:box({ 1.1, 0.08, 1.1 }, { 0, 0.04, 0 }, { 0, 45, 0 }, 2, "Fabric")
+	k:box({ 0.6, 0.09, 0.6 }, { 0, 0.045, 0 }, { 0, 45, 0 }, 3, "Fabric")
+	for sx = -1, 1, 2 do
+		for sz = -1, 1, 2 do
+			k:box({ 0.35, 0.08, 0.35 }, { sx * 0.85, 0.04, sz * 1.65 }, { 0, 45, 0 }, 3, "Fabric")
+		end
+	end
+	for sz = -1, 1, 2 do
+		for i = 0, 6 do
+			k:box({ 0.08, 0.03, 0.3 }, { -1.2 + i * 0.4, 0.015, sz * (D / 2 + 0.12) }, nil, "crema", "Fabric")
+		end
+	end
 end
 
 function R.paper(k, p)
@@ -1534,8 +1693,113 @@ function WEIGHT.safe_fall(k)
 	k:ball(0.16, { 0, 1.78, 0 }, "beige", "Fabric")
 end
 
+-- bilancia a due piatti: base, colonna, giogo con l'ago e due piatti appesi ai fili
+function WEIGHT.scale(k)
+	k:cyl(0.15, 1.3, { 0, 0.075, 0 }, nil, 2, "Metal")
+	k:cyl(0.2, 0.8, { 0, 0.25, 0 }, nil, 2, "Metal")
+	k:cyl(2.0, 0.16, { 0, 1.35, 0 }, nil, 1, "Metal")
+	k:ball(0.3, { 0, 2.4, 0 }, 1, "Metal")
+	k:box({ 2.6, 0.1, 0.1 }, { 0, 2.4, 0 }, nil, 1, "Metal")
+	tip(k, { 0, 2.45, -0.08 }, 0.1, 0.55, 0.04, 3, "Metal")
+	for sx = -1, 1, 2 do
+		local x = sx * 1.25
+		k:ball(0.16, { x, 2.4, 0 }, 1, "Metal")
+		seg(k, { x, 2.38, 0 }, { x - 0.38, 1.05, 0 }, 0.025, 0.025, "grigio_scuro")
+		seg(k, { x, 2.38, 0 }, { x + 0.38, 1.05, 0 }, 0.025, 0.025, "grigio_scuro")
+		k:cyl(0.06, 1.0, { x, 1.02, 0 }, nil, 1, "Metal")
+		k:cyl(0.1, 0.8, { x, 0.94, 0 }, nil, 1, "Metal")
+	end
+	k:cyl(0.25, 0.32, { -1.25, 1.18, 0 }, nil, 3, "Metal")
+end
+
 function R.weight(k, p)
 	run(WEIGHT, "anvil", k, p)
+end
+
+-- ============================================================ TOMBE
+
+local GRAVE = {}
+
+-- lapide arrotondata (x, z = posizione, h = altezza della parte dritta), RIP inciso davanti
+local function headstone(k, x, z, h, rot)
+	local g = k:at({ x, 0, z }, rot)
+	g:box({ 1.9, 0.3, 0.75 }, { 0, 0.15, 0 }, nil, 2, "Slate")
+	g:box({ 1.5, h, 0.32 }, { 0, 0.3 + h / 2, 0 }, nil, 1, "Slate")
+	g:cyl(0.32, 1.5, { 0, 0.3 + h, 0 }, { 90, 0, 0 }, 1, "Slate")
+	local y = 0.3 + h * 0.62
+	local zf = -0.17
+	-- dal davanti +X e' a sinistra: la R sta a +X, la P a -X
+	-- R
+	g:box({ 0.07, 0.42, 0.04 }, { 0.42, y, zf }, nil, 2)
+	g:box({ 0.2, 0.07, 0.04 }, { 0.33, y + 0.18, zf }, nil, 2)
+	g:box({ 0.2, 0.07, 0.04 }, { 0.33, y, zf }, nil, 2)
+	g:box({ 0.07, 0.2, 0.04 }, { 0.24, y + 0.09, zf }, nil, 2)
+	g:box({ 0.07, 0.24, 0.04 }, { 0.29, y - 0.11, zf }, { 0, 0, -25 }, 2)
+	-- I
+	g:box({ 0.07, 0.42, 0.04 }, { 0, y, zf }, nil, 2)
+	-- P
+	g:box({ 0.07, 0.42, 0.04 }, { -0.24, y, zf }, nil, 2)
+	g:box({ 0.2, 0.07, 0.04 }, { -0.33, y + 0.18, zf }, nil, 2)
+	g:box({ 0.2, 0.07, 0.04 }, { -0.33, y, zf }, nil, 2)
+	g:box({ 0.07, 0.2, 0.04 }, { -0.42, y + 0.09, zf }, nil, 2)
+	return g
+end
+
+local function moss(k, list)
+	for i = 1, #list do
+		k:ball(list[i][4], { list[i][1], list[i][2], list[i][3] }, 3, "Grass")
+	end
+end
+
+function GRAVE.tombstone(k)
+	headstone(k, 0, 0, 1.9, nil)
+	moss(k, { { -0.8, 0.25, -0.3, 0.35 }, { 0.75, 0.3, -0.25, 0.3 }, { -0.6, 2.35, -0.12, 0.25 } })
+end
+
+function GRAVE.cross(k)
+	k:box({ 1.6, 0.3, 1.0 }, { 0, 0.15, 0 }, nil, 2, "Slate")
+	k:box({ 1.0, 0.35, 0.65 }, { 0, 0.47, 0 }, nil, 2, "Slate")
+	k:box({ 0.42, 2.9, 0.34 }, { 0, 2.1, 0 }, nil, 1, "Slate")
+	k:box({ 1.6, 0.42, 0.34 }, { 0, 2.75, 0 }, nil, 1, "Slate")
+	k:cyl(0.38, 0.55, { 0, 2.75, 0 }, { 90, 0, 0 }, 2, "Slate")
+	moss(k, { { 0.6, 0.35, -0.4, 0.35 }, { -0.15, 0.7, -0.3, 0.22 }, { 0.75, 2.92, -0.1, 0.2 } })
+end
+
+function GRAVE.grave(k)
+	headstone(k, 0, 1.2, 1.3, nil)
+	k:box({ 1.5, 0.35, 2.4 }, { 0, 0.175, -0.35 }, nil, "terra")
+	k:cyl(2.3, 1.1, { 0, 0.3, -0.35 }, { 90, 0, 0 }, "terra")
+	for sx = -1, 1, 2 do
+		k:box({ 0.12, 0.3, 2.7 }, { sx * 0.85, 0.15, -0.35 }, nil, 2, "Slate")
+	end
+	k:box({ 1.82, 0.3, 0.12 }, { 0, 0.15, -1.75 }, nil, 2, "Slate")
+	-- mazzo di fiori sul tumulo
+	k:cyl(0.5, 0.06, { 0, 0.95, -0.9 }, { 0, 0, 70 }, "foglia")
+	k:ball(0.22, { -0.22, 0.88, -0.9 }, "rosso")
+	k:ball(0.2, { -0.2, 0.92, -0.75 }, "giallo")
+	k:ball(0.2, { -0.28, 0.82, -1.03 }, "bianco")
+	moss(k, { { 0.6, 0.6, -1.2, 0.3 }, { -0.5, 0.58, 0.3, 0.28 } })
+end
+
+function GRAVE.broken(k)
+	-- lapide storta e spezzata, il pezzo di sopra caduto a terra
+	local g = k:at({ 0, 0, 0 }, { -10, 0, 12 })
+	g:box({ 1.9, 0.3, 0.75 }, { 0, 0.15, 0 }, nil, 2, "Slate")
+	g:box({ 1.5, 1.2, 0.32 }, { 0, 0.9, 0 }, nil, 1, "Slate")
+	g:wedge({ 0.32, 0.45, 0.8 }, { -0.35, 1.72, 0 }, { 0, 90, 0 }, 1, "Slate")
+	g:wedge({ 0.32, 0.25, 0.7 }, { 0.4, 1.62, 0 }, { 0, -90, 0 }, 1, "Slate")
+	g:box({ 0.06, 0.5, 0.04 }, { 0.1, 1.2, -0.17 }, { 0, 0, 30 }, "nero")
+	g:box({ 0.06, 0.35, 0.04 }, { 0.2, 0.9, -0.17 }, { 0, 0, -20 }, "nero")
+	local f = k:at({ 1.4, 0.16, -0.6 }, { 0, 30, 0 })
+	f:box({ 1.1, 0.32, 0.7 }, { 0, 0, 0 }, nil, 1, "Slate")
+	f:cyl(0.32, 1.1, { 0, 0, -0.35 }, { 0, 0, 90 }, 1, "Slate")
+	k:ball(0.4, { -0.9, 0.12, -0.5 }, "terra")
+	k:ball(0.3, { 0.6, 0.1, 0.6 }, "terra")
+	moss(k, { { -0.7, 0.3, -0.35, 0.3 }, { 1.7, 0.3, -0.75, 0.25 } })
+end
+
+function R.grave(k, p)
+	run(GRAVE, "tombstone", k, p)
 end
 
 -- ============================================================ SFERE
@@ -1721,6 +1985,20 @@ function PORTAL.mirror(k)
 	arc(k:at({ 0, 4.6, 0 }), 1.2, 0, 180, 8, 0.25, 0.25, 1, "Metal")
 	k:ball(0.4, { 0, 5.9, 0 }, 1, "Metal")
 	k:light({ 0, 3, -0.8 }, 3, 10, 1)
+end
+
+-- wormhole: imbuto di anelli che si stringono andando indietro, buco nero in fondo e bagliore davanti
+function PORTAL.wormhole(k)
+	local c = { 0, 3.1, 0 }
+	local L = { { 2.8, 14, 1 }, { 2.15, 12, 2 }, { 1.6, 10, 1 }, { 1.1, 8, 2 }, { 0.7, 6, 1 } }
+	for i = 1, #L do
+		ring(k, { 0, 3.1, -0.3 + (i - 1) * 1.1 }, { 0, 0, i * 17 }, L[i][1], 0.3 - i * 0.03, 0.25, L[i][2], L[i][3], "Neon", 0.1 + i * 0.06)
+	end
+	disc(k, { 0, 3.1, 4.5 }, 1.0, 0.2, "nero")
+	k:ball(0.5, { 0, 3.1, 4.3 }, 3, "Neon", 0.3)
+	disc(k, { 0, 3.1, -0.4 }, 5.4, 0.04, 2, "Neon", 0.75)
+	k:light(c, 1, 22, 2)
+	k:sparkles({ 0, 3.1, 2.0 }, 3)
 end
 
 function R.portal(k, p)
@@ -2331,6 +2609,28 @@ function TECH.hologram(k)
 	k:light({ 0, 1.4, 0 }, 1, 10, 1.5)
 end
 
+-- nastro trasportatore: telaio con le gambe, rulli alle due teste, nastro di gomma e un pacco sopra
+function TECH.conveyor(k)
+	local L, W, y = 5.0, 1.4, 1.1
+	k:box({ L, 0.12, W }, { 0, y, 0 }, nil, "gomma")
+	for sx = -1, 1, 2 do
+		k:cyl(W + 0.1, 0.34, { sx * L / 2, y - 0.06, 0 }, { 90, 0, 0 }, 2, "Metal")
+		k:cyl(W + 0.3, 0.12, { sx * L / 2, y - 0.06, 0 }, { 90, 0, 0 }, "grigio_scuro", "Metal")
+	end
+	for sz = -1, 1, 2 do
+		k:box({ L, 0.3, 0.1 }, { 0, y + 0.05, sz * (W / 2 + 0.05) }, nil, 2, "Metal")
+		k:box({ L - 0.4, 0.05, 0.05 }, { 0, y + 0.22, sz * (W / 2 + 0.05) }, nil, 3, "Metal")
+		for sx = -1, 1, 2 do
+			k:box({ 0.15, y - 0.1, 0.15 }, { sx * (L / 2 - 0.4), (y - 0.1) / 2, sz * (W / 2 - 0.05) }, nil, 2, "Metal")
+		end
+	end
+	for i = 0, 3 do
+		k:box({ 0.08, 0.02, 0.5 }, { -1.6 + i * 1.0, y + 0.07, 0 }, { 0, 45, 0 }, "giallo")
+	end
+	k:box({ 0.9, 0.7, 0.8 }, { 0.8, y + 0.41, 0 }, nil, "cartone")
+	k:box({ 0.92, 0.12, 0.2 }, { 0.8, y + 0.71, 0 }, nil, "beige")
+end
+
 function R.tech(k, p)
 	run(TECH, "robot_arm", k, p)
 end
@@ -2911,6 +3211,30 @@ function ART.calculator(k)
 		end
 	end
 	k:box({ 0.3, 0.06, 0.5 }, { 0, 0.03, 0.25 }, nil, 1)
+end
+
+-- goniometro: mezzaluna trasparente con le tacche, base dritta e il buchino al centro
+function ART.protractor(k)
+	local g = k:at({ 0, 0.12, 0 })
+	arc(g, 1.05, 0, 180, 10, 0.34, 0.05, 1, nil, 0.25)
+	arc(g, 0.45, 0, 180, 6, 0.12, 0.05, 1, nil, 0.25)
+	g:box({ 2.42, 0.18, 0.05 }, { 0, 0.03, 0 }, nil, 1, nil, 0.25)
+	for sx = -1, 1, 2 do
+		g:box({ 0.5, 0.1, 0.05 }, { sx * 0.72, 0.18, 0 }, nil, 1, nil, 0.25)
+	end
+	for i = 0, 18 do
+		local a = i * 10
+		local l = 0.1
+		if i % 9 == 0 then
+			l = 0.25
+		elseif i % 3 == 0 then
+			l = 0.17
+		end
+		g:at({ 0, 0, 0 }, { 0, 0, a - 90 }):box({ 0.02, l, 0.02 }, { 0, 1.2 - l / 2, -0.04 }, nil, 2)
+	end
+	g:cyl(0.04, 0.1, { 0, 0.05, -0.03 }, { 90, 0, 0 }, 2)
+	g:box({ 0.02, 0.4, 0.02 }, { 0, 0.25, -0.04 }, nil, 2)
+	k:box({ 0.8, 0.1, 0.4 }, { 0, 0.05, 0.05 }, nil, 2)
 end
 
 function R.art(k, p)

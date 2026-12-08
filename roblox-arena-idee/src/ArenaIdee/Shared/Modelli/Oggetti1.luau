@@ -1940,32 +1940,31 @@ function R.gem(k, p)
 		k:box({ 0.5, 0.1, 0.4 }, { 0, 0.05, 0.12 }, nil, 2)
 	elseif v == "conch" then
 		-- conchiglia tritone sdraiata: spira a punta verso +X con i bitorzoli, canale verso -X, labbro rosa davanti
-		local c = k:at({ 0, 0.48, 0 }, { 0, 0, -90 })
-		c:ball(1.05, { 0, 0, 0 }, 1)
-		c:ball(0.8, { 0, -0.3, 0.02 }, 1)
-		local y = 0.3
-		local list = { { 0.22, 0.78 }, { 0.2, 0.58 }, { 0.18, 0.4 }, { 0.15, 0.24 }, { 0.12, 0.1 } }
+		local c = k:at({ 0, 0.55, 0 }, { 0, 0, -90 })
+		c:ball(1.1, { 0, 0, 0 }, 1)
+		c:ball(0.85, { 0, -0.35, 0.02 }, 1)
+		local y = 0.35
+		local list = { { 0.18, 0.72 }, { 0.16, 0.52 }, { 0.14, 0.34 }, { 0.12, 0.16 } }
 		for i = 1, #list do
 			c:cyl(list[i][1], list[i][2], { 0, y + list[i][1] / 2, 0 }, nil, 1)
 			y = y + list[i][1]
 		end
-		for i = 0, 5 do
-			local a = math.rad(i * 60 + 20)
-			c:ball(0.2, { math.sin(a) * 0.42, 0.28, math.cos(a) * 0.42 }, 1)
+		for i = 0, 4 do
+			local a = math.rad(i * 72 + 40)
+			c:ball(0.22, { math.sin(a) * 0.45, 0.3, math.cos(a) * 0.45 }, 1)
 		end
-		c:cyl(0.3, 0.42, { 0, -0.5, 0.02 }, nil, 1)
-		c:cyl(0.25, 0.24, { 0, -0.75, 0.04 }, nil, 1)
-		c:box({ 0.16, 1.05, 0.08 }, { 0, -0.12, -0.5 }, { -12, 0, 0 }, 2)
-		c:box({ 0.6, 0.9, 0.1 }, { -0.12, -0.1, -0.44 }, { -12, 0, 0 }, 2)
-		c:box({ 0.08, 0.9, 0.3 }, { -0.42, -0.1, -0.36 }, { 0, 0, 0 }, 1)
-		c:cyl(0.06, 0.5, { -0.1, -0.15, -0.5 }, { 90, 0, 0 }, "rosa_chiaro")
+		c:cyl(0.3, 0.4, { 0, -0.75, 0.02 }, nil, 1)
+		c:cyl(0.22, 0.22, { 0, -0.98, 0.04 }, nil, 1)
+		c:ball(0.8, { 0.08, -0.3, -0.22 }, 2)
+		c:ball(0.5, { 0.08, -0.3, -0.4 }, "rosa_chiaro")
+		c:ball(0.62, { -0.18, -0.3, -0.18 }, 1)
 	elseif v == "spiral" then
 		-- spirale piatta (nautilo, ammonite) in piedi, con le strisce e la bocca davanti
 		local n = 18
 		for i = 0, n - 1 do
 			local t = i * 0.45
 			local r = 0.06 * math.exp(0.25 * t)
-			local d = 0.06 + r * 0.62
+			local d = 0.05 + r * 0.5
 			local c = 1
 			if i % 3 == 1 then
 				c = 2
