@@ -77,6 +77,14 @@ local function tagsOf(item)
 	if item.kind == "summon" or item.family == "Creature" then
 		t.creature = true
 	end
+	-- etichette dei comportamenti unici (Shared/Comportamenti, campo g): "g:fire", "g:frog"...
+	local B = G and G.Behaviors
+	local be = B and B.DATA and B.DATA[item.id]
+	if be and type(be.g) == "string" then
+		for w in string.gmatch(be.g, "[^,]+") do
+			t["g:" .. w] = true
+		end
+	end
 	t.any = true
 	item.comboTags = t
 	return t
@@ -586,6 +594,15 @@ S.timber = function(ctx, p)
 		end
 	end, "combo albero")
 end
+
+-- per Server/CombosPlus (scene e combo in piu')
+Combos.S = S
+Combos.parse = parse
+Combos.hurt = hurt
+Combos.enemiesNear = enemiesNear
+Combos.aliveUnits = aliveUnits
+Combos.remove = remove
+Combos.buffUnit = buffUnit
 
 ---------------------------------------------------------------------
 -- ricerca
