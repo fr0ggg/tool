@@ -15,11 +15,11 @@
 
 return {
 	-- ======================================================= ARMI (si tengono in mano)
-	sword = { "Armi", 4.5, "", "spada a una mano" },
+	sword = { "Armi", 4.5, "sword/pixel", "spada a una mano, spada a pixel (a cubetti)" },
 	katana = { "Armi", 4.8, "", "katana curva" },
 	greatsword = { "Armi", 6.5, "", "spadone a due mani" },
 	dagger = { "Armi", 1.8, "dagger/kitchen/cleaver", "pugnale, coltello da cucina, mannaia" },
-	axe = { "Armi", 3.5, "axe/battle/pick/ice", "ascia, ascia da battaglia, piccone, piccozza" },
+	axe = { "Armi", 3.5, "axe/battle/pick/ice/pixel", "ascia, ascia da battaglia, piccone, piccozza, piccone a pixel" },
 	hammer = { "Armi", 3.5, "hammer/war/mallet/judge", "martello, martello da guerra, mazzuolo, martelletto" },
 	club = { "Armi", 3.5, "club/bat/baseball/spiked/bone", "clava, mazza, mazza da baseball, mazza chiodata, osso" },
 	mace = { "Armi", 3.2, "mace/morningstar/flail", "mazza ferrata, morning star, flagello con catena" },
@@ -29,8 +29,8 @@ return {
 	wand = { "Armi", 1.4, "wand/star/bone", "bacchetta magica, con stella, di osso" },
 	whip = { "Armi", 1.2, "whip/chain/vine", "frusta, catena, liana (la corda la anima il motore)" },
 	nunchaku = { "Armi", 1.4, "", "nunchaku" },
-	glove = { "Armi", 1.2, "boxing/claw/gauntlet/hand", "guantone, artigli, guanto d'armatura, mano gigante" },
-	shield = { "Armi", 3.2, "round/kite/tower/lid/energy", "scudo rotondo, a goccia, torre, coperchio, d'energia" },
+	glove = { "Armi", 1.2, "boxing/claw/gauntlet/hand/finger/thumb/thumb_down", "guantone, artigli, guanto d'armatura, mano gigante, mano col dito indice alzato, pollice in su, pollice in giu'" },
+	shield = { "Armi", 3.2, "round/kite/tower/lid/energy/pixel", "scudo rotondo, a goccia, torre, coperchio, d'energia, scudo a pixel" },
 	bow = { "Armi", 4.5, "bow/long/crossbow", "arco, arco lungo, balestra" },
 	pistol = { "Armi", 1.4, "pistol/revolver/flare/raygun", "pistola, revolver, lanciarazzi di segnalazione, pistola a raggi" },
 	rifle = { "Armi", 3.6, "rifle/sniper/musket/shotgun/smg", "fucile, cecchino, moschetto, fucile a pompa, mitraglietta" },
@@ -47,11 +47,11 @@ return {
 	pan = { "Armi", 2.4, "pan/pot/wok", "padella, pentola, wok" },
 	broom = { "Armi", 5, "broom/mop/rake/shovel/hoe", "scopa, mocio, rastrello, pala, zappa" },
 	umbrella = { "Armi", 3.5, "", "ombrello" },
-	tool = { "Armi", 1.6, "wrench/screwdriver/saw/drill/plunger/scissors/pliers", "chiave inglese, cacciavite, sega, trapano, sturalavandini, forbici, pinze" },
+	tool = { "Armi", 1.6, "wrench/screwdriver/saw/drill/plunger/scissors/pliers/hose", "chiave inglese, cacciavite, sega, trapano, sturalavandini, forbici, pinze, lancia antincendio col tubo arrotolato" },
 	rod = { "Armi", 5.5, "fishing/golf/hockey/racket/tennis/pool/oar", "canna da pesca, mazza da golf, da hockey, racchetta, da tennis, stecca da biliardo, remo" },
 	torch = { "Armi", 2.2, "torch/flashlight/candle/lantern", "torcia, torcia elettrica, candela, lanterna" },
 	sign_held = { "Armi", 5, "sign/flag/pirate/sail", "cartello stradale tenuto come arma, bandiera, bandiera pirata col teschio, albero con vela" },
-	instrument = { "Armi", 3.5, "guitar/electric/violin/trumpet/sax/flute/microphone/drumstick/trombone/tuba/maracas/bagpipe/triangle/harmonica/castanets/megaphone/accordion", "chitarra, chitarra elettrica, violino, tromba, sax, flauto, microfono, bacchetta, trombone, tuba, maracas, cornamusa, triangolo, armonica a bocca, nacchere, megafono, fisarmonica" },
+	instrument = { "Armi", 3.5, "guitar/electric/violin/trumpet/sax/flute/microphone/drumstick/trombone/tuba/maracas/bagpipe/triangle/harmonica/castanets/megaphone/accordion/banjo/mandolin/sitar/balalaika", "chitarra, chitarra elettrica, violino, tromba, sax, flauto, microfono, bacchetta, trombone, tuba, maracas, cornamusa, triangolo, armonica a bocca, nacchere, megafono, fisarmonica, banjo, mandolino, sitar, balalaika" },
 
 	-- ======================================================= OGGETTI (piccoli e medi)
 	ball = { "Oggetti", 2, "soccer/basket/tennis/bowling/beach/volley/rugby/eight/disco/snow/football", "pallone, basket, tennis, bowling, da spiaggia, pallavolo, rugby, palla 8, palla da discoteca, palla di neve, football americano" },
@@ -121,12 +121,12 @@ return {
 	building = { "Grandi", 40, "skyscraper/apartment/office/hotel/hospital/school/factory/shop/bank/police_station/fire_station/mall/stadium/museum/cinema/supermarket", "grattacielo, condominio, ufficio, hotel, ospedale, scuola, fabbrica, negozio, banca, stazione di polizia, caserma dei pompieri, centro commerciale, stadio, museo, cinema, supermercato" },
 	tower = { "Grandi", 30, "tower/lighthouse/eiffel/clocktower/watchtower/wizard_tower/water_tower/radio_tower/leaning/windmill/minaret", "torre, faro, torre Eiffel, torre dell'orologio, torre di guardia, torre del mago, serbatoio, antenna radio, torre pendente, mulino a vento, minareto" },
 	castle = { "Grandi", 25, "castle/fort/palace/temple/church/pyramid/colosseum/pagoda/ruins/dungeon", "castello, forte, palazzo, tempio, chiesa, piramide, colosseo, pagoda, rovine, prigione" },
-	structure = { "Grandi", 10, "wall/fence/bridge/arch/fountain/well/statue/obelisk/totem/gazebo/tent/stage/ferris_wheel/rollercoaster/carousel/slide/swing/billboard/dam/aqueduct", "muro, recinto, ponte, arco, fontana, pozzo, statua, obelisco, totem, gazebo, tenda, palco, ruota panoramica, montagne russe, giostra, scivolo, altalena, cartellone, diga, acquedotto romano" },
+	structure = { "Grandi", 10, "wall/fence/bridge/arch/fountain/well/statue/obelisk/totem/gazebo/tent/stage/ferris_wheel/rollercoaster/carousel/slide/swing/billboard/dam/aqueduct/curtain/drop_tower/teacups", "muro, recinto, ponte, arco, fontana, pozzo, statua, obelisco, totem, gazebo, tenda, palco, ruota panoramica, montagne russe, giostra, scivolo, altalena, cartellone, diga, acquedotto romano, sipario da teatro, torre di caduta libera (alta ~24), tazze rotanti" },
 	tree = { "Grandi", 18, "oak/pine/palm/birch/willow/sakura/dead/christmas/apple/baobab/giant/bonsai/mushroom_tree/candy_tree", "quercia, pino, palma, betulla, salice, ciliegio, albero secco, albero di Natale, melo, baobab, sequoia, bonsai, albero fungo, albero di caramelle" },
 	bush = { "Grandi", 3, "bush/hedge/cactus/flowerbed/reeds/fern", "cespuglio, siepe, cactus, aiuola, canne, felce" },
 	boulder = { "Grandi", 6, "boulder/mountain/volcano/iceberg/hill/cliff/stalagmite/geode/asteroid", "macigno, montagna, vulcano, iceberg, collina, rupe, stalagmite, geode, asteroide" },
 	car = { "Grandi", 5, "car/sports/police/taxi/jeep/limo/race/beetle/monstertruck/kart/ambulance/firetruck/icecream_truck/hearse", "auto, auto sportiva, polizia, taxi, jeep, limousine, da corsa, maggiolino, monster truck, go-kart, ambulanza, camion dei pompieri, furgone dei gelati, carro funebre" },
-	truck = { "Grandi", 9, "truck/bus/schoolbus/garbage/tractor/bulldozer/excavator/crane/cement/tanktruck/van/camper", "camion, autobus, scuolabus, camion della spazzatura, trattore, ruspa, escavatore, gru, betoniera, autocisterna, furgone, camper" },
+	truck = { "Grandi", 9, "truck/bus/schoolbus/garbage/tractor/bulldozer/excavator/crane/cement/tanktruck/van/camper/foodtruck/sweeper", "camion, autobus, scuolabus, camion della spazzatura, trattore, ruspa, escavatore, gru, betoniera, autocisterna, furgone, camper, furgone dello street food, spazzatrice stradale" },
 	train = { "Grandi", 10, "train/steam/subway/tram/rollercar/cablecar", "treno, locomotiva a vapore, metropolitana, tram, carrello delle montagne russe, funivia" },
 	tank = { "Grandi", 7, "tank/apc/artillery", "carro armato, blindato, artiglieria" },
 	bike = { "Grandi", 4, "bike/motorbike/scooter/skateboard/unicycle/segway/rollerskates/snowmobile/quad", "bici, moto, monopattino, skateboard, monociclo, segway, pattini, motoslitta, quad" },
@@ -134,7 +134,7 @@ return {
 	aircraft = { "Grandi", 8, "plane/jet/biplane/helicopter/blimp/hotair/glider/spaceship/shuttle/ufo/rocket/drone_big/ufo_drone", "aereo, jet, biplano, elicottero, dirigibile, mongolfiera, aliante, astronave, shuttle, ufo, razzo, drone gigante, piccolo drone a disco volante (alto ~2)" },
 	mech = { "Grandi", 14, "mech/robot_giant/walker/golem_metal", "robot da combattimento, robot gigante, camminatore, golem di metallo" },
 	planet = { "Grandi", 30, "earth/moon/mars/saturn/sun/jupiter/star/comet/deathstar/station", "Terra, Luna, Marte, Saturno, Sole, Giove, stella, cometa, stazione spaziale sferica, stazione spaziale con pannelli solari (alta ~8)" },
-	terrain = { "Grandi", 4, "crater/sinkhole/geyser/lavapool/quicksand/icefloor/pond/river/waterfall/rainbow/tornado/wave/whirlpool", "cratere, voragine, geyser, pozza di lava, sabbie mobili, pavimento di ghiaccio, laghetto, fiume, cascata, arcobaleno, tornado, onda, vortice d'acqua" },
+	terrain = { "Grandi", 4, "crater/sinkhole/geyser/lavapool/quicksand/icefloor/pond/river/waterfall/rainbow/tornado/wave/whirlpool/pothole/icewall/firewall", "cratere, voragine, geyser, pozza di lava, sabbie mobili, pavimento di ghiaccio, laghetto, fiume, cascata, arcobaleno, tornado, onda, vortice d'acqua, buca stradale, muro di ghiaccio (lastra lunga 10), muro di fuoco (striscia lunga 12)" },
 
 	-- ======================================================= CREATURE (alleati, cavalcature, nemici)
 	quad = { "Creature", 3, "dog/cat/wolf/fox/horse/cow/pig/sheep/goat/lion/tiger/bear/panda/polar/elephant/giraffe/deer/rabbit/mouse/rat/rhino/hippo/zebra/camel/donkey/boar/hyena/cheetah/leopard/raccoon/skunk/squirrel/hedgehog/sloth/koala/llama/moose/bull/unicorn/pegasus/cerberus/werewolf_quad/hamster/capybara/otter/badger/mole/kangaroo/lamassu/sphinx/bison/anteater/beaver/armadillo/ram/manticore", "quadrupedi: cane, gatto, lupo, volpe, cavallo, mucca, maiale, pecora, capra, leone, tigre, orso, panda, orso polare, elefante, giraffa, cervo, coniglio, topo, ratto, rinoceronte, ippopotamo, zebra, cammello, asino, cinghiale, iena, ghepardo, leopardo, procione, puzzola, scoiattolo, riccio, bradipo, koala, lama, alce, toro, unicorno, pegaso, cerbero, lupo mannaro, criceto, capibara, lontra, tasso, talpa, canguro, lamassu (toro alato con testa umana), sfinge, bisonte, formichiere, castoro, armadillo, montone, manticora" },

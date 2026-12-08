@@ -1848,6 +1848,99 @@ function STRUCT.aqueduct(k)
 	blk(k, 21, 0.4, 1.5, 0, 10.9, 0, 3, "Glass", 0.2)
 end
 
+-- sipario da teatro: palco, boccascena dorato, mantovana smerlata e due tende raccolte ai lati
+function STRUCT.curtain(k)
+	blk(k, 13, 1.2, 4, 0, 0, 0, 3, "WoodPlanks")
+	k:box({ 13.1, 0.25, 0.1 }, { 0, 1.05, -2.02 }, nil, 2, "Metal")
+	blk(k, 12, 9, 0.2, 0, 1.2, 1.6, "nero")
+	for s = -1, 1, 2 do
+		blk(k, 0.8, 9.6, 0.9, s * 6.5, 1.2, 0.7, 2, "Metal")
+	end
+	blk(k, 13.8, 1, 0.9, 0, 10.6, 0.7, 2, "Metal")
+	-- mantovana con i festoni
+	blk(k, 12.2, 1.5, 0.4, 0, 9.1, 0.2, 1, "Fabric")
+	for i = 0, 5 do
+		k:cyl(0.4, 2.05, { -5.1 + i * 2.04, 9.1, 0.2 }, { 90, 0, 0 }, 1, "Fabric")
+	end
+	k:box({ 12.3, 0.2, 0.45 }, { 0, 10.45, 0.2 }, nil, 2, "Metal")
+	-- tende: pieghe dall'alto al fermatenda e dal fermatenda a terra
+	for s = -1, 1, 2 do
+		for i = 0, 4 do
+			local z = 0.55 + (i % 2) * 0.22
+			local top = { s * (5.9 - i * 0.9), 9.2, z }
+			local tie = { s * (5.9 - i * 0.32), 4.2, z }
+			local bot = { s * (5.9 - i * 0.5), 1.2, z }
+			rod(k, top, tie, 0.95, 1, "Fabric")
+			rod(k, tie, bot, 0.95, 1, "Fabric")
+		end
+		k:box({ 2.2, 0.28, 1.3 }, { s * 5.2, 4.2, 0.65 }, nil, 2, "Fabric")
+		k:ball(0.5, { s * 4.1, 3.9, 0.1 }, 2, "Fabric")
+	end
+	-- luci di ribalta
+	for i = 0, 3 do
+		k:box({ 0.7, 0.3, 0.4 }, { -3.6 + i * 2.4, 1.35, -1.7 }, nil, "luce", "Neon")
+	end
+end
+
+-- torre di caduta libera (luna park): colonna altissima con l'anello dei sedili a meta'
+function STRUCT.drop_tower(k)
+	local H = 19
+	col(k, 0.6, 7, 0, 0, 0, 2, "Concrete")
+	ring(k, 8, 3.3, 1.1, { 2.6, 1, 0.12 }, 2, "Metal", nil, 22.5)
+	col(k, H, 1.8, 0, 0.6, 0, 1, "Metal")
+	for i = 1, 4 do
+		col(k, 0.45, 1.86, 0, 0.6 + i * 3.8, 0, 3, "Neon")
+	end
+	-- anello dei sedili (riders con le gambe a penzoloni verso fuori)
+	local y = 11
+	col(k, 0.8, 5, 0, y, 0, 2, "Metal")
+	for i = 0, 7 do
+		local s = k:at({ 0, 0, 0 }, { 0, i * 45, 0 })
+		s:box({ 1, 1.6, 0.25 }, { 0, y + 0.4, 2.55 }, nil, 3, "Plastic")
+		s:box({ 1, 0.25, 0.9 }, { 0, y - 0.35, 2.9 }, nil, 3, "Plastic")
+		s:box({ 0.9, 0.18, 0.18 }, { 0, y + 0.9, 3.15 }, nil, "giallo", "Metal")
+	end
+	-- cabina in cima con antenna e luce rossa
+	col(k, 1.4, 2.8, 0, H + 0.6, 0, 2, "Metal")
+	k:ball(2.4, { 0, H + 2.1, 0 }, 1, "Metal")
+	col(k, 1.4, 0.15, 0, H + 3.2, 0, "grigio_scuro", "Metal")
+	k:ball(0.4, { 0, H + 4.7, 0 }, "neon_rosso", "Neon")
+	k:light({ 0, H + 4.7, 0 }, "neon_rosso", 10)
+	blk(k, 2, 2, 1.4, 3.8, 0, -3, 3, "Wood")
+end
+
+-- tazze rotanti (luna park): pedana tonda, teiera al centro e quattro tazzone sui piattini
+function STRUCT.teacups(k)
+	col(k, 0.4, 13.4, 0, 0, 0, 3, "Metal")
+	col(k, 0.2, 12.6, 0, 0.4, 0, 2)
+	-- teiera
+	col(k, 0.8, 2.2, 0, 0.6, 0, "bianco")
+	k:ball(3.2, { 0, 2.9, 0 }, 1)
+	col(k, 0.4, 1.6, 0, 4.3, 0, "bianco")
+	k:ball(0.5, { 0, 4.85, 0 }, 3)
+	rod(k, { 1.2, 2.5, 0 }, { 2.5, 3.8, 0 }, 0.45, 1)
+	k:box({ 0.4, 1.7, 0.4 }, { -2.1, 2.9, 0 }, nil, 1)
+	k:box({ 0.8, 0.35, 0.4 }, { -1.75, 3.6, 0 }, nil, 1)
+	k:box({ 0.8, 0.35, 0.4 }, { -1.75, 2.2, 0 }, nil, 1)
+	-- tazze
+	local cc = { 1, 3, 1, 3 }
+	for i = 0, 3 do
+		local a = 45 + i * 90
+		local ra = math.rad(a)
+		local c = k:at({ math.sin(ra) * 4.3, 0.5, math.cos(ra) * 4.3 }, { 0, a, 0 })
+		c:cyl(0.25, 3.7, { 0, 0.12, 0 }, nil, "bianco")
+		c:cyl(1.7, 3, { 0, 1.1, 0 }, nil, cc[i + 1])
+		c:cyl(0.3, 3.05, { 0, 1.2, 0 }, nil, "bianco")
+		c:cyl(0.2, 3.25, { 0, 1.95, 0 }, nil, "bianco")
+		c:cyl(0.06, 2.75, { 0, 2.07, 0 }, nil, "grigio_scuro")
+		c:box({ 0.35, 1, 0.35 }, { 0, 1.15, 1.85 }, nil, cc[i + 1])
+		c:box({ 0.35, 0.3, 0.5 }, { 0, 1.6, 1.6 }, nil, cc[i + 1])
+		c:box({ 0.35, 0.3, 0.5 }, { 0, 0.7, 1.6 }, nil, cc[i + 1])
+		c:cyl(0.12, 0.9, { 0, 2.6, 0 }, { 20, 0, 0 }, "argento", "Metal")
+		c:cyl(0.5, 0.15, { 0, 2.3, 0 }, nil, "argento", "Metal")
+	end
+end
+
 R.structure = pick(STRUCT, "wall")
 
 -- ======================================================= BUSH
@@ -2613,6 +2706,76 @@ function TRUCK.camper(k)
 	k:box({ 4.6, 0.45, 0.35 }, { 0, 0.95, -6.5 }, nil, 2, "Metal")
 	wheels(k, 2.2, { -4.6, 5.2 }, 2.2, 0.9)
 	k:mark("Seat", { -0.9, 2.6, -4.8 })
+end
+
+-- furgone dello street food: sportello di servizio aperto con tenda a strisce, bancone, hamburger gigante sul tetto
+function TRUCK.foodtruck(k)
+	local zb = van(k, 1, 10, 4.2)
+	local zc = (zb + 5) / 2
+	k:box({ 0.2, 1.7, 4.4 }, { 2.3, 3.1, zc }, nil, "nero")
+	k:box({ 0.8, 0.15, 4.6 }, { 2.7, 2.2, zc }, nil, 2, "Metal")
+	for i = 0, 4 do
+		k:box({ 1.8, 0.12, 0.92 }, { 3.12, 4.45, zc - 1.84 + i * 0.92 }, { 0, 0, -25 }, (i % 2 == 0) and 3 or "bianco", "Fabric")
+	end
+	rod(k, { 2.35, 3.2, zc - 2 }, { 3.85, 4.15, zc - 2 }, 0.08, "grigio_scuro", "Metal")
+	rod(k, { 2.35, 3.2, zc + 2 }, { 3.85, 4.15, zc + 2 }, 0.08, "grigio_scuro", "Metal")
+	k:cyl(0.55, 0.3, { 2.8, 2.55, zc - 1.2 }, nil, "rosso")
+	k:cyl(0.55, 0.3, { 2.8, 2.55, zc - 0.8 }, nil, "giallo")
+	k:box({ 0.4, 0.4, 0.5 }, { 2.75, 2.48, zc + 1.2 }, nil, "bianco")
+	-- lavagna del menu
+	k:box({ 0.08, 1, 2.4 }, { 2.34, 1.35, zc }, nil, "nero")
+	for i = 0, 2 do
+		k:box({ 0.1, 0.1, 1.6 - i * 0.3 }, { 2.36, 1.65 - i * 0.28, zc }, nil, "bianco")
+	end
+	-- hamburger gigante sul tetto
+	local by, bz = 0.7 + 4.2, zc + 0.6
+	k:cyl(0.5, 2.3, { 0, by + 0.25, bz }, nil, "pane")
+	k:cyl(0.35, 2.5, { 0, by + 0.65, bz }, nil, "marrone_scuro")
+	k:box({ 2.2, 0.1, 2.2 }, { 0, by + 0.88, bz }, { 0, 45, 0 }, "formaggio")
+	k:cyl(0.12, 2.6, { 0, by + 0.95, bz }, nil, "verde")
+	k:cyl(0.4, 2.3, { 0, by + 1.2, bz }, nil, "pane")
+	k:ball(1.9, { 0, by + 1.5, bz }, "pane")
+	for i = -1, 1 do
+		k:ball(0.2, { i * 0.45, by + 2.3, bz - 0.4 + math.abs(i) * 0.2 }, "crema")
+	end
+	col(k, 1, 0.4, -1.3, by, zc + 3, "argento", "Metal")
+end
+
+-- spazzatrice stradale: cabina vetrata davanti, cassone dietro, spazzoloni rotanti agli angoli e rullo sotto
+function TRUCK.sweeper(k)
+	blk(k, 3.4, 0.5, 7.6, 0, 0.5, -0.4, "grigio_scuro", "Metal")
+	blk(k, 3.6, 3.2, 2.6, 0, 1, -2.7, 1, "Metal")
+	k:box({ 3.4, 2, 0.15 }, { 0, 3.1, -4.02 }, { -8, 0, 0 }, "vetro", "Glass")
+	k:box({ 3.65, 1.7, 2 }, { 0, 3.2, -2.7 }, nil, "vetro", "Glass")
+	blk(k, 4, 3.4, 4.6, 0, 1, 1.1, 2, "Metal")
+	k:wedge({ 4, 0.8, 2 }, { 0, 4.8, 2.4 }, { 0, 180, 0 }, 2, "Metal")
+	k:box({ 4.05, 0.3, 4.6 }, { 0, 2.1, 1.1 }, nil, 3)
+	k:box({ 3.65, 0.3, 2.6 }, { 0, 1.6, -2.7 }, nil, 3)
+	k:cyl(2.6, 1.1, { -2.15, 2.4, 1.1 }, { 90, 0, 0 }, "bianco")
+	-- spazzoloni rotanti davanti
+	for s = -1, 1, 2 do
+		local hx, hz = s * 1.7, -4.4
+		bar(k, { s * 1.3, 0.9, -3.8 }, { hx, 0.4, hz }, 0.2, 0.2, "grigio_scuro", "Metal")
+		k:cyl(0.35, 0.5, { hx, 0.35, hz }, nil, "grigio_scuro", "Metal")
+		k:cyl(0.2, 1.9, { hx, 0.12, hz }, nil, 3, "Fabric")
+		for i = 0, 3 do
+			k:box({ 2.3, 0.06, 0.1 }, { hx, 0.05, hz }, { 0, i * 45, 0 }, "nero")
+		end
+	end
+	-- rullo spazzola centrale
+	k:cyl(3, 1, { 0, 0.5, -0.6 }, { 0, 0, 90 }, 3, "Fabric")
+	wheel(k, -1.8, 0.9, -2.6, 1.8, 0.6)
+	wheel(k, 1.8, 0.9, -2.6, 1.8, 0.6)
+	wheel(k, -1.8, 0.9, 2.4, 1.8, 0.6)
+	wheel(k, 1.8, 0.9, 2.4, 1.8, 0.6)
+	-- lampeggiante e freccia luminosa dietro
+	k:cyl(0.4, 0.55, { 0, 4.4, -2.6 }, nil, "arancione", "Neon")
+	k:box({ 2.4, 1.2, 0.1 }, { 0, 3.4, 3.45 }, nil, "nero")
+	k:box({ 1.2, 0.3, 0.12 }, { -0.2, 3.4, 3.48 }, nil, "arancione", "Neon")
+	k:box({ 0.6, 0.6, 0.12 }, { 0.45, 3.4, 3.48 }, { 0, 0, 45 }, "arancione", "Neon")
+	k:box({ 0.7, 0.4, 0.15 }, { -1.1, 1.8, -4.05 }, nil, "luce", "Neon")
+	k:box({ 0.7, 0.4, 0.15 }, { 1.1, 1.8, -4.05 }, nil, "luce", "Neon")
+	k:mark("Seat", { -0.7, 2.4, -2.7 })
 end
 
 R.truck = pick(TRUCK, "truck")
@@ -4119,6 +4282,70 @@ function TERRAIN.whirlpool(k)
 		local ra = math.rad(a)
 		k:box({ 0.9 - i * 0.03, 0.08, 0.25 }, { math.sin(ra) * r, 0.36, math.cos(ra) * r }, { 0, a, 0 }, "bianco", nil, 0.2)
 	end
+end
+
+-- buca stradale: pezzo d'asfalto con la riga di mezzeria, la buca nera con l'acqua e i bordi rotti sollevati
+function TERRAIN.pothole(k)
+	k:box({ 8, 0.2, 8 }, { 0, 0.1, 0 }, nil, "grigio_scuro", "Asphalt")
+	for i = 0, 2 do
+		k:box({ 0.3, 0.04, 1.6 }, { -2.8, 0.21, -3 + i * 3 }, nil, "bianco")
+	end
+	local cx, cz = 0.9, 0.3
+	k:cyl(0.06, 3.2, { cx, 0.22, cz }, nil, "nero")
+	k:cyl(0.06, 1.7, { cx + 0.2, 0.24, cz + 0.2 }, nil, "acqua", "Glass", 0.2)
+	for i = 0, 7 do
+		local a = i * 45 + 10
+		local s = k:at({ cx, 0, cz }, { 0, a, 0 })
+		local w = 0.8 + (i % 3) * 0.2
+		s:box({ w, 0.25, 0.55 }, { 0, 0.25, 1.75 + (i % 2) * 0.15 }, { -14 - (i % 3) * 6, 0, (i % 2) * 8 - 4 }, (i % 2 == 0) and "pietra_scura" or "grigio_scuro", "Asphalt")
+	end
+	local cr = { { 50, 2.8 }, { 140, 2.2 }, { 215, 2.6 }, { 300, 1.8 } }
+	for i = 1, #cr do
+		local s = k:at({ cx, 0, cz }, { 0, cr[i][1], 0 })
+		s:box({ 0.08, 0.04, cr[i][2] }, { 0, 0.21, 2 + cr[i][2] / 2 }, { 0, 12, 0 }, "nero")
+	end
+	k:ball(0.35, { cx - 2.2, 0.28, cz + 1.2 }, "pietra_scura", "Slate")
+	k:ball(0.25, { cx + 2.3, 0.26, cz - 1.5 }, "pietra_scura", "Slate")
+end
+
+-- muro di ghiaccio: lastra piatta e lunga con le punte in cima, crepe bianche e neve alla base
+function TERRAIN.icewall(k)
+	k:box({ 10.6, 0.4, 1.8 }, { 0, 0.2, 0 }, nil, "neve", "Snow")
+	k:box({ 10, 3.6, 1 }, { 0, 2, 0 }, nil, "ghiaccio", "Ice", 0.15)
+	local tops = { 0.9, 1.3, 1.0, 1.5, 1.1, 1.4, 0.9 }
+	for i = 1, #tops do
+		local d = tops[i]
+		k:box({ d, d, 0.9 }, { -4.4 + (i - 1) * 1.47, 3.8, 0 }, { 0, 0, 45 }, "ghiaccio", "Ice", 0.15)
+	end
+	for s = -1, 1, 2 do
+		k:box({ 1.3, 2.8, 1.3 }, { s * 5.2, 1.4, 0.05 }, { 0, s * 15, s * 8 }, "celeste", "Ice", 0.1)
+		k:ball(1.2, { s * 4.4, 0.4, -0.7 }, "neve", "Snow")
+	end
+	local cr = { { -2.6, 2.2, 35, 2 }, { 1.2, 2.6, -40, 1.6 }, { 3.2, 1.6, 20, 1.4 }, { -0.8, 1.4, -15, 1.2 } }
+	for i = 1, #cr do
+		local c = cr[i]
+		k:box({ 0.07, c[4], 0.04 }, { c[1], c[2], -0.52 }, { 0, 0, c[3] }, "bianco")
+	end
+	k:box({ 9.6, 0.15, 0.04 }, { 0, 3.2, -0.52 }, nil, "bianco", nil, 0.4)
+end
+
+-- muro di fuoco: striscia bassa e lunga di braci con una fila di lingue di fuoco
+function TERRAIN.firewall(k)
+	k:box({ 12.6, 0.08, 1.8 }, { 0, 0.04, 0 }, nil, "pietra_scura", "Slate")
+	k:box({ 12, 0.25, 1 }, { 0, 0.15, 0 }, nil, "lava", "Neon")
+	local hs = { 1.6, 2.3, 1.9, 2.6, 1.7, 2.4, 2.0, 1.6 }
+	for i = 1, #hs do
+		local x, h = -5.25 + (i - 1) * 1.5, hs[i]
+		k:wedge({ 0.5, h, 0.65 }, { x - 0.325, 0.25 + h / 2, 0.1 }, { 0, 90, 0 }, "fuoco", "Neon", 0.1)
+		k:wedge({ 0.5, h, 0.65 }, { x + 0.325, 0.25 + h / 2, 0.1 }, { 0, -90, 0 }, "fuoco", "Neon", 0.1)
+		local h2 = h * 0.6
+		k:wedge({ 0.3, h2, 0.38 }, { x - 0.19, 0.25 + h2 / 2, -0.25 }, { 0, 90, 0 }, "fiamma", "Neon")
+		k:wedge({ 0.3, h2, 0.38 }, { x + 0.19, 0.25 + h2 / 2, -0.25 }, { 0, -90, 0 }, "fiamma", "Neon")
+	end
+	k:fire({ -4, 0.4, 0 }, 3, "fuoco")
+	k:fire({ 0, 0.4, 0 }, 3, "fuoco")
+	k:fire({ 4, 0.4, 0 }, 3, "fuoco")
+	k:light({ 0, 1.2, -1 }, "fuoco", 18, 2)
 end
 
 R.terrain = pick(TERRAIN, "crater")

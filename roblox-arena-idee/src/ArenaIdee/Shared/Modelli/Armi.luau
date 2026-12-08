@@ -115,7 +115,32 @@ end
 
 -- ===================================================================== lame
 
+-- spada a pixel (stile a cubetti dei videogiochi): impugnatura 2, lama 1 con la riga chiara 3 e il bordo scuro
+local function pixelSword(k)
+	local u = 0.25
+	k:box({ u, u * 3, u }, { 0, 0, 0 }, nil, 2) -- impugnatura
+	k:box({ u * 2, u, u }, { 0, -u * 2, 0 }, nil, 1) -- pomolo
+	k:box({ u * 5, u, u }, { 0, u * 2, 0 }, nil, 2) -- guardia
+	k:box({ u, u, u }, { -u * 3, u * 2, 0 }, nil, 1)
+	k:box({ u, u, u }, { u * 3, u * 2, 0 }, nil, 1)
+	-- lama a colonne di cubetti che finiscono a gradini
+	k:box({ u, u * 11, u }, { -u, u * 8, 0 }, nil, 1)
+	k:box({ u, u * 12, u * 1.02 }, { 0, u * 8.5, 0 }, nil, 3)
+	k:box({ u, u * 11, u }, { u, u * 8, 0 }, nil, 1)
+	k:box({ u, u * 10, u * 0.9 }, { -u * 2, u * 7.5, 0 }, nil, "nero")
+	k:box({ u, u * 10, u * 0.9 }, { u * 2, u * 7.5, 0 }, nil, "nero")
+	k:box({ u, u, u * 0.9 }, { -u, u * 14, 0 }, nil, "nero")
+	k:box({ u, u, u * 0.9 }, { u, u * 14, 0 }, nil, "nero")
+	k:box({ u, u, u }, { 0, u * 15, 0 }, nil, 1)
+	k:box({ u, u, u * 0.9 }, { 0, u * 16, 0 }, nil, "nero")
+	k:mark("Tip", { 0, u * 16.5, 0 })
+end
+
 function R.sword(k, p)
+	if p.v == "pixel" then
+		pixelSword(k)
+		return
+	end
 	k:box({ 0.28, 1.1, 0.28 }, { 0, 0.05, 0 }, nil, 3, "Fabric") -- impugnatura
 	k:ball(0.45, { 0, -0.6, 0 }, 2, "Metal") -- pomolo
 	k:box({ 1.4, 0.22, 0.36 }, { 0, 0.68, 0 }, nil, 2, "Metal") -- guardia
@@ -216,8 +241,25 @@ local function axeBlade(k, y, dir, reach, half, t, c)
 end
 
 function R.axe(k, p)
-	local v = pick(p.v, { "axe", "battle", "pick", "ice" })
-	if v == "battle" then
+	local v = pick(p.v, { "axe", "battle", "pick", "ice", "pixel" })
+	if v == "pixel" then
+		-- piccone a pixel: manico a cubetti, testa ad arco fatta a gradini
+		local u = 0.25
+		k:box({ u, u * 13, u }, { 0, u * 4.5, 0 }, nil, 2)
+		k:box({ u * 1.02, u, u * 1.02 }, { 0, u * 2, 0 }, nil, "nero")
+		k:box({ u * 1.02, u, u * 1.02 }, { 0, u * 7, 0 }, nil, "nero")
+		k:box({ u, u, u * 5 }, { 0, u * 12, 0 }, nil, 1)
+		k:box({ u * 1.02, u, u * 3 }, { 0, u * 13, 0 }, nil, "nero")
+		k:box({ u * 1.02, u * 0.5, u * 3 }, { 0, u * 12.25, 0 }, nil, 3)
+		for s = -1, 1, 2 do
+			k:box({ u, u, u }, { 0, u * 12, s * u * 3 }, nil, "nero")
+			k:box({ u, u, u }, { 0, u * 11, s * u * 3 }, nil, 1)
+			k:box({ u, u, u }, { 0, u * 11, s * u * 4 }, nil, "nero")
+			k:box({ u, u * 2, u }, { 0, u * 9.5, s * u * 4 }, nil, 1)
+			k:box({ u, u, u }, { 0, u * 8, s * u * 4 }, nil, "nero")
+		end
+		k:mark("Tip", { 0, u * 8, -u * 4 })
+	elseif v == "battle" then
 		-- ascia da battaglia: doppia lama grande, manico di metallo fasciato, punta sopra
 		k:cyl(3.5, 0.2, { 0, 0.9, 0 }, nil, 2, "Metal")
 		k:cyl(1.1, 0.25, { 0, 0, 0 }, nil, 3, "Fabric")
@@ -698,8 +740,45 @@ function R.nunchaku(k, p)
 end
 
 function R.glove(k, p)
-	local v = pick(p.v, { "boxing", "claw", "gauntlet", "hand" })
-	if v == "claw" then
+	local v = pick(p.v, { "boxing", "claw", "gauntlet", "hand", "finger", "thumb", "thumb_down" })
+	if v == "finger" then
+		-- mano col dito indice alzato (manone di gommapiuma da stadio): pugno chiuso, indice dritto verso +Y
+		k:cyl(0.5, 0.62, { 0, -0.25, 0 }, nil, 2, "Fabric")
+		k:cyl(0.12, 0.7, { 0, 0.02, 0 }, nil, 3, "Fabric")
+		k:box({ 0.9, 0.75, 0.62 }, { 0, 0.45, 0 }, nil, 1, "Fabric")
+		for i = 0, 2 do
+			local x = -0.05 + i * 0.22
+			k:cyl(0.22, 0.26, { x, 0.62, -0.3 }, { 0, 0, 90 }, 1, "Fabric") -- dita piegate
+			k:ball(0.26, { x, 0.82, -0.22 }, 1, "Fabric")
+		end
+		k:box({ 0.55, 0.22, 0.24 }, { 0.02, 0.36, -0.36 }, { 0, 0, 12 }, 1, "Fabric") -- pollice sopra le dita
+		k:cyl(1.0, 0.28, { -0.3, 1.25, 0 }, nil, 1, "Fabric") -- indice
+		k:ball(0.28, { -0.3, 1.75, 0 }, 1, "Fabric")
+		k:box({ 0.18, 0.2, 0.04 }, { -0.3, 1.66, -0.13 }, nil, 3, "Fabric") -- unghia
+		k:box({ 0.2, 0.03, 0.29 }, { -0.3, 1.2, 0 }, nil, 2, "Fabric")
+		k:mark("Tip", { -0.3, 1.9, 0 })
+	elseif v == "thumb" or v == "thumb_down" then
+		-- pollice in su (o in giu'): pugno di lato con le quattro dita piegate davanti, il pollice dritto
+		local h = k
+		if v == "thumb_down" then
+			h = k:at({ 0, 0, 0 }, { 0, 0, 180 })
+		end
+		h:cyl(0.5, 0.62, { 0, -0.25, 0 }, nil, 2, "Fabric")
+		h:cyl(0.12, 0.7, { 0, 0.02, 0 }, nil, 3, "Fabric")
+		h:box({ 0.62, 0.95, 0.75 }, { 0, 0.55, 0.05 }, nil, 1, "Fabric")
+		for i = 0, 3 do
+			h:cyl(0.6, 0.24, { 0.02, 0.2 + i * 0.22, -0.36 }, { 0, 0, 90 }, 1, "Fabric") -- dita piegate
+		end
+		h:box({ 0.1, 0.8, 0.04 }, { 0.02, 0.53, -0.49 }, nil, 2, "Fabric")
+		h:cyl(0.6, 0.3, { -0.05, 1.25, -0.12 }, { 0, 0, 8 }, 1, "Fabric") -- pollice
+		h:ball(0.3, { -0.09, 1.55, -0.12 }, 1, "Fabric")
+		h:box({ 0.2, 0.18, 0.04 }, { -0.08, 1.48, -0.27 }, { 0, 0, 8 }, 3, "Fabric")
+		if v == "thumb_down" then
+			k:mark("Tip", { 0.09, -1.6, -0.12 })
+		else
+			k:mark("Tip", { -0.09, 1.7, -0.12 })
+		end
+	elseif v == "claw" then
 		k:box({ 0.5, 0.7, 0.5 }, { 0, -0.15, 0 }, nil, 2, "Metal")
 		k:box({ 0.54, 0.12, 0.54 }, { 0, -0.45, 0 }, nil, 3, "Metal")
 		k:box({ 0.46, 0.35, 0.4 }, { 0, 0.32, 0 }, nil, "nero", "Fabric")
@@ -749,14 +828,30 @@ function R.glove(k, p)
 end
 
 function R.shield(k, p)
-	local v = pick(p.v, { "round", "kite", "tower", "lid", "energy" })
+	local v = pick(p.v, { "round", "kite", "tower", "lid", "energy", "pixel" })
 	-- maniglia nell'origine, faccia verso +Y
 	local function handle(c)
 		k:box({ 0.7, 0.12, 0.14 }, { 0, 0, 0 }, nil, c or 2, "Fabric")
 		k:box({ 0.1, 0.2, 0.14 }, { -0.35, 0.08, 0 }, nil, c or 2, "Metal")
 		k:box({ 0.1, 0.2, 0.14 }, { 0.35, 0.08, 0 }, nil, c or 2, "Metal")
 	end
-	if v == "kite" then
+	if v == "pixel" then
+		-- scudo a pixel: righe di cubetti che si stringono verso il basso (-Z), bordo scuro, croce chiara
+		handle()
+		local u = 0.32
+		local rows = { 8, 8, 8, 8, 8, 6, 4, 2 }
+		for i = 1, #rows do
+			local z = (4.5 - i) * u
+			k:box({ (rows[i] + 1) * u, 0.18, u }, { 0, 0.26, z }, nil, "nero")
+			k:box({ (rows[i] - 1) * u, 0.2, u * 1.01 }, { 0, 0.28, z }, nil, 1)
+		end
+		k:box({ 9 * u, 0.18, u }, { 0, 0.26, 4.5 * u }, nil, "nero")
+		k:box({ u, 0.18, u }, { 0, 0.26, -4.5 * u }, nil, "nero")
+		k:box({ u, 0.24, 6 * u }, { 0, 0.3, 1 * u }, nil, 3)
+		k:box({ 5 * u, 0.24, u }, { 0, 0.3, 1.5 * u }, nil, 3)
+		k:box({ u, 0.24, u }, { -2 * u, 0.3, -1.5 * u }, nil, 2)
+		k:box({ u, 0.24, u }, { 2 * u, 0.3, 2.5 * u }, nil, 2)
+	elseif v == "kite" then
 		handle()
 		k:cyl(0.16, 2.2, { 0, 0.25, 0.55 }, nil, 1, "Metal")
 		tipXY(k:at({ 0, 0.25, 0.55 }, { -90, 0, 0 }), { 0, 0.95, 0 }, 2.2, 1.9, 0.16, 1, "Metal")
@@ -1449,8 +1544,33 @@ function R.umbrella(k, p)
 end
 
 function R.tool(k, p)
-	local v = pick(p.v, { "wrench", "screwdriver", "saw", "drill", "plunger", "scissors", "pliers" })
-	if v == "screwdriver" then
+	local v = pick(p.v, { "wrench", "screwdriver", "saw", "drill", "plunger", "scissors", "pliers", "hose" })
+	if v == "hose" then
+		-- lancia antincendio: tubo (1) in mano, raccordo e lancia d'ottone (2) verso +Y, il resto del tubo arrotolato sotto
+		k:cyl(1.0, 0.34, { 0, 0, 0 }, nil, 1, "Fabric")
+		k:cyl(0.2, 0.46, { 0, 0.55, 0 }, nil, 2, "Metal") -- raccordo
+		k:box({ 0.6, 0.1, 0.12 }, { 0, 0.55, 0 }, nil, 2, "Metal") -- alette del raccordo
+		k:cyl(0.35, 0.36, { 0, 0.82, 0 }, nil, 2, "Metal")
+		k:cyl(0.3, 0.28, { 0, 1.13, 0 }, nil, 2, "Metal")
+		k:cyl(0.25, 0.2, { 0, 1.4, 0 }, nil, 2, "Metal")
+		k:cyl(0.08, 0.24, { 0, 1.55, 0 }, nil, "nero", "Rubber")
+		k:box({ 0.08, 0.5, 0.08 }, { 0.26, 0.95, 0 }, nil, "nero", "Metal") -- leva
+		k:box({ 0.08, 0.08, 0.2 }, { 0.26, 1.18, 0 }, nil, "nero", "Metal")
+		-- tubo che scende e si avvolge in un rotolo piatto
+		rod(k, { 0, -0.5, 0 }, { 0.25, -0.85, 0.05 }, 0.3, 1, "Fabric", 0.15)
+		local c = { 0.85, -1.15, 0.05 }
+		local ds = { 1.5, 1.2, 0.9, 0.6 }
+		for i = 1, #ds do
+			local col = 1
+			if i % 2 == 0 then
+				col = 3
+			end
+			k:cyl(0.3 + i * 0.03, ds[i], c, { 90, 0, 0 }, col, "Fabric")
+		end
+		k:cyl(0.46, 0.3, c, { 90, 0, 0 }, 2, "Metal")
+		k:mark("Tip", { 0, 1.6, 0 })
+		k:mark("Muzzle", { 0, 1.6, 0 })
+	elseif v == "screwdriver" then
 		k:cyl(0.75, 0.32, { 0, 0, 0 }, nil, 1, nil)
 		for i = 0, 3 do
 			k:at({ 0, 0, 0 }, { 0, i * 45, 0 }):box({ 0.36, 0.6, 0.06 }, { 0, 0, 0 }, nil, 3, nil)
@@ -1711,7 +1831,7 @@ function R.sign_held(k, p)
 end
 
 function R.instrument(k, p)
-	local v = pick(p.v, { "guitar", "electric", "violin", "trumpet", "sax", "flute", "microphone", "drumstick", "trombone", "tuba", "maracas", "bagpipe", "triangle", "harmonica", "castanets", "megaphone", "accordion" })
+	local v = pick(p.v, { "guitar", "electric", "violin", "trumpet", "sax", "flute", "microphone", "drumstick", "trombone", "tuba", "maracas", "bagpipe", "triangle", "harmonica", "castanets", "megaphone", "accordion", "banjo", "mandolin", "sitar", "balalaika" })
 	-- si impugna per il manico; il corpo sta verso +Y, la faccia (corde) verso -Z
 	if v == "electric" then
 		k:box({ 0.2, 1.8, 0.1 }, { 0, 0.35, 0 }, nil, "nero", "Wood")
@@ -1941,6 +2061,85 @@ function R.instrument(k, p)
 		k:box({ 0.12, 0.12, 0.6 }, { 0, y + 0.72, 0.1 }, nil, "nero", "Fabric")
 		k:box({ 0.12, 0.65, 0.06 }, { 0.62, y, 0.4 }, nil, "nero", "Fabric")
 		k:mark("Tip", { 0, 1.5, 0 })
+	elseif v == "banjo" then
+		-- banjo: manico lungo con la quinta chiavetta di lato, cassa tonda a tamburo con la pelle chiara (1)
+		k:box({ 0.3, 0.45, 0.08 }, { 0, -0.85, 0.02 }, nil, 2, "Wood")
+		for s = -1, 1, 2 do
+			for i = 0, 1 do
+				k:cyl(0.1, 0.06, { s * 0.2, -0.75 - i * 0.18, 0.02 }, { 0, 0, 90 }, "argento", "Metal")
+			end
+		end
+		k:box({ 0.18, 2.1, 0.1 }, { 0, 0.4, 0 }, nil, 2, "Wood")
+		k:cyl(0.1, 0.06, { 0.14, 0.5, 0 }, { 0, 0, 90 }, "argento", "Metal") -- quinta chiavetta
+		local c = { 0, 2.15, 0.12 }
+		k:cyl(0.36, 1.45, c, { 90, 0, 0 }, 2, "Wood")
+		k:cyl(0.06, 1.55, { 0, 2.15, -0.06 }, { 90, 0, 0 }, "argento", "Metal")
+		k:cyl(0.04, 1.3, { 0, 2.15, -0.09 }, { 90, 0, 0 }, 1, "Fabric")
+		for i = 0, 7 do
+			local a = math.rad(i * 45 + 22.5)
+			k:box({ 0.06, 0.14, 0.4 }, { 0.74 * math.cos(a), 2.15 + 0.74 * math.sin(a), 0.12 }, { 0, 0, i * 45 + 22.5 + 90 }, "argento", "Metal")
+		end
+		k:box({ 0.3, 0.06, 0.04 }, { 0, 2.0, -0.12 }, nil, 2, "Wood") -- ponticello
+		k:wedge({ 0.04, 0.35, 0.22 }, { 0, 2.62, -0.11 }, { 90, 0, 0 }, "argento", "Metal")
+		k:box({ 0.1, 2.7, 0.01 }, { 0, 1.15, -0.06 }, nil, "bianco", "Metal", 0.3)
+		k:mark("Tip", { 0, 2.9, 0.12 })
+	elseif v == "mandolin" then
+		-- mandolino: manico corto, cassa a goccia col dorso a pancia (a "bacello"), buca ovale
+		k:box({ 0.3, 0.45, 0.08 }, { 0, -0.75, 0.02 }, { -12, 0, 0 }, 2, "Wood")
+		for s = -1, 1, 2 do
+			for i = 0, 1 do
+				k:cyl(0.1, 0.06, { s * 0.2, -0.65 - i * 0.16, 0.05 }, { 0, 0, 90 }, "argento", "Metal")
+			end
+		end
+		k:box({ 0.18, 1.25, 0.1 }, { 0, 0.05, 0 }, nil, 2, "Wood")
+		local c = { 0, 1.5, 0.08 }
+		k:cyl(0.12, 1.15, c, { 90, 0, 0 }, 1, "Wood")
+		k:ball(1.1, { 0, 1.48, 0.22 }, 1, "Wood")
+		tipXY(k:at({ 0, 1.2, 0.08 }, { 0, 0, 180 }), { 0, 0.35, 0 }, 0.9, 0.7, 0.12, 1, "Wood")
+		k:box({ 0.28, 0.1, 0.24 }, { 0, 0.72, 0.15 }, nil, 1, "Wood")
+		k:cyl(0.02, 0.32, { 0, 1.25, -0.02 }, { 90, 0, 0 }, "nero", nil)
+		k:box({ 0.22, 0.12, 0.04 }, { 0, 1.75, -0.03 }, nil, 2, "Wood")
+		k:box({ 0.36, 0.05, 0.03 }, { 0, 1.98, -0.02 }, nil, "argento", "Metal")
+		k:box({ 0.12, 2.0, 0.01 }, { 0, 0.85, -0.06 }, nil, "bianco", "Metal", 0.3)
+		k:mark("Tip", { 0, 2.05, 0.1 })
+	elseif v == "sitar" then
+		-- sitar: manico lunghissimo con i tasti ad arco, zucca grande in fondo e zucchetta in cima al manico
+		k:box({ 0.32, 4.2, 0.16 }, { 0, 0.6, 0.04 }, nil, 2, "Wood")
+		k:box({ 0.34, 4.0, 0.04 }, { 0, 0.6, -0.06 }, nil, 3, "Wood")
+		for i = 0, 6 do
+			k:cyl(0.36, 0.05, { 0, -1.1 + i * 0.42, -0.1 }, { 0, 0, 90 }, "argento", "Metal")
+		end
+		for i = 0, 3 do
+			k:cyl(0.2, 0.06, { 0.22, -0.6 + i * 0.5, 0.04 }, { 0, 0, 90 }, 2, "Wood")
+			k:ball(0.1, { 0.33, -0.6 + i * 0.5, 0.04 }, 3, "Wood")
+		end
+		k:ball(0.7, { 0, -1.55, 0.25 }, 1, "Wood") -- zucchetta in cima
+		k:cyl(0.1, 0.4, { 0, -1.55, 0.12 }, nil, 3, "Wood")
+		k:box({ 0.3, 0.5, 0.12 }, { 0, -1.65, 0.04 }, nil, 2, "Wood")
+		k:ball(1.55, { 0, 3.15, 0.3 }, 1, "Wood") -- zucca
+		k:cyl(0.1, 1.2, { 0, 3.15, -0.43 }, { 90, 0, 0 }, 3, "Wood")
+		k:cyl(0.06, 0.6, { 0, 3.15, -0.5 }, { 90, 0, 0 }, 2, "Wood")
+		k:box({ 0.36, 0.08, 0.1 }, { 0, 3.1, -0.55 }, nil, "osso", nil) -- ponticello
+		k:box({ 0.1, 4.6, 0.01 }, { 0, 1.0, -0.1 }, nil, "bianco", "Metal", 0.3)
+		k:mark("Tip", { 0, 3.9, 0.3 })
+	elseif v == "balalaika" then
+		-- balalaika: cassa a triangolo con la punta verso il manico, tre corde, paletta con tre chiavette
+		k:box({ 0.3, 0.45, 0.08 }, { 0, -0.75, 0.02 }, nil, 2, "Wood")
+		for i = 0, 2 do
+			local x = 0.2
+			if i == 1 then
+				x = -0.2
+			end
+			k:cyl(0.1, 0.06, { x, -0.62 - i * 0.14, 0.02 }, { 0, 0, 90 }, "argento", "Metal")
+		end
+		k:box({ 0.18, 1.6, 0.1 }, { 0, 0.25, 0 }, nil, 2, "Wood")
+		tipXY(k:at({ 0, 2.75, 0.12 }, { 0, 0, 180 }), { 0, 0.85, 0 }, 1.9, 1.7, 0.32, 1, "Wood")
+		k:box({ 1.9, 0.08, 0.34 }, { 0, 2.75, 0.12 }, nil, 2, "Wood")
+		k:cyl(0.02, 0.26, { 0, 1.85, -0.05 }, { 90, 0, 0 }, "nero", nil)
+		k:box({ 0.28, 0.06, 0.04 }, { 0, 2.35, -0.06 }, nil, 2, "Wood")
+		k:box({ 0.5, 0.35, 0.02 }, { 0, 1.7, -0.05 }, nil, 3, "Wood")
+		k:box({ 0.08, 2.4, 0.01 }, { 0, 0.95, -0.06 }, nil, "bianco", "Metal", 0.3)
+		k:mark("Tip", { 0, 2.8, 0.12 })
 	else
 		-- chitarra acustica
 		k:box({ 0.32, 0.5, 0.08 }, { 0, -0.78, 0.02 }, nil, 2, "Wood")
