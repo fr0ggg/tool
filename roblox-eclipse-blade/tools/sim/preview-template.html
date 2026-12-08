@@ -614,6 +614,30 @@ canvas.addEventListener('pointermove', (e) => {
 canvas.addEventListener('pointerup', () => { drag = null; });
 canvas.addEventListener('wheel', (e) => { if (view.mode === 'orbit') { e.preventDefault(); view.dist = Math.max(8, Math.min(90, view.dist * (e.deltaY > 0 ? 1.1 : 0.9))); if (REC && !player.playing) show(player.frame); } }, { passive: false });
 
+// Le parti arrivano compresse "per differenza" (vedi build-preview.js): qui tornano 13 numeri l'una.
+function unpackParts(rec) {
+  const G = [[1, 4], [4, 7], [7, 11], [11, 13]];
+  let prevP = null, prevIdx = new Map();
+  for (const f of rec.frames) {
+    if (!f.pp) continue;
+    const src = f.pp, P = [], idx = new Map();
+    let i = 0;
+    while (i < src.length) {
+      const id = src[i++], mask = src[i++], at = P.length, o = prevIdx.get(id);
+      P.push(id, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+      for (let g = 0; g < 4; g++) {
+        const a = G[g][0], b = G[g][1];
+        if (mask & (1 << g)) for (let k = a; k < b; k++) P[at + k] = src[i++];
+        else for (let k = a; k < b; k++) P[at + k] = prevP[o + k];
+      }
+      idx.set(id, at);
+    }
+    f.parts = P;
+    delete f.pp;
+    prevP = P;
+    prevIdx = idx;
+  }
+}
 const blocks = [...document.querySelectorAll('script.data')];
 for (const el of blocks) {
   const o = document.createElement('option');
@@ -628,12 +652,20 @@ async function load(id) {
   setPlaying(false);
   ui.msg.style.display = 'flex';
   ui.msg.textContent = 'Carico la scena…';
-  const bin = atob(el.textContent.trim());
+  // i dati stanno dentro la pagina oppure, nella versione pubblicata, in un file accanto (data-src)
+  let b64 = el.textContent.trim();
+  if (!b64 && el.dataset.src) {
+    const res = await fetch(el.dataset.src);
+    if (!res.ok) throw new Error('Non riesco a scaricare questa mossa. Riprova.');
+    b64 = (await res.text()).trim();
+  }
+  const bin = atob(b64);
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   if (typeof DecompressionStream === 'undefined') throw new Error('Questo browser è troppo vecchio per aprire l\'anteprima.');
   const text = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'))).text();
   REC = JSON.parse(text);
+  unpackParts(REC);
   partDefs = REC.partDefs;
   resetSim();
   ui.move.value = el.dataset.id;
