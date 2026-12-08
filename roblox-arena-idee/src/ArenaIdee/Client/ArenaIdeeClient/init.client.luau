@@ -265,9 +265,18 @@ local function preview(text)
 	return label, cost
 end
 
+local MYTHIC_SUGGEST = { "dragon", "phoenix", "kraken", "ufo", "sun", "t rex", "black hole", "unicorn", "brainrot" }
+
 local function suggest(n)
 	local out, used = {}, {}
 	local guard = 0
+	-- GOD HOUR: suggerimenti Mythic
+	local rs = game:GetService("ReplicatedStorage"):FindFirstChild("ArenaIdee")
+	if rs and rs:GetAttribute("GodHour") then
+		local m = MYTHIC_SUGGEST[math.random(1, #MYTHIC_SUGGEST)]
+		used[m] = true
+		table.insert(out, m)
+	end
 	while #out < n and guard < 50 do
 		guard = guard + 1
 		local s = SUGGEST[math.random(1, #SUGGEST)]
@@ -353,7 +362,11 @@ end)
 
 Fx.init({ player = player, config = Config, folder = fxFolder })
 if Fx2 then
-	Fx2.init({ juice = Juice, folder = fxFolder })
+	Fx2.init({ juice = Juice, folder = fxFolder, banner = function(t, sub)
+		if Ui and Ui.announce then
+			Ui.announce({ text = t, sub = sub, style = "legend" })
+		end
+	end })
 end
 if Fx3 then
 	Fx3.init({ juice = Juice, folder = fxFolder, suoni = Suoni })

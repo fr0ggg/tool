@@ -434,7 +434,7 @@ local function buildBottom()
 		Font = BODY,
 		TextScaled = true,
 		TextColor3 = C.ink,
-		PlaceholderText = "Type anything... (Enter)",
+		PlaceholderText = "type anything... try: fire frog",
 		PlaceholderColor3 = Color3.fromRGB(140, 135, 165),
 		Text = "",
 		ClearTextOnFocus = false,
@@ -446,6 +446,20 @@ local function buildBottom()
 	gradient(createBtn, Color3.new(1, 1, 1), Color3.fromRGB(220, 160, 120))
 	penCaption = text({ Name = "Pen", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 4, 0, -2), Size = UDim2.new(0.7, 0, 0, 18), Text = "GOLDEN PEN: NEXT IDEA HITS EVERYONE", TextColor3 = C.gold, Visible = false, TextXAlignment = Enum.TextXAlignment.Left }, inputRow)
 
+	-- testo d'esempio che cambia ogni pochi secondi
+	do
+		local tips = { "type anything... try: fire frog", "type anything... try: giant sword", "type anything... try: ice dragon", "type anything... try: angry toaster", "type anything... try: rainbow shark" }
+		local k = 0
+		local function nextTip()
+			if not ideaBox or not ideaBox.Parent then
+				return
+			end
+			k = k % #tips + 1
+			ideaBox.PlaceholderText = tips[k]
+			task.delay(3, nextTip)
+		end
+		nextTip()
+	end
 	ideaBox.Focused:Connect(function()
 		typing = true
 		Ui.layoutTyping(true)
@@ -552,6 +566,7 @@ end
 -- top left: coins, SHOP (finisher moves), DIARY (ideas discovered)
 ---------------------------------------------------------------------
 local coinsLabel, shopFrame, diaryFrame, levelLabel, levelFill
+local missionsPanel, missionLines
 local shopRendered = ""
 
 local function closePanels()
@@ -623,6 +638,16 @@ local function renderShop()
 			end
 		end)
 	end
+	-- codici (Config.Codes sul server)
+	local codeRow = panel({ Size = UDim2.new(1, -8, 0, 46), LayoutOrder = 999, ZIndex = 21 }, list)
+	local codeBox = new("TextBox", { Size = UDim2.new(0.58, 0, 0.7, 0), Position = UDim2.new(0.03, 0, 0.15, 0), BackgroundColor3 = Color3.fromRGB(250, 248, 255), Font = BODY, TextScaled = true, TextColor3 = C.ink, PlaceholderText = "Enter code", Text = "", ClearTextOnFocus = false, ZIndex = 22 }, codeRow)
+	corner(codeBox)
+	button({ AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(0.98, 0, 0.5, 0), Size = UDim2.fromScale(0.34, 0.8), BackgroundColor3 = Color3.fromRGB(80, 170, 110), Text = "REDEEM", ZIndex = 22 }, codeRow, function()
+		if cb.shop and codeBox.Text ~= "" then
+			cb.shop("code", codeBox.Text)
+			codeBox.Text = ""
+		end
+	end)
 end
 
 local function buildMenu()
@@ -657,6 +682,13 @@ local function buildMenu()
 	levelFill = new("Frame", { Name = "Fill", Size = UDim2.fromScale(0, 1), BackgroundColor3 = C.insp2, BorderSizePixel = 0 }, track)
 	corner(levelFill)
 	levelLabel = text({ Name = "L", Position = UDim2.new(0, 6, 0, 2), Size = UDim2.new(1, -12, 0.62, 0), Text = "Lv 1", TextXAlignment = Enum.TextXAlignment.Left }, lv)
+	-- missioni + parola del giorno (solo fuori dal turno)
+	missionsPanel = panel({ Name = "Missions", Position = UDim2.new(0, 0, 1.62, 12), Size = UDim2.fromScale(1, 3), Visible = false }, bar)
+	missionLines = {}
+	for i = 1, 7 do
+		missionLines[i] = text({ Name = "M" .. i, Position = UDim2.new(0, 6, (i - 1) / 7, 2), Size = UDim2.new(1, -12, 1 / 7, -2), Text = "", TextXAlignment = Enum.TextXAlignment.Left }, missionsPanel)
+	end
+	missionLines[1].TextColor3 = C.gold
 	shopFrame = sheet("Shop", "FINISHER SHOP")
 	diaryFrame = sheet("Diary", "IDEA INDEX")
 	diaryFrame.Sub.Text = "Every new idea you create: +coins (rarer = more)"
@@ -979,6 +1011,19 @@ function Ui.setState(s)
 	if shopFrame and shopFrame.Visible then
 		renderShop()
 	end
+	if missionLines then
+		missionLines[1].Text = s.wotd and ("WORD OF THE DAY: " .. escape(s.wotd)) or ""
+		local m = type(s.missions) == "table" and s.missions or {}
+		local daily = type(m.daily) == "table" and m.daily or {}
+		for i = 1, 3 do
+			local d = daily[i]
+			missionLines[i + 1].Text = d and ((d.done and "[done] " or "") .. escape(d.text or "") .. "  " .. tostring(d.p or 0) .. "/" .. tostring(d.n or 0)) or ""
+			missionLines[i + 1].TextColor3 = (d and d.done) and C.good or C.white
+		end
+		local w = m.weekly
+		missionLines[5].Text = w and ("WEEKLY: " .. escape(w.text or "") .. "  " .. tostring(w.p or 0) .. "/" .. tostring(w.n or 0)) or ""
+		missionsPanel:SetAttribute("ResetAt", m.resetIn and (os.clock() + m.resetIn) or 0)
+	end
 	if s.pen ~= Ui._pen then
 		Ui._pen = s.pen
 		penCaption.Visible = s.pen and true or false
@@ -1040,6 +1085,17 @@ function Ui.event(name, d)
 		showDiary(d)
 	elseif name == "index" then
 		showIndex(d)
+	elseif name == "tutorial" then
+		Ui.announce({ text = d.text or "", sub = d.sub, style = "ready" })
+		Ui.focusIdea()
+		if d.openIndex and diaryFrame then
+			closePanels()
+			diaryFrame.Visible = true
+			pop(diaryFrame, 0.6)
+			task.delay(tonumber(d.openIndex) or 3, function()
+				diaryFrame.Visible = false
+			end)
+		end
 	elseif name == "levelup" then
 		Ui.announce({ text = "LEVEL UP!", sub = "Level " .. tostring(d.level) .. (d.unlock and ("  -  Unlocked: " .. tostring(d.unlock)) or (d.fav and "  -  +1 favourite slot" or "")), style = "legend" })
 		if cb.sound then
@@ -1084,6 +1140,26 @@ function Ui.update(dt)
 	end
 	local left = phaseEnd - workspace:GetServerTimeNow()
 	timeLabel.Text = fmtTime(left)
+	if missionsPanel then
+		missionsPanel.Visible = phase ~= "round" and phase ~= "countdown" and missionLines[2].Text ~= ""
+		local ra = missionsPanel:GetAttribute("ResetAt") or 0
+		if missionsPanel.Visible and ra > 0 then
+			local r = math.max(0, ra - now)
+			missionLines[6].Text = string.format("New missions in %dh %02dm", math.floor(r / 3600), math.floor(r % 3600 / 60))
+		end
+		if missionsPanel.Visible and root then
+			local at = root:GetAttribute("GodHourAt") or 0
+			local r = math.max(0, at - workspace:GetServerTimeNow())
+			if root:GetAttribute("GodHour") then
+				missionLines[7].Text = string.format("GOD HOUR! x2 POINTS  %d:%02d left", math.floor(r / 60), math.floor(r % 60))
+				missionLines[7].TextColor3 = C.gold
+			elseif at > 0 then
+				local dd = math.floor(r / 86400)
+				missionLines[7].Text = string.format("GOD HOUR in %s%dh %02dm", dd > 0 and (dd .. "d ") or "", math.floor(r % 86400 / 3600), math.floor(r % 3600 / 60))
+				missionLines[7].TextColor3 = C.white
+			end
+		end
+	end
 	phaseLabel.Text = finale and "FINAL RUSH x2" or (PHASE_NAMES[phase] or "")
 	if finale then
 		local k = 0.5 + 0.5 * math.sin(now * 8)

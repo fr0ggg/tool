@@ -348,7 +348,8 @@ function Ideas.submit(key, text)
 		return
 	end
 	local phase = G.Round and G.Round.phase or "round"
-	if phase ~= "round" then
+	local tut = G.Tutorial and G.Tutorial.active(ps)
+	if phase ~= "round" and not tut then
 		if phase == "countdown" then
 			G.notify(key, "Wait for FIGHT!", "warn")
 		else
@@ -412,6 +413,9 @@ function Ideas.submit(key, text)
 		cost = Ideas.cost(ps, item, r)
 	end
 
+	if tut then
+		cost = 0 -- tutorial: la prima parola funziona sempre
+	end
 	if ps.inspiration + 0.01 < cost then
 		G.notify(key, "Not enough inspiration (" .. cost .. " needed)", "warn")
 		if G.Round then
@@ -454,6 +458,10 @@ function Ideas.submit(key, text)
 	local spot, dir = Ideas.frontSpot(u)
 	local color = (item and item.colors[1]) or (ult and ult.colors and ult.colors[1]) or Color3.new(1, 1, 1)
 	G.fx("manifest", { pos = spot, c = color, owner = ps.color, time = G.Config.ManifestTime, model = u.model, big = ult ~= nil })
+	if item and G.Progress and G.Progress.rarityOf then
+		local okR, rar = pcall(G.Progress.rarityOf, item.id)
+		G.fx("summon", { pos = spot, rarity = okR and rar or 1, owner = ps.player, who = ps.name, label = label })
+	end
 	if G.Round then
 		G.Round.event("idea", { who = ps.name, color = ps.color, label = label, big = ult ~= nil or pen })
 	end
@@ -461,7 +469,7 @@ function Ideas.submit(key, text)
 		G.notify(key, "Mystery idea! Nobody knows what it does...", "item")
 	end
 	G.after(G.Config.ManifestTime, function()
-		if ps.unit ~= u or not u.alive or (G.Round and G.Round.phase ~= "round") then
+		if ps.unit ~= u or not u.alive or (G.Round and G.Round.phase ~= "round" and not (G.Tutorial and G.Tutorial.active(ps))) then
 			return
 		end
 		if ult then
@@ -470,6 +478,9 @@ function Ideas.submit(key, text)
 			Ideas.spawn(ps, item, spot, dir)
 		end
 	end, "entrata idea")
+	if tut then
+		pcall(G.Tutorial.onIdea, ps, r)
+	end
 	Ideas.sendState(key)
 end
 
@@ -551,6 +562,9 @@ function Ideas.spawn(ps, item, spot, dir)
 	end
 	if G.Combos then
 		G.Combos.later(rec)
+	end
+	if G.Tutorial and G.Tutorial.active(ps) then
+		pcall(G.Tutorial.onSpawn, ps, rec)
 	end
 	Ideas.sendState(ps.player)
 	return rec

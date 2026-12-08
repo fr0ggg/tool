@@ -600,6 +600,102 @@ if (flag('--profile')) {
   for (const w of ws.slice(0, 10)) console.log('  ' + w);
   process.exit(errors.size || ws.length ? 1 : 0);
 }
+// ------------------------------------------------------------ --missions: giornaliere, settimanale, calendario, parola del giorno
+if (flag('--missions')) {
+  run0(3);
+  const M = g('Missions');
+  const ps = g('players').get(players[0]);
+  const d = ps.get('data');
+  const out = [];
+  const list = () => d.get('dailies').get('list');
+  const ids = () => { const l = list(); const r = []; for (let i = 1; i <= 3; i++) { const m = l.get(i); if (m) r.push(m.get('id') + ':' + m.get('p') + (m.get('done') ? '!' : '')); } return r.join(' '); };
+  out.push('giornaliere: ' + ids() + '  settimanale: ' + d.get('weekly').get('id') + '  calendario giorno ' + d.get('calendar').get('day'));
+  const coins0 = d.get('coins');
+  for (const k of ['rounds', 'points', 'discover', 'ideas', 'ko', 'combo', 'rarity4', 'win', 'podium', 'object', 'wotd'])
+    guard(() => B.call(M.get('progress'), ps, k, k === 'points' ? 20000 : 50));
+  out.push('dopo tanti eventi: ' + ids() + ' settimanale fatta=' + d.get('weekly').get('done') + ' monete +' + (d.get('coins') - coins0));
+  // calendario: stesso giorno non avanza
+  const day = d.get('calendar').get('day');
+  guard(() => B.call(M.get('login'), ps));
+  out.push('di nuovo login stesso giorno: giorno ' + d.get('calendar').get('day') + ' (atteso ' + day + ')');
+  // giorno dopo (salti 3 giorni: non si azzera)
+  d.get('calendar').set('last', d.get('calendar').get('last') - 3);
+  guard(() => B.call(M.get('login'), ps));
+  out.push('dopo 3 giorni di assenza: giorno ' + d.get('calendar').get('day') + ' (atteso ' + (day % 7 + 1) + ')');
+  let w = ''; guard(() => { w = B.call(M.get('wordOfTheDay')); });
+  out.push('parola del giorno: ' + w);
+  const c1 = d.get('coins');
+  d.set('wotdDay', 0);
+  guard(() => B.call(M.get('onIdea'), ps, w));
+  guard(() => B.call(M.get('onIdea'), ps, w));
+  out.push('usata la parola del giorno 2 volte: monete +' + (d.get('coins') - c1) + ' (atteso 25)');
+  for (const l of out) console.log('MISSIONI: ' + l);
+  console.log(`ERRORI non catturati: ${errors.size}`);
+  for (const [m, e] of errors) console.log(`  x${e.n} ${m}`);
+  const ws = B.out.warns.filter((w) => String(w).includes('[ArenaIdee]'));
+  console.log(`ERRORI segnalati dal gioco ([ArenaIdee]): ${ws.length}`);
+  for (const w of ws.slice(0, 10)) console.log('  ' + w);
+  process.exit(errors.size || ws.length ? 1 : 0);
+}
+// ------------------------------------------------------------ --events: GOD HOUR e codici
+if (flag('--events')) {
+  run0(2);
+  const E = g('Events');
+  const ps = g('players').get(players[0]);
+  const d = ps.get('data');
+  const out = [];
+  // 2026-12-12 e' sabato: 17:59, 18:30, 19:00 UTC
+  const sat = Date.UTC(2026, 11, 12) / 1000;
+  const at = (t) => { let r; guard(() => { r = B.call(E.get('godHourAt'), t); }); return r; };
+  out.push('sab 18:30 attivo=' + at(sat + 18.5 * 3600) + '  sab 17:59 attivo=' + at(sat + 17.98 * 3600) + '  sab 19:00 attivo=' + at(sat + 19 * 3600) + '  mer attivo=' + at(sat - 3 * 86400 + 18.5 * 3600));
+  E.set('forced', true);
+  let mul; guard(() => { mul = B.call(E.get('pointsMul')); });
+  run0(6);
+  const root = env.services.ReplicatedStorage.child('ArenaIdee');
+  out.push('forzata: moltiplicatore punti=' + mul + ' attributo GodHour=' + root.attrs.get('GodHour'));
+  E.set('forced', undefined);
+  const c0 = d.get('coins');
+  const r = (code) => { let x; guard(() => { x = B.call(E.get('redeem'), ps, code); }); return x; };
+  out.push('codici: launch=' + r('launch') + ' di nuovo=' + r('LAUNCH') + ' falso=' + r('NOPE') + ' monete +' + (d.get('coins') - c0));
+  for (const l of out) console.log('EVENTI: ' + l);
+  console.log(`ERRORI non catturati: ${errors.size}`);
+  for (const [m, e] of errors) console.log(`  x${e.n} ${m}`);
+  const ws = B.out.warns.filter((w) => String(w).includes('[ArenaIdee]'));
+  console.log(`ERRORI segnalati dal gioco ([ArenaIdee]): ${ws.length}`);
+  for (const w of ws.slice(0, 10)) console.log('  ' + w);
+  process.exit(errors.size || ws.length ? 1 : 0);
+}
+// ------------------------------------------------------------ --tutorial: onboarding della prima partita
+if (flag('--tutorial')) {
+  run0(2);
+  const T = g('Tutorial');
+  const ps = g('players').get(players[0]);
+  const d = ps.get('data');
+  const out = [];
+  const tut = () => ps.get('tutorial');
+  out.push('fase=' + g('Round').get('phase') + ' tutorial attivo=' + !!tut() + ' passo=' + (tut() && tut().get('step')) + ' manichino=' + !!(tut() && tut().get('dummy')));
+  const coins0 = d.get('coins');
+  guard(() => B.call(g('Ideas').get('submit'), players[0], 'frog'));
+  run0(2.5);
+  out.push('prima idea in lobby: passo=' + (tut() && tut().get('step')) + ' monete +' + (d.get('coins') - coins0) + ' rana nell indice=' + !!d.get('index').get('rana'));
+  const c0 = (g('Combos') && g('Combos').get('count')) || 0;
+  guard(() => B.call(g('Ideas').get('submit'), players[0], 'fire sword'));
+  run0(6);
+  out.push('seconda idea: combo first_combo=' + (g('Combos').get('count').get('first_combo') || 0) + ' finito=' + !!(tut() && tut().get('done')) + ' seenTutorial=' + d.get('seenTutorial') + ' starter pre-trovate=' + ['cane', 'spada', 'mela'].filter((i) => d.get('index').get(i)).length);
+  out.push('portale=' + !!T.get('portal'));
+  // entra a turno iniziato
+  let left = 200; while (g('Round').get('phase') !== 'round' && left-- > 0) run0(0.5);
+  ps.set('inRound', false);
+  let j = false; guard(() => { j = B.call(T.get('join'), ps); });
+  out.push('JOIN ARENA nel turno: entrato=' + j + ' inRound=' + ps.get('inRound'));
+  for (const l of out) console.log('TUTORIAL: ' + l);
+  console.log(`ERRORI non catturati: ${errors.size}`);
+  for (const [m, e] of errors) console.log(`  x${e.n} ${m}`);
+  const ws = B.out.warns.filter((w) => String(w).includes('[ArenaIdee]'));
+  console.log(`ERRORI segnalati dal gioco ([ArenaIdee]): ${ws.length}`);
+  for (const w of ws.slice(0, 10)) console.log('  ' + w);
+  process.exit(errors.size || ws.length ? 1 : 0);
+}
 function run0(sec) { for (let i = 0; i < sec / DT; i++) guard(() => env.frame(DT)); }
 
 // ------------------------------------------------------------ tempo

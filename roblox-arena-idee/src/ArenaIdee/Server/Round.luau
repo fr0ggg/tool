@@ -161,6 +161,9 @@ local function award(ps, points, why)
 	if Round.finale then
 		points = points * 2
 	end
+	if G.Events and Round.phase == "round" then
+		points = points * G.Events.pointsMul()
+	end
 	ps.points = (ps.points or 0) + points
 	if G.isRealPlayer(ps.player) then
 		ps.player:SetAttribute("Points", ps.points)
@@ -180,6 +183,9 @@ function Round.onKill(u, killer)
 		local kps = owner and G.players[owner]
 		if kps and Round.phase == "round" and u.owner and u.owner ~= owner and (u.maxHp or 0) >= 20 and not u.isBones then
 			award(kps, G.Config.PointsObject or 25, "IDEA")
+			if G.Missions then
+				pcall(G.Missions.progress, kps, "object", 1)
+			end
 		end
 		return
 	end
@@ -206,6 +212,9 @@ function Round.onKill(u, killer)
 	local what = u.lastIdeaLabel or ""
 	if kps and Round.phase == "round" then
 		kps.kos = (kps.kos or 0) + 1
+		if G.Missions then
+			pcall(G.Missions.progress, kps, "ko", 1)
+		end
 		-- chi elimina un Rookie (primi turni) prende meta' punti
 		award(kps, victim.rookie and math.floor(G.Config.PointsKO / 2) or G.Config.PointsKO, "KO")
 		G.charge(owner, G.Config.FinisherChargePerKO)
@@ -315,7 +324,8 @@ function Round.startCountdown()
 		ps.inspiration = G.Config.InspirationMax
 		ps.goldenPen = false
 		ps.bestIdea = nil
-		ps.inRound = true
+		-- chi sta facendo il tutorial resta in lobby: entra dal portale JOIN ARENA
+		ps.inRound = not (G.Tutorial and G.Tutorial.active(ps))
 		if G.isRealPlayer(ps.player) then
 			ps.player:SetAttribute("Points", 0)
 			ps.player:SetAttribute("KOs", 0)
@@ -335,7 +345,7 @@ function Round.startCountdown()
 	local i = 0
 	for _, ps in ipairs(Round.fighters()) do
 		i = i + 1
-		if ps.unit and ps.unit.alive then
+		if ps.unit and ps.unit.alive and ps.inRound then
 			local cf = spawns[((i - 1) % math.max(1, #spawns)) + 1]
 			if cf then
 				used[#used + 1] = cf
@@ -386,7 +396,7 @@ function Round.startResults()
 			G.Progress.addCoins(ps, coins)
 		end
 		if G.Progress and ps.inRound and G.Progress.roundEnd then
-			pcall(G.Progress.roundEnd, ps, ps.points or 0)
+			pcall(G.Progress.roundEnd, ps, ps.points or 0, i)
 		end
 		out[i] = { name = ps.name, points = ps.points or 0, kos = ps.kos or 0, color = ps.color, bot = not G.isRealPlayer(ps.player), best = ps.bestIdea }
 	end

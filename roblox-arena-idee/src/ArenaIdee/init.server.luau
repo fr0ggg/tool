@@ -98,8 +98,9 @@ Npc.init(G)
 Ultimates.init(G)
 Arena.build(G)
 -- moduli facoltativi (se ci sono): aspetto dei modificatori, firme, mossa finale, progressi,
--- comportamenti unici per voce (Behaviors + Shared/Comportamenti), combinazioni (Combos + CombosPlus), abilita' dei livelli
-for _, name in ipairs({ "ModVisual", "Signatures", "Progress", "Finisher", "Legends", "Behaviors", "Combos", "CombosPlus", "Abilities" }) do
+-- comportamenti unici per voce (Behaviors + Shared/Comportamenti), combinazioni (Combos + CombosPlus), abilita' dei livelli,
+-- tutorial, missioni, eventi
+for _, name in ipairs({ "ModVisual", "Signatures", "Progress", "Finisher", "Legends", "Behaviors", "Combos", "CombosPlus", "Abilities", "Tutorial", "Missions", "Events" }) do
 	local m = serverFolder:FindFirstChild(name)
 	if m then
 		local ok, mod = pcall(require, m)

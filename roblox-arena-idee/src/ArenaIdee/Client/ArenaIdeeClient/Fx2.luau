@@ -147,6 +147,7 @@ local function popIn(model, dur)
 end
 
 local H = {}
+local banner = nil
 
 -- cerchio runico che si chiude davanti a chi scrive
 H.manifest = function(d)
@@ -541,8 +542,74 @@ H.combo = function(d)
 	end
 end
 
+-- evocazione: lampo bianco (3 fotogrammi), fermo 0,08 s, scossone 0,25 s, suono secondo la rarita'.
+-- Mythic/Secret: rallentatore locale 0,5 s, colonna di luce dal cielo, striscione per tutti.
+local RARITY_COL = {
+	Color3.fromRGB(200, 200, 205), Color3.fromRGB(110, 220, 110), Color3.fromRGB(80, 160, 255), Color3.fromRGB(180, 90, 255),
+	Color3.fromRGB(255, 170, 40), Color3.fromRGB(255, 70, 120), Color3.fromRGB(40, 255, 230),
+}
+local RARITY_NAME = { "COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC", "SECRET" }
+H.summon = function(d)
+	local pos = vec(d.pos)
+	if not pos or far(pos, 500) then
+		return
+	end
+	local r = math.clamp(tonumber(d.rarity) or 1, 1, 7)
+	local c = RARITY_COL[r]
+	local mine = typeof(d.owner) == "Instance" and d.owner == player
+	local w = ring(groundAt(pos), 1, 0.2, c, 0.1, 0.6)
+	tween(w, 0.35, { Size = Vector3.new(0.1, 6 + r * 2, 6 + r * 2), Transparency = 1 })
+	if r >= 3 then
+		sparks(pos + Vector3.new(0, 2, 0), c, 4 + r * 2, 4 + r, 0.5)
+	end
+	if Juice then
+		Juice.sound("unlock", pos, 0.5 + r * 0.08, 0.75 + r * 0.08)
+		if r >= 4 then
+			Juice.sound("zap", pos, 0.6, 0.8 + r * 0.05)
+		end
+	end
+	if mine and Juice then
+		Juice.flash(Color3.new(1, 1, 1), 0.55, 0.05)
+		Juice.shake(0.6 + r * 0.1, 0.25)
+		local ch = player.Character
+		local h = ch and ch:FindFirstChildOfClass("Humanoid")
+		if h and h.Health > 0 then
+			-- fermo (hitstop): il personaggio si blocca un attimo
+			local ws = h.WalkSpeed
+			h.WalkSpeed = 0
+			task.delay(0.08, function()
+				if h.Parent and h.WalkSpeed == 0 then
+					h.WalkSpeed = ws
+				end
+			end)
+		end
+	end
+	if r >= 6 then
+		H.legend({ pos = pos, r = 6, c = c, big = true, entrance = mine, model = mine and player.Character or nil })
+		if mine and Juice then
+			-- rallentatore locale: colori spenti, campo visivo stretto, passo lento
+			Juice.fov(-10, 0.5)
+			local ch = player.Character
+			local h = ch and ch:FindFirstChildOfClass("Humanoid")
+			if h and h.Health > 0 then
+				local ws = h.WalkSpeed
+				h.WalkSpeed = ws * 0.3
+				task.delay(0.5, function()
+					if h.Parent then
+						h.WalkSpeed = ws
+					end
+				end)
+			end
+		end
+		if banner then
+			banner(RARITY_NAME[r] .. " IDEA!", (type(d.who) == "string" and d.who or "") .. "  -  " .. (type(d.label) == "string" and string.sub(d.label, 1, 30) or ""))
+		end
+	end
+end
+
 function Fx2.init(opts)
 	Juice = opts.juice
+	banner = opts.banner
 	folder = opts.folder or workspace
 end
 

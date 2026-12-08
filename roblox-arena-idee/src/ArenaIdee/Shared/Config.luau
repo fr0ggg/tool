@@ -99,4 +99,13 @@ Config.DamageNumbers = true
 Config.ReducedFlashing = false
 Config.Lighting = true -- cielo, nebbia e colori dell'arena
 
+-- eventi
+Config.GodHour = { wday = 7, hour = 18, minutes = 60, pointsMul = 2 } -- sabato 18:00-19:00 UTC (wday: 1 = domenica)
+-- codici: NOME = { coins, aura?, title?, expires = AAAAMMGG (UTC, ultimo giorno valido) }. Scrivili in MAIUSCOLO.
+Config.Codes = {
+	LAUNCH = { coins = 250, expires = 20270331 },
+	FIREFROG = { coins = 100, aura = "fire", expires = 20270630 },
+	THANKYOU = { coins = 150, title = "Supporter", expires = 20271231 },
+}
+
 return Config

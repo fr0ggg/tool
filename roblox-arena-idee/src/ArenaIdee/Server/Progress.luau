@@ -134,6 +134,15 @@ local function sanitize(d)
 	out.level = math.max(1, num(d.level, 1))
 	out.rounds = num(d.rounds, 0)
 	out.lastLogin = num(d.lastLogin, 0)
+	out.wotdDay = num(d.wotdDay, 0)
+	out.codes = {}
+	if type(d.codes) == "table" then
+		for k, v in pairs(d.codes) do
+			if type(k) == "string" and v then
+				out.codes[k] = true
+			end
+		end
+	end
 	out.seenTutorial = d.seenTutorial == true
 	local idx = d.index or d.diary -- v1: diary
 	out.index, out.count = strMap(idx)
@@ -233,6 +242,8 @@ local function plain(d)
 		favs = d.favs,
 		products = d.products,
 		lastLogin = d.lastLogin,
+		wotdDay = d.wotdDay,
+		codes = d.codes,
 	}
 end
 
@@ -471,7 +482,7 @@ function Progress.addXP(ps, n, why)
 end
 
 -- fine turno (da Round): XP 50 + punti/5, conta i turni (Rookie i primi 3)
-function Progress.roundEnd(ps, points)
+function Progress.roundEnd(ps, points, place)
 	local d = ensure(ps)
 	d.rounds = d.rounds + 1
 	ps.rookie = d.rounds < Progress.ROOKIE_ROUNDS
@@ -479,6 +490,12 @@ function Progress.roundEnd(ps, points)
 	if G.Missions and G.Missions.progress then
 		pcall(G.Missions.progress, ps, "rounds", 1)
 		pcall(G.Missions.progress, ps, "points", points or 0)
+		if place == 1 and (points or 0) > 0 then
+			pcall(G.Missions.progress, ps, "win", 1)
+		end
+		if place and place <= 3 and (points or 0) > 0 then
+			pcall(G.Missions.progress, ps, "podium", 1)
+		end
 	end
 end
 
@@ -602,6 +619,9 @@ function Progress.used(ps, id)
 	end
 	if G.Missions and G.Missions.progress then
 		pcall(G.Missions.progress, ps, "ideas", 1)
+		if G.Missions.onIdea then
+			pcall(G.Missions.onIdea, ps, id)
+		end
 	end
 end
 
@@ -770,6 +790,9 @@ function Progress.request(player, action, id)
 		sendState(ps)
 		return
 	elseif action == "tutorial" then
+		if G.Tutorial and G.Tutorial.active(ps) then
+			G.Tutorial.finish(ps)
+		end
 		d.seenTutorial = true
 		return
 	elseif action == "fav" then
@@ -792,6 +815,9 @@ function Progress.request(player, action, id)
 		return
 	end
 	if G.Shop and G.Shop.request and G.Shop.request(ps, action, id) then
+		return
+	end
+	if G.Events and G.Events.request and G.Events.request(ps, action, id) then
 		return
 	end
 	local m = BY_ID[id]

@@ -147,5 +147,27 @@ come sopra: creature che si allontanano, armi, coppie già prese da una combo pr
   in più ogni 5 livelli; maestria 10/50/200 usi = contorno bronzo/argento/oro. Rookie primi 3 turni: +30% vita,
   chi lo elimina prende metà punti. Test: `pvp.js --profile` (il sim ora ha un DataStore in memoria).
 
+- 4 [fatto in sim]: effetto "summon" per rarità (anello, scintille, suono più alto se più rara; chi la crea: lampo,
+  scossone, 0.08 s di fermo); da Legendary in su: raggio dal cielo, rallentatore locale 0.5 s, banner "<RARITÀ> IDEA!".
+- 5 [fatto in sim]: `Server/Tutorial.luau`. Profilo nuovo (seenTutorial=false, meno di 6 voci, 0 turni): casella
+  già attiva, testo d'esempio che cambia ogni 3 s ("type anything... try: fire frog"); le idee del tutorial sono
+  gratis e funzionano anche in lobby; Training Dummy (spaventapasseri, esca, rinasce) a 15 studs con linea guida
+  "Your idea fights for you!"; "Now try TWO words!" -> la seconda idea fa sempre "First Combo!"; poi set Starter
+  (10 voci) con 3 già trovate, Index aperto 3 s, portale JOIN ARENA in lobby (14 studs a destra dello spawn)
+  che fa entrare subito nel turno in corso. Chi è nel tutorial non viene portato nel turno al via.
+  Uscita dopo 120 s comunque. Test: `pvp.js --tutorial`.
+- 11 [fatto in sim]: `Server/Missions.luau`. 3 giornaliere (da 20, tipi diversi, scelte con seme giorno+UserId)
+  + 1 settimanale (da 6, settimana da lunedì), rinnovo 00:00 UTC; premi 50 monete + 100 XP / 300 + 300.
+  Calendario 7 giorni (25..500 monete) all'ingresso, un passo per giorno nuovo, mai azzerato.
+  Word of the Day: seme os.date("!%Y%m%d") su 30 voci comuni; usarla = +25 monete una volta al giorno.
+  Pannello sotto il livello (solo fuori dal turno): WORD OF THE DAY, 3 missioni, settimanale, "New missions in".
+  Contatori: Progress (turni, punti, scoperte, rarità, idee), Round (KO, idee nemiche, vittoria, podio),
+  combo lette da ps.comboAt (non tocca Combos). Test: `pvp.js --missions`.
+- 12 [fatto in sim]: `Server/Events.luau`. GOD HOUR sabato 18-19 UTC (`Config.GodHour`): punti x2 nel turno,
+  primo suggerimento Mythic nel client, annuncio all'inizio/fine; attributi GodHour/GodHourAt su
+  ReplicatedStorage.ArenaIdee -> conto alla rovescia vero nel pannello missioni. `Config.Codes` con scadenza
+  AAAAMMGG (UTC), una volta per profilo (`data.codes`), casella "Enter code" in fondo allo SHOP.
+  Test: `pvp.js --events`.
+
 ## Prossimo passo
 Riempire `tools/comportamenti/mano.txt` per le voci più popolari; più combo per categoria; rifinitura (bilanciamento firme, più firme per voci popolari).

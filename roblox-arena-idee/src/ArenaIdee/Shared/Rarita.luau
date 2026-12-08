@@ -95,6 +95,7 @@ end
 
 -- set a tema: trova tutte le voci del set -> titolo e aura (estetica, nessun vantaggio)
 Rarita.SETS = {
+	{ id = "starter", name = "Starter", title = "Idea Rookie", aura = "sparkle", ids = { "cane", "spada", "mela", "fuoco", "rana", "albero", "razzo", "fulmine", "gatto", "pizza" } },
 	{ id = "animals", name = "Animal Friends", title = "Zookeeper", aura = "leaf", ids = { "cane", "gatto", "mucca", "rana", "pinguino", "orso", "lupo", "coniglio" } },
 	{ id = "food", name = "Snack Time", title = "Master Chef", aura = "sparkle", ids = { "pizza", "banana", "hamburger", "torta", "mela", "sushi", "panino", "ciambella" } },
 	{ id = "memes", name = "Brainrot Club", title = "Meme Lord", aura = "rainbow", ids = { "blob_brainrot", "sei_sette", "water_ballerino", "sguardo_sigma", "mascella_scolpita", "aura_assurda", "totem_tambureggiante", "tassa_del_panino" } },
