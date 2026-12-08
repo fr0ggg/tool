@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Costruisce dist/EclipseBlade.rbxmx: un solo file da trascinare in Roblox Studio.
+"""Costruisce dist/ArenaIdee.rbxmx: un solo file da trascinare in Roblox Studio.
 
 Uso:  python3 build.py
 
@@ -15,8 +15,8 @@ import sys
 from xml.sax.saxutils import escape
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(ROOT, "src", "EclipseBlade")
-OUT = os.path.join(ROOT, "dist", "EclipseBlade.rbxmx")
+SRC = os.path.join(ROOT, "src", "ArenaIdee")
+OUT = os.path.join(ROOT, "dist", "ArenaIdee.rbxmx")
 
 INIT = {"init.server.luau": "Script", "init.client.luau": "LocalScript", "init.luau": "ModuleScript"}
 
@@ -66,7 +66,7 @@ def build(path, name, depth):
 
 
 def main():
-    body = build(SRC, "EclipseBlade", 1)
+    body = build(SRC, "ArenaIdee", 1)
     xml = (
         '<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" '
         'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '
