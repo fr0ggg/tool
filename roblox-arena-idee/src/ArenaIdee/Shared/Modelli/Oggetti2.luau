@@ -1175,23 +1175,24 @@ end
 
 -- ravioli cinesi (gyoza): due mezzelune di pasta con le pieghe sul dorso, su un piattino con la ciotolina di soia
 function FD.dumpling(k)
-	local top = plate(k, 1.6, "bianco")
-	local D = { { 0.3, 0.05, 15 }, { -0.32, -0.12, -25 } }
+	local top = plate(k, 1.7, "bianco")
+	local D = { { 0.32, 0.08, 20 }, { -0.34, -0.1, -30 } }
 	for i = 1, #D do
-		local d = k:at({ D[i][1], top + 0.17, D[i][2] }, { 0, D[i][3], 0 }):at({ 0, 0, 0 }, { -90, 0, 0 })
-		arc(d, 0, -0.18, 0.36, 15, 165, 4, function(t)
-			return 0.22 + 0.14 * math.sin(math.pi * t)
-		end, 1, nil, true)
-		local x0, y0 = 0.36 * math.cos(math.rad(15)), -0.18 + 0.36 * math.sin(math.rad(15))
-		d:ball(0.22, { x0, y0, 0 }, 1)
-		d:ball(0.22, { -x0, y0, 0 }, 1)
+		local d = k:at({ D[i][1], top, D[i][2] }, { 0, D[i][3], 0 })
+		-- pancia a mezzaluna (vista da sopra) fatta di palline, schiacciata sul piatto
+		local B = { { 10, 0.24 }, { 50, 0.42 }, { 90, 0.48 }, { 130, 0.42 }, { 170, 0.24 } }
+		for j = 1, #B do
+			local a = math.rad(B[j][1])
+			d:ball(B[j][2], { 0.34 * math.cos(a), B[j][2] * 0.22, 0.22 - 0.34 * math.sin(a) }, 1)
+		end
+		-- crestina con le pieghe sul dorso
 		for j = 0, 2 do
-			local a = 55 + j * 35
-			d:box({ 0.04, 0.09, 0.08 }, { 0.36 * math.cos(math.rad(a)), -0.18 + 0.36 * math.sin(math.rad(a)), 0.17 }, { 0, 0, a - 90 }, 1)
+			local a = 60 + j * 30
+			d:box({ 0.06, 0.1, 0.16 }, { 0.34 * math.cos(math.rad(a)), 0.33, 0.22 - 0.34 * math.sin(math.rad(a)) }, { 0, 90 - a, 0 }, 1)
 		end
 	end
-	k:cyl(0.12, 0.38, { 0.15, top + 0.06, 0.52 }, nil, "nero")
-	k:cyl(0.02, 0.32, { 0.15, top + 0.12, 0.52 }, nil, "marrone_scuro")
+	k:cyl(0.12, 0.42, { 0.1, top + 0.06, 0.55 }, nil, "nero")
+	k:cyl(0.02, 0.34, { 0.1, top + 0.12, 0.55 }, nil, "marrone_scuro")
 end
 
 -- ciotolona di ramen con le bacchette che tirano su i noodles (che pendono), uovo, alga e narutomaki
