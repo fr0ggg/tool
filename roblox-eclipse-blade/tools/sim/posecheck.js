@@ -7,6 +7,8 @@
 // Dopo "|" si possono ritoccare i giunti (RS=40,60,0), ruotare il corpo (rot=beccheggio,imbardata,rollio)
 // e chiedere l'impugnatura giusta: aim=dx,dy,dz[,ex,ey,ez] trova G in modo che la lama punti in (dx,dy,dz)
 // con il filo verso (ex,ey,ez); aim2=... fa lo stesso per la seconda spada (G2).
+// lh=0.7 (presa a due mani): trova LS e LE in modo che la mano sinistra stia sull'elsa, 0.7 studs
+// dietro la destra (verso il pomolo). Va usato insieme ad aim, o con una G gia' giusta.
 // Direzioni nello spazio del manichino NON ruotato: x = alla sua destra, y = su, z = dietro di lui.
 // Con la variabile FIX=1 stampa solo la correzione di Off.y che appoggia la posa a terra.
 'use strict';
@@ -113,12 +115,14 @@ for (const spec of specs) {
   const pose = tableToPose(pt);
   let aim = null;
   let aim2 = null;
+  let lh = null;
   let rot = [0, 0, 0];
   if (over) for (const part of over.split(';')) {
     const [k, v] = part.split('=');
     if (k === 'aim') aim = v.split(',').map(Number);
     else if (k === 'aim2') aim2 = v.split(',').map(Number);
     else if (k === 'rot') rot = v.split(',').map(Number);
+    else if (k === 'lh') lh = Number(v);
     else pose[k] = v.split(',').map(Number);
   }
   const off = pose.Off || [0, 0, 0];
@@ -138,6 +142,42 @@ for (const spec of specs) {
     sword2.grip.props.set('Transform', eul(pose.G2));
     env.physicsStep();
   }
+  if (lh !== null) {
+    // presa a due mani: cerca LS / LE che portano la mano sinistra sull'elsa
+    const hcf = sword1.handle.cf;
+    const rh = rig.child('RightHand').cf.p;
+    const target = [rh.x + hcf.m[2] * lh, rh.y + hcf.m[5] * lh, rh.z + hcf.m[8] * lh];
+    let cur = [...(pose.LS || [0, 0, 0]), (pose.LE || [0, 0, 0])[0]];
+    const start = cur.slice();
+    const cost = (c) => {
+      motors.LeftShoulder.props.set('Transform', eul([c[0], c[1], c[2]]));
+      motors.LeftElbow.props.set('Transform', eul([c[3], 0, 0]));
+      env.physicsStep();
+      const p = rig.child('LeftHand').cf.p;
+      const d2 = (p.x - target[0]) ** 2 + (p.y - target[1]) ** 2 + (p.z - target[2]) ** 2;
+      return d2 + 0.00002 * c.reduce((acc, k, i) => acc + (k - start[i]) ** 2, 0);
+    };
+    let best = cost(cur);
+    let seed = 12345;
+    const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff) * 2 - 1;
+    for (let it = 0; it < 900; it++) {
+      const step = it < 300 ? 30 : it < 600 ? 10 : 3;
+      const c = cur.map((k) => k + rnd() * step);
+      c[3] = Math.max(0, Math.min(140, c[3]));
+      c[0] = Math.max(-80, Math.min(200, c[0]));
+      c[1] = Math.max(-100, Math.min(100, c[1]));
+      c[2] = Math.max(-150, Math.min(60, c[2]));
+      const v = cost(c);
+      if (v < best) { best = v; cur = c; }
+    }
+    pose.LS = cur.slice(0, 3).map(Math.round);
+    pose.LE = [Math.round(cur[3]), 0, 0];
+    motors.LeftShoulder.props.set('Transform', eul(pose.LS));
+    motors.LeftElbow.props.set('Transform', eul(pose.LE));
+    env.physicsStep();
+    const p = rig.child('LeftHand').cf.p;
+    pose.lhMiss = Math.hypot(p.x - target[0], p.y - target[1], p.z - target[2]);
+  }
   const P = (n) => rig.child(n).cf.p;
   const swordInfo = (sw) => {
     const hcf = sw.handle.cf;
@@ -155,7 +195,7 @@ for (const spec of specs) {
     return p.cf.p.y - (Math.abs(p.cf.m[3]) * s.x + Math.abs(p.cf.m[4]) * s.y + Math.abs(p.cf.m[5]) * s.z) / 2;
   }));
   const v = (p) => `${f1(p.x)},${f1(p.y)},${f1(p.z)}`;
-  const gTxt = `${aim ? ` G = { ${pose.G.join(', ')} }` : ''}${aim2 && sword2 ? ` G2 = { ${pose.G2.join(', ')} }` : ''}`;
+  const gTxt = `${aim ? ` G = { ${pose.G.join(', ')} }` : ''}${aim2 && sword2 ? ` G2 = { ${pose.G2.join(', ')} }` : ''}${lh !== null ? ` LS = { ${pose.LS.join(', ')} }, LE = { ${pose.LE.join(', ')} } (mano sinistra a ${pose.lhMiss.toFixed(2)} dal punto)` : ''}`;
   if (process.env.FIX || all) {
     console.log(`${who}.${name}: punto piu' basso ${lowest.toFixed(2)} -> per appoggiarla a terra Off.y = ${(off[1] - lowest + 0.03).toFixed(2)} (ora ${off[1]})  punta spada y=${s1.tip[1].toFixed(1)}${s2 ? ` / ${s2.tip[1].toFixed(1)}` : ''}${gTxt}`);
     frame++;
