@@ -330,6 +330,17 @@ function tryEntry(entry) {
 const quiet = [];
 const NOISE = new Set(['use', 'hit', 'status', 'bite', 'spawn', 'quake', 'poof', 'coins', 'heal', 'shieldhit']);
 
+// prova del pulsante dei suggerimenti
+if (clientOk) {
+  context = 'suggerimenti';
+  guard(() => {
+    const ui = me.child('PlayerGui').child('ArenaIdeeUI');
+    ui.child('Idea').child('Tips').signal('Activated').fire();
+    const panel = ui.child('Suggerimenti');
+    const tips = panel ? panel.child('List').children.filter((c) => c.className === 'TextButton').map((b) => String(b.props.get('Text')).trim()) : [];
+    console.log('suggerimenti:', tips.join(' | '));
+  });
+}
 context = 'attesa prima ondata';
 run(9);
 

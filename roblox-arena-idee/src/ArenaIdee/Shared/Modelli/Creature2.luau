@@ -2229,7 +2229,11 @@ V.diver = function(k)
 	end
 	belt(B, "cuoio", 3)
 	-- tubo dell'aria dietro l'elmo
-	path(K, { { 0, B.sy + hy + 0.3, B.td / 2 + 0.55 }, { 0.2, B.sy, B.td / 2 + 0.8 }, { 0.35, B.hipY + 0.6, B.td / 2 + 0.6 }, { 0.3, B.hipY - 0.6, B.td / 2 + 0.8 } }, 0.22, 0.22, "grigio_scuro")
+	local top = B.sy + hy + 0.3
+	local bot = B.hipY - 0.8
+	K:ball(0.3, { 0, top, 1.2 }, "grigio_scuro")
+	K:cyl(top - bot, 0.22, { 0, (top + bot) / 2, 1.25 }, { -4, 0, 0 }, "grigio_scuro")
+	K:ball(0.26, { 0, bot, 1.33 }, "grigio_scuro")
 end
 
 function R.biped(k, p)

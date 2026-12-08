@@ -358,6 +358,27 @@ function FR.pumpkin(k)
 	leaf(k, 0.3, 0.2, { 0.02, 0.68, 0 }, { 0, 30, 70 }, "foglia")
 end
 
+-- zucca di Halloween intagliata: occhi e naso a triangolo, bocca a denti, luce dentro
+function FR.jackolantern(k)
+	for i = 0, 5 do
+		local a = math.rad(i * 60)
+		k:ball(0.56, { math.sin(a) * 0.24, 0.32, -math.cos(a) * 0.24 }, "arancione")
+	end
+	k:ball(0.62, { 0, 0.38, 0 }, "arancione")
+	k:cyl(0.24, 0.12, { 0.02, 0.74, 0 }, { 0, 0, -12 }, "verde_scuro")
+	local g = "fiamma"
+	for sx = -1, 1, 2 do
+		tri(k, 0.17, 0.14, 0.05, { sx * 0.13, 0.37, -0.49 }, { -10, sx * 14, 0 }, g, "Neon")
+	end
+	tri(k, 0.09, 0.08, 0.05, { 0, 0.29, -0.53 }, { -5, 0, 0 }, g, "Neon")
+	k:box({ 0.36, 0.08, 0.05 }, { 0, 0.2, -0.49 }, { 8, 0, 0 }, g, "Neon")
+	k:box({ 0.24, 0.05, 0.05 }, { 0, 0.15, -0.47 }, { 12, 0, 0 }, g, "Neon")
+	for i = -1, 1, 2 do
+		k:box({ 0.06, 0.06, 0.05 }, { i * 0.07, 0.25, -0.5 }, { 8, 0, 0 }, g, "Neon")
+	end
+	k:light({ 0, 0.35, -0.3 }, "fiamma", 10, 1.5)
+end
+
 function FR.onion(k)
 	k:ball(0.78, { 0, 0.4, 0 }, "ocra")
 	meridians(k, 3, 0.78, { 0, 0.4, 0 }, "pesca", 20)
@@ -990,6 +1011,21 @@ function FD.candy(k)
 	tri(k, 0.42, 0.3, 0.05, { 0.6, 0.25, 0 }, { 0, 0, 90 }, 1)
 	tri(k, 0.42, 0.3, 0.05, { -0.6, 0.25, 0 }, { 90, 0, -90 }, 1)
 	tri(k, 0.42, 0.3, 0.05, { 0.6, 0.25, 0 }, { 90, 0, 90 }, 1)
+end
+
+-- mais candito (candy corn): chicco a punta in tre fasce, giallo, arancione e bianco
+function FD.candycorn(k)
+	local t = 0.42
+	local function band(y, h, wb, wt, c)
+		local e = (wb - wt) / 2
+		k:box({ wt, h, t }, { 0, y + h / 2, 0 }, nil, c)
+		k:wedge({ t, h, e }, { wt / 2 + e / 2, y + h / 2, 0 }, { 0, -90, 0 }, c)
+		k:wedge({ t, h, e }, { -wt / 2 - e / 2, y + h / 2, 0 }, { 0, 90, 0 }, c)
+	end
+	band(0, 0.36, 0.8, 0.62, "giallo")
+	band(0.36, 0.4, 0.62, 0.34, "arancione")
+	tri(k, 0.34, 0.36, t, { 0, 0.76, 0 }, nil, "bianco")
+	k:ball(0.14, { 0, 1.05, 0 }, "bianco")
 end
 
 function FD.lollipop(k)
@@ -1643,6 +1679,20 @@ function CO.jar_big(k)
 	k:cyl(0.12, 0.56, { 0, 1.64, 0 }, nil, "legno", "Wood")
 	k:cyl(0.2, 0.03, { 0.3, 1.32, -0.05 }, { 0, 0, 10 }, "beige", "Fabric")
 	k:cyl(0.16, 0.03, { 0.26, 1.33, -0.12 }, { 0, 0, -12 }, "beige", "Fabric")
+end
+
+-- imbuto: tubetto in basso, cono che si allarga, bordo e linguetta per appenderlo
+function CO.funnel(k)
+	k:cyl(0.6, 0.2, { 0, 0.3, 0 }, nil, 1, "Metal")
+	k:cyl(0.06, 0.24, { 0, 0.03, 0 }, nil, 2, "Metal")
+	local list = { 0.3, 0.48, 0.68, 0.9, 1.12, 1.32 }
+	for i = 1, #list do
+		k:cyl(0.14, list[i], { 0, 0.6 + (i - 0.5) * 0.14, 0 }, nil, 1, "Metal")
+	end
+	k:cyl(0.08, 1.42, { 0, 1.48, 0 }, nil, 2, "Metal")
+	k:cyl(0.02, 1.2, { 0, 1.52, 0 }, nil, "grigio_scuro", "Metal")
+	k:box({ 0.08, 0.3, 0.3 }, { 0.78, 1.38, 0 }, nil, 2, "Metal")
+	k:cyl(0.1, 0.12, { 0.84, 1.42, 0 }, { 0, 0, 90 }, "nero")
 end
 
 function CO.trashbag(k)

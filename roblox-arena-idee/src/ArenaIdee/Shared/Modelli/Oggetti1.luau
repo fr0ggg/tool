@@ -1975,7 +1975,7 @@ function R.gem(k, p)
 		local tE = n * 0.45
 		local rE = 0.06 * math.exp(0.25 * tE)
 		k:cyl(0.1, 0.36, { rE * math.cos(tE) * 0.97, 0.62 + rE * math.sin(tE) * 0.97, -0.02 }, { 0, 0, math.deg(tE) }, 2)
-		k:cyl(0.1, 0.3, { 0, 0.62, 0 }, { 90, 0, 0 }, 2)
+		k:cyl(0.1, 0.14, { 0, 0.62, 0 }, { 90, 0, 0 }, 2)
 	end
 end
 

@@ -128,6 +128,23 @@ local function buildIdeaBar()
 		AutoButtonColor = true,
 	}, bar)
 	corner(send, 9)
+	-- pulsante "IDEE": suggerimenti presi a caso dall'archivio
+	local tips = new("TextButton", {
+		Name = "Tips",
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -100, 0.5, 0),
+		Size = UDim2.new(0, 64, 1, -10),
+		BackgroundColor3 = Color3.fromRGB(70, 60, 110),
+		Font = Enum.Font.GothamBlack,
+		Text = "IDEE",
+		TextColor3 = Color3.new(1, 1, 1),
+		TextSize = 15,
+	}, bar)
+	corner(tips, 9)
+	ideaBox.Size = UDim2.new(1, -180, 1, 0)
+	tips.Activated:Connect(function()
+		Ui.toggleTips()
+	end)
 	local function submit()
 		local text = ideaBox.Text
 		ideaBox.Text = ""
@@ -252,6 +269,99 @@ local function buildHud()
 		useButton.Activated:Connect(function()
 			cb.onUse()
 		end)
+	end
+end
+
+---------------------------------------------------------------------
+-- suggerimenti
+---------------------------------------------------------------------
+local tipsPanel = nil
+local MOD_TIPS = { " di fuoco", " gigante", " d'oro", " di ghiaccio", " fantasma", " turbo", " elettrico", " mini" }
+local COUNT_TIPS = { "tre ", "due " }
+local TEMPLATE_TIPS = { "pioggia di ", "esercito di ", "ulti " }
+local archivio = nil
+
+local function randomIdeas(n)
+	if not archivio then
+		local ok, res = pcall(function()
+			local a = require(game:GetService("ReplicatedStorage"):WaitForChild("ArenaIdee"):WaitForChild("Shared"):WaitForChild("Archivio"))
+			a.load()
+			return a
+		end)
+		archivio = ok and res or false
+	end
+	local out = {}
+	local items = archivio and archivio.Items or nil
+	for i = 1, n do
+		local word = "casa"
+		if items and #items > 0 then
+			local e = items[math.random(1, #items)]
+			word = string.lower(e.name or e.id)
+		end
+		local r = math.random()
+		if r < 0.18 then
+			word = word .. MOD_TIPS[math.random(1, #MOD_TIPS)]
+		elseif r < 0.24 then
+			word = TEMPLATE_TIPS[math.random(1, #TEMPLATE_TIPS)] .. word
+		elseif r < 0.28 then
+			word = COUNT_TIPS[math.random(1, #COUNT_TIPS)] .. word
+		end
+		out[i] = word
+	end
+	return out
+end
+
+local function fillTips()
+	for _, c in ipairs(tipsPanel.List:GetChildren()) do
+		if c:IsA("TextButton") then
+			c:Destroy()
+		end
+	end
+	local list = randomIdeas(12)
+	for i = 1, #list do
+		local word = list[i]
+		local b = new("TextButton", {
+			Name = "Tip" .. i,
+			LayoutOrder = i,
+			Size = UDim2.new(0, 0, 0, 34),
+			AutomaticSize = Enum.AutomaticSize.X,
+			BackgroundColor3 = Color3.fromRGB(40, 36, 60),
+			Font = Enum.Font.GothamBold,
+			Text = "  " .. word .. "  ",
+			TextColor3 = Color3.new(1, 1, 1),
+			TextSize = 16,
+		}, tipsPanel.List)
+		corner(b, 8)
+		b.Activated:Connect(function()
+			tipsPanel.Visible = false
+			cb.onIdea(word)
+		end)
+	end
+end
+
+function Ui.toggleTips()
+	if not tipsPanel then
+		tipsPanel = panel({
+			Name = "Suggerimenti",
+			AnchorPoint = Vector2.new(0.5, 1),
+			Size = UDim2.new(0.5, 0, 0, 150),
+			Visible = false,
+		}, gui)
+		new("UISizeConstraint", { MinSize = Vector2.new(280, 120), MaxSize = Vector2.new(620, 170) }, tipsPanel)
+		label({ Name = "Title", Position = UDim2.new(0, 12, 0, 6), Size = UDim2.new(1, -110, 0, 20), Text = "Prova a scrivere... (tocca per crearla)", TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamMedium }, tipsPanel)
+		local more = new("TextButton", { Name = "More", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 4), Size = UDim2.new(0, 90, 0, 26), BackgroundColor3 = Color3.fromRGB(255, 190, 60), Font = Enum.Font.GothamBlack, Text = "ALTRE", TextColor3 = Color3.fromRGB(30, 20, 10), TextSize = 14 }, tipsPanel)
+		corner(more, 8)
+		more.Activated:Connect(fillTips)
+		local list = new("Frame", { Name = "List", Position = UDim2.new(0, 10, 0, 34), Size = UDim2.new(1, -20, 1, -40), BackgroundTransparency = 1 }, tipsPanel)
+		new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Wraps = true, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, list)
+	end
+	local bar = gui:FindFirstChild("Idea")
+	if bar then
+		tipsPanel.Position = UDim2.new(bar.Position.X.Scale, bar.Position.X.Offset, bar.Position.Y.Scale, bar.Position.Y.Offset - 56)
+	end
+	tipsPanel.Visible = not tipsPanel.Visible
+	if tipsPanel.Visible then
+		fillTips()
 	end
 end
 
