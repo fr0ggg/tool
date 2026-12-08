@@ -1,0 +1,423 @@
+sospiro ; drift ; push rg=12 pw=60 | breath d=4 rg=10 fx=wind ; HEAVY SIGH ; wind,cloud,funny ; whoosh@0.7 ; -
+entusiasmo ; hop ; buff stat=speed amt=1.4 t=8 | buff stat=jump amt=1.5 t=8 ; HYPE TRAIN ; party,funny,jump ; victory@1.4 ; -
+timido ; tilt ; vanish t=4 | shield amt=25 t=5 ; SHRINK AWAY ; cute,small,funny ; poof@1.6 ; dodge n=1
+bleah ; wobble ; roar r=9 st=confuse stt=1.5 | spray d=4 n=6 look=goo sp=40 ; YUCK FACE ; funny,dirty,poison ; slap@0.8 ; -
+stanchezza ; sink ; hex st=sleep stt=2.5 rg=30 d=4 ; NAP TIME ; sleep,funny,night ; hover@0.6 ; -
+sollievo ; float ; heal amt=35 r=0 | buff stat=regen amt=4 t=6 ; PHEW ; heal,wind,funny ; heal@1.2 ; -
+dispetto ; zigzag ; proj d=7 n=1 look=ball bounce=4 sp=55 ; PRANK PEBBLE ; trick,funny,rock ; punchMiss@1.5 ; -
+curiosita ; peck ; pull rg=18 pw=50 st=confuse stt=1 ; NOSY PULL ; trick,funny,gravity ; ding@1.3 ; -
+sciocchezza ; jitter ; proj d=6 n=3 look=star spr=25 sp=60 fx=confuse ; NONSENSE ; funny,trick,magic ; pop@1.4 ; -
+gonfiarsi ; levitate ; buff stat=reflect amt=0.5 t=7 | shield amt=30 t=7 ; BALLOON BODY ; balloon,rubber,funny ; pop@0.9 ; -
+gambe_molli ; wobble ; mine d=4 n=2 r=5 st=slow stt=3 t=20 | zone z=slip r=7 t=12 ; JELLY LEGS ; trap,funny,sticky ; splash@1.3 ; -
+facepalm ; stomp ; drop_on d=14 r=5 rg=30 st=stun stt=1 ; FACEPALM ; body,funny,heavy ; slap@0.7 ; -
+dab ; dance ; aura z=confuse r=10 t=8 | roar r=8 st=confuse stt=1.2 ; DAB ON EM ; dance,funny,party ; swish@1.2 ; -
+spaccata ; flip ; wave d=10 n=5 r=3 step=4 ; GROUND SPLIT ; martial,earth,funny ; quake@1.2 ; -
+verticale ; tumble ; buff stat=reflect amt=0.6 t=6 | shield amt=20 t=6 ; UPSIDE DOWN ; martial,shoe,trick ; land@1.3 ; -
+trenino_conga ; march ; summon n=4 hp=40 d=6 t=20 scale=0.8 atk=dash mv=dance ; CONGA LINE ; dance,party,human,music ; finale@1.1 ; -
+camminata_buffa ; waddle ; dash d=6 dist=18 kb=20 | aura z=confuse r=7 t=5 ; SILLY WALK ; funny,bird,shoe ; slap@1.4 ; trail z=confuse
+inchino ; rock ; shield amt=35 t=4 | buff stat=armor amt=0.5 t=5 ; GRAND BOW ; hat,king,pretty ; ding2@1.0 ; -
+bubusettete ; pounce ; vanish t=2 d=10 r=6 | blink d=8 rg=20 ; PEEKABOO ; trick,funny,baby ; poof@1.5 ; -
+stretta_elettrica ; vibrate ; strike d=15 n=1 r=3 st=stun stt=1 fx=shock ; JOY BUZZER ; electric,shock,trick ; zap@1.4 ; -
+cerume ; sink ; mine d=3 n=2 r=4 st=glue stt=3 t=25 ; EARWAX TRAP ; sticky,body,dirty,trap ; splash@0.7 ; -
+braccio_allungabile ; sway ; pull d=10 rg=28 pw=70 ; GRABBER ARM ; tool,metal,trick ; clank@1.3 ; -
+marchingegno ; jitter ; drop_on d=17 r=6 rg=35 st=stun stt=1.2 | spew n=5 d=4 heal=0 ; RUBE MACHINE ; tech,metal,funny,tool ; clank@0.8 ; death act=spew n=6 d=4
+piedi_palmati ; waddle ; buff stat=speed amt=1.6 t=10 ; FLIPPER FEET ; bird,water,shoe,fast ; splash@1.6 ; trail z=water
+mal_di_testa ; pulse ; hex st=confuse stt=2 rg=30 d=8 | strike d=8 n=1 r=3 st=stun stt=0.8 fx=shock ; MIGRAINE ; body,lightning,funny ; thunder@1.5 ; -
+mal_di_pancia ; boil ; mine d=5 n=3 r=4 st=slow stt=3 t=20 | zone z=poison r=6 t=10 ; TUMMY TROUBLE ; body,poison,trap,funny ; body@0.8 ; -
+vocione ; pulse ; push rg=16 pw=90 | roar r=12 st=stun stt=0.8 d=6 ; BOOMING VOICE ; sound,music,big ; bass@0.6 ; -
+conta_fino_a_dieci ; tilt ; nova d=18 r=12 kb=50 fx=sound ; COUNT TO TEN ; clock,time,bomb ; bigExplosion@1.0 ; -
+inchiostro_simpatico ; wobble ; lob d=6 n=4 r=5 look=goo z=dark zt=6 ; INVISIBLE INK ; ink,trick,bomb,dark ; splash@1.0 ; -
+pigiama_a_reazione ; glide ; dash d=8 dist=40 sp=90 fx=fire | buff stat=jump amt=2 t=8 ; JET PAJAMAS ; cloth,sleep,fire,fast ; skydrop@1.1 ; trail z=sleep
+pantofole_a_razzo ; zigzag ; dash d=10 dist=35 sp=100 z=fire fx=fire ; ROCKET SLIPPER ; shoe,fire,fast ; dash@1.2 ; trail z=fire
+tempura ; bob ; proj d=9 n=2 look=flame sp=60 fx=fire ; CRISPY SHRIMP ; food,hot,fire,fish ; fire@1.3 ; -
+matcha ; sway ; buff stat=speed amt=1.5 t=10 | buff stat=regen amt=3 t=10 ; GREEN RUSH ; drink,ninja,plant,fast ; shimmer@1.2 ; -
+bento ; rock ; heal amt=25 r=12 | spew n=6 d=0 heal=6 look=seed ; LUNCH SHARE ; food,box,heal ; create@1.1 ; -
+mochi ; bounce ; mine d=4 n=1 r=6 st=glue stt=2 t=25 | bounce d=6 n=3 ; MOCHI BOUNCE ; food,sweet,sticky,rubber ; pop@1.2 ; -
+takoyaki ; hop ; lob d=9 n=3 r=4 look=ball z=fire zt=3 ; OCTO BALLS ; food,hot,sea ; fire2@1.3 ; -
+edamame ; jitter ; proj d=4 n=8 look=seed sp=80 spr=10 burst=1 ; POD BURST ; food,plant,seed ; pop@1.7 ; -
+okonomiyaki ; spin ; boomerang look=card d=10 | spray d=3 n=6 look=flame sp=35 ; SAUCY PANCAKE ; food,hot,kitchen ; swish@1.0 ; -
+dango ; twirl ; proj d=8 n=3 look=ball sp=70 spr=0 burst=1 ; SKEWER SHOT ; food,sweet,wood ; shoot@1.4 ; -
+kakigori ; wobble ; mine d=6 n=2 r=5 st=freeze stt=2 t=20 | zone z=ice r=6 t=10 ; SHAVED ICE ; food,ice,cold,sweet ; ice@1.3 ; -
+soba ; slither ; pull rg=25 pw=60 | dash d=6 dist=20 ; NOODLE ROPE ; food,rope,kitchen ; swish@1.3 ; -
+salsa_di_soia ; boil ; zone z=slip r=8 t=12 | spray d=3 n=5 look=goo sp=40 ; SOY SPLASH ; food,water,dark,trap ; splash@0.9 ; -
+fugu ; float ; mine d=8 n=1 r=5 st=slow stt=3 t=25 | nova d=10 r=6 st=slow stt=2 fx=poison ; RISKY BITE ; fish,poison,sea,food ; pop@1.1 ; death act=nova d=10 r=7 fx=poison
+carta_di_riso ; glide ; buff stat=jump amt=1.8 t=10 | buff stat=speed amt=1.3 t=10 ; PAPER GLIDER ; paper,food,wind,sky ; whoosh@1.4 ; -
+baozi ; bounce ; summon n=1 hp=120 d=8 t=20 scale=1.4 atk=pull mv=bounce ; BIG BAO ; food,bread,big,monster ; thud@0.9 ; -
+gyoza ; hop ; summon n=5 hp=25 d=5 t=18 scale=0.6 atk=leap mv=hop ; DUMPLING GANG ; food,small,cute ; pop@1.5 ; -
+riso_cantonese ; shake ; proj d=4 n=9 look=seed spr=40 sp=55 ; FRIED RICE FAN ; food,seed,kitchen ; casings@1.3 ; -
+tofu ; wobble ; shield amt=40 t=10 | buff stat=reflect amt=0.4 t=10 ; TOFU WALL ; food,building,shield ; thud@1.4 ; -
+kimchi ; vibrate ; nova d=12 r=8 st=confuse stt=1.5 fx=poison | zone z=poison r=7 t=8 ; FERMENT BOMB ; food,poison,bomb,hot ; explosion@1.2 ; -
+bibimbap ; spin ; buff stat=armor amt=0.6 t=10 | aura z=fire r=5 t=8 ; STONE BOWL ; food,rock,hot,armor ; metal@0.8 ; -
+pho ; boil ; heal amt=12 r=12 | aura z=heal r=10 t=10 ; NOODLE STEAM ; food,heal,hot,drink ; heal@1.0 ; -
+pad_thai ; slither ; strike d=13 n=1 r=4 st=glue stt=1.5 ; NOODLE WHIP ; food,rope,sticky ; slash@1.2 ; -
+tom_yum ; boil ; aura z=fire r=8 t=8 | buff stat=speed amt=1.4 t=8 ; SOUR BLAZE ; food,hot,fire,drink ; fire@0.9 ; -
+germogli_di_soia ; creep ; mine d=4 n=4 r=3 st=slow stt=2.5 t=20 ; SPROUT SNARE ; plant,seed,trap,food ; create@1.5 ; -
+vermicelli_di_riso ; sway ; mine d=3 n=1 r=8 st=glue stt=3 t=25 ; GLASS NET ; food,trap,rope,glass ; swish@1.6 ; -
+durian ; rock ; aura z=confuse r=14 t=10 | zone z=poison r=8 t=8 ; STINK BOMB ; fruit,poison,dirty,food ; body@0.7 ; -
+calamari_fritti ; swim ; summon n=1 hp=60 d=6 t=20 scale=1 atk=spray mv=swim ; FRY SQUID ; sea,food,ink,hot ; splash@1.2 ; -
+curry ; boil ; breath d=9 rg=14 z=fire fx=fire ; CURRY BREATH ; food,hot,fire ; fire2@0.9 ; -
+naan ; sway ; shield amt=45 t=8 ; NAAN SHIELD ; bread,food,shield ; thud@1.1 ; -
+samosa ; tumble ; lob d=10 n=1 r=5 look=ball fx=fire | spew n=3 d=6 heal=0 ; TRIPLE SAMOSA ; food,bomb,hot ; explosion@1.3 ; -
+tandoor ; rock ; breath d=10 rg=12 z=lava fx=fire | aura z=fire r=6 t=15 ; CLAY FURNACE ; building,fire,hot,earth ; fire@0.6 ; -
+chai ; boil ; buff stat=regen amt=5 t=12 | buff stat=power amt=1.2 t=8 ; SPICED CHAI ; drink,hot,heal ; heal@0.9 ; -
+lassi ; pulse ; heal amt=30 r=0 | shield amt=15 t=6 ; MANGO COOLER ; drink,milk,fruit,cold ; splash@1.4 ; -
+falafel ; roll ; proj d=11 n=2 look=ball sp=60 kb=30 | strike d=6 n=2 r=4 fx=earth ; ROCK FALAFEL ; food,rock,earth ; punch@1.0 ; -
+girarrosto_kebab ; spin ; strike d=16 n=1 r=5 fx=fire | spin d=6 r=5 t=3 ; SPIT SLAM ; food,meat,hot,heavy ; thud@0.7 ; -
+baklava ; tilt ; proj d=9 n=1 look=goo sp=50 | zone z=sticky r=5 t=8 ; HONEY LAYERS ; food,honey,sticky,sweet ; slap@1.2 ; -
+lokum ; float ; aura z=love r=10 t=8 | hex st=charm stt=2 rg=20 ; ROSE DELIGHT ; candy,love,sweet,pretty ; shimmer@1.5 ; -
+tzatziki ; sway ; aura z=slip r=8 t=10 | roar r=7 st=slow stt=2 ; GARLIC CLOUD ; food,cold,poison ; body@1.1 ; -
+couscous ; drift ; rain d=4 n=14 r=9 look=seed | zone z=mud r=9 t=8 ; GRAIN STORM ; food,sand,seed,wind ; whoosh@1.0 ; -
+tajine ; stomp ; shield amt=50 t=6 | heal amt=15 r=0 ; CONE LID ; kitchen,hot,shield,earth ; clank@0.7 ; -
+harissa ; shake ; beam d=10 rg=25 w=2 fx=fire ; CHILI BEAM ; food,hot,fire ; laser@0.8 ; -
+dattero ; bob ; heal amt=20 r=0 | buff stat=speed amt=1.3 t=6 ; DATE ENERGY ; fruit,sweet,sand ; coin@1.4 ; -
+mercato_delle_spezie ; sway ; aura z=confuse r=12 t=15 | spew n=6 d=3 heal=3 look=seed ; SPICE BAZAAR ; building,food,cloth ; manifest@1.0 ; -
+carovana_delle_spezie ; gallop ; dash d=10 dist=25 kb=40 | breath d=5 rg=10 z=fire ; SPICE CARAVAN ; animal,sand,travel,food ; thud@0.8 ; trail z=fire
+fondue ; boil ; zone z=sticky r=7 t=15 | aura z=fire r=5 t=15 ; MELTING POT ; cheese,hot,sticky,kitchen ; splash@0.7 ; -
+canederli ; roll ; proj d=12 n=1 look=ball size=2 sp=45 kb=40 ; DUMPLING ROLL ; food,bread,ball,heavy ; thud@0.9 ; -
+gulasch ; boil ; buff stat=armor amt=0.5 t=10 | breath d=7 rg=10 fx=fire ; PAPRIKA STEW ; food,hot,meat ; fire@0.7 ; -
+paprika ; drift ; breath d=6 rg=12 z=fire fx=fire | hex st=blind stt=1.5 rg=12 ; RED DUST ; food,hot,wind ; whoosh@1.3 ; -
+pierogi ; tumble ; summon n=3 hp=35 d=7 t=18 scale=0.7 atk=dash mv=march ; PIEROGI CHARGE ; food,small,funny ; punch@1.3 ; -
+caviale ; jitter ; proj d=5 n=6 look=bubble sp=60 spr=15 | drop amt=5 n=4 coin=1 ; CAVIAR PEARLS ; food,sea,gold,coin ; coin@1.6 ; -
+souffle ; pulse ; shield amt=40 t=8 | buff stat=jump amt=1.6 t=8 ; PUFF UP ; food,kitchen,sweet,funny ; pop@0.8 ; death act=nova d=8 r=6
+escargot ; crawl ; summon n=3 hp=50 d=4 t=25 scale=0.7 atk=mine mv=crawl ; BUTTER SNAILS ; animal,sticky,food,small ; slap@0.6 ; trail z=sticky
+macaron ; flip ; proj d=5 n=5 look=ball spr=30 sp=60 fx=confuse ; PASTEL VOLLEY ; food,sweet,pretty ; pop@1.6 ; -
+croquembouche ; tilt ; rain d=6 n=8 r=6 look=ball | heal amt=10 r=8 ; PUFF TOWER ; food,sweet,building,big ; create@0.9 ; -
+crema_catalana ; pulse ; strike d=14 n=1 r=6 z=fire fx=fire ; TORCH TOP ; food,fire,sweet ; fire@1.1 ; -
+churros ; twirl ; strike d=12 n=2 r=3 gap=0.3 ; CHURRO COMBO ; food,sweet,hot ; swing@1.2 ; -
+gazpacho ; slither ; vanish t=3 | dash d=5 dist=20 z=slip ; COLD SOUP ; food,cold,water ; splash@1.1 ; trail z=slip
+paellera ; spin ; spin d=10 r=6 t=3 | spew n=6 d=3 heal=0 look=seed ; PAELLA SPIN ; kitchen,metal,food ; metal@1.0 ; -
+quesadilla ; flip ; bounce d=8 n=4 | zone z=sticky r=4 t=6 ; CHEESY BOUNCE ; food,cheese,sticky ; slap@1.0 ; -
+salsa_piccante ; boil ; rage amt=1.5 t=8 | aura z=fire r=6 t=8 ; DEVIL SAUCE ; fire,hot,food ; fire2@1.1 ; trail z=fire
+sriracha ; hop ; leap d=10 r=6 z=fire fx=fire | buff stat=jump amt=2 t=5 ; HOT LAUNCH ; food,hot,fire,jump ; boom@1.3 ; -
+empanada ; glide ; proj d=12 n=1 look=rocket sp=55 ; HOMING PASTRY ; food,bread,hot ; shoot@1.1 ; -
+brigadeiro ; bob ; proj d=6 n=4 look=ball sp=50 burst=1 fx=gold ; FUDGE BITES ; food,sweet,candy ; pop@1.8 ; -
+ceviche ; sway ; wave d=9 n=5 r=4 look=water step=3 ; LIME TIDE ; food,fish,water,sea ; splash@1.0 ; -
+yerba_mate ; bounce ; buff stat=jump amt=1.7 t=10 | buff stat=regen amt=2 t=10 ; GAUCHO JUMP ; drink,plant,hot ; whoosh@1.2 ; -
+poutine ; sink ; zone z=mud r=8 t=15 | mine d=4 n=2 r=4 st=slow stt=2 t=20 ; GRAVY PIT ; food,cheese,trap,dirty ; splash@0.6 ; -
+costine ; rock ; strike d=12 n=1 r=4 | buff stat=lifesteal amt=0.4 t=8 ; RIB SMACK ; meat,bone,food ; punch@0.8 ; -
+pavlova ; float ; buff stat=jump amt=2.2 t=10 | shield amt=15 t=10 ; MERINGUE LEAP ; food,sweet,cloud ; whoosh@1.6 ; -
+poke_bowl ; bob ; buff stat=power amt=1.3 t=10 | buff stat=speed amt=1.3 t=10 ; POWER BOWL ; food,fish,heal ; go@1.2 ; -
+cassata ; wobble ; nova d=12 r=8 st=stun stt=1 | spew n=8 d=3 heal=0 look=star ; CANDIED BLAST ; food,sweet,bomb,cake ; bigExplosion@1.3 ; -
+sfogliatella ; spin ; proj d=13 n=1 look=card sp=70 ; FLAKY BLADE ; food,bread,knife ; slash@1.4 ; -
+baba ; bounce ; proj d=8 n=1 look=ball bounce=4 sp=50 fx=water ; RUM BOUNCE ; food,cake,sweet ; pop@1.0 ; -
+struffoli ; shake ; proj d=4 n=7 look=ball spr=35 sp=55 | zone z=sticky r=4 t=5 ; HONEY BALLS ; food,honey,sweet,sticky ; pop@1.3 ; -
+pesto ; sway ; buff stat=reflect amt=0.7 t=6 ; GREEN GREASE ; food,plant,oil ; splash@1.3 ; -
+orecchiette ; flip ; proj d=7 n=3 look=card sp=75 spr=12 ; PASTA DISCS ; food,kitchen,small ; swish@1.5 ; -
+taralli ; spin ; boomerang look=ball d=11 ; TARALLO RANG ; food,bread,trick ; swish@1.1 ; -
+nduja ; slither ; proj d=8 n=1 look=goo sp=50 fx=fire | zone z=fire r=5 t=6 ; SPICY SPREAD ; food,meat,hot,fire ; fire@1.0 ; -
+maritozzo ; bob ; proj d=7 n=1 look=goo sp=55 | hex st=blind stt=2 rg=25 ; CREAM FACE ; food,bread,milk,sweet ; slap@1.5 ; -
+zampone ; stomp ; strike d=16 n=1 r=4 st=stun stt=0.8 ; TROTTER CLUB ; food,meat,heavy ; punchFinal@0.8 ; -
+panforte ; stomp ; buff stat=armor amt=0.8 t=8 | shield amt=30 t=8 ; STONE CAKE ; food,cake,rock,armor ; quake@1.1 ; -
+porchetta ; gallop ; summon n=1 hp=90 d=10 t=20 scale=1.1 atk=dash mv=gallop ; ROAST CHARGE ; meat,animal,farm,food ; thud@0.8 ; death act=heal amt=20 r=8
+cuoppo ; tilt ; drop_on d=10 r=4 rg=30 | rain d=5 n=10 r=5 look=flame ; FRY CONE RAIN ; food,paper,hot ; skydrop@1.2 ; -
+tortellini ; spin ; proj d=5 n=6 look=ball sp=85 burst=1 ; TORTELLINI GUN ; food,kitchen,small ; casings@1.5 ; -
+chicco_di_riso ; scuttle ; vanish t=5 | buff stat=speed amt=1.5 t=6 ; TINY GRAIN ; food,small,seed,trick ; pop@2.0 ; dodge n=1
+chiodi_di_garofano ; jitter ; mine d=6 n=6 r=2 st=slow stt=1.5 t=25 ; CLOVE SPIKES ; food,trap,nail,plant ; casings@1.7 ; -
+cannella ; sway ; proj d=6 n=3 look=dart sp=80 fx=confuse | breath d=3 rg=8 fx=confuse ; CINNAMON DART ; food,plant,wood ; shoot@1.6 ; -
+zafferano ; float ; aura z=coin r=10 t=10 | drain d=4 rg=12 k=0.5 ; SAFFRON THIEF ; plant,gold,coin,pretty ; coin@1.2 ; -
+curcuma ; levitate ; beam d=11 rg=28 w=3 fx=holy ; GOLDEN ROOT ; plant,holy,sun,light ; shimmer@0.9 ; -
+yuzu ; bob ; spray d=5 n=5 look=water sp=55 | hex st=blind stt=1.8 rg=15 ; CITRUS SQUIRT ; fruit,water,sour ; splash@1.6 ; -
+vaniglia ; sway ; aura z=sleep r=10 t=10 | hex st=sleep stt=1.5 rg=15 ; VANILLA DREAM ; plant,sweet,sleep ; shimmer@1.1 ; -
+ginseng ; levitate ; buff stat=power amt=1.5 t=10 | buff stat=jump amt=1.8 t=10 | heal amt=15 r=0 ; ROOT HERO ; plant,hero,magic,heal ; manifest@1.2 ; -
+saltata_al_wok ; shake ; wave d=10 n=6 r=3 look=flame step=3 ; WOK FLAME ; kitchen,fire,metal,hot ; fire2@1.0 ; -
+samovar ; rock ; heal amt=12 r=12 | aura z=heal r=8 t=20 ; TEA URN ; drink,metal,heal,hot ; heal@0.8 ; -
+slurp ; wobble ; vortex r=12 t=3 pw=60 lift=0 d=4 ; BIG SLURP ; food,funny,sound,gravity ; whoosh@0.6 ; -
+street_food ; roll ; breath d=8 rg=10 fx=fire | spew n=6 d=3 heal=5 look=ball ; GRILL CART ; vehicle,food,fire,city ; fire@1.2 ; trail z=fire
+aeroporto ; vibrate ; summon n=3 hp=20 d=8 t=15 scale=0.5 atk=proj mv=glide | rain d=6 n=6 r=6 look=rocket ; AIR TERMINAL ; building,travel,sky,vehicle ; skydrop@0.9 ; -
+passaporto ; flip ; buff stat=reflect amt=0.8 t=5 ; PASSPORT CHECK ; paper,travel,book,shield ; type@1.2 ; -
+visto_passaporto ; pounce ; strike d=12 n=1 r=3 st=stun stt=1.5 ; STAMPED ; travel,paper,hammer,ink ; slap@0.9 ; -
+carta_imbarco ; drift ; proj d=7 n=3 look=card sp=55 ; BOARDING PASS ; paper,travel,card ; type@1.5 ; -
+bagaglio_smarrito ; tumble ; summon n=1 hp=80 d=0 t=15 scale=1 atk=pull mv=tumble | drop amt=4 n=3 coin=1 ; LOST BAG ; travel,box,trick,cloth ; poof@1.0 ; death act=spew n=8 d=3
+bagaglio_a_mano ; roll ; dash d=9 dist=25 kb=20 | bounce d=7 n=2 ; ROLLER BAG ; travel,box,vehicle ; click@1.3 ; -
+bagaglio_in_eccesso ; stomp ; meteor d=17 r=6 kb=40 ; OVERWEIGHT ; travel,heavy,box,big ; thud@0.6 ; -
+etichetta_bagaglio ; flip ; proj d=6 n=1 look=card sp=60 | hex st=glue stt=2.5 rg=25 ; TAGGED ; paper,travel,sticky ; slap@1.6 ; -
+avvolgi_bagagli ; spin ; mine d=4 n=1 r=6 st=glue stt=3.5 t=25 | zone z=glue r=5 t=12 ; SHRINK WRAP ; plastic,trap,travel ; swish@1.0 ; -
+dogana ; rock ; zone z=glue r=9 t=15 | pull rg=14 pw=40 st=slow stt=2 ; BORDER CHECK ; building,travel,police,trap ; unlock@0.8 ; -
+doganiere ; march ; summon n=1 hp=90 d=8 t=20 scale=1 atk=pull mv=march | hex st=glue stt=2 rg=20 ; NOTHING TO DECL ; human,police,travel ; beep@1.0 ; -
+duty_free ; tilt ; rain d=6 n=8 r=6 look=coin | drop amt=6 n=5 coin=1 ; SHOPPING SPREE ; travel,coin,gold,city ; coin@1.0 ; -
+valuta_straniera ; flip ; proj d=5 n=5 look=coin spr=30 sp=65 fx=gold ; FOREIGN COINS ; coin,gold,travel ; coin@1.5 ; -
+tabellone_partenze ; vibrate ; aura z=confuse r=12 t=12 | hex st=confuse stt=1.5 rg=20 ; FLAP BOARD ; screen,travel,tech ; click@1.0 ; -
+volo_in_ritardo ; sink ; aura z=gravity r=10 t=10 | roar r=10 st=slow stt=3 ; DELAYED ; clock,time,travel,sleep ; hover@0.5 ; -
+ultima_chiamata ; pulse ; roar r=14 st=stun stt=1 d=5 | ring n=8 look=note d=5 sp=40 ; LAST CALL ; sound,tech,travel,music ; ding2@1.2 ; -
+pista_atterraggio ; glide ; wave d=14 n=8 r=4 step=4 | meteor d=12 r=5 kb=40 ; RUNWAY CRASH ; vehicle,sky,travel,big ; skydrop@0.6 ; -
+decollo ; glide ; lift d=0 rg=0 t=2 up=40 | dash d=8 dist=40 sp=100 ; TAKEOFF ; vehicle,sky,fast,travel ; hover@0.9 ; -
+turbolenza ; shake ; aura z=wind r=12 t=8 | vortex r=10 t=2 pw=40 lift=20 d=3 ; BUMPY RIDE ; wind,cloud,sky,travel ; thunder@0.8 ; -
+posto_in_mezzo ; rock ; mine d=3 n=1 r=4 st=stun stt=3 t=30 ; MIDDLE SEAT ; furniture,trap,travel,funny ; thud@1.3 ; -
+tappi_orecchie ; bob ; shield amt=20 t=10 | buff stat=armor amt=0.5 t=10 ; NO HEARING ; small,sound,shield ; nocost@1.3 ; -
+conto_minibar ; drift ; drop_on d=13 r=4 rg=30 st=stun stt=1.2 | drain d=5 rg=20 k=1 ; MINIBAR BILL ; paper,coin,funny ; coin@0.7 ; -
+non_disturbare ; sway ; shield amt=50 t=8 | zone z=sleep r=6 t=8 self=1 ; DO NOT DISTURB ; sleep,house,shield ; shield@1.0 ; -
+colazione_buffet ; rock ; aura z=heal r=10 t=20 | spew n=8 d=0 heal=6 look=ball ; BREAKFAST BAR ; food,furniture,heal ; ding@1.1 ; -
+idromassaggio ; boil ; aura z=heal r=8 t=12 | ring n=10 look=bubble d=3 sp=25 ; BUBBLE TUB ; water,bubble,heal,hot ; splash@0.8 ; -
+racchettoni ; hop ; strike d=7 n=4 r=3 gap=0.25 | proj d=6 n=1 look=ball bounce=3 sp=60 ; BEACH RALLY ; sports,beach,ball,wood ; hit@1.4 ; -
+abbronzatura ; tilt ; buff stat=regen amt=5 t=12 | buff stat=power amt=1.2 t=12 ; SOLAR TAN ; sun,beach,hot,light ; shimmer@1.3 ; -
+scottatura ; jitter ; aura z=fire r=6 t=10 | buff stat=reflect amt=0.4 t=10 ; LOBSTER SKIN ; sun,hot,fire,body ; fire@1.4 ; -
+camicia_hawaiana ; dance ; aura z=confuse r=8 t=10 | hex st=blind stt=2 rg=18 ; ALOHA GLARE ; cloth,beach,party,pretty ; swish@1.4 ; -
+marsupio ; bob ; buff stat=speed amt=1.5 t=12 | drop amt=3 n=2 coin=1 ; HANDS FREE ; travel,leather,fast ; click@1.1 ; -
+animatore ; dance ; summon n=1 hp=70 d=5 t=20 scale=1 atk=roar mv=dance ; RESORT FUN ; human,party,dance,beach ; go@1.3 ; -
+acquagym ; bob ; aura z=water r=10 t=10 | buff stat=regen amt=3 t=10 ; AQUA AEROBICS ; water,sports,music ; splash@1.2 ; -
+bastoncini_trekking ; march ; strike d=8 n=2 r=3 gap=0.2 | dash d=6 dist=15 ; POLE JAB ; sports,metal,travel ; clank@1.5 ; -
+escursione ; march ; buff stat=speed amt=1.3 t=12 | buff stat=regen amt=3 t=12 | buff stat=jump amt=1.3 t=12 ; TRAIL WALKER ; travel,shoe,grass ; land@1.0 ; -
+scout ; march ; summon n=3 hp=35 d=5 t=20 scale=0.8 atk=hex mv=march | mine d=3 n=2 r=4 st=glue stt=2 t=20 ; KNOT SQUAD ; human,rope,kid,grass ; whoosh@1.4 ; -
+cestino_picnic ; sway ; heal amt=25 r=12 | spew n=5 d=0 heal=8 look=seed ; PICNIC TIME ; food,wood,grass,heal ; create@1.3 ; -
+skilift ; sway ; pull d=8 rg=30 pw=80 | dash d=5 dist=15 ; DRAG LIFT ; snow,metal,rope,cold ; metal@1.3 ; -
+skipass ; glide ; buff stat=speed amt=1.8 t=10 ; UNLIMITED RIDE ; paper,snow,fast ; unlock@1.4 ; trail z=ice
+ciaspole ; stomp ; buff stat=jump amt=1.5 t=12 | buff stat=armor amt=0.3 t=12 ; SNOWSHOE STEP ; snow,shoe,cold ; land@0.9 ; -
+valanga ; tumble ; wave d=15 n=8 r=5 look=ice step=4 | zone z=ice r=8 t=8 ; AVALANCHE ; snow,ice,cold,big ; quake@0.8 ; -
+bungee_jumping ; bounce ; lift d=0 rg=0 t=2 up=60 | leap d=12 r=6 ; BUNGEE DROP ; rope,jump,rubber,sports ; whoosh@0.8 ; -
+parapendio ; glide ; buff stat=jump amt=2.5 t=10 | drop_on d=10 r=5 rg=30 ; PARAGLIDE ; sky,wind,cloth,sports ; hover@1.1 ; -
+rafting ; bob ; dash d=10 dist=30 z=water kb=30 | spray d=4 n=6 look=water sp=45 ; RAPIDS RUN ; water,vehicle,sports,rubber ; splash@0.9 ; trail z=water
+uomo_in_mare ; bob ; mine d=5 n=1 r=5 st=stun stt=0.5 t=25 | push rg=8 pw=120 ; OVERBOARD ; sea,trap,rubber,water ; splash@0.7 ; -
+mal_di_mare ; wobble ; aura z=confuse r=9 t=10 | roar r=8 st=slow stt=2 ; SEASICK SWAY ; sea,poison,funny,travel ; body@0.9 ; -
+cena_del_capitano ; strut ; buff stat=armor amt=0.6 t=10 | heal amt=40 r=0 ; GALA FEAST ; food,cake,sea,party ; finale@0.9 ; -
+oblo ; roll ; shield amt=45 t=6 | buff stat=reflect amt=0.3 t=6 ; PORTHOLE ; glass,metal,sea,shield ; clank@0.9 ; -
+siamo_arrivati ; jitter ; aura z=confuse r=10 t=12 | hex st=confuse stt=1.5 rg=15 d=3 ; ARE WE THERE ; funny,travel,sound,kid ; beep@1.6 ; -
+area_di_servizio ; rock ; heal amt=30 r=0 | buff stat=speed amt=1.3 t=8 ; PIT STOP ; drink,food,vehicle,heal ; can@1.0 ; -
+ricalcolo_percorso ; tilt ; blink d=0 rg=30 | buff stat=speed amt=1.2 t=5 ; RECALCULATING ; tech,phone,screen,travel ; beep@1.2 ; -
+borsone ; tumble ; proj d=13 n=1 look=ball size=2 sp=45 kb=60 ; DUFFEL TOSS ; travel,cloth,heavy ; thud@1.0 ; -
+beauty_case ; wobble ; zone z=slip r=9 t=12 | spray d=3 n=6 look=bubble sp=30 ; SHAMPOO SPILL ; soap,trap,travel,clean ; splash@1.5 ; -
+adattatore_prese ; vibrate ; aura z=shock r=8 t=10 | chain d=7 n=3 rg=14 fx=shock ; WRONG PLUG ; electric,tech,shock,travel ; zap@1.0 ; -
+souvenir ; tumble ; bounce d=7 n=4 | proj d=5 n=1 look=ball bounce=4 sp=55 ; CHEAP TOWER ; metal,travel,funny,building ; clank@1.6 ; -
+portachiavi ; orbit ; strike d=8 n=2 r=4 gap=0.2 | spin d=6 r=4 t=2 ; KEYRING FLAIL ; metal,travel,small ; metal@1.6 ; -
+maglietta_souvenir ; sway ; shield amt=20 t=8 | buff stat=armor amt=0.3 t=8 ; I HEART SHIRT ; cloth,love,travel,funny ; shimmer@1.4 ; -
+foto_di_gruppo ; pulse ; nova d=6 r=10 st=freeze stt=1.5 fx=holy ; SAY CHEESE ; tech,light,funny ; click@1.0 ; -
+guida_tascabile ; glide ; proj d=10 n=1 look=card sp=70 | hex st=slow stt=1 rg=25 ; KNOW THE WAY ; book,paper,travel ; swish@1.2 ; -
+frasario ; flip ; aura z=confuse r=10 t=8 | roar r=8 st=confuse stt=1 ; WRONG WORDS ; book,funny,sound,school ; type@0.9 ; -
+audioguida ; rock ; buff stat=power amt=1.4 t=10 | buff stat=armor amt=0.3 t=10 ; KNOWLEDGE ; sound,tech,music,school ; beep@0.9 ; -
+comitiva_turisti ; march ; summon n=5 hp=25 d=4 t=18 scale=0.7 atk=dash mv=march | roar r=7 st=confuse stt=1 ; TOUR GROUP ; human,travel,city,funny ; go@1.1 ; -
+overbooking ; shake ; push rg=14 pw=100 | nova d=6 r=9 kb=60 ; FULLY BOOKED ; travel,sky,funny ; boom@1.1 ; -
+selfie_col_monumento ; tilt ; drop_on d=17 r=6 rg=25 st=stun stt=1 ; TOWER TOPPLE ; building,travel,phone,funny ; quake@0.9 ; -
+giro_del_mondo ; orbit ; vortex r=12 t=3 pw=70 lift=5 d=5 | pull rg=20 pw=60 ; WORLD SPIN ; planet,space,travel,gravity ; portal@0.8 ; -
+diario_di_viaggio ; flip ; heal amt=20 r=0 | shield amt=15 t=8 ; MEMORY LANE ; book,paper,travel,love ; shimmer@1.0 ; -
+foto_mossa ; jitter ; aura z=dark r=9 t=10 | buff stat=speed amt=1.2 t=6 ; BLURRY SHOT ; tech,trick,funny ; click@0.8 ; dodge n=1
+cittadini_in_fuga ; zigzag ; summon n=6 hp=15 d=3 t=12 scale=0.7 atk=dash mv=zigzag ; PANIC CROWD ; human,city,funny ; died@1.4 ; -
+giornalista_coraggiosa ; strut ; summon n=1 hp=60 d=5 t=20 scale=1 atk=hex mv=strut ; SCOOP FLASH ; human,hero,tech,light ; click@1.3 ; -
+giustiziere_mascherato ; creep ; summon n=1 hp=80 d=10 t=20 scale=1 atk=pull mv=creep ; NIGHT JUSTICE ; hero,dark,night,ninja ; swish@0.8 ; -
+eroina_del_mare ; swim ; summon n=1 hp=75 d=8 t=20 scale=1 atk=push mv=swim | spray d=5 n=5 look=water sp=50 ; TIDE HEROINE ; hero,sea,water,fish ; splash@1.3 ; -
+eroi_gemelli ; flip ; summon n=2 hp=55 d=8 t=20 scale=1 atk=leap mv=flip ; TWIN POWER ; hero,human,fire,ice ; punchFinal@1.2 ; -
+elasticita ; wobble ; strike d=12 n=1 r=4 | proj d=10 n=1 look=ball sp=90 kb=40 ; RUBBER PUNCH ; rubber,body,hero,funny ; punch@1.5 ; -
+braccio_elastico ; wobble ; pull d=8 rg=32 pw=90 st=stun stt=0.5 ; LONG GRAB ; rubber,body,hero ; whoosh@1.5 ; -
+sguardo_congelante ; levitate ; beam d=10 rg=26 w=1 fx=ice | hex st=freeze stt=1.5 rg=26 ; FROST GLARE ; ice,cold,magic,hero ; ice@0.9 ; -
+magnetismo ; orbit ; pull d=6 rg=24 pw=80 st=slow stt=1 | chain d=6 n=3 rg=12 fx=shock ; MAGNET FORCE ; magnet,metal,gravity,hero ; scifi@0.8 ; -
+intangibilita ; drift ; vanish t=5 | buff stat=armor amt=0.9 t=5 ; PHASE WALK ; ghost,trick,hero ; portal@1.4 ; -
+sdoppiamento ; twirl ; summon n=3 hp=30 d=5 t=15 scale=1 atk=proj mv=twirl ; TRIPLE ME ; hero,trick,magic ; poof@1.3 ; -
+super_riflessi ; jitter ; buff stat=reflect amt=0.9 t=5 | buff stat=speed amt=1.3 t=5 ; SLOW MO ; hero,fast,lightning,time ; zap@1.6 ; dodge n=1
+pugni_supersonici ; shake ; strike d=5 n=6 r=3 gap=0.08 ; SONIC FISTS ; hero,martial,fast,body ; punch@1.8 ; -
+raggi_dalle_mani ; levitate ; beam d=12 rg=24 w=4 | push rg=24 pw=60 ; PALM BLAST ; hero,light,laser,magic ; laser@0.9 ; -
+super_udito ; tilt ; strike d=7 n=4 r=3 gap=0.3 fx=sound | hex st=slow stt=1 rg=30 ; SUPER EARS ; hero,sound,body ; ding@1.6 ; -
+volo_supersonico ; glide ; dash d=12 dist=45 sp=120 kb=50 fx=wind | nova d=6 r=6 fx=sound ; SONIC BOOM ; hero,sky,fast,wind ; boom@1.0 ; -
+lancio_in_orbita ; pounce ; strike d=15 n=1 r=3 | lift d=6 rg=6 t=2 up=80 ; ORBIT PUNCH ; hero,space,martial,star ; punchFinal@1.0 ; -
+ricarica_solare ; levitate ; heal amt=30 r=0 | buff stat=power amt=1.3 t=8 ; SUN SHOWER ; sun,light,hero,heal ; heal@1.4 ; -
+pirocinesi ; pulse ; geyser d=15 r=4 up=40 look=flame fx=fire ; FIRE MIND ; fire,magic,hero,hot ; fire@0.8 ; -
+criocinesi ; drift ; mine d=7 n=3 r=4 st=freeze stt=2 t=25 ; FROST MINES ; ice,cold,magic,hero ; ice@1.1 ; -
+elettrocinesi ; hover ; chain d=12 n=3 rg=20 fx=shock ; THREE BOLTS ; electric,lightning,hero,magic ; thunder@1.2 ; -
+idrocinesi ; sway ; wave d=10 n=6 r=5 look=water step=4 | push rg=12 pw=50 ; WATER BEND ; water,magic,hero,sea ; splash@0.8 ; -
+geocinesi ; stomp ; wave d=13 n=7 r=3 step=4 fx=earth ; EARTH SPLIT ; earth,rock,magic,hero ; quake@0.7 ; -
+richiamo_animale ; strut ; summon n=3 hp=40 d=7 t=20 scale=0.9 atk=leap mv=gallop | roar r=8 st=stun stt=0.8 ; BEAST CALL ; animal,wolf,magic,hero ; whoosh@0.9 ; -
+bracciali_deviaproiettili ; spin ; buff stat=reflect amt=1 t=4 | shield amt=25 t=4 ; BULLET BRACERS ; metal,shield,hero,armor ; metal@1.4 ; -
+frecce_speciali ; tilt ; proj d=12 n=1 look=arrow sp=90 burst=1 fx=fire | lob d=8 n=1 r=4 look=arrow ; TRICK ARROW ; hero,bomb,wood ; shoot@1.0 ; -
+ali_meccaniche ; flap ; dash d=8 dist=30 sp=90 | proj d=5 n=4 look=nail spr=30 sp=70 ; STEEL WINGS ; metal,robot,sky,hero ; metal@1.1 ; -
+sparaschiuma ; shake ; spray d=4 n=8 look=bubble sp=45 | zone z=glue r=6 t=8 ; FOAM SPRAY ; gun,bubble,sticky,soap ; splash@1.4 ; -
+cambio_costume ; spin ; heal amt=25 r=0 | buff stat=power amt=1.3 t=8 | shield amt=15 t=8 ; COSTUME SWAP ; hero,cloth,city ; poof@1.1 ; -
+dischi_da_lancio ; spin ; proj d=9 n=3 look=star spr=20 sp=85 ; RAZOR DISCS ; hero,metal,knife,ninja ; slash@1.5 ; -
+salvataggio_eroico ; pounce ; heal amt=30 r=14 | shield amt=20 t=6 ; SAVE THE DAY ; hero,heal,love,holy ; victory@1.1 ; -
+ingresso_trionfale ; levitate ; blink d=10 rg=30 | nova d=10 r=8 kb=70 fx=holy ; GRAND ENTRANCE ; hero,light,party ; finale@1.2 ; -
+carica_eroica ; gallop ; dash d=13 dist=35 kb=60 | buff stat=armor amt=0.5 t=4 ; HERO CHARGE ; hero,cloth,fast ; lunge@1.0 ; -
+robot_scagnozzi ; vibrate ; summon n=4 hp=30 d=6 t=20 scale=0.7 atk=beam mv=march ; ROBO MINIONS ; robot,metal,villain,laser ; beep@0.9 ; -
+scagnozzi_in_tuta ; zigzag ; summon n=3 hp=40 d=6 t=20 scale=1 atk=dash mv=zigzag | roar r=6 st=slow stt=1 ; GOON SQUAD ; human,villain,funny ; punch@1.1 ; -
+barone_del_male ; strut ; summon n=1 hp=100 d=10 t=22 scale=1.1 atk=beam mv=strut | aura z=dark r=8 t=10 ; EVIL BARON ; villain,dark,human,laser ; laser@0.7 ; -
+mostro_mutante ; crawl ; summon n=1 hp=110 d=9 t=20 scale=1.3 atk=spray mv=crawl | zone z=poison r=6 t=10 ; MUTANT OOZE ; monster,poison,villain ; body@0.6 ; trail z=poison
+robot_distruttore ; stomp ; summon n=1 hp=180 d=12 t=20 scale=1.8 atk=meteor mv=stomp ; DOOM ROBOT ; robot,metal,big,villain ; quake@0.6 ; death act=nova d=12 r=8 fx=fire
+tentacoli_meccanici ; sway ; spin d=9 r=6 t=3 | strike d=7 n=4 r=5 gap=0.15 ; STEEL TENTACLE ; metal,robot,villain ; clank@1.0 ; -
+raggio_letale ; vibrate ; beam d=14 rg=30 w=2 fx=poison | nova d=8 r=4 fx=poison ; DOOM RAY ; laser,villain,tech,poison ; laser@0.6 ; -
+raggio_trasformante ; jitter ; proj d=7 n=1 look=laser sp=90 | hex st=confuse stt=2.5 rg=30 ; MUTATE ZAP ; laser,villain,magic,tech ; scifi@1.4 ; -
+raggio_paralizzante ; tilt ; proj d=6 n=1 look=bolt sp=95 | hex st=stun stt=2 rg=30 ; PARALYZE RAY ; laser,tech,electric ; zap@0.8 ; -
+trappola_mortale ; shake ; mine d=16 n=2 r=4 st=stun stt=1.5 t=30 ; GEAR TRAP ; trap,metal,villain ; clank@0.7 ; -
+pavimento_elettrificato ; vibrate ; mine d=8 n=3 r=4 st=stun stt=1 t=25 | zone z=shock r=6 t=12 ; SHOCK TILES ; electric,trap,shock ; zap@1.2 ; -
+muri_che_si_chiudono ; stomp ; pull d=14 rg=16 pw=100 st=stun stt=1 ; CRUSHING WALLS ; building,trap,heavy,villain ; quake@1.0 ; -
+gas_soporifero ; drift ; aura z=sleep r=10 t=10 | zone z=sleep r=8 t=10 ; SLEEPY GAS ; sleep,cloud,poison,villain ; hover@0.7 ; -
+scettro_del_dominio ; levitate ; strike d=12 n=1 r=4 st=blind stt=2 fx=dark ; DOMINION ORB ; magic,villain,king,dark ; orb@0.8 ; -
+pulsante_autodistruzione ; jitter ; nova d=18 r=12 kb=80 fx=fire ; BIG RED BUTTON ; bomb,tech,villain,explosive ; bigExplosion@0.9 ; death act=nova d=10 r=8 fx=fire
+conquista_del_mondo ; stomp ; buff stat=power amt=1.6 t=10 | buff stat=armor amt=0.5 t=10 | roar r=12 st=slow stt=2 ; WORLD DOMINION ; planet,villain,big,king ; bass@0.5 ; -
+evasione ; zigzag ; dash d=10 dist=30 kb=40 | vanish t=2 ; JAILBREAK ; trick,fast,villain ; unlock@1.2 ; -
+tradimento ; creep ; vanish t=2 d=14 r=3 | strike d=14 n=1 r=3 ; BACKSTAB ; knife,villain,dark,trick ; slash@0.9 ; -
+pipetta ; tilt ; proj d=5 n=5 look=goo sp=70 burst=1 fx=poison ; DROP DROP ; medical,glass,poison,school ; splash@1.8 ; -
+portaprovette ; shake ; proj d=6 n=5 look=bubble spr=35 sp=55 fx=poison ; TUBE FAN ; glass,school,poison,magic ; pop@1.2 ; -
+sodio ; zigzag ; lob d=12 n=1 r=5 look=ball fx=fire | nova d=10 r=6 fx=water ; SODIUM FIZZ ; explosive,water,school,bomb ; explosion@1.4 ; -
+azoto_liquido ; drift ; aura z=ice r=10 t=10 | zone z=ice r=8 t=10 ; NITRO FOG ; ice,cold,school,cloud ; ice@0.8 ; -
+catalizzatore ; vibrate ; buff stat=speed amt=1.5 t=8 | buff stat=power amt=1.4 t=8 ; CATALYST ; school,magic,glass ; shimmer@1.6 ; -
+cartina_tornasole ; flip ; aura z=confuse r=10 t=10 | hex st=confuse stt=1 rg=15 d=4 ; LITMUS TEST ; paper,school,trick ; ding@1.4 ; -
+idrogeno ; levitate ; lob d=14 n=1 r=7 look=bubble fx=fire | nova d=10 r=7 fx=fire ; HYDROGEN POP ; balloon,fire,explosive,school ; boom@1.2 ; -
+nitroglicerina ; jitter ; lob d=18 n=1 r=7 look=ball fx=fire z=fire zt=3 ; NITRO VIAL ; explosive,bomb,glass,fire ; bigExplosion@1.1 ; -
+acqua_regia ; boil ; proj d=8 n=2 look=goo sp=55 fx=poison | drop amt=4 n=4 coin=1 ; GOLD MELTER ; poison,gold,glass,school ; splash@1.0 ; -
+magnesio ; jitter ; aura z=fire r=6 t=8 | nova d=5 r=10 st=blind stt=2 fx=holy ; WHITE FLARE ; fire,light,metal,school ; shimmer@1.8 ; -
+uranio ; pulse ; aura z=poison r=10 t=12 | buff stat=power amt=1.4 t=12 ; GREEN GLOW ; rock,poison,crystal,light ; scifi@0.6 ; -
+cloro ; drift ; aura z=poison r=9 t=10 | hex st=blind stt=1.5 rg=12 ; POOL GAS ; poison,water,cloud,clean ; whoosh@0.8 ; -
+gallio ; sink ; zone z=slip r=8 t=15 | mine d=3 n=2 r=4 st=slow stt=2 t=20 ; MELT SPOON ; metal,trap,water ; splash@1.7 ; -
+piombo ; stomp ; proj d=14 n=1 look=ball size=1.5 sp=35 | hex st=slow stt=3 rg=25 ; LEAD WEIGHT ; metal,heavy,rock ; thud@0.5 ; -
+bismuto ; hop ; proj d=8 n=1 look=ball bounce=3 sp=60 fx=confuse ; RAINBOW STEPS ; crystal,metal,pretty ; ding2@1.5 ; -
+solfato_di_rame ; vibrate ; shield amt=40 t=12 | buff stat=reflect amt=0.3 t=12 ; BLUE CRYSTALS ; crystal,school,building ; ice@1.5 ; -
+gas_esilarante ; drift ; aura z=love r=10 t=10 | hex st=charm stt=2 rg=15 ; LAUGHING GAS ; cloud,funny,party ; pop@1.1 ; -
+molecola ; jitter ; proj d=6 n=3 look=ball bounce=3 spr=40 sp=55 ; PINBALL ATOMS ; school,ball,toy ; pop@1.4 ; -
+atomo ; orbit ; orbit d=7 n=3 r=4 look=ball t=8 | shield amt=25 t=8 ; NUCLEUS GUARD ; school,space,shield,electric ; scifi@1.2 ; -
+elettrone ; zigzag ; proj d=6 n=4 look=bolt sp=80 spr=30 fx=shock ; ELECTRON SWARM ; electric,school,fast,small ; zap@1.7 ; -
+fotone ; glide ; beam d=10 rg=40 w=1 fx=holy ; LIGHT SPEED ; light,fast,laser,space ; laser@1.6 ; -
+acceleratore_particelle ; orbit ; beam d=16 rg=35 w=2 fx=shock ; PARTICLE BEAM ; tech,laser,space,electric ; scifi@0.9 ; -
+fissione ; pulse ; lob d=10 n=2 r=4 look=ball fx=fire | spew n=6 d=5 heal=0 look=ball ; CHAIN SPLIT ; bomb,explosive,space,school ; bigExplosion@1.2 ; -
+centrifugatrice ; spin ; push rg=10 pw=90 st=confuse | spin d=7 r=5 t=3 ; SPIN CYCLE ; tech,school,metal ; spin@1.3 ; -
+cappa_aspirante ; vibrate ; pull rg=20 pw=70 | breath d=4 rg=10 fx=wind ; FUME SUCKER ; tech,wind,school ; whoosh@0.9 ; -
+fluido_non_newtoniano ; wobble ; zone z=mud r=8 t=15 | mine d=4 n=2 r=4 st=glue stt=2 t=20 ; OOBLECK PIT ; sticky,trap,school,funny ; slap@0.7 ; -
+ferrofluido ; boil ; aura z=gravity r=8 t=10 | pull rg=10 pw=50 | ring n=8 look=nail d=4 sp=35 ; SPIKY FLUID ; magnet,ink,dark,metal ; scifi@0.7 ; -
+aerogel ; float ; shield amt=45 t=10 ; FROZEN SMOKE ; cloud,shield,school,light ; shield@1.5 ; -
+grafene ; tilt ; buff stat=armor amt=0.7 t=12 ; CARBON SKIN ; tech,armor,shield ; metal@1.2 ; -
+superconduttore ; levitate ; buff stat=speed amt=1.7 t=8 | dash d=6 dist=25 z=slip ; QUANTUM GLIDE ; tech,magnet,ice,fast ; hover@1.3 ; trail z=slip
+crogiolo ; tilt ; rain d=8 n=10 r=6 look=flame | zone z=lava r=5 t=6 ; MOLTEN POUR ; metal,fire,hot ; fire@0.6 ; -
+camice ; strut ; buff stat=reflect amt=0.6 t=8 | buff stat=armor amt=0.2 t=8 ; LAB COAT ; cloth,school,clean ; swish@1.1 ; -
+tuta_hazmat ; waddle ; buff stat=armor amt=0.6 t=12 | shield amt=25 t=12 ; HAZMAT SEAL ; cloth,armor,poison ; shield@0.8 ; -
+poli_magnetici ; spin ; push rg=16 pw=110 | pull rg=16 pw=60 ; POLE FLIP ; magnet,metal,gravity ; scifi@1.1 ; -
+leva_archimede ; rock ; meteor d=18 r=7 kb=60 ; WORLD LEVER ; planet,wood,heavy,big ; quake@0.5 ; -
+inerzia ; roll ; dash d=14 dist=50 kb=70 ; UNSTOPPABLE ; ball,heavy,fast,gravity ; lunge@0.7 ; -
+attrito ; vibrate ; aura z=fire r=5 t=10 | buff stat=reflect amt=0.3 t=10 ; RUB SPARKS ; fire,hot,body ; fire2@1.6 ; -
+attrito_zero ; glide ; zone z=slip r=10 t=18 ; NO FRICTION ; oil,trap,slip,ice ; swish@0.8 ; -
+azione_reazione ; rock ; buff stat=reflect amt=1 t=5 | push rg=8 pw=60 ; EQUAL OPPOSITE ; shield,school,gravity ; shield@1.2 ; -
+condensatore ; vibrate ; nova d=16 r=9 st=stun stt=1 fx=shock ; DISCHARGE ; electric,tech,bomb,shock ; thunder@1.4 ; -
+dinamo ; roll ; aura z=shock r=6 t=12 | buff stat=speed amt=1.3 t=12 ; DYNAMO SPIN ; electric,tech,vehicle ; zap@1.1 ; trail z=shock
+prisma ; spin ; proj d=6 n=7 look=laser spr=50 sp=90 ; SPLIT LIGHT ; glass,light,crystal,laser ; laser@1.4 ; -
+fibra_ottica ; slither ; strike d=12 n=2 r=3 gap=0.15 fx=holy | beam d=6 rg=30 w=1 ; LIGHT WHIP ; light,tech,rope ; swish@1.7 ; -
+effetto_doppler ; zigzag ; aura z=sound r=9 t=10 | buff stat=speed amt=1.4 t=10 ; NEEE NOOO ; sound,fast,vehicle ; beep@0.7 ; trail z=sound
+risonanza ; vibrate ; strike d=13 n=1 r=6 st=stun stt=0.8 fx=sound | ring n=10 look=note d=4 sp=45 ; SHATTER NOTE ; sound,glass,music ; ding@0.9 ; -
+zero_assoluto ; levitate ; nova d=8 r=12 st=freeze stt=2.5 fx=ice | aura z=ice r=10 t=8 ; MINUS 273 ; ice,cold,school,crystal ; ice@0.6 ; -
+ebollizione ; boil ; aura z=lava r=8 t=8 | geyser d=8 r=3 up=25 look=bubble fx=water ; BOILING POINT ; water,hot,fire,school ; splash@0.6 ; -
+giroscopio ; twirl ; buff stat=armor amt=0.5 t=10 | shield amt=20 t=10 ; GYRO BALANCE ; toy,metal,tech ; spin@1.5 ; -
+principio_archimede ; bounce ; buff stat=jump amt=2 t=10 | heal amt=10 r=10 ; BUOYANCY ; water,school,jump ; splash@1.8 ; -
+sismografo ; jitter ; wave d=11 n=7 r=4 step=4 fx=earth | strike d=6 n=3 r=4 gap=0.4 ; QUAKE READING ; tech,earth,screen,school ; quake@1.3 ; -
+big_bang ; pulse ; nova d=18 r=14 kb=90 fx=fire | spew n=10 d=4 heal=0 look=star ; BIG BANG ; space,star,explosive,sun ; bigExplosion@0.6 ; -
+emmeciquadro ; pulse ; beam d=17 rg=32 w=5 fx=holy ; MASS ENERGY ; school,space,light,laser ; laser@0.5 ; -
+quark ; orbit ; summon n=3 hp=20 d=4 t=15 scale=0.4 atk=proj mv=orbit ; QUARK TRIO ; space,small,electric,school ; shimmer@1.7 ; -
+risonanza_magnetica ; roll ; vortex r=12 t=3 pw=80 lift=0 d=5 | pull rg=18 pw=70 ; MRI MAGNET ; magnet,medical,tech,metal ; scifi@0.5 ; -
+mitosi ; wobble ; summon n=4 hp=20 d=4 t=18 scale=0.6 atk=bounce mv=wobble ; CELL SPLIT ; body,school,small,sticky ; pop@1.3 ; death act=summon n=2 hp=15 d=3 t=10 scale=0.4
+ameba ; crawl ; summon n=1 hp=90 d=6 t=20 scale=1.2 atk=pull mv=creep | pull rg=12 pw=40 ; PSEUDOPOD ; sticky,school,monster ; slap@0.8 ; trail z=sticky
+batterio ; wobble ; summon n=6 hp=12 d=3 t=15 scale=0.4 atk=hex mv=jitter | zone z=poison r=5 t=8 ; BACILLI SWARM ; poison,small,school,dirty ; pop@1.9 ; -
+germi ; drift ; proj d=5 n=4 look=goo sp=50 fx=poison | hex st=slow stt=1 rg=25 ; GERM SEEKERS ; poison,dirty,small ; pop@1.6 ; -
+influenza ; float ; zone z=poison r=9 t=15 | aura z=poison r=6 t=10 ; FLU CLOUD ; poison,body,cold,medical ; body@1.2 ; -
+anticorpi ; hover ; summon n=3 hp=30 d=6 t=20 scale=0.6 atk=dash mv=float ; WHITE CELLS ; body,medical,heal,small ; ding@1.2 ; -
+globuli_rossi ; roll ; buff stat=regen amt=4 t=12 | heal amt=12 r=12 ; OXYGEN RUSH ; body,medical,heal ; heal@1.3 ; -
+enzima ; shake ; spray d=6 n=6 look=goo sp=50 | hex st=slow stt=1.5 rg=15 ; DIGEST SPRAY ; body,school,poison ; splash@1.3 ; -
+osmosi ; pulse ; drain d=6 rg=10 k=1 | aura z=heal r=6 t=8 self=1 ; MEMBRANE SIP ; bubble,water,drain,school ; orb@1.0 ; -
+neurone ; vibrate ; beam d=9 rg=25 w=1 fx=shock | hex st=confuse stt=1.5 rg=25 ; SYNAPSE ZAP ; body,electric,brain,school ; zap@1.3 ; -
+cervello_barattolo ; boil ; proj d=6 n=1 look=bolt sp=60 | hex st=confuse stt=2 rg=30 ; JAR BRAIN ; body,glass,monster,magic ; scifi@1.0 ; -
+dna ; twirl ; strike d=9 n=2 r=4 gap=0.2 | spin d=5 r=4 t=2 ; DOUBLE HELIX ; school,body,rope ; swish@1.3 ; -
+cromosoma ; spin ; boomerang look=star d=12 ; X RANG ; school,body,trick ; swish@1.6 ; -
+fotosintesi ; sway ; heal amt=8 r=0 | buff stat=regen amt=6 t=12 ; CHLOROPHYLL ; plant,sun,heal,grass ; shimmer@1.2 ; -
+evoluzione ; stomp ; buff stat=power amt=1.5 t=10 | buff stat=armor amt=0.4 t=10 | heal amt=15 r=0 ; EVOLVE ; monkey,human,big,strong ; punchFinal@0.9 ; -
+tardigrado ; crawl ; summon n=1 hp=200 d=5 t=25 scale=0.8 atk=nova mv=crawl | shield amt=30 t=10 ; WATER BEAR ; bug,small,cute,armor ; land@1.5 ; tough k=1.3
+manichino_anatomico ; wobble ; summon n=1 hp=120 d=3 t=20 scale=1 atk=roar mv=wobble | shield amt=20 t=8 ; ORGAN DUMMY ; body,medical,school,funny ; body@1.0 ; -
+ibrido ; pounce ; summon n=1 hp=110 d=11 t=20 scale=1.3 atk=leap mv=pounce ; LAB CHIMERA ; monster,animal,poison,school ; body@0.7 ; -
+ogm ; sway ; summon n=1 hp=100 d=10 t=20 scale=1.3 atk=strike mv=sway ; MUTANT TOMATO ; plant,monster,food,fruit ; slap@0.6 ; -
+adrenalina ; jitter ; rage amt=1.6 t=8 | buff stat=speed amt=1.5 t=8 ; ADRENALINE ; medical,fast,body,heart ; go@1.6 ; -
+penicillina ; pulse ; heal amt=28 r=0 | buff stat=regen amt=3 t=10 ; MOLD CURE ; medical,heal,plant ; heal@1.1 ; -
+ingranaggio ; roll ; proj d=10 n=1 look=star sp=50 bounce=2 | wave d=6 n=4 r=3 step=3 ; COG ROLL ; metal,tool,machine ; clank@1.2 ; -
+pistone ; stomp ; push d=14 rg=8 pw=130 ; PISTON PUNCH ; metal,machine,heavy,tool ; punchFinal@0.7 ; -
+razzo_ad_acqua ; hop ; proj d=11 n=1 look=rocket sp=75 fx=water | zone z=water r=5 t=6 ; BOTTLE ROCKET ; water,plastic,school ; whoosh@1.6 ; -
+riflesso_condizionato ; gallop ; summon n=2 hp=45 d=7 t=18 scale=0.9 atk=leap mv=gallop | ring n=6 look=note d=3 sp=35 ; DINNER BELL ; dog,animal,school,sound ; ding2@1.5 ; -
+ornitottero ; flap ; dash d=8 dist=30 sp=70 | drop_on d=10 r=5 rg=25 ; PEDAL FLIGHT ; wood,sky,vehicle,funny ; hover@0.8 ; -
+eolipila ; spin ; ring n=8 look=water d=6 sp=45 | aura z=fire r=5 t=8 ; STEAM SPIN ; metal,hot,water,tech ; whoosh@1.1 ; -
+elettrodo ; vibrate ; strike d=14 n=1 r=3 st=stun stt=1.2 fx=shock | chain d=6 n=2 rg=10 fx=shock ; CLAMP SHOCK ; electric,tool,metal,shock ; zap@0.9 ; -
+laboratorio_segreto ; vibrate ; shield amt=60 t=10 | zone z=heal r=6 t=12 self=1 ; SECRET LAB ; building,tech,school,armor ; unlock@0.9 ; -
+robot_laboratorio ; hover ; summon n=1 hp=60 d=3 t=25 scale=0.7 atk=heal mv=hover | heal amt=15 r=8 ; ROBO MEDIC ; robot,medical,heal,tech ; beep@1.4 ; -
+raggio_invecchiante ; wobble ; proj d=7 n=1 look=laser sp=70 | hex st=sleep stt=2 rg=30 ; AGE RAY ; laser,time,clock,tech ; scifi@0.6 ; -
+contatore_geiger ; jitter ; aura z=poison r=10 t=15 | ring n=6 look=bolt d=4 sp=40 ; TICK TICK ; tech,poison,sound ; click@1.6 ; -
+tubo_neon ; spin ; strike d=11 n=1 r=4 st=blind stt=1.8 fx=holy ; NEON SMASH ; light,glass,party,city ; laser@1.2 ; -
+pinza_crogiolo ; peck ; strike d=8 n=2 r=3 gap=0.3 fx=fire ; HOT PINCH ; tool,metal,hot,school ; clank@1.7 ; -
+ucci_ucci ; stomp ; roar r=13 st=stun stt=1.2 d=6 | push rg=12 pw=70 ; FEE FI FO FUM ; monster,big,sound,funny ; bass@0.5 ; -
+sassolini_bianchi ; hop ; proj d=6 n=3 look=star spr=15 sp=65 fx=holy ; MOON PEBBLES ; rock,moon,night,light ; ding@1.7 ; -
+pettine_avvelenato ; sway ; strike d=9 n=2 r=3 gap=0.25 st=slow stt=2 fx=poison ; CURSED COMB ; poison,magic,pretty,halloween ; slash@1.3 ; -
+sette_nani ; march ; summon n=7 hp=20 d=4 t=20 scale=0.5 atk=strike mv=march | drop amt=4 n=3 coin=1 ; HEIGH HO ; human,small,tool,rock ; clank@1.6 ; -
+ago_del_fuso ; creep ; strike d=8 n=1 r=3 st=sleep stt=3 fx=sleep ; SPINDLE PRICK ; magic,sleep,needle ; slash@1.8 ; -
+bella_addormentata ; float ; shield amt=50 t=6 | heal amt=35 r=0 ; ENCHANTED NAP ; sleep,magic,pretty,furniture ; shimmer@0.8 ; -
+tre_porcellini ; waddle ; summon n=3 hp=40 d=6 t=20 scale=0.7 atk=dash mv=waddle ; PIGGY TRIO ; animal,farm,cute,building ; slap@1.3 ; -
+cappuccetto_rosso ; hop ; buff stat=speed amt=1.6 t=10 ; RED HOOD RUN ; cloth,fast,wolf ; whoosh@1.3 ; dodge n=1
+denti_grandi ; pounce ; strike d=14 n=1 r=3 | drain d=6 rg=6 k=1 ; BIG TEETH ; wolf,monster,bone,animal ; slash@0.7 ; -
+pollicino ; hop ; vanish t=4 | buff stat=speed amt=1.4 t=8 ; TOM THUMB ; small,human,trick ; pop@1.8 ; dodge n=1
+tre_orsi ; stomp ; summon n=3 hp=60 d=8 t=20 scale=1 atk=roar mv=stomp | roar r=10 st=stun stt=1 ; BEAR FAMILY ; bear,animal,big,fur ; bass@0.8 ; -
+pappa_d_avena ; wobble ; proj d=8 n=1 look=goo sp=50 fx=fire | hex st=blind stt=1.5 rg=25 ; TOO HOT ; food,hot,bear ; splash@1.2 ; -
+scarpette_rosse ; dance ; buff stat=speed amt=1.9 t=8 | aura z=confuse r=5 t=8 ; DANCING SHOES ; shoe,dance,magic,fast ; swish@1.6 ; trail z=love
+naso_che_si_allunga ; tilt ; strike d=15 n=1 r=2 | beam d=8 rg=18 w=1 fx=earth ; LIAR NOSE ; wood,trick,toy,funny ; swing@1.4 ; -
+burattino_di_legno ; jitter ; summon n=1 hp=60 d=7 t=20 scale=0.8 atk=leap mv=jitter ; LIVING PUPPET ; wood,toy,trick ; click@1.2 ; -
+apriti_sesamo ; rock ; push d=8 rg=14 pw=120 | strike d=6 n=1 r=5 fx=earth ; OPEN SESAME ; magic,rock,door,sand ; unlock@0.7 ; -
+quaranta_ladroni ; creep ; summon n=4 hp=35 d=6 t=20 scale=0.9 atk=drain mv=creep | vanish t=2 ; THIEF BAND ; human,sand,villain,coin ; swish@1.0 ; -
+giare_dei_ladroni ; rock ; mine d=10 n=3 r=4 st=stun stt=1 t=25 | summon n=1 hp=30 d=6 t=12 scale=0.8 atk=strike mv=creep ; JAR SURPRISE ; trap,sand,trick,oil ; poof@0.9 ; -
+pagnotta_fuggitiva ; roll ; bounce d=8 n=3 | proj d=10 n=1 look=ball sp=50 bounce=3 kb=30 ; RUNAWAY BUN ; bread,food,ball,funny ; pop@1.4 ; -
+domovoi ; waddle ; summon n=1 hp=50 d=4 t=25 scale=0.6 atk=heal mv=waddle | heal amt=12 r=8 ; HEARTH SPIRIT ; magic,house,heal,small ; shimmer@1.3 ; -
+leshy ; sway ; aura z=confuse r=14 t=12 | summon n=2 hp=30 d=5 t=12 scale=0.7 atk=pull mv=creep ; FOREST LORD ; plant,tree,magic,monster ; manifest@0.6 ; -
+ninfa_dell_acqua ; swim ; summon n=1 hp=60 d=9 t=20 scale=1 atk=geyser mv=float | heal amt=10 r=8 ; LAKE NYMPH ; water,magic,pretty ; splash@1.5 ; -
+tomte ; bob ; summon n=2 hp=45 d=7 t=20 scale=0.6 atk=leap mv=march ; FARM GNOMES ; farm,small,hat,magic ; punch@1.5 ; -
+coboldo ; scuttle ; summon n=3 hp=25 d=5 t=15 scale=0.6 atk=lob mv=scuttle ; FUSE KOBOLDS ; monster,bomb,rock,small ; explosion@1.6 ; death act=nova d=6 r=4 fx=fire
+krampus ; stomp ; summon n=1 hp=130 d=10 t=20 scale=1.3 atk=pull mv=stomp | pull rg=15 pw=60 ; CHAIN DEVIL ; monster,santa,dark,halloween ; metal@0.6 ; -
+tatzelwurm ; slither ; summon n=1 hp=70 d=9 t=20 scale=1 atk=leap mv=slither ; ALPINE WORM ; reptile,rock,snow,monster ; slap@0.9 ; -
+jackalope ; hop ; summon n=1 hp=55 d=9 t=20 scale=0.8 atk=dash mv=hop | leap d=8 r=4 ; HORN HARE ; animal,cute,trick,fast ; punch@1.6 ; -
+coccatrice ; strut ; summon n=1 hp=70 d=6 t=20 scale=0.9 atk=hex mv=strut | hex st=freeze stt=2 rg=20 ; STONE GLARE ; bird,snake,monster,rock ; quake@1.6 ; -
+tarasca ; stomp ; summon n=1 hp=200 d=12 t=22 scale=1.7 atk=nova mv=stomp | shield amt=40 t=10 ; SHELL DRAGON ; dragon,reptile,big,armor ; quake@0.5 ; tough k=1.3
+musicanti_di_brema ; march ; roar r=12 st=stun stt=1 d=5 | ring n=12 look=note d=4 sp=40 ; ANIMAL CHOIR ; music,animal,sound,farm ; bass@1.1 ; -
+sette_corvi ; flap ; summon n=7 hp=15 d=4 t=15 scale=0.5 atk=drop_on mv=flap ; RAVEN DIVE ; bird,dark,magic ; whoosh@1.7 ; -
+tre_capretti ; gallop ; summon n=3 hp=40 d=8 t=20 scale=0.7 atk=dash mv=pounce | push rg=8 pw=70 ; GOAT RAM ; animal,farm,horn ; thud@1.3 ; -
+ratti_di_hamelin ; scuttle ; summon n=6 hp=15 d=4 t=15 scale=0.5 atk=strike mv=scuttle | aura z=sound r=6 t=8 ; RAT PACK ; mouse,animal,music,dirty ; pop@1.7 ; -
+selkie ; swim ; summon n=1 hp=70 d=8 t=20 scale=1 atk=dash mv=swim | dash d=8 dist=20 ; SEAL MAIDEN ; sea,magic,animal,water ; splash@1.1 ; -
+munaciello ; creep ; summon n=1 hp=40 d=4 t=20 scale=0.5 atk=drain mv=zigzag | drop amt=5 n=3 coin=1 ; LITTLE MONK ; ghost,coin,trick,magic ; coin@1.8 ; -
+mazzamurello ; jitter ; aura z=sound r=10 t=10 | strike d=7 n=3 r=4 gap=0.5 ; KNOCK KNOCK ; ghost,hammer,sound,trick ; hit@1.1 ; -
+colapesce ; swim ; buff stat=armor amt=0.6 t=10 | wave d=10 n=6 r=5 look=water step=4 ; ISLAND BEARER ; sea,fish,hero,water ; splash@0.7 ; trail z=water
+yuki_onna ; drift ; beam d=10 rg=28 w=3 fx=ice | zone z=ice r=6 t=8 ; SNOW BREATH ; snow,ice,ghost,cold ; ice@1.2 ; -
+rokurokubi ; sway ; strike d=14 n=1 r=4 | pull rg=20 pw=50 ; LONG NECK ; ghost,monster,funny ; punch@0.9 ; -
+kodama ; float ; summon n=4 hp=20 d=3 t=18 scale=0.5 atk=roar mv=float ; TREE ECHO ; tree,ghost,plant,sound ; ding2@1.8 ; -
+nurikabe ; stomp ; shield amt=70 t=10 | push rg=8 pw=60 ; LIVING WALL ; building,rock,ghost ; thud@0.6 ; -
+ittan_momen ; glide ; mine d=5 n=1 r=5 st=blind stt=3 t=25 ; CLOTH WRAP ; cloth,ghost,trap,wind ; swish@1.2 ; -
+noppera_bo ; drift ; aura z=dark r=9 t=10 | roar r=8 st=stun stt=1.5 ; NO FACE ; ghost,halloween,dark ; died@0.9 ; -
+bakeneko ; pounce ; strike d=9 n=2 r=3 gap=0.2 fx=fire | blink d=6 rg=18 ; TWIN TAIL CLAW ; cat,fire,ghost,magic ; slash@1.5 ; -
+jorogumo ; creep ; mine d=6 n=3 r=4 st=glue stt=2.5 t=25 | zone z=poison r=4 t=10 ; GOLD WEB ; spider,bug,poison,sticky ; slap@1.1 ; -
+nian ; gallop ; summon n=1 hp=140 d=11 t=20 scale=1.4 atk=roar mv=gallop | nova d=8 r=7 fx=fire ; NEW YEAR BEAST ; monster,fire,party,animal ; boom@0.8 ; -
+jiangshi ; hop ; summon n=2 hp=50 d=7 t=20 scale=1 atk=leap mv=hop | roar r=6 st=freeze stt=1 ; HOPPING DEAD ; undead,halloween,jump ; land@0.8 ; -
+rakshasa ; stomp ; summon n=1 hp=160 d=12 t=20 scale=1.6 atk=spin mv=stomp | spin d=8 r=6 t=2 ; MANY ARMS ; monster,dark,big,magic ; punchFinal@0.6 ; -
+simurgh ; flap ; summon n=1 hp=80 d=5 t=25 scale=1.2 atk=heal mv=flap | heal amt=20 r=10 ; SAGE FEATHER ; bird,heal,magic,sky ; heal@1.2 ; -
+saci ; spin ; vortex r=10 t=3 pw=50 lift=20 d=4 | hex st=confuse stt=1.5 rg=12 ; WHIRL IMP ; wind,magic,trick ; whoosh@1.8 ; -
+curupira ; zigzag ; dash d=9 dist=30 kb=20 | aura z=confuse r=6 t=6 ; BACKWARD FEET ; plant,magic,trick,fast ; dash@1.0 ; trail z=confuse
+boitata ; slither ; summon n=1 hp=75 d=9 t=20 scale=1.2 atk=breath mv=slither | breath d=8 rg=10 z=fire fx=fire ; FIRE SERPENT ; snake,fire,magic,plant ; fire@0.8 ; trail z=fire
+alebrije ; dance ; summon n=3 hp=40 d=7 t=20 scale=0.8 atk=proj mv=dance | spew n=6 d=3 heal=0 look=star ; COLOR BEASTS ; art,paint,magic,animal ; manifest@1.4 ; -
+cadejo ; creep ; summon n=1 hp=100 d=9 t=22 scale=1.2 atk=leap mv=creep | shield amt=20 t=8 ; GHOST HOUND ; dog,ghost,night,holy ; hit@0.8 ; -
+anansi ; scuttle ; summon n=1 hp=60 d=6 t=20 scale=0.9 atk=mine mv=scuttle | mine d=3 n=3 r=4 st=glue stt=2 t=20 ; STORY SPIDER ; spider,trick,book,sticky ; click@0.9 ; -
+bunyip ; swim ; summon n=1 hp=120 d=10 t=20 scale=1.3 atk=pull mv=swim | pull rg=15 pw=60 ; SWAMP GRAB ; monster,water,reptile,mud ; splash@0.5 ; -
+excalibur ; hover ; strike d=17 n=1 r=5 fx=holy | wave d=8 n=4 r=3 step=4 ; HOLY SWORD ; sword,holy,king,knight ; slash@0.8 ; -
+santo_graal ; hover ; heal amt=40 r=14 | buff stat=regen amt=3 t=10 ; SACRED CUP ; holy,gold,heal,king ; victory@0.9 ; -
+vissero_felici ; levitate ; shield amt=40 t=8 | heal amt=15 r=14 ; HAPPY ENDING ; love,book,holy,shield ; finale@1.3 ; -
+hard_disk ; roll ; dash d=11 dist=25 kb=40 | proj d=8 n=1 look=ball sp=55 ; DISK SPIN ; tech,metal,box ; spin@0.9 ; -
+floppy ; glide ; proj d=10 n=1 look=card sp=85 ; FLOPPY STAR ; tech,plastic,ninja ; swish@1.8 ; -
+cd_rom ; glide ; boomerang look=coin d=9 | hex st=blind stt=1.5 rg=20 ; RAINBOW DISC ; tech,plastic,light,music ; shimmer@1.6 ; -
+vassoio_cd ; jitter ; strike d=11 n=1 r=3 | push rg=6 pw=80 ; TRAY PUNCH ; tech,box,funny ; click@0.8 ; -
+scheda_video ; vibrate ; beam d=13 rg=26 w=2 fx=fire | aura z=fire r=4 t=6 ; MAX GRAPHICS ; tech,hot,screen,laser ; laser@1.1 ; -
+surriscaldamento ; vibrate ; rage amt=1.4 t=10 | aura z=fire r=7 t=10 ; OVERHEAT ; tech,fire,hot ; fire2@0.8 ; trail z=fire
+supercomputer ; pulse ; buff stat=armor amt=0.6 t=12 | buff stat=power amt=1.4 t=12 | chain d=8 n=4 rg=20 fx=shock ; MEGA BRAIN ; tech,robot,metal,big ; scifi@0.8 ; -
+webcam ; tilt ; beam d=7 rg=30 w=1 | hex st=slow stt=1 rg=30 ; RED EYE CAM ; tech,screen,phone ; beep@1.5 ; -
+groviglio_cavi ; creep ; mine d=4 n=3 r=4 st=glue stt=2 t=25 | zone z=shock r=4 t=10 ; CABLE TANGLE ; tech,rope,trap,electric ; zap@0.7 ; -
+luci_rgb ; pulse ; buff stat=power amt=1.4 t=10 | aura z=confuse r=8 t=10 ; RGB MODE ; light,tech,party ; shimmer@1.9 ; -
+tasto_accensione ; pulse ; buff stat=power amt=1.7 t=8 ; POWER ON ; tech,electric,light ; unlock@1.5 ; -
+click ; peck ; proj d=7 n=2 look=bullet sp=95 burst=1 ; DOUBLE CLICK ; tech,mouse,screen ; click@1.4 ; -
+barra_spaziatrice ; bounce ; leap d=10 r=5 flip=1 | buff stat=jump amt=2.5 t=8 ; SPACE JUMP ; tech,jump,game ; type@0.8 ; -
+ctrl_z ; tilt ; buff stat=reflect amt=0.8 t=5 | heal amt=15 r=0 ; UNDO ; tech,time,shield,game ; portal@1.6 ; -
+copia_incolla ; flip ; proj d=6 n=2 look=card sp=70 burst=1 | mimic d=6 rg=25 stt=2 ; COPY PASTE ; tech,paper,trick ; type@1.3 ; -
+seleziona_tutto ; pulse ; strike d=8 n=5 r=3 gap=0.1 ; SELECT ALL ; tech,screen,game ; ding@1.0 ; -
+tasto_canc ; tilt ; beam d=14 rg=24 w=3 fx=dark ; DELETE ; tech,school,dark ; laser@1.3 ; -
+trascina_rilascia ; drift ; drop_on d=16 r=6 rg=30 st=stun stt=1 ; DRAG DROP ; tech,screen,heavy ; thud@1.1 ; -
+alt_f4 ; shake ; nova d=10 r=8 kb=90 fx=dark ; ALT F4 ; tech,screen,trick,game ; ko@1.0 ; -
+termina_processo ; jitter ; strike d=18 n=1 r=4 st=stun stt=1 ; END TASK ; tech,screen,strong ; punchFinal@1.1 ; -
+caps_lock ; shake ; roar r=11 d=5 | push rg=13 pw=100 ; ALL CAPS ; tech,sound,funny ; bass@0.9 ; -
+aggiorna_pagina ; spin ; buff stat=regen amt=5 t=10 | heal amt=12 r=0 ; F5 REFRESH ; tech,screen,heal ; portal@1.2 ; -
+zoom_avanti ; pulse ; buff stat=power amt=1.4 t=10 | buff stat=armor amt=0.5 t=10 ; ZOOM IN ; tech,big,screen ; whoosh@0.6 ; -
+zoom_indietro ; sink ; vanish t=3 | buff stat=speed amt=1.6 t=8 ; ZOOM OUT ; tech,small,screen ; whoosh@1.9 ; dodge n=1
+touchscreen ; tilt ; strike d=12 n=2 r=3 gap=0.4 ; TAP TAP ; tech,screen,phone ; click@1.7 ; -
+swipe ; sway ; spin d=11 r=7 t=1 | push rg=10 pw=80 ; SWIPE ; tech,phone,body ; swish@1.0 ; -
+cursore ; glide ; drop_on d=11 r=3 rg=35 | strike d=6 n=1 r=2 ; POINTER ; tech,mouse,screen ; click@1.1 ; -
+cartella_zip ; pulse ; pull d=8 rg=14 pw=80 st=slow stt=2 ; COMPRESS ; tech,box,trick ; can@1.4 ; -
+screenshot ; rock ; nova d=5 r=10 st=freeze stt=1.8 fx=ice ; PRINT SCREEN ; tech,screen,phone,light ; click@0.9 ; -
+hotspot ; pulse ; aura z=heal r=10 t=15 | buff stat=speed amt=1.2 t=10 ; SHARE SIGNAL ; wifi,phone,tech,heal ; ding@1.5 ; -
+banda_larga ; glide ; dash d=11 dist=45 sp=130 fx=shock | chain d=6 n=3 rg=12 fx=shock ; FIBER DASH ; tech,wifi,fast,light ; zap@1.5 ; trail z=shock
+connessione_persa ; jitter ; aura z=ice r=9 t=8 | nova d=4 r=9 st=freeze stt=2 ; OFFLINE ; wifi,tech,phone ; nocost@0.8 ; -
+link ; hover ; blink d=8 rg=40 ; HYPERLINK ; tech,wifi,trick ; portal@1.3 ; -
+vpn ; hover ; vanish t=5 | buff stat=armor amt=0.7 t=6 ; HIDDEN IP ; tech,wifi,ghost,trick ; portal@0.9 ; -
