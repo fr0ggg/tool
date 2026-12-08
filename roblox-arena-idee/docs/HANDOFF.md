@@ -122,8 +122,8 @@ come sopra: creature che si allontanano, armi, coppie già prese da una combo pr
   `parole ; movimento ; azioni ; TITOLO ; etichette ; suono@intonazione ; passive`) + regole per tipo +
   `mano*.txt` (letti in ordine di nome, l'ultimo vince): `mano_1..4` (1692 righe), `mano_c1..c8` (3258 voci nuove
   scritte a mano, ognuna con eventi di scena legati all'oggetto), `mano_e1..e4` (le 1691 voci vecchie arricchite con
-  eventi di scena, intro, voci), `mano_v_eventi` (virus, antivirus, glitch, hacker). Oggi: 4409 voci a mano, 544 da
-  concetto; titoli tutti diversi. Il generatore corregge anche `atk=` degli aiutanti (nomi di azione -> tipo valido). Il generatore garantisce che nessuna voce abbia la
+  eventi di scena, intro, voci), `mano_v_eventi` (virus, antivirus, glitch, hacker). Oggi: tutte le 4953 voci scritte a mano
+  (nessuna da concetto); titoli tutti diversi. Il generatore corregge anche `atk=` degli aiutanti (nomi di azione -> tipo valido). Il generatore garantisce che nessuna voce abbia la
   stessa firma visibile di un'altra (aggiunge varianti) e valida azioni/suoni/aspetti contro il codice.
   Le voci nuove dell'archivio: rilanciare genera.py (prende tutto da `Shared/Archivio/Oggetti`).
 - Client `Fx3.luau`: effetto "sfx" (suoni anche a strati: `laser@1.3+zap2@0.8`) e 26 suoni in più nella tabella.
