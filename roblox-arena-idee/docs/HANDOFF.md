@@ -92,5 +92,10 @@ lettura fallisce non sovrascrive. Senza DataStore (Studio senza API, sim, bot) r
 UI: in alto a sinistra monete + SHOP + DIARY con pannelli. Test: `node tools/sim/pvp.js --shop`.
 Non provato in Studio (in Studio serve "Enable Studio Access to API Services" per il DataStore).
 
+## Firme v2
+20 firme in più (50 in tutto), vedi DESIGN_PVP "Firme v2". Nuovi agganci in `Core.luau`: `u.parryUntil`
+(parata) e `u.sleepBonus` (danni extra a chi dorme). Test: `pvp.js --all --sigs [--per 10] [--only id,...]`;
+`Signatures.fired` conta le firme che non fanno danni. Non provato in Studio.
+
 ## Prossimo passo
 Rifinitura (bilanciamento firme, più firme per voci popolari).

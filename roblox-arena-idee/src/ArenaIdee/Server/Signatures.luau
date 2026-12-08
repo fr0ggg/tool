@@ -1,5 +1,5 @@
 --[[
-	SIGNATURES (firme): un tocco unico per le 30 parole piu' scritte, fatto solo combinando
+	SIGNATURES (firme): un tocco unico per le 50 parole piu' scritte, fatto solo combinando
 	i comportamenti che esistono gia' (proiettili, esplosioni, spinte, stati, scatti).
 	Lista giudicata dal critico (vedi docs/DESIGN_PVP.md, "Firme v1").
 
@@ -27,6 +27,10 @@ Signatures.SIG = SIG
 local CAP = 60
 Signatures.stats = {} -- danni fatti dalle firme, per voce (per i test)
 Signatures.uses = {} -- usi delle armi con firma (per i test)
+Signatures.fired = {} -- firme senza danni che sono scattate (per i test)
+local function mark(id)
+	Signatures.fired[id] = (Signatures.fired[id] or 0) + 1
+end
 
 local function now()
 	return G.now()
@@ -1043,6 +1047,703 @@ SIG.ufo = {
 				return true
 			end,
 		}
+	end,
+}
+
+---------------------------------------------------------------------
+-- FIRME v2 (giudicate dal critico, vedi docs/DESIGN_PVP.md "Firme v2")
+---------------------------------------------------------------------
+-- un bersaglio non viene ripreso dallo stesso effetto prima di "cd" secondi
+local function fresh(bag, key, t, cd)
+	bag[key] = bag[key] or {}
+	local last = bag[key][t]
+	if last and now() - last < cd then
+		return false
+	end
+	bag[key][t] = now()
+	return true
+end
+
+-- 1 lupo: ululato, i lupi del padrone accelerano (bagliore visibile)
+SIG.lupo = {
+	onUnit = function(u, rec)
+		u.special = {
+			every = 10,
+			range = 30,
+			fn = function(me)
+				mark("lupo")
+				warn(uPos(me), 6, 0.6, Color3.fromRGB(200, 200, 255))
+				G.fx("cast", { model = me.model, c = Color3.fromRGB(200, 200, 255) })
+				G.after(0.6, function()
+					if not me.alive then
+						return
+					end
+					for _, o in ipairs(G.npcsOf(me.owner)) do
+						if o.alive and o.item and o.item.id == "lupo" and (uPos(o) - uPos(me)).Magnitude <= 30 and not o.howled then
+							o.howled = true
+							local base = o.speed
+							o.speed = base * 1.3
+							G.fx("status", { model = o.model, name = "haste", time = 3 })
+							G.after(3, function()
+								o.speed = base
+								o.howled = nil
+							end, "fine ululato")
+						end
+					end
+				end, "ululato")
+				return true
+			end,
+		}
+	end,
+}
+
+-- 2 serpente: si avvolge (slow 40% 1,5 s + 3 danni/s), stesso bersaglio ogni 5 s
+SIG.serpente = {
+	onUnit = function(u, rec)
+		u.special = {
+			every = 7,
+			range = 7,
+			fn = function(me, t)
+				if not fresh(rec, "coil", t, 5) then
+					return false
+				end
+				warn(G.ground(G.pos(t)), 2.5, 0.6, Color3.fromRGB(120, 200, 80))
+				G.after(0.6, function()
+					if not me.alive or not t.alive or (G.pos(t) - uPos(me)).Magnitude > 9 then
+						return
+					end
+					G.status(t, "slow", 1.5, 0.6, me)
+					for i = 0, 2 do
+						G.after(i * 0.5, function()
+							if me.alive then
+								deal(me, t, 1.5, { pos = G.pos(t), fx = { poison = true } }, rec)
+							end
+						end, "spire")
+					end
+				end, "serpente")
+				return true
+			end,
+		}
+	end,
+}
+
+-- 3 ragno: una ragnatela (raggio 5, 6 s) che rallenta chi ci sta sopra
+SIG.ragno = {
+	route = "custom",
+	custom = function(rec, spot, dir)
+		local u = rec.ps.unit
+		local pos = G.ground(spot or (u.root.Position + flat(u.root.CFrame.LookVector) * 10))
+		local part = G.zonePart(5, Color3.fromRGB(245, 245, 245), "disc", 0.35)
+		part.CFrame = CFrame.new(pos + Vector3.new(0, 0.15, 0)) * CFrame.Angles(0, 0, math.rad(90))
+		part.Parent = G.Folders.Effects
+		G.fx("poof", { pos = pos, r = 5, c = Color3.fromRGB(240, 240, 240) })
+		mark("ragno")
+		local t0 = now()
+		G.step(function()
+			if now() - t0 > 6 then
+				if part.Parent then
+					part:Destroy()
+				end
+				return false
+			end
+			for _, e in ipairs(G.targets(u.team, pos, 5)) do
+				G.status(e.u, "slow", 0.3, 0.6, u)
+			end
+		end, "ragnatela")
+		rec.expires = now() + 6
+		rec.life = 6
+	end,
+}
+
+-- 4 scheletro: cade in un mucchio di ossa (15 HP); se nessuno lo rompe si rimonta (una volta)
+SIG.scheletro = {
+	onUnit = function(u, rec)
+		if u.isBones or u.reassembled then
+			return
+		end
+		local old = u.onDeath
+		u.onDeath = function(me, killer)
+			if old then
+				old(me, killer)
+			end
+			if rec.bonesUsed then
+				return
+			end
+			rec.bonesUsed = true
+			local at = uPos(me)
+			local pile = G.spawnNpc({ item = me.item, pos = at, team = me.team, owner = me.owner, hp = 15, speed = 0, dmg = 0, atk = "cast", still = true, castRange = 0, life = 3, scale = 0.45, quiet = true })
+			if not pile then
+				return
+			end
+			pile.isBones = true
+			mark("scheletro")
+			G.fx("super", { pos = at + Vector3.new(0, 3, 0), text = "RATTLE...", c = Color3.fromRGB(235, 230, 210) })
+			G.after(2.5, function()
+				if not pile.alive then
+					return
+				end
+				G.dismissNpc(pile)
+				local back = G.spawnNpc({ item = me.item, pos = at, team = me.team, owner = me.owner, hp = math.floor((me.maxHp or 100) * 0.5), speed = me.speed, dmg = me.dmg, atk = me.atk or "bite", life = 10, quiet = true })
+				if back then
+					back.reassembled = true
+					back.aggro = 120
+					G.fx("poof", { pos = at, r = 4, c = Color3.fromRGB(235, 230, 210) })
+				end
+			end, "ossa")
+		end
+	end,
+}
+
+-- 5 vampiro: morso 8, una sfera rossa vola al padrone e lo cura di 4 (max 24)
+SIG.vampiro = {
+	onUnit = function(u, rec)
+		u.special = {
+			every = 2.5,
+			range = 4.5,
+			fn = function(me, t)
+				local done = deal(me, t, 8, { pos = G.pos(t) }, rec)
+				G.fx("bite", { model = me.model, pos = G.pos(t) })
+				local owner = ownerUnitOf(me)
+				if done > 0 and owner and owner.alive and (rec.vHeal or 0) < 24 then
+					rec.vHeal = (rec.vHeal or 0) + 4
+					local from = G.pos(t) + Vector3.new(0, 2, 0)
+					local to = G.pos(owner)
+					local dist = (to - from).Magnitude
+					proj(me, from, (to - from).Unit * 40, {
+						look = "ball",
+						c = Color3.fromRGB(220, 30, 50),
+						size = 0.8,
+						life = math.max(0.1, dist / 40),
+						onHit = function()
+							return true
+						end,
+						onEnd = function()
+							if owner.alive then
+								G.heal(owner, 4, me)
+							end
+						end,
+					})
+				end
+				return true
+			end,
+		}
+	end,
+}
+
+-- 6 mago: elementi in ordine fisso, sfera sopra la testa 1 s prima, disco 0,6 s, 10 danni
+local MAGE_ORDER = { "fire", "ice", "shock", "water" }
+SIG.mago = {
+	onUnit = function(u, rec)
+		local i = 0
+		u.special = {
+			every = 6,
+			range = 35,
+			pause = 1.6,
+			fn = function(me, t)
+				i = i % 4 + 1
+				local el = MAGE_ORDER[i]
+				local col = G.Elementi.COLOR[el] or Color3.fromRGB(200, 120, 255)
+				G.fx("cast", { model = me.model, c = col })
+				G.after(1, function()
+					if not me.alive or not t.alive then
+						return
+					end
+					local at = G.ground(G.pos(t))
+					warn(at, 4, 0.6, col)
+					G.after(0.6, function()
+						if not me.alive then
+							return
+						end
+						G.fx("impact", { pos = at, r = 4, c = col })
+						for _, e in ipairs(G.targets(me.team, at, 4)) do
+							local fx = {}
+							fx[el] = true
+							deal(me, e.u, 10, { fx = fx, pos = at }, rec)
+						end
+					end, "mago colpo")
+				end, "mago sfera")
+				return true
+			end,
+		}
+	end,
+}
+
+-- 7 cavaliere: scudo davanti 2 s (assorbe), poi colpo di scudo 8 + spinta
+SIG.cavaliere = {
+	onUnit = function(u, rec)
+		u.special = {
+			every = 8,
+			range = 8,
+			fn = function(me, t)
+				me.shield = { t = now() + 2, hp = 25, mode = "front" }
+				G.fx("status", { model = me.model, name = "shield", time = 2 })
+				local dir = flat(G.pos(t) - uPos(me))
+				warn(uPos(me) + dir * 4, 3.5, 0.6, Color3.fromRGB(200, 220, 255))
+				G.after(0.6, function()
+					if not me.alive then
+						return
+					end
+					for _, o in ipairs(inCone(me, uPos(me), dir, 7, 0.4)) do
+						deal(me, o, 8, { dir = dir, knock = 45, pos = G.pos(o) }, rec)
+					end
+					G.fx("swing", { model = me.model, c = Color3.fromRGB(200, 220, 255) })
+				end, "colpo di scudo")
+				return true
+			end,
+		}
+	end,
+}
+
+-- 8 alieno: raggio rimpicciolente (linea 0,6 s, chi resta sul punto: shrink 3 s + 6)
+SIG.alieno = {
+	onUnit = function(u, rec)
+		u.special = {
+			every = 9,
+			range = 30,
+			fn = function(me, t)
+				local at = G.pos(t)
+				local from = uPos(me) + Vector3.new(0, me.height * 0.7, 0)
+				G.fx("line", { from = from, to = at, c = Color3.fromRGB(120, 255, 120), w = 1 })
+				warn(G.ground(at), 3.5, 0.6, Color3.fromRGB(120, 255, 120))
+				G.after(0.6, function()
+					if not me.alive then
+						return
+					end
+					for _, e in ipairs(G.targets(me.team, at, 3.5)) do
+						G.status(e.u, "shrink", 3, 1, me)
+						deal(me, e.u, 6, { pos = G.pos(e.u) }, rec)
+					end
+					G.fx("impact", { pos = at, r = 3.5, c = Color3.fromRGB(120, 255, 120) })
+				end, "raggio alieno")
+				return true
+			end,
+		}
+	end,
+}
+
+-- 9 coniglio: salto ad arco con l'ombra a terra 0,5 s, 6 danni
+SIG.coniglio = {
+	onUnit = function(u, rec)
+		u.hp = math.min(u.hp or 30, 30)
+		u.maxHp = math.min(u.maxHp or 30, 30)
+		u.special = {
+			every = 4,
+			range = 14,
+			fn = function(me, t)
+				local at = G.ground(G.pos(t))
+				warn(at, 4, 0.5, Color3.fromRGB(40, 40, 40))
+				me.vel = (at - uPos(me)) / 0.5 + Vector3.new(0, 25, 0)
+				me.vel = Vector3.new(me.vel.X, 25, me.vel.Z)
+				me.airborne = true
+				G.after(0.5, function()
+					if not me.alive then
+						return
+					end
+					G.fx("impact", { pos = at, r = 4, c = Color3.fromRGB(255, 255, 255) })
+					for _, e in ipairs(G.targets(me.team, at, 4)) do
+						deal(me, e.u, 6, { knock = 20, pos = at }, rec)
+					end
+				end, "salto coniglio")
+				return true
+			end,
+		}
+	end,
+}
+
+-- 10 gallina (creatura): ogni 5 s un uovo che traballa 1 s e diventa un pulcino (max 2 vivi)
+SIG.gallina = {
+	onUnit = function(u, rec)
+		if u.isChick then
+			return
+		end
+		rec.chicks = rec.chicks or {}
+		u.special = {
+			every = 5,
+			range = 25,
+			fn = function(me, t)
+				local alive = 0
+				for _, c in ipairs(rec.chicks) do
+					if c.alive then
+						alive = alive + 1
+					end
+				end
+				if alive >= 2 then
+					return false
+				end
+				local at = G.ground(uPos(me) + flat(G.pos(t) - uPos(me)) * 3)
+				warn(at, 3, 1, Color3.fromRGB(255, 245, 220))
+				G.fx("poof", { pos = at, r = 1.5, c = Color3.fromRGB(255, 250, 235) })
+				G.after(1, function()
+					if not me.alive then
+						return
+					end
+					local c = G.spawnNpc({ item = me.item, pos = at, team = me.team, owner = me.owner, hp = 15, speed = 20, dmg = 3, atk = "bite", life = 5, scale = 0.4, quiet = true })
+					if c then
+						c.isChick = true
+						mark("gallina")
+						c.aggro = 60
+						rec.chicks[#rec.chicks + 1] = c
+					end
+				end, "uovo")
+				return true
+			end,
+		}
+	end,
+}
+
+-- 11 orso: letargo sotto il 30%: dorme 3 s (danni x1,5 se colpito), poi +30 HP. Una volta
+SIG.orso = {
+	onUnit = function(u, rec)
+		u.special = {
+			every = 0.5,
+			range = 200,
+			fn = function(me)
+				if me.slept or G.getHp(me) > (me.maxHp or 100) * 0.3 then
+					return false
+				end
+				me.slept = true
+				mark("orso")
+				me.sleepBonus = 1.5
+				G.status(me, "sleep", 3, 1, me)
+				me.sleepSince = now()
+				G.fx("super", { pos = uPos(me) + Vector3.new(0, me.height + 1, 0), text = "Zzz", c = Color3.fromRGB(170, 190, 255) })
+				G.after(3, function()
+					if me.alive then
+						me.sleepBonus = nil
+						if G.has(me, "sleep") then
+							G.heal(me, 30, me)
+						end
+					end
+				end, "letargo")
+				return true
+			end,
+		}
+	end,
+}
+
+-- 12 polpo (creatura): ogni 6 s una macchia d'inchiostro: blind 1,5 s (stesso bersaglio ogni 5 s)
+SIG.polpo = {
+	onUnit = function(u, rec)
+		u.special = {
+			every = 6,
+			range = 30,
+			fn = function(me, t)
+				local from = uPos(me) + Vector3.new(0, me.height * 0.6, 0)
+				local to = G.ground(G.pos(t))
+				warn(to, 3, 0.7, Color3.fromRGB(40, 40, 60))
+				proj(me, from, G.arcVel(from, to, 0.7, 110), {
+					look = "ball",
+					c = Color3.fromRGB(20, 20, 30),
+					size = 1.2,
+					gravity = 110,
+					life = 3,
+					onLand = function(p, pos)
+						G.fx("poof", { pos = pos, r = 3, c = Color3.fromRGB(15, 15, 25) })
+						for _, e in ipairs(G.targets(me.team, pos, 3)) do
+							if fresh(rec, "ink", e.u, 5) then
+								G.status(e.u, "blind", 1.5, 1, me)
+							end
+							deal(me, e.u, 4, { pos = pos }, rec)
+						end
+					end,
+				})
+				return true
+			end,
+		}
+	end,
+}
+
+-- 13 pistola: caricatore da 6, ricarica 1,2 s con clic; l'ultimo colpo e' doppio (scia d'oro)
+SIG.pistola = {
+	onUse = function(ps, item, w)
+		if not w or w.n % 6 ~= 0 then
+			return
+		end
+		local u = ps.unit
+		local from = u.root.Position + Vector3.new(0, 1.5, 0)
+		local dir = (aimPos(ps) - from).Unit
+		proj(u, from, dir * 200, {
+			look = "laser",
+			c = Color3.fromRGB(255, 210, 60),
+			size = 1,
+			radius = 1,
+			life = 0.8,
+			onHit = function(p, o)
+				deal(u, o, item.d, { dir = flat(dir), pos = G.pos(o) }, w)
+				return false
+			end,
+		})
+		item.ready = now() + 1.2
+		G.fx("super", { pos = u.root.Position + Vector3.new(0, 4, 0), text = "RELOAD", c = Color3.fromRGB(255, 210, 60) })
+	end,
+}
+
+-- 14 arco: tenere la corda tesa 1 s (non tirare) rende il colpo dopo carico: +50% e trapassa 2
+SIG.arco = {
+	onUse = function(ps, item, w)
+		if not w then
+			return
+		end
+		local t = now()
+		local charged = w.lastShot and (t - w.lastShot) >= 1 + (item.cd or 0)
+		w.lastShot = t
+		if not charged then
+			return
+		end
+		local u = ps.unit
+		local from = u.root.Position + Vector3.new(0, 1.5, 0)
+		local dir = (aimPos(ps) - from).Unit
+		local n = 0
+		local hit = {}
+		G.fx("cast", { model = u.model, c = Color3.fromRGB(255, 240, 150) })
+		proj(u, from, dir * 160, {
+			look = "laser",
+			c = Color3.fromRGB(255, 240, 150),
+			size = 1.4,
+			radius = 1.2,
+			life = 1,
+			pierce = true,
+			onHit = function(p, o)
+				if hit[o] or n >= 2 then
+					return true
+				end
+				hit[o] = true
+				n = n + 1
+				deal(u, o, item.d * 0.5, { dir = flat(dir), pos = G.pos(o) }, w)
+				return true
+			end,
+		})
+	end,
+}
+
+-- 15 scudo: parata di 0,6 s all'alzata (il colpo torna indietro al 70%), una ogni 3 s
+SIG.scudo = {
+	onUse = function(ps, item)
+		local u = ps.unit
+		if not u or (u.parryReady and now() < u.parryReady) then
+			return
+		end
+		u.parryUntil = now() + 0.6
+		mark("scudo")
+		u.parryReady = now() + 3
+		G.fx("impact", { pos = u.root.Position, r = 3, c = Color3.fromRGB(150, 220, 255) })
+	end,
+}
+
+-- 16 torta: in faccia (confuse 1 s, ogni 5 s), 8 danni, rimbalza su un secondo entro 10 (5 danni)
+SIG.torta = {
+	route = "weapon",
+	replaceUse = function(ps, item, w)
+		local u = ps.unit
+		local from = u.root.Position + Vector3.new(0, 2, 0)
+		local dir = (aimPos(ps) - from).Unit
+		local col = item.colors[1]
+		proj(u, from, dir * 70, {
+			look = "ball",
+			c = col,
+			size = 1.2,
+			radius = 1.5,
+			life = 1.5,
+			gravity = 20,
+			onHit = function(p, o, pos)
+				G.fx("poof", { pos = G.pos(o), r = 3, c = Color3.fromRGB(255, 250, 240) })
+				if fresh(w, "pie", o, 5) then
+					G.status(o, "confuse", 1, 1, u)
+				end
+				deal(u, o, 8, { pos = G.pos(o) }, w)
+				local best, bd = nil, 10
+				for _, e in ipairs(G.targets(u.team, G.pos(o), 10)) do
+					local d = (G.pos(e.u) - G.pos(o)).Magnitude
+					if e.u ~= o and d < bd then
+						best, bd = e.u, d
+					end
+				end
+				if best then
+					local f2 = G.pos(o) + Vector3.new(0, 2, 0)
+					proj(u, f2, (G.pos(best) - f2).Unit * 50, {
+						look = "ball",
+						c = col,
+						size = 0.9,
+						radius = 1.5,
+						life = 0.6,
+						onHit = function(p2, o2)
+							if o2 ~= o then
+								deal(u, o2, 5, { pos = G.pos(o2) }, w)
+								G.fx("poof", { pos = G.pos(o2), r = 2.5, c = Color3.fromRGB(255, 250, 240) })
+								return false
+							end
+							return true
+						end,
+					})
+				end
+				return false
+			end,
+		})
+		return true
+	end,
+}
+
+-- 17 frigorifero: lanciato, si apre all'arrivo: disco gelido 0,6 s, slow 50% 2 s + 8 ghiaccio
+SIG.frigorifero = {
+	route = "weapon",
+	replaceUse = function(ps, item, w)
+		local u = ps.unit
+		local from = u.root.Position + Vector3.new(0, 2, 0)
+		local to = G.ground(aimPos(ps))
+		warn(to, 6, 0.8, Color3.fromRGB(160, 220, 255))
+		proj(u, from, G.arcVel(from, to, 0.8, 110), {
+			look = "ball",
+			c = item.colors[1],
+			size = 1.8,
+			gravity = 110,
+			life = 3,
+			onLand = function(p, pos)
+				G.fx("impact", { pos = pos, r = 6, c = Color3.fromRGB(170, 230, 255) })
+				for _, e in ipairs(G.targets(u.team, pos, 6)) do
+					G.status(e.u, "slow", 2, 0.5, u)
+					deal(u, e.u, 8, { fx = { ice = true }, pos = pos }, w)
+				end
+			end,
+		})
+		return true
+	end,
+}
+
+-- 18 aspirapolvere: 3 s di risucchio a cono (piccole evocazioni tirate e 5 danni/s), poi sputa
+-- una palla da 6 per ogni cosa risucchiata (max 4) dopo una linea d'avviso di 0,6 s
+SIG.aspirapolvere = {
+	replaceUse = function(ps, item, w)
+		local u = ps.unit
+		if w.sucking then
+			return true
+		end
+		w.sucking = true
+		local got = {}
+		local count = 1
+		local t0 = now()
+		G.fx("cast", { model = u.model, c = Color3.fromRGB(200, 200, 220) })
+		G.step(function()
+			if not u.alive or now() - t0 > 3 then
+				return false
+			end
+			local dir = flat(u.root.CFrame.LookVector)
+			for _, o in ipairs(inCone(u, u.root.Position, dir, 12, 0.6)) do
+				if not o.isFighter and (o.maxHp or 100) <= 30 then
+					o.vel = (u.root.Position - G.pos(o)).Unit * 12
+					o.airborne = true
+					if not got[o] then
+						got[o] = true
+						count = math.min(4, count + 1)
+					end
+					deal(u, o, 0.4, { pos = G.pos(o) }, w)
+				end
+			end
+		end, "aspirapolvere")
+		G.after(3, function()
+			if not u.alive then
+				w.sucking = nil
+				return
+			end
+			local from = u.root.Position + Vector3.new(0, 1.5, 0)
+			local dir = flat(aimPos(ps) - from)
+			G.fx("line", { from = from, to = from + dir * 30, c = Color3.fromRGB(220, 220, 240), w = 1 })
+			G.after(0.6, function()
+				w.sucking = nil
+				if not u.alive then
+					return
+				end
+				for i = 1, count do
+					G.after((i - 1) * 0.15, function()
+						proj(u, u.root.Position + Vector3.new(0, 1.5, 0), dir * 80, {
+							look = "ball",
+							c = Color3.fromRGB(150, 140, 130),
+							size = 1,
+							radius = 1.5,
+							life = 1,
+							onHit = function(p, o)
+								deal(u, o, 6, { dir = dir, knock = 15, pos = G.pos(o) }, w)
+								return false
+							end,
+						})
+					end, "sputo")
+				end
+			end, "aspirapolvere sputa")
+		end, "aspirapolvere fine")
+		return true
+	end,
+}
+
+-- 19 palla_di_neve: rotola e cresce in 3 scatti in 1,5 s (x1,3): da 8 a 18 danni + spinta
+SIG.palla_di_neve = {
+	route = "weapon",
+	replaceUse = function(ps, item, w)
+		local u = ps.unit
+		local from = G.ground(u.root.Position) + Vector3.new(0, 1, 0)
+		local dir = flat(aimPos(ps) - from)
+		local t0 = now()
+		local p
+		p = proj(u, from + dir * 3, dir * 30, {
+			look = "ball",
+			c = Color3.fromRGB(245, 250, 255),
+			size = 1,
+			radius = 1.3,
+			life = 1.6,
+			onHit = function(pp, o)
+				local steps = math.min(3, math.floor((now() - t0) / 0.5))
+				local dmg = math.min(18, 8 * (1.3 ^ steps))
+				deal(u, o, dmg, { dir = dir, knock = 15 + steps * 8, pos = G.pos(o), fx = { ice = true } }, w)
+				G.fx("poof", { pos = G.pos(o), r = 2 + steps, c = Color3.fromRGB(245, 250, 255) })
+				return false
+			end,
+		})
+		for i = 1, 3 do
+			G.after(i * 0.5, function()
+				if p and not p.dead and p.visual and p.visual:IsA("BasePart") then
+					p.visual.Size = p.visual.Size * 1.3
+					p.radius = p.radius * 1.3
+				end
+			end, "palla cresce")
+		end
+		return true
+	end,
+}
+
+-- 20 albero: lascia cadere 3 mele in 10 s (10 HP ciascuna): le raccoglie CHIUNQUE
+SIG.albero = {
+	onLand = function(rec, unit)
+		local base = uPos(unit)
+		for i = 1, 3 do
+			G.after(i * 3, function()
+				if not rec.alive and not unit.alive then
+					return
+				end
+				local a = math.random() * math.pi * 2
+				local pos = G.ground(base + Vector3.new(math.cos(a) * 5, 0, math.sin(a) * 5))
+				local apple = G.zonePart(0.7, Color3.fromRGB(220, 40, 40), "ball", 0)
+				apple.Material = Enum.Material.SmoothPlastic
+				apple.CFrame = CFrame.new(pos + Vector3.new(0, 0.7, 0))
+				apple.Parent = G.Folders.Effects
+				mark("albero")
+				G.fx("poof", { pos = pos, r = 1.5, c = Color3.fromRGB(220, 40, 40) })
+				local t0 = now()
+				G.step(function()
+					if not apple.Parent or now() - t0 > 12 then
+						if apple.Parent then
+							apple:Destroy()
+						end
+						return false
+					end
+					for k = 1, #G.units do
+						local o = G.units[k]
+						if o and o.isFighter and o.alive and (G.pos(o) - pos).Magnitude < 3 then
+							apple:Destroy()
+							G.heal(o, 10, o)
+							return false
+						end
+					end
+				end, "mela")
+			end, "mela cade")
+		end
 	end,
 }
 

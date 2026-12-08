@@ -501,6 +501,16 @@ function G.damage(src, target, amount, info)
 			superHit = atkEl
 		end
 	end
+	-- parata (firma dello scudo): il primo colpo nella finestra torna indietro al 70%
+	if target.parryUntil and now < target.parryUntil and src and src ~= target and not info.reflected then
+		target.parryUntil = nil
+		G.fx("super", { pos = G.pos(target) + Vector3.new(0, 3, 0), text = "PARRY!", c = Color3.fromRGB(150, 220, 255) })
+		G.fx("shieldhit", { model = target.model, pos = info.pos or G.pos(target) })
+		if src.alive then
+			G.damage(target, src, amount * 0.7, { fx = {}, reflected = true, noChain = true, noExplode = true })
+		end
+		return 0
+	end
 	-- scudo
 	local sh = target.shield
 	if sh and sh.t > now and sh.hp > 0 then
@@ -526,6 +536,9 @@ function G.damage(src, target, amount, info)
 		end
 	end
 
+	if target.sleepBonus and G.has(target, "sleep") then
+		amount = amount * target.sleepBonus
+	end
 	amount = math.max(1, math.floor(amount + 0.5))
 	if target.status.sleep and not fx.sleep and (target.sleepSince or 0) < now - 0.3 then
 		G.clearStatus(target, "sleep")

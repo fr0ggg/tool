@@ -101,6 +101,30 @@ Elementi: acqua > fuoco > ghiaccio > elettrico > acqua, ×1,5 e "SUPER!" (`Share
 
 # Bozza 1 (storia, superata dalle decisioni sopra)
 
+## Firme v2 (giudicate dal critico, 2026-12-08) — `Server/Signatures.luau`
+20 firme in più (ora 50). Regole: avviso >= 0,5 s, tetto 60 danni per idea, rallentamenti/blind/confuse
+con attesa per bersaglio (non sono coperti dall'immunità dei blocchi).
+- lupo: ululato 0,6 s, lupi del padrone +30% velocità 3 s (ogni 10 s).
+- serpente: si avvolge: slow 40% 1,5 s + 4,5 danni; stesso bersaglio ogni 5 s.
+- ragno: ragnatela raggio 5 per 6 s, slow 40% finché ci stai sopra.
+- scheletro: muore in un mucchio d'ossa da 15 HP; se non lo rompi in 2,5 s si rimonta al 50% (una volta).
+- vampiro: morso 8, sfera rossa visibile cura il padrone di 4 (max 24).
+- mago: elementi in ordine fuoco→ghiaccio→fulmine→acqua, sfera 1 s + disco 0,6 s, 10 danni.
+- cavaliere: scudo frontale 2 s (assorbe 25), poi colpo di scudo 8 + spinta (ogni 8 s).
+- alieno: raggio rimpicciolente (linea 0,6 s): shrink 3 s + 6 danni (ogni 9 s).
+- coniglio: salto ad arco con ombra 0,5 s, 6 danni (ogni 4 s), 30 HP.
+- gallina (creatura): uovo 1 s → pulcino 15 HP per 5 s (max 2).
+- orso: letargo sotto il 30%: dorme 3 s (danni x1,5 se colpito), poi +30 HP; una volta.
+- polpo (creatura): macchia d'inchiostro ad arco: blind 1,5 s (stesso bersaglio ogni 5 s) + 4.
+- pistola: ogni 6 colpi un colpo d'oro doppio e ricarica 1,2 s.
+- arco: aspettare 1 s tra due tiri rende il tiro carico: +50%, trapassa 2.
+- scudo: parata 0,6 s all'alzata, il colpo torna indietro al 70% (`G.damage`, `parryUntil`).
+- torta: confuse 1 s (ogni 5 s per bersaglio), 8 danni, rimbalza su un secondo entro 10 (5).
+- frigorifero: lanciato, disco gelido 0,8 s, slow 50% 2 s + 8 ghiaccio.
+- aspirapolvere: 3 s di risucchio a cono (piccole evocazioni ≤30 HP), poi 1–4 palle da 6.
+- palla_di_neve: rotola e cresce in 3 scatti (x1,3), 8→18 danni.
+- albero: 3 mele in 10 s, +10 HP a CHIUNQUE le raccolga.
+
 ## Progressi — `Server/Progress.luau`
 - Monete: fine turno (10 + 5 per KO + 60/40/25 podio) e Diario (+5 alla prima volta di ogni voce).
 - Diario: solo le proprie voci, solo etichette dell'archivio (mai il testo scritto).

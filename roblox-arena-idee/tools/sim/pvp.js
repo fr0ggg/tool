@@ -308,6 +308,17 @@ if (ALL) {
         remote('Use').signal('OnServerEvent').fire(p, 0, aim);
       });
     }
+    if (SIGS && ['orso', 'scheletro'].includes(String(e.get('id')))) {
+      // firme che scattano quando la creatura e' ferita o muore
+      guard(() => {
+        const mine = g('units').arr.filter((o) => o instanceof LuaTable && o.get('alive') && o.get('owner') === p && o.get('item') && o.get('item').get('id') === e.get('id'));
+        for (const o of mine) {
+          if (String(e.get('id')) === 'orso') o.set('hp', Math.floor(o.get('maxHp') * 0.2));
+          else B.call(g('kill'), o, undefined);
+        }
+      });
+      for (let i = 0; i < Math.round(4 / DT); i++) guard(() => env.frame(DT));
+    }
     guard(() => B.call(g('clearAllIdeas')));
     if (errors.size + B.out.warns.length > before) bad.push(context);
     if (k % 250 === 0) console.log(`  ${k}/${list.length}  ${((Date.now() - t1) / 1000).toFixed(0)}s`);
@@ -317,7 +328,8 @@ if (ALL) {
   if (sigTable) {
     const st = g('Signatures').get('stats');
     const done = [], none = [];
-    for (const e of list) { const id = e.get('id'); const n = st && st.get(id); if (n) done.push(id + ' ' + Math.round(n)); else none.push(id); }
+    const fired = g('Signatures').get('fired');
+    for (const e of list) { const id = e.get('id'); const n = (st && st.get(id)) || (fired && fired.get(id)); if (n) done.push(id + ' ' + Math.round(n)); else none.push(id); }
     console.log(`FIRME con danni: ${done.length}/${list.length}  ${done.join(', ')}`);
     console.log(`FIRME senza danni (da guardare): ${none.join(', ')}`);
     const us = g('Signatures').get('uses');
