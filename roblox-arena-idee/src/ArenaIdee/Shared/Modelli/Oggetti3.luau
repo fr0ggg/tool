@@ -91,6 +91,69 @@ local function disc(k, pos, d, th, c, m, t)
 	return k:cyl(th, d, pos, { 90, 0, 0 }, c, m, t)
 end
 
+-- blocco da a a b nel piano XY (z = a[3] o 0)
+local function seg(k, a, b, th, dp, c, m, t)
+	local dx = b[1] - a[1]
+	local dy = b[2] - a[2]
+	local len = math.sqrt(dx * dx + dy * dy)
+	return k:box({ th, len + th * 0.5, dp }, { (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, a[3] or 0 }, { 0, 0, math.deg(math.atan2(dy, dx)) - 90 }, c, m, t)
+end
+
+-- salsicciotto (cilindro con le punte tonde) lungo l'asse Y del sotto-kit; caps = 1 solo in alto
+local function saus(k, pos, rot, len, d, c, m, caps)
+	local s = k:at(pos, rot)
+	s:cyl(len, d, { 0, 0, 0 }, nil, c, m)
+	s:ball(d, { 0, len / 2, 0 }, c, m)
+	if caps ~= 1 then
+		s:ball(d, { 0, -len / 2, 0 }, c, m)
+	end
+end
+
+-- triangolo rettangolo nel piano XY: angolo retto in F, altri vertici A e W (z = F[3] o 0)
+local function rtri(k, F, A, W, t, c, m, tr)
+	local ux = A[1] - F[1]
+	local uy = A[2] - F[2]
+	local vx = W[1] - F[1]
+	local vy = W[2] - F[2]
+	local d = math.sqrt(ux * ux + uy * uy)
+	local h = math.sqrt(vx * vx + vy * vy)
+	if d < 0.02 or h < 0.02 then
+		return
+	end
+	local cx = F[1] + ux / 2 + vx / 2
+	local cy = F[2] + uy / 2 + vy / 2
+	ux = ux / d
+	uy = uy / d
+	local th = 0
+	local ry = 90
+	if ux * vy - uy * vx > 0 then
+		th = math.deg(math.atan2(uy, ux))
+		ry = -90
+	else
+		th = math.deg(math.atan2(-uy, -ux))
+	end
+	k:at({ cx, cy, F[3] or 0 }, { 0, 0, th }):wedge({ t, h, d }, nil, { 0, ry, 0 }, c, m, tr)
+end
+
+-- triangolo qualsiasi nel piano XY (due cunei), spessore t
+local function tri(k, A, B, C, t, c, m, tr)
+	local function d2(P, Q)
+		return (P[1] - Q[1]) ^ 2 + (P[2] - Q[2]) ^ 2
+	end
+	-- il lato piu' lungo fa da base (BC)
+	if d2(A, B) > d2(B, C) and d2(A, B) >= d2(A, C) then
+		A, B, C = C, A, B
+	elseif d2(A, C) > d2(B, C) then
+		A, B, C = B, C, A
+	end
+	local bx = C[1] - B[1]
+	local by = C[2] - B[2]
+	local f = ((A[1] - B[1]) * bx + (A[2] - B[2]) * by) / (bx * bx + by * by)
+	local F = { B[1] + bx * f, B[2] + by * f, A[3] or 0 }
+	rtri(k, F, B, A, t, c, m, tr)
+	rtri(k, F, C, A, t, c, m, tr)
+end
+
 -- ============================================================ BOMBE
 
 local BOMB = {}
@@ -683,6 +746,2175 @@ end
 
 function R.tire(k, p)
 	run(TIRE, "tire", k, p)
+end
+
+-- ============================================================ MUSICA
+
+local MUSIC = {}
+
+-- pianoforte verticale (s = scala, lo usa anche weight:piano_small)
+local function piano(k, s)
+	local function B(size, pos, rot, c, m)
+		return k:box({ size[1] * s, size[2] * s, size[3] * s }, { pos[1] * s, pos[2] * s, pos[3] * s }, rot, c, m)
+	end
+	B({ 4.4, 2.7, 1.0 }, { 0, 2.65, 0.35 }, nil, 1)
+	B({ 4.4, 1.3, 0.8 }, { 0, 0.65, 0.45 }, nil, 1)
+	B({ 4.5, 0.12, 1.1 }, { 0, 4.06, 0.35 }, nil, 1)
+	B({ 4.1, 0.25, 0.85 }, { 0, 1.42, -0.35 }, nil, 1)
+	B({ 3.8, 0.14, 0.6 }, { 0, 1.6, -0.45 }, nil, "bianco")
+	local wk = 3.8 / 22
+	for i = 0, 20 do
+		local m = i % 7
+		if m == 0 or m == 1 or m == 3 or m == 4 or m == 5 then
+			B({ 0.1, 0.1, 0.36 }, { -1.9 + (i + 1) * wk, 1.71, -0.33 }, nil, "nero")
+		end
+	end
+	for x = -1, 1, 2 do
+		B({ 0.18, 1.0, 1.0 }, { x * 2.15, 1.6, -0.3 }, nil, 1)
+		B({ 0.2, 1.3, 0.2 }, { x * 2.0, 0.65, -0.65 }, nil, 1)
+	end
+	B({ 3.6, 0.5, 0.06 }, { 0, 2.2, -0.18 }, { -12, 0, 0 }, 1)
+	B({ 0.8, 0.55, 0.03 }, { 0, 2.3, -0.24 }, { -12, 0, 0 }, "carta")
+	if s >= 1 then
+		B({ 0.12, 0.05, 0.3 }, { -0.25, 0.15, -0.05 }, nil, "oro", "Metal")
+		B({ 0.12, 0.05, 0.3 }, { 0.25, 0.15, -0.05 }, nil, "oro", "Metal")
+	end
+end
+
+function MUSIC.piano(k)
+	piano(k, 1)
+end
+
+function MUSIC.drum(k)
+	k:cyl(1.0, 1.4, { 0, 0.62, 0 }, nil, 1)
+	k:cyl(0.1, 1.48, { 0, 1.1, 0 }, nil, 3, "Metal")
+	k:cyl(0.1, 1.48, { 0, 0.14, 0 }, nil, 3, "Metal")
+	k:cyl(0.04, 1.4, { 0, 1.16, 0 }, nil, 2)
+	for i = 0, 7 do
+		local a = 25
+		if i % 2 == 1 then
+			a = -25
+		end
+		local s = k:at({ 0, 0, 0 }, { 0, i * 45, 0 })
+		s:box({ 0.05, 0.95, 0.05 }, { 0, 0.62, -0.72 }, { a, 0, 0 }, 2)
+	end
+	k:cyl(1.3, 0.07, { 0.05, 1.24, 0 }, { 90, 0, 40 }, "legno_chiaro", "Wood")
+	k:cyl(1.3, 0.07, { -0.05, 1.3, 0 }, { 90, 0, -40 }, "legno_chiaro", "Wood")
+end
+
+function MUSIC.drumkit(k)
+	k:cyl(1.1, 1.8, { 0, 0.95, 0.3 }, { 90, 0, 0 }, 1)
+	disc(k, { 0, 0.95, -0.27 }, 1.72, 0.04, "bianco")
+	disc(k, { 0, 0.95, -0.3 }, 0.7, 0.03, 1)
+	disc(k, { 0, 0.95, -0.22 }, 1.86, 0.08, 2, "Metal")
+	for s = -1, 1, 2 do
+		local t = k:at({ s * 0.45, 2.15, 0.3 }, { 15, 0, 0 })
+		t:cyl(0.55, 0.75, { 0, 0, 0 }, nil, 1)
+		t:cyl(0.04, 0.72, { 0, 0.29, 0 }, nil, "bianco")
+	end
+	k:cyl(0.4, 0.9, { -1.35, 1.55, 0.5 }, nil, 1)
+	k:cyl(0.04, 0.88, { -1.35, 1.77, 0.5 }, nil, "bianco")
+	k:cyl(1.35, 0.08, { -1.35, 0.68, 0.5 }, nil, 2, "Metal")
+	k:cyl(0.9, 1.0, { 1.4, 1.1, 0.7 }, nil, 1)
+	k:cyl(0.04, 0.98, { 1.4, 1.57, 0.7 }, nil, "bianco")
+	k:cyl(0.7, 0.07, { 1.4, 0.32, 0.4 }, nil, 2, "Metal")
+	k:cyl(0.7, 0.07, { 1.4, 0.32, 1.0 }, nil, 2, "Metal")
+	k:cyl(2.8, 0.08, { 1.7, 1.4, -0.4 }, nil, 2, "Metal")
+	k:cyl(0.04, 1.4, { 1.7, 2.82, -0.4 }, { 10, 0, 10 }, "oro", "Metal")
+	k:cyl(2.2, 0.08, { -2.1, 1.1, 0.1 }, nil, 2, "Metal")
+	k:cyl(0.04, 0.95, { -2.1, 2.2, 0.1 }, nil, "oro", "Metal")
+	k:cyl(0.04, 0.95, { -2.1, 2.28, 0.1 }, nil, "oro", "Metal")
+	k:cyl(1.1, 0.12, { 0, 0.55, 1.5 }, nil, 2, "Metal")
+	k:cyl(0.25, 0.9, { 0, 1.2, 1.5 }, nil, "nero")
+	k:cyl(1.0, 0.06, { -0.2, 2.62, 0.4 }, { 90, 0, 70 }, "legno_chiaro", "Wood")
+end
+
+function MUSIC.harp(k)
+	k:box({ 1.6, 0.3, 0.8 }, { 0.2, 0.15, 0 }, nil, 1, "Wood")
+	k:cyl(4.7, 0.3, { -0.6, 2.65, 0 }, nil, 1, "Wood")
+	k:ball(0.45, { -0.6, 5.05, 0 }, 1, "Wood")
+	seg(k, { -0.35, 0.3, 0 }, { 1.6, 3.95, 0 }, 0.6, 0.55, 1, "Wood")
+	seg(k, { -0.6, 5.0, 0 }, { 0.3, 4.55, 0 }, 0.3, 0.3, 1, "Wood")
+	seg(k, { 0.3, 4.55, 0 }, { 1.0, 4.55, 0 }, 0.3, 0.3, 1, "Wood")
+	seg(k, { 1.0, 4.55, 0 }, { 1.65, 4.0, 0 }, 0.3, 0.3, 1, "Wood")
+	for i = 0, 8 do
+		local x = -0.3 + i * 0.2
+		local yb = 0.3 + (x + 0.35) * 1.87 + 0.15
+		local yt = 4.75 - math.max(0, x - 0.6) * 0.8
+		if x < 0.2 then
+			yt = 4.85 - (x + 0.3) * 0.5
+		end
+		k:box({ 0.03, yt - yb, 0.03 }, { x, (yt + yb) / 2, 0 }, nil, 2)
+	end
+end
+
+function MUSIC.organ(k)
+	k:box({ 3.2, 1.4, 1.2 }, { 0, 0.7, -0.3 }, nil, 1, "Wood")
+	k:box({ 2.6, 0.12, 0.4 }, { 0, 1.45, -0.75 }, nil, "bianco")
+	k:box({ 2.6, 0.12, 0.35 }, { 0, 1.62, -0.5 }, nil, "bianco")
+	k:box({ 2.4, 0.04, 0.15 }, { 0, 1.53, -0.82 }, nil, "nero")
+	k:box({ 4.4, 2.8, 0.9 }, { 0, 1.4, 0.7 }, nil, 1, "Wood")
+	k:box({ 4.6, 0.2, 1.0 }, { 0, 2.9, 0.7 }, nil, 3, "Wood")
+	for i = -5, 5 do
+		local h = 1.4 + 2.6 * (1 - math.abs(i) / 5.5)
+		local x = i * 0.39
+		k:cyl(h, 0.34, { x, 3.0 + h / 2, 0.7 }, nil, 2, "Metal")
+		k:box({ 0.18, 0.12, 0.05 }, { x, 3.25, 0.52 }, nil, "nero")
+	end
+	for i = 0, 3 do
+		k:cyl(0.08, 0.1, { -1.4 + i * 0.12, 1.85, -0.38 }, { 90, 0, 0 }, 3)
+	end
+	k:box({ 2.4, 0.15, 0.6 }, { 0, 0.9, -1.4 }, nil, 1, "Wood")
+end
+
+function MUSIC.xylophone(k)
+	for z = -1, 1, 2 do
+		k:box({ 3.5, 0.15, 0.15 }, { 0, 2.2, z * 0.5 }, nil, 1, "Wood")
+		for x = -1, 1, 2 do
+			k:box({ 0.12, 2.2, 0.12 }, { x * 1.6, 1.1, z * 0.5 }, nil, 1, "Wood")
+		end
+	end
+	k:box({ 3.3, 0.1, 0.1 }, { 0, 0.5, 0.5 }, nil, 1, "Wood")
+	k:box({ 3.3, 0.1, 0.1 }, { 0, 0.5, -0.5 }, nil, 1, "Wood")
+	local cols = { "rosso", "arancione", "giallo", "verde", "verde_acqua", "azzurro", "blu", "viola" }
+	for i = 0, 7 do
+		k:box({ 0.34, 0.1, 1.4 - i * 0.08 }, { -1.4 + i * 0.4, 2.33, 0 }, nil, cols[i + 1])
+	end
+	k:cyl(1.2, 0.05, { 0.2, 2.45, -0.1 }, { 90, 0, 60 }, "legno_chiaro", "Wood")
+	k:ball(0.18, { 0.72, 2.45, -0.4 }, 2)
+	k:cyl(1.2, 0.05, { -0.3, 2.45, 0.1 }, { 90, 0, -50 }, "legno_chiaro", "Wood")
+	k:ball(0.18, { -0.76, 2.45, 0.49 }, 2)
+end
+
+local function woofer(k, y, z, d, ring)
+	disc(k, { 0, y, z }, d + 0.15, 0.04, ring, "Neon")
+	disc(k, { 0, y, z - 0.03 }, d, 0.06, "grigio_scuro")
+	disc(k, { 0, y, z - 0.07 }, d * 0.8, 0.06, "nero")
+	disc(k, { 0, y, z - 0.11 }, d * 0.3, 0.06, "grigio")
+end
+
+function MUSIC.speakerbig(k)
+	k:box({ 3.2, 5.0, 2.2 }, { 0, 2.5, 0 }, nil, 1)
+	woofer(k, 1.55, -1.1, 2.3, 2)
+	woofer(k, 3.45, -1.1, 1.3, 2)
+	woofer(k, 4.45, -1.1, 0.6, 2)
+	for x = -1, 1, 2 do
+		for y = 0, 1 do
+			k:box({ 0.3, 0.3, 0.3 }, { x * 1.5, 0.15 + y * 4.7, -1.0 }, nil, "argento", "Metal")
+		end
+		k:box({ 0.08, 0.2, 0.7 }, { x * 1.62, 3.5, 0 }, nil, "argento", "Metal")
+	end
+	k:light({ 0, 2.5, -1.8 }, 2, 12, 1)
+end
+
+function MUSIC.turntable(k)
+	k:box({ 4.2, 2.9, 1.8 }, { 0, 1.45, 0 }, nil, 1)
+	k:box({ 4.0, 0.12, 0.04 }, { 0, 2.45, -0.92 }, nil, 2, "Neon")
+	k:box({ 4.0, 0.12, 0.04 }, { 0, 0.45, -0.92 }, nil, 2, "Neon")
+	k:box({ 1.2, 0.6, 0.04 }, { 0, 1.45, -0.92 }, nil, 2, "Neon")
+	for s = -1, 1, 2 do
+		local x = s * 1.3
+		k:box({ 1.5, 0.22, 1.4 }, { x, 3.01, 0 }, nil, "grigio_scuro")
+		k:cyl(0.08, 1.15, { x - 0.1, 3.16, 0 }, nil, "nero")
+		k:cyl(0.1, 0.35, { x - 0.1, 3.18, 0 }, nil, 2, "Neon")
+		k:cyl(0.12, 0.15, { x + 0.55, 3.2, 0.5 }, nil, "argento", "Metal")
+		k:box({ 0.05, 0.05, 0.85 }, { x + 0.45, 3.24, 0.1 }, { 0, -12, 0 }, "argento", "Metal")
+	end
+	k:box({ 0.9, 0.25, 1.2 }, { 0, 3.02, 0 }, nil, "nero")
+	for i = 0, 2 do
+		k:cyl(0.1, 0.12, { -0.25 + i * 0.25, 3.18, 0.2 }, nil, 2)
+	end
+	k:box({ 0.4, 0.06, 0.1 }, { 0, 3.17, -0.35 }, nil, "argento", "Metal")
+	k:light({ 0, 2.0, -1.4 }, 2, 10, 1)
+end
+
+function R.music(k, p)
+	run(MUSIC, "piano", k, p)
+end
+
+-- ============================================================ FORZIERI
+
+local CHEST = {}
+
+local function chestBody(k)
+	k:box({ 2.2, 1.0, 1.3 }, { 0, 0.5, 0 }, nil, 1, "Wood")
+	k:box({ 2.26, 0.12, 1.36 }, { 0, 0.06, 0 }, nil, 2, "Metal")
+	for x = -1, 1, 2 do
+		k:box({ 0.15, 1.02, 1.34 }, { x * 0.75, 0.5, 0 }, nil, 2, "Metal")
+	end
+end
+
+function CHEST.chest(k)
+	chestBody(k)
+	k:cyl(2.2, 1.3, { 0, 1.0, 0 }, { 0, 0, 90 }, 1, "Wood")
+	for x = -1, 1, 2 do
+		k:cyl(0.15, 1.34, { x * 0.75, 1.0, 0 }, { 0, 0, 90 }, 2, "Metal")
+	end
+	k:box({ 0.32, 0.38, 0.1 }, { 0, 0.95, -0.68 }, nil, "oro", "Metal")
+	k:box({ 0.06, 0.14, 0.04 }, { 0, 0.92, -0.74 }, nil, "nero")
+end
+
+local function safe(k, s)
+	local function B(size, pos, rot, c, m)
+		return k:box({ size[1] * s, size[2] * s, size[3] * s }, { pos[1] * s, pos[2] * s, pos[3] * s }, rot, c, m)
+	end
+	B({ 1.6, 1.8, 1.5 }, { 0, 1.0, 0 }, nil, 1, "Metal")
+	B({ 1.3, 1.5, 0.08 }, { 0, 1.0, -0.78 }, nil, 1, "Metal")
+	k:cyl(0.1 * s, 0.5 * s, { 0.2 * s, 1.25 * s, -0.84 * s }, { 90, 0, 0 }, 2, "Metal")
+	k:cyl(0.12 * s, 0.14 * s, { 0.2 * s, 1.25 * s, -0.9 * s }, { 90, 0, 0 }, "nero", "Metal")
+	for i = 0, 2 do
+		B({ 0.5, 0.06, 0.06 }, { 0.2, 0.7, -0.86 }, { 0, 0, i * 60 }, 2, "Metal")
+	end
+	for y = 0, 1 do
+		k:cyl(0.3 * s, 0.1 * s, { -0.68 * s, (0.55 + y * 0.9) * s, -0.8 * s }, nil, 2, "Metal")
+	end
+	for x = -1, 1, 2 do
+		for z = -1, 1, 2 do
+			B({ 0.2, 0.1, 0.2 }, { x * 0.6, 0.05, z * 0.55 }, nil, "nero")
+		end
+	end
+end
+
+function CHEST.safe(k)
+	safe(k, 1)
+end
+
+function CHEST.mimic(k)
+	chestBody(k)
+	k:box({ 2.0, 0.08, 1.1 }, { 0, 0.97, 0 }, nil, "rosso_scuro")
+	local lid = k:at({ 0, 1.0, 0.65 }, { 60, 0, 0 })
+	lid:box({ 2.2, 0.4, 1.3 }, { 0, 0.2, -0.65 }, nil, 1, "Wood")
+	lid:box({ 2.0, 0.04, 1.1 }, { 0, -0.01, -0.65 }, nil, "rosso_scuro")
+	for x = -1, 1, 2 do
+		lid:box({ 0.15, 0.42, 1.34 }, { x * 0.75, 0.2, -0.65 }, nil, 2, "Metal")
+		lid:ball(0.3, { x * 0.45, -0.1, -0.35 }, "giallo", "Neon")
+	end
+	for i = 0, 3 do
+		local x = -0.75 + i * 0.5
+		tip(k, { x, 1.0, -0.55 }, 0.3, 0.32, 0.1, "bianco")
+		tip(lid:at({ x, 0, -1.2 }, { 0, 0, 180 }), { 0, 0, 0 }, 0.26, 0.3, 0.1, "bianco")
+	end
+	k:box({ 0.5, 0.1, 0.9 }, { 0, 1.05, -0.35 }, { -8, 0, 0 }, "rosa")
+	k:ball(0.5, { 0, 0.95, -0.8 }, "rosa")
+	k:light({ 0, 1.3, -0.4 }, "giallo", 5, 1)
+end
+
+function CHEST.coffin_small(k)
+	trap(k, { 0, 0, 0 }, 1.9, 0.8, 1.3, 0.6, 1, "Wood")
+	trap(k, { 0, 1.9, 0 }, 0.7, 1.3, 0.9, 0.6, 1, "Wood")
+	trap(k, { 0, 0.08, -0.31 }, 1.82, 0.65, 1.12, 0.05, 3, "Wood")
+	trap(k, { 0, 1.9, -0.31 }, 0.62, 1.12, 0.76, 0.05, 3, "Wood")
+	k:box({ 0.12, 0.9, 0.05 }, { 0, 1.6, -0.36 }, nil, 2, "Metal")
+	k:box({ 0.5, 0.12, 0.05 }, { 0, 1.8, -0.36 }, nil, 2, "Metal")
+	k:box({ 0.1, 0.12, 0.3 }, { 0.62, 1.3, 0 }, nil, 2, "Metal")
+	k:box({ 0.1, 0.12, 0.3 }, { -0.62, 1.3, 0 }, nil, 2, "Metal")
+end
+
+function R.chest(k, p)
+	run(CHEST, "chest", k, p)
+end
+
+-- ============================================================ GIOCATTOLI
+
+local TOY = {}
+
+function TOY.teddy(k)
+	k:ball(0.95, { 0, 0.58, 0 }, 1, "Fabric")
+	k:ball(0.55, { 0, 0.55, -0.2 }, 2, "Fabric")
+	for x = -1, 1, 2 do
+		k:ball(0.42, { x * 0.3, 0.2, -0.32 }, 1, "Fabric")
+		disc(k, { x * 0.3, 0.2, -0.52 }, 0.26, 0.04, 2, "Fabric")
+		k:ball(0.36, { x * 0.5, 0.78, -0.12 }, 1, "Fabric")
+		k:ball(0.3, { x * 0.27, 1.62, 0 }, 1, "Fabric")
+		k:ball(0.16, { x * 0.27, 1.62, -0.08 }, 2, "Fabric")
+		k:ball(0.09, { x * 0.14, 1.42, -0.32 }, "nero")
+	end
+	k:ball(0.78, { 0, 1.3, 0 }, 1, "Fabric")
+	k:ball(0.32, { 0, 1.22, -0.32 }, 2, "Fabric")
+	k:ball(0.12, { 0, 1.28, -0.47 }, "nero")
+	k:wedge({ 0.06, 0.18, 0.18 }, { -0.1, 0.98, -0.38 }, { 0, 90, 0 }, 3)
+	k:wedge({ 0.06, 0.18, 0.18 }, { 0.1, 0.98, -0.38 }, { 0, -90, 0 }, 3)
+end
+
+function TOY.duck(k)
+	k:ball(1.0, { 0, 0.5, 0 }, 1)
+	k:ball(0.8, { 0, 0.55, 0.3 }, 1)
+	k:ball(0.3, { 0, 0.85, 0.65 }, 1)
+	k:ball(0.68, { 0, 1.2, -0.22 }, 1)
+	k:box({ 0.3, 0.08, 0.28 }, { 0, 1.12, -0.62 }, nil, 2)
+	k:box({ 0.26, 0.06, 0.22 }, { 0, 1.05, -0.58 }, nil, 2)
+	for x = -1, 1, 2 do
+		k:ball(0.12, { x * 0.17, 1.3, -0.5 }, "nero")
+		k:ball(0.45, { x * 0.4, 0.62, 0.15 }, 1)
+	end
+end
+
+function TOY.robot_toy(k)
+	for x = -1, 1, 2 do
+		k:box({ 0.25, 0.5, 0.3 }, { x * 0.2, 0.25, 0 }, nil, 2, "Metal")
+		k:box({ 0.18, 0.55, 0.18 }, { x * 0.48, 0.85, 0 }, { 0, 0, x * 10 }, 2, "Metal")
+		k:ball(0.12, { x * 0.15, 1.5, -0.27 }, "neon_giallo", "Neon")
+	end
+	k:box({ 0.75, 0.65, 0.5 }, { 0, 0.85, 0 }, nil, 1)
+	k:box({ 0.35, 0.25, 0.04 }, { 0, 0.88, -0.26 }, nil, 3)
+	k:box({ 0.6, 0.5, 0.5 }, { 0, 1.45, 0 }, nil, 2, "Metal")
+	k:box({ 0.3, 0.06, 0.04 }, { 0, 1.33, -0.26 }, nil, "nero")
+	k:cyl(0.25, 0.04, { 0, 1.82, 0 }, nil, "nero")
+	k:ball(0.12, { 0, 1.96, 0 }, "rosso", "Neon")
+	k:cyl(0.25, 0.06, { 0, 0.9, 0.35 }, { 90, 0, 0 }, "oro", "Metal")
+	k:box({ 0.35, 0.18, 0.04 }, { 0, 0.9, 0.48 }, nil, "oro", "Metal")
+end
+
+function TOY.doll(k)
+	cone(k, { 0, 0, 0 }, 0.85, 0.85, 0.35, 3, 1, "Fabric")
+	k:cyl(0.3, 0.32, { 0, 1.0, 0 }, nil, 1, "Fabric")
+	k:ball(0.52, { 0, 1.42, 0 }, "pelle")
+	k:ball(0.56, { 0, 1.5, 0.06 }, 2)
+	k:ball(0.22, { -0.3, 1.38, 0.05 }, 2)
+	k:ball(0.22, { 0.3, 1.38, 0.05 }, 2)
+	for x = -1, 1, 2 do
+		k:cyl(0.5, 0.1, { x * 0.24, 0.9, -0.05 }, { 0, 0, x * 18 }, "pelle")
+		k:ball(0.07, { x * 0.1, 1.44, -0.25 }, "nero")
+	end
+	k:ball(0.12, { 0, 1.32, -0.25 }, "rosa")
+	k:box({ 0.3, 0.1, 0.06 }, { 0, 1.72, -0.1 }, nil, 3)
+end
+
+function TOY.yoyo(k)
+	local c = { 0, 0.5, 0 }
+	k:cyl(0.3, 1.0, { 0, 0.5, -0.2 }, { 90, 0, 0 }, 1)
+	k:cyl(0.3, 1.0, { 0, 0.5, 0.2 }, { 90, 0, 0 }, 1)
+	k:cyl(0.12, 0.3, c, { 90, 0, 0 }, "nero")
+	disc(k, { 0, 0.5, -0.36 }, 0.6, 0.03, 2)
+	disc(k, { 0, 0.5, -0.38 }, 0.2, 0.03, 1)
+	k:box({ 0.03, 1.1, 0.03 }, { 0, 1.05, 0 }, nil, "bianco")
+	ring(k, { 0, 1.7, 0 }, { 0, 90, 0 }, 0.1, 0.03, 0.03, 6, "bianco")
+end
+
+function TOY.rubik(k)
+	local c = { 0, 0.62, 0 }
+	k:box({ 1.2, 1.2, 1.2 }, c, nil, "nero")
+	local cols = { "bianco", "giallo", "rosso", "arancione", "blu", "verde" }
+	local n = 0
+	for a = -1, 1 do
+		for b = -1, 1 do
+			n = n + 1
+			k:box({ 0.34, 0.34, 0.04 }, { a * 0.38, 0.62 + b * 0.38, -0.61 }, nil, cols[(n * 5) % 6 + 1])
+			k:box({ 0.34, 0.04, 0.34 }, { a * 0.38, 1.23, b * 0.38 }, nil, cols[(n * 7 + 2) % 6 + 1])
+			k:box({ 0.04, 0.34, 0.34 }, { 0.61, 0.62 + a * 0.38, b * 0.38 }, nil, cols[(n * 11 + 4) % 6 + 1])
+		end
+	end
+end
+
+function TOY.dice(k)
+	k:box({ 1.0, 1.0, 1.0 }, { 0, 0.5, 0 }, nil, 1)
+	k:cyl(0.03, 0.24, { 0, 1.0, 0 }, nil, "rosso")
+	disc(k, { -0.24, 0.74, -0.5 }, 0.2, 0.03, 2)
+	disc(k, { 0.24, 0.26, -0.5 }, 0.2, 0.03, 2)
+	for i = -1, 1 do
+		k:cyl(0.03, 0.2, { 0.5, 0.5 + i * 0.25, i * 0.25 }, { 0, 0, 90 }, 2)
+	end
+end
+
+function TOY.top(k)
+	local t = k:at({ 0, 0, 0 }, { 0, 0, 8 })
+	t:ball(0.12, { 0, 0.06, 0 }, "argento", "Metal")
+	cone(t, { 0, 0.05, 0 }, 0.6, 0.15, 1.2, 4, 1)
+	t:cyl(0.16, 1.3, { 0, 0.72, 0 }, nil, 2)
+	cone(t, { 0, 0.8, 0 }, 0.3, 1.1, 0.4, 3, 1)
+	t:cyl(0.06, 1.22, { 0, 0.42, 0 }, nil, 3)
+	t:cyl(0.45, 0.12, { 0, 1.3, 0 }, nil, 2)
+	t:ball(0.18, { 0, 1.53, 0 }, 3)
+end
+
+function TOY.blocks(k)
+	k:box({ 1.6, 0.6, 0.8 }, { 0, 0.3, 0 }, nil, 1)
+	for i = 0, 1 do
+		for z = -1, 1, 2 do
+			k:cyl(0.15, 0.25, { 0.2 + i * 0.4, 0.67, z * 0.2 }, nil, 1)
+			k:cyl(0.15, 0.25, { -0.6 + i * 0.4, 1.27, z * 0.2 }, nil, 2)
+		end
+	end
+	k:box({ 0.8, 0.6, 0.8 }, { -0.4, 0.9, 0 }, nil, 2)
+	k:box({ 0.8, 0.6, 0.4 }, { -0.4, 1.5, 0.2 }, nil, 3)
+	k:cyl(0.15, 0.25, { -0.6, 1.87, 0.2 }, nil, 3)
+	k:cyl(0.15, 0.25, { -0.2, 1.87, 0.2 }, nil, 3)
+	k:box({ 0.6, 0.6, 0.6 }, { 1.2, 0.3, -0.5 }, { 0, 20, 0 }, "legno_chiaro", "Wood")
+	k:box({ 0.3, 0.3, 0.04 }, { 1.1, 0.3, -0.79 }, { 0, 20, 0 }, 3)
+end
+
+function TOY.kite(k)
+	local c = { 0, 1.95, 0 }
+	local ks = k:at(c, { 0, 0, 0 })
+	local cols = { 1, 2, 3, 2 }
+	local pos = { { 0, 0.46 }, { 0.46, 0 }, { 0, -0.46 }, { -0.46, 0 } }
+	for i = 1, 4 do
+		ks:box({ 0.65, 0.65, 0.04 }, { pos[i][1], pos[i][2], 0 }, { 0, 0, 45 }, cols[i], "Fabric")
+	end
+	ks:box({ 0.04, 1.84, 0.04 }, { 0, 0, -0.04 }, nil, "legno_scuro", "Wood")
+	ks:box({ 1.84, 0.04, 0.04 }, { 0, 0, -0.04 }, nil, "legno_scuro", "Wood")
+	local pts = { { 0, 1.03 }, { 0.2, 0.7 }, { -0.1, 0.35 }, { 0.1, 0.02 } }
+	for i = 1, 3 do
+		seg(k, { pts[i][1], pts[i][2], 0 }, { pts[i + 1][1], pts[i + 1][2], 0 }, 0.03, 0.03, "bianco")
+		k:box({ 0.2, 0.1, 0.03 }, { pts[i + 1][1], pts[i + 1][2] + 0.05, 0 }, { 0, 0, 30 }, cols[i])
+	end
+end
+
+function TOY.balloon(k)
+	k:ball(1.15, { 0, 2.2, 0 }, 1, nil, 0.05)
+	k:ball(0.8, { 0, 1.85, 0 }, 1, nil, 0.05)
+	cone(k, { 0, 1.42, 0 }, 0.12, 0.18, 0.06, 1, 1)
+	k:ball(0.25, { -0.22, 2.45, -0.4 }, "bianco", nil, 0.4)
+	seg(k, { 0, 1.42, 0 }, { 0.12, 0.7, 0 }, 0.03, 0.03, 2)
+	seg(k, { 0.12, 0.7, 0 }, { 0, 0, 0 }, 0.03, 0.03, 2)
+end
+
+function TOY.balloon_dog(k)
+	saus(k, { 0, 0.95, 0.05 }, { 90, 0, 0 }, 0.55, 0.45, 1)
+	for x = -1, 1, 2 do
+		saus(k, { x * 0.2, 0.42, -0.25 }, { 0, 0, x * 8 + 180 }, 0.55, 0.3, 1, nil, 1)
+		saus(k, { x * 0.2, 0.42, 0.35 }, { 0, 0, x * 8 + 180 }, 0.55, 0.3, 1, nil, 1)
+		saus(k, { x * 0.15, 1.85, -0.38 }, { 0, 0, -x * 15 }, 0.2, 0.24, 1, nil, 1)
+	end
+	saus(k, { 0, 1.35, -0.35 }, nil, 0.35, 0.34, 1, nil, 1)
+	saus(k, { 0, 1.65, -0.55 }, { 90, 0, 0 }, 0.35, 0.34, 1)
+	saus(k, { 0, 1.2, 0.5 }, { -30, 0, 0 }, 0.3, 0.24, 1, nil, 1)
+	k:ball(0.12, { 0, 1.65, -0.92 }, 2)
+	k:ball(0.2, { 0.12, 1.08, -0.1 }, "bianco", nil, 0.4)
+end
+
+function R.toy(k, p)
+	run(TOY, "teddy", k, p)
+end
+
+-- ============================================================ OSSA
+
+local BONE = {}
+
+function BONE.bone(k)
+	k:cyl(1.0, 0.3, { 0, 0.75, 0 }, nil, 1)
+	for x = -1, 1, 2 do
+		k:ball(0.42, { x * 0.15, 0.21, 0 }, 1)
+		k:ball(0.42, { x * 0.15, 1.29, 0 }, 1)
+	end
+end
+
+function BONE.skull(k)
+	k:ball(1.15, { 0, 0.9, 0.05 }, 1)
+	k:box({ 0.82, 0.5, 0.7 }, { 0, 0.5, -0.12 }, nil, 1)
+	k:box({ 0.7, 0.2, 0.55 }, { 0, 0.14, -0.18 }, nil, 1)
+	for x = -1, 1, 2 do
+		k:ball(0.32, { x * 0.22, 0.82, -0.33 }, "nero")
+		k:ball(0.25, { x * 0.36, 0.6, -0.36 }, 1)
+	end
+	tip(k:at({ 0, 0.68, -0.48 }, { 0, 0, 180 }), { 0, 0, 0 }, 0.18, 0.2, 0.05, "nero")
+	for i = 0, 5 do
+		k:box({ 0.08, 0.13, 0.05 }, { -0.25 + i * 0.1, 0.31, -0.47 }, nil, "bianco")
+	end
+	k:box({ 0.6, 0.03, 0.05 }, { 0, 0.24, -0.47 }, nil, "nero")
+end
+
+function BONE.ribcage(k)
+	k:cyl(1.75, 0.16, { 0, 0.88, 0.48 }, nil, 1)
+	for i = 0, 2 do
+		k:ball(0.22, { 0, 0.3 + i * 0.55, 0.5 }, 1)
+	end
+	local rs = { 0.42, 0.5, 0.52, 0.46 }
+	for i = 1, 4 do
+		local s = k:at({ 0, 0.35 + i * 0.3, 0 }, { 75, 0, 0 })
+		arc(s, rs[i], 95, -35, 3, 0.08, 0.1, 1)
+		arc(s, rs[i], 85, 215, 3, 0.08, 0.1, 1)
+	end
+	k:box({ 0.14, 0.85, 0.06 }, { 0, 0.95, -0.46 }, nil, 1)
+end
+
+function BONE.fossil(k)
+	k:box({ 2.0, 1.4, 0.4 }, { 0, 0.7, 0 }, { -6, 0, 0 }, 2, "Slate")
+	local f = k:at({ 0, 0.75, -0.24 }, { -6, 0, 0 })
+	f:box({ 1.2, 0.07, 0.05 }, { 0, 0, 0 }, nil, 1)
+	for i = 0, 5 do
+		local h = 0.55 - math.abs(i - 2) * 0.08
+		f:box({ 0.05, h, 0.05 }, { -0.35 + i * 0.15, 0, 0 }, nil, 1)
+	end
+	tip(f:at({ -0.62, 0, 0 }, { 0, 0, 90 }), { 0, 0, 0 }, 0.45, 0.3, 0.05, 1)
+	f:ball(0.1, { -0.7, 0.06, -0.02 }, "nero")
+	f:box({ 0.06, 0.35, 0.05 }, { 0.68, 0.13, 0 }, { 0, 0, -35 }, 1)
+	f:box({ 0.06, 0.35, 0.05 }, { 0.68, -0.13, 0 }, { 0, 0, 35 }, 1)
+	k:ball(0.3, { 0.9, 0.1, -0.4 }, 2, "Slate")
+end
+
+function R.bone(k, p)
+	run(BONE, "bone", k, p)
+end
+
+-- ============================================================ CARTA
+
+local PAPER = {}
+
+function PAPER.plane(k)
+	k:wedge({ 0.03, 0.6, 1.8 }, { 0.3, 0.36, 0 }, { 0, 0, -90 }, 1)
+	k:wedge({ 0.03, 0.6, 1.8 }, { -0.3, 0.36, 0 }, { 0, 0, 90 }, 1)
+	k:wedge({ 0.04, 0.3, 1.8 }, { 0, 0.2, 0 }, { 0, 0, 180 }, 2)
+	k:box({ 0.02, 0.02, 1.7 }, { 0.15, 0.38, 0.05 }, { 0, 5, 0 }, 2)
+	k:box({ 0.02, 0.02, 1.7 }, { -0.15, 0.38, 0.05 }, { 0, -5, 0 }, 2)
+end
+
+function PAPER.boat(k)
+	local b = k:at({ 0, 0, 0 }, { 0, 90, 0 })
+	trap(b, { 0, 0, 0 }, 0.45, 1.0, 1.8, 0.6, 1)
+	tip(b, { 0, 0.45, 0 }, 1.0, 0.8, 0.04, 1)
+	tip(b, { 0, 0.45, 0.05 }, 0.8, 0.6, 0.04, 2)
+	b:box({ 1.8, 0.04, 0.62 }, { 0, 0.43, 0 }, nil, 2)
+end
+
+function PAPER.scroll(k)
+	k:box({ 0.9, 0.95, 0.03 }, { 0, 0.63, 0 }, nil, 1)
+	k:cyl(1.0, 0.22, { 0, 1.13, 0 }, { 0, 0, 90 }, 1)
+	k:cyl(1.0, 0.22, { 0, 0.13, 0 }, { 0, 0, 90 }, 1)
+	for x = -1, 1, 2 do
+		k:ball(0.16, { x * 0.56, 1.13, 0 }, 3, "Wood")
+		k:ball(0.16, { x * 0.56, 0.13, 0 }, 3, "Wood")
+	end
+	for i = 0, 3 do
+		k:box({ 0.7 - (i % 2) * 0.2, 0.05, 0.02 }, { -(i % 2) * 0.1, 0.9 - i * 0.17, -0.02 }, nil, 2)
+	end
+end
+
+function PAPER.map(k)
+	local m = k:at({ 0, 0, 0 }, { -10, 0, 0 })
+	m:box({ 1.5, 1.1, 0.03 }, { 0, 0.58, 0 }, nil, 1)
+	m:cyl(1.1, 0.12, { -0.75, 0.58, 0 }, nil, 1)
+	m:cyl(1.1, 0.12, { 0.75, 0.58, 0 }, nil, 1)
+	disc(m, { -0.1, 0.55, -0.02 }, 0.6, 0.02, "verde")
+	disc(m, { 0.2, 0.7, -0.02 }, 0.4, 0.02, "verde")
+	m:box({ 0.25, 0.05, 0.02 }, { 0.2, 0.68, -0.04 }, { 0, 0, 45 }, 2)
+	m:box({ 0.25, 0.05, 0.02 }, { 0.2, 0.68, -0.04 }, { 0, 0, -45 }, 2)
+	for i = 0, 3 do
+		m:box({ 0.08, 0.03, 0.02 }, { -0.45 + i * 0.14, 0.32 + i * 0.09, -0.04 }, { 0, 0, 30 }, "marrone_scuro")
+	end
+	m:box({ 0.03, 0.2, 0.02 }, { -0.5, 0.95, -0.03 }, nil, 3)
+	m:box({ 0.2, 0.03, 0.02 }, { -0.5, 0.95, -0.03 }, nil, 3)
+end
+
+function PAPER.envelope(k)
+	k:box({ 1.6, 1.0, 0.06 }, { 0, 0.5, 0 }, nil, 1)
+	tip(k:at({ 0, 1.0, -0.05 }, { 0, 0, 180 }), { 0, 0, 0 }, 1.6, 0.55, 0.03, 3)
+	seg(k, { -0.78, 0.02, -0.04 }, { -0.25, 0.5, -0.04 }, 0.02, 0.02, "grigio_chiaro")
+	seg(k, { 0.78, 0.02, -0.04 }, { 0.25, 0.5, -0.04 }, 0.02, 0.02, "grigio_chiaro")
+	disc(k, { 0, 0.45, -0.06 }, 0.26, 0.05, 2)
+	disc(k, { 0, 0.45, -0.09 }, 0.14, 0.02, 3)
+end
+
+function PAPER.ticket(k)
+	k:box({ 1.6, 0.8, 0.04 }, { 0, 0.42, 0 }, nil, 1)
+	k:box({ 1.5, 0.04, 0.02 }, { 0, 0.74, -0.03 }, nil, 2)
+	k:box({ 1.5, 0.04, 0.02 }, { 0, 0.1, -0.03 }, nil, 2)
+	for i = 0, 4 do
+		k:box({ 0.03, 0.08, 0.02 }, { 0.42, 0.18 + i * 0.12, -0.03 }, nil, "nero")
+	end
+	k:box({ 0.6, 0.1, 0.02 }, { -0.25, 0.52, -0.03 }, nil, 3)
+	k:box({ 0.45, 0.06, 0.02 }, { -0.25, 0.34, -0.03 }, nil, 3)
+	k:box({ 0.18, 0.18, 0.02 }, { 0.62, 0.42, -0.03 }, { 0, 0, 45 }, 2)
+	k:box({ 0.18, 0.18, 0.02 }, { 0.62, 0.42, -0.03 }, nil, 2)
+end
+
+function PAPER.photo(k)
+	local f = k:at({ 0, 0, 0 }, { -12, 0, 0 })
+	f:box({ 1.0, 1.2, 0.04 }, { 0, 0.62, 0 }, nil, "bianco")
+	f:box({ 0.86, 0.8, 0.02 }, { 0, 0.72, -0.03 }, nil, "azzurro")
+	f:box({ 0.86, 0.3, 0.02 }, { 0, 0.47, -0.04 }, nil, "verde")
+	disc(f, { 0.25, 0.9, -0.04 }, 0.2, 0.02, "giallo")
+	f:box({ 0.3, 0.3, 0.02 }, { -0.15, 0.6, -0.045 }, { 0, 0, 45 }, "verde_scuro")
+	f:box({ 0.35, 0.12, 0.02 }, { 0, 1.22, -0.03 }, { 0, 0, 5 }, 1, nil, 0.2)
+	k:box({ 0.06, 0.9, 0.06 }, { 0, 0.45, 0.28 }, { 20, 0, 0 }, "bianco")
+end
+
+function R.paper(k, p)
+	run(PAPER, "plane", k, p)
+end
+
+-- ============================================================ GADGET
+
+local GADGET = {}
+
+function GADGET.remote(k)
+	local r = k:at({ 0, 0, 0 }, { -8, 0, 0 })
+	r:box({ 0.45, 1.4, 0.15 }, { 0, 0.7, 0 }, nil, 1)
+	r:cyl(0.04, 0.12, { 0.12, 1.25, -0.08 }, { 90, 0, 0 }, "rosso")
+	r:cyl(0.04, 0.26, { 0, 0.98, -0.08 }, { 90, 0, 0 }, 2)
+	for row = 0, 3 do
+		for col = -1, 1 do
+			r:box({ 0.09, 0.07, 0.03 }, { col * 0.12, 0.7 - row * 0.12, -0.08 }, nil, 2)
+		end
+	end
+	r:box({ 0.2, 0.05, 0.16 }, { 0, 1.4, 0 }, nil, "nero")
+	k:box({ 0.6, 0.06, 0.5 }, { 0, 0.03, 0.05 }, nil, 1)
+end
+
+function GADGET.controller(k)
+	local c = k:at({ 0, 0, 0 }, { -10, 0, 0 })
+	c:box({ 1.3, 0.55, 0.35 }, { 0, 0.62, 0 }, nil, 1)
+	for x = -1, 1, 2 do
+		c:ball(0.55, { x * 0.52, 0.34, 0.02 }, 1)
+		c:cyl(0.06, 0.2, { x * 0.18, 0.45, -0.18 }, { 90, 0, 0 }, 2)
+	end
+	c:box({ 0.24, 0.07, 0.04 }, { 0.42, 0.7, -0.18 }, nil, 2)
+	c:box({ 0.07, 0.24, 0.04 }, { 0.42, 0.7, -0.18 }, nil, 2)
+	local cols = { "verde", "rosso", "blu", "giallo" }
+	local pos = { { -0.42, 0.6 }, { -0.52, 0.7 }, { -0.32, 0.7 }, { -0.42, 0.8 } }
+	for i = 1, 4 do
+		c:ball(0.08, { pos[i][1], pos[i][2], -0.17 }, cols[i])
+	end
+	c:box({ 0.1, 0.05, 0.03 }, { 0, 0.72, -0.18 }, nil, 2)
+end
+
+function GADGET.battery(k)
+	k:cyl(0.04, 0.5, { 0, 0.02, 0 }, nil, "argento", "Metal")
+	k:cyl(0.7, 0.5, { 0, 0.39, 0 }, nil, 1)
+	k:cyl(0.3, 0.5, { 0, 0.89, 0 }, nil, 2)
+	k:cyl(0.1, 0.18, { 0, 1.09, 0 }, nil, "argento", "Metal")
+	k:box({ 0.16, 0.04, 0.04 }, { 0, 0.88, -0.25 }, nil, 1)
+	k:box({ 0.04, 0.16, 0.04 }, { 0, 0.88, -0.25 }, nil, 1)
+	k:box({ 0.16, 0.04, 0.04 }, { 0, 0.25, -0.25 }, nil, 2)
+end
+
+function GADGET.bulb(k)
+	k:ball(0.9, { 0, 0.9, 0 }, 1, "Glass")
+	cone(k, { 0, 0.32, 0 }, 0.3, 0.38, 0.6, 2, 1, "Glass")
+	for i = 0, 2 do
+		k:cyl(0.08, 0.42 - i * 0.02, { 0, 0.11 + i * 0.09, 0 }, nil, "argento", "Metal")
+	end
+	k:cyl(0.06, 0.18, { 0, 0.03, 0 }, nil, "nero")
+	k:box({ 0.03, 0.4, 0.03 }, { -0.1, 0.72, 0 }, nil, "grigio")
+	k:box({ 0.03, 0.4, 0.03 }, { 0.1, 0.72, 0 }, nil, "grigio")
+	k:box({ 0.25, 0.04, 0.04 }, { 0, 0.92, 0 }, { 0, 0, 10 }, 2, "Neon")
+	k:light({ 0, 0.9, 0 }, 2, 10, 1.5)
+end
+
+function GADGET.chip(k)
+	k:box({ 1.6, 0.08, 1.2 }, { 0, 0.04, 0 }, nil, 1)
+	k:box({ 0.8, 0.2, 0.8 }, { 0, 0.18, 0 }, nil, "nero")
+	k:box({ 0.3, 0.05, 0.3 }, { 0, 0.3, 0 }, nil, 2, "Metal")
+	for i = -1, 1 do
+		k:box({ 0.08, 0.04, 0.2 }, { i * 0.25, 0.1, -0.48 }, nil, 2, "Metal")
+		k:box({ 0.08, 0.04, 0.2 }, { i * 0.25, 0.1, 0.48 }, nil, 2, "Metal")
+		k:box({ 0.2, 0.04, 0.08 }, { 0.48, 0.1, i * 0.25 }, nil, 2, "Metal")
+		k:box({ 0.2, 0.04, 0.08 }, { -0.48, 0.1, i * 0.25 }, nil, 2, "Metal")
+	end
+	k:box({ 0.04, 0.02, 0.5 }, { 0.65, 0.09, 0 }, nil, 2)
+	k:box({ 0.3, 0.02, 0.04 }, { -0.65, 0.09, 0.35 }, nil, 2)
+end
+
+function GADGET.usb(k)
+	k:box({ 0.45, 0.85, 0.2 }, { 0, 0.5, 0 }, nil, 1)
+	k:box({ 0.3, 0.4, 0.12 }, { 0, 1.12, 0 }, nil, "argento", "Metal")
+	k:box({ 0.08, 0.08, 0.03 }, { -0.06, 1.18, -0.06 }, nil, "nero")
+	k:box({ 0.08, 0.08, 0.03 }, { 0.06, 1.18, -0.06 }, nil, "nero")
+	k:box({ 0.08, 0.05, 0.03 }, { 0, 0.75, -0.11 }, nil, 2, "Neon")
+	ring(k, { 0, 0.06, 0 }, { 0, 90, 0 }, 0.08, 0.03, 0.03, 6, "argento", "Metal")
+end
+
+function GADGET.headphones(k)
+	arc(k:at({ 0, 0.72, 0 }), 0.66, 0, 180, 8, 0.12, 0.28, 1)
+	arc(k:at({ 0, 0.72, 0 }), 0.58, 20, 160, 6, 0.06, 0.2, 2)
+	for x = -1, 1, 2 do
+		k:box({ 0.1, 0.25, 0.12 }, { x * 0.66, 0.65, 0 }, nil, 1)
+		k:cyl(0.25, 0.62, { x * 0.68, 0.33, 0 }, { 0, 0, 90 }, 1)
+		k:cyl(0.1, 0.5, { x * 0.52, 0.33, 0 }, { 0, 0, 90 }, 2)
+		k:cyl(0.04, 0.35, { x * 0.81, 0.33, 0 }, { 0, 0, 90 }, 2)
+	end
+end
+
+function GADGET.camera(k)
+	k:box({ 1.2, 0.72, 0.45 }, { 0, 0.38, 0 }, nil, 1)
+	k:box({ 1.2, 0.08, 0.47 }, { 0, 0.62, 0 }, nil, 2, "Metal")
+	k:box({ 0.4, 0.2, 0.35 }, { 0, 0.82, 0.02 }, nil, 1)
+	k:cyl(0.4, 0.55, { 0, 0.38, -0.4 }, { 90, 0, 0 }, "nero")
+	k:cyl(0.06, 0.6, { 0, 0.38, -0.55 }, { 90, 0, 0 }, 2, "Metal")
+	disc(k, { 0, 0.38, -0.6 }, 0.4, 0.03, "vetro", "Glass")
+	k:box({ 0.25, 0.12, 0.04 }, { -0.38, 0.75, -0.2 }, nil, "bianco", "Neon")
+	k:cyl(0.06, 0.14, { 0.4, 0.69, 0 }, nil, "rosso")
+	k:box({ 0.18, 0.5, 0.1 }, { 0.48, 0.38, -0.26 }, nil, 2)
+end
+
+function GADGET.drone(k)
+	k:box({ 0.6, 0.25, 0.8 }, { 0, 0.42, 0 }, nil, 1)
+	for i = 0, 3 do
+		local a = i * 90 + 45
+		local s = k:at({ 0, 0.45, 0 }, { 0, a, 0 })
+		s:box({ 0.1, 0.08, 0.9 }, { 0, 0, -0.55 }, nil, 1)
+		s:cyl(0.15, 0.16, { 0, 0.08, -1.0 }, nil, 2)
+		s:cyl(0.02, 0.75, { 0, 0.17, -1.0 }, nil, "grigio_chiaro", nil, 0.6)
+		s:box({ 0.7, 0.02, 0.07 }, { 0, 0.18, -1.0 }, { 0, a, 0 }, "nero")
+	end
+	for x = -1, 1, 2 do
+		k:box({ 0.05, 0.25, 0.05 }, { x * 0.22, 0.17, 0 }, nil, "nero")
+		k:box({ 0.06, 0.05, 0.8 }, { x * 0.22, 0.03, 0 }, nil, "nero")
+		k:box({ 0.06, 0.04, 0.03 }, { x * 0.18, 0.45, -0.41 }, nil, 2, "Neon")
+	end
+	k:ball(0.2, { 0, 0.27, -0.3 }, "nero")
+end
+
+function GADGET.watch_smart(k)
+	ring(k, { 0, 0.5, 0.25 }, { 0, 90, 0 }, 0.42, 0.08, 0.32, 10, 1)
+	k:box({ 0.5, 0.6, 0.18 }, { 0, 0.5, -0.15 }, nil, 1)
+	k:box({ 0.42, 0.5, 0.03 }, { 0, 0.5, -0.25 }, nil, 2, "Neon")
+	k:box({ 0.2, 0.05, 0.02 }, { 0, 0.55, -0.27 }, nil, "nero")
+	k:box({ 0.05, 0.15, 0.02 }, { 0, 0.5, -0.27 }, nil, "nero")
+	k:cyl(0.08, 0.1, { 0.28, 0.58, -0.15 }, { 0, 0, 90 }, "argento", "Metal")
+	k:light({ 0, 0.5, -0.4 }, 2, 4, 1)
+end
+
+function GADGET.joystick(k)
+	k:box({ 1.0, 0.3, 0.8 }, { 0, 0.15, 0 }, nil, 1)
+	k:box({ 0.9, 0.06, 0.7 }, { 0, 0.32, 0 }, nil, 2)
+	k:cyl(0.06, 0.3, { 0, 0.37, 0.05 }, nil, "nero")
+	k:cyl(0.55, 0.09, { 0, 0.62, 0.05 }, { 0, 0, 8 }, "argento", "Metal")
+	k:ball(0.34, { -0.04, 0.92, 0.05 }, "rosso")
+	k:cyl(0.08, 0.16, { 0.3, 0.38, -0.2 }, nil, "giallo")
+	k:cyl(0.08, 0.16, { -0.3, 0.38, -0.2 }, nil, "blu")
+end
+
+function R.gadget(k, p)
+	run(GADGET, "remote", k, p)
+end
+
+-- ============================================================ PESI
+
+local WEIGHT = {}
+
+function WEIGHT.anvil(k)
+	k:box({ 1.4, 0.25, 0.9 }, { 0, 0.125, 0 }, nil, 2, "Metal")
+	trap(k, { 0, 0.25, 0 }, 0.5, 1.1, 0.6, 0.6, 1, "Metal")
+	k:box({ 1.6, 0.45, 0.8 }, { 0, 0.98, 0 }, nil, 1, "Metal")
+	k:box({ 1.6, 0.05, 0.8 }, { 0, 1.225, 0 }, nil, "acciaio", "Metal")
+	cone(k:at({ -0.8, 1.02, 0 }, { 0, 0, 90 }), { 0, 0, 0 }, 0.9, 0.42, 0.06, 4, 1, "Metal")
+	k:box({ 0.4, 0.3, 0.6 }, { 0.98, 1.05, 0 }, nil, 1, "Metal")
+end
+
+function WEIGHT.dumbbell(k)
+	k:cyl(1.9, 0.12, { 0, 0.45, 0 }, { 0, 0, 90 }, 1, "Metal")
+	for x = -1, 1, 2 do
+		k:cyl(0.16, 0.9, { x * 0.62, 0.45, 0 }, { 0, 0, 90 }, 2, "Metal")
+		k:cyl(0.16, 0.72, { x * 0.78, 0.45, 0 }, { 0, 0, 90 }, 2, "Metal")
+		k:cyl(0.08, 0.25, { x * 0.5, 0.45, 0 }, { 0, 0, 90 }, 1, "Metal")
+	end
+end
+
+function WEIGHT.kettlebell(k)
+	k:cyl(0.1, 0.7, { 0, 0.05, 0 }, nil, 1, "Metal")
+	k:ball(1.1, { 0, 0.6, 0 }, 1, "Metal")
+	arc(k:at({ 0, 1.12, 0 }), 0.36, 0, 180, 6, 0.15, 0.15, 1, "Metal")
+	disc(k, { 0, 0.6, -0.52 }, 0.35, 0.06, 2)
+end
+
+function WEIGHT.weight_ton(k)
+	trap(k, { 0, 0, 0 }, 1.6, 2.0, 1.3, 1.3, 1, "Metal")
+	trap(k:at({ 0, 0, 0 }, { 0, 90, 0 }), { 0, 0, 0 }, 1.6, 2.0, 1.3, 1.3, 1, "Metal")
+	k:box({ 1.4, 0.1, 1.4 }, { 0, 1.62, 0 }, nil, 2, "Metal")
+	arc(k:at({ 0, 1.67, 0 }), 0.35, 0, 180, 5, 0.15, 0.15, 2, "Metal")
+	local t = k:at({ 0, 0.8, -0.83 }, { 12.3, 0, 0 })
+	-- dal davanti +X e' a sinistra: "1" a +X, "T" a -X
+	t:box({ 0.15, 0.7, 0.05 }, { 0.3, 0, 0 }, nil, "bianco")
+	t:box({ 0.55, 0.14, 0.05 }, { -0.25, 0.28, 0 }, nil, "bianco")
+	t:box({ 0.15, 0.7, 0.05 }, { -0.25, 0, 0 }, nil, "bianco")
+end
+
+function WEIGHT.piano_small(k)
+	piano(k:at({ 0, 0.25, 0 }, { 0, 0, 10 }), 0.5)
+	k:box({ 0.05, 0.6, 0.05 }, { -0.6, 2.7, 0 }, nil, "bianco", nil, 0.3)
+	k:box({ 0.05, 0.8, 0.05 }, { 0.1, 2.8, 0 }, nil, "bianco", nil, 0.3)
+	k:box({ 0.05, 0.5, 0.05 }, { 0.8, 2.6, 0 }, nil, "bianco", nil, 0.3)
+end
+
+function WEIGHT.safe_fall(k)
+	safe(k, 0.9)
+	k:cyl(1.2, 0.08, { 0, 2.3, 0 }, nil, "beige", "Fabric")
+	k:box({ 0.7, 0.08, 0.08 }, { 0, 1.73, 0 }, nil, "beige", "Fabric")
+	k:ball(0.16, { 0, 1.78, 0 }, "beige", "Fabric")
+end
+
+function R.weight(k, p)
+	run(WEIGHT, "anvil", k, p)
+end
+
+-- ============================================================ SFERE
+
+local ORB = {}
+
+function ORB.orb(k)
+	k:ball(1.4, { 0, 0.72, 0 }, 1, "Glass", 0.45)
+	k:ball(0.8, { 0, 0.72, 0 }, 2, "Neon")
+	k:ball(0.25, { 0.35, 0.95, -0.3 }, 1, "Neon")
+	k:ball(0.18, { -0.35, 0.5, -0.3 }, 1, "Neon")
+	k:light({ 0, 0.72, 0 }, 1, 12, 2)
+	k:sparkles({ 0, 0.8, 0 }, 1)
+end
+
+function ORB.crystalball(k)
+	k:cyl(0.2, 0.9, { 0, 0.1, 0 }, nil, 3, "Metal")
+	k:cyl(0.15, 0.6, { 0, 0.27, 0 }, nil, 3, "Metal")
+	for i = 0, 2 do
+		local s = k:at({ 0, 0.3, 0 }, { 0, i * 120, 0 })
+		s:box({ 0.1, 0.4, 0.1 }, { 0, 0.12, -0.38 }, { 30, 0, 0 }, 3, "Metal")
+	end
+	k:ball(1.2, { 0, 0.92, 0 }, 1, "Glass", 0.4)
+	k:ball(0.6, { 0, 0.9, 0 }, 2, "Neon", 0.35)
+	k:ball(0.25, { 0.1, 1.0, -0.1 }, 2, "Neon")
+	k:light({ 0, 0.95, 0 }, 2, 10, 1.5)
+end
+
+function ORB.planet(k)
+	local c = { 0, 0.85, 0 }
+	k:ball(1.25, c, 1)
+	k:ball(0.5, { -0.3, 1.05, -0.38 }, 2)
+	k:ball(0.45, { 0.4, 0.7, -0.33 }, 2)
+	k:ball(0.4, { 0.5, 1.15, 0.1 }, 2)
+	local r = k:at(c, { 0, 0, 20 }):at({ 0, 0, 0 }, { 80, 0, 0 })
+	arc(r, 1.0, 0, 360, 14, 0.3, 0.03, 3, nil, 0.15)
+end
+
+function ORB.sun(k)
+	local c = { 0, 1.05, 0 }
+	k:ball(1.1, c, 2, "Neon")
+	k:ball(1.3, c, 1, "Neon", 0.5)
+	for i = 0, 7 do
+		tip(k:at(c, { 0, 0, i * 45 }), { 0, 0.62, 0 }, 0.3, 0.38, 0.15, 1, "Neon")
+	end
+	for i = 0, 3 do
+		tip(k:at(c, { 0, i * 90 + 45, 90 }), { 0, 0.62, 0 }, 0.3, 0.38, 0.15, 1, "Neon")
+	end
+	k:light(c, 2, 18, 2.5)
+end
+
+function ORB.moon(k)
+	local c = { 0, 0.68, 0 }
+	k:ball(1.3, c, 1, "Slate")
+	local cr = { { -0.25, 0.85, -0.5, 0.35 }, { 0.2, 0.5, -0.55, 0.28 }, { 0.45, 0.95, -0.3, 0.3 }, { 0.6, 0.55, 0.1, 0.25 }, { -0.1, 0.35, -0.5, 0.2 } }
+	for i = 1, #cr do
+		k:ball(cr[i][4], { cr[i][1], cr[i][2], cr[i][3] }, 2, "Slate")
+	end
+	k:light(c, 1, 8, 0.8)
+end
+
+function ORB.blackhole(k)
+	local c = { 0, 0.7, 0 }
+	k:ball(0.9, c, "nero")
+	k:ball(1.05, c, 1, "Neon", 0.65)
+	local r = k:at(c, { 0, 0, 15 }):at({ 0, 0, 0 }, { 75, 0, 0 })
+	arc(r, 0.85, 0, 360, 12, 0.3, 0.03, 1, "Neon", 0.1)
+	arc(r, 1.25, 0, 360, 14, 0.4, 0.03, 3, "Neon", 0.45)
+	k:light(c, 1, 14, 2)
+	k:sparkles(c, 3)
+end
+
+function ORB.atom(k)
+	local c = { 0, 0.9, 0 }
+	k:ball(0.35, { 0.08, 0.95, 0 }, 2, "Neon")
+	k:ball(0.35, { -0.1, 0.88, 0.05 }, 1, "Neon")
+	k:ball(0.32, { 0.02, 0.82, -0.1 }, 2, "Neon")
+	for i = 0, 2 do
+		local r = k:at(c, { 0, 0, i * 60 }):at({ 0, 0, 0 }, { 90, 0, 0 })
+		arc(r, 0.85, 0, 360, 8, 0.04, 0.04, 1, "Neon")
+		r:ball(0.16, { 0.85 * math.cos(math.rad(i * 110)), 0.85 * math.sin(math.rad(i * 110)), 0 }, 1, "Neon")
+	end
+	k:light(c, 1, 10, 1.5)
+end
+
+function ORB.eye(k)
+	local c = { 0, 0.72, 0 }
+	k:ball(1.3, c, "bianco")
+	disc(k, { 0, 0.72, -0.59 }, 0.62, 0.1, 1)
+	disc(k, { 0, 0.72, -0.65 }, 0.28, 0.04, "nero")
+	k:ball(0.1, { -0.1, 0.84, -0.66 }, "bianco", "Neon")
+	k:box({ 0.03, 0.35, 0.03 }, { 0.6, 0.8, -0.2 }, { 0, 0, 20 }, "rosso")
+	k:box({ 0.03, 0.3, 0.03 }, { 0.55, 0.45, -0.3 }, { 0, 0, -30 }, "rosso")
+	k:box({ 0.03, 0.3, 0.03 }, { -0.2, 1.3, -0.3 }, { 0, 0, 70 }, "rosso")
+	k:cyl(0.5, 0.25, { 0, 0.7, 0.75 }, { 90, 0, 0 }, "carne")
+	k:light({ 0, 0.72, -0.9 }, 1, 6, 1)
+end
+
+function ORB.soul(k)
+	local L = { { 0, 0.48, 0.9 }, { 0.1, 1.0, 0.7 }, { 0.04, 1.42, 0.5 }, { -0.08, 1.72, 0.32 }, { 0, 1.95, 0.16 } }
+	for i = 1, #L do
+		k:ball(L[i][3], { L[i][1], L[i][2], 0 }, 1, "Neon", 0.35)
+	end
+	k:ball(0.3, { 0, 0.5, 0.05 }, 3, "Neon", 0.3)
+	k:ball(0.13, { -0.15, 0.62, -0.38 }, 2)
+	k:ball(0.13, { 0.15, 0.62, -0.38 }, 2)
+	k:light({ 0, 0.8, 0 }, 1, 10, 1.5)
+	k:sparkles({ 0, 1.2, 0 }, 1)
+end
+
+function ORB.bubble(k)
+	k:ball(1.4, { 0, 0.72, 0 }, 1, "Glass", 0.6)
+	k:ball(0.25, { -0.3, 1.05, -0.45 }, "bianco", nil, 0.3)
+	k:ball(0.12, { -0.12, 1.2, -0.52 }, "bianco", nil, 0.3)
+	k:ball(0.35, { 0.85, 0.2, -0.3 }, 2, "Glass", 0.6)
+	k:ball(0.2, { -0.8, 1.4, 0.2 }, 2, "Glass", 0.6)
+end
+
+function R.orb(k, p)
+	run(ORB, "orb", k, p)
+end
+
+-- ============================================================ PORTALI
+
+local PORTAL = {}
+
+function PORTAL.ring(k)
+	local c = { 0, 3.6, 0 }
+	k:box({ 4.0, 0.5, 1.6 }, { 0, 0.25, 0 }, nil, 2, "Slate")
+	for x = -1, 1, 2 do
+		k:box({ 0.7, 1.4, 1.0 }, { x * 1.5, 1.0, 0 }, { 0, 0, x * -20 }, 2, "Slate")
+	end
+	ring(k, c, nil, 2.9, 0.5, 0.65, 16, 2, "Metal")
+	disc(k, c, 5.4, 0.06, 1, "Neon", 0.45)
+	for i = 0, 5 do
+		local a = math.rad(i * 60 + 30)
+		k:box({ 0.2, 0.3, 0.05 }, { 2.9 * math.cos(a), 3.6 + 2.9 * math.sin(a), -0.34 }, { 0, 0, i * 60 + 30 }, 1, "Neon")
+	end
+	k:ball(0.6, { 0, 3.6, 0 }, 3, "Neon", 0.3)
+	k:light(c, 1, 22, 2)
+	k:sparkles(c, 1)
+end
+
+function PORTAL.door(k)
+	k:box({ 4.6, 0.3, 1.8 }, { 0, 0.15, 0 }, nil, 2, "Slate")
+	for x = -1, 1, 2 do
+		k:box({ 0.7, 5.6, 0.9 }, { x * 1.85, 3.1, 0 }, nil, 2, "Slate")
+		k:box({ 0.15, 3.5, 0.05 }, { x * 1.85, 3.0, -0.47 }, nil, 1, "Neon")
+	end
+	k:box({ 4.6, 0.7, 1.0 }, { 0, 6.2, 0 }, nil, 2, "Slate")
+	arc(k:at({ 0, 6.5, 0 }), 1.5, 0, 180, 6, 0.4, 0.8, 2, "Slate")
+	k:box({ 3.0, 5.55, 0.1 }, { 0, 3.1, 0 }, nil, 1, "Neon", 0.3)
+	ring(k, { 0, 3.1, -0.1 }, nil, 1.0, 0.12, 0.05, 10, 3, "Neon")
+	ring(k, { 0, 3.1, -0.12 }, nil, 0.5, 0.1, 0.05, 6, 3, "Neon")
+	k:ball(0.5, { 0, 7.3, -0.3 }, 1, "Neon")
+	k:light({ 0, 3, -1 }, 1, 20, 2)
+end
+
+function PORTAL.vortex(k)
+	local c = { 0, 3.1, 0 }
+	local R1 = { { 2.8, 11, 2, 0 }, { 1.95, 8, 1, 0.5 }, { 1.1, 6, 2, 1.0 } }
+	for i = 1, 3 do
+		local r = k:at({ 0, 3.1, R1[i][4] }, { 0, 0, i * 25 })
+		arc(r, R1[i][1], 0, 360, R1[i][2], 0.35, 0.3, R1[i][3], "Neon", 0.15)
+	end
+	disc(k, { 0, 3.1, 1.3 }, 2.0, 0.1, "nero")
+	k:ball(0.6, { 0, 3.1, 1.2 }, 2, "Neon", 0.4)
+	disc(k, { 0, 3.1, 0.6 }, 5.0, 0.05, 1, "Neon", 0.6)
+	k:light(c, 2, 22, 2)
+	k:sparkles(c, 2)
+end
+
+function PORTAL.mirror(k)
+	k:box({ 2.2, 4.0, 0.08 }, { 0, 2.6, 0 }, nil, 2, "Glass", 0.15)
+	disc(k, { 0, 4.6, 0 }, 2.2, 0.08, 2, "Glass", 0.15)
+	k:box({ 1.8, 3.6, 0.04 }, { 0, 2.6, -0.06 }, nil, 3, "Neon", 0.7)
+	for x = -1, 1, 2 do
+		k:box({ 0.25, 4.0, 0.25 }, { x * 1.2, 2.6, 0 }, nil, 1, "Metal")
+		k:box({ 0.3, 0.6, 1.0 }, { x * 1.2, 0.3, 0 }, nil, 1, "Metal")
+		k:ball(0.3, { x * 1.2, 0.6, 0 }, 1, "Metal")
+	end
+	k:box({ 2.65, 0.25, 0.25 }, { 0, 0.6, 0 }, nil, 1, "Metal")
+	arc(k:at({ 0, 4.6, 0 }), 1.2, 0, 180, 8, 0.25, 0.25, 1, "Metal")
+	k:ball(0.4, { 0, 5.9, 0 }, 1, "Metal")
+	k:light({ 0, 3, -0.8 }, 3, 10, 1)
+end
+
+function R.portal(k, p)
+	run(PORTAL, "ring", k, p)
+end
+
+-- ============================================================ NUVOLE
+
+local CLOUD = {}
+
+local function cloudBalls(k, y, c1, c2, m, t)
+	local B = {
+		{ 0, 1.3, 0, 2.2 }, { -1.2, 0.95, 0, 1.6 }, { 1.2, 1.0, 0.1, 1.7 }, { -0.5, 2.0, 0, 1.5 }, { 0.6, 1.9, -0.1, 1.6 },
+		{ -2.0, 0.75, 0, 1.1 }, { 2.05, 0.75, 0, 1.1 }, { 0, 0.85, -0.6, 1.4 }, { 0, 1.0, 0.7, 1.4 },
+	}
+	for i = 1, #B do
+		local c = c1
+		if B[i][2] < 0.9 then
+			c = c2
+		end
+		k:ball(B[i][4], { B[i][1], B[i][2] + y, B[i][3] }, c, m, t)
+	end
+end
+
+function CLOUD.cloud(k)
+	cloudBalls(k, 0, 1, 2)
+end
+
+function CLOUD.storm(k)
+	cloudBalls(k, 1.6, 1, 1)
+	local P = { { 0.25, 2.0 }, { -0.35, 1.15 }, { 0.25, 1.05 }, { -0.2, 0.05 } }
+	for i = 1, 3 do
+		seg(k, { P[i][1], P[i][2], -0.3 }, { P[i + 1][1], P[i + 1][2], -0.3 }, 0.22, 0.12, 2, "Neon")
+	end
+	k:light({ 0, 1, -0.5 }, 2, 16, 3)
+end
+
+function CLOUD.rain(k)
+	cloudBalls(k, 1.6, 1, 1)
+	for i = 0, 11 do
+		local x = -1.8 + (i % 6) * 0.72 + (math.floor(i / 6)) * 0.3
+		local y = 0.3 + ((i * 7) % 5) * 0.28
+		local z = -0.3 + math.floor(i / 6) * 0.6
+		k:box({ 0.07, 0.3, 0.07 }, { x, y, z }, nil, 2, nil, 0.2)
+	end
+end
+
+function CLOUD.snow(k)
+	cloudBalls(k, 1.6, 1, 1)
+	for i = 0, 6 do
+		local x = -1.8 + i * 0.6
+		local y = 0.25 + ((i * 3) % 4) * 0.35
+		local z = -0.4 + (i % 2) * 0.7
+		k:box({ 0.3, 0.06, 0.06 }, { x, y, z }, { 0, 0, 45 }, 2, "Neon")
+		k:box({ 0.3, 0.06, 0.06 }, { x, y, z }, { 0, 0, -45 }, 2, "Neon")
+	end
+end
+
+function CLOUD.fog(k)
+	local B = { { 0, 0.6, 0, 2.2 }, { -1.8, 0.45, 0.3, 1.8 }, { 1.9, 0.5, -0.2, 1.9 }, { -0.9, 0.5, -1.0, 1.6 }, { 1.0, 0.4, 1.0, 1.7 }, { -3.0, 0.35, -0.3, 1.3 }, { 3.0, 0.35, 0.4, 1.3 }, { 0.2, 0.35, -1.6, 1.2 } }
+	for i = 1, #B do
+		local c = 1
+		if i % 2 == 0 then
+			c = 2
+		end
+		k:ball(B[i][4], { B[i][1], B[i][2], B[i][3] }, c, nil, 0.5)
+	end
+	k:smoke({ 0, 0.5, 0 }, 3, 1)
+end
+
+function CLOUD.smoke(k)
+	local B = { { 0, 0.35, 0.7 }, { 0.15, 0.85, 0.85 }, { -0.12, 1.45, 1.05 }, { 0.2, 2.15, 1.3 }, { -0.15, 2.95, 1.55 }, { 0.12, 3.75, 1.8 } }
+	for i = 1, #B do
+		local c = 1
+		if i % 2 == 0 then
+			c = 2
+		end
+		k:ball(B[i][3], { B[i][1], B[i][2], 0 }, c, nil, 0.2)
+	end
+	k:smoke({ 0, 0.4, 0 }, 2, 1)
+end
+
+function R.cloud(k, p)
+	run(CLOUD, "cloud", k, p)
+end
+
+-- ============================================================ FIAMME
+
+local FLAME = {}
+
+local function flameShape(k, c1, c2, c3, m1)
+	local O = { { 0, 0.8, 1.6 }, { 0.05, 1.4, 1.25 }, { -0.02, 1.9, 0.95 }, { 0.06, 2.32, 0.65 }, { 0.12, 2.65, 0.4 } }
+	for i = 1, #O do
+		k:ball(O[i][3], { O[i][1], O[i][2], 0 }, c1, m1, 0.25)
+	end
+	tip(k, { 0.14, 2.7, 0 }, 0.3, 0.45, 0.3, c1, m1, 0.25)
+	tip(k:at({ 0.6, 0.9, 0 }, { 0, 0, -22 }), { 0, 0, 0 }, 0.5, 1.0, 0.4, c1, m1, 0.25)
+	tip(k:at({ -0.6, 0.85, 0 }, { 0, 0, 22 }), { 0, 0, 0 }, 0.45, 0.85, 0.4, c1, m1, 0.25)
+	tip(k:at({ 0, 0.9, -0.6 }, { 0, 90, 0 }):at({ 0, 0, 0 }, { 0, 0, -20 }), { 0, 0, 0 }, 0.45, 0.8, 0.4, c1, m1, 0.25)
+	k:ball(1.05, { 0, 0.65, -0.12 }, c2, "Neon", 0.1)
+	k:ball(0.75, { 0, 1.15, -0.12 }, c2, "Neon", 0.1)
+	k:ball(0.45, { 0.03, 1.55, -0.12 }, c2, "Neon", 0.1)
+	k:ball(0.55, { 0, 0.5, -0.2 }, c3, "Neon")
+	k:light({ 0, 1, 0 }, c2, 14, 2)
+end
+
+function FLAME.fire(k)
+	flameShape(k, 1, 2, "giallo_chiaro", "Neon")
+	k:fire({ 0, 0.8, 0 }, 4)
+end
+
+function FLAME.blue(k)
+	flameShape(k, "neon_blu", "azzurro", "bianco", "Neon")
+	k:fire({ 0, 0.8, 0 }, 4, "neon_blu")
+end
+
+function FLAME.green(k)
+	flameShape(k, "neon_verde", "lime", "giallo_chiaro", "Neon")
+	k:fire({ 0, 0.8, 0 }, 4, "neon_verde")
+end
+
+function FLAME.black(k)
+	flameShape(k, "ombra", "neon_viola", "magia", nil)
+	k:fire({ 0, 0.8, 0 }, 4, "ombra")
+	k:smoke({ 0, 2, 0 }, 1.5, "ombra")
+end
+
+function FLAME.spark(k)
+	local c = { 0, 1.2, 0 }
+	k:ball(0.55, c, 2, "Neon")
+	k:ball(1.0, c, 1, "Neon", 0.6)
+	local D = { { 0, 0 }, { 0, 180 }, { 0, 90 }, { 0, -90 }, { 90, 90 }, { 90, -90 }, { 45, 45 }, { 225, 45 }, { 135, 135 }, { 315, 135 } }
+	for i = 1, #D do
+		local s = radial(k, c, D[i][1], D[i][2])
+		local l = 0.9
+		if i > 6 then
+			l = 0.55
+		end
+		tip(s, { 0, 0.2, 0 }, 0.16, l, 0.16, 1, "Neon")
+	end
+	k:light(c, 1, 14, 2.5)
+	k:sparkles(c, 1)
+end
+
+function R.flame(k, p)
+	run(FLAME, "fire", k, p)
+end
+
+-- ============================================================ CRISTALLI
+
+local CRYSTAL = {}
+
+-- un cristallo: prisma a sezione rombica + punta a tetto incrociato
+local function crystal(k, pos, yaw, tilt, w, h, c, m, t, full)
+	local s = k:at(pos, { 0, yaw, tilt })
+	s:box({ w, h, w }, { 0, h / 2, 0 }, { 0, 45, 0 }, c, m, t)
+	tip(s:at({ 0, h, 0 }, { 0, 45, 0 }), { 0, 0, 0 }, w, w * 1.1, w, c, m, t)
+	if full then
+		tip(s:at({ 0, h, 0 }, { 0, -45, 0 }), { 0, 0, 0 }, w, w * 1.1, w, c, m, t)
+	end
+end
+
+function CRYSTAL.crystal(k)
+	k:ball(1.6, { 0, 0.1, 0.1 }, "pietra_scura", "Slate")
+	k:ball(1.1, { 0.8, 0.05, -0.2 }, "pietra", "Slate")
+	crystal(k, { 0, 0.3, 0 }, 0, 0, 0.6, 1.9, 1, "Glass", 0.2, true)
+	crystal(k, { 0.4, 0.3, -0.2 }, 30, -30, 0.45, 1.2, 1, "Glass", 0.2)
+	crystal(k, { -0.4, 0.3, 0.1 }, -20, 35, 0.45, 1.3, 1, "Glass", 0.2)
+	crystal(k, { 0.1, 0.25, 0.45 }, 90, 35, 0.4, 1.0, 1, "Glass", 0.2)
+	crystal(k, { -0.2, 0.2, -0.45 }, -90, 40, 0.35, 0.8, 1, "Glass", 0.2)
+	crystal(k, { 0.85, 0.3, -0.3 }, 10, -45, 0.3, 0.6, 1, "Glass", 0.2)
+	k:box({ 0.25, 1.3, 0.25 }, { 0, 1.1, 0 }, { 0, 45, 0 }, 2, "Neon")
+	k:light({ 0, 1.2, 0 }, 2, 10, 1.5)
+end
+
+function CRYSTAL.ice(k)
+	k:ball(1.4, { 0, 0.05, 0 }, 2, "Snow")
+	k:ball(0.9, { -0.8, 0.05, 0.2 }, 2, "Snow")
+	crystal(k, { 0, 0.3, 0 }, 10, 5, 0.9, 1.6, 1, "Ice", 0.15, true)
+	crystal(k, { 0.6, 0.2, -0.1 }, 40, -35, 0.7, 1.1, 1, "Ice", 0.15)
+	crystal(k, { -0.6, 0.2, -0.2 }, -30, 40, 0.75, 1.0, 1, "Ice", 0.15)
+	crystal(k, { 0.2, 0.2, 0.6 }, 100, 40, 0.6, 0.9, 1, "Ice", 0.15)
+	k:box({ 0.6, 0.5, 0.6 }, { 0.75, 0.25, -0.75 }, { 0, 20, 0 }, 1, "Ice", 0.2)
+	k:box({ 0.45, 0.4, 0.45 }, { -0.6, 0.2, -0.85 }, { 10, -15, 0 }, 1, "Ice", 0.2)
+end
+
+function CRYSTAL.amethyst(k)
+	k:ball(2.6, { 0, 1.3, 0.35 }, "pietra", "Slate")
+	disc(k, { 0, 1.3, -0.62 }, 2.2, 0.2, "viola")
+	disc(k, { 0, 1.3, -0.68 }, 1.9, 0.1, "indaco")
+	local D = { { -90, 90, 0, 0, 0.32, 0.7 }, { -60, 70, 0.5, 0.35, 0.28, 0.55 }, { -120, 70, -0.5, 0.3, 0.28, 0.55 }, { -60, 115, 0.45, -0.4, 0.28, 0.5 }, { -120, 115, -0.45, -0.45, 0.28, 0.5 }, { -90, 60, 0, 0.6, 0.25, 0.45 }, { -90, 125, 0, -0.6, 0.25, 0.45 }, { -40, 90, 0.75, 0, 0.22, 0.4 }, { -140, 90, -0.75, 0, 0.22, 0.4 } }
+	for i = 1, #D do
+		crystal(k, { D[i][3], 1.3 + D[i][4], -0.6 }, D[i][1], D[i][2], D[i][5], D[i][6], "viola", "Glass", 0.1)
+	end
+	k:light({ 0, 1.3, -1.2 }, "magia", 8, 1)
+end
+
+function CRYSTAL.salt(k)
+	local C = {
+		{ 0, 0.45, 0, 0.9, 0, 0 }, { 0.65, 0.3, -0.2, 0.6, 20, 10 }, { -0.6, 0.3, 0.15, 0.6, -15, 5 }, { 0.1, 1.1, 0.05, 0.5, 30, 15 },
+		{ -0.3, 0.2, -0.6, 0.4, 40, 0 }, { 0.4, 0.2, 0.6, 0.4, 10, 20 }, { -0.25, 0.85, -0.25, 0.4, 15, 30 }, { 0.5, 0.75, 0.2, 0.35, 45, 10 },
+		{ 1.0, 0.15, 0.4, 0.3, 30, 0 }, { -1.0, 0.15, -0.3, 0.3, 10, 0 },
+	}
+	for i = 1, #C do
+		local c = "bianco"
+		if i % 3 == 0 then
+			c = "rosa_chiaro"
+		end
+		k:box({ C[i][4], C[i][4], C[i][4] }, { C[i][1], C[i][2], C[i][3] }, { C[i][6], C[i][5], 0 }, c, "Glass", 0.15)
+	end
+end
+
+function R.crystal_cluster(k, p)
+	run(CRYSTAL, "crystal", k, p)
+end
+
+-- ============================================================ POZZE
+
+local SLIME = {}
+
+local function puddle(k, c, m, t)
+	local D = {
+		{ 0, 0, 1.0 }, { 0.6, 0.2, 1.0 }, { -0.6, -0.1, 1.0 }, { 0.1, -0.65, 0.9 }, { -0.2, 0.65, 0.95 },
+		{ 0.9, -0.4, 0.7 }, { -0.95, 0.45, 0.6 }, { 0.55, 0.75, 0.6 }, { -0.6, -0.7, 0.6 }, { 1.2, 0.25, 0.5 },
+	}
+	for i = 1, #D do
+		k:cyl(0.12, D[i][3], { D[i][1], 0.06, D[i][2] }, nil, c, m, t)
+	end
+end
+
+function SLIME.slime(k)
+	puddle(k, 1, nil, 0.1)
+	k:ball(0.9, { -0.1, -0.05, 0.1 }, 1, nil, 0.1)
+	k:ball(0.3, { 0.6, 0.1, -0.3 }, 2, nil, 0.3)
+	k:ball(0.22, { -0.6, 0.1, -0.5 }, 2, nil, 0.3)
+	k:ball(0.18, { 0.3, 0.42, 0.1 }, 2, nil, 0.3)
+end
+
+function SLIME.water(k)
+	puddle(k, 1, "Glass", 0.3)
+	ring(k, { 0.2, 0.13, -0.1 }, { 90, 0, 0 }, 0.5, 0.04, 0.03, 8, 2, nil, 0.3)
+	ring(k, { 0.2, 0.13, -0.1 }, { 90, 0, 0 }, 0.85, 0.04, 0.03, 10, 2, nil, 0.4)
+	k:ball(0.15, { 0.2, 0.3, -0.1 }, 1, "Glass", 0.2)
+end
+
+function SLIME.oil(k)
+	puddle(k, 1, "Glass", 0)
+	disc(k:at({ 0, 0, 0 }, { -90, 0, 0 }), { 0.3, 0.2, 0.135 }, 0.6, 0.02, "viola", "Neon", 0.6)
+	disc(k:at({ 0, 0, 0 }, { -90, 0, 0 }), { -0.4, -0.3, 0.135 }, 0.5, 0.02, "verde_acqua", "Neon", 0.6)
+	disc(k:at({ 0, 0, 0 }, { -90, 0, 0 }), { 0.6, -0.5, 0.135 }, 0.35, 0.02, "rosa", "Neon", 0.6)
+	k:cyl(0.7, 0.55, { -1.1, 0.28, 0.7 }, { 0, 30, 90 }, 2, "Metal")
+	k:cyl(0.06, 0.57, { -1.1, 0.28, 0.7 }, { 0, 30, 90 }, "rosso", "Metal")
+	k:cyl(0.25, 0.12, { -0.75, 0.4, 0.5 }, { 0, 30, 90 }, 2, "Metal")
+end
+
+function SLIME.lava(k)
+	puddle(k, "lava", "Neon")
+	k:ball(0.5, { 0.5, -0.05, 0.3 }, "pietra_scura", "Basalt")
+	k:ball(0.4, { -0.7, -0.05, -0.2 }, "pietra_scura", "Basalt")
+	k:ball(0.35, { 0.1, -0.05, -0.8 }, "pietra_scura", "Basalt")
+	k:ball(0.3, { -0.2, 0.12, 0.5 }, "fiamma", "Neon")
+	k:ball(0.22, { 0.8, 0.12, -0.5 }, "fiamma", "Neon")
+	k:fire({ 0, 0.2, 0 }, 3)
+	k:light({ 0, 0.5, 0 }, "lava", 14, 2)
+end
+
+function SLIME.glue(k)
+	puddle(k, 1, nil, 0.05)
+	local b = k:at({ -0.9, 0.24, 0.5 }, { 0, -30, 80 })
+	b:cyl(0.7, 0.45, { 0, 0, 0 }, nil, "bianco")
+	cone(b, { 0, 0.35, 0 }, 0.25, 0.38, 0.1, 2, 2)
+	b:box({ 0.25, 0.35, 0.02 }, { 0, 0, -0.23 }, nil, 2)
+	k:ball(0.5, { -0.2, -0.05, 0.1 }, 1, nil, 0.05)
+end
+
+function SLIME.honey(k)
+	puddle(k, 1, "Glass", 0.1)
+	k:ball(0.7, { 0.1, -0.1, 0 }, 1, "Glass", 0.1)
+	local d = k:at({ -0.4, 0.2, 0.2 }, { 0, 30, 80 })
+	d:cyl(0.8, 0.1, { 0, 0.2, 0 }, nil, "legno_chiaro", "Wood")
+	for i = 0, 2 do
+		d:cyl(0.12, 0.38 - i * 0.04, { 0, -0.35 + i * 0.16, 0 }, nil, "legno_chiaro", "Wood")
+	end
+	d:ball(0.3, { 0, -0.45, 0 }, 1, "Glass", 0.1)
+end
+
+function SLIME.acid(k)
+	puddle(k, 1, "Neon", 0.2)
+	local B = { { 0.4, 0.3, 0.4 }, { -0.5, -0.2, 0.35 }, { 0.1, -0.7, 0.3 }, { -0.3, 0.6, 0.25 }, { 0.9, -0.3, 0.2 } }
+	for i = 1, #B do
+		k:ball(B[i][3], { B[i][1], 0.1, B[i][2] }, 2, "Neon", 0.3)
+	end
+	k:smoke({ 0, 0.3, 0 }, 1.5, 1)
+	k:light({ 0, 0.5, 0 }, 1, 10, 1.5)
+end
+
+function SLIME.ink(k)
+	puddle(k, "blu_notte", "Glass", 0)
+	local b = k:at({ -0.9, 0.2, 0.4 }, { 0, -20, 80 })
+	b:box({ 0.4, 0.4, 0.4 }, { 0, 0, 0 }, nil, "vetro", "Glass")
+	b:box({ 0.32, 0.25, 0.32 }, { 0, -0.04, 0 }, nil, "blu_notte")
+	b:cyl(0.15, 0.2, { 0, 0.27, 0 }, nil, "vetro", "Glass")
+	local q = k:at({ 0.6, 0.1, 0.2 }, { 0, 40, 85 })
+	q:box({ 0.04, 1.0, 0.04 }, { 0, 0.2, 0 }, nil, "bianco")
+	q:box({ 0.25, 0.6, 0.03 }, { 0.1, 0.4, 0 }, nil, "bianco")
+end
+
+function R.slime_puddle(k, p)
+	run(SLIME, "slime", k, p)
+end
+
+-- ============================================================ TRAPPOLE
+
+local TRAP = {}
+
+function TRAP.beartrap(k)
+	k:cyl(0.08, 0.7, { 0, 0.04, 0 }, nil, 2, "Metal")
+	k:cyl(0.06, 0.5, { 0, 0.11, 0 }, nil, 2, "Metal")
+	local j = k:at({ 0, 0.1, 0 }, { 90, 0, 0 })
+	arc(j, 0.8, 5, 175, 4, 0.08, 0.12, 1, "Metal")
+	arc(j, 0.8, 185, 355, 4, 0.08, 0.12, 1, "Metal")
+	for i = 0, 7 do
+		local a = i * 45 + 22.5
+		local ra = math.rad(a)
+		tip(k:at({ 0.8 * math.cos(ra), 0.16, 0.8 * math.sin(ra) }, { 0, -90 - a, 0 }), { 0, 0, 0 }, 0.26, 0.32, 0.05, 1, "Metal")
+	end
+	for x = -1, 1, 2 do
+		k:box({ 0.7, 0.08, 0.16 }, { x * 1.15, 0.06, 0 }, nil, 2, "Metal")
+		k:cyl(0.3, 0.14, { x * 1.4, 0.1, 0 }, { 0, 0, 90 }, 1, "Metal")
+	end
+end
+
+function TRAP.spikes(k)
+	k:box({ 2.0, 0.15, 2.0 }, { 0, 0.075, 0 }, nil, 1, "DiamondPlate")
+	for x = -1, 1 do
+		for z = -1, 1 do
+			cone(k, { x * 0.62, 0.15, z * 0.62 }, 0.55, 0.32, 0.12, 2, 1, "Metal")
+			k:cyl(0.25, 0.06, { x * 0.62, 0.82, z * 0.62 }, nil, 2, "Metal")
+		end
+	end
+end
+
+function TRAP.net(k)
+	k:cyl(1.0, 0.08, { 0, 0.5, 0 }, nil, 2, "Wood")
+	for i = 0, 7 do
+		local s = radial(k, { 0, 1.0, 0 }, i * 45, 129.8)
+		s:box({ 0.04, 1.56, 0.04 }, { 0, 0.78, 0 }, nil, 1, "Fabric")
+	end
+	ring(k, { 0, 0.33, 0 }, { 90, 0, 22.5 }, 0.83, 0.04, 0.04, 8, 1, "Fabric")
+	ring(k, { 0, 0.66, 0 }, { 90, 0, 22.5 }, 0.43, 0.04, 0.04, 8, 1, "Fabric")
+	for i = 0, 3 do
+		local a = math.rad(i * 90)
+		k:ball(0.18, { 1.2 * math.cos(a), 0.09, 1.2 * math.sin(a) }, "pietra_scura")
+	end
+end
+
+function TRAP.cage_small(k)
+	k:cyl(0.1, 1.1, { 0, 0.05, 0 }, nil, 2, "Metal")
+	k:cyl(0.07, 1.0, { 0, 1.1, 0 }, nil, 2, "Metal")
+	for i = 0, 9 do
+		local a = math.rad(i * 36)
+		k:cyl(1.0, 0.04, { 0.46 * math.cos(a), 0.6, 0.46 * math.sin(a) }, nil, 1, "Metal")
+	end
+	cone(k, { 0, 1.13, 0 }, 0.28, 0.95, 0.25, 3, 2, "Metal")
+	ring(k, { 0, 1.52, 0 }, nil, 0.1, 0.04, 0.04, 6, 1, "Metal")
+end
+
+function TRAP.mousetrap(k)
+	k:box({ 1.4, 0.1, 0.7 }, { 0, 0.05, 0 }, nil, 1, "Wood")
+	k:cyl(0.5, 0.12, { 0, 0.16, 0.05 }, { 0, 0, 90 }, 2, "Metal")
+	k:box({ 0.04, 0.04, 0.6 }, { -0.35, 0.12, 0.35 }, nil, 2, "Metal")
+	k:box({ 0.04, 0.04, 0.6 }, { 0.35, 0.12, 0.35 }, nil, 2, "Metal")
+	k:box({ 0.74, 0.04, 0.04 }, { 0, 0.12, 0.64 }, nil, 2, "Metal")
+	k:box({ 0.03, 0.03, 0.55 }, { 0.1, 0.13, 0 }, nil, 2, "Metal")
+	k:box({ 0.25, 0.03, 0.25 }, { 0, 0.115, -0.22 }, nil, 2, "Metal")
+	k:wedge({ 0.4, 0.3, 0.4 }, { 0, 0.28, -0.2 }, { 0, 30, 0 }, "formaggio")
+	disc(k:at({ 0, 0.28, -0.2 }, { 0, 30, 0 }), { 0.08, -0.05, -0.08 }, 0.08, 0.05, "senape")
+end
+
+function TRAP.banana_peel(k)
+	k:cyl(0.3, 0.32, { 0, 0.18, 0 }, nil, "giallo")
+	k:cyl(0.15, 0.1, { 0, 0.4, 0 }, nil, "marrone_scuro")
+	for i = 0, 3 do
+		local s = k:at({ 0, 0.1, 0 }, { 0, i * 90 + 20, 0 })
+		s:box({ 0.3, 0.05, 0.75 }, { 0, -0.02, -0.42 }, { 12, 0, 0 }, "giallo")
+		s:box({ 0.22, 0.03, 0.6 }, { 0, 0.02, -0.38 }, { 12, 0, 0 }, "crema")
+		s:box({ 0.3, 0.06, 0.08 }, { 0, -0.1, -0.8 }, nil, "marrone")
+	end
+end
+
+function TRAP.marbles(k)
+	local M = { { 0, 0, 0.4, 1 }, { 0.5, 0.2, 0.32, "rosso" }, { -0.45, 0.3, 0.3, 2 }, { 0.2, -0.5, 0.35, "giallo" }, { -0.3, -0.4, 0.3, 3 }, { 0.75, -0.3, 0.28, "viola" }, { -0.8, -0.1, 0.32, "arancione" }, { 0.1, 0.6, 0.3, "verde" } }
+	for i = 1, #M do
+		k:ball(M[i][3], { M[i][1], M[i][3] / 2, M[i][2] }, M[i][4], "Glass", 0.15)
+		k:ball(M[i][3] * 0.5, { M[i][1], M[i][3] / 2, M[i][2] }, "bianco", "Neon", 0.5)
+	end
+	k:ball(0.6, { -0.6, 0.3, 0.6 }, "cuoio", "Fabric")
+	k:cyl(0.12, 0.25, { -0.6, 0.62, 0.6 }, nil, "cuoio", "Fabric")
+end
+
+function TRAP.caltrops(k)
+	local P = { { 0, 0, 0 }, { 0.8, 0.3, 40 }, { -0.7, 0.4, 80 }, { 0.1, -0.7, 20 } }
+	for i = 1, #P do
+		local c = { P[i][1], 0.14, P[i][2] }
+		k:ball(0.12, c, 1, "Metal")
+		local D = { { 0, 0 }, { P[i][3], 109.5 }, { P[i][3] + 120, 109.5 }, { P[i][3] + 240, 109.5 } }
+		for j = 1, 4 do
+			local s = radial(k, c, D[j][1], D[j][2])
+			s:cyl(0.42, 0.08, { 0, 0.21, 0 }, nil, 1, "Metal")
+		end
+	end
+end
+
+function TRAP.tripwire(k)
+	for x = -1, 1, 2 do
+		k:box({ 0.12, 0.7, 0.12 }, { x * 1.2, 0.35, 0 }, nil, 2, "Wood")
+	end
+	k:box({ 1.2, 0.02, 0.02 }, { -0.6, 0.35, 0 }, nil, "grigio_chiaro", "Metal")
+	k:box({ 1.2, 0.02, 0.02 }, { 0.6, 0.35, 0 }, nil, "grigio_chiaro", "Metal")
+	k:cyl(0.25, 0.18, { -1.1, 0.48, -0.15 }, nil, "argento", "Metal")
+	k:cyl(0.25, 0.18, { -1.3, 0.48, -0.15 }, nil, "argento", "Metal")
+	cone(k, { 1.2, 0.45, -0.15 }, 0.2, 0.25, 0.1, 2, "oro", "Metal")
+	k:ball(0.06, { 1.2, 0.43, -0.15 }, "oro", "Metal")
+end
+
+function TRAP.landmine(k)
+	k:cyl(0.25, 1.2, { 0, 0.125, 0 }, nil, 1, "Metal")
+	k:cyl(0.06, 1.25, { 0, 0.2, 0 }, nil, 2, "Metal")
+	k:cyl(0.06, 0.8, { 0, 0.28, 0 }, nil, 2, "Metal")
+	k:cyl(0.1, 0.25, { 0, 0.35, 0 }, nil, "grigio", "Metal")
+	for i = 0, 3 do
+		local a = math.rad(i * 90 + 45)
+		k:cyl(0.05, 0.08, { 0.48 * math.cos(a), 0.27, 0.48 * math.sin(a) }, nil, "grigio", "Metal")
+	end
+	k:ball(0.08, { 0.25, 0.32, -0.2 }, "neon_rosso", "Neon")
+end
+
+function R.trap_obj(k, p)
+	run(TRAP, "beartrap", k, p)
+end
+
+-- ============================================================ TECNOLOGIA
+
+local TECH = {}
+
+function TECH.robot_arm(k)
+	k:cyl(0.4, 1.4, { 0, 0.2, 0 }, nil, 2, "Metal")
+	k:cyl(0.4, 1.0, { 0, 0.6, 0 }, nil, 1)
+	local a = k:at({ 0, 0, 0 }, { 0, 90, 0 }) -- x locale = avanti (-Z)
+	a:cyl(0.6, 0.6, { 0, 1.0, 0 }, { 90, 0, 0 }, 2, "Metal")
+	seg(a, { 0, 1.0, 0 }, { 0.6, 2.4, 0 }, 0.4, 0.4, 1)
+	a:cyl(0.5, 0.45, { 0.6, 2.4, 0 }, { 90, 0, 0 }, 2, "Metal")
+	seg(a, { 0.6, 2.4, 0 }, { 1.5, 2.1, 0 }, 0.32, 0.32, 1)
+	a:cyl(0.4, 0.32, { 1.5, 2.1, 0 }, { 90, 0, 0 }, 2, "Metal")
+	a:box({ 0.3, 0.2, 0.4 }, { 1.55, 1.9, 0 }, nil, 2, "Metal")
+	a:box({ 0.08, 0.35, 0.08 }, { 1.48, 1.65, -0.14 }, nil, 2, "Metal")
+	a:box({ 0.08, 0.35, 0.08 }, { 1.48, 1.65, 0.14 }, nil, 2, "Metal")
+	a:box({ 0.1, 0.1, 0.05 }, { 0.3, 1.6, -0.21 }, nil, "neon_verde", "Neon")
+	k:box({ 1.0, 0.04, 0.04 }, { 0, 0.42, -0.7 }, nil, "nero")
+end
+
+function TECH.satellite(k)
+	k:box({ 0.9, 1.1, 0.9 }, { 0, 1.0, 0 }, nil, 2, "Foil")
+	for x = -1, 1, 2 do
+		k:box({ 0.6, 0.08, 0.08 }, { x * 0.75, 1.0, 0 }, nil, 1, "Metal")
+		k:box({ 1.6, 0.9, 0.05 }, { x * 1.85, 1.0, 0 }, nil, "blu_scuro", "Glass", 0.05)
+		k:box({ 0.04, 0.92, 0.06 }, { x * 1.85, 1.0, 0 }, nil, 1, "Metal")
+		k:box({ 1.62, 0.04, 0.06 }, { x * 1.85, 1.0, 0 }, nil, 1, "Metal")
+	end
+	local d = k:at({ 0, 1.55, -0.1 }, { -30, 0, 0 })
+	cone(d, { 0, 0, 0 }, 0.3, 0.25, 1.0, 3, 1, "Metal")
+	d:cyl(0.5, 0.04, { 0, 0.5, 0 }, nil, 1, "Metal")
+	d:ball(0.1, { 0, 0.75, 0 }, "neon_rosso", "Neon")
+	cone(k:at({ 0, 0.45, 0 }, { 180, 0, 0 }), { 0, 0, 0 }, 0.25, 0.2, 0.35, 2, "grigio_scuro", "Metal")
+end
+
+function TECH.antenna(k)
+	for sx = -1, 1, 2 do
+		for sz = -1, 1, 2 do
+			local s = radial(k, { sx * 0.7, 0, sz * 0.7 }, math.deg(math.atan2(-sz, sx)), 11)
+			s:box({ 0.1, 4.08, 0.1 }, { 0, 2.04, 0 }, nil, 1, "Metal")
+		end
+	end
+	for i = 1, 3 do
+		local y = i * 1.0
+		local w = 0.7 - 0.55 * y / 4
+		k:box({ 2 * w, 0.06, 0.06 }, { 0, y, -w }, nil, 1, "Metal")
+		k:box({ 2 * w, 0.06, 0.06 }, { 0, y, w }, nil, 1, "Metal")
+		k:box({ 0.06, 0.06, 2 * w }, { w, y, 0 }, nil, 1, "Metal")
+		k:box({ 0.06, 0.06, 2 * w }, { -w, y, 0 }, nil, 1, "Metal")
+	end
+	k:cyl(1.0, 0.08, { 0, 4.5, 0 }, nil, 1, "Metal")
+	k:ball(0.22, { 0, 5.05, 0 }, 2, "Neon")
+	cone(k:at({ 0, 3.2, -0.3 }, { -90, 0, 0 }), { 0, 0, 0 }, 0.2, 0.2, 0.8, 2, 1, "Metal")
+	k:light({ 0, 5.05, 0 }, 2, 10, 2)
+end
+
+function TECH.generator(k)
+	for x = -1, 1, 2 do
+		k:box({ 0.08, 1.3, 0.08 }, { x * 0.85, 0.75, -0.55 }, nil, 2, "Metal")
+		k:box({ 0.08, 1.3, 0.08 }, { x * 0.85, 0.75, 0.55 }, nil, 2, "Metal")
+		k:cyl(0.15, 0.4, { x * 0.75, 0.2, 0.45 }, { 0, 0, 90 }, "gomma")
+	end
+	k:box({ 1.78, 0.08, 1.18 }, { 0, 1.4, 0 }, nil, 2, "Metal")
+	k:box({ 1.6, 0.8, 1.0 }, { 0, 0.75, 0 }, nil, 1)
+	k:box({ 1.1, 0.35, 0.8 }, { 0, 1.25, 0.05 }, nil, 1)
+	k:cyl(0.12, 0.22, { 0.3, 1.48, 0.05 }, nil, "nero")
+	k:box({ 0.7, 0.45, 0.04 }, { 0.3, 0.75, -0.52 }, nil, "grigio_scuro")
+	k:box({ 0.12, 0.12, 0.03 }, { 0.15, 0.8, -0.55 }, nil, "nero")
+	k:box({ 0.12, 0.12, 0.03 }, { 0.45, 0.8, -0.55 }, nil, "nero")
+	k:box({ 0.08, 0.08, 0.03 }, { 0.3, 0.6, -0.55 }, nil, "neon_verde", "Neon")
+	k:cyl(0.6, 0.25, { -0.6, 1.05, 0.62 }, { 0, 0, 90 }, "grigio", "Metal")
+	k:smoke({ -0.95, 1.05, 0.62 }, 1, "fumo")
+end
+
+function TECH.reactor(k)
+	k:cyl(0.4, 2.3, { 0, 0.2, 0 }, nil, 2, "Metal")
+	k:cyl(0.08, 2.32, { 0, 0.36, 0 }, nil, "giallo")
+	k:cyl(2.0, 1.2, { 0, 1.4, 0 }, nil, "vetro", "Glass", 0.5)
+	k:cyl(2.0, 0.7, { 0, 1.4, 0 }, nil, 1, "Neon")
+	for i = 0, 2 do
+		k:cyl(0.12, 1.4, { 0, 0.8 + i * 0.6, 0 }, nil, 2, "Metal")
+	end
+	k:cyl(0.4, 1.9, { 0, 2.6, 0 }, nil, 2, "Metal")
+	cone(k, { 0, 2.8, 0 }, 0.4, 1.4, 0.5, 2, 2, "Metal")
+	for x = -1, 1, 2 do
+		k:box({ 0.25, 2.2, 0.25 }, { x * 1.05, 1.5, 0.3 }, nil, "grigio", "Metal")
+		k:box({ 0.3, 0.25, 0.25 }, { x * 0.9, 2.55, 0.3 }, nil, "grigio", "Metal")
+	end
+	k:light({ 0, 1.5, 0 }, 1, 20, 2.5)
+end
+
+function TECH.terminal(k)
+	k:box({ 0.9, 1.5, 0.7 }, { 0, 0.75, 0.1 }, nil, 1, "Metal")
+	k:box({ 1.6, 0.15, 1.0 }, { 0, 1.55, -0.05 }, { -12, 0, 0 }, 1, "Metal")
+	k:box({ 1.3, 0.06, 0.5 }, { 0, 1.65, -0.15 }, { -12, 0, 0 }, 2, "Metal")
+	k:box({ 0.08, 0.6, 0.12 }, { 0, 1.95, 0.35 }, nil, 1, "Metal")
+	local sc = k:at({ 0, 2.6, 0.3 }, { 10, 0, 0 })
+	sc:box({ 1.7, 1.15, 0.15 }, { 0, 0, 0 }, nil, 1, "Metal")
+	sc:box({ 1.5, 0.95, 0.03 }, { 0, 0, -0.08 }, nil, "ciano", "Neon")
+	for i = 0, 3 do
+		sc:box({ 1.0 - (i % 2) * 0.4, 0.06, 0.02 }, { -0.15 - (i % 2) * 0.2, 0.3 - i * 0.18, -0.1 }, nil, "blu_scuro")
+	end
+	k:light({ 0, 2.6, -0.5 }, "ciano", 10, 1.5)
+end
+
+function TECH.turret(k)
+	for i = 0, 2 do
+		local s = radial(k, { 0, 1.0, 0 }, i * 120 + 90, 145)
+		s:box({ 0.12, 1.2, 0.12 }, { 0, 0.6, 0 }, nil, 2, "Metal")
+	end
+	k:cyl(0.3, 0.5, { 0, 1.1, 0 }, nil, "grigio_scuro", "Metal")
+	k:box({ 1.0, 0.7, 1.0 }, { 0, 1.6, 0.05 }, nil, 1, "Metal")
+	k:box({ 1.02, 0.15, 1.02 }, { 0, 1.4, 0.05 }, nil, 2)
+	for x = -1, 1, 2 do
+		k:cyl(1.2, 0.15, { x * 0.22, 1.6, -0.9 }, { 90, 0, 0 }, "grigio_scuro", "Metal")
+		k:cyl(0.15, 0.22, { x * 0.22, 1.6, -1.45 }, { 90, 0, 0 }, "nero", "Metal")
+	end
+	disc(k, { 0, 1.82, -0.46 }, 0.2, 0.06, "neon_rosso", "Neon")
+	k:box({ 0.3, 0.4, 0.5 }, { 0.65, 1.55, 0.1 }, nil, "oliva", "Metal")
+	k:mark("Muzzle", { 0, 1.6, -1.55 })
+	k:light({ 0, 1.82, -0.6 }, "neon_rosso", 6, 1)
+end
+
+function TECH.tesla(k)
+	k:box({ 1.4, 0.4, 1.4 }, { 0, 0.2, 0 }, nil, "grigio_scuro", "Metal")
+	cone(k, { 0, 0.4, 0 }, 0.4, 0.8, 0.5, 2, "bianco")
+	k:cyl(1.9, 0.5, { 0, 1.75, 0 }, nil, 1, "Metal")
+	for i = 0, 5 do
+		k:cyl(0.06, 0.56, { 0, 0.95 + i * 0.3, 0 }, nil, 3, "Metal")
+	end
+	balls(k, { 0, 2.85, 0 }, { 90, 0, 0 }, 0.5, 0.36, 10, "argento", "Metal")
+	k:ball(0.45, { 0, 2.95, 0 }, "argento", "Metal")
+	local B = { { 0.7, 2.85, 1.2, 2.5, 1.0, 2.6, 1.6, 2.0 }, { -0.7, 2.85, -1.1, 3.3, -1.0, 3.5, -1.6, 3.8 } }
+	for i = 1, #B do
+		local b = B[i]
+		seg(k, { b[1], b[2], -0.1 }, { b[3], b[4], -0.1 }, 0.06, 0.06, 2, "Neon")
+		seg(k, { b[3], b[4], -0.1 }, { b[5], b[6], -0.1 }, 0.06, 0.06, 2, "Neon")
+		seg(k, { b[5], b[6], -0.1 }, { b[7], b[8], -0.1 }, 0.06, 0.06, 2, "Neon")
+	end
+	k:light({ 0, 2.9, 0 }, 2, 16, 2)
+	k:sparkles({ 0, 2.9, 0 }, 2)
+end
+
+function TECH.laser_emitter(k)
+	k:box({ 1.0, 0.3, 1.0 }, { 0, 0.15, 0 }, nil, 1, "Metal")
+	k:cyl(0.7, 0.3, { 0, 0.65, 0 }, nil, "grigio", "Metal")
+	k:box({ 0.6, 0.6, 1.0 }, { 0, 1.2, 0.1 }, nil, 1, "Metal")
+	k:cyl(0.4, 0.4, { 0, 1.2, -0.55 }, { 90, 0, 0 }, "grigio_scuro", "Metal")
+	disc(k, { 0, 1.2, -0.76 }, 0.3, 0.04, 2, "Neon")
+	k:box({ 0.1, 0.1, 3.0 }, { 0, 1.2, -2.28 }, nil, 2, "Neon", 0.3)
+	k:box({ 0.62, 0.08, 0.6 }, { 0, 1.52, 0.1 }, nil, 2, "Neon")
+	k:light({ 0, 1.2, -1.0 }, 2, 10, 2)
+end
+
+function TECH.hologram(k)
+	k:cyl(0.3, 1.4, { 0, 0.15, 0 }, nil, "grigio_scuro", "Metal")
+	k:cyl(0.06, 0.9, { 0, 0.32, 0 }, nil, 1, "Neon")
+	cone(k, { 0, 0.35, 0 }, 2.0, 0.6, 1.8, 3, 1, "Neon", 0.88)
+	local t = 0.4
+	k:ball(0.4, { 0, 2.0, 0 }, 1, "Neon", t)
+	k:box({ 0.6, 0.7, 0.3 }, { 0, 1.45, 0 }, nil, 1, "Neon", t)
+	k:box({ 0.15, 0.6, 0.15 }, { 0.42, 1.45, 0 }, { 0, 0, 10 }, 1, "Neon", t)
+	k:box({ 0.15, 0.6, 0.15 }, { -0.42, 1.45, 0 }, { 0, 0, -10 }, 1, "Neon", t)
+	k:box({ 0.2, 0.65, 0.2 }, { 0.15, 0.8, 0 }, nil, 1, "Neon", t)
+	k:box({ 0.2, 0.65, 0.2 }, { -0.15, 0.8, 0 }, nil, 1, "Neon", t)
+	k:cyl(0.03, 1.2, { 0, 1.2, 0 }, nil, 2, "Neon", 0.5)
+	k:light({ 0, 1.4, 0 }, 1, 10, 1.5)
+end
+
+function R.tech(k, p)
+	run(TECH, "robot_arm", k, p)
+end
+
+-- ============================================================ MEDICINA
+
+local MED = {}
+
+function MED.medkit(k)
+	k:box({ 1.4, 0.9, 0.6 }, { 0, 0.45, 0 }, nil, 1)
+	k:box({ 0.5, 0.15, 0.04 }, { 0, 0.45, -0.31 }, nil, 2)
+	k:box({ 0.15, 0.5, 0.04 }, { 0, 0.45, -0.31 }, nil, 2)
+	k:box({ 0.04, 0.15, 0.4 }, { 0.71, 0.45, 0 }, nil, 2)
+	k:box({ 0.04, 0.4, 0.15 }, { 0.71, 0.45, 0 }, nil, 2)
+	k:box({ 1.42, 0.06, 0.62 }, { 0, 0.62, 0 }, nil, "grigio_chiaro")
+	for x = -1, 1, 2 do
+		k:box({ 0.08, 0.2, 0.1 }, { x * 0.25, 1.0, 0 }, nil, "grigio_scuro")
+		k:box({ 0.12, 0.1, 0.05 }, { x * 0.5, 0.62, -0.32 }, nil, "grigio", "Metal")
+	end
+	k:box({ 0.58, 0.08, 0.12 }, { 0, 1.12, 0 }, nil, "grigio_scuro")
+end
+
+function MED.bandage(k)
+	k:cyl(0.7, 0.8, { 0, 0.4, 0 }, { 0, 0, 90 }, 1, "Fabric")
+	k:cyl(0.72, 0.3, { 0, 0.4, 0 }, { 0, 0, 90 }, 2)
+	k:cyl(0.74, 0.18, { 0, 0.4, 0 }, { 0, 0, 90 }, "nero")
+	k:box({ 0.68, 0.02, 0.9 }, { 0, 0.01, -0.5 }, nil, 1, "Fabric")
+	k:box({ 0.6, 0.02, 0.4 }, { 0.1, 0.02, -0.8 }, { 0, 15, 0 }, "rosso", nil, 0.4)
+end
+
+function MED.pill(k)
+	local s = k:at({ 0, 0.35, 0 }, { 0, 0, 60 })
+	s:cyl(0.35, 0.4, { 0, 0.175, 0 }, nil, 1)
+	s:ball(0.4, { 0, 0.35, 0 }, 1)
+	s:cyl(0.35, 0.4, { 0, -0.175, 0 }, nil, 2)
+	s:ball(0.4, { 0, -0.35, 0 }, 2)
+	k:cyl(0.12, 0.4, { 0.5, 0.06, -0.4 }, nil, 2)
+	k:box({ 0.3, 0.03, 0.03 }, { 0.5, 0.13, -0.4 }, nil, "grigio_chiaro")
+end
+
+function MED.syringe(k)
+	k:cyl(0.06, 0.45, { 0, 0.03, 0 }, nil, "grigio")
+	k:cyl(0.45, 0.1, { 0, 0.28, 0 }, nil, "grigio")
+	k:box({ 0.7, 0.06, 0.25 }, { 0, 0.52, 0 }, nil, "grigio")
+	k:cyl(0.9, 0.36, { 0, 1.0, 0 }, nil, 1, "Glass", 0.5)
+	k:cyl(0.06, 0.37, { 0, 0.6, 0 }, nil, "nero")
+	k:cyl(0.6, 0.28, { 0, 1.15, 0 }, nil, 2, "Neon", 0.1)
+	for i = 0, 2 do
+		k:box({ 0.12, 0.02, 0.02 }, { 0, 0.8 + i * 0.2, -0.18 }, nil, "nero")
+	end
+	cone(k, { 0, 1.45, 0 }, 0.15, 0.3, 0.12, 2, "grigio")
+	k:cyl(0.35, 0.03, { 0, 1.77, 0 }, nil, "argento", "Metal")
+end
+
+function MED.heart_container(k)
+	k:cyl(1.1, 1.0, { 0, 0.6, 0 }, nil, 1, "Glass", 0.55)
+	k:cyl(0.15, 1.05, { 0, 1.2, 0 }, nil, 2)
+	k:cyl(0.1, 1.05, { 0, 0.05, 0 }, nil, 2)
+	local h = k:at({ 0, 0.62, 0 })
+	h:ball(0.38, { -0.14, 0.12, 0 }, "rosso", "Neon")
+	h:ball(0.38, { 0.14, 0.12, 0 }, "rosso", "Neon")
+	h:box({ 0.38, 0.38, 0.3 }, { 0, -0.05, 0 }, { 0, 0, 45 }, "rosso", "Neon")
+	k:light({ 0, 0.65, 0 }, "rosso", 8, 1.5)
+	k:sparkles({ 0, 0.7, 0 }, "rosa")
+end
+
+function MED.potion_red(k)
+	k:ball(0.95, { 0, 0.48, 0 }, "vetro", "Glass", 0.5)
+	k:ball(0.78, { 0, 0.44, 0 }, "rosso", "Neon", 0.1)
+	k:cyl(0.45, 0.28, { 0, 1.05, 0 }, nil, "vetro", "Glass", 0.4)
+	k:cyl(0.06, 0.34, { 0, 1.22, 0 }, nil, "vetro", "Glass", 0.3)
+	k:cyl(0.2, 0.24, { 0, 1.35, 0 }, nil, "legno_chiaro", "Wood")
+	k:ball(0.12, { 0.15, 0.6, -0.2 }, "rosa", "Neon")
+	k:light({ 0, 0.5, 0 }, "rosso", 6, 1)
+end
+
+function R.medical(k, p)
+	run(MED, "medkit", k, p)
+end
+
+-- ============================================================ DA SCHIENA (jetpack, ali...)
+-- Root = attacco sulla schiena; tutto sta dietro (+Z). sx = +1 lato destro (+X), -1 sinistro.
+
+local BACK = {}
+
+function BACK.jetpack(k)
+	k:box({ 1.1, 1.3, 0.15 }, { 0, 0, 0.12 }, nil, 2, "Metal")
+	for x = -1, 1, 2 do
+		k:cyl(1.4, 0.55, { x * 0.36, 0, 0.5 }, nil, 1, "Metal")
+		k:ball(0.55, { x * 0.36, 0.7, 0.5 }, 1, "Metal")
+		k:cyl(0.12, 0.57, { x * 0.36, 0.35, 0.5 }, nil, 2, "Metal")
+		cone(k:at({ x * 0.36, -0.7, 0.5 }, { 180, 0, 0 }), { 0, 0, 0 }, 0.3, 0.35, 0.5, 2, "grigio_scuro", "Metal")
+		tip(k:at({ x * 0.36, -1.0, 0.5 }, { 180, 0, 0 }), { 0, 0, 0 }, 0.4, 0.7, 0.4, "fiamma", "Neon", 0.2)
+		tip(k:at({ x * 0.36, -1.0, 0.5 }, { 180, 90, 0 }), { 0, 0, 0 }, 0.4, 0.7, 0.4, "fuoco", "Neon", 0.2)
+		k:fire({ x * 0.36, -1.2, 0.5 }, 1.5)
+		k:box({ 0.12, 1.4, 0.06 }, { x * 0.35, 0, 0.02 }, nil, "nero", "Fabric")
+	end
+	k:box({ 0.3, 0.3, 0.1 }, { 0, 0.3, 0.83 }, nil, "neon_verde", "Neon")
+	k:light({ 0, -1.2, 0.5 }, "fuoco", 10, 2)
+end
+
+local function featherWing(k, sx, arm, feathers, c1, c2, mat)
+	local w = k:at({ sx * 0.2, 0.3, 0.3 }, { 0, -sx * 20, 0 })
+	local P = { { 0, 0 } }
+	for i = 1, #arm do
+		P[#P + 1] = { sx * arm[i][1], arm[i][2] }
+	end
+	for i = 1, #P - 1 do
+		seg(w, { P[i][1], P[i][2], 0 }, { P[i + 1][1], P[i + 1][2], 0 }, 0.22, 0.14, c1, mat)
+	end
+	local last = P[#P]
+	local n = feathers
+	for i = 0, n - 1 do
+		local t = (i + 0.6) / n
+		local bx = last[1] * t
+		local by = last[2] * t
+		local phi = math.rad(5 + i * 60 / n)
+		local L = 1.0 + i * 0.9 / n
+		seg(w, { bx, by, 0.03 }, { bx + sx * math.sin(phi) * L, by - math.cos(phi) * L, 0.03 }, 0.42, 0.05, c1, mat)
+		if i % 2 == 0 then
+			seg(w, { bx, by, -0.03 }, { bx + sx * math.sin(phi) * L * 0.55, by - math.cos(phi) * L * 0.55, -0.03 }, 0.4, 0.05, c2, mat)
+		end
+	end
+end
+
+function BACK.wings(k)
+	k:box({ 0.5, 0.5, 0.2 }, { 0, 0.3, 0.15 }, nil, 2)
+	for sx = -1, 1, 2 do
+		featherWing(k, sx, { { 1.0, 0.45 }, { 2.0, 0.5 } }, 6, 1, 2, "Fabric")
+	end
+end
+
+function BACK.angel_wings(k)
+	k:box({ 0.5, 0.5, 0.2 }, { 0, 0.3, 0.15 }, nil, 3)
+	for sx = -1, 1, 2 do
+		featherWing(k, sx, { { 0.6, 1.2 }, { 1.4, 1.9 }, { 2.2, 1.8 } }, 7, 1, 2, "Fabric")
+	end
+	k:light({ 0, 1, 0.5 }, 2, 10, 1.5)
+	k:sparkles({ 0, 1.2, 0.5 }, 3)
+end
+
+function BACK.bat_wings(k)
+	k:box({ 0.5, 0.5, 0.2 }, { 0, 0.3, 0.15 }, nil, 2)
+	for sx = -1, 1, 2 do
+		local w = k:at({ sx * 0.2, 0.3, 0.3 }, { 0, -sx * 20, 0 })
+		local S = { 0, 0, 0 }
+		local W = { sx * 1.0, 1.1, 0 }
+		local F = { { sx * 2.4, 0.7, 0 }, { sx * 2.1, -0.4, 0 }, { sx * 1.2, -1.0, 0 }, { sx * 0.15, -0.7, 0 } }
+		seg(w, S, W, 0.12, 0.12, 2)
+		for i = 1, 3 do
+			seg(w, W, F[i], 0.07, 0.07, 2)
+		end
+		tip(w, { W[1], W[2] + 0.05, 0 }, 0.12, 0.25, 0.08, "osso")
+		tri(w, W, F[1], F[2], 0.03, 1, nil, 0.1)
+		tri(w, W, F[2], F[3], 0.03, 1, nil, 0.1)
+		tri(w, W, F[3], F[4], 0.03, 1, nil, 0.1)
+		tri(w, W, F[4], S, 0.03, 1, nil, 0.1)
+	end
+end
+
+function BACK.propeller(k)
+	k:box({ 0.9, 1.0, 0.5 }, { 0, 0, 0.3 }, nil, 1)
+	k:cyl(0.4, 0.5, { 0, 0.6, 0.35 }, nil, 2, "Metal")
+	k:cyl(1.7, 0.1, { 0, 1.65, 0.35 }, nil, "grigio", "Metal")
+	k:cyl(0.2, 0.25, { 0, 2.5, 0.35 }, nil, 2, "Metal")
+	for i = 0, 2 do
+		local s = k:at({ 0, 2.58, 0.35 }, { 0, i * 120, 0 })
+		s:box({ 1.6, 0.04, 0.25 }, { 0.85, 0, 0 }, { 8, 0, 0 }, 3)
+	end
+	k:ball(0.15, { 0, 2.7, 0.35 }, 2, "Metal")
+	for x = -1, 1, 2 do
+		k:box({ 0.12, 1.1, 0.06 }, { x * 0.3, 0, 0.03 }, nil, "nero", "Fabric")
+	end
+end
+
+function BACK.glider(k)
+	k:box({ 0.5, 0.6, 0.25 }, { 0, 0, 0.15 }, nil, 2, "Fabric")
+	k:cyl(2.0, 0.08, { 0, 1.1, 0.3 }, nil, "argento", "Metal")
+	local w = k:at({ 0, 2.15, 0.3 }, { 90, 0, 0 }) -- piano XY locale = piano orizzontale, y locale = +Z
+	tri(w, { 0, -1.6, 0 }, { -3.4, 1.1, 0 }, { 0, 0.7, 0 }, 0.04, 1, "Fabric")
+	tri(w, { 0, -1.6, 0 }, { 0, 0.7, 0 }, { 3.4, 1.1, 0 }, 0.04, 1, "Fabric")
+	tri(w, { 0, -1.6, -0.02 }, { -1.2, 0.0, -0.02 }, { 1.2, 0.0, -0.02 }, 0.04, 2, "Fabric")
+	k:box({ 0.08, 0.08, 2.4 }, { 0, 2.1, 0.0 }, nil, "argento", "Metal")
+	k:box({ 4.0, 0.08, 0.08 }, { 0, 2.1, 0.2 }, nil, "argento", "Metal")
+	seg(k, { -0.6, 0.6, -0.5 }, { 0, 2.1, -0.5 }, 0.06, 0.06, "argento", "Metal")
+	seg(k, { 0.6, 0.6, -0.5 }, { 0, 2.1, -0.5 }, 0.06, 0.06, "argento", "Metal")
+	k:box({ 1.25, 0.06, 0.06 }, { 0, 0.6, -0.5 }, nil, "argento", "Metal")
+end
+
+function BACK.balloon_pack(k)
+	k:box({ 0.7, 0.7, 0.35 }, { 0, 0, 0.2 }, nil, 3, "Fabric")
+	local B = { { 0, 3.3, 0.5, 1 }, { -0.9, 2.8, 0.7, 2 }, { 0.9, 2.9, 0.6, "giallo" }, { -0.4, 2.4, 1.0, "verde" }, { 0.5, 2.5, 1.1, "azzurro" } }
+	for i = 1, #B do
+		local b = B[i]
+		k:ball(0.9, { b[1], b[2], b[3] }, b[4], nil, 0.05)
+		k:ball(0.6, { b[1], b[2] - 0.3, b[3] }, b[4], nil, 0.05)
+		seg(k:at({ 0, 0, b[3] }), { 0, 0.3, 0 }, { b[1], b[2] - 0.62, 0 }, 0.03, 0.03, "bianco")
+	end
+end
+
+function BACK.parachute(k)
+	k:box({ 1.0, 1.2, 0.45 }, { 0, 0, 0.28 }, nil, 1, "Fabric")
+	k:box({ 0.6, 0.12, 0.05 }, { 0, 0.3, 0.52 }, nil, 2)
+	local D = { 2.6, 2.4, 2.0, 1.4, 0.7 }
+	for i = 1, #D do
+		local c = 1
+		if i % 2 == 0 then
+			c = 2
+		end
+		k:cyl(0.2, D[i], { 0, 2.0 + i * 0.18, 0.4 }, nil, c, "Fabric")
+	end
+	for x = -1, 1, 2 do
+		for z = 0, 1 do
+			seg(k:at({ 0, 0, 0.05 + z * 0.7 }), { x * 0.3, 0.5, 0 }, { x * 1.25, 2.1, 0 }, 0.03, 0.03, "bianco")
+		end
+	end
+end
+
+function R.jetpack(k, p)
+	run(BACK, "jetpack", k, p)
+end
+
+-- ============================================================ GANCI E CORDE
+
+local HOOK = {}
+
+function HOOK.grapple(k)
+	balls(k, { 0, 0.09, 0 }, { 90, 0, 0 }, 0.4, 0.22, 6, 2, "Fabric")
+	seg(k, { 0.4, 0.12, 0 }, { 0, 0.32, 0 }, 0.06, 0.06, 2, "Fabric")
+	ring(k, { 0, 0.35, 0 }, { 0, 90, 0 }, 0.1, 0.04, 0.04, 4, 1, "Metal")
+	k:cyl(0.85, 0.14, { 0, 0.85, 0 }, nil, 1, "Metal")
+	for i = 0, 3 do
+		local s = k:at({ 0, 1.2, 0 }, { 0, i * 90 + 45, 0 })
+		seg(s, { 0, 0, 0 }, { 0.35, 0.25, 0 }, 0.09, 0.09, 1, "Metal")
+		seg(s, { 0.35, 0.25, 0 }, { 0.38, 0.5, 0 }, 0.08, 0.08, 1, "Metal")
+		tip(s, { 0.38, 0.5, 0 }, 0.14, 0.16, 0.08, 1, "Metal")
+	end
+end
+
+function HOOK.anchor(k)
+	k:cyl(1.3, 0.16, { 0, 1.0, 0 }, nil, 1, "Metal")
+	ring(k, { 0, 1.78, 0 }, nil, 0.16, 0.06, 0.06, 6, 1, "Metal")
+	k:cyl(0.9, 0.12, { 0, 1.45, 0 }, { 0, 0, 90 }, 2, "Wood")
+	arc(k:at({ 0, 0.75, 0 }), 0.6, 200, 340, 6, 0.15, 0.15, 1, "Metal")
+	tip(k:at({ -0.56, 0.5, 0 }, { 0, 0, 25 }), { 0, 0, 0 }, 0.35, 0.4, 0.12, 1, "Metal")
+	tip(k:at({ 0.56, 0.5, 0 }, { 0, 0, -25 }), { 0, 0, 0 }, 0.35, 0.4, 0.12, 1, "Metal")
+	k:ball(0.22, { 0, 0.16, 0 }, 1, "Metal")
+	balls(k, { 0, 1.2, 0 }, { 90, 0, 0 }, 0.12, 0.08, 6, "beige", "Fabric")
+end
+
+function HOOK.rope(k)
+	for i = 0, 2 do
+		ring(k, { 0, 0.07 + i * 0.13, 0 }, { 90, 0, i * 13 }, 0.55 - i * 0.03, 0.14, 0.14, 9, 1, "Fabric")
+	end
+	seg(k:at({ 0, 0, -0.5 }), { 0.2, 0.35, 0 }, { 0.5, 0.8, 0 }, 0.12, 0.12, 1, "Fabric")
+	k:ball(0.2, { 0.5, 0.82, -0.5 }, 2, "Fabric")
+end
+
+function HOOK.chain(k)
+	k:ball(0.9, { 0, 0.45, 0 }, 1, "Metal")
+	for i = 0, 3 do
+		local rot = { 0, 0, 45 }
+		if i % 2 == 1 then
+			rot = { 0, 90, 45 }
+		end
+		ring(k, { 0.15 + i * 0.17, 0.98 + i * 0.21, 0 }, rot, 0.14, 0.05, 0.05, 4, 2, "Metal")
+	end
+	k:cyl(0.18, 0.5, { 0.85, 1.75, 0 }, nil, 2, "Metal")
+end
+
+function HOOK.lasso(k)
+	ring(k, { 0, 0.78, 0 }, nil, 0.7, 0.08, 0.08, 12, 1, "Fabric")
+	k:ball(0.18, { 0, 0.08, 0 }, 1, "Fabric")
+	ring(k, { 0.9, 0.05, 0.4 }, { 90, 0, 0 }, 0.35, 0.08, 0.08, 8, 1, "Fabric")
+	seg(k:at({ 0, 0, 0.2 }), { 0.08, 0.08, 0 }, { 0.6, 0.06, 0 }, 0.07, 0.07, 1, "Fabric")
+end
+
+function R.hook(k, p)
+	run(HOOK, "grapple", k, p)
+end
+
+-- ============================================================ SPORT
+
+local SPORT = {}
+
+function SPORT.goal(k)
+	for x = -1, 1, 2 do
+		k:cyl(2.4, 0.16, { x * 3.0, 1.2, 0 }, nil, 1)
+		seg(k:at({ x * 3.0, 0, 0 }, { 0, 90, 0 }), { 0, 2.4, 0 }, { -1.5, 0.05, 0 }, 0.08, 0.08, 1)
+		k:box({ 0.08, 0.08, 1.5 }, { x * 3.0, 0.04, 0.75 }, nil, 1)
+		tri(k:at({ x * 3.0, 0, 0 }, { 0, 90, 0 }), { 0, 2.4, 0 }, { 0, 0, 0 }, { -1.5, 0, 0 }, 0.02, 2, nil, 0.6)
+	end
+	for i = -1, 1 do
+		k:cyl(2.06, 0.16, { i * 2.03, 2.4, 0 }, { 0, 0, 90 }, 1)
+		k:box({ 2.0, 0.08, 0.08 }, { i * 2.0, 0.04, 1.5 }, nil, 1)
+		k:box({ 2.0, 2.85, 0.02 }, { i * 2.0, 1.22, 0.75 }, { -32, 0, 0 }, 2, nil, 0.6)
+		k:box({ 2.0, 0.03, 0.03 }, { i * 2.0, 1.22, 0.75 }, { -32, 0, 0 }, 2)
+	end
+	for i = 1, 5 do
+		k:box({ 0.03, 2.85, 0.03 }, { -3 + i, 1.22, 0.75 }, { -32, 0, 0 }, 2)
+	end
+end
+
+function SPORT.hoop(k)
+	k:box({ 1.0, 0.3, 1.0 }, { 0, 0.15, 1.2 }, nil, "grigio_scuro", "Metal")
+	k:cyl(2.5, 0.3, { 0, 1.55, 1.2 }, nil, "grigio_scuro", "Metal")
+	k:cyl(2.5, 0.3, { 0, 4.0, 1.2 }, nil, "grigio_scuro", "Metal")
+	k:box({ 0.2, 0.2, 1.0 }, { 0, 5.0, 0.75 }, nil, "grigio_scuro", "Metal")
+	k:box({ 1.5, 2.0, 0.12 }, { -0.75, 5.2, 0.2 }, nil, 2)
+	k:box({ 1.5, 2.0, 0.12 }, { 0.75, 5.2, 0.2 }, nil, 2)
+	k:box({ 1.0, 0.06, 0.03 }, { 0, 5.15, 0.13 }, nil, "rosso")
+	k:box({ 1.0, 0.06, 0.03 }, { 0, 4.55, 0.13 }, nil, "rosso")
+	k:box({ 0.06, 0.66, 0.03 }, { 0.5, 4.85, 0.13 }, nil, "rosso")
+	k:box({ 0.06, 0.66, 0.03 }, { -0.5, 4.85, 0.13 }, nil, "rosso")
+	k:box({ 0.2, 0.1, 0.3 }, { 0, 4.45, 0.0 }, nil, 1, "Metal")
+	local c = { 0, 4.45, -0.6 }
+	ring(k, c, { 90, 0, 0 }, 0.45, 0.05, 0.05, 10, 1, "Metal")
+	for i = 0, 7 do
+		local s = k:at(c, { 0, i * 45, 0 })
+		seg(s, { 0.45, 0, 0 }, { 0.28, -0.6, 0 }, 0.03, 0.03, "bianco")
+	end
+end
+
+function SPORT.net(k)
+	for x = -1, 1, 2 do
+		k:cyl(3.2, 0.15, { x * 3.1, 1.6, 0 }, nil, 2, "Metal")
+		k:cyl(0.1, 0.6, { x * 3.1, 0.05, 0 }, nil, 2, "Metal")
+	end
+	for i = -1, 1 do
+		k:box({ 2.0, 0.2, 0.05 }, { i * 2.0, 3.0, 0 }, nil, 1)
+		k:box({ 2.0, 0.08, 0.05 }, { i * 2.0, 1.8, 0 }, nil, 1)
+		k:box({ 2.0, 1.15, 0.02 }, { i * 2.0, 2.4, 0 }, nil, 2, nil, 0.6)
+		k:box({ 2.0, 0.03, 0.03 }, { i * 2.0, 2.4, 0 }, nil, 2)
+	end
+	for i = 1, 9 do
+		k:box({ 0.03, 1.15, 0.03 }, { -3 + i * 0.6, 2.4, 0 }, nil, 2)
+	end
+end
+
+function SPORT.skis(k)
+	for x = -1, 1, 2 do
+		local s = k:at({ x * 0.25, 0, 0 }, { -6, 0, x * 3 })
+		s:box({ 0.3, 3.0, 0.06 }, { 0, 1.5, 0 }, nil, 1)
+		s:box({ 0.3, 0.4, 0.06 }, { 0, 3.15, 0.08 }, { -30, 0, 0 }, 1)
+		s:box({ 0.32, 0.4, 0.15 }, { 0, 1.4, -0.08 }, nil, 2)
+		local q = k:at({ x * 0.75, 0, 0.1 }, { -4, 0, x * -4 })
+		q:cyl(3.0, 0.06, { 0, 1.5, 0 }, nil, "argento", "Metal")
+		q:cyl(0.04, 0.35, { 0, 0.25, 0 }, nil, "nero")
+		q:cyl(0.35, 0.12, { 0, 2.9, 0 }, nil, 2)
+	end
+end
+
+function SPORT.surfboard(k)
+	local b = k:at({ 0, 0, 0 }, { -6, 0, 0 })
+	b:box({ 1.0, 2.6, 0.12 }, { 0, 1.6, 0 }, nil, 1)
+	tip(b, { 0, 2.9, 0 }, 1.0, 0.8, 0.12, 1)
+	tip(b:at({ 0, 0.3, 0 }, { 0, 0, 180 }), { 0, 0, 0 }, 1.0, 0.3, 0.12, 1)
+	b:box({ 0.15, 2.9, 0.13 }, { 0, 1.75, 0 }, nil, 2)
+	b:box({ 0.9, 0.12, 0.13 }, { 0, 2.3, 0 }, nil, 2)
+	b:wedge({ 0.05, 0.4, 0.4 }, { 0, 0.6, 0.26 }, { 90, 0, 0 }, 2)
+end
+
+function SPORT.trophy(k)
+	k:box({ 1.0, 0.3, 1.0 }, { 0, 0.15, 0 }, nil, 2)
+	k:box({ 0.75, 0.2, 0.75 }, { 0, 0.4, 0 }, nil, 2)
+	k:box({ 0.4, 0.15, 0.03 }, { 0, 0.18, -0.51 }, nil, 1, "Metal")
+	k:cyl(0.35, 0.15, { 0, 0.67, 0 }, nil, 1, "Metal")
+	k:ball(0.25, { 0, 0.85, 0 }, 1, "Metal")
+	cone(k, { 0, 0.9, 0 }, 0.75, 0.4, 1.0, 3, 1, "Metal")
+	k:cyl(0.06, 1.05, { 0, 1.66, 0 }, nil, 1, "Metal")
+	arc(k:at({ 0.52, 1.3, 0 }), 0.22, -90, 90, 4, 0.08, 0.08, 1, "Metal")
+	arc(k:at({ -0.52, 1.3, 0 }), 0.22, 90, 270, 4, 0.08, 0.08, 1, "Metal")
+	k:sparkles({ 0, 1.6, 0 }, 1)
+end
+
+function SPORT.medal(k)
+	disc(k, { 0, 0.45, 0 }, 0.9, 0.1, 1, "Metal")
+	disc(k, { 0, 0.45, -0.05 }, 0.65, 0.04, 3, "Metal")
+	k:box({ 0.3, 0.3, 0.04 }, { 0, 0.45, -0.08 }, { 0, 0, 0 }, 1, "Metal")
+	k:box({ 0.3, 0.3, 0.04 }, { 0, 0.45, -0.08 }, { 0, 0, 45 }, 1, "Metal")
+	k:cyl(0.15, 0.1, { 0, 0.92, 0 }, { 0, 0, 90 }, 1, "Metal")
+	seg(k, { -0.1, 0.9, 0.02 }, { -0.45, 1.85, 0.02 }, 0.28, 0.03, 2, "Fabric")
+	seg(k, { 0.1, 0.9, 0.04 }, { 0.45, 1.85, 0.04 }, 0.28, 0.03, 2, "Fabric")
+end
+
+function SPORT.cone_sport(k)
+	k:cyl(0.06, 1.1, { 0, 0.03, 0 }, nil, 1)
+	cone(k, { 0, 0.06, 0 }, 0.4, 1.0, 0.4, 3, 1)
+	k:cyl(0.04, 0.3, { 0, 0.47, 0 }, nil, "nero")
+	k:cyl(1.6, 0.08, { 0, 1.2, 0 }, nil, "bianco")
+	k:cyl(0.3, 0.09, { 0, 1.6, 0 }, nil, 1)
+	k:box({ 0.03, 0.35, 0.45 }, { 0, 1.75, -0.24 }, nil, 2, "Fabric")
+end
+
+function SPORT.bowling_pin(k)
+	k:cyl(0.2, 0.45, { 0, 0.1, 0 }, nil, 1)
+	k:ball(0.72, { 0, 0.5, 0 }, 1)
+	cone(k, { 0, 0.6, 0 }, 0.5, 0.5, 0.28, 2, 1)
+	k:cyl(0.06, 0.32, { 0, 1.0, 0 }, nil, 2)
+	k:cyl(0.06, 0.31, { 0, 1.1, 0 }, nil, 2)
+	k:cyl(0.2, 0.28, { 0, 1.2, 0 }, nil, 1)
+	k:ball(0.4, { 0, 1.35, 0 }, 1)
+end
+
+function SPORT.dartboard(k)
+	for i = 0, 2 do
+		local s = radial(k, { 0, 2.0, 0.2 }, i * 120 - 90, 160)
+		s:box({ 0.1, 2.1, 0.1 }, { 0, 1.05, 0 }, nil, "legno", "Wood")
+	end
+	local D = { { 1.8, 1 }, { 1.5, 2 }, { 1.35, "crema" }, { 0.95, 3 }, { 0.8, "crema" }, { 0.32, 2 }, { 0.12, 3 } }
+	for i = 1, #D do
+		disc(k, { 0, 2.0, -0.05 - i * 0.025 }, D[i][1], 0.06, D[i][2])
+	end
+	for i = 0, 3 do
+		k:box({ 1.5, 0.02, 0.02 }, { 0, 2.0, -0.25 }, { 0, 0, i * 45 }, "argento", "Metal")
+	end
+	local P = { { 0.15, 2.25 }, { -0.3, 1.8 } }
+	for i = 1, 2 do
+		k:cyl(0.5, 0.05, { P[i][1], P[i][2], -0.5 }, { 90, 0, 0 }, "argento", "Metal")
+		k:box({ 0.2, 0.02, 0.15 }, { P[i][1], P[i][2], -0.8 }, nil, "rosso")
+		k:box({ 0.02, 0.2, 0.15 }, { P[i][1], P[i][2], -0.8 }, nil, "rosso")
+	end
+end
+
+function SPORT.whistle(k)
+	k:cyl(0.5, 0.45, { 0.05, 0.23, 0 }, { 0, 0, 90 }, 1, "Metal")
+	k:box({ 0.4, 0.2, 0.26 }, { -0.38, 0.33, 0 }, nil, 1, "Metal")
+	k:box({ 0.15, 0.04, 0.2 }, { -0.1, 0.46, 0 }, nil, "nero")
+	ring(k, { 0.35, 0.33, 0 }, nil, 0.08, 0.03, 0.03, 6, 1, "Metal")
+	ring(k, { 0.4, 0.95, 0 }, nil, 0.55, 0.05, 0.05, 12, 2, "Fabric")
+end
+
+function R.sports(k, p)
+	run(SPORT, "goal", k, p)
+end
+
+-- ============================================================ ARTE E SCUOLA
+
+local ART = {}
+
+function ART.brush(k)
+	cone(k, { 0, 0, 0 }, 1.2, 0.12, 0.2, 2, 1, "Wood")
+	k:cyl(0.3, 0.24, { 0, 1.35, 0 }, nil, "argento", "Metal")
+	trap(k, { 0, 1.5, 0 }, 0.35, 0.26, 0.36, 0.2, "beige", "Fabric")
+	trap(k, { 0, 1.85, 0 }, 0.2, 0.36, 0.18, 0.21, 2)
+end
+
+function ART.palette(k)
+	disc(k, { 0, 0.9, 0 }, 1.8, 0.08, 1, "Wood")
+	disc(k, { 0.45, 0.55, 0 }, 1.0, 0.08, 1, "Wood")
+	disc(k, { 0.45, 0.45, 0 }, 0.28, 0.1, "nero")
+	local B = { { -0.5, 1.2, 2 }, { -0.1, 1.45, 3 }, { 0.35, 1.35, "giallo" }, { -0.6, 0.75, "verde" }, { -0.3, 0.4, "bianco" }, { 0.6, 1.0, "viola" } }
+	for i = 1, #B do
+		k:ball(0.22, { B[i][1], B[i][2], -0.06 }, B[i][3])
+	end
+	k:cyl(1.3, 0.06, { 0.45, 0.6, -0.05 }, { 0, 0, 40 }, "legno_scuro", "Wood")
+	k:box({ 0.1, 0.15, 0.08 }, { 0.03, 1.1, -0.05 }, { 0, 0, 40 }, 2)
+end
+
+function ART.easel(k)
+	for x = -1, 1, 2 do
+		seg(k, { x * 0.9, 0, -0.2 }, { x * 0.25, 4.2, -0.2 }, 0.14, 0.14, "legno", "Wood")
+	end
+	seg(k:at({ 0, 0, 0 }, { 0, 90, 0 }), { -1.2, 0, 0 }, { -0.1, 3.8, 0 }, 0.14, 0.14, "legno", "Wood")
+	k:box({ 2.2, 0.12, 0.3 }, { 0, 1.5, -0.35 }, nil, "legno", "Wood")
+	local c = k:at({ 0, 2.45, -0.35 }, { -8, 0, 0 })
+	c:box({ 2.2, 1.7, 0.08 }, { 0, 0, 0 }, nil, 2, "Fabric")
+	c:box({ 2.0, 0.6, 0.02 }, { 0, -0.45, -0.05 }, nil, "verde")
+	disc(c, { -0.5, 0.4, -0.05 }, 0.45, 0.02, "giallo")
+	c:box({ 0.7, 0.7, 0.02 }, { 0.4, -0.1, -0.055 }, { 0, 0, 45 }, "blu")
+	k:box({ 0.5, 0.15, 0.2 }, { 0, 3.35, -0.3 }, nil, "legno", "Wood")
+end
+
+function ART.pencil(k)
+	k:cyl(0.25, 0.4, { 0, 0.125, 0 }, nil, 2)
+	k:cyl(0.18, 0.42, { 0, 0.34, 0 }, nil, "argento", "Metal")
+	k:cyl(1.5, 0.4, { 0, 1.18, 0 }, nil, 1)
+	for i = 0, 2 do
+		k:box({ 0.06, 1.5, 0.41 }, { 0, 1.18, 0 }, { 0, i * 60, 0 }, 1)
+	end
+	cone(k, { 0, 1.93, 0 }, 0.4, 0.38, 0.12, 3, "legno_chiaro", "Wood")
+	cone(k, { 0, 2.3, 0 }, 0.14, 0.12, 0.03, 2, "grigio_scuro")
+end
+
+function ART.crayon(k)
+	k:cyl(1.4, 0.4, { 0, 0.7, 0 }, nil, 1)
+	k:cyl(1.0, 0.42, { 0, 0.6, 0 }, nil, 2, "Fabric")
+	k:cyl(0.05, 0.43, { 0, 0.25, 0 }, nil, "nero")
+	k:cyl(0.05, 0.43, { 0, 0.95, 0 }, nil, "nero")
+	cone(k, { 0, 1.4, 0 }, 0.35, 0.38, 0.12, 3, 1)
+end
+
+function ART.eraser(k)
+	k:box({ 0.85, 0.75, 0.55 }, { -0.28, 0.375, 0 }, nil, 1)
+	k:box({ 0.55, 0.75, 0.55 }, { 0.42, 0.375, 0 }, nil, 2)
+	k:wedge({ 0.55, 0.15, 0.2 }, { -0.8, 0.075, 0 }, { 0, 90, 0 }, 1)
+end
+
+function ART.paint_bucket(k)
+	cone(k, { 0, 0, 0 }, 1.0, 0.9, 1.0, 2, 1, "Metal")
+	k:cyl(0.4, 0.98, { 0, 0.5, 0 }, nil, 3)
+	k:cyl(0.04, 0.96, { 0, 1.0, 0 }, nil, 2)
+	for i = 0, 2 do
+		local a = math.rad(i * 40 - 120)
+		local L = 0.25 + i * 0.12
+		k:box({ 0.12, L, 0.05 }, { 0.5 * math.cos(a), 1.0 - L / 2, 0.5 * math.sin(a) }, { 0, -math.deg(a) - 90, 0 }, 2)
+		k:ball(0.13, { 0.5 * math.cos(a), 1.0 - L, 0.5 * math.sin(a) }, 2)
+	end
+	arc(k:at({ 0, 1.0, 0 }, { -20, 0, 0 }), 0.5, 0, 180, 6, 0.04, 0.04, "grigio", "Metal")
+	disc(k:at({ 0.75, 0.5, 0.3 }, { 0, 60, 15 }), { 0, 0, 0 }, 1.0, 0.06, 1, "Metal")
+end
+
+function ART.canvas(k)
+	local c = k:at({ 0, 0.05, 0 }, { -10, 0, 0 })
+	for x = -1, 1, 2 do
+		c:box({ 0.15, 2.3, 0.15 }, { x * 0.95, 1.15, 0 }, nil, 1, "Metal")
+	end
+	c:box({ 2.05, 0.15, 0.15 }, { 0, 2.25, 0 }, nil, 1, "Metal")
+	c:box({ 2.05, 0.15, 0.15 }, { 0, 0.05, 0 }, nil, 1, "Metal")
+	c:box({ 1.8, 2.1, 0.05 }, { 0, 1.15, 0 }, nil, 2)
+	c:box({ 1.8, 0.7, 0.02 }, { 0, 0.45, -0.04 }, nil, "verde")
+	c:box({ 0.9, 0.9, 0.02 }, { 0.3, 0.75, -0.035 }, { 0, 0, 45 }, "verde_scuro")
+	disc(c, { -0.45, 1.6, -0.04 }, 0.4, 0.02, "giallo")
+	k:box({ 0.12, 2.0, 0.12 }, { 0, 0.95, 0.5 }, { 20, 0, 0 }, 3, "Wood")
+end
+
+function ART.sculpture(k)
+	k:box({ 1.3, 0.2, 1.3 }, { 0, 0.1, 0 }, nil, 1, "Marble")
+	k:box({ 1.0, 1.3, 1.0 }, { 0, 0.85, 0 }, nil, 1, "Marble")
+	k:box({ 1.3, 0.2, 1.3 }, { 0, 1.6, 0 }, nil, 1, "Marble")
+	k:box({ 1.1, 0.4, 0.5 }, { 0, 1.9, 0 }, nil, 2, "Marble")
+	k:ball(0.5, { -0.4, 2.05, 0 }, 2, "Marble")
+	k:ball(0.5, { 0.4, 2.05, 0 }, 2, "Marble")
+	k:cyl(0.3, 0.3, { 0, 2.3, 0 }, nil, 2, "Marble")
+	k:ball(0.65, { 0, 2.72, 0 }, 2, "Marble")
+	k:ball(0.68, { 0, 2.82, 0.08 }, 2, "Marble")
+	k:wedge({ 0.08, 0.15, 0.1 }, { 0, 2.68, -0.36 }, { 0, 180, 0 }, 2, "Marble")
+end
+
+function ART.ruler(k)
+	k:box({ 0.5, 2.5, 0.06 }, { 0, 1.25, 0 }, nil, 1, nil, 0.2)
+	for i = 0, 10 do
+		local w = 0.1
+		if i % 5 == 0 then
+			w = 0.22
+		end
+		k:box({ w, 0.03, 0.02 }, { 0.25 - w / 2, 0.2 + i * 0.21, -0.04 }, nil, 2)
+	end
+	k:box({ 0.6, 0.06, 0.3 }, { 0, 0.03, 0 }, nil, 2)
+end
+
+function ART.globe(k)
+	k:cyl(0.12, 0.9, { 0, 0.06, 0 }, nil, 3, "Wood")
+	k:cyl(0.4, 0.12, { 0, 0.3, 0 }, nil, 3, "Wood")
+	local g = k:at({ 0, 1.2, 0 }, { 0, 0, -23 })
+	g:ball(1.2, { 0, 0, 0 }, 1)
+	g:ball(0.5, { -0.2, 0.25, -0.38 }, 2)
+	g:ball(0.4, { 0.25, -0.2, -0.42 }, 2)
+	g:ball(0.45, { 0.45, 0.2, -0.1 }, 2)
+	g:ball(0.3, { 0, 0.5, -0.1 }, "bianco")
+	arc(g, 0.7, -100, 100, 7, 0.06, 0.08, "oro", "Metal")
+	g:cyl(0.16, 0.05, { 0, 0.72, 0 }, nil, "oro", "Metal")
+	k:box({ 0.06, 0.25, 0.06 }, { 0.3, 0.52, 0 }, nil, "oro", "Metal")
+end
+
+function ART.calculator(k)
+	local c = k:at({ 0, 0, 0 }, { -12, 0, 0 })
+	c:box({ 1.0, 1.5, 0.15 }, { 0, 0.75, 0 }, nil, 1)
+	c:box({ 0.8, 0.32, 0.03 }, { 0, 1.25, -0.08 }, nil, 2)
+	c:box({ 0.5, 0.12, 0.02 }, { -0.1, 1.25, -0.1 }, nil, "grigio_scuro")
+	for r = 0, 3 do
+		for col = 0, 3 do
+			local cc = "grigio_chiaro"
+			if col == 0 then
+				cc = "arancione"
+			end
+			c:box({ 0.16, 0.14, 0.04 }, { -0.3 + col * 0.2, 0.88 - r * 0.2, -0.09 }, nil, cc)
+		end
+	end
+	k:box({ 0.3, 0.06, 0.5 }, { 0, 0.03, 0.25 }, nil, 1)
+end
+
+function R.art(k, p)
+	run(ART, "brush", k, p)
 end
 
 return R
