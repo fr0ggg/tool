@@ -343,6 +343,21 @@ class Color3 {
       return [new Color3(s.r + (o.r - s.r) * x, s.g + (o.g - s.g) * x, s.b + (o.b - s.b) * x)];
     };
     if (k === 'ToHex') return (a) => [a[0].hex()];
+    if (k === 'ToHSV') return (a) => {
+      const c = need(a[0], Color3, 'ToHSV', vm);
+      const mx = Math.max(c.r, c.g, c.b);
+      const mn = Math.min(c.r, c.g, c.b);
+      const d = mx - mn;
+      let h = 0;
+      if (d > 0) {
+        if (mx === c.r) h = ((c.g - c.b) / d) % 6;
+        else if (mx === c.g) h = (c.b - c.r) / d + 2;
+        else h = (c.r - c.g) / d + 4;
+        h /= 6;
+        if (h < 0) h += 1;
+      }
+      return [h, mx === 0 ? 0 : d / mx, mx];
+    };
     fail(vm, `${k} is not a valid member of Color3`);
   }
   luaEq(o) {
@@ -558,6 +573,7 @@ function installDatatypes(vm) {
   G.Color3 = T({
     new: (a) => [new Color3(a[0] === undefined ? 0 : n(a[0], 'Color3.new'), a[1] === undefined ? 0 : n(a[1], 'Color3.new'), a[2] === undefined ? 0 : n(a[2], 'Color3.new'))],
     fromRGB: (a) => [new Color3(n(a[0], 'Color3.fromRGB') / 255, n(a[1], 'Color3.fromRGB') / 255, n(a[2], 'Color3.fromRGB') / 255)],
+    toHSV: (a) => G.Color3.get('new') && Color3.prototype.luaIndex.call(need(a[0], Color3, 'toHSV', vm), 'ToHSV', vm)([a[0]]),
     fromHSV: (a) => {
       const h = n(a[0], 'fromHSV');
       const s = n(a[1], 'fromHSV');

@@ -483,6 +483,16 @@ class Env {
     this.workspace.props.set('CurrentCamera', camera);
     this.camera = camera;
 
+    G.TweenInfo = LuaTable.fromObject({
+      new: (a) => [new Struct('TweenInfo', {
+        Time: a[0] === undefined ? 1 : a[0],
+        EasingStyle: a[1] || env.enumItem('EasingStyle', 'Quad'),
+        EasingDirection: a[2] || env.enumItem('EasingDirection', 'Out'),
+        RepeatCount: a[3] || 0,
+        Reverses: !!a[4],
+        DelayTime: a[5] || 0,
+      }, true)],
+    });
     G.game = this.game;
     G.workspace = this.workspace;
     G.task = LuaTable.fromObject({
@@ -561,6 +571,7 @@ class Env {
       }
     };
     M['Instance.GetAttributeChangedSignal'] = (env, s, a, vm) => [s.signal('attr:' + str(a[0], 'GetAttributeChangedSignal', vm))];
+    M['Instance.GetPropertyChangedSignal'] = (env, s, a, vm) => [s.signal('prop:' + str(a[0], 'GetPropertyChangedSignal', vm))];
     M['Instance.Clone'] = (env, s) => [env.clone(s)];
 
     M['ServiceProvider.GetService'] = (env, s, a, vm) => {
@@ -597,6 +608,52 @@ class Env {
       const p = env.project(a[0]);
       return [new Vector3(p.x, p.y, p.depth), p.depth > 0 && p.x >= 0 && p.x <= 1280 && p.y >= 0 && p.y <= 720];
     };
+
+    const viewRay = (env, s, a, vm) => {
+      if (typeof a[0] !== 'number' || typeof a[1] !== 'number') vm.error('ViewportPointToRay: attesi due numeri');
+      const cf = s.cf;
+      const fov = s.get('FieldOfView');
+      const f = 360 / Math.tan((fov * Math.PI) / 360);
+      const local = new Vector3((a[0] - 640) / f, -(a[1] - 360) / f, -1);
+      const dir = cf.mulV(local).sub(cf.p).unit();
+      return [new Struct('Ray', { Origin: cf.p, Direction: dir, Unit: undefined }, true)];
+    };
+    M['Camera.ViewportPointToRay'] = viewRay;
+    M['Camera.ScreenPointToRay'] = (env, s, a, vm) => viewRay(env, s, [a[0], a[1] + 36], vm);
+    M['TweenService.Create'] = (env, s, a, vm) => {
+      const inst = a[0];
+      const info = a[1];
+      const goal = a[2];
+      if (!(inst instanceof Instance)) vm.error('TweenService:Create: atteso un oggetto');
+      if (!info || info.kind !== 'TweenInfo') vm.error('TweenService:Create: atteso un TweenInfo');
+      if (!(goal instanceof LuaTable)) vm.error('TweenService:Create: attesa una tabella di proprieta');
+      for (const [k, v] of goal.hash) {
+        const m = env.member(inst.className, k);
+        if (!m || m.kind !== 'prop') vm.error(`TweenService:Create: ${k} non e' una proprieta' di ${inst.className}`);
+        env.checkType(m.type, v, `${inst.className}.${k}`, vm);
+      }
+      const completed = new Signal(env, 'Tween.Completed');
+      let cancelled = false;
+      return [new Struct('Tween', {
+        Play: () => {
+          env.schedule(info.fields.Time, () => {
+            if (cancelled || inst.destroyed) return;
+            for (const [k, v] of goal.hash) inst.luaNewIndex(k, v, vm);
+            completed.fire(env.enumItem('PlaybackState', 'Completed'));
+          }, [], true);
+          env.tasks[env.tasks.length - 1].native = true;
+        },
+        Cancel: () => { cancelled = true; },
+        Pause: () => { cancelled = true; },
+        Destroy: () => { cancelled = true; },
+        Completed: completed,
+        PlaybackState: env.enumItem('PlaybackState', 'Playing'),
+      }, true)];
+    };
+    M['UserInputService.GetMouseLocation'] = () => [new Vector2(640, 360)];
+    M['UserInputService.IsKeyDown'] = () => [false];
+    M['UserInputService.GetFocusedTextBox'] = () => [undefined];
+    A['Players.LocalPlayer'] = { get: (s) => s.env.localPlayer };
 
     // Model
     M['PVInstance.GetPivot'] = (env, s) => {

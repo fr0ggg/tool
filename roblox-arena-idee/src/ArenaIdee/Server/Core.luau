@@ -872,6 +872,10 @@ function G.pull(u, delta)
 	if not u or not u.alive or u.isBuild or u.anchoredKnock then
 		return
 	end
+	-- un vettore "rotto" (NaN, da una direzione nulla) non deve spostare niente
+	if delta.X ~= delta.X or delta.Y ~= delta.Y or delta.Z ~= delta.Z then
+		return
+	end
 	if u.player then
 		u.pullAcc = (u.pullAcc or Vector3.new()) + delta
 		local now = G.now()

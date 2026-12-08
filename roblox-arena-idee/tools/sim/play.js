@@ -34,6 +34,7 @@ const LIMIT = Number(opt('--limit', 1e9));
 const CAT = opt('--cat', null);
 const SECONDS = Number(opt('--seconds', 3));
 const NPLAYERS = Number(opt('--players', 1));
+const VIA_SERVER = flag('--server'); // senza --server le idee passano dall'interfaccia del giocatore
 
 const B = boot({ quiet: !VERBOSE });
 const { env, vm } = B;
@@ -135,6 +136,18 @@ context = 'ingresso';
 for (let i = 0; i < NPLAYERS; i++) addPlayer(i);
 const me = players[0];
 
+// script del giocatore: la copia che lo Script del server ha messo in StarterPlayerScripts
+context = 'script del giocatore';
+let clientOk = false;
+guard(() => {
+  const sps = env.services.StarterPlayer.child('StarterPlayerScripts');
+  const ls = sps && sps.child('ArenaIdeeClient');
+  if (!ls) throw new LuaError('manca ArenaIdeeClient in StarterPlayerScripts');
+  const fn = vm.load(ls.source, ls.chunkName, { script: ls, require: requireFn });
+  fn([]);
+  clientOk = true;
+});
+
 function hookFx() {
   remote('Fx').signal('OnClientEvent').conns.push({ connected: true, fn: (a) => { tally.fx.set(a[0], (tally.fx.get(a[0]) || 0) + 1); return []; } });
 }
@@ -231,11 +244,28 @@ function heal() {
 const Archivio = B.require(env.services.ReplicatedStorage.child('ArenaIdee').child('Shared').child('Archivio'));
 const counts = { ideas: 0, given: 0, used: 0 };
 
+// finto input del giocatore
+function input(kind, key) {
+  const io = env.create('InputObject', {});
+  io.props.set('UserInputType', env.enumItem('UserInputType', kind));
+  io.props.set('KeyCode', env.enumItem('KeyCode', key || 'Unknown'));
+  io.props.set('UserInputState', env.enumItem('UserInputState', 'Begin'));
+  env.services.UserInputService.signal('InputBegan').fire(io, false);
+  io.props.set('UserInputState', env.enumItem('UserInputState', 'End'));
+  env.services.UserInputService.signal('InputEnded').fire(io, false);
+}
+function typeIdea(text) {
+  const box = me.child('PlayerGui').child('ArenaIdeeUI').child('Idea').child('Box');
+  box.signal('Focused').fire();
+  box.props.set('Text', text);
+  box.signal('FocusLost').fire(true);
+}
 function tryIdea(text, uses = 3) {
   context = `"${text}"`;
   resetTally();
   const before = slotsInfo().join(' ');
-  fireServer('Idea', text);
+  if (VIA_SERVER || !clientOk) fireServer('Idea', text);
+  else typeIdea(text);
   run(0.1);
   counts.ideas++;
   const ps = psOf(me);
@@ -244,8 +274,15 @@ function tryIdea(text, uses = 3) {
   if (item && slotsInfo().join(' ') !== before) counts.given++;
   for (let k = 0; k < uses; k++) {
     approach();
-    fireServer('Aim', aimPoint());
-    fireServer('Use', sel, aimPoint());
+    if (VIA_SERVER || !clientOk) {
+      fireServer('Aim', aimPoint());
+      fireServer('Use', sel, aimPoint());
+    } else {
+      // la camera guarda il nemico, il mouse e' al centro dello schermo
+      const hrp = me.props.get('Character').child('HumanoidRootPart');
+      env.camera.cf = CFrame.lookAt(hrp.cf.p.add(new Vector3(0, 6, 0)).sub(aimPoint().sub(hrp.cf.p).unit().mul(10)), aimPoint());
+      input('MouseButton1');
+    }
     counts.used++;
     run(SECONDS / uses);
   }
@@ -324,7 +361,8 @@ if (ALL) {
   context = 'ultimate';
   const ps = psOf(me);
   if (ps) ps.set('charge', 100);
-  fireServer('Ulti', aimPoint());
+  if (VIA_SERVER || !clientOk) fireServer('Ulti', aimPoint());
+  else input('Keyboard', 'Q');
   run(6);
 }
 if (ALL) {
@@ -346,7 +384,18 @@ const ws = env.workspace.child('ArenaIdee');
 const cnt = (n) => (ws && ws.child(n) ? ws.child(n).children.length : 0);
 console.log(`\nidee ${counts.ideas}, oggetti dati ${counts.given}, usi ${counts.used}, tempo di gioco ${env.clock.toFixed(0)}s, reale ${((Date.now() - t0) / 1000).toFixed(1)}s`);
 console.log(`ondata ${env.workspace.attrs.get('Wave')}, npc ${cnt('Npcs')}, oggetti ${cnt('Objects')}, effetti ${cnt('Effects')}, proiettili ${cnt('Projectiles')}, istanze ${env.workspace.descendants().length}`);
-console.log(`slot: ${slotsInfo().join(' ')}   morti del giocatore: ${deaths}`);
+console.log(`slot: ${slotsInfo().join(' ')}   morti del giocatore: ${deaths}   client: ${clientOk ? 'ok' : 'NON partito'}`);
+{
+  const pg = me.child('PlayerGui');
+  const ui = pg && pg.child('ArenaIdeeUI');
+  if (ui) {
+    const slotsF = ui.child('Slots');
+    const names = slotsF ? slotsF.children.filter((c) => c.name.startsWith('Slot')).map((b) => b.child('Name').props.get('Text') || '-') : [];
+    const notes = ui.child('Notifiche') ? ui.child('Notifiche').children.filter((c) => c.className === 'TextLabel').map((l) => String(l.props.get('Text')).trim()) : [];
+    console.log(`interfaccia: slot [${names.join(' | ')}]  ondata "${ui.child('Ondata').props.get('Text') || ''}"  vita "${ui.child('Vita').child('Text').props.get('Text') || ''}"`);
+    console.log(`notifiche: ${notes.slice(-5).join('  //  ')}`);
+  }
+}
 const warns = B.out.warns.filter((w) => w.includes('[ArenaIdee]'));
 const wmap = new Map();
 for (const w of warns) {

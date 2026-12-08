@@ -1101,6 +1101,7 @@ function installStdlib(vm, host) {
     if (!truthy(a[0])) throw new LuaError(a[1] !== undefined ? tostr(a[1]) : 'assertion failed!', vm.where);
     return a;
   };
+  G._G = new LuaTable(); // in Roblox _G e' una tabella condivisa tra gli script dello stesso lato
   G.pcall = (a) => {
     const where = vm.where;
     try {
