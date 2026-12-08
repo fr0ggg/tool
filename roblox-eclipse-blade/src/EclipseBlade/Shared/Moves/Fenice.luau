@@ -78,7 +78,7 @@ local CRASH = { 0, 0, -6.5 } -- dove la picchiata tocca terra
 M.AirPoint = AIR
 M.Apex = APEX
 M.CrashPoint = CRASH
-M.EndAttacker = { 0, 0, -13 }
+M.EndAttacker = { 0, 0, -18 }
 M.EndTarget = { 0, 0, -7.2 }
 
 -- lo spadone piantato: posizione dell'elsa e direzione della lama (verso la punta)
@@ -87,8 +87,8 @@ M.Planted = { hilt = { 0.6, 3.9, 11.4 }, dir = { 0, -0.57, -0.82 }, edge = { 0, 
 M.Entry = { 0.6, 0, 5.8 } -- dove la lama entra nel terreno
 M.SmashPoint = { 0.4, 0, -3.8 } -- dove la punta morde il terreno nello schianto
 -- la camera che guarda le ali (serve alla scena per orientarle) e il sole dietro
-M.WingCam = { 3, 11, -7 }
-M.SunPoint = { -5.5, 71, 27 }
+M.WingCam = { -10, 18, -8 }
+M.SunPoint = { 20.5, 64, 30 }
 
 ---------------------------------------------------------------------
 -- POSE NUOVE (attaccante)
@@ -117,7 +117,7 @@ A.brace = {
 A.grab = {
 	Ro = { -6, 0, 0 }, W = { -8, 0, 0 }, N = { 6, 0, 0 },
 	RS = { 100, 34, 0 }, RE = { 26, 0, 0 }, G = { -25, -145, -30 },
-	LS = { 115, -47, 33 }, LE = { 6, 0, 0 },
+	LS = { 117, -47, 33 }, LE = { 2, 0, 0 },
 	RH = { -20, 0, 6 }, RK = { -16, 0, 0 }, LH = { 38, 0, -6 }, LK = { -46, 0, 0 }, LA = { 8, 0, 0 },
 	Off = { 0, -0.05, 0 },
 }
@@ -126,7 +126,7 @@ A.grab = {
 A.heave = {
 	Ro = { 6, 0, 0 }, W = { 12, 0, 0 }, N = { -6, 0, 0 },
 	RS = { 112, 36, 0 }, RE = { 44, 0, 0 }, G = { -31, -138, -16 },
-	LS = { 115, -56, 36 }, LE = { 4, 0, 0 },
+	LS = { 118, -58, 35 }, LE = { 0, 0, 0 },
 	RH = { 10, 0, 6 }, RK = { -30, 0, 0 }, LH = { 26, 0, -6 }, LK = { -40, 0, 0 },
 	Off = { 0, 0.06, 0 },
 }
@@ -135,7 +135,7 @@ A.heave = {
 A.raise = {
 	Ro = { 4, 0, 0 }, W = { 10, 0, 0 }, N = { 14, 0, 0 },
 	RS = { 170, 0, -34 }, RE = { 20, 0, 0 }, G = { -46, -127, -49 },
-	LS = { 132, -48, 60 }, LE = { 0, 0, 0 },
+	LS = { 132, -49, 59 }, LE = { 0, 0, 0 },
 	RH = { -6, 0, 8 }, RK = { -6, 0, 0 }, LH = { 6, 0, -8 }, LK = { -10, 0, 0 },
 	Off = { 0, 0.08, 0 },
 }
@@ -143,11 +143,21 @@ A.raise = {
 -- guardia bassa: lama dietro, punta verso terra
 A.carry = {
 	Ro = { -16, 0, 0 }, W = { -16, -48, 0 }, N = { 22, 44, 0 },
-	RS = { 20, 10, 10 }, RE = { 60, 0, 0 }, G = { 8, -137, 49 },
-	LS = { 79, -61, 12 }, LE = { 6, 0, 0 },
+	RS = { 10, 40, 0 }, RE = { 80, 0, 0 }, G = { 44, -136, 32 },
+	LS = { 77, -54, 5 }, LE = { 3, 0, 0 },
 	LH = { 56, 0, -8 }, LK = { -78, 0, 0 }, LA = { 18, 0, 0 },
 	RH = { -20, 0, 8 }, RK = { -42, 0, 0 }, RA = { 24, 0, 0 },
 	Off = { 0, -0.22, 0 },
+}
+
+-- passaggio: lo spadone scende dal cielo passando sopra la spalla destra (mai davanti: taglierebbe il terreno)
+A.lower = {
+	Ro = { -6, 0, 0 }, W = { -4, -30, 0 }, N = { 10, 28, 0 },
+	RS = { 70, 30, 0 }, RE = { 96, 0, 0 }, G = { -18, -20, 5 },
+	LS = { 92, -48, 16 }, LE = { 8, 0, 0 },
+	LH = { 30, 0, -8 }, LK = { -40, 0, 0 }, LA = { 8, 0, 0 },
+	RH = { -12, 0, 8 }, RK = { -24, 0, 0 }, RA = { 10, 0, 0 },
+	Off = { 0, -0.03, 0 },
 }
 
 -- rincorsa pesante (due passi che si alternano)
@@ -156,11 +166,11 @@ A.runA = mix(A.carry, {
 	RH = { 70, 0, 6 }, RK = { -70, 0, 0 }, RA = { 0, 0, 0 },
 	LH = { -40, 0, -6 }, LK = { -20, 0, 0 }, LA = { 0, 0, 0 },
 	Off = { 0, -0.1, 0 },
-	RS = { 20, 10, 10 },
-	RE = { 60, 0, 0 },
-	G = { 2, -148, 47 },
-	LS = { 82, -65, 10 },
-	LE = { 5, 0, 0 },
+	RS = { 10, 40, 0 },
+	RE = { 80, 0, 0 },
+	G = { 35, -147, 24 },
+	LS = { 81, -59, 3 },
+	LE = { 4, 0, 0 },
 })
 
 A.runB = mix(A.carry, {
@@ -168,18 +178,18 @@ A.runB = mix(A.carry, {
 	LH = { 70, 0, -6 }, LK = { -70, 0, 0 }, LA = { 0, 0, 0 },
 	RH = { -40, 0, 6 }, RK = { -20, 0, 0 }, RA = { 0, 0, 0 },
 	Off = { 0, -0.1, 0 },
-	RS = { 20, 10, 10 },
-	RE = { 60, 0, 0 },
-	G = { -2, -146, 51 },
-	LS = { 82, -65, 11 },
-	LE = { 5, 0, 0 },
+	RS = { 10, 40, 0 },
+	RE = { 80, 0, 0 },
+	G = { 32, -143, 30 },
+	LS = { 79, -59, 5 },
+	LE = { 6, 0, 0 },
 })
 
 -- spazzata: caricamento a destra
 A.sweepWind = {
 	Ro = { -10, 0, 0 }, W = { -6, -58, 0 }, N = { 10, 48, 0 },
 	RS = { 64, 0, 8 }, RE = { 70, 0, 0 }, G = { -22, -117, 34 },
-	LS = { 97, -76, 7 }, LE = { 4, 0, 0 },
+	LS = { 99, -76, 8 }, LE = { 0, 0, 0 },
 	LH = { 40, 0, -8 }, LK = { -56, 0, 0 }, RH = { -16, 0, 10 }, RK = { -30, 0, 0 },
 	Off = { 0, 0, 0 },
 }
@@ -188,7 +198,7 @@ A.sweepWind = {
 A.sweepMid = {
 	Ro = { -8, 0, 0 }, W = { -6, 0, 0 }, N = { 8, 0, 0 },
 	RS = { 84, 36, 0 }, RE = { 8, 0, 0 }, G = { -52, -69, -15 },
-	LS = { 75, -51, 25 }, LE = { 13, 0, 0 },
+	LS = { 75, -50, 27 }, LE = { 13, 0, 0 },
 	LH = { 44, 0, -8 }, LK = { -60, 0, 0 }, RH = { -22, 0, 10 }, RK = { -22, 0, 0 },
 	Off = { 0, -0.04, 0 },
 }
@@ -197,7 +207,7 @@ A.sweepMid = {
 A.sweepEnd = {
 	Ro = { -10, 0, 0 }, W = { -6, 58, 0 }, N = { 12, -44, 0 },
 	RS = { 70, 62, 0 }, RE = { 30, 0, 0 }, G = { -81, -168, 92 },
-	LS = { 68, -44, 38 }, LE = { 32, 0, 0 },
+	LS = { 73, -42, 39 }, LE = { 23, 0, 0 },
 	LH = { 30, 0, -8 }, LK = { -50, 0, 0 }, RH = { -30, 0, 10 }, RK = { -36, 0, 0 },
 	Off = { 0, 0.06, 0 },
 }
@@ -206,25 +216,25 @@ A.sweepEnd = {
 A.overhead = {
 	Ro = { 12, 0, 0 }, W = { 22, 0, 0 }, N = { -10, 0, 0 },
 	RS = { 150, 0, -36 }, RE = { 100, 0, 0 }, G = { -48, -151, -171 },
-	LS = { 106, -48, 60 }, LE = { 0, 0, 0 },
+	LS = { 106, -47, 60 }, LE = { 0, 0, 0 },
 	RH = { 40, 0, 6 }, RK = { -90, 0, 0 }, LH = { -10, 0, -6 }, LK = { -100, 0, 0 },
 }
 
 -- schianto: affondo profondo, la punta morde il terreno
 A.smashHit = {
-	Ro = { -14, 0, 0 }, W = { -36, 0, 0 }, N = { 26, 0, 0 },
-	RS = { 62, 40, 0 }, RE = { 10, 0, 0 }, G = { -20, -31, 41 },
-	LS = { 54, -43, 30 }, LE = { 3, 0, 0 },
-	RH = { 70, 0, 8 }, RK = { -86, 0, 0 }, RA = { 14, 0, 0 },
-	LH = { -34, 0, -8 }, LK = { -30, 0, 0 }, LA = { 30, 0, 0 },
-	Off = { 0, -0.36, 0 },
+	Ro = { -8, 0, 0 }, W = { -26, 0, 0 }, N = { 20, 0, 0 },
+	RS = { 58, 36, 0 }, RE = { 14, 0, 0 }, G = { -38, -45, 45 },
+	LS = { 59, -46, 33 }, LE = { 3, 0, 0 },
+	LH = { 62, 0, -8 }, LK = { -74, 0, 0 }, LA = { 12, 0, 0 },
+	RH = { -34, 0, 8 }, RK = { -34, 0, 0 }, RA = { 30, 0, 0 },
+	Off = { 0, -0.33, 0 },
 }
 
 -- si raccoglie a sinistra prima del vortice
 A.coil = {
 	Ro = { -12, 0, 0 }, W = { -20, 46, 0 }, N = { 16, -36, 0 },
-	RS = { 50, 70, 0 }, RE = { 50, 0, 0 }, G = { -68, 156, 144 },
-	LS = { 66, -49, 33 }, LE = { 32, 0, 0 },
+	RS = { 50, 70, 0 }, RE = { 50, 0, 0 }, G = { -70, 141, 157 },
+	LS = { 74, -47, 31 }, LE = { 15, 0, 0 },
 	RH = { 50, 0, 8 }, RK = { -70, 0, 0 }, RA = { 14, 0, 0 },
 	LH = { 10, 0, -10 }, LK = { -50, 0, 0 }, LA = { 24, 0, 0 },
 	Off = { 0, -0.12, 0 },
@@ -234,7 +244,7 @@ A.coil = {
 A.whirlA = {
 	Ro = { 10, 0, 0 }, W = { 8, 0, 0 }, N = { -4, 0, 0 },
 	RS = { 86, 36, 0 }, RE = { 6, 0, 0 }, G = { -50, -118, 23 },
-	LS = { 87, -50, 27 }, LE = { 16, 0, 0 },
+	LS = { 91, -49, 27 }, LE = { 10, 0, 0 },
 	RH = { 30, 0, 16 }, RK = { -50, 0, 0 }, LH = { -10, 0, -16 }, LK = { -30, 0, 0 },
 	Off = { 0, 0.12, 0 },
 }
@@ -243,15 +253,15 @@ A.whirlB = mix(A.whirlA, {
 	RH = { -10, 0, 16 }, RK = { -30, 0, 0 }, LH = { 30, 0, -16 }, LK = { -50, 0, 0 },
 	RS = { 86, 36, 0 },
 	G = { -50, -118, 23 },
-	LS = { 87, -50, 27 },
-	LE = { 16, 0, 0 },
+	LS = { 91, -49, 27 },
+	LE = { 10, 0, 0 },
 	Off = { 0, 0.12, 0 },
 })
 
 -- accovacciato prima del salto, sguardo in alto
 A.squat = {
 	Ro = { -14, 0, 0 }, W = { -18, 0, 0 }, N = { 44, 0, 0 },
-	RS = { -24, 0, 30 }, RE = { 30, 0, 0 }, G = { -36, 171, 21 },
+	RS = { -24, 0, 30 }, RE = { 30, 0, 0 }, G = { -18, -167, 20 },
 	LS = { -20, 0, -26 }, LE = { 30, 0, 0 },
 	RH = { 80, 0, 8 }, RK = { -110, 0, 0 }, RA = { 30, 0, 0 },
 	LH = { 70, 0, -8 }, LK = { -104, 0, 0 }, LA = { 32, 0, 0 },
@@ -318,7 +328,7 @@ A.skid = {
 -- si rialza: la punta dello spadone resta a terra dietro di lui
 A.stand = {
 	Ro = { -4, 0, 0 }, W = { -4, -10, 0 }, N = { 6, 0, 0 },
-	RS = { -6, 0, 26 }, RE = { 10, 0, 0 }, G = { -35, -149, 14 },
+	RS = { -6, 0, 26 }, RE = { 10, 0, 0 }, G = { -31, -149, 13 },
 	LS = { 0, 0, -12 }, LE = { 16, 0, 0 },
 	RH = { 12, 0, 8 }, RK = { -16, 0, 0 }, LH = { -8, 0, -8 }, LK = { -10, 0, 0 },
 	Off = { 0, 0.1, 0 },
@@ -332,6 +342,33 @@ A.rest = {
 	RH = { 2, 0, 10 }, RK = { -4, 0, 0 }, LH = { -6, 0, -10 }, LK = { -10, 0, 0 },
 	Off = { 0, 0.11, 0 },
 }
+
+-- POSE DI PASSAGGIO: stanno a meta' fra due pose in cui la lama cambia lato, cosi' non taglia il terreno
+-- (l'impugnatura G viene interpolata come angoli: senza una tappa intermedia la punta fa giri strani)
+A.lowerB = mix(A.carry, {
+	G = { 59, -108, 58 },
+	LS = { 71, -50, 5 },
+	LE = { 0, 0, 0 },
+})
+
+A.recover = mix(A.coil, {
+	Ro = { -12, 0, 0 }, W = { -24, 20, 0 }, N = { 18, -16, 0 },
+	G = { -55, -49, 130 },
+	LS = { 44, -54, 34 },
+	LE = { 33, 0, 0 },
+})
+
+A.settle = mix(A.whirlB, {
+	Ro = { 0, 0, 0 }, W = { -6, -20, 0 },
+	G = { 22, -78, 114 },
+	LS = { 79, -34, 11 },
+	LE = { 11, 0, 0 },
+})
+
+A.hoist = mix(A.rest, {
+	RS = { 30, 0, 14 }, RE = { 70, 0, 0 },
+	G = { 71, -29, 73 },
+})
 
 ---------------------------------------------------------------------
 -- POSE NUOVE (bersaglio)
@@ -403,7 +440,9 @@ M.AttackerPoses = {
 	{ t = 1.80, p = A.heave, e = "quadIn" },
 	{ t = B.ignite, p = A.raise, e = "quartOut" },
 	{ t = 2.36, p = A.raise },
-	{ t = 2.66, p = A.carry, e = "quadInOut" },
+	{ t = 2.52, p = A.lower, e = "quadIn" },
+	{ t = 2.60, p = A.lowerB },
+	{ t = 2.68, p = A.carry, e = "quadOut" },
 	{ t = B.run, p = A.carry },
 	{ t = 2.82, p = A.runA, e = "quadOut" },
 	{ t = 2.96, p = A.runB, e = "sineInOut" },
@@ -416,7 +455,8 @@ M.AttackerPoses = {
 	{ t = 4.04, p = A.overhead },
 	{ t = B.smash, p = A.smashHit, e = "cubicIn" },
 	{ t = 4.44, p = A.smashHit },
-	{ t = 4.64, p = A.coil, e = "quadInOut" },
+	{ t = 4.54, p = A.recover, e = "quadIn" },
+	{ t = 4.64, p = A.coil, e = "quadOut" },
 	{ t = B.whirl, p = A.coil },
 	{ t = 4.80, p = A.whirlA, e = "quadOut" },
 	{ t = 4.95, p = A.whirlB, e = "sineInOut" },
@@ -425,6 +465,7 @@ M.AttackerPoses = {
 	{ t = 5.33, p = A.whirlA, e = "sineInOut" },
 	{ t = 5.45, p = A.whirlB, e = "sineInOut" },
 	{ t = 5.50, p = A.whirlB },
+	{ t = 5.58, p = A.settle },
 	{ t = 5.68, p = A.squat, e = "quadOut" },
 	{ t = B.leap, p = A.squat },
 	{ t = 5.98, p = A.soar, e = "quartOut" },
@@ -441,7 +482,8 @@ M.AttackerPoses = {
 	{ t = B.skidEnd, p = A.skid },
 	{ t = B.rise, p = A.stand, e = "sineInOut" },
 	{ t = 8.60, p = A.stand },
-	{ t = B.shoulder, p = A.rest, e = "quadInOut" },
+	{ t = 8.80, p = A.hoist, e = "quadIn" },
+	{ t = B.shoulder, p = A.rest, e = "quadOut" },
 	{ t = B.finish, p = A.rest },
 }
 
@@ -505,9 +547,9 @@ M.AttackerRoot = {
 	{ t = 7.25, pos = { 0, 27, 2.6 }, rot = { 200, 1080, 0 }, e = "quadIn" },
 	{ t = B.pierce, pos = { 0, 18.6, -0.3 }, rot = { 200, 1080, 0 } },
 	{ t = B.crash, pos = { 0, 2.4, -5.8 }, rot = { 200, 1080, 0 } },
-	{ t = 7.52, pos = { 0, 1.7, -8.4 }, rot = { 290, 1080, 0 } },
-	{ t = 7.66, pos = { 0, 0, -10.8 }, rot = { 360, 1080, 0 }, e = "quadIn" },
-	{ t = B.skidEnd, pos = { 0, 0, -13 }, rot = { 360, 1080, 0 }, e = "expoOut" },
+	{ t = 7.52, pos = { 0, 1.7, -9.6 }, rot = { 290, 1080, 0 } },
+	{ t = 7.66, pos = { 0, 0, -13.4 }, rot = { 360, 1080, 0 }, e = "quadIn" },
+	{ t = B.skidEnd, pos = M.EndAttacker, rot = { 360, 1080, 0 }, e = "expoOut" },
 	{ t = B.finish, pos = M.EndAttacker, rot = { 360, 1080, 0 } },
 }
 
@@ -528,7 +570,7 @@ M.TargetRoot = {
 	{ t = B.w3, pos = { 0.8, 4.4, -3.4 }, rot = { 400, 740, -30 } },
 	{ t = 5.98, pos = AIR, rot = { 450, 1440, 0 }, e = "quartOut" },
 	{ t = B.pierce, pos = { 0, 16.2, -1 }, rot = { 450, 1480, 0 }, e = "sineInOut" },
-	{ t = B.crash, pos = CRASH, rot = { 450, 1480, 0 } },
+	{ t = B.crash, pos = { 0, -2.55, -6.5 }, rot = { 450, 1480, 0 } },
 	{ t = 7.56, pos = { 0, 2.8, -6.9 }, rot = { 430, 1480, 0 }, e = "quadOut" },
 	{ t = 7.78, pos = M.EndTarget, rot = { 450, 1480, 0 }, e = "quadIn" },
 	{ t = B.finish, pos = M.EndTarget, rot = { 450, 1480, 0 } },
@@ -540,22 +582,22 @@ M.TargetRoot = {
 ---------------------------------------------------------------------
 M.Camera = {
 	-- 1) primo piano: la mano che chiama
-	{ t = 0.00, pos = { -3.6, 1.5, 9.6 }, follow = "A", lo = { 0, 0.6, 0 }, fov = 50 },
-	{ t = 0.44, pos = { -3.0, 1.3, 10.2 }, follow = "A", lo = { 0, 1.0, 0 }, fov = 46, e = "sineInOut" },
+	{ t = 0.00, pos = { -5.2, 1.2, 7.4 }, follow = "A", lo = { 0, 1.2, 0 }, fov = 52 },
+	{ t = 0.44, pos = { -4.6, 1.1, 8.0 }, follow = "A", lo = { 0, 1.8, 0 }, fov = 48, e = "sineInOut" },
 	-- 2) campo largo di lato: la meteora
 	{ t = 0.45, pos = { 14, 2.0, 16 }, look = { 0, 7, 10 }, fov = 72, e = "hold" },
 	{ t = 0.85, pos = { 13.4, 2.0, 15.4 }, look = { 0, 4.5, 9.5 }, fov = 68, e = "quadIn" },
 	{ t = 1.00, pos = { 13.2, 2.1, 15.2 }, look = { 0, 3.5, 9.5 }, fov = 66, e = "quadOut" },
-	-- 3) dal basso, accanto alla lama piantata
-	{ t = 1.02, pos = { 3.6, 0.8, 7.8 }, look = { 0, 3.4, 12.2 }, fov = 52, e = "hold" },
-	{ t = 1.60, pos = { 3.0, 0.9, 8.4 }, look = { 0, 3.6, 12.4 }, fov = 46, e = "sineInOut" },
+	-- 3) dal basso, con la lama piantata in primo piano
+	{ t = 1.02, pos = { 5.8, 0.7, 4.6 }, look = { 0.3, 3.0, 11.5 }, fov = 54, e = "hold" },
+	{ t = 1.60, pos = { 5.2, 0.8, 5.4 }, look = { 0.3, 3.3, 11.8 }, fov = 48, e = "sineInOut" },
 	-- 4) di lato: lo strappo e la colonna di fuoco
 	{ t = 1.62, pos = { -11, 2.6, 10.5 }, look = { 0, 3.6, 11.5 }, fov = 62, e = "hold" },
 	{ t = B.ignite, pos = { -12, 2.2, 11 }, look = { 0, 7.5, 12.8 }, fov = 72, e = "quadOut" },
 	{ t = 2.35, pos = { -12.4, 2.2, 11.2 }, look = { 0, 7.0, 12.8 }, fov = 68, e = "sineInOut" },
-	-- 5) primo piano: la guardia
-	{ t = 2.36, pos = { 2.0, 3.6, 9.6 }, follow = "A", lo = { 0, 0.9, 0 }, fov = 40, e = "hold" },
-	{ t = 2.69, pos = { 1.7, 3.0, 9.9 }, follow = "A", lo = { 0, 0.5, 0 }, fov = 36, e = "sineInOut" },
+	-- 5) mezzo busto: lo spadone scende in guardia
+	{ t = 2.36, pos = { 3.2, 3.4, 6.4 }, follow = "A", lo = { 0.4, 1.6, 0 }, fov = 46, e = "hold" },
+	{ t = 2.69, pos = { 2.8, 2.8, 6.9 }, follow = "A", lo = { 0.4, 0.6, 0 }, fov = 40, e = "sineInOut" },
 	-- 6) rincorsa e spazzata
 	{ t = 2.70, pos = { 9.4, 1.6, 6.5 }, follow = "A", lo = { 0, 0, -1.5 }, fov = 62, e = "hold" },
 	{ t = B.sweep, pos = { 8.4, 1.8, 2.4 }, follow = "A", lo = { 0, 0, -2.5 }, fov = 60, e = "quadIn" },
@@ -563,13 +605,13 @@ M.Camera = {
 	-- 7) da dietro il bersaglio: l'onda di fuoco viene verso la camera
 	{ t = 3.34, pos = { -7, 3, -11 }, look = { -0.5, 2.6, 0 }, fov = 66, e = "hold" },
 	{ t = 3.60, pos = { -7.6, 3.2, -12 }, look = { -0.5, 2.6, 0 }, fov = 64, e = "quadOut" },
-	-- 8) dal basso: il balzo
-	{ t = 3.62, pos = { 3.4, 0.7, 0.6 }, follow = "A", lo = { 0, 1.6, 0 }, fov = 62, e = "hold" },
-	{ t = 4.14, pos = { 3.0, 0.7, 0.2 }, follow = "A", lo = { 0, 2.2, 0 }, fov = 58, e = "sineInOut" },
+	-- 8) dal basso: il balzo con lo spadone sopra la testa
+	{ t = 3.62, pos = { 6.0, 0.6, -3.4 }, follow = "A", lo = { 0, 3.0, 0 }, fov = 62, e = "hold" },
+	{ t = 4.14, pos = { 5.4, 0.6, -3.0 }, follow = "A", lo = { 0, 3.6, 0 }, fov = 58, e = "sineInOut" },
 	-- 9) di lato: lo schianto e il terreno che erutta
-	{ t = 4.15, pos = { 17, 4, -2 }, look = { 0, 2, -3.5 }, fov = 70, e = "hold" },
-	{ t = 4.46, pos = { 17.5, 4.4, -2.5 }, look = { 0, 4.4, -5 }, fov = 68, e = "quadOut" },
-	{ t = 4.62, pos = { 17.5, 4.4, -2.5 }, look = { 0, 3, -4.5 }, fov = 68, e = "sineInOut" },
+	{ t = 4.15, pos = { -17, 4, -2 }, look = { 0, 2, -3.5 }, fov = 70, e = "hold" },
+	{ t = 4.46, pos = { -17.5, 4.4, -2.5 }, look = { 0, 4.4, -5 }, fov = 68, e = "quadOut" },
+	{ t = 4.62, pos = { -17.5, 4.4, -2.5 }, look = { 0, 3, -4.5 }, fov = 68, e = "sineInOut" },
 	-- 10) dall'alto: il vortice
 	{ t = 4.64, pos = { 4, 18, 8 }, look = { 0, 0, 2.5 }, fov = 62, e = "hold" },
 	{ t = 5.18, pos = { 3.4, 20, 5 }, look = { 0, 0.5, -1 }, fov = 62 },
@@ -578,28 +620,29 @@ M.Camera = {
 	{ t = B.w3, pos = { -11.4, 1.4, 3.2 }, look = { 0, 3.6, -2.6 }, fov = 70 },
 	{ t = 5.84, pos = { -12.4, 1.3, 3.8 }, look = { 0, 9, -1.5 }, fov = 76, e = "quadOut" },
 	-- 12) da terra: il salto
-	{ t = 5.85, pos = { 5, 1.2, -7 }, follow = "A", lo = { 0, 1, 0 }, fov = 72, e = "hold" },
-	{ t = 6.40, pos = { 4.6, 1.4, -7.4 }, follow = "A", lo = { 0, 0, 0 }, fov = 60, e = "quadOut" },
-	-- 13) le ali, con il sole dietro
-	{ t = 6.42, pos = { 3, 11, -7 }, follow = "A", lo = { 0, 0.6, 0 }, fov = 46, e = "hold" },
-	{ t = 7.04, pos = { 2.8, 11.6, -6.6 }, follow = "A", lo = { 0, 0.4, 0 }, fov = 40, e = "sineInOut" },
-	-- 14) primo piano: si raccoglie
-	{ t = 7.05, pos = { 2.2, 30.2, 0.2 }, follow = "A", lo = { 0, 0.3, 0 }, fov = 50, e = "hold" },
-	{ t = 7.19, pos = { 2.0, 30.4, 0.4 }, follow = "A", lo = { 0, 0.3, 0 }, fov = 44 },
-	-- 15) campo lunghissimo di lato: la picchiata e l'esplosione
-	{ t = 7.20, pos = { 31, 9, -1 }, look = { 0, 16, 0 }, fov = 66, e = "hold" },
-	{ t = B.crash, pos = { 31, 8, -2 }, look = { 0, 5, -5 }, fov = 68, e = "quadIn" },
-	{ t = 7.94, pos = { 33, 9, -4 }, look = { 0, 8, -6.5 }, fov = 72, e = "quadOut" },
+	{ t = 5.85, pos = { 7, 1.0, 7.5 }, follow = "A", lo = { 0, 1, 0 }, fov = 72, e = "hold" },
+	{ t = 6.40, pos = { 6.6, 1.2, 8.0 }, follow = "A", lo = { 0, 0, 0 }, fov = 60, e = "quadOut" },
+	-- 13) le ali, con il sole dietro (M.WingCam: da sotto e di lato, cosi' il bersaglio resta fuori campo)
+	{ t = 6.42, pos = M.WingCam, follow = "A", lo = { 0, 0.6, 0 }, fov = 48, e = "hold" },
+	{ t = 7.04, pos = { -9.6, 18.6, -7.6 }, follow = "A", lo = { 0, 0.4, 0 }, fov = 42, e = "sineInOut" },
+	-- 14) piu' vicino: si raccoglie
+	{ t = 7.05, pos = { 4.0, 29.0, -3.6 }, follow = "A", lo = { 0, 0.3, 0 }, fov = 48, e = "hold" },
+	{ t = 7.19, pos = { 3.7, 29.3, -3.2 }, follow = "A", lo = { 0, 0.3, 0 }, fov = 43 },
+	-- 15) di lato: la camera scende insieme alla picchiata fino all'esplosione
+	{ t = 7.20, pos = { 20, 5, -5 }, follow = "A", lo = { 0, -3, -1 }, fov = 68, e = "hold" },
+	{ t = B.pierce, pos = { 20, 5, -5.3 }, follow = "A", lo = { 0, -2, -0.6 }, fov = 68 },
+	{ t = B.crash, pos = { 20, 4.6, -6 }, look = { 0, 3.2, -6 }, fov = 68 },
+	{ t = 7.94, pos = { 22.5, 6, -8.5 }, look = { 0, 7.5, -7 }, fov = 74, e = "quadOut" },
 	-- 16) lui davanti, l'esplosione alle spalle
-	{ t = 7.96, pos = { -4.6, 1.2, -19.6 }, look = { 0.6, 3.0, -12 }, fov = 46, e = "hold" },
-	{ t = 8.94, pos = { -4.0, 1.4, -20.2 }, look = { 0.4, 3.6, -12 }, fov = 42, e = "sineInOut" },
+	{ t = 7.96, pos = { -5.0, 1.3, -27.4 }, look = { 0.5, 3.0, -16.5 }, fov = 48, e = "hold" },
+	{ t = 8.94, pos = { -4.4, 1.5, -28.0 }, look = { 0.3, 3.6, -16.5 }, fov = 43, e = "sineInOut" },
 	-- 17) dall'alto: il cratere e le piume che scendono
-	{ t = 8.96, pos = { 10, 9, -23 }, look = { 0, 3, -9.5 }, fov = 60, e = "hold" },
-	{ t = 9.70, pos = { 9, 8, -22.4 }, look = { 0, 3, -10 }, fov = 56, e = "sineInOut" },
+	{ t = 8.96, pos = { 11, 10, -30 }, look = { 0, 3, -13 }, fov = 58, e = "hold" },
+	{ t = 9.70, pos = { 10, 9, -29.4 }, look = { 0, 3, -13.5 }, fov = 54, e = "sineInOut" },
 	-- 18) chiusura
-	{ t = 9.72, pos = { 3.2, 3.0, -17.8 }, follow = "A", lo = { 0, 0.9, 0 }, fov = 42, e = "hold" },
-	{ t = B.release, pos = { 2.9, 3.2, -18.2 }, follow = "A", lo = { 0, 0.8, 0 }, fov = 38, e = "sineInOut" },
-	{ t = B.finish, pos = { 2.9, 3.2, -18.2 }, follow = "A", lo = { 0, 0.8, 0 }, fov = 38 },
+	{ t = 9.72, pos = { 4.8, 3.0, -26.4 }, follow = "A", lo = { 0, 1.0, 0 }, fov = 42, e = "hold" },
+	{ t = B.release, pos = { 4.4, 3.3, -27.0 }, follow = "A", lo = { 0, 0.9, 0 }, fov = 38, e = "sineInOut" },
+	{ t = B.finish, pos = { 4.4, 3.3, -27.0 }, follow = "A", lo = { 0, 0.9, 0 }, fov = 38 },
 }
 
 ---------------------------------------------------------------------

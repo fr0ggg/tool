@@ -431,8 +431,8 @@ function Scene.whirlStart(ctx)
 		getPos = function()
 			return feetOf(ctx, ctx.rigA)
 		end,
-		height = 13, r0 = 4.5, r1 = 9.5, dur = 1.1, color = ctx.palette.Edge, color2 = ctx.palette.Gold,
-		strands = 4, turns = 1.4, spin = 17, width = 1.3,
+		height = 12, r0 = 4, r1 = 8.5, dur = 1.1, color = ctx.palette.Edge, color2 = ctx.palette.Gold,
+		strands = 3, turns = 1.1, spin = 17, width = 0.55,
 	})
 	-- braci dalla punta della lama finche' gira
 	local clock = 0
@@ -481,7 +481,7 @@ function Scene.whirlHit(ctx, ev)
 				return ctx.rigT.center() - Vector3.new(0, 4, 0)
 			end,
 			height = 11, r0 = 1.5, r1 = 5, dur = 1.0, color = ctx.palette.Hot, color2 = ctx.palette.Core,
-			strands = 3, turns = 1.8, spin = 20, width = 1,
+			strands = 3, turns = 1.6, spin = 20, width = 0.6,
 		})
 		local air = P(ctx, ctx.move.AirPoint)
 		Vfx.line(ctx, { p0 = feetOf(ctx, ctx.rigT), p1 = air + Vector3.new(0, 4, 0), width = 1.5, color = ctx.palette.Edge, dur = 0.5, grow = 0.1 })
@@ -665,7 +665,7 @@ end
 
 function Scene.crash(ctx)
 	local pos = P(ctx, ctx.move.CrashPoint) + Vector3.new(0, 0.05, 0)
-	ctx.state.crater = Vfx.crater(ctx, { pos = pos, radius = 8.5, count = 16, color = ctx.ground.color, material = ctx.ground.material })
+	ctx.state.crater = Vfx.crater(ctx, { pos = pos, radius = 7.5, count = 16, color = ctx.ground.color, material = ctx.ground.material })
 	Vfx.debris(ctx, { pos = pos, count = 32, power = 62, color = ctx.ground.color, material = ctx.ground.material, dur = 1.9 })
 	-- la palla di fuoco
 	Vfx.orb(ctx, { pos = pos + Vector3.new(0, 1, 0), r0 = 2, r1 = 16, dur = 0.95, color = ctx.palette.Edge, tr0 = 0.1, tr1 = 1, core = true })
@@ -719,7 +719,7 @@ function Scene.wingScorch(ctx)
 		})
 	end
 	-- la scia dell'attaccante che esce dall'esplosione
-	Vfx.line(ctx, { p0 = P(ctx, c) + Vector3.new(0, 1.6, 0), p1 = ctx.point(0, 1.2, -13), width = 1.6, color = ctx.palette.Edge, dur = 0.6, grow = 0.12, hold = 0.1 })
+	Vfx.line(ctx, { p0 = P(ctx, c) + Vector3.new(0, 1.6, 0), p1 = P(ctx, ctx.move.EndAttacker) + Vector3.new(0, 1.2, 0), width = 1.6, color = ctx.palette.Edge, dur = 0.6, grow = 0.12, hold = 0.1 })
 end
 
 ---------------------------------------------------------------------
