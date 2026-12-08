@@ -10,6 +10,13 @@
 	  bolt     fulmine dal cielo          spot   colonna di luce        ring   anelli che si allargano
 	  confetti coriandoli                 holo   ologramma che gira (tx = scritta sopra)
 	  smoke    sbuffi di fumo colorato    sparkle scintille            beamto raggio da chi lo fa al punto
+	  bubble   fumetto che parla sopra la cosa (tx = la frase, scritta lettera per lettera)
+	  meter    barra che si riempie (tx = etichetta: "LOADING", "CHARGE"), poi lampeggia FULL
+	  count    conto alla rovescia sopra la cosa (n = da quanto parte, tx = la parola finale: "BOOM!")
+	  flash    lampo di colore sullo schermo di chi e' vicino (r = raggio)
+	  shake    la telecamera di chi e' vicino trema (r = raggio, size = forza)
+	  rainbow  arcobaleno ad arco sopra la cosa
+	  firework razzetti che salgono ed esplodono in scintille
 ]]
 
 local TweenService = game:GetService("TweenService")
@@ -477,6 +484,233 @@ H.beamto = function(d)
 	local w = math.clamp(d.size or 0.6, 0.1, 4)
 	local p = part({ size = V3(w, w, len), cf = CFrame.lookAt((a + b) / 2, b), color = d.c, transp = 0.1, life = math.clamp(d.dur or 0.6, 0.2, 3) + 0.4 })
 	tween(p, math.clamp(d.dur or 0.6, 0.2, 3), { Size = V3(0.05, 0.05, len), Transparency = 1 })
+end
+
+H.bubble = function(d)
+	local top = topOf(d)
+	local msg = text(d.tx) or "..."
+	local dur = math.clamp(d.dur or 2.5, 1, 6)
+	local hp = holder(top + V3(0, 2.5, 0), dur + 0.3)
+	local s = math.clamp(d.size or 1, 0.5, 2.5)
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.fromOffset(260 * s, 90 * s)
+	bb.AlwaysOnTop = true
+	bb.LightInfluence = 0
+	bb.MaxDistance = 200
+	bb.Adornee = hp
+	local f = Instance.new("Frame")
+	f.Size = UDim2.fromScale(1, 0.8)
+	f.BackgroundColor3 = Color3.new(1, 1, 1)
+	f.BorderSizePixel = 0
+	f.Parent = bb
+	local cr = Instance.new("UICorner")
+	cr.CornerRadius = UDim.new(0.3, 0)
+	cr.Parent = f
+	local st = Instance.new("UIStroke")
+	st.Color = d.c
+	st.Thickness = 3
+	st.Parent = f
+	local tail = Instance.new("Frame")
+	tail.Size = UDim2.fromScale(0.08, 0.25)
+	tail.Position = UDim2.fromScale(0.3, 0.72)
+	tail.Rotation = 45
+	tail.BackgroundColor3 = Color3.new(1, 1, 1)
+	tail.BorderSizePixel = 0
+	tail.Parent = bb
+	local l = Instance.new("TextLabel")
+	l.BackgroundTransparency = 1
+	l.Size = UDim2.fromScale(0.9, 0.8)
+	l.Position = UDim2.fromScale(0.05, 0)
+	l.Font = Enum.Font.FredokaOne
+	l.TextScaled = true
+	l.TextColor3 = Color3.fromRGB(30, 30, 40)
+	l.Text = ""
+	l.ZIndex = 2
+	l.Parent = bb
+	bb.Parent = hp
+	local letters = chars(string.gsub(msg, " ", "\1"))
+	local n = #letters
+	every(dur, 0.04, function(k)
+		local shown = math.min(n, math.floor(k / 0.04) + 1)
+		l.Text = (string.gsub(table.concat(letters, "", 1, shown), "\1", " "))
+		return true
+	end)
+end
+
+H.meter = function(d)
+	local top = topOf(d)
+	local dur = math.clamp(d.dur or 2, 0.6, 5)
+	local hp = holder(top + V3(0, 2, 0), dur + 0.8)
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.fromOffset(200, 50)
+	bb.AlwaysOnTop = true
+	bb.LightInfluence = 0
+	bb.MaxDistance = 200
+	bb.Adornee = hp
+	local back = Instance.new("Frame")
+	back.Size = UDim2.fromScale(1, 0.45)
+	back.Position = UDim2.fromScale(0, 0.55)
+	back.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
+	back.BorderSizePixel = 0
+	back.Parent = bb
+	local fill = Instance.new("Frame")
+	fill.Size = UDim2.fromScale(0, 1)
+	fill.BackgroundColor3 = d.c
+	fill.BorderSizePixel = 0
+	fill.Parent = back
+	local l = Instance.new("TextLabel")
+	l.BackgroundTransparency = 1
+	l.Size = UDim2.fromScale(1, 0.55)
+	l.Font = Enum.Font.FredokaOne
+	l.TextScaled = true
+	l.TextColor3 = Color3.new(1, 1, 1)
+	l.TextStrokeTransparency = 0.2
+	local label = text(d.tx) or "CHARGING"
+	l.Text = label
+	l.Parent = bb
+	bb.Parent = hp
+	tween(fill, dur, { Size = UDim2.fromScale(1, 1) }, Enum.EasingStyle.Linear)
+	every(dur + 0.7, 0.1, function(k)
+		if k < dur then
+			l.Text = label .. " " .. math.floor(k / dur * 100) .. "%"
+		else
+			l.Text = "FULL!"
+			fill.BackgroundColor3 = (math.floor(k * 10) % 2 == 0) and (d.c2 or Color3.new(1, 1, 1)) or d.c
+		end
+		return true
+	end)
+end
+
+H.count = function(d)
+	local top = topOf(d)
+	local from = math.clamp(math.floor(tonumber(d.n) or 3), 1, 10)
+	local step = math.clamp((d.dur or from * 0.6) / (from + 1), 0.25, 1)
+	local hp = holder(top + V3(0, 2.5, 0), step * (from + 1) + 0.6)
+	local s = math.clamp(d.size or 1, 0.5, 3)
+	local bb, l = billboard(hp, UDim2.fromOffset(140 * s, 120 * s), tostring(from), d.c)
+	bb.AlwaysOnTop = true
+	local sc = Instance.new("UIScale")
+	sc.Parent = bb
+	local last = -1
+	every(step * (from + 1) + 0.5, nil, function(k)
+		local i = math.floor(k / step)
+		if i ~= last then
+			last = i
+			if i < from then
+				l.Text = tostring(from - i)
+				l.TextColor3 = (i % 2 == 0) and d.c or (d.c2 or Color3.new(1, 1, 1))
+			else
+				l.Text = text(d.tx) or "GO!"
+				l.TextColor3 = d.c2 or d.c
+				bb.Size = UDim2.fromOffset(260 * s, 120 * s)
+			end
+			sc.Scale = 1.5
+			tween(sc, step * 0.8, { Scale = 1 }, Enum.EasingStyle.Back)
+		end
+		return true
+	end)
+end
+
+local function nearMe(d)
+	local me = myPos()
+	local r = math.clamp(tonumber(d.r) or 30, 4, 120)
+	return me and (me - d.pos).Magnitude <= r
+end
+
+H.flash = function(d)
+	if not nearMe(d) then
+		return
+	end
+	local cc = Instance.new("ColorCorrectionEffect")
+	cc.TintColor = d.c
+	cc.Brightness = 0.35
+	cc.Parent = game:GetService("Lighting")
+	Debris:AddItem(cc, 2)
+	tween(cc, math.clamp(d.dur or 0.6, 0.2, 2), { Brightness = 0, TintColor = Color3.new(1, 1, 1) })
+end
+
+local shakeN = 0
+H.shake = function(d)
+	if not nearMe(d) then
+		return
+	end
+	local cam = workspace.CurrentCamera
+	if not cam then
+		return
+	end
+	local dur = math.clamp(d.dur or 0.6, 0.2, 2)
+	local power = math.clamp(d.size or 1, 0.2, 3) * 0.6
+	shakeN = shakeN + 1
+	local name = "ScenaShake" .. shakeN
+	local t0 = os.clock()
+	RunService:BindToRenderStep(name, Enum.RenderPriority.Camera.Value + 1, function()
+		local k = os.clock() - t0
+		if k > dur then
+			RunService:UnbindFromRenderStep(name)
+			return
+		end
+		local a = power * (1 - k / dur)
+		cam.CFrame = cam.CFrame * CFrame.Angles(math.rad((rnd() - 0.5) * a), math.rad((rnd() - 0.5) * a), 0)
+			+ V3((rnd() - 0.5) * a * 0.4, (rnd() - 0.5) * a * 0.4, 0)
+	end)
+end
+
+local RAINBOW = {
+	Color3.fromRGB(255, 60, 60), Color3.fromRGB(255, 150, 40), Color3.fromRGB(255, 230, 50),
+	Color3.fromRGB(70, 220, 90), Color3.fromRGB(60, 150, 255), Color3.fromRGB(150, 80, 255),
+}
+H.rainbow = function(d)
+	local top = topOf(d)
+	local r = math.clamp(tonumber(d.r) or 8, 3, 25)
+	local dur = math.clamp(d.dur or 2.5, 1, 6)
+	local yaw = rnd() * math.pi
+	for band = 1, #RAINBOW do
+		local rr = r - band * 0.5
+		for i = 0, 12 do
+			local a = math.pi * i / 12
+			local p = part({
+				size = V3(0.5, 0.5, 1.6),
+				color = RAINBOW[band],
+				transp = 1,
+				cf = CFrame.new(top) * CFrame.Angles(0, yaw, 0) * CFrame.new(math.cos(a) * rr, math.sin(a) * rr * 0.8 - r * 0.3, 0),
+				life = dur + 0.5,
+			})
+			task.delay(i * 0.03, function()
+				if p.Parent then
+					tween(p, 0.2, { Transparency = 0.25 })
+				end
+			end)
+			task.delay(dur * 0.75, function()
+				if p.Parent then
+					tween(p, dur * 0.25, { Transparency = 1 })
+				end
+			end)
+		end
+	end
+end
+
+H.firework = function(d)
+	local n = math.clamp(math.floor(tonumber(d.n) or 3), 1, 8)
+	local r = math.clamp(tonumber(d.r) or 6, 2, 20)
+	for i = 1, n do
+		task.delay((i - 1) * 0.25, function()
+			local from = d.pos + V3((rnd() - 0.5) * r, 0, (rnd() - 0.5) * r)
+			local up = from + V3(0, 14 + rnd() * 8, 0)
+			local col = (i % 2 == 0 and d.c2) or d.c
+			local rk = part({ size = V3(0.4, 1.2, 0.4), color = col, cf = CFrame.new(from), life = 1.2 })
+			tween(rk, 0.7, { CFrame = CFrame.new(up) }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+			task.delay(0.7, function()
+				if rk.Parent then
+					rk:Destroy()
+				end
+				for j = 1, 14 do
+					local dir = V3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).Unit
+					local sp = part({ size = V3(0.35, 0.35, 0.35), color = col, shape = Enum.PartType.Ball, cf = CFrame.new(up), life = 1.4 })
+					tween(sp, 1.1, { CFrame = CFrame.new(up + dir * (5 + rnd() * 4) - V3(0, 2, 0)), Transparency = 1 })
+				end
+			end)
+		end)
+	end
 end
 
 function Scena.init(f)

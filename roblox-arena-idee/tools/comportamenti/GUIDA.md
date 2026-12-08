@@ -113,6 +113,13 @@ Solo effetti visivi (niente danni): servono a far succedere cose speciali legate
 | smoke | sbuffi di fumo | c c2 n r |
 | sparkle | scintille | c c2 n r |
 | beamto | raggio dall'oggetto al punto | c size dur, on=target/enemies |
+| bubble | fumetto che parla, scritto lettera per lettera | tx (la frase, _ = spazio) c size dur |
+| meter | barra che si riempie con %, poi FULL! lampeggiante | tx (etichetta: FUSE, CHARGE) c c2 dur |
+| count | conto alla rovescia sopra la cosa | n (da quanto parte, max 10) tx (parola finale: BOOM!) c c2 dur size |
+| flash | lampo di colore sullo schermo di chi e' vicino | c r dur |
+| shake | la telecamera di chi e' vicino trema | r size (forza) dur |
+| rainbow | arcobaleno ad arco sopra la cosa | r dur |
+| firework | razzetti che salgono ed esplodono | c c2 n r |
 
 ## Esempio (virus informatico)
 ```
