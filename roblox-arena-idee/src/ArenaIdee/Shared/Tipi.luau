@@ -19,13 +19,13 @@ Tipi.List = {
 	},
 	shoot = {
 		d = 9, cd = 0.35,
-		x = { proj = "bullet/arrow/ball/laser/flame/water/ice/rocket/seed/note/bubble/card/star/bolt/goo/coin",
-			speed = 140, count = 1, spread = 4, pierce = false, arc = false, ammo = 0 },
+		x = { proj = "bullet/arrow/ball/laser/flame/water/ice/rocket/seed/note/bubble/card/star/bolt/goo/coin/dart/nail",
+			speed = 140, count = 1, spread = 4, pierce = false, arc = false, ammo = 0, burst = 1, homing = false, pull = false },
 		desc = "spara proiettili",
 	},
 	throw = {
 		d = 22, cd = 1.2,
-		x = { speed = 75, bounce = 0, stick = false, back = false, uses = 0, roll = false },
+		x = { speed = 75, bounce = 0, stick = false, back = false, uses = 0, roll = false, pull = false, homing = false },
 		desc = "lo lanci contro i nemici",
 	},
 	uproot = {
@@ -40,12 +40,12 @@ Tipi.List = {
 	},
 	summon = {
 		d = 10, cd = 14,
-		x = { hp = 120, speed = 18, atk = "bite/shoot/explode/fly/tank/heal/charge/swarm", life = 30, count = 1 },
+		x = { hp = 120, speed = 18, atk = "bite/shoot/explode/fly/tank/heal/charge/swarm/leap/grab", life = 30, count = 1, drop = false, mix = false, proj = "ball/bullet/arrow/laser/flame/water/ice/rocket/seed/note/bubble/card/star/bolt/goo/coin/dart/nail" },
 		desc = "evoca un alleato che combatte per te",
 	},
 	mount = {
 		d = 30, cd = 12,
-		x = { speed = 55, fly = false, life = 20, seats = 1 },
+		x = { speed = 55, fly = false, life = 20, seats = 1, gun = "none/bullet/rocket/laser/flame/water/ice/star/arrow/note", trail = "none/fire/glue/slip/ice/poison/coin", hop = false },
 		desc = "ci sali sopra e travolgi i nemici",
 	},
 	shield = {
@@ -55,17 +55,17 @@ Tipi.List = {
 	},
 	build = {
 		d = 12, cd = 14,
-		x = { mode = "wall/turret/cage/tower/ramp/fort/healer", hp = 300, life = 25 },
+		x = { mode = "wall/turret/cage/tower/ramp/fort/healer", hp = 300, life = 25, drop = false, proj = "bullet/arrow/ball/laser/flame/water/ice/rocket/seed/note/bubble/card/star/bolt/goo/coin/dart/nail", aura = false },
 		desc = "costruisci una struttura sul campo",
 	},
 	trap = {
 		d = 30, cd = 6,
-		x = { mode = "mine/spikes/slip/glue/snare/fire/pit/shock", life = 30, count = 1 },
+		x = { mode = "mine/spikes/slip/glue/snare/fire/pit/shock/mud/root/ice/poison/grab/bounce", life = 30, count = 1 },
 		desc = "trappola da piazzare a terra",
 	},
 	buff = {
 		d = 0, cd = 10,
-		x = { stat = "heal/speed/jump/regen/armor/power/giant/tiny/invis/fly", amt = 1, time = 8 },
+		x = { stat = "heal/speed/jump/regen/armor/power/giant/tiny/invis/fly/gravity/cleanse", amt = 1, time = 8, team = false },
 		desc = "ti potenzia",
 	},
 	beam = {
@@ -75,12 +75,12 @@ Tipi.List = {
 	},
 	aura = {
 		d = 14, cd = 12,
-		x = { radius = 12, time = 6, heal = false },
+		x = { radius = 12, time = 6, heal = false, self = "none/speed/power/armor/regen/jump" },
 		desc = "zona attorno a te che danneggia i nemici (danno al secondo)",
 	},
 	strike = {
 		d = 40, cd = 5,
-		x = { shape = "bolt/circle/spikes/geyser/line/cone/fall", radius = 10, delay = 0.5, count = 1 },
+		x = { shape = "bolt/circle/spikes/geyser/line/cone/fall/wave/rain/pull/topple", radius = 10, delay = 0.5, count = 1 },
 		desc = "colpo dall'alto o dal terreno dove miri",
 	},
 	move = {
@@ -90,12 +90,12 @@ Tipi.List = {
 	},
 	transform = {
 		d = 20, cd = 25,
-		x = { form = "giant/tiny/ghost/stone/beast/robot/flame/liquid", time = 12 },
+		x = { form = "giant/tiny/ghost/stone/beast/robot/flame/liquid/hero", time = 12 },
 		desc = "ti trasforma per un po'",
 	},
 	force = {
 		d = 8, cd = 8,
-		x = { mode = "magnet/vacuum/wind/repel/vortex/gravity", radius = 18, power = 60, time = 3 },
+		x = { mode = "magnet/vacuum/wind/repel/vortex/gravity", radius = 18, power = 60, time = 3, cone = false },
 		desc = "attira o spinge via i nemici",
 	},
 }
@@ -126,6 +126,7 @@ Tipi.Fx = {
 	love = "incanta: il nemico smette di attaccare per un po'",
 	sound = "onda sonora: stordisce in un'area piccola",
 	gravity = "attira verso il punto d'impatto",
+	sleep = "addormenta: il nemico resta fermo finche' non viene colpito",
 }
 
 -- valore di base di un parametro (la prima scelta se e' un elenco "a/b/c")

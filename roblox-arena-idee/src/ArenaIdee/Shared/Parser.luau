@@ -243,9 +243,12 @@ function Parser.parse(text)
 
 	-- 2) schema ("pioggia di ...") solo se c'e' anche altro
 	if #tokens >= 2 then
+		-- un nome di piu' parole dell'archivio vince sullo schema ("nuvola di pioggia")
+		local whole = findBest(tokens, { { kind = "item", bonus = 0 } })
 		for i = 1, #tokens do
 			local tpl = Parser.lookup("tpl", { tokens[i] }, false)
-			if tpl then
+			local inside = whole and whole.n >= 2 and whole.q >= 2 and i >= whole.i and i < whole.i + whole.n
+			if tpl and not inside then
 				local rest = {}
 				for k = 1, #tokens do
 					if k ~= i then

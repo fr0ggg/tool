@@ -38,7 +38,7 @@ Una voce per riga. Campi:
 | `k` | sì | il comportamento (vedi sotto) |
 | `m` | sì | il modello: `"ricetta"` o `"ricetta:variante"` da `Modelli/Elenco.luau` |
 | `c` | no | fino a 3 colori, nomi da `Colori.luau` o `#rrggbb`: `c = "rosso,oro,nero"` (1 = principale, 2 = secondario, 3 = dettagli) |
-| `s` | no | grandezza rispetto al modello naturale (1 = normale, 0.5 = metà, 2 = doppio) |
+| `s` | no | grandezza rispetto al modello naturale (1 = normale, 0.5 = metà, 2 = doppio; da 0.03 a 12) |
 | `d` | no | danno (se manca: quello di base del comportamento) |
 | `cd` | no | ricarica in secondi |
 | `fx` | no | effetti, anche più di uno: `fx = "fire,knock"` (vedi elenco sotto) |
@@ -52,29 +52,29 @@ I valori tra parentesi sono quelli di base. Per i parametri a scelta la prima è
 | k | Cosa fa | Parametri `x` |
 | --- | --- | --- |
 | `melee` | arma da mischia (d 18, cd 0.55) | `reach` 5, `arc` 110 (gradi), `spin` false (colpo rotante a 360°), `hits` 1 (colpi per attacco) |
-| `shoot` | spara (d 9 per colpo, cd 0.35) | `proj` bullet/arrow/ball/laser/flame/water/ice/rocket/seed/note/bubble/card/star/bolt/goo/coin, `speed` 140, `count` 1 (proiettili per colpo), `spread` 4, `pierce` false, `arc` false (parabola), `ammo` 0 (0 = infinite) |
-| `throw` | lanci l'oggetto stesso (d 22, cd 1.2) | `speed` 75, `bounce` 0 (rimbalzi), `stick` false (si pianta), `back` false (torna come un boomerang), `uses` 0 (0 = infinito), `roll` false (rotola a terra) |
+| `shoot` | spara (d 9 per colpo, cd 0.35) | `proj` bullet/arrow/ball/laser/flame/water/ice/rocket/seed/note/bubble/card/star/bolt/goo/coin/dart/nail, `speed` 140, `count` 1 (proiettili per colpo), `spread` 4, `pierce` false, `arc` false (parabola), `ammo` 0 (0 = infinite), `burst` 1 (colpi in raffica), `homing` false (insegue il nemico), `pull` false (tira il nemico verso di te) |
+| `throw` | lanci l'oggetto stesso (d 22, cd 1.2) | `speed` 75, `bounce` 0 (rimbalzi), `stick` false (si pianta), `back` false (torna come un boomerang), `uses` 0 (0 = infinito), `roll` false (rotola a terra), `pull` false (tira a te chi colpisce), `homing` false (insegue il nemico) |
 | `uproot` | lo strappi dal terreno, lo sollevi e lo scagli (d 55, cd 9) | `radius` 10 (area dell'impatto) |
 | `bomb` | esplosivo lanciato (d 45, cd 4) | `fuse` 1.6 (secondi), `radius` 12, `cluster` 0 (bombette extra), `sticky` false |
-| `summon` | evoca un alleato (d 10 per colpo, cd 14) | `hp` 120, `speed` 18, `atk` bite/shoot/explode/fly/tank/heal/charge/swarm, `life` 30 (secondi), `count` 1 |
-| `mount` | cavalcatura/veicolo che travolge (d 30, cd 12) | `speed` 55, `fly` false, `life` 20, `seats` 1 |
+| `summon` | evoca un alleato (d 10 per colpo, cd 14) | `hp` 120, `speed` 18, `atk` bite/shoot/explode/fly/tank/heal/charge/swarm/leap (balza addosso)/grab (afferra e tiene fermo), `life` 30 (secondi), `count` 1, `drop` false (true = quando muore lascia monete e carica), `mix` false (true = con `count` > 1 ogni copia ha variante e colori diversi: folle, famiglie), `proj` ball/bullet/arrow/... (cosa spara se `atk` = shoot o fly: stessi nomi di `shoot`). I colpi dell'alleato usano gli `fx` della voce |
+| `mount` | cavalcatura/veicolo che travolge (d 30, cd 12) | `speed` 55, `fly` false, `life` 20, `seats` 1, `gun` none/bullet/rocket/laser/flame/water/ice/star/arrow/note (spara mentre guidi), `trail` none/fire/glue/slip/ice/poison/coin (scia a terra), `hop` false (salta/atterra con scossa) |
 | `shield` | protezione (cd 12) | `mode` bubble/front/dome/reflect, `hp` 160, `time` 6 |
-| `build` | struttura sul campo (d 12, cd 14) | `mode` wall/turret/cage/tower/ramp/fort/healer, `hp` 300, `life` 25 |
-| `trap` | trappola a terra (d 30, cd 6) | `mode` mine/spikes/slip/glue/snare/fire/pit/shock, `life` 30, `count` 1 |
-| `buff` | potenzia te (cd 10) | `stat` heal/speed/jump/regen/armor/power/giant/tiny/invis/fly, `amt` 1 (quanto: per heal sono punti vita, per speed/jump/power un moltiplicatore come 1.5), `time` 8 |
+| `build` | struttura sul campo (d 12, cd 14) | `mode` wall/turret/cage/tower/ramp/fort/healer, `hp` 300, `life` 25, `drop` false, `proj` (cosa spara la torretta, nomi di `shoot`), `aura` false (true = finché sta in piedi applica i suoi `fx` attorno) |
+| `trap` | trappola a terra (d 30, cd 6) | `mode` mine/spikes/slip/glue/snare/fire/pit/shock/mud (rallenta)/root (radici che bloccano e crescono)/ice/poison/grab (afferra chi passa)/bounce (trampolino che lancia in aria), `life` 30, `count` 1 |
+| `buff` | potenzia te (cd 10) | `stat` heal/speed/jump/regen/armor/power/giant/tiny/invis/fly/gravity (gravità bassa: salti lunghi e cadi piano)/cleanse (toglie gli stati brutti e ti rende immune per `time` secondi), `amt` 1 (quanto: per heal sono punti vita, per speed/jump/power un moltiplicatore come 1.5, per armor la resistenza: 2 = prendi metà danno, per regen punti vita al secondo), `time` 8, `team` false (true = potenzia anche gli alleati vicini) |
 | `beam` | raggio continuo (d 30 al secondo, cd 6) | `range` 60, `width` 1, `time` 2.5 |
-| `aura` | zona attorno a te (d 14 al secondo, cd 12) | `radius` 12, `time` 6, `heal` false (cura invece di ferire) |
-| `strike` | colpo dove miri, dall'alto o dal terreno (d 40, cd 5) | `shape` bolt/circle/spikes/geyser/line/cone/fall, `radius` 10, `delay` 0.5, `count` 1 |
+| `aura` | zona attorno a te (d 14 al secondo, cd 12) | `radius` 12, `time` 6, `heal` false (cura invece di ferire), `self` none/speed/power/armor/regen/jump (intanto potenzia anche te) |
+| `strike` | colpo dove miri, dall'alto o dal terreno (d 40, cd 5) | `shape` bolt/circle/spikes/geyser/line/cone/fall/wave (onda che avanza)/rain (pioggia che dura su una zona)/pull (risucchia verso il centro)/topple (una cosa alta spunta e crolla in avanti), `radius` 10, `delay` 0.5, `count` 1 |
 | `move` | mobilità (cd 4) | `mode` dash/blink/grapple/glide/jetpack/superjump/teleport, `dist` 40, `time` 3 |
-| `transform` | ti trasforma (d 20, cd 25) | `form` giant/tiny/ghost/stone/beast/robot/flame/liquid, `time` 12 |
-| `force` | attira o respinge (d 8 al secondo, cd 8) | `mode` magnet/vacuum/wind/repel/vortex/gravity, `radius` 18, `power` 60, `time` 3 |
+| `transform` | ti trasforma (d 20, cd 25) | `form` giant/tiny/ghost/stone/beast/robot/flame/liquid/hero (supereroe: vola, forte, veloce), `time` 12 |
+| `force` | attira o respinge (d 8 al secondo, cd 8) | `mode` magnet/vacuum/wind/repel/vortex/gravity, `radius` 18, `power` 60, `time` 3, `cone` false (true = solo davanti a te, come un ventilatore) |
 
 ### Effetti (`fx`)
 
 fire (brucia), ice (congela), shock (fulmina e salta al vicino), poison, explode (esplode all'impatto),
 slow, stun, knock (scaraventa), heal (cura chi lo usa), sticky (niente salti), bounce, holy (extra contro i mostri),
 dark (acceca), water (spinge, spegne il fuoco), wind (solleva), earth (scossa attorno), pierce (trapassa),
-drain (ruba vita), confuse, shrink, gold (monete), love (incanta), sound (onda stordente), gravity (attira).
+drain (ruba vita), confuse, shrink, gold (monete), love (incanta), sound (onda stordente), gravity (attira), sleep (addormenta finché non viene colpito).
 
 ## Quanto forte? (guida per i numeri)
 
@@ -129,4 +129,5 @@ nome dalla tua voce (o scegliendo un sinonimo diverso).
   dal cielo), "ulti drago" (un esercito di draghi).
 - Gli schemi funzionano con qualsiasi voce, anche senza "ulti": "pioggia di mucche", "esercito di
   pinguini", "tornado di squali", "re dei gatti" (un gatto colossale).
+- Un nome di più parole che contiene una parola-schema ("nuvola di pioggia") vince sullo schema se è proprio una voce dell'archivio.
 - Le parole che non sono in archivio diventano un'**idea misteriosa** (sempre la stessa per la stessa parola).

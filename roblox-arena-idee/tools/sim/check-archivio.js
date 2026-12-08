@@ -82,7 +82,7 @@ for (const e of items) {
   perModel.set(String(e.get('m')).split(':')[0], (perModel.get(String(e.get('m')).split(':')[0]) || 0) + 1);
   checkColors(where, e.get('c'));
   checkFx(where, e.get('fx'));
-  for (const [f, lo, hi] of [['s', 0.1, 12], ['d', 0, 600], ['cd', 0, 120]]) {
+  for (const [f, lo, hi] of [['s', 0.03, 12], ['d', 0, 600], ['cd', 0, 120]]) {
     const v = e.get(f);
     if (v !== undefined && (typeof v !== 'number' || v < lo || v > hi)) errors.push(`${where}: ${f} deve essere un numero tra ${lo} e ${hi}`);
   }
