@@ -1,0 +1,132 @@
+# Arena delle Idee — come è fatto l'archivio
+
+Il giocatore scrive una parola (in chat o nella barra delle idee) e il gioco gliela trasforma in
+un'arma, un alleato, un veicolo, un potere... Tutto passa da **un archivio di voci**: ogni voce
+dice quali parole la richiamano, che cosa fa (un *comportamento*) e che aspetto ha (un *modello*).
+Il motore fa il resto. Per questo aggiungere un oggetto costa **una riga**.
+
+## Dove stanno le cose
+
+| File | Cosa contiene |
+| --- | --- |
+| `src/ArenaIdee/Shared/Archivio/Oggetti/NN_Nome.luau` | le voci, un file per categoria |
+| `src/ArenaIdee/Shared/Archivio/Modificatori.luau` | parole che cambiano un oggetto (gigante, di fuoco, doppio…) |
+| `src/ArenaIdee/Shared/Archivio/Ultimate.luau` | le ultimate e gli schemi ("pioggia di …", "esercito di …") |
+| `src/ArenaIdee/Shared/Tipi.luau` | i 17 comportamenti, i loro parametri e i valori di base |
+| `src/ArenaIdee/Shared/Modelli/Elenco.luau` | i modelli disponibili e le loro varianti |
+| `src/ArenaIdee/Shared/Colori.luau` | i colori con un nome |
+
+## Formato di un file di voci
+
+```lua
+-- Archivio: Animali
+return {
+	cat = "Animali",
+	voci = {
+		{ id = "cane", n = "cane,cagnolino,cucciolo|dog,puppy", k = "summon", m = "quad:dog", c = "pelo_marrone,pelo_chiaro", d = 12, x = { atk = "bite", hp = 110 } },
+		{ id = "squalo", n = "squalo,squalo bianco|shark,great white", k = "summon", m = "fish:shark", c = "grigio,bianco", d = 30, x = { atk = "charge", hp = 200 }, desc = "Nuota nella terra e azzanna da sotto" },
+	},
+}
+```
+
+Una voce per riga. Campi:
+
+| Campo | Obbligatorio | Cosa è |
+| --- | --- | --- |
+| `id` | sì | nome interno unico: minuscole, numeri e `_` (`palla_di_neve`) |
+| `n` | sì | i nomi che la richiamano: **italiano** separati da virgole, poi `|`, poi **inglese**. Il primo nome italiano è quello mostrato al giocatore (singolare, minuscolo). Metti sinonimi, diminutivi, nomi regionali, nomi composti ("palla di neve"). Non serve il plurale: il gioco lo capisce da solo |
+| `k` | sì | il comportamento (vedi sotto) |
+| `m` | sì | il modello: `"ricetta"` o `"ricetta:variante"` da `Modelli/Elenco.luau` |
+| `c` | no | fino a 3 colori, nomi da `Colori.luau` o `#rrggbb`: `c = "rosso,oro,nero"` (1 = principale, 2 = secondario, 3 = dettagli) |
+| `s` | no | grandezza rispetto al modello naturale (1 = normale, 0.5 = metà, 2 = doppio) |
+| `d` | no | danno (se manca: quello di base del comportamento) |
+| `cd` | no | ricarica in secondi |
+| `fx` | no | effetti, anche più di uno: `fx = "fire,knock"` (vedi elenco sotto) |
+| `x` | no | parametri del comportamento: `x = { atk = "bite", hp = 150 }` |
+| `desc` | no | frase breve in italiano su cosa succede, max 90 caratteri: rende l'oggetto speciale nell'elenco del gioco |
+
+## I 17 comportamenti (`k`)
+
+I valori tra parentesi sono quelli di base. Per i parametri a scelta la prima è quella di base.
+
+| k | Cosa fa | Parametri `x` |
+| --- | --- | --- |
+| `melee` | arma da mischia (d 18, cd 0.55) | `reach` 5, `arc` 110 (gradi), `spin` false (colpo rotante a 360°), `hits` 1 (colpi per attacco) |
+| `shoot` | spara (d 9 per colpo, cd 0.35) | `proj` bullet/arrow/ball/laser/flame/water/ice/rocket/seed/note/bubble/card/star/bolt/goo/coin, `speed` 140, `count` 1 (proiettili per colpo), `spread` 4, `pierce` false, `arc` false (parabola), `ammo` 0 (0 = infinite) |
+| `throw` | lanci l'oggetto stesso (d 22, cd 1.2) | `speed` 75, `bounce` 0 (rimbalzi), `stick` false (si pianta), `back` false (torna come un boomerang), `uses` 0 (0 = infinito), `roll` false (rotola a terra) |
+| `uproot` | lo strappi dal terreno, lo sollevi e lo scagli (d 55, cd 9) | `radius` 10 (area dell'impatto) |
+| `bomb` | esplosivo lanciato (d 45, cd 4) | `fuse` 1.6 (secondi), `radius` 12, `cluster` 0 (bombette extra), `sticky` false |
+| `summon` | evoca un alleato (d 10 per colpo, cd 14) | `hp` 120, `speed` 18, `atk` bite/shoot/explode/fly/tank/heal/charge/swarm, `life` 30 (secondi), `count` 1 |
+| `mount` | cavalcatura/veicolo che travolge (d 30, cd 12) | `speed` 55, `fly` false, `life` 20, `seats` 1 |
+| `shield` | protezione (cd 12) | `mode` bubble/front/dome/reflect, `hp` 160, `time` 6 |
+| `build` | struttura sul campo (d 12, cd 14) | `mode` wall/turret/cage/tower/ramp/fort/healer, `hp` 300, `life` 25 |
+| `trap` | trappola a terra (d 30, cd 6) | `mode` mine/spikes/slip/glue/snare/fire/pit/shock, `life` 30, `count` 1 |
+| `buff` | potenzia te (cd 10) | `stat` heal/speed/jump/regen/armor/power/giant/tiny/invis/fly, `amt` 1 (quanto: per heal sono punti vita, per speed/jump/power un moltiplicatore come 1.5), `time` 8 |
+| `beam` | raggio continuo (d 30 al secondo, cd 6) | `range` 60, `width` 1, `time` 2.5 |
+| `aura` | zona attorno a te (d 14 al secondo, cd 12) | `radius` 12, `time` 6, `heal` false (cura invece di ferire) |
+| `strike` | colpo dove miri, dall'alto o dal terreno (d 40, cd 5) | `shape` bolt/circle/spikes/geyser/line/cone/fall, `radius` 10, `delay` 0.5, `count` 1 |
+| `move` | mobilità (cd 4) | `mode` dash/blink/grapple/glide/jetpack/superjump/teleport, `dist` 40, `time` 3 |
+| `transform` | ti trasforma (d 20, cd 25) | `form` giant/tiny/ghost/stone/beast/robot/flame/liquid, `time` 12 |
+| `force` | attira o respinge (d 8 al secondo, cd 8) | `mode` magnet/vacuum/wind/repel/vortex/gravity, `radius` 18, `power` 60, `time` 3 |
+
+### Effetti (`fx`)
+
+fire (brucia), ice (congela), shock (fulmina e salta al vicino), poison, explode (esplode all'impatto),
+slow, stun, knock (scaraventa), heal (cura chi lo usa), sticky (niente salti), bounce, holy (extra contro i mostri),
+dark (acceca), water (spinge, spegne il fuoco), wind (solleva), earth (scossa attorno), pierce (trapassa),
+drain (ruba vita), confuse, shrink, gold (monete), love (incanta), sound (onda stordente), gravity (attira).
+
+## Quanto forte? (guida per i numeri)
+
+L'idea è che **tutto sia divertente ma niente rompa il gioco**. Più è forte, più ricarica.
+
+| Comportamento | Danno tipico | Ricarica tipica |
+| --- | --- | --- |
+| melee | 10 (coltello) … 35 (martello da guerra); armi pesanti con `knock` | 0.35 … 1.2 |
+| shoot | 4 … 15 per colpo; cecchino 40 con cd 1.5; mitragliatrice 4 con cd 0.08 | 0.08 … 2.5 |
+| throw | 12 … 40 | 0.6 … 3 |
+| uproot | 40 (lampione) … 100 (grattacielo, cd 20) | 7 … 20 |
+| bomb | 30 … 80 (atomica giocattolo con radius 25 e cd 15) | 3 … 15 |
+| summon | animali piccoli: hp 40-80, life 15-25, cd 10; grossi: hp 250-600, cd 25-40 | 10 … 40 |
+| mount | 20 … 50 di travolgimento | 10 … 20 |
+| buff heal | `amt` 15 (biscotto) … 60 (kit medico) | 6 … 20 |
+
+## Come scegliere bene
+
+- **Ogni oggetto deve essere un'idea a sé.** Pensa a cosa farebbe quella cosa in un combattimento
+  assurdo: il frigorifero si lancia e congela, l'aspirapolvere risucchia (`force` vacuum), il calzino
+  sporco è una trappola che avvelena, la chitarra elettrica è un'arma da mischia che fulmina, l'ape
+  è uno sciame (`summon` swarm count 5), il trampolino fa saltare altissimo. Varia comportamento,
+  parametri ed effetti: due voci simili devono comunque comportarsi in modo diverso.
+- **Il modello**: scegli la ricetta + variante più vicina in `Modelli/Elenco.luau`. Se non c'è niente
+  di adatto usa la più somigliante e regola colori e `s`. I colori fanno moltissimo (una pallina
+  arancione è un'arancia, verde è una lime).
+- **I nomi**: tanti sinonimi italiani (anche quelli che scriverebbe un ragazzino: "cagnolino", "bici",
+  "tele"), poi quelli inglesi. Non usare nomi troppo generici ("cosa", "oggetto") né parole che sono
+  modificatori (gigante, piccolo, fuoco, ghiaccio, oro…: vedi `Modificatori.luau`), a meno che la voce
+  sia proprio quella cosa (es. la voce "fuoco"). Un nome può stare in una voce sola: se il controllo
+  dice che è già di un'altra voce, toglilo dalla tua.
+- **Niente marchi né personaggi protetti** (niente nomi di prodotti, giochi, film, supereroi famosi):
+  solo cose generiche ("supereroe", "robot gigante", "idraulico").
+
+## Controllare il lavoro
+
+```bash
+cd tools/sim
+node check-archivio.js --file Animali     # errori e doppioni del tuo file
+node check-archivio.js --stats            # numeri di tutto l'archivio
+node parse.js "cagnolini" "squalo gigante di fuoco" "ulti esercito di api"   # come viene capita una frase
+```
+
+Il controllo deve finire con `OK: nessun errore.` Gli avvisi su nomi doppi vanno sistemati togliendo il
+nome dalla tua voce (o scegliendo un sinonimo diverso).
+
+## Modificatori, ultimate, schemi
+
+- Le parole come *gigante, di fuoco, d'oro, doppio, turbo, fantasma…* si combinano con qualsiasi voce:
+  "casa gigante di fuoco", "fire sword", "tre bombe".
+- "ulti" davanti a una parola cambia l'ultimate: "ulti tsunami", "ulti casa" (casa colossale che cade
+  dal cielo), "ulti drago" (un esercito di draghi).
+- Gli schemi funzionano con qualsiasi voce, anche senza "ulti": "pioggia di mucche", "esercito di
+  pinguini", "tornado di squali", "re dei gatti" (un gatto colossale).
+- Le parole che non sono in archivio diventano un'**idea misteriosa** (sempre la stessa per la stessa parola).
