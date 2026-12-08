@@ -96,6 +96,8 @@ const requireFn = (a) => [B.require(a[0])];
 guard(() => { vm.load(script.source, script.chunkName, { script, require: requireFn })([]); });
 const G = B.require(B.find('Server/Core'));
 const g = (k) => G.get(k);
+// il tutorial tiene i giocatori nuovi fuori dal turno: spento nei test (tranne --tutorial)
+if (!process.argv.includes('--tutorial') && G.get('Config')) G.get('Config').set('Tutorial', false);
 
 // ------------------------------------------------------------ controllo mappa: facce orizzontali complanari sovrapposte
 function mapCheck() {
@@ -692,6 +694,37 @@ if (flag('--store')) {
   const pp = new LuaTable(); pp.set('coins2x', true); ps.set('passes', pp);
   out.push('2x Coins: moltiplicatore ' + m0 + ' -> ' + B.call(S.get('coinMul'), ps));
   for (const l of out) console.log('NEGOZIO: ' + l);
+  console.log(`ERRORI non catturati: ${errors.size}`);
+  for (const [m, e] of errors) console.log(`  x${e.n} ${m}`);
+  const ws = B.out.warns.filter((w) => String(w).includes('[ArenaIdee]'));
+  console.log(`ERRORI segnalati dal gioco ([ArenaIdee]): ${ws.length}`);
+  for (const w of ws.slice(0, 10)) console.log('  ' + w);
+  process.exit(errors.size || ws.length ? 1 : 0);
+}
+// ------------------------------------------------------------ --teams: Team Arena
+if (flag('--teams')) {
+  const T = g('Teams');
+  T.set('force', true);
+  let left = 400; while (g('Round').get('phase') !== 'round' && left-- > 0) run0(0.5);
+  const out = [];
+  const of = T.get('of');
+  const cnt = { red: 0, blue: 0 };
+  let teamsOk = true;
+  for (const [ps, t] of of.hash) { cnt[t]++; const u = ps.get('unit'); if (u && u.get('team') !== 't_' + t) teamsOk = false; }
+  { let n = 0; for (const [k, ps] of g('players').hash) if (ps.get('inRound')) n++; out.push('fase ' + g('Round').get('phase') + ' in turno: ' + n + ' giocatori ' + g('players').hash.size + ' clock ' + env.clock); }
+  out.push('attiva=' + T.get('active') + ' red=' + cnt.red + ' blue=' + cnt.blue + ' team sulle unita giusta=' + teamsOk);
+  // fuoco amico: un compagno non e' nemico
+  let mates = null, foes = null;
+  const arr = [...of.hash];
+  for (const [a, ta] of arr) for (const [b, tb] of arr) if (a !== b) { const ua = a.get('unit'), ub = b.get('unit'); if (!ua || !ub) continue; const e = B.call(g('isEnemy'), ua, ub); if (ta === tb) mates = e; else foes = e; }
+  out.push('compagni nemici=' + mates + ' avversari nemici=' + foes);
+  run0(30);
+  for (const l of out) console.log('SQUADRE: ' + l);
+  left = 600; while (g('Round').get('phase') !== 'results' && left-- > 0) run0(0.5);
+  run0(1);
+  console.log('SQUADRE: fine turno, ' + log.filter((l) => /TEAM|DRAW/.test(l)).slice(-2).join(' | '));
+  left = 100; while (g('Round').get('phase') !== 'lobby' && left-- > 0) run0(0.5);
+  console.log('SQUADRE: in lobby attiva=' + T.get('active'));
   console.log(`ERRORI non catturati: ${errors.size}`);
   for (const [m, e] of errors) console.log(`  x${e.n} ${m}`);
   const ws = B.out.warns.filter((w) => String(w).includes('[ArenaIdee]'));

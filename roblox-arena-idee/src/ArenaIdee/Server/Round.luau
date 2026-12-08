@@ -297,6 +297,9 @@ Round.sendScores = sendScores
 ---------------------------------------------------------------------
 function Round.startLobby(duration)
 	setPhase("lobby", duration or G.Config.LobbyTime)
+	if G.Teams then
+		pcall(G.Teams.clear)
+	end
 	for _, ps in pairs(G.players) do
 		ps.inRound = false
 		if ps.unit and ps.unit.alive then
@@ -338,6 +341,10 @@ function Round.startCountdown()
 				end
 			end
 		end
+	end
+	-- turno a squadre? (Teams decide e cambia la "team" delle unita')
+	if G.Teams then
+		pcall(G.Teams.assign)
 	end
 	-- tutti sulle piattaforme, fermi fino al VIA
 	local used = {}
@@ -391,6 +398,9 @@ function Round.startResults()
 		if ps.inRound then
 			coins = G.Config.CoinsPerRound + (ps.kos or 0) * G.Config.CoinsPerKO + (G.Config.CoinsPerPlace[i] or 0)
 		end
+		if coins > 0 and G.Teams then
+			coins = math.floor(coins * G.Teams.friendMul(ps)) -- bonus amici
+		end
 		ps.lastCoins = coins
 		if G.Progress and coins > 0 then
 			G.Progress.addCoins(ps, coins)
@@ -415,7 +425,13 @@ function Round.startResults()
 		end
 	end
 	local winner = ranking[1]
-	if winner then
+	local teamText, teamSub = nil, nil
+	if G.Teams then
+		teamText, teamSub = G.Teams.resultText()
+	end
+	if teamText then
+		event("announce", { text = teamText, sub = teamSub, style = "win" })
+	elseif winner then
 		event("announce", { text = "WINNER: " .. winner.name, sub = (winner.points or 0) .. " points", style = "win" })
 	end
 	for i = 1, #ranking do

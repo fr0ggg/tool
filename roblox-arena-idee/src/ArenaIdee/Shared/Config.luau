@@ -99,6 +99,11 @@ Config.DamageNumbers = true
 Config.ReducedFlashing = false
 Config.Lighting = true -- cielo, nebbia e colori dell'arena
 
+Config.Tutorial = true -- primo ingresso: tutorial col manichino (false = spento)
+
+-- Team Arena: un turno ogni N e' a squadre (con almeno 4 combattenti). 0 = mai.
+Config.TeamEvery = 3
+
 -- eventi
 Config.GodHour = { wday = 7, hour = 18, minutes = 60, pointsMul = 2 } -- sabato 18:00-19:00 UTC (wday: 1 = domenica)
 -- codici: NOME = { coins, aura?, title?, expires = AAAAMMGG (UTC, ultimo giorno valido) }. Scrivili in MAIUSCOLO.

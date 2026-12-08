@@ -175,6 +175,12 @@ come sopra: creature che si allontanano, armi, coppie già prese da una combo pr
   ProcessReceipt idempotente (ricevuta in data.products, conferma solo dopo `Progress.saveNow` riuscito).
   Sezione STORE nello SHOP (si apre solo dal bottone), conferma con "Buy" e "No thanks" della stessa misura.
   Le aure ora si vedono: attributo Aura sul Player -> particelle nel client. Test: `pvp.js --store`.
+- 13 [fatto in sim]: `Server/Teams.luau`. Un turno ogni `Config.TeamEvery` (3) è TEAM ARENA se ci sono almeno
+  4 combattenti: RED contro BLUE bilanciate (2v2, 3v3 o più), amici (IsFriendsWith) nella stessa squadra,
+  niente fuoco amico (stessa team sulle unità), TEAM COMBO quando idee di due compagni sono a meno di 12 studs
+  (esplosione + 25 punti a testa, ogni coppia ogni 10 s), vincitore = somma punti ("RED TEAM WINS!"/"DRAW!").
+  Bonus amici: +10% monete a fine turno per ogni amico nel server (max +30%). Contorno rosso/blu nel client.
+  `Config.Tutorial` (spento nei test del simulatore, tranne `--tutorial`). Test: `pvp.js --teams --players 5`.
 
 ## Prossimo passo
 Riempire `tools/comportamenti/mano.txt` per le voci più popolari; più combo per categoria; rifinitura (bilanciamento firme, più firme per voci popolari).

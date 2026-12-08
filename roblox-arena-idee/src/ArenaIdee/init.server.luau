@@ -100,7 +100,7 @@ Arena.build(G)
 -- moduli facoltativi (se ci sono): aspetto dei modificatori, firme, mossa finale, progressi,
 -- comportamenti unici per voce (Behaviors + Shared/Comportamenti), combinazioni (Combos + CombosPlus), abilita' dei livelli,
 -- tutorial, missioni, eventi
-for _, name in ipairs({ "ModVisual", "Signatures", "Progress", "Finisher", "Legends", "Behaviors", "Combos", "CombosPlus", "Abilities", "Tutorial", "Missions", "Events", "Shop" }) do
+for _, name in ipairs({ "ModVisual", "Signatures", "Progress", "Finisher", "Legends", "Behaviors", "Combos", "CombosPlus", "Abilities", "Tutorial", "Missions", "Events", "Shop", "Teams" }) do
 	local m = serverFolder:FindFirstChild(name)
 	if m then
 		local ok, mod = pcall(require, m)

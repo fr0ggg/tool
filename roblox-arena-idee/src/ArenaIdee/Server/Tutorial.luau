@@ -159,7 +159,7 @@ end
 local function step()
 	for _, ps in pairs(G.players) do
 		local t = ps.tutorial
-		if not t and ps.data and ps.data.seenTutorial == false and not ps.inRound and ps.unit and ps.unit.alive and G.isRealPlayer(ps.player) then
+		if not t and G.Config.Tutorial ~= false and ps.data and ps.data.seenTutorial == false and not ps.inRound and ps.unit and ps.unit.alive and G.isRealPlayer(ps.player) then
 			if (ps.data.count or 0) > 5 or (ps.data.rounds or 0) > 0 then
 				ps.data.seenTutorial = true -- giocatore gia' esperto (profilo vecchio)
 			else

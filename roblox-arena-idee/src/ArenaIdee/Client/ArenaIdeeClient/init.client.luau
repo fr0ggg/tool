@@ -764,6 +764,30 @@ local function updateAuras()
 			end
 		end
 	end
+	-- Team Arena: contorno rosso/blu sui personaggi
+	for _, p in ipairs(Players:GetPlayers()) do
+		local t = p:GetAttribute("ArenaTeam") or ""
+		local char = p.Character
+		if char then
+			local h = char:FindFirstChild("TeamOutline")
+			if t == "" then
+				if h then
+					h:Destroy()
+				end
+			elseif not h or h:GetAttribute("T") ~= t then
+				if h then
+					h:Destroy()
+				end
+				h = Instance.new("Highlight")
+				h.Name = "TeamOutline"
+				h:SetAttribute("T", t)
+				h.FillTransparency = 1
+				h.OutlineColor = t == "red" and Color3.fromRGB(255, 80, 80) or Color3.fromRGB(80, 150, 255)
+				h.DepthMode = Enum.HighlightDepthMode.Occluded
+				h.Parent = char
+			end
+		end
+	end
 	task.delay(1, updateAuras)
 end
 task.delay(1, updateAuras)
