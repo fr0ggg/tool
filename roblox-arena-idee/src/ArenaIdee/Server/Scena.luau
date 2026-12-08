@@ -41,7 +41,7 @@
 	             S.fly(obj, da, a, tempo, arco, fine)  vola ad arco (obj = Model o Part)
 	             S.legs(model, { n = 2|4, len, color }) aggiunge gambe che camminano: ritorna un "camminatore"
 	               w:go(pos, velocita', fine)  w:stop()  w:hop(altezza)  w.model
-	             S.lid(model, { size, pos, color, hinge }) un coperchio/porta che si apre: ritorna c:open(t) c:close(t)
+	             S.lid(model, { size, pos, color, hinge, axis = "x"|"y"|"z" }) coperchio/anta che si apre: c:open(t, gradi) c:close(t)
 	             S.pose(model, "Jaw", CFrame.Angles(...), tempo)  muove un giunto della creatura (Head, Jaw, Tail, WingL...)
 	             S.spin(obj, giri, tempo)  S.grow(model, da, a, tempo)  S.fade(obj, tempo)  S.remove(obj, dopo)
 	  testi      S.say(cosa, "MUUU!", colore, tempo)   fumetto sopra un modello/parte/posizione (solo testi del gioco)
@@ -59,6 +59,10 @@
 	  idea       S.owner(rec) unita' del creatore   S.alive(rec)   S.realPlayer(u) (nil per i bot)
 	  effetti    S.fx(nome, dati)   (vedi Client/Fx: boom, quake, bolt, swing, cone, spawn, poof, nova...)
 	             S.shake(pos, forza)   S.flash(pos, colore, raggio)
+	             S.show(tipo, dove, { tx, c, c2, n, r, dur, mode, size }) evento di scena del client: confetti, label
+	               ("BONK!"), count (conto alla rovescia, n, tx finale), meter, bubble, glyphs, screen, holo, rainbow,
+	               firework, sparkle, smoke, ring, spot, bolt, tint, glitch, props, beamto, flash, shake
+	               (elenco con i campi in Client/ArenaIdeeClient/Scena.luau)
 	  cinema     S.cine(u, { shots = { { from = Vector3, at = Vector3, t = 1.2, fov = 60 }, ... }, title = "TESTO" })
 	               solo per chi crea l'idea (non i bot); al massimo una ogni 15 s, max 2,2 s; intanto non prende danni
 	             S.title(u, "TESTO", colore)   scritta grande a centro schermo per chi usa l'oggetto
@@ -533,7 +537,16 @@ function S.lid(model, opts)
 			return false
 		end
 		local base = S.cf(model) * CFrame.new(pos)
-		p.CFrame = base * CFrame.new(hinge) * CFrame.Angles(math.rad(c.angle), 0, 0) * CFrame.new(-hinge)
+		local ang = math.rad(c.angle)
+		local rot
+		if opts.axis == "y" then
+			rot = CFrame.Angles(0, ang, 0) -- anta/portiera che gira di lato
+		elseif opts.axis == "z" then
+			rot = CFrame.Angles(0, 0, ang)
+		else
+			rot = CFrame.Angles(ang, 0, 0)
+		end
+		p.CFrame = base * CFrame.new(hinge) * rot * CFrame.new(-hinge)
 		return true
 	end
 	G.step(function()
@@ -844,6 +857,39 @@ end
 ---------------------------------------------------------------------
 function S.fx(name, data)
 	G.fx(name, data or {})
+end
+
+-- evento di scena del client (Client/Scena, gli stessi dei comportamenti): solo effetti, niente danni.
+-- kind: glyphs screen label tint glitch props bolt spot ring confetti holo smoke sparkle beamto bubble
+--       meter count flash shake rainbow firework
+-- where: unita', Model, Part o Vector3. o: { tx, c, c2, n, r, dur, mode, size, from, h }
+function S.show(kind, where, o)
+	o = o or {}
+	local pos, model, h = nil, nil, o.h
+	if typeof(where) == "Vector3" then
+		pos = where
+	elseif typeof(where) == "Instance" then
+		if where:IsA("Model") then
+			model = where
+			pos = S.cf(where).Position
+			h = h or S.height(where)
+		elseif where:IsA("BasePart") then
+			pos = where.Position
+			h = h or where.Size.Y
+		end
+	elseif type(where) == "table" and where.alive ~= nil then
+		pos = G.pos(where)
+		model = where.model
+		h = h or where.height
+	end
+	if not pos then
+		return
+	end
+	G.fx("bhfx", {
+		k = kind, tx = o.tx and tostring(o.tx) or nil, c = o.c or Color3.new(1, 1, 1), c2 = o.c2,
+		n = o.n, r = o.r, dur = o.dur, mode = o.mode, size = o.size,
+		pos = pos, from = o.from or pos, model = model, h = h or 4,
+	})
 end
 
 function S.shake(pos, power)

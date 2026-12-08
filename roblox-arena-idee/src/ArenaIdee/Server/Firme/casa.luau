@@ -80,6 +80,7 @@ return function(G, S)
 					S.fx("boom", { pos = g, r = 8 + h * 0.4, c = item.colors[1] })
 					S.hit(u, g, 8 + h * 0.4, 18 * k, { knock = 70, fx = item.fx, bag = rec })
 					S.shake(g, 2.5)
+					S.show("label", g + Vector3.new(0, h, 0), { tx = "CRASH!", c = YELLOW })
 					-- 4) il tetto si apre e sputa i mobili
 					local roof = S.lid(house, {
 						size = Vector3.new(h * 0.7, 0.5, h * 0.6),
@@ -121,6 +122,7 @@ return function(G, S)
 							legs:stop()
 							if house.Parent then
 								S.say(house, "CIAO!", Color3.new(1, 1, 1), 1)
+								S.show("confetti", house, { c = item.colors[1], c2 = YELLOW })
 								S.fade(house, 0.8)
 							end
 						end },
