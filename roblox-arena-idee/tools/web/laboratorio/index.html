@@ -138,6 +138,7 @@ button { cursor: pointer; }
 .stat dt { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 .stat dd { margin: 2px 0 0; font-family: Bungee, sans-serif; font-size: 21px; line-height: 1.1; }
 .stat dd small { font-family: Rubik, sans-serif; font-size: 12px; font-weight: 600; color: var(--muted); margin-left: 3px; }
+.stat dd small.cap { display: block; margin: 1px 0 0; line-height: 1.2; }
 .desc { margin: 0 0 12px; font-size: 16px; }
 .sub { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin: 10px 0 6px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -196,6 +197,7 @@ button { cursor: pointer; }
   .card h2 { font-size: 30px; }
 }
 @media (max-width: 380px) {
+  .hint { display: none; }
   .logo { font-size: 15px; }
   .go { padding: 0 12px; font-size: 15px; }
   .card h2 { font-size: 22px; }
@@ -248,10 +250,10 @@ button { cursor: pointer; }
       </div>
 
       <article class="card" id="card" aria-live="polite">
-        <h2 id="cLabel">…</h2>
+        <h2 id="cLabel">Un attimo…</h2>
         <div class="kindrow" id="cKind"></div>
         <dl class="stats" id="cStats"></dl>
-        <p class="desc" id="cDesc"></p>
+        <p class="desc" id="cDesc">Sto aprendo l'archivio del gioco: tra poco puoi scrivere la tua idea.</p>
         <div class="more-info" id="cMore"></div>
       </article>
 
@@ -278,6 +280,7 @@ button { cursor: pointer; }
 {
 'use strict';
 const THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js';
+const THREE_URL2 = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
 
 /* PARSER-START */
 // Porta in JavaScript di Shared/Normalize.luau e Shared/Parser.luau (stesse regole, stesso ordine).
@@ -747,11 +750,12 @@ function viewOf(r) {
 }
 
 // ------------------------------------------------------------------ scheda
-function statCell(dl, name, value, unit) {
+function statCell(dl, name, value, unit, caption) {
   const box = el('div', 'stat');
   box.appendChild(el('dt', null, name));
   const dd = el('dd', null, value);
   if (unit) dd.appendChild(el('small', null, unit));
+  if (caption) dd.appendChild(el('small', 'cap', caption));
   box.appendChild(dd);
   dl.appendChild(box);
 }
@@ -775,8 +779,8 @@ function renderCard(v) {
     p.style.background = KIND_COLORS[e.k] || 'var(--paper-2)';
     kind.appendChild(p);
     kind.appendChild(el('span', 'pill soft', e.cat));
-    const per = ['beam', 'aura'].includes(e.k) ? 'Danno al secondo' : ['summon', 'shoot'].includes(e.k) ? 'Danno a colpo' : 'Danno';
-    statCell(stats, it.d > 0 ? per : 'Danno', it.d > 0 ? Math.round(it.d) : '—');
+    const per = ['beam', 'aura'].includes(e.k) ? 'al secondo' : ['summon', 'shoot'].includes(e.k) ? 'a colpo' : '';
+    statCell(stats, 'Danno', it.d > 0 ? Math.round(it.d) : '—', '', it.d > 0 ? per : '');
     statCell(stats, 'Ricarica', fmt(it.cd), 's');
     if (it.count > 1) statCell(stats, 'Copie', '×' + it.count);
     if (typeof it.p.hp === 'number' && ['summon', 'shield', 'build', 'mount'].includes(e.k)) statCell(stats, 'Vita', Math.round(it.p.hp));
@@ -839,6 +843,9 @@ function arrangement(layout, n, W, H) {
   } else if (layout === 'fall') {
     out.push({ x: 0, y: H * 1.2, z: 0, ry: 0.3, rx: 0.35, s: 3 });
   } else out.push({ x: 0, y: 0, z: 0, ry: 0, rx: 0, s: 1 });
+  // centra il gruppo sul piatto
+  const mx = out.reduce((a, t) => a + t.x, 0) / out.length, mz = out.reduce((a, t) => a + t.z, 0) / out.length;
+  for (const t of out) { t.x -= mx; t.z -= mz; }
   return out;
 }
 
@@ -1234,6 +1241,12 @@ function useWord(w) {
   input.value = w;
   personOn = null;
   showText(w);
+  revealStage();
+}
+// sul telefono, se il piatto non si vede, ci torna sopra
+function revealStage() {
+  const st = $('stage').getBoundingClientRect();
+  if (st.bottom < 80 || st.top > window.innerHeight - 80) $('stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 $('personBtn').addEventListener('click', () => {
   const on = $('personBtn').getAttribute('aria-pressed') !== 'true';
@@ -1280,7 +1293,7 @@ const PAGE = 40;
 function buildBrowse() {
   const cats = $('cats');
   const mk = (label, cat, n) => {
-    const b = el('button', 'chip', n !== undefined ? `${label} · ${n}` : label); b.type = 'button';
+    const b = el('button', 'chip', n !== undefined ? `${label} · ${nfmt(n)}` : label); b.type = 'button';
     b.setAttribute('aria-pressed', String(cat === browse.cat));
     b.addEventListener('click', () => { browse.cat = cat; for (const c of cats.children) c.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-pressed', 'true'); filterBrowse(); });
     cats.appendChild(b);
@@ -1317,8 +1330,7 @@ function moreBrowse() {
       input.value = e.n[0];
       personOn = null;
       showText(e.n[0]);
-      const st = $('stage');
-      if (st.getBoundingClientRect().top < 0 || window.innerWidth < 900) st.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      revealStage();
     });
     li.appendChild(b);
     frag.appendChild(li);
@@ -1333,7 +1345,7 @@ let searchTimer = 0;
 $('search').addEventListener('input', (e) => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { browse.q = e.target.value; filterBrowse(); }, 150); });
 
 async function start() {
-  const threeP = import(THREE_URL).catch(() => null);
+  const threeP = import(THREE_URL).catch(() => import(THREE_URL2)).catch(() => null);
   try {
     const [lex, entries] = await Promise.all([fetchJSON('data/lexicon.json'), fetchJSON('data/entries.json')]);
     LEX = lex; ENTRIES = entries;
