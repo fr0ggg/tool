@@ -104,7 +104,7 @@ M.Rifts = {
 	-- lasciati dall'affondo e dal fendente in caduta
 	p1 = { pos = { 0.3, 3.5, -0.3 }, up = { 0, 1, 0 }, normal = { 0, 0, 1 }, len = 2.6, wid = 0.35, bill = true },
 	f1 = { pos = { -0.5, 3.4, 0.8 }, up = { 0.1, 1, 0 }, normal = { 0, 0, 1 }, len = 6.4, wid = 0.5, bill = true },
-	s1 = { pos = { 3.5, 3.8, 13.8 }, up = { 0, 1, 0 }, normal = { 1, 0, 0 }, len = 3.0, wid = 1.5 },
+	s1 = { pos = { 3.5, 3.8, 13.8 }, up = { 0, 1, 0 }, normal = { 1, 0, 0 }, len = 3.8, wid = 2.4 },
 }
 -- quelli che restano attorno al bersaglio e alla fine si fondono
 M.MergeRifts = { "t1", "t2", "d2", "d3", "d4", "f1" }
@@ -115,7 +115,7 @@ M.FadeKeys = {
 	{ 4.66, 1 }, { 4.80, 0 }, { B.out3, 0 }, { 4.98, 1 },
 	{ 5.70, 1 }, { 5.83, 0 }, { B.home, 0 }, { 6.06, 1 },
 }
-M.SwordKeys = { { 0, 0 }, { B.pull - 0.02, 0 }, { 1.62, 1 }, { 10.38, 1 }, { 10.66, 0 } }
+M.SwordKeys = { { 0, 0 }, { B.pull - 0.02, 0 }, { 1.62, 1 }, { 10.42, 1 }, { 10.60, 0 } }
 
 ---------------------------------------------------------------------
 -- POSE
@@ -622,14 +622,14 @@ M.Camera = {
 	{ t = 5.36, pos = { 0.8, 19, 5.5 }, look = { 0.8, 0, 1.0 }, fov = 38, e = "hold" }, -- a piombo
 	{ t = 5.88, pos = { 2.6, 3.0, 1.6 }, look = { 0, 3.4, 15 }, fov = 44, e = "hold" }, -- riappare a casa
 	{ t = 6.26, pos = { -13, 4.4, 12.8 }, look = { 0, 4.2, 12.4 }, fov = 40, e = "hold" }, -- la mano
-	{ t = 6.48, pos = { 10, 6.5, 10 }, look = { 0, 4.0, 0 }, fov = 56, e = "hold" }, -- tutti gli squarci
-	{ t = B.merge, pos = { 0, 4.0, 17.0 }, look = { 0, 5.8, 0 }, fov = 34, e = "hold" }, -- carrellata + zoom contrario
-	{ t = 7.86, pos = { 0, 4.6, 8.5 }, look = { 0, 6.0, 0 }, fov = 62, e = "sineInOut" },
+	{ t = 6.48, pos = { 12, 7, 12 }, look = { 0, 4.2, 0 }, fov = 54, e = "hold" }, -- tutti gli squarci
+	{ t = B.merge, pos = { 0, 4.2, 11.6 }, look = { 0, 5.8, 0 }, fov = 46, e = "hold" }, -- carrellata + zoom contrario
+	{ t = 7.86, pos = { 0, 4.8, 6.6 }, look = { 0, 6.0, 0 }, fov = 73, e = "sineInOut" },
 	{ t = 7.88, pos = { 0, 4.6, 2.0 }, look = { 0, 4.5, 13.8 }, fov = 46, e = "hold" }, -- la lama in orizzontale
 	{ t = 8.32, pos = { 0, 10, 30 }, look = { 0, 4.6, 0 }, fov = 44, e = "hold" }, -- il quadro intero
 	{ t = 9.08, pos = { 5.5, 4.2, 9.5 }, look = { 0, 4.9, 0 }, fov = 40, e = "hold" }, -- e la riga lo attraversa
 	{ t = 9.22, pos = { 15, 1.4, 6 }, look = { 0, 3.8, 0 }, fov = 58, e = "hold" }, -- i cocci
-	{ t = 9.74, pos = { 9, 4.2, 6.5 }, look = { 2.6, 3.7, 13.8 }, fov = 34, e = "hold" }, -- la lama torna nel vuoto
+	{ t = 9.74, pos = { -7, 4.6, 6.5 }, look = { 2.4, 3.7, 13.8 }, fov = 40, e = "hold" }, -- la lama torna nel vuoto
 	{ t = 10.95, pos = { -10, 8, 26 }, look = { 0, 2.5, 8 }, fov = 48, e = "hold" },
 	{ t = B.finish, pos = { -10, 8, 26 }, look = { 0, 2.5, 8 }, fov = 48 },
 }
