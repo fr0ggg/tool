@@ -536,6 +536,10 @@ function G.damage(src, target, amount, info)
 		end
 	end
 
+	-- chi vola prende il doppio dai raggi
+	if info.beam and (target.flying or target.animStyle == "fly") then
+		amount = amount * 2
+	end
 	if target.sleepBonus and G.has(target, "sleep") then
 		amount = amount * target.sleepBonus
 	end

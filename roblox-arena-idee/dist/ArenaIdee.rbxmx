@@ -31642,7 +31642,7 @@ end
 local timerPill, phaseLabel, timeLabel, scoreRow
 local scoreEntries = {}
 
-local PHASE_NAMES = { lobby = "NEXT ROUND", countdown = "GET READY", round = "ROUND", results = "RESULTS" }
+local PHASE_NAMES = { lobby = "ROUND STARTS IN", countdown = "GET READY", round = "ROUND", results = "RESULTS" }
 
 local function buildTop()
 	local inset = GuiService:GetGuiInset()
@@ -31653,7 +31653,7 @@ local function buildTop()
 		Size = UDim2.fromOffset(200, 58),
 	}, gui)
 	gradient(timerPill, Color3.fromRGB(255, 255, 255), Color3.fromRGB(190, 190, 215))
-	phaseLabel = text({ Size = UDim2.new(1, -16, 0.34, 0), Position = UDim2.new(0, 8, 0, 4), Font = TITLE, Text = "NEXT ROUND", TextColor3 = C.gold }, timerPill)
+	phaseLabel = text({ Size = UDim2.new(1, -16, 0.34, 0), Position = UDim2.new(0, 8, 0, 4), Font = TITLE, Text = "ROUND STARTS IN", TextColor3 = C.gold }, timerPill)
 	timeLabel = text({ Size = UDim2.new(1, -16, 0.58, 0), Position = UDim2.new(0, 8, 0.38, 0), Font = TITLE, Text = "0:00" }, timerPill)
 	scoreRow = new("Frame", {
 		Name = "Scores",
@@ -32438,7 +32438,7 @@ function Ui.update(dt)
 	end
 	local left = phaseEnd - workspace:GetServerTimeNow()
 	timeLabel.Text = fmtTime(left)
-	phaseLabel.Text = finale and "FINALE x2" or (PHASE_NAMES[phase] or "")
+	phaseLabel.Text = finale and "FINAL RUSH x2" or (PHASE_NAMES[phase] or "")
 	if finale then
 		local k = 0.5 + 0.5 * math.sin(now * 8)
 		timerPill.BackgroundColor3 = C.finale:Lerp(C.panel, k * 0.6)
@@ -34675,6 +34675,10 @@ function G.damage(src, target, amount, info)
 		end
 	end
 
+	-- chi vola prende il doppio dai raggi
+	if info.beam and (target.flying or target.animStyle == "fly") then
+		amount = amount * 2
+	end
 	if target.sleepBonus and G.has(target, "sleep") then
 		amount = amount * target.sleepBonus
 	end
@@ -35917,7 +35921,15 @@ function Ideas.submit(key, text)
 	end
 	local label = r.label
 	local id = item and item.id or (ult and ult.entry and ult.entry.id) or "?"
-	ps.repeats[id] = (ps.repeats[id] or 0) + 1
+	-- parola nuova nel turno: +20% danni; ripetuta: -25% a ogni volta (minimo 50%)
+	local before = ps.repeats[id] or 0
+	if item and not r.mystery then
+		local cfg = G.Config
+		local mul = before == 0 and (cfg.NewWordBonus or 1.2) or math.max(cfg.RepeatDamageMin or 0.5, 1 - (cfg.RepeatDamageStep or 0.25) * before)
+		item.d = item.d * mul
+		item.freshMul = mul
+	end
+	ps.repeats[id] = before + 1
 	if cost >= (ps.bestCost or 0) then
 		ps.bestCost = cost
 		ps.bestIdea = label
@@ -36532,7 +36544,7 @@ function Ideas.use(key, aimPos)
 		if not kind then
 			return
 		end
-		item.ready = t + item.cd
+		item.ready = t + item.cd * ((G.Round and G.Round.finale) and 0.5 or 1)
 		if G.Round then
 			G.Round.attacked(ps)
 		end
@@ -36669,7 +36681,7 @@ function Ideas.step(dt)
 		local inRound = G.Round and G.Round.phase == "round"
 		for key, ps in pairs(G.players) do
 			if inRound then
-				ps.inspiration = math.min(cfg.InspirationMax, (ps.inspiration or 0) + cfg.InspirationRegen * acc)
+				ps.inspiration = math.min(cfg.InspirationMax, (ps.inspiration or 0) + cfg.InspirationRegen * acc * ((G.Round and G.Round.finale) and 2 or 1))
 			end
 			if ps.weapon and t >= ps.weapon.expires then
 				Ideas.dropWeapon(ps)
@@ -36903,7 +36915,7 @@ return function(G)
 						local d = G.hitDist(o, from, to)
 						if d <= o.radius + width * 0.6 + 0.5 then
 							hits = hits + 1
-							G.damage(u, o, item.d * 0.2 * (1 + 0.3 * (count - 1)), { fx = item.fx, dir = dir, knock = item.fx.knock and 10 or 3, pos = G.pos(o), noChain = (t % 1) > 0.25 })
+							G.damage(u, o, item.d * 0.2 * (1 + 0.3 * (count - 1)), { fx = item.fx, dir = dir, knock = item.fx.knock and 10 or 3, pos = G.pos(o), noChain = (t % 1) > 0.25, beam = true })
 						end
 					end
 				end
@@ -40530,6 +40542,9 @@ function Progress.discover(ps, id, label)
 	ps.data.count = ps.data.count + 1
 	local gain = G.Config.CoinsPerDiscovery or 5
 	Progress.addCoins(ps, gain)
+	if G.Round and G.Round.phase == "round" and G.Round.award then
+		G.Round.award(ps, G.Config.PointsFirstDiscovery or 50, "NEW IDEA")
+	end
 	if isReal(ps) then
 		notify(ps, "New in your Diary: " .. tostring(label or id) .. "  +" .. gain .. " coins", "good")
 		if G.Remotes.Event then
@@ -41197,8 +41212,18 @@ local function award(ps, points, why)
 	eventTo(ps, "points", { amt = points, why = why })
 end
 
+Round.award = function(ps, points, why)
+	award(ps, points, why)
+end
+
 function Round.onKill(u, killer)
 	if not u.isFighter then
+		-- idea di un nemico distrutta: punti a chi l'ha distrutta
+		local owner = G.ownerOf(killer)
+		local kps = owner and G.players[owner]
+		if kps and Round.phase == "round" and u.owner and u.owner ~= owner and (u.maxHp or 0) >= 20 and not u.isBones then
+			award(kps, G.Config.PointsObject or 25, "IDEA")
+		end
 		return
 	end
 	local victim = G.players[u.player]
@@ -41420,7 +41445,7 @@ function Round.startResults()
 	end
 	local winner = ranking[1]
 	if winner then
-		event("announce", { text = winner.name .. " WINS!", sub = (winner.points or 0) .. " points", style = "win" })
+		event("announce", { text = "WINNER: " .. winner.name, sub = (winner.points or 0) .. " points", style = "win" })
 	end
 	for i = 1, #ranking do
 		local ps = ranking[i]
@@ -41472,7 +41497,7 @@ local function step(dt)
 		if not Round.finale and left <= cfg.FinaleTime then
 			Round.finale = true
 			root:SetAttribute("Finale", true)
-			event("announce", { text = "FINALE!", sub = "Double points", style = "finale" })
+			event("announce", { text = "FINAL RUSH!", sub = "Double points  -  cooldowns halved", style = "finale" })
 		end
 		-- Penna d'oro all'ultimo in classifica
 		if cfg.GoldenPenEvery > 0 and now - (Round.lastPen or now) >= cfg.GoldenPenEvery then
@@ -50727,16 +50752,21 @@ return {
 local Config = {}
 
 -- turni
-Config.LobbyTime = 20 -- secondi di intervallo in lobby tra un turno e l'altro
+Config.LobbyTime = 15 -- secondi di intervallo in lobby tra un turno e l'altro
 Config.CountdownTime = 3 -- 3-2-1 prima della partita
-Config.RoundTime = 150 -- durata della partita (tutti contro tutti)
-Config.FinaleTime = 30 -- ultimi secondi: punti doppi
+Config.RoundTime = 180 -- durata della partita (tutti contro tutti)
+Config.FinaleTime = 30 -- ultimi secondi (FINAL RUSH): punti doppi, ricariche a meta'
 Config.ResultsTime = 8 -- schermata dei risultati
 Config.FirstLobbyTime = 8 -- il primo intervallo dopo l'avvio del server (piu' corto)
 
 -- punti
 Config.PointsKO = 100
 Config.PointsAssist = 40
+Config.PointsObject = 25 -- distruggere un'idea di un nemico
+Config.PointsFirstDiscovery = 50 -- prima volta in assoluto che usi una parola (Diario)
+Config.NewWordBonus = 1.2 -- parola nuova nel turno: danni +20%
+Config.RepeatDamageStep = 0.25 -- stessa parola di nuovo nel turno: -25% danni a ogni ripetizione
+Config.RepeatDamageMin = 0.5
 Config.AssistWindow = 8 -- secondi: chi ti ha colpito entro questo tempo prende l'assist
 Config.FallCreditWindow = 6 -- caduta nel vuoto: il KO va all'ultimo che ti ha colpito entro questo tempo
 Config.CoinsPerPlace = { 60, 40, 25 } -- monete per 1o, 2o, 3o posto
@@ -50747,7 +50777,7 @@ Config.CoinsPerDiscovery = 5 -- prima volta che usi una voce dell'archivio (Diar
 -- giocatore
 Config.PlayerHealth = 150
 Config.RespawnTime = 3
-Config.SpawnProtection = 3 -- secondi di protezione dopo la rinascita (finisce prima se attacchi)
+Config.SpawnProtection = 2 -- secondi di protezione dopo la rinascita (finisce prima se attacchi)
 Config.PunchDamage = 8
 Config.PunchCooldown = 0.45
 Config.PunchReach = 6
@@ -73761,8 +73791,13 @@ function Parser.parse(text)
 	local tokens = Normalize.tokens(text)
 	local result = { ok = false, mods = {}, count = 0, unknown = {}, ult = false }
 	if #tokens == 0 then
-		result.reason = "vuoto"
-		return result
+		-- solo parole vuote o simboli ("the", "!!!"): diventa comunque un'idea misteriosa
+		local raw = string.gsub(string.lower(tostring(text or "")), "%s+", "")
+		if raw == "" then
+			result.reason = "vuoto"
+			return result
+		end
+		tokens = { string.sub(raw, 1, 20) }
 	end
 	if #tokens > 8 then
 		local cut = {}

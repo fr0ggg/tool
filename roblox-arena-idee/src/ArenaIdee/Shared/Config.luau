@@ -5,16 +5,21 @@
 local Config = {}
 
 -- turni
-Config.LobbyTime = 20 -- secondi di intervallo in lobby tra un turno e l'altro
+Config.LobbyTime = 15 -- secondi di intervallo in lobby tra un turno e l'altro
 Config.CountdownTime = 3 -- 3-2-1 prima della partita
-Config.RoundTime = 150 -- durata della partita (tutti contro tutti)
-Config.FinaleTime = 30 -- ultimi secondi: punti doppi
+Config.RoundTime = 180 -- durata della partita (tutti contro tutti)
+Config.FinaleTime = 30 -- ultimi secondi (FINAL RUSH): punti doppi, ricariche a meta'
 Config.ResultsTime = 8 -- schermata dei risultati
 Config.FirstLobbyTime = 8 -- il primo intervallo dopo l'avvio del server (piu' corto)
 
 -- punti
 Config.PointsKO = 100
 Config.PointsAssist = 40
+Config.PointsObject = 25 -- distruggere un'idea di un nemico
+Config.PointsFirstDiscovery = 50 -- prima volta in assoluto che usi una parola (Diario)
+Config.NewWordBonus = 1.2 -- parola nuova nel turno: danni +20%
+Config.RepeatDamageStep = 0.25 -- stessa parola di nuovo nel turno: -25% danni a ogni ripetizione
+Config.RepeatDamageMin = 0.5
 Config.AssistWindow = 8 -- secondi: chi ti ha colpito entro questo tempo prende l'assist
 Config.FallCreditWindow = 6 -- caduta nel vuoto: il KO va all'ultimo che ti ha colpito entro questo tempo
 Config.CoinsPerPlace = { 60, 40, 25 } -- monete per 1o, 2o, 3o posto
@@ -25,7 +30,7 @@ Config.CoinsPerDiscovery = 5 -- prima volta che usi una voce dell'archivio (Diar
 -- giocatore
 Config.PlayerHealth = 150
 Config.RespawnTime = 3
-Config.SpawnProtection = 3 -- secondi di protezione dopo la rinascita (finisce prima se attacchi)
+Config.SpawnProtection = 2 -- secondi di protezione dopo la rinascita (finisce prima se attacchi)
 Config.PunchDamage = 8
 Config.PunchCooldown = 0.45
 Config.PunchReach = 6

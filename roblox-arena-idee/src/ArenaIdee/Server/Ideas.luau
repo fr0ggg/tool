@@ -423,7 +423,15 @@ function Ideas.submit(key, text)
 	end
 	local label = r.label
 	local id = item and item.id or (ult and ult.entry and ult.entry.id) or "?"
-	ps.repeats[id] = (ps.repeats[id] or 0) + 1
+	-- parola nuova nel turno: +20% danni; ripetuta: -25% a ogni volta (minimo 50%)
+	local before = ps.repeats[id] or 0
+	if item and not r.mystery then
+		local cfg = G.Config
+		local mul = before == 0 and (cfg.NewWordBonus or 1.2) or math.max(cfg.RepeatDamageMin or 0.5, 1 - (cfg.RepeatDamageStep or 0.25) * before)
+		item.d = item.d * mul
+		item.freshMul = mul
+	end
+	ps.repeats[id] = before + 1
 	if cost >= (ps.bestCost or 0) then
 		ps.bestCost = cost
 		ps.bestIdea = label
@@ -1038,7 +1046,7 @@ function Ideas.use(key, aimPos)
 		if not kind then
 			return
 		end
-		item.ready = t + item.cd
+		item.ready = t + item.cd * ((G.Round and G.Round.finale) and 0.5 or 1)
 		if G.Round then
 			G.Round.attacked(ps)
 		end
@@ -1175,7 +1183,7 @@ function Ideas.step(dt)
 		local inRound = G.Round and G.Round.phase == "round"
 		for key, ps in pairs(G.players) do
 			if inRound then
-				ps.inspiration = math.min(cfg.InspirationMax, (ps.inspiration or 0) + cfg.InspirationRegen * acc)
+				ps.inspiration = math.min(cfg.InspirationMax, (ps.inspiration or 0) + cfg.InspirationRegen * acc * ((G.Round and G.Round.finale) and 2 or 1))
 			end
 			if ps.weapon and t >= ps.weapon.expires then
 				Ideas.dropWeapon(ps)

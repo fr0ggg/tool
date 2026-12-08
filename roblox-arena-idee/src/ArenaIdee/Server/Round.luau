@@ -169,8 +169,18 @@ local function award(ps, points, why)
 	eventTo(ps, "points", { amt = points, why = why })
 end
 
+Round.award = function(ps, points, why)
+	award(ps, points, why)
+end
+
 function Round.onKill(u, killer)
 	if not u.isFighter then
+		-- idea di un nemico distrutta: punti a chi l'ha distrutta
+		local owner = G.ownerOf(killer)
+		local kps = owner and G.players[owner]
+		if kps and Round.phase == "round" and u.owner and u.owner ~= owner and (u.maxHp or 0) >= 20 and not u.isBones then
+			award(kps, G.Config.PointsObject or 25, "IDEA")
+		end
 		return
 	end
 	local victim = G.players[u.player]
@@ -392,7 +402,7 @@ function Round.startResults()
 	end
 	local winner = ranking[1]
 	if winner then
-		event("announce", { text = winner.name .. " WINS!", sub = (winner.points or 0) .. " points", style = "win" })
+		event("announce", { text = "WINNER: " .. winner.name, sub = (winner.points or 0) .. " points", style = "win" })
 	end
 	for i = 1, #ranking do
 		local ps = ranking[i]
@@ -444,7 +454,7 @@ local function step(dt)
 		if not Round.finale and left <= cfg.FinaleTime then
 			Round.finale = true
 			root:SetAttribute("Finale", true)
-			event("announce", { text = "FINALE!", sub = "Double points", style = "finale" })
+			event("announce", { text = "FINAL RUSH!", sub = "Double points  -  cooldowns halved", style = "finale" })
 		end
 		-- Penna d'oro all'ultimo in classifica
 		if cfg.GoldenPenEvery > 0 and now - (Round.lastPen or now) >= cfg.GoldenPenEvery then

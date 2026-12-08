@@ -153,7 +153,7 @@ end
 local timerPill, phaseLabel, timeLabel, scoreRow
 local scoreEntries = {}
 
-local PHASE_NAMES = { lobby = "NEXT ROUND", countdown = "GET READY", round = "ROUND", results = "RESULTS" }
+local PHASE_NAMES = { lobby = "ROUND STARTS IN", countdown = "GET READY", round = "ROUND", results = "RESULTS" }
 
 local function buildTop()
 	local inset = GuiService:GetGuiInset()
@@ -164,7 +164,7 @@ local function buildTop()
 		Size = UDim2.fromOffset(200, 58),
 	}, gui)
 	gradient(timerPill, Color3.fromRGB(255, 255, 255), Color3.fromRGB(190, 190, 215))
-	phaseLabel = text({ Size = UDim2.new(1, -16, 0.34, 0), Position = UDim2.new(0, 8, 0, 4), Font = TITLE, Text = "NEXT ROUND", TextColor3 = C.gold }, timerPill)
+	phaseLabel = text({ Size = UDim2.new(1, -16, 0.34, 0), Position = UDim2.new(0, 8, 0, 4), Font = TITLE, Text = "ROUND STARTS IN", TextColor3 = C.gold }, timerPill)
 	timeLabel = text({ Size = UDim2.new(1, -16, 0.58, 0), Position = UDim2.new(0, 8, 0.38, 0), Font = TITLE, Text = "0:00" }, timerPill)
 	scoreRow = new("Frame", {
 		Name = "Scores",
@@ -949,7 +949,7 @@ function Ui.update(dt)
 	end
 	local left = phaseEnd - workspace:GetServerTimeNow()
 	timeLabel.Text = fmtTime(left)
-	phaseLabel.Text = finale and "FINALE x2" or (PHASE_NAMES[phase] or "")
+	phaseLabel.Text = finale and "FINAL RUSH x2" or (PHASE_NAMES[phase] or "")
 	if finale then
 		local k = 0.5 + 0.5 * math.sin(now * 8)
 		timerPill.BackgroundColor3 = C.finale:Lerp(C.panel, k * 0.6)

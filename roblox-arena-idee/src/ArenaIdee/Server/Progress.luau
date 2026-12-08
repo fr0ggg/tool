@@ -186,6 +186,9 @@ function Progress.discover(ps, id, label)
 	ps.data.count = ps.data.count + 1
 	local gain = G.Config.CoinsPerDiscovery or 5
 	Progress.addCoins(ps, gain)
+	if G.Round and G.Round.phase == "round" and G.Round.award then
+		G.Round.award(ps, G.Config.PointsFirstDiscovery or 50, "NEW IDEA")
+	end
 	if isReal(ps) then
 		notify(ps, "New in your Diary: " .. tostring(label or id) .. "  +" .. gain .. " coins", "good")
 		if G.Remotes.Event then

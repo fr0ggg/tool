@@ -104,5 +104,14 @@ appena lasciata), `power` (potere usato da poco). Client: `Fx2` "combo". Test: `
 (35/44 scattano nel sim; le altre sono creature che si allontanano subito o la leggenda, che il test non crea).
 Non provato in Studio.
 
+## Ritenzione (piano dell'altra sessione, 15 punti) — stato
+- 1-3 [fatto in sim]: lobby 15 s, turno 180 s, FINAL RUSH ultimi 30 s (punti x2, ispirazione x2, ricariche armi a metà),
+  podio 8 s; punti: KO 100, idea nemica distrutta 25 (`Config.PointsObject`), parola mai usata 50 (`PointsFirstDiscovery`);
+  rinascita 3 s + 2 s di protezione; parola nuova nel turno +20% danni, ripetuta -25% a volta (min 50%);
+  chi vola prende x2 dai raggi; il parser non restituisce mai "niente" se c'è testo (diventa Mystery Idea).
+  Scelte diverse dal piano (decisioni del critico già prese): niente attesa fissa di 6 s tra le idee (c'è
+  l'Ispirazione); il ciclo degli elementi resta acqua>fuoco>ghiaccio>fulmine>acqua.
+  Lo scatto (Dash) resta per tutti (non sbloccato al livello 5) per non indebolire i nuovi.
+
 ## Prossimo passo
 Più combo per categoria; comportamento per categoria per ogni oggetto; rifinitura (bilanciamento firme, più firme per voci popolari).

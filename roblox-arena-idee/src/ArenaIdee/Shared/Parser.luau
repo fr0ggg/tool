@@ -233,8 +233,13 @@ function Parser.parse(text)
 	local tokens = Normalize.tokens(text)
 	local result = { ok = false, mods = {}, count = 0, unknown = {}, ult = false }
 	if #tokens == 0 then
-		result.reason = "vuoto"
-		return result
+		-- solo parole vuote o simboli ("the", "!!!"): diventa comunque un'idea misteriosa
+		local raw = string.gsub(string.lower(tostring(text or "")), "%s+", "")
+		if raw == "" then
+			result.reason = "vuoto"
+			return result
+		end
+		tokens = { string.sub(raw, 1, 20) }
 	end
 	if #tokens > 8 then
 		local cut = {}
