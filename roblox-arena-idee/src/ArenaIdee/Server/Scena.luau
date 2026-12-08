@@ -53,6 +53,7 @@
 	             S.boom(u, pos, raggio, danno, opts)                    esplosione (con effetto)
 	             S.status(bersaglio, "stun"/"freeze"/"burn"/"slow"/"sleep"/"confuse"..., secondi)
 	             S.shoot(u, { pos, vel, dmg, radius, gravity, visual, fx, onHit })  proiettile
+	  cavalcare  S.ride(u, part_o_modello, secondi) il giocatore sta sopra la cosa che si muove   S.unride(u)
 	  creature   S.hold(me, secondi) ferma una creatura durante una mossa   S.release(me)
 	  alleati    S.summon(u, item, { pos, hp, dmg, speed, atk, life, scale, model, rec })  ritorna l'alleato
 	  avviso     S.warn(pos, raggio, secondi, colore)   S.mul(item) moltiplicatore dei modificatori (danni base x S.mul)
@@ -799,6 +800,39 @@ end
 ---------------------------------------------------------------------
 -- alleati
 ---------------------------------------------------------------------
+-- fa stare un giocatore (o un bot) in piedi sopra una cosa che si muove per "secs" secondi.
+-- obj = Part o Model (con PrimaryPart). Per i giocatori lo fa il client (Motion "ride").
+function S.ride(u, obj, secs)
+	if not (u and u.alive and obj) then
+		return
+	end
+	secs = math.clamp(secs or 3, 0.2, 8)
+	if S.realPlayer(u) then
+		G.motion(u, "ride", obj, secs)
+		return
+	end
+	local part = obj
+	if obj:IsA("Model") then
+		part = obj.PrimaryPart
+	end
+	if not (part and u.root) then
+		return
+	end
+	local t0 = G.now()
+	G.step(function()
+		if not (u.alive and part.Parent and u.root) or G.now() - t0 > secs then
+			return false
+		end
+		u.root.CFrame = CFrame.new(part.Position + Vector3.new(0, part.Size.Y / 2 + 3, 0))
+		return true
+	end, "ride")
+end
+function S.unride(u)
+	if S.realPlayer(u) then
+		G.motion(u, "ride", nil, 0)
+	end
+end
+
 -- tiene ferma una creatura durante una mossa (velocita' 0, niente attacchi normali); S.release la rimette com'era
 function S.hold(me, secs)
 	if not me or me.heldBy then

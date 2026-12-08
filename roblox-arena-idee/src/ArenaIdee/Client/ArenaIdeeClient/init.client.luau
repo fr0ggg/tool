@@ -553,6 +553,17 @@ R.Motion.OnClientEvent:Connect(function(kind, a, b)
 	elseif kind == "freeze" then
 		motion.freezeUntil = now + (tonumber(a) or 2)
 		hrp.Anchored = true
+	elseif kind == "ride" then
+		-- stai in piedi sopra una cosa che si muove (mosse firma: asteroide, onda, slitta...)
+		local part = a
+		if typeof(part) == "Instance" and part:IsA("Model") then
+			part = part.PrimaryPart
+		end
+		if typeof(part) == "Instance" and part:IsA("BasePart") then
+			motion.ride = { part = part, untilT = now + math.clamp(tonumber(b) or 3, 0.2, 8) }
+		else
+			motion.ride = nil
+		end
 	end
 end)
 
@@ -574,6 +585,22 @@ local function stepMotion(dt)
 	end
 	if char:GetAttribute("Riding") then
 		return
+	end
+	if motion.ride then
+		local r = motion.ride
+		if now >= r.untilT or not r.part.Parent then
+			motion.ride = nil
+		else
+			local p = r.part.Position + Vector3.new(0, r.part.Size.Y / 2 + 3, 0)
+			local look = hrp.CFrame.LookVector
+			local flat = Vector3.new(look.X, 0, look.Z)
+			if flat.Magnitude < 0.01 then
+				flat = Vector3.new(0, 0, -1)
+			end
+			hrp.CFrame = CFrame.lookAt(p, p + flat.Unit)
+			hrp.AssemblyLinearVelocity = Vector3.new()
+			return
+		end
 	end
 	local v = hrp.AssemblyLinearVelocity
 	if motion.drive then

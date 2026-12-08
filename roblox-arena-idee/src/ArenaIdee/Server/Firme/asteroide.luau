@@ -107,14 +107,9 @@ return function(G, S)
 					S.sweep(u, last, p, 3, 5 * k, { fx = item.fx, knock = 35, bag = rec }, seen)
 					last = p
 					-- tu stai in piedi sopra la roccia
-					if u.alive and t >= nextPush then
-						nextPush = t + 0.1
-						local want = path(math.min(SURF + SLAM, t + 0.12)) + UP * 2.5
-						local v = (want - G.pos(u)) / 0.12
-						if v.Magnitude > 140 then
-							v = v.Unit * 140
-						end
-						G.motion(u, "dash", v, 0.15)
+					if u.alive and nextPush >= 0 then
+						nextPush = -1
+						S.ride(u, rock, SURF + SLAM)
 					end
 				end, function()
 					-- 3) schianto: cratere e rimbalzo
@@ -126,6 +121,7 @@ return function(G, S)
 					S.shake(tgt, 2.5)
 					S.show("label", tgt + UP * 6, { tx = "CRATERE!", c = FIRE })
 					if u.alive then
+						S.unride(u)
 						G.motion(u, "impulse", UP * 45 - fwd * 18)
 					end
 					-- 4) schegge luminose: ognuna col suo avviso
