@@ -264,6 +264,7 @@ if (ALL) {
   guard(() => B.call(Round.get('startRound')));
   Round.set('phaseEnd', 1e12);
   const SIGS = flag('--sigs');
+  const BH = flag('--bh'); // comportamenti unici (Server/Behaviors): conta chi ha fatto la sua mossa
   const sigTable = SIGS && g('Signatures') ? g('Signatures').get('SIG') : null;
   const items = g('Archivio').get('Items').arr.filter((e) => (!CAT || String(e.get('cat')).includes(CAT)) && (!sigTable || sigTable.get(e.get('id')) !== undefined) && (!ONLYSET || ONLYSET.includes(String(e.get('id')))));
   const list = items.slice(FROM, FROM + LIMIT);
@@ -293,7 +294,7 @@ if (ALL) {
       walk(DT);
       if (i % 6 === 0) guard(() => {
         let aim;
-        if (SIGS) {
+        if (SIGS || BH) {
           // un bot fermo 14 studs davanti, e si mira a lui
           const me = ps.get('unit');
           const bot = g('units').arr.find((o) => o instanceof LuaTable && o.get('alive') && o.get('isFighter') && o !== me);
@@ -335,6 +336,15 @@ if (ALL) {
     const us = g('Signatures').get('uses');
     console.log('effetti: ' + [...tally.fx].map(([a, b]) => a + 'x' + b).join(' '));
     console.log('usi armi: ' + list.map((e) => e.get('id')).filter((id) => us.get(id)).map((id) => id + ' ' + us.get(id)).join(', '));
+  }
+  if (BH && g('Behaviors')) {
+    const Bh = g('Behaviors');
+    const fired = Bh.get('fired'), st = Bh.get('stats'), acts = Bh.get('acts');
+    const yes = [], no = [];
+    for (const e of list) { const id = e.get('id'); if ((fired && fired.get(id)) || (st && st.get(id))) yes.push(id); else no.push(id + '(' + e.get('k') + ')'); }
+    console.log(`COMPORTAMENTI: dati per ${Bh.get('count')} voci; mossa partita per ${yes.length}/${list.length}`);
+    console.log('azioni: ' + [...acts.hash].map(([a, b]) => a + 'x' + b).join(' '));
+    console.log(`senza mossa (${no.length}): ${no.slice(0, 60).join(', ')}`);
   }
   const warns = B.out.warns.filter((w) => String(w).includes('[ArenaIdee]'));
   const wcount = new Map();

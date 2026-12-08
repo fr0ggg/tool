@@ -97,8 +97,9 @@ Projectiles.init(G)
 Npc.init(G)
 Ultimates.init(G)
 Arena.build(G)
--- moduli facoltativi (se ci sono): aspetto dei modificatori, firme, mossa finale, progressi
-for _, name in ipairs({ "ModVisual", "Signatures", "Progress", "Finisher", "Legends", "Combos" }) do
+-- moduli facoltativi (se ci sono): aspetto dei modificatori, firme, mossa finale, progressi,
+-- comportamenti unici per voce (Behaviors + Shared/Comportamenti) e combinazioni (Combos)
+for _, name in ipairs({ "ModVisual", "Signatures", "Progress", "Finisher", "Legends", "Behaviors", "Combos" }) do
 	local m = serverFolder:FindFirstChild(name)
 	if m then
 		local ok, mod = pcall(require, m)

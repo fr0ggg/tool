@@ -50,6 +50,7 @@ local Anim = require(script:WaitForChild("Anim"))
 local Juice = safeRequire(script:FindFirstChild("Juice"), "Juice")
 local Fx = safeRequire(script:FindFirstChild("Fx"), "Fx") or { init = function() end, play = function() end }
 local Fx2 = safeRequire(script:FindFirstChild("Fx2"), "Fx2")
+local Fx3 = safeRequire(script:FindFirstChild("Fx3"), "Fx3") -- suoni dei comportamenti, popup COMBO!
 local Suoni = safeRequire(shared:FindFirstChild("Suoni"), "Suoni") or {}
 local Parser = safeRequire(shared:FindFirstChild("Parser"), "Parser")
 local Costo = safeRequire(shared:FindFirstChild("Costo"), "Costo")
@@ -351,6 +352,9 @@ Fx.init({ player = player, config = Config, folder = fxFolder })
 if Fx2 then
 	Fx2.init({ juice = Juice, folder = fxFolder })
 end
+if Fx3 then
+	Fx3.init({ juice = Juice, folder = fxFolder, suoni = Suoni })
+end
 Anim.init()
 
 -- suoni e scossoni per gli effetti "vecchi" (Fx.luau non ne ha)
@@ -385,6 +389,9 @@ R.Fx.OnClientEvent:Connect(function(name, data)
 		Anim.use(data.model, data.kind, data.style)
 	end
 	if Fx2 and Fx2.play(name, data) then
+		return
+	end
+	if Fx3 and Fx3.play(name, data) then
 		return
 	end
 	Fx.play(name, data)
