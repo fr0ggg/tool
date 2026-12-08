@@ -365,6 +365,7 @@ T.tBrace = {
 	W = { -8, 10, 0 }, N = { -10, 0, 0 },
 	RS = { 100, 30, 0 }, RE = { 80, 0, 0 }, LS = { 10, 0, -14 }, LE = { 20, 0, 0 },
 	RH = { -14, 0, 6 }, RK = { -10, 0, 0 }, LH = { 20, 0, -6 }, LK = { -24, 0, 0 },
+	Off = { 0, 0.15, 0 },
 }
 
 -- sbattuto da una parte...
@@ -372,6 +373,7 @@ T.tJugL = {
 	W = { 10, 30, 14 }, N = { 10, 20, 10 },
 	RS = { 40, 0, 60 }, RE = { 30, 0, 0 }, LS = { -20, 0, -80 }, LE = { 30, 0, 0 },
 	RH = { 20, 0, 10 }, RK = { -30, 0, 0 }, LH = { -10, 0, -14 }, LK = { -20, 0, 0 },
+	Off = { 0, 0.08, 0 },
 }
 
 -- ...e dall'altra
@@ -379,6 +381,7 @@ T.tJugR = {
 	W = { 10, -30, -14 }, N = { 10, -20, -10 },
 	LS = { 40, 0, -60 }, LE = { 30, 0, 0 }, RS = { -20, 0, 80 }, RE = { 30, 0, 0 },
 	LH = { 20, 0, -10 }, LK = { -30, 0, 0 }, RH = { -10, 0, 14 }, RK = { -20, 0, 0 },
+	Off = { 0, 0.08, 0 },
 }
 
 -- la croce: petto indietro, braccia spalancate
@@ -728,10 +731,10 @@ local cam2 = {
 	{ t = 7.27, pos = { -9.0, 1.0, 8.0 }, follow = "A", lo = { 0, 0.2, 0 }, fov = 48, e = "hold" },
 	{ t = 7.90, pos = { -8.0, 1.2, 8.6 }, follow = "A", lo = { 0, 0.1, 0 }, fov = 42, e = "quadOut" },
 	-- di spalle, con la X incisa davanti
-	{ t = 7.92, pos = { 5.0, 9.0, 15 }, look = { 0, 1.0, -8 }, fov = 50, e = "hold" },
-	{ t = 8.90, pos = { 4.2, 8.2, 16 }, look = { 0, 1.2, -8 }, fov = 46, e = "sineInOut" },
-	{ t = B.release, pos = { 4.0, 8.0, 16.4 }, look = { 0, 1.4, -7 }, fov = 46 },
-	{ t = B.finish, pos = { 4.0, 8.0, 16.4 }, look = { 0, 1.4, -7 }, fov = 46 },
+	{ t = 7.92, pos = { 9.5, 11, 13 }, look = { -0.5, 0.8, -7 }, fov = 50, e = "hold" },
+	{ t = 8.90, pos = { 8.6, 10.2, 14 }, look = { -0.5, 1.0, -7 }, fov = 46, e = "sineInOut" },
+	{ t = B.release, pos = { 8.4, 10, 14.4 }, look = { -0.5, 1.2, -6.5 }, fov = 46 },
+	{ t = B.finish, pos = { 8.4, 10, 14.4 }, look = { -0.5, 1.2, -6.5 }, fov = 46 },
 }
 for i = 1, #cam2 do
 	table.insert(cam, cam2[i])

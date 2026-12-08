@@ -126,7 +126,7 @@ A.fingerUp = {
 	RS = { 128, 14, 0 }, RE = { 8, 0, 0 }, G = { -30, 0, 0 },
 	LS = { -6, 0, -8 }, LE = { 14, 0, 0 },
 	RH = { 4, 0, 5 }, RK = { -4, 0, 0 }, LH = { -4, 0, -5 }, LK = { -4, 0, 0 },
-	Off = { 0, 0.1, 0 },
+	Off = { 0, 0.06, 0 },
 }
 
 -- ... e la mano scende dritta
@@ -135,7 +135,7 @@ A.fingerDown = {
 	RS = { 62, 14, 0 }, RE = { 6, 0, 0 }, G = { -30, 0, 0 },
 	LS = { -6, 0, -8 }, LE = { 14, 0, 0 },
 	RH = { 4, 0, 5 }, RK = { -4, 0, 0 }, LH = { -4, 0, -5 }, LK = { -4, 0, 0 },
-	Off = { 0, 0.1, 0 },
+	Off = { 0, 0.06, 0 },
 }
 
 -- il braccio entra nello squarcio
@@ -162,7 +162,7 @@ A.easy = {
 	RS = { 6, 0, 12 }, RE = { 10, 0, 0 }, G = { -35, -1, -12 },
 	LS = { 0, 0, -8 }, LE = { 12, 0, 0 },
 	RH = { 2, 0, 6 }, RK = { -4, 0, 0 }, LH = { -4, 0, -6 }, LK = { -4, 0, 0 },
-	Off = { 0, 0.1, 0 },
+	Off = { 0, 0.07, 0 },
 }
 
 -- taglio a distanza 1: caricamento sopra la spalla destra, senza fretta
@@ -180,7 +180,7 @@ A.farCut1 = {
 	RS = { 42, 58, 0 }, RE = { 10, 0, 0 }, G = { -43, -64, 66 },
 	LS = { -14, 0, -16 }, LE = { 18, 0, 0 },
 	RH = { 12, 0, 7 }, RK = { -14, 0, 0 }, LH = { -8, 0, -7 }, LK = { -8, 0, 0 },
-	Off = { 0, 0.07, 0 },
+	Off = { 0, 0.1, 0 },
 }
 
 -- taglio a distanza 2: braccio raccolto a sinistra
@@ -198,7 +198,7 @@ A.farCut2 = {
 	RS = { 84, -30, 10 }, RE = { 6, 0, 0 }, G = { -87, 68, 23 },
 	LS = { -18, 0, -20 }, LE = { 20, 0, 0 },
 	RH = { 6, 0, 8 }, RK = { -8, 0, 0 }, LH = { -8, 0, -8 }, LK = { -10, 0, 0 },
-	Off = { 0, 0.08, 0 },
+	Off = { 0, 0.11, 0 },
 }
 
 -- a meta' del rovescio: lama dritta davanti (cosi' la spazzata passa da li')
@@ -207,7 +207,7 @@ A.farMid2 = {
 	RS = { 88, 30, 0 }, RE = { 30, 0, 0 }, G = { -52, -126, -136 },
 	LS = { -14, 0, -16 }, LE = { 18, 0, 0 },
 	RH = { 6, 0, 8 }, RK = { -8, 0, 0 }, LH = { -8, 0, -8 }, LK = { -10, 0, 0 },
-	Off = { 0, 0.08, 0 },
+	Off = { 0, 0.11, 0 },
 }
 
 -- la lama si alza un attimo prima del colpetto che apre la porta
@@ -216,7 +216,7 @@ A.doorWind = {
 	RS = { 112, 6, 4 }, RE = { 30, 0, 0 }, G = { -83, -154, 160 },
 	LS = { -8, 0, -10 }, LE = { 14, 0, 0 },
 	RH = { 4, 0, 6 }, RK = { -6, 0, 0 }, LH = { -4, 0, -6 }, LK = { -4, 0, 0 },
-	Off = { 0, 0.1, 0 },
+	Off = { 0, 0.07, 0 },
 }
 
 -- colpetto verticale che apre una porta
@@ -234,7 +234,7 @@ A.walkA = {
 	RS = { -12, 0, 10 }, RE = { 14, 0, 0 }, G = { -19, -20, -10 },
 	LS = { 16, 0, -8 }, LE = { 18, 0, 0 },
 	RH = { 28, 0, 4 }, RK = { -14, 0, 0 }, LH = { -22, 0, -4 }, LK = { -26, 0, 0 },
-	Off = { 0, 0.03, 0 },
+	Off = { 0, -0.01, 0 },
 }
 
 A.walkB = {
@@ -242,7 +242,7 @@ A.walkB = {
 	RS = { 10, 0, 10 }, RE = { 16, 0, 0 }, G = { -40, 0, -10 },
 	LS = { -14, 0, -8 }, LE = { 14, 0, 0 },
 	RH = { -22, 0, 4 }, RK = { -26, 0, 0 }, LH = { 28, 0, -4 }, LK = { -14, 0, 0 },
-	Off = { 0, 0.03, 0 },
+	Off = { 0, -0.01, 0 },
 }
 
 -- affondo: caricamento (pugno al fianco, lama puntata)
@@ -261,7 +261,7 @@ A.thrust = {
 	LS = { -40, 0, -24 }, LE = { 24, 0, 0 },
 	RH = { 56, 0, 4 }, RK = { -58, 0, 0 }, RA = { 6, 0, 0 },
 	LH = { -34, 0, -4 }, LK = { -6, 0, 0 }, LA = { 20, 0, 0 },
-	Off = { 0, -0.2, 0 },
+	Off = { 0, -0.17, 0 },
 }
 
 -- ritira la lama e arretra
@@ -288,7 +288,7 @@ A.fallCut = {
 	LS = { -30, 0, -30 }, LE = { 30, 0, 0 },
 	RH = { 92, 0, 10 }, RK = { -116, 0, 0 }, RA = { 26, 0, 0 },
 	LH = { 24, 0, -14 }, LK = { -96, 0, 0 }, LA = { 20, 0, 0 },
-	Off = { 0, -0.5, 0 },
+	Off = { 0, -0.57, 0 },
 }
 
 -- comando: la mano sinistra si apre verso gli squarci
@@ -342,7 +342,7 @@ A.stowWind = {
 	RS = { 56, 34, 0 }, RE = { 100, 0, 0 }, G = { 5, -70, 171 },
 	LS = { 0, 0, -10 }, LE = { 14, 0, 0 },
 	RH = { 2, 0, 7 }, RK = { -4, 0, 0 }, LH = { -4, 0, -7 }, LK = { -4, 0, 0 },
-	Off = { 0, 0.1, 0 },
+	Off = { 0, 0.07, 0 },
 }
 
 -- ... poi la spinge dentro
@@ -351,7 +351,7 @@ A.stow = {
 	RS = { 80, -60, 0 }, RE = { 6, 0, 0 }, G = { -68, -83, 82 },
 	LS = { 0, 0, -10 }, LE = { 14, 0, 0 },
 	RH = { 2, 0, 7 }, RK = { -4, 0, 0 }, LH = { -4, 0, -7 }, LK = { -4, 0, 0 },
-	Off = { 0, 0.1, 0 },
+	Off = { 0, 0.07, 0 },
 }
 
 -- fine: mani vuote, sguardo basso
@@ -360,7 +360,7 @@ A.empty = {
 	RS = { 0, 0, 8 }, RE = { 14, 0, 0 }, G = { -40, 0, 0 },
 	LS = { 0, 0, -8 }, LE = { 14, 0, 0 },
 	RH = { 0, 0, 5 }, RK = { -2, 0, 0 }, LH = { 0, 0, -5 }, LK = { -2, 0, 0 },
-	Off = { 0, 0.1, 0 },
+	Off = { 0, 0.02, 0 },
 }
 
 -- BERSAGLIO ---------------------------------------------------------
@@ -409,7 +409,7 @@ T.dragA = {
 	W = { 22, 0, 0 }, N = { 20, 0, 0 },
 	RS = { 96, 0, 20 }, RE = { 20, 0, 0 }, LS = { 84, 0, -26 }, LE = { 30, 0, 0 },
 	RH = { 50, 0, 8 }, RK = { -30, 0, 0 }, LH = { 30, 0, -8 }, LK = { -50, 0, 0 },
-	Off = { 0, -0.1, 0 },
+	Off = { 0, 0, 0 },
 }
 
 -- ... strattonato di lato
@@ -417,7 +417,7 @@ T.dragB = {
 	W = { -14, 34, 10 }, N = { 10, -30, 0 },
 	RS = { 30, 0, 96 }, RE = { 10, 0, 0 }, LS = { 60, 0, -30 }, LE = { 70, 0, 0 },
 	RH = { 30, 0, 22 }, RK = { -50, 0, 0 }, LH = { -16, 0, -8 }, LK = { -30, 0, 0 },
-	Off = { 0, -0.05, 0 },
+	Off = { 0, 0, 0 },
 }
 
 -- risucchiato: braccia e testa verso il buco nero, gambe che penzolano
@@ -832,31 +832,31 @@ Seq.above = {
 	{
 		n = 2, bg = "black", fig = "white",
 		streaks = { { 0, -0.1, 84, 3.8, 0.045, "white" } },
-		cam = { dx = 0, dy = -0.35, zoom = 1.1, roll = 0 },
+		cam = { dx = 0, dy = -0.2, zoom = 1.1, roll = 0 },
 	},
 	{
 		n = 2, bg = "white", fig = "black",
 		rects = { half(84, -1, "black", 0.012) },
 		streaks = { { 0, 0, 84, 4.2, 0.005, "edge" } },
-		cam = { dx = 0.1, dy = 0.45, zoom = 1.18, roll = 2 },
+		cam = { dx = 0.1, dy = 0.25, zoom = 1.18, roll = 2 },
 	},
 	{
 		n = 4, bg = "white", fig = "black", boil = 1.4,
 		lines = { angle = 84, n = 36, seed = 9, w = 0.005, col = "black", gap = 0.12, len = 1.4 },
 		cracks = { n = 7, seed = 5, len = 0.42, w = 0.009, col = "black", r0 = 0.04 },
 		hatch = { { -0.5, 0.38, 0.5, 0.18, 10, 10, 4, "black", 0.004 }, { 0.5, 0.38, 0.5, 0.18, -10, 10, 8, "black", 0.004 } },
-		cam = { dx = -0.15, dy = 0.6, zoom = 1.2, roll = -3 },
+		cam = { dx = -0.15, dy = 0.3, zoom = 1.2, roll = -3 },
 	},
 	{
 		n = 1, bg = "black", fig = "white", out = "edge",
 		rings = { { 0, 0.1, 0.22, 0.006, "white" } },
 		blobs = { { 0, 0, 0.045, "white" } },
-		cam = { dx = 0.12, dy = 0.4, zoom = 1.16, roll = 2 },
+		cam = { dx = 0.12, dy = 0.22, zoom = 1.16, roll = 2 },
 	},
 	{
 		n = 3, bg = "white", fig = "black",
 		rays = { n = 50, seed = 6, r0 = 0.3, r1 = 1.8, w = 0.006, col = "black" },
-		cam = { dx = -0.06, dy = 0.2, zoom = 1.08, roll = -1 },
+		cam = { dx = -0.06, dy = 0.12, zoom = 1.08, roll = -1 },
 	},
 	{ n = 2, bg = "tone", flash = { "edge", 0.16 } },
 }
@@ -888,44 +888,44 @@ Seq.hole = {
 	{
 		n = 2, bg = "white", fig = "black",
 		rays = { n = 44, seed = 11, r0 = 0.36, r1 = 1.9, w = 0.007, col = "black" },
-		rings = { { 0, -0.04, 0.2, 0.016, "black" } },
-		cam = { dx = 0, dy = 0, zoom = 1.08, roll = 0 },
+		rings = { { 0, -0.16, 0.2, 0.016, "black" } },
+		cam = { dx = 0, dy = 0, zoom = 1.0, roll = 0 },
 	},
 	{
 		n = 3, bg = "black", fig = "white", boil = 1.0,
 		rings = {
-			{ 0, -0.04, 0.24, 0.010, "white" }, { 0, -0.04, 0.36, 0.005, "white", 30, 210 },
-			{ 0, -0.04, 0.50, 0.004, "edge", 200, 330 }, { 0, -0.04, 0.66, 0.003, "white", -40, 80 },
+			{ 0, -0.16, 0.24, 0.010, "white" }, { 0, -0.16, 0.36, 0.005, "white", 30, 210 },
+			{ 0, -0.16, 0.50, 0.004, "edge", 200, 330 }, { 0, -0.16, 0.66, 0.003, "white", -40, 80 },
 		},
-		cam = { dx = 0.1, dy = -0.1, zoom = 1.14, roll = 3 },
+		cam = { dx = 0.1, dy = -0.1, zoom = 1.03, roll = 3 },
 	},
 	{
 		-- tavola: cerchi a penna e retino, bianco puro
 		n = 4, bg = "white", fig = "black", boil = 1.5,
 		rings = {
-			{ 0, -0.04, 0.22, 0.014, "black" }, { 0, -0.04, 0.33, 0.008, "black", 100, 330 },
-			{ 0, -0.04, 0.47, 0.005, "black", -60, 150 }, { 0, -0.04, 0.62, 0.003, "black", 160, 400 },
+			{ 0, -0.16, 0.22, 0.014, "black" }, { 0, -0.16, 0.33, 0.008, "black", 100, 330 },
+			{ 0, -0.16, 0.47, 0.005, "black", -60, 150 }, { 0, -0.16, 0.62, 0.003, "black", 160, 400 },
 		},
 		dots = { { -0.66, 0.22, 0.5, 0.5, 180, 0.05, 0.014, "black" }, { 0.66, -0.22, 0.5, 0.5, 0, 0.05, 0.014, "black" } },
 		hatch = { { 0, 0.42, 1.2, 0.12, 0, 8, 12, "black", 0.004 } },
-		cam = { dx = -0.1, dy = 0.1, zoom = 1.2, roll = -4 },
+		cam = { dx = -0.1, dy = 0.1, zoom = 1.06, roll = -4 },
 	},
 	{
 		n = 2, bg = "black", fig = "white",
 		rays = { n = 70, seed = 12, r0 = 0.27, r1 = 1.9, w = 0.005, col = "white" },
 		blobs = { { 0.34, -0.3, 0.012, "white" }, { -0.4, 0.16, 0.009, "white" }, { 0.2, 0.36, 0.007, "white" } },
-		cam = { dx = 0.06, dy = -0.06, zoom = 1.26, roll = 5 },
+		cam = { dx = 0.06, dy = -0.06, zoom = 1.08, roll = 5 },
 	},
 	{
 		n = 4, bg = "white", fig = "black", boil = 1.4,
 		cracks = { n = 9, seed = 13, len = 0.55, w = 0.010, col = "black", r0 = 0.23 },
-		rings = { { 0, -0.04, 0.2, 0.02, "black" }, { 0, -0.04, 0.78, 0.003, "black", 20, 140 } },
-		cam = { dx = -0.06, dy = 0.06, zoom = 1.3, roll = -6 },
+		rings = { { 0, -0.16, 0.2, 0.02, "black" }, { 0, -0.16, 0.78, 0.003, "black", 20, 140 } },
+		cam = { dx = -0.06, dy = 0.06, zoom = 1.1, roll = -6 },
 	},
 	{
 		n = 2, bg = "black", fig = "white", out = "edge",
-		rings = { { 0, -0.04, 0.3, 0.006, "edge" }, { 0, -0.04, 0.18, 0.01, "white" } },
-		cam = { dx = 0, dy = 0, zoom = 1.2, roll = 3 },
+		rings = { { 0, -0.16, 0.3, 0.006, "edge" }, { 0, -0.16, 0.18, 0.01, "white" } },
+		cam = { dx = 0, dy = 0, zoom = 1.06, roll = 3 },
 	},
 	{ n = 3, bg = "tone", flash = { "dark", 0.45 } },
 }
@@ -963,36 +963,36 @@ Seq.split = {
 	{
 		-- il vuoto in mezzo al mondo: tenuto abbastanza da leggerlo
 		n = 6, bg = "white", fig = "black", boil = 1.3,
-		rects = { { 0, 0, 5, 0.46, 0, "black", 1 } },
-		hatch = { { -0.62, -0.36, 0.5, 0.16, 0, 8, 3, "black", 0.004 }, { 0.62, 0.36, 0.5, 0.16, 0, 8, 5, "black", 0.004 } },
-		streaks = { { 0, -0.236, 0, 5, 0.004, "white" }, { 0, 0.236, 0, 5, 0.004, "white" } },
-		glyph = { "虚", 0, 0, 0.4, 0, "white" },
-		cam = { dx = 0, dy = 0, zoom = 1.2, roll = 0 },
+		rects = { { 0, 0, 5, 0.36, 0, "black", 1 } },
+		hatch = { { -0.62, -0.32, 0.5, 0.16, 0, 8, 3, "black", 0.004 }, { 0.62, 0.32, 0.5, 0.16, 0, 8, 5, "black", 0.004 } },
+		streaks = { { 0, -0.186, 0, 5, 0.004, "edge" }, { 0, 0.186, 0, 5, 0.004, "edge" } },
+		glyph = { "虚", 0.62, 0, 0.32, 0, "white" },
+		cam = { dx = 0, dy = 0, zoom = 1.04, roll = 0 },
 	},
 	{
 		n = 1, bg = "black", fig = "white", out = "edge",
-		rects = { { 0, 0, 5, 0.46, 0, "white", 1 } },
-		glyph = { "虚", 0, 0, 0.42, 0, "black" },
-		cam = { dx = 0, dy = 0, zoom = 1.24, roll = 0 },
+		rects = { { 0, 0, 5, 0.36, 0, "white", 1 } },
+		glyph = { "虚", 0.62, 0, 0.33, 0, "black" },
+		cam = { dx = 0, dy = 0, zoom = 1.06, roll = 0 },
 	},
 	{
 		-- lo spazio si incrina come un vetro
 		n = 3, bg = "white", fig = "black", boil = 1.5,
 		cracks = { n = 11, seed = 31, len = 0.8, w = 0.012, col = "black", r0 = 0.05 },
 		rings = { { 0, 0, 0.12, 0.01, "black" } },
-		cam = { dx = 0.2, dy = 0.15, zoom = 1.24, roll = 2 },
+		cam = { dx = 0.2, dy = 0.15, zoom = 1.12, roll = 2 },
 	},
 	{
 		n = 3, bg = "black", fig = "white",
 		rects = shardList(7, 14, 0.14, 0.62, "white", 0.2),
 		rays = { n = 24, seed = 32, r0 = 0.5, r1 = 1.9, w = 0.004, col = "white" },
-		cam = { dx = -0.25, dy = -0.15, zoom = 1.3, roll = -3 },
+		cam = { dx = -0.25, dy = -0.15, zoom = 1.16, roll = -3 },
 	},
 	{
 		n = 3, bg = "white", fig = "black", boil = 1.2,
 		rects = shardList(11, 18, 0.3, 0.95, "black", 0.16),
 		rays = { n = 60, seed = 33, r0 = 0.6, r1 = 1.9, w = 0.005, col = "black" },
-		cam = { dx = 0.15, dy = 0.1, zoom = 1.2, roll = 2 },
+		cam = { dx = 0.15, dy = 0.1, zoom = 1.1, roll = 2 },
 	},
 	{ n = 2, bg = "tone", flash = { "white", 0.5 }, cam = { dx = -0.05, dy = 0, zoom = 1.08, roll = -1 } },
 	{ n = 3, bg = "tone", flash = { "white", 0.2 } },

@@ -863,14 +863,14 @@ function Scene.merge(ctx)
 		if rift then
 			rift.tweens = {}
 			rift.closing = true
-			rift.merge = { t = 0, dur = 0.3 + i * 0.035, from = rift.pos, to = to, grow = rift.grow }
-			tween(rift, "open", 0.5, 0.3, "quadIn")
+			rift.merge = { t = 0, dur = 0.22 + i * 0.03, from = rift.pos, to = to, grow = rift.grow }
+			tween(rift, "open", 0.5, 0.22, "quadIn")
 		end
 	end
 	local rng = ctx.rng
-	ctx.after(0.24, function()
+	ctx.after(0.16, function()
 		local hole = makeHole(ctx)
-		tween(hole, "r", move.HoleRadius * 0.62, 0.4, "backOut")
+		tween(hole, "r", move.HoleRadius * 0.62, 0.26, "backOut")
 		Vfx.light(ctx, to, WHITE, 5, 30, 0.4)
 	end)
 	st.holeStream = streams(ctx, {

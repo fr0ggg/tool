@@ -855,7 +855,7 @@ end
 -- (subito dopo l'impact frame) il terreno esplode
 function Scene.crater(ctx)
 	local pos = ctx.point(0, 0.05, 0)
-	ctx.state.crater = Vfx.crater(ctx, { pos = pos, radius = 5.6, count = 13, color = ctx.ground.color, material = ctx.ground.material })
+	ctx.state.crater = Vfx.crater(ctx, { pos = pos, radius = 5.0, count = 12, color = ctx.ground.color, material = ctx.ground.material })
 	Vfx.debris(ctx, { pos = pos, count = 32, power = 60, color = ctx.ground.color, material = ctx.ground.material, dur = 1.8 })
 	-- corona di cristalli di giada e di rocce
 	Vfx.spikes(ctx, {

@@ -181,7 +181,7 @@ A.mlSweepUp = {
 -- ... e cala di colpo: "giu'!"
 A.mlChop = {
 	Ro = { -14, 0, 0 }, W = { -22, 10, 0 }, N = { 16, -6, 0 },
-	RS = { 42, 10, 0 }, RE = { 6, 0, 0 }, G = { -21, -20, 12 },
+	RS = { 42, 10, 0 }, RE = { 6, 0, 0 }, G = { -18, -20, 12 },
 	LS = { -30, 0, -40 }, LE = { 30, 0, 0 },
 	RH = { 40, 0, 6 }, RK = { -60, 0, 0 }, RA = { 16, 0, 0 },
 	LH = { 20, 0, -6 }, LK = { -50, 0, 0 }, LA = { 20, 0, 0 },
@@ -223,7 +223,7 @@ A.mlClench = {
 
 -- la bacchetta dritta al cielo, il braccio sinistro largo
 A.mlRaise = {
-	W = { 10, 6, 0 }, N = { 22, -4, 0 },
+	W = { 10, 6, 0 }, N = { 4, -4, 0 },
 	RS = { 176, 0, 6 }, RE = { 4, 0, 0 }, G = { -80, 141, -135 },
 	LS = { -14, 0, -52 }, LE = { 12, 0, 0 },
 	RH = { 4, 0, 6 }, RK = { -4, 0, 0 }, LH = { -6, 0, -6 }, LK = { -8, 0, 0 },
@@ -232,7 +232,7 @@ A.mlRaise = {
 
 -- un respiro: tutto si inarca indietro
 A.mlRaiseHold = mix(A.mlRaise, {
-	W = { 18, 0, 0 }, N = { 26, 0, 0 },
+	W = { 18, 0, 0 }, N = { 2, 0, 0 },
 	RS = { 190, 0, 6 }, RE = { 10, 0, 0 }, G = { -69, 164, -164 },
 	LS = { -24, 0, -62 }, LE = { 8, 0, 0 },
 	RH = { 10, 0, 6 }, RK = { -12, 0, 0 }, LH = { -10, 0, -6 }, LK = { -6, 0, 0 },
@@ -241,7 +241,7 @@ A.mlRaiseHold = mix(A.mlRaise, {
 -- l'ultima battuta: giu', di colpo, fino a terra
 A.mlFinal = {
 	Ro = { -12, 0, 0 }, W = { -40, 0, 0 }, N = { 20, 0, 0 },
-	RS = { 50, 14, 0 }, RE = { 6, 0, 0 }, G = { -14, -11, 12 },
+	RS = { 50, 14, 0 }, RE = { 6, 0, 0 }, G = { -11, -10, 12 },
 	LS = { -64, 0, -34 }, LE = { 22, 0, 0 },
 	RH = { 64, 0, 8 }, RK = { -84, 0, 0 }, RA = { 20, 0, 0 },
 	LH = { 50, 0, -8 }, LK = { -80, 0, 0 }, LA = { 28, 0, 0 },
@@ -259,10 +259,10 @@ A.mlStand = mix(BACK_L, {
 -- inchino: la mano sinistra sul petto
 A.mlBow = {
 	Ro = { -14, 0, 0 }, W = { -30, 0, 0 }, N = { -26, 0, 0 },
-	RS = { -6, 0, 12 }, RE = { 8, 0, 0 }, G = { 48, -161, 25 },
+	RS = { -6, 0, 12 }, RE = { 8, 0, 0 }, G = { 31, -157, -26 },
 	LS = { 40, -36, 0 }, LE = { 112, 0, 0 },
 	RH = { 6, 0, 5 }, LH = { 6, 0, -5 },
-	Off = { 0, 0.06, 0 },
+	Off = { 0, 0.11, 0 },
 }
 
 -- la lama torna nel cerchio, a destra
@@ -541,8 +541,8 @@ local cam = {
 	{ t = 1.00, pos = { 0, 1.0, 1.6 }, look = { 0, 5.6, 13.6 }, fov = 56, e = "hold" },
 	{ t = 1.68, pos = { 0, 1.1, 0.6 }, look = { 0, 6.2, 13.6 }, fov = 58, e = "sineInOut" },
 	-- lungo la linea di tiro, attraverso i cerchi: il bersaglio in fondo
-	{ t = 1.70, pos = { 0, 9.5, 27.0 }, look = { 0, 2, 2 }, fov = 48, e = "hold" },
-	{ t = 2.02, pos = { 0, 9.0, 26.0 }, look = { 0, 2, 2 }, fov = 46, e = "quadIn" },
+	{ t = 1.70, pos = { -3.6, 9.5, 27.0 }, look = { -0.4, 2, 2 }, fov = 48, e = "hold" },
+	{ t = 2.02, pos = { -3.4, 9.0, 26.0 }, look = { -0.4, 2, 2 }, fov = 46, e = "quadIn" },
 	-- profilo del bersaglio sotto la raffica
 	{ t = 2.03, pos = { 10.5, 3.0, -2.4 }, look = { 0, 3.1, -2.8 }, fov = 42, e = "hold" },
 	{ t = 2.50, pos = { 10.5, 2.8, -3.4 }, look = { 0, 3.0, -3.6 }, fov = 42 },
@@ -595,21 +595,21 @@ local camTail = {
 	{ t = 6.25, pos = { 4.5, 0.8, 30.0 }, look = { 0, 16, 2 }, fov = 70, e = "hold" },
 	{ t = 6.58, pos = { 4.8, 0.8, 31.0 }, look = { 0, 18, 1 }, fov = 72, e = "sineInOut" },
 	-- campo lunghissimo di lato: la lama gigante scende, la gabbia sotto, il direttore a sinistra
-	{ t = 6.60, pos = { -26, 2.0, 16 }, look = { 0, 20, -3.9 }, fov = 70, e = "hold" },
-	{ t = 7.29, pos = { -24, 1.8, 15 }, look = { 0, 17, -3.9 }, fov = 70, e = "sineInOut" },
+	{ t = 6.60, pos = { -27, 2.0, 17 }, look = { 0, 16, -3.9 }, fov = 76, e = "hold" },
+	{ t = 7.29, pos = { -25, 1.8, 16 }, look = { 0, 14, -3.9 }, fov = 76, e = "sineInOut" },
 	-- l'ultima battuta
-	{ t = 7.30, pos = { -8.0, 2.0, 3.8 }, follow = "A", lo = { 0, 1.8, 0 }, fov = 48, e = "hold" },
-	{ t = 7.39, pos = { -8.0, 1.8, 3.6 }, follow = "A", lo = { 0, 0.9, 0 }, fov = 44 },
+	{ t = 7.30, pos = { 7.5, 2.2, 4.2 }, follow = "A", lo = { 0, 1.8, 0 }, fov = 48, e = "hold" },
+	{ t = 7.39, pos = { 7.5, 2.0, 4.0 }, follow = "A", lo = { 0, 0.9, 0 }, fov = 44 },
 	-- campo lungo in diagonale: la lama si pianta
-	{ t = 7.40, pos = { 30, 7, 22 }, look = { 0, 17, -3.9 }, fov = 66, e = "hold" },
-	{ t = 7.46, pos = { 30, 6, 22 }, look = { 0, 14, -3.9 }, fov = 66 },
-	{ t = 8.45, pos = { 33, 7.5, 24 }, look = { 0, 17, -3.9 }, fov = 62, e = "quadOut" },
+	{ t = 7.40, pos = { 14, 5, 34 }, look = { 0, 17, -3.9 }, fov = 66, e = "hold" },
+	{ t = 7.46, pos = { 14, 4.5, 34 }, look = { 0, 14, -3.9 }, fov = 66 },
+	{ t = 8.45, pos = { 15.5, 5.5, 37 }, look = { 0, 16, -3.9 }, fov = 62, e = "quadOut" },
 	-- spalle del direttore in primo piano, la lama si scioglie
 	{ t = 8.50, pos = { -5.5, 1.3, 23.5 }, look = { 0, 15, -3.9 }, fov = 62, e = "hold" },
 	{ t = 9.18, pos = { -5.0, 1.5, 23.0 }, look = { 0, 19, -3.9 }, fov = 58, e = "sineInOut" },
 	-- la gabbia si spegne, dall'alto del cratere
-	{ t = 9.20, pos = { 13.5, 5.5, 9.0 }, look = { 0, 1.5, -2.2 }, fov = 44, e = "hold" },
-	{ t = 9.53, pos = { 12.8, 5.2, 9.4 }, look = { 0, 1.5, -2.2 }, fov = 42 },
+	{ t = 9.20, pos = { 10, 12, 10 }, look = { 0, 0.5, -2.4 }, fov = 46, e = "hold" },
+	{ t = 9.53, pos = { 9.4, 11.4, 10.4 }, look = { 0, 0.5, -2.4 }, fov = 44 },
 	-- inchino
 	{ t = 9.55, pos = { 3.4, 3.0, 5.6 }, look = { 0, 3.0, 13.2 }, fov = 48, e = "hold" },
 	{ t = 9.93, pos = { 3.0, 3.0, 5.2 }, look = { 0, 2.9, 13.2 }, fov = 46, e = "sineInOut" },

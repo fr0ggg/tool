@@ -185,7 +185,7 @@ A.drawDown = mix(A.draw, {
 	RS = { 40, 0, 78 }, RE = { 8, 0, 0 },
 	LS = { 18, 16, -26 }, LE = { 60, 0, 0 },
 	G = { -50, -119, 105 },
-	Off = { 0, 0.08, 0 },
+	Off = { 0, 0.04, 0 },
 })
 
 -- primo passo scivolato: le braccia si aprono, la lama segue dietro

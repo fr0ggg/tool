@@ -795,7 +795,7 @@ local function scar(ctx)
 			local t = a * 5.5
 			local g = quartOut(Fx.clamp01(t / 0.1))
 			local len = math.max(SCAR_HALF * 2 * g, 0.2)
-			local cool = Fx.clamp01((t - 0.5) / 2.2)
+			local cool = Fx.clamp01((t - 0.6) / 3.6)
 			trench.Size = Vector3.new(2.6, 0.14, len)
 			core.Size = Vector3.new(math.max(1.2 * (1 - cool * 0.7), 0.05), 0.2, len * 0.98)
 			core.Transparency = cool * 0.55
@@ -814,8 +814,8 @@ local function scar(ctx)
 		for sgn = -1, 1, 2 do
 			local arm = d * sgn
 			Vfx.spikes(ctx, {
-				pos = centre + arm * 1.6, line = arm * (SCAR_HALF - 2.5), count = 7, radius = 1.3,
-				height = { 1.1, 3.0 }, width = 1.7, lean = 34, shape = "Wedge",
+				pos = centre + arm * 2.4, line = arm * (SCAR_HALF - 3.4), count = 6, radius = 1.9,
+				height = { 0.5, 1.5 }, width = 1.5, lean = 40, shape = "Wedge",
 				color = ctx.ground.color, material = ctx.ground.material,
 				rise = 0.1, hold = 5, fall = 0.4, stagger = 0.025,
 			})

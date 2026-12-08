@@ -31,7 +31,7 @@ local clamp01 = Fx.clamp01
 
 -- il tono freddo di tutta la mossa
 local COOL = { Brightness = -0.03, Contrast = 0.14, Saturation = -0.3, TintColor = Color3.fromRGB(214, 232, 255) }
-local NIGHT = { Brightness = -0.12, Contrast = 0.24, Saturation = -0.45, TintColor = Color3.fromRGB(170, 205, 255) }
+local NIGHT = { Brightness = -0.1, Contrast = 0.24, Saturation = -0.18, TintColor = Color3.fromRGB(188, 214, 255) }
 
 ---------------------------------------------------------------------
 -- aiuti locali
@@ -197,7 +197,7 @@ local function giantBlade(ctx, g)
 			sx = sx, sy = sy, z0 = z0, len = len, tr = tr, spin = spin,
 		}
 	end
-	slab(T, Wc, tipLen, bladeLen, edge, 0.2) -- piatto
+	slab(T, Wc, tipLen, bladeLen, edge, 0.05) -- piatto
 	slab(W * 0.3, T * 0.8, tipLen + 2, bladeLen - 2, hot, 0.25) -- costola di traverso
 	slab(T * 1.6, Wc * 0.36, tipLen - 3, bladeLen + 3, core, 0) -- anima bianca
 	slab(T * 2.2, W * 3.0, zGuard, guardLen, core, 0) -- guardia: larga e sottile
@@ -217,10 +217,10 @@ local function giantBlade(ctx, g)
 			h = h, z0 = z0, len = len, inner = inner, side = side, tr = tr,
 		}
 	end
-	wedge(Wc / 2, 0, tipLen, 0, 1, edge, 0.2) -- punta
-	wedge(Wc / 2, 0, tipLen, 0, -1, edge, 0.2)
-	wedge(flank, tipLen * 0.4, bladeLen + tipLen * 0.6, Wc / 2, 1, hot, 0.3) -- fianchi: il filo
-	wedge(flank, tipLen * 0.4, bladeLen + tipLen * 0.6, Wc / 2, -1, hot, 0.3)
+	wedge(Wc / 2, 0, tipLen, 0, 1, edge, 0.05) -- punta
+	wedge(Wc / 2, 0, tipLen, 0, -1, edge, 0.05)
+	wedge(flank, tipLen * 0.4, bladeLen + tipLen * 0.6, Wc / 2, 1, core, 0.1) -- fianchi: il filo
+	wedge(flank, tipLen * 0.4, bladeLen + tipLen * 0.6, Wc / 2, -1, core, 0.1)
 	local flip = CFrame.Angles(0, 0, pi)
 	-- asse locale: Z = su (verso il pomo), Y = larghezza (X dello stage)
 	local turn = CFrame.fromMatrix(Vector3.new(0, 0, 0), Vector3.new(0, 0, 1), Vector3.new(1, 0, 0))
