@@ -91,14 +91,25 @@ return function(G, S)
 					if not (me.alive and S.alive(rec)) then
 						return
 					end
-					-- ogni regalo mira dove si trova il nemico in quel momento (l'ultimo e' quello centrale)
-					local tp = t.alive and S.ground(G.pos(t)) or base
+					-- il regalo insegue il nemico per mezzo secondo, poi il punto si blocca (cerchio 0,6 s)
 					local off = (i == 3) and 0 or (i == 1 and -5 or 5)
-					local land = S.ground(tp + side * off)
-					S.warn(land, 4, 0.9, GOLD)
+					local function spotNow()
+						local tp = t.alive and S.ground(G.pos(t)) or base
+						return S.ground(tp + side * off)
+					end
+					local land = spotNow()
+					local locked = false
+					S.warn(land, 4, 0.5, GOLD)
 					local g = gift(WRAP[i], 1)
 					local from = G.pos(me) + UP * (me.height * 0.7)
-					S.anim(0.9, function(a)
+					S.anim(1.1, function(a)
+						if not locked then
+							land = spotNow()
+							if a >= 0.45 then
+								locked = true
+								S.warn(land, 4, 0.6, GOLD)
+							end
+						end
 						local p = from:Lerp(land + UP * 0.7, a) + UP * (10 * 4 * a * (1 - a))
 						putGift(g, CFrame.new(p) * CFrame.Angles(a * 6, a * 4, 0))
 					end, function()
@@ -146,12 +157,18 @@ return function(G, S)
 		S.say(model, "FIUUU! SLITTA!", SNOW, 1)
 		S.warn(drop, 6, 1.1, RED)
 		local sl = sleigh(item, 3)
+		local start0 = G.pos(t)
 		local dropped = false
 		S.anim(2.2, function(a)
 			local p = from:Lerp(to, a)
 			sl:put(S.face(p, d), a * 2)
 			if not dropped and a >= 0.5 then
 				dropped = true
+				-- il punto segue il nemico finche' il pacco non si stacca, poi si blocca (cerchio 0,6 s)
+				if t.alive and (G.pos(t) - start0).Magnitude < 25 then
+					drop = S.ground(G.pos(t))
+				end
+				S.warn(drop, 6, 0.6, RED)
 				local g = gift(RED, 2)
 				local start = p - UP
 				S.say(p + UP * 3, "UN REGALO PER TE!", GOLD, 1)
@@ -223,10 +240,10 @@ return function(G, S)
 		onUnit = function(u, rec)
 			local n = 0
 			u.special = {
-				every = 5.5,
+				every = 5,
 				range = 34,
 				pause = 1.8,
-				next = G.now() + 2,
+				next = G.now() + 1.7,
 				fn = function(me, t)
 					if not (me.model and me.model.Parent and t and t.alive) then
 						return false
