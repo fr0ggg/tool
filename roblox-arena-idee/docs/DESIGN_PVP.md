@@ -101,6 +101,13 @@ Elementi: acqua > fuoco > ghiaccio > elettrico > acqua, ×1,5 e "SUPER!" (`Share
 
 # Bozza 1 (storia, superata dalle decisioni sopra)
 
+## Progressi — `Server/Progress.luau`
+- Monete: fine turno (10 + 5 per KO + 60/40/25 podio) e Diario (+5 alla prima volta di ogni voce).
+- Diario: solo le proprie voci, solo etichette dell'archivio (mai il testo scritto).
+- Negozio: le 11 mosse finali di Eclipse Blade; Eclipse gratis, le altre 150–500. Si spendono solo
+  monete del gioco (niente Robux, niente acquisti).
+- Salvataggio: DataStore `ArenaIdee_v1`, ripiego di sessione; una lettura fallita non sovrascrive.
+
 ## Proposta
 
 ### Turno (circa 3 minuti e mezzo)
