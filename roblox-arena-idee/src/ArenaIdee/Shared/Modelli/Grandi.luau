@@ -1941,6 +1941,77 @@ function STRUCT.teacups(k)
 	end
 end
 
+-- scaletta d'imbarco su camioncino: telaio con ruote, cabina bassa davanti, rampa di scalini fino al pianerottolo
+function STRUCT.airstair(k)
+	local c, g = 1, 2
+	blk(k, 2.8, 0.6, 8.4, 0, 0.8, 0.2, g, "Metal")
+	wheels(k, 1.25, { -2.8, 3.2 }, 1.6, 0.6)
+	blk(k, 2.8, 1.8, 1.8, 0, 1.4, -3.2, c, "Metal")
+	k:box({ 2.85, 0.9, 1.4 }, { 0, 2.6, -3.1 }, nil, "vetro", "Glass")
+	k:box({ 2.4, 0.9, 0.1 }, { 0, 2.6, -4.12 }, nil, "vetro", "Glass")
+	-- scalini dal fondo (z = 4) fino al pianerottolo (y = 6.4)
+	local n = 9
+	local z0, y0, z1, y1 = 4.2, 1.6, -1.4, 6.4
+	for i = 0, n - 1 do
+		local t = (i + 0.5) / n
+		k:box({ 2.0, 0.15, 0.6 }, { 0, y0 + (y1 - y0) * t, z0 + (z1 - z0) * t }, nil, g, "DiamondPlate")
+	end
+	for s = -1, 1, 2 do
+		bar(k, { s * 1.05, y0 - 0.2, z0 + 0.2 }, { s * 1.05, y1 - 0.2, z1 }, 0.15, 0.5, c, "Metal")
+		bar(k, { s * 1.15, y0 + 1.4, z0 }, { s * 1.15, y1 + 1.4, z1 }, 0.1, 0.1, 3, "Metal")
+		bar(k, { s * 1.15, y0, z0 }, { s * 1.15, y0 + 1.4, z0 }, 0.1, 0.1, 3, "Metal")
+		-- puntoni sotto la rampa e ringhiera del pianerottolo
+		bar(k, { s * 1.0, 1.4, -1.0 }, { s * 1.0, y1 - 0.3, -1.6 }, 0.25, 0.25, g, "Metal")
+		bar(k, { s * 1.0, 1.4, 1.2 }, { s * 1.0, 3.6, 1.5 }, 0.25, 0.25, g, "Metal")
+		k:box({ 0.1, 0.1, 2.4 }, { s * 1.15, y1 + 1.4, -2.6 }, nil, 3, "Metal")
+		col(k, 1.4, 0.1, s * 1.15, y1, -3.7, 3, "Metal")
+	end
+	k:box({ 2.4, 0.3, 2.6 }, { 0, y1, -2.6 }, nil, c, "Metal")
+	k:box({ 2.6, 0.12, 2.6 }, { 0, y1 + 2.6, -2.6 }, nil, c, "Metal")
+	for s = -1, 1, 2 do
+		col(k, 2.4, 0.12, s * 1.2, y1 + 0.2, -1.4, c, "Metal")
+	end
+	k:box({ 0.7, 0.3, 0.5 }, { 0, 3.5, -3.2 }, nil, "arancione", "Neon")
+end
+
+-- seggiovia: pilone d'acciaio con la traversa, le pulegge, le funi e due seggiolini appesi (uno sale, uno scende)
+function STRUCT.ski_lift(k)
+	local P = 2
+	blk(k, 2.0, 0.6, 2.0, 0, 0, 0, "cemento", "Concrete")
+	col(k, 9.0, 0.9, 0, 0.6, 0, P, "Metal")
+	for i = 1, 4 do
+		k:box({ 0.6, 0.08, 0.08 }, { 0, 0.6 + i * 1.8, -0.5 }, nil, "grigio_scuro", "Metal")
+	end
+	k:box({ 5.4, 0.5, 0.6 }, { 0, 9.4, 0 }, nil, P, "Metal")
+	k:box({ 1.6, 0.3, 1.2 }, { 0, 9.8, 0 }, nil, P, "Metal")
+	for s = -1, 1, 2 do
+		k:box({ 0.4, 0.4, 2.2 }, { s * 2.4, 9.0, 0 }, nil, P, "Metal")
+		k:cyl(0.2, 0.6, { s * 2.4, 8.75, -0.7 }, { 0, 0, 90 }, "grigio_scuro", "Metal")
+		k:cyl(0.2, 0.6, { s * 2.4, 8.75, 0.7 }, { 0, 0, 90 }, "grigio_scuro", "Metal")
+		for i = -1, 1 do
+			k:cyl(4.7, 0.12, { s * 2.4, 8.5, i * 4.6 }, { 90, 0, 0 }, "nero", "Metal")
+		end
+	end
+	-- seggiolini: braccio dalla fune, sedile, schienale, barra di sicurezza col poggiapiedi
+	local chairs = { { 2.4, -4.2, 0 }, { -2.4, 4.2, 180 } }
+	for i = 1, 2 do
+		local q = chairs[i]
+		local h = k:at({ q[1], 0, q[2] }, { 0, q[3], 0 })
+		h:box({ 0.3, 0.35, 0.5 }, { 0, 8.5, 0 }, nil, "grigio_scuro", "Metal")
+		h:box({ 0.15, 4.2, 0.15 }, { 0, 6.3, 0.5 }, nil, "grigio", "Metal")
+		h:box({ 0.15, 0.15, 0.6 }, { 0, 8.3, 0.25 }, nil, "grigio", "Metal")
+		h:box({ 2.6, 0.25, 0.15 }, { 0, 4.25, 0.5 }, nil, "grigio", "Metal")
+		h:box({ 2.6, 0.25, 1.0 }, { 0, 3.3, 0.1 }, nil, 1, "Plastic")
+		h:box({ 2.6, 1.1, 0.2 }, { 0, 3.95, 0.55 }, { -10, 0, 0 }, 1, "Plastic")
+		h:box({ 2.3, 0.1, 0.1 }, { 0, 4.4, -0.6 }, nil, 3, "Metal")
+		for s = -1, 1, 2 do
+			h:box({ 0.1, 0.1, 1.1 }, { s * 1.15, 4.4, -0.05 }, nil, 3, "Metal")
+		end
+		h:box({ 0.1, 1.6, 0.1 }, { 0, 3.6, -0.6 }, nil, 3, "Metal")
+		h:box({ 2.0, 0.1, 0.4 }, { 0, 2.8, -0.75 }, nil, 3, "Metal")
+	end
+end
+
 R.structure = pick(STRUCT, "wall")
 
 -- ======================================================= BUSH
@@ -2454,6 +2525,168 @@ function CAR.hearse(k)
 	k:mark("Seat", { -0.9, 2.4, -1.6 })
 end
 
+-- ---- carrozze a cavalli (aiuti condivisi)
+
+-- cavallo fermo col muso verso -Z, appoggiato a y = 0 (circa 15 pezzi)
+local function horse(k, x, z, c, mane)
+	local h = k:at({ x, 0, z })
+	h:box({ 1.1, 1.2, 2.6 }, { 0, 2.5, 0 }, nil, c)
+	h:ball(1.3, { 0, 2.5, -1.2 }, c)
+	h:ball(1.3, { 0, 2.55, 1.2 }, c)
+	bar(h, { 0, 2.7, -1.5 }, { 0, 3.9, -2.2 }, 0.7, 0.85, c)
+	h:box({ 0.62, 0.62, 1.3 }, { 0, 3.72, -2.75 }, { -25, 0, 0 }, c)
+	bar(h, { 0, 3.05, -1.3 }, { 0, 4.25, -2.0 }, 0.22, 0.4, mane)
+	for s = -1, 1, 2 do
+		h:box({ 0.12, 0.35, 0.15 }, { s * 0.2, 4.2, -2.3 }, nil, c)
+		h:ball(0.14, { s * 0.32, 3.85, -2.62 }, "nero")
+		for t = -1, 1, 2 do
+			col(h, 1.95, 0.36, s * 0.35, 0, t * 1.15, c)
+		end
+	end
+	bar(h, { 0, 2.9, 1.8 }, { 0, 1.5, 2.25 }, 0.25, 0.3, mane)
+end
+
+-- ruota di legno a raggi con asse lungo X (4 pezzi)
+local function spoked(k, x, y, z, d, c)
+	k:cyl(0.25, d, { x, y, z }, { 0, 0, 90 }, c, "Wood")
+	k:cyl(0.28, d * 0.8, { x, y, z }, { 0, 0, 90 }, "legno_scuro", "Wood")
+	k:box({ 0.34, d * 0.84, 0.14 }, { x, y, z }, { 45, 0, 0 }, c, "Wood")
+	k:box({ 0.34, d * 0.84, 0.14 }, { x, y, z }, { -45, 0, 0 }, c, "Wood")
+end
+
+-- carrozza da fiaba: due cavalli bianchi, cassa tonda con le finestre, cocchiere, corona sul tetto
+function CAR.carriage(k)
+	local z = 2.4
+	for s = -1, 1, 2 do
+		horse(k, s * 0.8, -4.6, "bianco", "grigio_chiaro")
+		spoked(k, s * 2.1, 1.6, z + 1.6, 3.2, 3)
+		spoked(k, s * 1.9, 1.2, z - 2.2, 2.4, 3)
+	end
+	k:box({ 0.5, 0.35, 6.2 }, { 0, 1.6, z - 0.4 }, nil, 3, "Wood")
+	k:box({ 4.4, 0.25, 0.25 }, { 0, 1.6, z + 1.6 }, nil, "grigio_scuro", "Metal")
+	k:box({ 4.0, 0.25, 0.25 }, { 0, 1.2, z - 2.2 }, nil, "grigio_scuro", "Metal")
+	bar(k, { 0, 1.4, z - 2.4 }, { 0, 2.3, -6.4 }, 0.22, 0.22, 3, "Wood")
+	-- cassa: pancia tonda sotto, scatola sopra, cupola e corona
+	k:ball(3.8, { 0, 3.1, z }, 1, "Metal")
+	blk(k, 3.4, 2.6, 3.4, 0, 3.0, z, 1, "Metal")
+	k:box({ 3.5, 0.3, 3.5 }, { 0, 5.65, z }, nil, 2, "Metal")
+	cone(k, 3.6, 1.0, 5.8, 3, 1, "Metal", nil, 0, z)
+	k:ball(0.7, { 0, 7.0, z }, 2, "Metal")
+	for s = -1, 1, 2 do
+		win(k, s * 1.72, 4.3, z, 1.6, 1.5, true, 2)
+		k:box({ 0.14, 1.3, 0.5 }, { s * 1.76, 4.3, z - 0.55 }, nil, 3, "Fabric")
+		k:ball(0.4, { s * 1.5, 5.4, z - 1.7 }, "luce", "Neon")
+		k:ball(0.45, { s * 1.6, 6.0, z + 1.6 }, 2, "Metal")
+	end
+	-- cassetta del cocchiere davanti
+	blk(k, 2.6, 1.0, 1.2, 0, 2.6, z - 2.3, 3, "Wood")
+	k:box({ 2.6, 0.3, 1.0 }, { 0, 3.75, z - 2.3 }, nil, 3, "Fabric")
+	k:mark("Seat", { 0, 4.0, z - 2.3 })
+end
+
+-- carrozza di zucca: la zucca a spicchi e' la cassa, ruote d'oro, cavalli bianchi
+function CAR.pumpkin_coach(k)
+	local z = 2.4
+	local cy = 3.7
+	for s = -1, 1, 2 do
+		horse(k, s * 0.8, -4.8, "bianco", "giallo_chiaro")
+		spoked(k, s * 2.3, 1.6, z + 1.5, 3.2, 2)
+		spoked(k, s * 2.1, 1.2, z - 2.1, 2.4, 2)
+	end
+	k:box({ 4.6, 0.25, 0.25 }, { 0, 1.6, z + 1.5 }, nil, 2, "Metal")
+	k:box({ 4.2, 0.25, 0.25 }, { 0, 1.2, z - 2.1 }, nil, 2, "Metal")
+	bar(k, { 0, 1.3, z + 1.5 }, { 0, 1.3, z - 2.4 }, 0.3, 0.3, 2, "Metal")
+	bar(k, { 0, 1.3, z - 2.4 }, { 0, 2.3, -6.6 }, 0.22, 0.22, 2, "Metal")
+	-- zucca: palla centrale + spicchi tutto intorno
+	k:ball(4.0, { 0, cy, z }, 1)
+	for i = 0, 5 do
+		local a = math.rad(i * 60 + 30)
+		k:ball(2.9, { math.sin(a) * 1.15, cy, z + math.cos(a) * 1.15 }, 1)
+	end
+	k:cyl(0.25, 4.1, { 0, cy + 0.2, z }, nil, 2, "Metal")
+	-- finestre tonde con la cornice d'oro e la porticina
+	for s = -1, 1, 2 do
+		k:cyl(0.2, 1.7, { s * 2.12, cy + 0.3, z }, { 0, 0, 90 }, 2, "Metal")
+		k:cyl(0.24, 1.3, { s * 2.14, cy + 0.3, z }, { 0, 0, 90 }, "vetro", "Glass")
+		k:ball(0.4, { s * 1.7, cy + 1.6, z - 1.5 }, "luce", "Neon")
+	end
+	-- picciolo e ricciolo in cima
+	col(k, 0.8, 0.45, 0, cy + 1.9, z, 3, "Wood")
+	k:ball(0.35, { 0.3, cy + 2.75, z + 0.25 }, 3)
+	k:box({ 1.0, 0.12, 0.5 }, { 0.55, cy + 2.6, z - 0.3 }, { 0, 30, 20 }, 3, "Grass")
+	-- sedile del cocchiere d'oro
+	blk(k, 2.2, 0.9, 1.0, 0, 2.4, z - 2.4, 2, "Metal")
+	k:mark("Seat", { 0, 3.5, z - 2.4 })
+end
+
+-- biga: carro da guerra a due ruote con le punte sui mozzi, due cavalli
+function CAR.chariot(k)
+	for s = -1, 1, 2 do
+		horse(k, s * 0.75, -3.6, "marrone", "marrone_scuro")
+		spoked(k, s * 1.55, 1.5, 0.3, 3.0, 2)
+		k:cyl(1.0, 0.25, { s * 2.1, 1.5, 0.3 }, { 0, 0, 90 }, "grigio", "Metal")
+		k:wedge({ 0.15, 0.25, 0.9 }, { s * 2.6, 1.5, 0.3 }, { 0, s * 90, 0 }, "grigio", "Metal")
+		-- fianchi della cassa
+		k:box({ 0.15, 0.9, 1.6 }, { s * 1.15, 2.2, 0.35 }, nil, 1, "Metal")
+	end
+	k:box({ 3.4, 0.2, 0.2 }, { 0, 1.5, 0.3 }, nil, "grigio_scuro", "Metal")
+	k:box({ 2.4, 0.2, 1.8 }, { 0, 1.75, 0.3 }, nil, 2, "WoodPlanks")
+	-- parapetto davanti, curvo e alto
+	k:box({ 2.4, 1.5, 0.2 }, { 0, 2.5, -0.55 }, { -12, 0, 0 }, 1, "Metal")
+	k:box({ 2.5, 0.25, 0.3 }, { 0, 3.25, -0.7 }, nil, 3, "Metal")
+	k:cyl(0.12, 0.9, { 0, 2.5, -0.67 }, { 78, 0, 0 }, 3, "Metal")
+	bar(k, { 0, 1.7, -0.5 }, { 0, 2.4, -5.4 }, 0.2, 0.2, 2, "Wood")
+	k:mark("Seat", { 0, 2.2, 0.4 })
+end
+
+-- carro coperto dei pionieri: cassone di legno, telone ad arco aperto ai lati corti, due cavalli
+function CAR.covered_wagon(k)
+	local z = 2.4
+	for s = -1, 1, 2 do
+		horse(k, s * 0.8, -4.4, "marrone", "nero")
+		spoked(k, s * 1.95, 1.5, z + 2.0, 3.0, 3)
+		spoked(k, s * 1.85, 1.2, z - 2.0, 2.4, 3)
+	end
+	k:box({ 4.0, 0.25, 0.25 }, { 0, 1.5, z + 2.0 }, nil, 3, "Wood")
+	k:box({ 3.8, 0.25, 0.25 }, { 0, 1.2, z - 2.0 }, nil, 3, "Wood")
+	blk(k, 3.4, 1.2, 6.0, 0, 1.7, z, 2, "WoodPlanks")
+	k:box({ 3.5, 0.2, 6.1 }, { 0, 2.95, z }, nil, 3, "Wood")
+	-- telone: arco di sei pannelli lunghi + due cerchioni scuri
+	vring(k, 6, 1.75, 0, 2.9, 0, 180, 0.15, 5.4, 1, "Fabric", z)
+	vring(k, 6, 1.8, 0, 2.9, 0, 180, 0.12, 0.2, 3, "Wood", z - 2.75)
+	vring(k, 6, 1.8, 0, 2.9, 0, 180, 0.12, 0.2, 3, "Wood", z + 2.75)
+	-- timone, botte appesa al fianco, sedile
+	bar(k, { 0, 1.4, z - 3 }, { 0, 2.3, -6.2 }, 0.22, 0.22, 3, "Wood")
+	k:cyl(1.0, 0.8, { 1.9, 2.3, z + 0.6 }, nil, 3, "Wood")
+	blk(k, 2.6, 0.3, 0.9, 0, 2.95, z - 3.3, 2, "Wood")
+	k:mark("Seat", { 0, 3.3, z - 3.3 })
+end
+
+-- rover lunare: telaio aperto basso, quattro ruote a rete, due sedili, antenna a ombrello
+function CAR.rover(k)
+	k:box({ 3.0, 0.3, 6.0 }, { 0, 1.3, 0 }, nil, 1, "Metal")
+	for sx = -1, 1, 2 do
+		for sz = -1, 1, 2 do
+			wheel(k, sx * 1.9, 1.0, sz * 2.2, 2.0, 0.7, 3)
+			k:box({ 0.9, 0.12, 2.2 }, { sx * 1.9, 2.15, sz * 2.2 }, nil, 2, "Metal")
+		end
+		-- sedili a tubo
+		k:box({ 1.1, 0.2, 1.0 }, { sx * 0.7, 1.75, 0.4 }, nil, 2, "Fabric")
+		k:box({ 1.1, 1.1, 0.15 }, { sx * 0.7, 2.25, 0.95 }, { 10, 0, 0 }, 2, "Fabric")
+	end
+	-- consolle davanti con la telecamera
+	bar(k, { 0, 1.4, -1.0 }, { 0, 2.6, -1.3 }, 0.2, 0.2, "grigio", "Metal")
+	k:box({ 1.0, 0.7, 0.3 }, { 0, 2.8, -1.35 }, { -20, 0, 0 }, "grigio_scuro", "Metal")
+	k:box({ 0.6, 0.4, 0.6 }, { 0, 1.8, -2.7 }, nil, "grigio_scuro", "Metal")
+	k:cyl(0.3, 0.3, { 0, 1.8, -3.05 }, { 90, 0, 0 }, "nero", "Glass")
+	-- pacco attrezzi dietro e antenna parabolica
+	blk(k, 2.6, 0.8, 1.2, 0, 1.45, 2.4, 3, "Foil")
+	rod(k, { -0.9, 1.5, -1.6 }, { -0.9, 3.8, -1.6 }, 0.12, "grigio", "Metal")
+	k:cyl(0.1, 1.8, { -0.9, 3.9, -1.7 }, { -30, 0, 0 }, 2, "Metal")
+	rod(k, { 0.9, 1.5, 2.0 }, { 0.9, 4.2, 2.0 }, 0.06, "grigio", "Metal")
+	k:mark("Seat", { -0.7, 2.0, 0.4 })
+end
+
 R.car = pick(CAR, "car")
 
 -- ======================================================= TRUCK
@@ -2776,6 +3009,155 @@ function TRUCK.sweeper(k)
 	k:box({ 0.7, 0.4, 0.15 }, { -1.1, 1.8, -4.05 }, nil, "luce", "Neon")
 	k:box({ 0.7, 0.4, 0.15 }, { 1.1, 1.8, -4.05 }, nil, "luce", "Neon")
 	k:mark("Seat", { -0.7, 2.4, -2.7 })
+end
+
+-- mietitrebbia: corpo alto, cabina in cima, barra falciante larghissima davanti con l'aspo a pale, tubo di scarico
+function TRUCK.combine(k)
+	local c = 1
+	blk(k, 3.8, 3.6, 5.6, 0, 1.4, 0.6, c, "Metal")
+	blk(k, 3.4, 1.4, 3.2, 0, 5.0, 1.6, c, "Metal")
+	blk(k, 2.8, 2.2, 2.2, 0, 5.0, -1.3, c, "Metal")
+	k:box({ 2.85, 1.6, 2.25 }, { 0, 6.3, -1.3 }, nil, "vetro", "Glass")
+	k:box({ 3.0, 0.2, 2.6 }, { 0, 7.3, -1.3 }, nil, "bianco", "Metal")
+	-- canale di alimentazione e barra falciante
+	bar(k, { 0, 1.0, -4.0 }, { 0, 3.4, -2.0 }, 0.9, 1.8, c, "Metal")
+	blk(k, 8.6, 0.9, 1.8, 0, 0.4, -4.5, 2, "Metal")
+	k:box({ 8.6, 0.15, 0.6 }, { 0, 0.45, -5.6 }, nil, "grigio", "Metal")
+	for s = -1, 1, 2 do
+		k:wedge({ 0.2, 1.6, 2.4 }, { s * 4.3, 1.1, -4.6 }, { 0, 180, 0 }, 2, "Metal")
+		bar(k, { s * 3.9, 1.2, -3.8 }, { s * 3.9, 2.4, -5.0 }, 0.2, 0.2, 2, "Metal")
+		k:ball(0.5, { s * 1.4, 4.6, -1.9 }, "luce", "Neon")
+	end
+	-- aspo: asse, due dischi e quattro pale
+	local ay, az = 2.4, -5.0
+	k:cyl(8.0, 0.3, { 0, ay, az }, { 0, 0, 90 }, 3, "Metal")
+	for i = 0, 3 do
+		local a = math.rad(i * 90 + 20)
+		k:box({ 7.8, 0.15, 0.45 }, { 0, ay + math.cos(a) * 0.85, az + math.sin(a) * 0.85 }, { -(i * 90 + 20), 0, 0 }, 3, "Metal")
+	end
+	-- tubo di scarico del grano, piegato in avanti sul fianco sinistro
+	bar(k, { 1.7, 4.8, 2.6 }, { 2.4, 6.2, 2.2 }, 0.6, 0.6, c, "Metal")
+	bar(k, { 2.4, 6.2, 2.2 }, { 4.8, 6.2, -0.6 }, 0.6, 0.6, c, "Metal")
+	bar(k, { 4.8, 6.2, -0.6 }, { 4.9, 5.4, -0.8 }, 0.5, 0.5, "grigio_scuro", "Metal")
+	col(k, 1.6, 0.35, -1.2, 6.4, 3.0, "grigio_scuro", "Metal")
+	wheel(k, -2.1, 1.7, -1.4, 3.4, 1.3, "giallo")
+	wheel(k, 2.1, 1.7, -1.4, 3.4, 1.3, "giallo")
+	wheel(k, -1.8, 1.0, 2.8, 2.0, 0.8, "giallo")
+	wheel(k, 1.8, 1.0, 2.8, 2.0, 0.8, "giallo")
+	k:mark("Seat", { 0, 5.6, -1.2 })
+end
+
+-- rullo compressore: rullo d'acciaio enorme davanti nella forcella, corpo dietro con tettuccio
+function TRUCK.roller(k)
+	local c = 1
+	k:cyl(4.0, 3.0, { 0, 1.5, -2.8 }, { 0, 0, 90 }, 2, "Metal")
+	k:cyl(4.1, 1.0, { 0, 1.5, -2.8 }, { 0, 0, 90 }, "grigio", "Metal")
+	for s = -1, 1, 2 do
+		k:box({ 0.3, 2.4, 2.4 }, { s * 2.2, 1.9, -2.8 }, nil, c, "Metal")
+		k:box({ 0.3, 0.4, 0.4 }, { s * 2.38, 1.5, -2.8 }, nil, 3, "Metal")
+		wheel(k, s * 1.85, 1.2, 2.3, 2.4, 1.1, "grigio_scuro")
+		-- montanti del tettuccio
+		col(k, 2.6, 0.18, s * 1.3, 2.6, -0.1, 3, "Metal")
+		col(k, 2.6, 0.18, s * 1.3, 2.6, 2.3, 3, "Metal")
+	end
+	blk(k, 4.7, 0.5, 2.4, 0, 3.0, -2.8, c, "Metal")
+	bar(k, { 0, 3.3, -2.2 }, { 0, 2.5, -0.6 }, 0.8, 1.2, c, "Metal")
+	blk(k, 3.2, 1.5, 4.0, 0, 1.0, 1.2, c, "Metal")
+	k:wedge({ 3.2, 0.6, 1.4 }, { 0, 2.8, 0.0 }, nil, c, "Metal")
+	k:box({ 3.3, 0.25, 0.1 }, { 0, 2.0, -0.82 }, nil, 3)
+	-- sedile, volante e tettuccio con lampeggiante
+	blk(k, 1.2, 0.5, 1.0, 0, 2.5, 1.8, "nero", "Fabric")
+	k:box({ 1.2, 1.0, 0.25 }, { 0, 3.4, 2.35 }, nil, "nero", "Fabric")
+	rod(k, { 0, 2.5, 0.6 }, { 0, 3.5, 1.0 }, 0.15, "nero")
+	k:cyl(0.12, 1.0, { 0, 3.55, 1.05 }, { 60, 0, 0 }, "nero")
+	blk(k, 3.0, 0.25, 3.2, 0, 5.2, 1.1, c, "Metal")
+	k:ball(0.5, { 0, 5.6, 1.1 }, "arancione", "Neon")
+	k:mark("Seat", { 0, 3.0, 1.8 })
+end
+
+-- carro attrezzi: cabina, cassone basso e gru a braccio inclinato dietro col gancio
+function TRUCK.towtruck(k)
+	local c = 1
+	blk(k, 3.2, 0.6, 12, 0, 1, 0.6, "grigio_scuro", "Metal")
+	local zb = cab(k, c, -3.4, 4.2)
+	k:box({ 3, 0.35, 0.6 }, { 0, 4.55, -3.4 }, nil, "grigio_scuro")
+	k:box({ 2.8, 0.35, 0.5 }, { 0, 4.85, -3.4 }, nil, 3, "Neon")
+	blk(k, 4.6, 1.4, 5.6, 0, 1.6, zb + 2.9, c, "Metal")
+	for s = -1, 1, 2 do
+		k:box({ 0.1, 0.9, 5.2 }, { s * 2.35, 2.3, zb + 2.9 }, nil, 2, "Metal")
+	end
+	-- torretta e braccio
+	blk(k, 1.6, 1.2, 1.6, 0, 3.0, zb + 2.0, 2, "Metal")
+	bar(k, { 0, 3.8, zb + 2.0 }, { 0, 7.2, zb + 6.4 }, 0.6, 0.8, 2, "Metal")
+	bar(k, { 0, 3.4, zb + 3.0 }, { 0, 5.0, zb + 4.4 }, 0.35, 0.35, "argento", "Metal")
+	k:cyl(0.5, 0.7, { 0, 7.2, zb + 6.4 }, { 0, 0, 90 }, "grigio", "Metal")
+	-- cavo e gancio
+	k:cyl(3.0, 0.08, { 0, 5.6, zb + 6.75 }, nil, "nero", "Metal")
+	local g = { 0, 3.9, zb + 6.75 }
+	k:box({ 0.3, 0.5, 0.3 }, g, nil, "grigio_scuro", "Metal")
+	k:box({ 0.18, 0.8, 0.18 }, { 0, 3.3, zb + 6.75 }, nil, 3, "Metal")
+	k:box({ 0.18, 0.18, 0.6 }, { 0, 2.95, zb + 6.55 }, nil, 3, "Metal")
+	k:box({ 0.18, 0.4, 0.18 }, { 0, 3.1, zb + 6.3 }, nil, 3, "Metal")
+	-- forca sollevaruote dietro
+	bar(k, { 0, 1.4, zb + 5.6 }, { 0, 0.6, zb + 7.4 }, 0.4, 0.4, "grigio_scuro", "Metal")
+	k:box({ 3.0, 0.3, 0.4 }, { 0, 0.55, zb + 7.4 }, nil, 3, "Metal")
+	wheels(k, 2, { -5.6, zb + 3.6 }, 2.2, 1)
+end
+
+-- camion ribaltabile: cassone sollevato e inclinato con la terra che sta per cadere
+function TRUCK.dump(k)
+	local c = 1
+	blk(k, 3.2, 0.6, 13, 0, 1, 0.8, "grigio_scuro", "Metal")
+	local zb = cab(k, c, -4.0, 4.2)
+	-- cassone incernierato in fondo e alzato davanti
+	local hz = zb + 7.6
+	local b = k:at({ 0, 2.0, hz }, { 28, 0, 0 })
+	b:box({ 4.6, 0.3, 7.2 }, { 0, 0.15, -3.6 }, nil, 2, "Metal")
+	for s = -1, 1, 2 do
+		b:box({ 0.3, 2.0, 7.2 }, { s * 2.15, 1.15, -3.6 }, nil, 2, "Metal")
+		b:box({ 0.35, 0.3, 7.2 }, { s * 2.2, 2.2, -3.6 }, nil, c, "Metal")
+	end
+	b:box({ 4.6, 2.4, 0.3 }, { 0, 1.2, -7.2 }, nil, 2, "Metal")
+	b:box({ 4.6, 0.3, 1.4 }, { 0, 2.3, -7.8 }, nil, 2, "Metal")
+	b:box({ 4.0, 1.4, 6.0 }, { 0, 1.0, -3.8 }, nil, 3, "Sand")
+	b:ball(1.8, { 0.6, 1.6, -1.6 }, 3, "Sand")
+	b:ball(1.5, { -0.8, 1.5, -4.4 }, 3, "Sand")
+	-- terra che scivola fuori dietro e pistone
+	k:ball(2.0, { 0, 0.7, hz + 1.0 }, 3, "Sand")
+	k:ball(1.2, { 1.2, 0.5, hz + 1.8 }, 3, "Sand")
+	bar(k, { 0, 1.6, zb + 1.2 }, { 0, 4.4, zb + 2.0 }, 0.45, 0.45, "argento", "Metal")
+	wheels(k, 2, { -6.2, zb + 4.8, zb + 6.6 }, 2.2, 1)
+end
+
+-- spazzaneve: camion con la lama obliqua enorme davanti, la neve che si accumula e lo spargisale dietro
+function TRUCK.snowplow(k)
+	local c = 1
+	blk(k, 3.2, 0.6, 12, 0, 1, 0.6, "grigio_scuro", "Metal")
+	local zb = cab(k, c, -3.0, 4.2)
+	k:box({ 3, 0.35, 0.6 }, { 0, 4.55, -3.0 }, nil, "grigio_scuro")
+	k:box({ 1.2, 0.4, 0.6 }, { -0.8, 4.9, -3.0 }, nil, "arancione", "Neon")
+	k:box({ 1.2, 0.4, 0.6 }, { 0.8, 4.9, -3.0 }, nil, "arancione", "Neon")
+	-- lama: due fasce inclinate in obliquo, telaio e strisce
+	local p = k:at({ 0, 0, -8.0 }, { 0, -18, 0 })
+	p:box({ 7.4, 1.4, 0.35 }, { 0, 0.75, 0.15 }, { 12, 0, 0 }, c, "Metal")
+	p:box({ 7.4, 1.2, 0.35 }, { 0, 1.9, -0.05 }, { -20, 0, 0 }, c, "Metal")
+	p:box({ 7.4, 0.2, 0.5 }, { 0, 0.1, 0.1 }, nil, "grigio", "Metal")
+	for i = -1, 1 do
+		p:box({ 0.5, 2.4, 0.4 }, { i * 2.4, 1.3, 0.1 }, { -5, 0, 0 }, 3, "Metal")
+	end
+	-- neve spinta di lato
+	k:ball(2.2, { -3.6, 0.6, -9.6 }, 2, "Snow")
+	k:ball(1.6, { -2.2, 0.5, -9.4 }, 2, "Snow")
+	k:ball(1.4, { -4.6, 0.5, -8.4 }, 2, "Snow")
+	bar(k, { 0, 1.2, -7.0 }, { 0, 1.2, -8.0 }, 0.6, 0.6, "grigio_scuro", "Metal")
+	-- cassone del sale con la pila bianca e lo spargitore che gira
+	blk(k, 4.6, 2.2, 6.4, 0, 1.6, zb + 3.3, c, "Metal")
+	k:box({ 4.0, 0.6, 5.6 }, { 0, 3.9, zb + 3.3 }, nil, 2, "Sand")
+	k:cyl(0.3, 1.6, { 0, 0.8, zb + 6.9 }, nil, 3, "Metal")
+	for i = 0, 1 do
+		k:box({ 1.5, 0.1, 0.25 }, { 0, 0.95, zb + 6.9 }, { 0, i * 90, 0 }, 3, "Metal")
+	end
+	wheels(k, 2, { -5.2, zb + 4.4 }, 2.2, 1)
 end
 
 R.truck = pick(TRUCK, "truck")
@@ -3146,6 +3528,55 @@ function BIKE.quad(k)
 	k:mark("Seat", { 0, 2.2, 0.6 })
 end
 
+-- moto col sidecar: la moto e accanto la navicella tonda con la sua ruota, il parabrezza e il sedile
+function BIKE.sidecar(k)
+	BIKE.motorbike(k)
+	local x = 2.3
+	k:box({ 1.6, 1.0, 2.6 }, { x, 1.45, 0.4 }, nil, 1, "Metal")
+	k:ball(1.6, { x, 1.5, -0.9 }, 1, "Metal")
+	k:ball(1.5, { x, 1.45, 1.6 }, 1, "Metal")
+	k:box({ 1.2, 0.1, 1.3 }, { x, 1.97, 0.6 }, nil, "nero")
+	k:box({ 1.1, 0.9, 0.3 }, { x, 2.3, 1.2 }, { -10, 0, 0 }, 2, "Fabric")
+	k:box({ 1.3, 0.6, 0.08 }, { x, 2.25, -0.25 }, { -25, 0, 0 }, "vetro", "Glass", 0.3)
+	k:box({ 1.5, 0.12, 0.6 }, { x, 2.0, -0.9 }, nil, 3, "Metal")
+	wheel(k, x + 0.2, 0.8, 0.4, 1.6, 0.4, 3)
+	bar(k, { 0.4, 1.4, -0.6 }, { x - 0.7, 1.2, -0.6 }, 0.15, 0.15, 3, "Metal")
+	bar(k, { 0.4, 1.4, 1.4 }, { x - 0.7, 1.2, 1.4 }, 0.15, 0.15, 3, "Metal")
+	k:ball(0.3, { x + 0.6, 1.6, -1.6 }, "luce", "Neon")
+end
+
+-- risciò a motore (tuk tuk): tre ruote, musetto stretto col parabrezza, tettuccio sopra la panca dei passeggeri
+function BIKE.rickshaw(k)
+	local c = 1
+	-- pianale e fiancate dietro
+	blk(k, 3.0, 1.2, 3.4, 0, 0.6, 0.9, c, "Metal")
+	k:box({ 3.05, 0.25, 3.45 }, { 0, 1.5, 0.9 }, nil, 3)
+	-- musetto del guidatore
+	blk(k, 1.6, 1.5, 1.4, 0, 0.6, -1.4, c, "Metal")
+	k:wedge({ 1.6, 0.8, 0.6 }, { 0, 1.2, -2.4 }, nil, c, "Metal")
+	k:box({ 1.6, 1.2, 0.1 }, { 0, 2.7, -2.0 }, { -15, 0, 0 }, "vetro", "Glass")
+	k:ball(0.4, { 0, 1.5, -2.6 }, "luce", "Neon")
+	-- tettuccio su quattro montanti
+	for sx = -1, 1, 2 do
+		bar(k, { sx * 1.3, 1.8, -1.9 }, { sx * 1.4, 4.1, -1.7 }, 0.12, 0.12, "nero", "Metal")
+		bar(k, { sx * 1.4, 1.8, 2.4 }, { sx * 1.4, 4.1, 2.4 }, 0.12, 0.12, "nero", "Metal")
+	end
+	blk(k, 3.2, 0.3, 4.8, 0, 4.1, 0.3, 2, "Fabric")
+	k:box({ 3.3, 0.35, 4.9 }, { 0, 4.15, 0.3 }, nil, 3, "Fabric", 0)
+	k:box({ 3.0, 1.0, 0.1 }, { 0, 3.5, 2.45 }, nil, 2, "Fabric")
+	-- sedili: davanti il guidatore, dietro la panca
+	blk(k, 1.0, 0.3, 0.8, 0, 1.8, -0.6, "nero", "Fabric")
+	blk(k, 2.6, 0.5, 1.0, 0, 1.75, 1.7, 3, "Fabric")
+	k:box({ 2.6, 1.0, 0.25 }, { 0, 2.7, 2.2 }, nil, 3, "Fabric")
+	rod(k, { 0, 1.6, -1.8 }, { 0, 2.3, -1.5 }, 0.12, "grigio_scuro", "Metal")
+	k:cyl(1.4, 0.12, { 0, 2.35, -1.45 }, { 0, 0, 90 }, "grigio_scuro", "Metal")
+	-- ruote: una davanti e due dietro
+	wheel(k, 0, 0.7, -2.2, 1.4, 0.4, "grigio")
+	wheel(k, -1.5, 0.7, 1.6, 1.4, 0.45, "grigio")
+	wheel(k, 1.5, 0.7, 1.6, 1.4, 0.45, "grigio")
+	k:mark("Seat", { 0, 2.1, -0.6 })
+end
+
 R.bike = pick(BIKE, "bike")
 
 -- ======================================================= BOAT (prua verso -Z, linea d'acqua a y = 0)
@@ -3481,6 +3912,70 @@ function BOAT.sleigh(k)
 	k:mark("Seat", { 0, 1.9, 0.8 })
 end
 
+-- corazzata: scafo grigio lungo, torri dei cannoni a due canne (due davanti, una dietro), plancia a gradoni, ciminiera
+function BOAT.warship(k)
+	local c = 1
+	hull(k, 4.4, 13, 2.2, 3.8, c, "Metal")
+	long(k, 4.45, 0.5, 13, 0, 0.25, 0, 3, "Metal")
+	long(k, 4.0, 0.1, 12.6, 0, 2.22, 0, 2, "Metal")
+	-- torri: z positivo = dietro, le canne guardano verso la punta piu' vicina
+	local T = { { -5.0, -1 }, { -2.8, -1 }, { 4.6, 1 } }
+	for i = 1, 3 do
+		local z, d = T[i][1], T[i][2]
+		local y = 2.2
+		if i == 2 then
+			y = 2.9
+			blk(k, 1.8, 0.7, 1.8, 0, 2.2, z, 2, "Metal")
+		end
+		k:cyl(0.8, 1.9, { 0, y + 0.4, z }, nil, c, "Metal")
+		k:box({ 1.4, 0.6, 1.3 }, { 0, y + 0.95, z + d * 0.1 }, nil, c, "Metal")
+		for s = -1, 1, 2 do
+			k:cyl(2.6, 0.25, { s * 0.3, y + 0.85, z + d * 1.7 }, { 90, 0, 0 }, 2, "Metal")
+		end
+	end
+	-- plancia a gradoni con albero e radar
+	blk(k, 3.2, 1.6, 3.2, 0, 2.2, 0.0, c, "Metal")
+	blk(k, 2.4, 1.4, 2.2, 0, 3.8, -0.3, c, "Metal")
+	k:box({ 2.45, 0.4, 2.25 }, { 0, 4.9, -0.3 }, nil, "nero", "Glass")
+	blk(k, 1.6, 1.2, 1.4, 0, 5.2, -0.3, c, "Metal")
+	col(k, 4.0, 0.25, 0, 6.4, -0.3, 2, "Metal")
+	k:box({ 2.4, 0.15, 0.15 }, { 0, 8.6, -0.3 }, nil, 2, "Metal")
+	k:box({ 1.2, 0.5, 0.12 }, { 0, 9.6, -0.3 }, nil, 2, "Metal")
+	-- ciminiera inclinata
+	k:cyl(2.6, 1.3, { 0, 4.3, 2.3 }, { 10, 0, 0 }, c, "Metal")
+	k:cyl(0.3, 1.35, { 0, 5.55, 2.53 }, { 10, 0, 0 }, "nero", "Metal")
+	k:smoke({ 0, 6.0, 2.6 }, 2, "fumo")
+	k:mark("Seat", { 0, 5.2, -0.3 })
+end
+
+-- hovercraft: gonna nera gonfia sotto, ponte con la cabina, due grandi ventole intubate dietro
+function BOAT.hovercraft(k)
+	local c = 1
+	k:box({ 4.4, 1.0, 6.0 }, { 0, 0.5, 0 }, nil, 2)
+	for s = -1, 1, 2 do
+		k:cyl(4.4, 1.0, { 0, 0.5, s * 3.0 }, { 0, 0, 90 }, 2)
+		k:cyl(6.0, 1.0, { s * 2.2, 0.5, 0 }, { 90, 0, 0 }, 2)
+	end
+	k:box({ 4.6, 0.4, 7.0 }, { 0, 1.2, 0 }, nil, c, "Metal")
+	k:box({ 4.7, 0.2, 7.1 }, { 0, 1.0, 0 }, nil, 3)
+	-- cabina con il vetro davanti
+	blk(k, 3.2, 1.5, 3.2, 0, 1.4, -0.6, c, "Metal")
+	k:wedge({ 3.2, 1.5, 1.2 }, { 0, 2.15, -2.8 }, nil, "vetro", "Glass")
+	k:box({ 3.25, 0.7, 2.6 }, { 0, 2.3, -0.5 }, nil, "vetro", "Glass")
+	k:box({ 3.4, 0.2, 3.4 }, { 0, 3.0, -0.6 }, nil, 3, "Metal")
+	-- ventole intubate e timoni
+	for s = -1, 1, 2 do
+		local x, y, z = s * 1.15, 2.8, 2.8
+		k:cyl(0.7, 2.3, { x, y, z }, { 90, 0, 0 }, 3, "Metal")
+		k:cyl(0.72, 1.9, { x, y, z }, { 90, 0, 0 }, "nero")
+		k:box({ 0.2, 1.8, 0.1 }, { x, y, z - 0.38 }, { 0, 0, 30 }, "grigio", "Metal")
+		k:box({ 0.2, 1.8, 0.1 }, { x, y, z - 0.38 }, { 0, 0, -60 }, "grigio", "Metal")
+		k:box({ 0.12, 1.8, 0.7 }, { x, y, z + 0.75 }, nil, c, "Metal")
+		bar(k, { x, 1.4, z - 0.1 }, { x, 1.75, z - 0.1 }, 0.4, 0.4, "grigio_scuro", "Metal")
+	end
+	k:mark("Seat", { 0, 2.0, -1.2 })
+end
+
 R.boat = pick(BOAT, "boat")
 
 -- ======================================================= AIRCRAFT (muso verso -Z)
@@ -3778,6 +4273,48 @@ function AIR.ufo_drone(k)
 	k:ball(0.14, { 0.43, y + 1.25, 0.3 }, 3, "Neon")
 	k:light({ 0, y - 0.6, 0 }, 3, 8)
 	k:mark("Muzzle", { 0, y, -1.5 })
+end
+
+-- modulo lunare: stadio di discesa dorato a ottagono su quattro zampe con i piattelli, cabina argentata spigolosa sopra
+function AIR.lunar_module(k)
+	local G, S = 1, 2
+	local y0 = 1.6
+	k:box({ 3.6, 1.6, 3.6 }, { 0, y0 + 0.8, 0 }, nil, G, "Foil")
+	k:box({ 3.6, 1.58, 3.6 }, { 0, y0 + 0.8, 0 }, { 0, 45, 0 }, G, "Foil")
+	cone(k:at({ 0, y0 + 0.1, 0 }, { 180, 0, 0 }), 1.6, 0.9, 0, 3, "grigio_scuro", "Metal")
+	-- quattro zampe, una per lato, con il piattello e il puntone
+	local D = { { 0, -1 }, { 0, 1 }, { -1, 0 }, { 1, 0 } }
+	for i = 1, 4 do
+		local dx, dz = D[i][1], D[i][2]
+		local top = { dx * 1.6, y0 + 1.2, dz * 1.6 }
+		local foot = { dx * 3.1, 0.35, dz * 3.1 }
+		rod(k, top, foot, 0.2, "argento", "Metal")
+		rod(k, { dx * 1.8 + dz * 0.8, y0 + 0.1, dz * 1.8 + dx * 0.8 }, { dx * 2.6, 0.9, dz * 2.6 }, 0.1, "argento", "Metal")
+		k:cyl(0.15, 1.0, { foot[1], 0.08, foot[3] }, nil, "argento", "Metal")
+	end
+	-- scaletta lungo la zampa davanti
+	for i = 1, 3 do
+		local t = i / 4
+		k:box({ 0.7, 0.08, 0.15 }, { 0, 0.35 + (y0 + 0.85) * t, -3.1 + 1.5 * t }, nil, "argento", "Metal")
+	end
+	k:box({ 0.8, 0.1, 0.6 }, { 0, y0 + 1.65, -1.7 }, nil, "argento", "Metal")
+	-- stadio di risalita: blocco centrale e "guance" laterali, finestrelle triangolari davanti
+	local ya = y0 + 1.6
+	k:box({ 2.6, 1.6, 2.0 }, { 0, ya + 0.8, 0.1 }, nil, S, "Metal")
+	k:box({ 3.2, 1.0, 1.6 }, { 0, ya + 0.6, 0.5 }, nil, S, "Metal")
+	k:wedge({ 2.6, 0.9, 0.7 }, { 0, ya + 1.15, -1.25 }, { 0, 180, 0 }, S, "Metal")
+	k:box({ 2.6, 0.7, 0.7 }, { 0, ya + 0.35, -1.25 }, nil, S, "Metal")
+	for s = -1, 1, 2 do
+		k:wedge({ 0.08, 0.5, 0.5 }, { s * 0.6, ya + 1.0, -1.62 }, { 0, 0, s * 90 }, "nero", "Glass")
+		k:box({ 0.5, 0.5, 0.5 }, { s * 1.7, ya + 1.0, 0.1 }, { 45, 0, 0 }, "grigio", "Metal")
+	end
+	k:box({ 0.7, 0.8, 0.12 }, { 0, ya + 0.4, -1.62 }, nil, "grigio_scuro", "Metal")
+	col(k, 0.4, 1.0, 0, ya + 1.6, 0.1, S, "Metal")
+	-- antenna parabolica e antenne a stilo
+	rod(k, { 1.0, ya + 1.6, 0.6 }, { 1.6, ya + 2.6, 0.9 }, 0.1, "argento", "Metal")
+	k:cyl(0.1, 1.0, { 1.65, ya + 2.7, 0.92 }, { 30, 0, -20 }, "bianco", "Metal")
+	rod(k, { -0.8, ya + 1.6, 0.4 }, { -1.0, ya + 2.8, 0.4 }, 0.06, "argento", "Metal")
+	k:mark("Seat", { 0, ya + 1.0, 0.1 })
 end
 
 R.aircraft = pick(AIR, "plane")

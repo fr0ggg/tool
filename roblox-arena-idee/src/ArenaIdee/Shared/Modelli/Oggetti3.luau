@@ -569,6 +569,39 @@ function APP.stapler(k)
 	k:cyl(0.5, 0.2, { 0, 0.3, 0.75 }, { 0, 0, 90 }, 2, "Metal")
 end
 
+-- arcolaio: grande ruota coi raggi su una panca inclinata a tre gambe, fuso col rocchetto, conocchia con la lana, pedale
+function APP.spinning_wheel(k)
+	local wx, wy, r = 0.45, 2.05, 1.0
+	-- panca inclinata e gambe
+	k:box({ 2.8, 0.18, 0.6 }, { 0, 1.0, 0 }, { 0, 0, -8 }, 1, "Wood")
+	k:box({ 0.14, 1.1, 0.14 }, { 1.15, 0.6, -0.22 }, { 12, 0, 0 }, 1, "Wood")
+	k:box({ 0.14, 1.1, 0.14 }, { 1.15, 0.6, 0.22 }, { -12, 0, 0 }, 1, "Wood")
+	k:box({ 0.14, 0.86, 0.14 }, { -1.2, 0.5, 0 }, nil, 1, "Wood")
+	-- montanti della ruota
+	for sz = -1, 1, 2 do
+		k:box({ 0.12, 1.1, 0.1 }, { wx, 1.55, sz * 0.2 }, nil, 1, "Wood")
+	end
+	-- ruota: cerchio, raggi e mozzo
+	local w = k:at({ wx, wy, 0 })
+	arc(w, r, 0, 360, 12, 0.12, 0.12, 2, "Wood")
+	for i = 0, 2 do
+		w:box({ 0.05, 2 * r, 0.05 }, nil, { 0, 0, i * 60 }, 2, "Wood")
+	end
+	w:cyl(0.5, 0.2, nil, { 90, 0, 0 }, 3, "Wood")
+	-- fuso e rocchetto a sinistra (-X)
+	k:box({ 0.1, 0.55, 0.1 }, { -1.05, 1.42, -0.12 }, nil, 1, "Wood")
+	k:box({ 0.1, 0.55, 0.1 }, { -1.05, 1.42, 0.12 }, nil, 1, "Wood")
+	k:cyl(0.9, 0.06, { -1.05, 1.7, 0 }, { 0, 0, 90 }, "grigio", "Metal")
+	k:cyl(0.3, 0.26, { -1.05, 1.7, 0 }, { 0, 0, 90 }, 3)
+	-- cinghia dalla ruota al rocchetto
+	seg(k, { wx - r * 0.95, wy + 0.25, 0 }, { -1.05, 1.82, 0 }, 0.03, 0.03, "beige")
+	-- conocchia con la lana
+	k:cyl(1.3, 0.06, { -1.3, 1.75, 0.15 }, { 0, 0, 10 }, 1, "Wood")
+	k:ball(0.42, { -1.43, 2.45, 0.15 }, "bianco", "Fabric")
+	-- pedale
+	k:box({ 0.5, 0.06, 0.4 }, { wx, 0.12, -0.15 }, { 0, 0, 0 }, 1, "Wood")
+end
+
 function R.appliance(k, p)
 	run(APP, "fan", k, p)
 end
@@ -884,6 +917,25 @@ function STREET.anemometer(k)
 	v:box({ 0.06, 0.06, 1.1 }, { 0, 0, 0 }, nil, "argento", "Metal")
 	v:box({ 0.03, 0.4, 0.4 }, { 0, 0, 0.55 }, nil, 1, "Metal")
 	tip(v:at({ 0, 0, -0.55 }, { -90, 0, 0 }), { 0, 0, 0 }, 0.25, 0.25, 0.04, 1, "Metal")
+end
+
+-- riflettore da segnalazione: base con piatto girevole, forcella e grosso faro puntato in cielo col fascio di luce
+function STREET.searchlight(k)
+	k:box({ 2.6, 0.5, 2.2 }, { 0, 0.25, 0 }, nil, 2, "Metal")
+	k:cyl(0.3, 2.0, { 0, 0.65, 0 }, nil, "grigio_scuro", "Metal")
+	k:box({ 2.5, 0.25, 0.6 }, { 0, 0.92, 0 }, nil, 1, "Metal")
+	local cy = 2.4
+	for sx = -1, 1, 2 do
+		k:box({ 0.2, cy - 0.9, 0.5 }, { sx * 1.15, (cy + 0.9) / 2, 0 }, nil, 1, "Metal")
+		k:cyl(0.25, 0.4, { sx * 1.0, cy, 0 }, { 0, 0, 90 }, "grigio_scuro", "Metal")
+	end
+	local d = k:at({ 0, cy, 0 }, { -35, 0, 0 })
+	d:cyl(1.7, 1.8, nil, nil, 1, "Metal")
+	d:cyl(0.2, 2.0, { 0, 0.85, 0 }, nil, 1, "Metal")
+	d:cyl(0.06, 1.7, { 0, 0.97, 0 }, nil, 3, "Neon")
+	d:cyl(0.3, 1.1, { 0, -0.95, 0 }, nil, "grigio_scuro", "Metal")
+	cone(d, { 0, 1.0, 0 }, 5.0, 1.7, 2.8, 4, 3, "Neon", 0.8)
+	k:light({ 0, cy + 1.2, -0.9 }, 3, 20, 2)
 end
 
 function R.street(k, p)
@@ -1915,6 +1967,47 @@ function GADGET.joystick(k)
 	k:cyl(0.08, 0.16, { -0.3, 0.38, -0.2 }, nil, "blu")
 end
 
+-- mouse del computer: guscio ovale basso, due tasti con la rotellina, filo che esce davanti
+function GADGET.mouse(k)
+	local W, L = 0.95, 0.6
+	k:box({ W, 0.3, L }, { 0, 0.15, 0.05 }, nil, 1)
+	k:cyl(0.3, W, { 0, 0.15, -L / 2 + 0.05 }, nil, 1)
+	k:cyl(0.3, W, { 0, 0.15, L / 2 + 0.05 }, nil, 1)
+	k:box({ W - 0.2, 0.14, L }, { 0, 0.36, 0.1 }, nil, 1)
+	k:cyl(0.14, W - 0.2, { 0, 0.36, -L / 2 + 0.1 }, nil, 1)
+	k:cyl(0.14, W - 0.2, { 0, 0.36, L / 2 + 0.1 }, nil, 1)
+	k:box({ 0.04, 0.08, 0.5 }, { 0, 0.44, -0.3 }, nil, "nero")
+	k:box({ W - 0.24, 0.03, 0.04 }, { 0, 0.43, -0.05 }, nil, "nero")
+	k:cyl(0.08, 0.18, { 0, 0.45, -0.35 }, { 0, 0, 90 }, 3)
+	-- filo
+	local P = { { 0, -0.72 }, { 0.15, -1.1 }, { -0.1, -1.45 }, { 0.2, -1.8 } }
+	for i = 1, #P - 1 do
+		local a, b = P[i], P[i + 1]
+		local dx, dz = b[1] - a[1], b[2] - a[2]
+		k:box({ 0.06, 0.06, math.sqrt(dx * dx + dz * dz) + 0.04 }, { (a[1] + b[1]) / 2, 0.06, (a[2] + b[2]) / 2 }, { 0, math.deg(math.atan2(dx, dz)), 0 }, 2)
+	end
+end
+
+-- tastiera del computer: basetta inclinata con tre file di tasti, la barra spaziatrice e il filo
+function GADGET.keyboard(k)
+	local t = k:at({ 0, 0, 0 }, { -6, 0, 0 })
+	t:box({ 2.8, 0.16, 1.15 }, { 0, 0.12, 0 }, nil, 1)
+	for row = 0, 2 do
+		for col = 0, 6 do
+			local x = 1.14 - col * 0.38 + (row % 2) * 0.06
+			local c = 2
+			if (row == 0 and col == 0) or (row == 1 and col == 6) then
+				c = 3
+			end
+			t:box({ 0.32, 0.1, 0.24 }, { x, 0.25, 0.36 - row * 0.29 }, nil, c)
+		end
+	end
+	t:box({ 1.3, 0.1, 0.22 }, { 0, 0.25, -0.5 }, nil, 2)
+	t:box({ 0.4, 0.1, 0.22 }, { 0.98, 0.25, -0.5 }, nil, 2)
+	t:box({ 0.4, 0.1, 0.22 }, { -0.98, 0.25, -0.5 }, nil, 2)
+	k:box({ 0.06, 0.06, 0.8 }, { 0.6, 0.06, 0.95 }, nil, 2)
+end
+
 function R.gadget(k, p)
 	run(GADGET, "remote", k, p)
 end
@@ -2347,6 +2440,46 @@ function ORB.face_sick(k)
 	k:ball(0.17, { 0.08, 0.34, -0.72 }, "rosa")
 end
 
+-- virus: pallina con dodici spuntoni a pomello tutt'intorno
+function ORB.virus(k)
+	local c = { 0, 0.95, 0 }
+	k:ball(1.1, c, 1)
+	local D = { { 0, 0 }, { 0, 180 } }
+	for i = 0, 4 do
+		D[#D + 1] = { i * 72, 63 }
+		D[#D + 1] = { i * 72 + 36, 117 }
+	end
+	for i = 1, #D do
+		local s = radial(k, c, D[i][1], D[i][2])
+		s:cyl(0.3, 0.09, { 0, 0.66, 0 }, nil, 2)
+		s:ball(0.2, { 0, 0.84, 0 }, 3)
+	end
+	k:ball(0.22, { 0.25, 1.15, -0.45 }, 2)
+	k:ball(0.18, { -0.3, 0.75, -0.45 }, 2)
+end
+
+-- batterio: capsula sdraiata con peletti tutt'intorno e la coda (flagello) ondulata
+function ORB.bacterium(k)
+	local y, L, d = 0.56, 1.3, 0.76
+	k:cyl(L, d, { 0, y, 0 }, { 0, 0, 90 }, 1)
+	k:ball(d, { L / 2, y, 0 }, 1)
+	k:ball(d, { -L / 2, y, 0 }, 1)
+	k:ball(0.3, { 0.25, y + 0.2, -0.24 }, 2)
+	k:ball(0.24, { -0.35, y + 0.12, -0.28 }, 2)
+	-- peletti (pili)
+	for i = 0, 7 do
+		local x = -0.6 + (i % 4) * 0.4
+		local a = (i * 135) % 360 + 10
+		local s = k:at({ x, y, 0 }, { a, 0, 0 })
+		s:cyl(0.22, 0.04, { 0, d / 2 + 0.08, 0 }, nil, 2)
+	end
+	-- flagello a zig-zag dietro la punta -X
+	local P = { { -L / 2 - d / 2 + 0.05, y }, { -1.4, y + 0.25 }, { -1.75, y - 0.05 }, { -2.1, y + 0.25 }, { -2.45, y } }
+	for i = 1, #P - 1 do
+		seg(k, { P[i][1], P[i][2], 0 }, { P[i + 1][1], P[i + 1][2], 0 }, 0.07, 0.07, 2)
+	end
+end
+
 function R.orb(k, p)
 	run(ORB, "orb", k, p)
 end
@@ -2463,6 +2596,27 @@ function CLOUD.storm(k)
 		seg(k, { P[i][1], P[i][2], -0.3 }, { P[i + 1][1], P[i + 1][2], -0.3 }, 0.22, 0.12, 2, "Neon")
 	end
 	k:light({ 0, 1, -0.5 }, 2, 16, 3)
+end
+
+-- nuvolone temporalesco largo e piatto con tre grossi fulmini a zig-zag appesi sotto
+function CLOUD.lightning(k)
+	local B = {
+		{ 0, 3.2, 0, 2.3 }, { -1.5, 3.0, 0.1, 1.9 }, { 1.5, 3.05, -0.1, 2.0 }, { -0.7, 3.9, 0, 1.7 }, { 0.8, 3.85, 0.1, 1.8 },
+		{ -2.8, 2.85, 0, 1.4 }, { 2.8, 2.85, 0.1, 1.4 }, { 0, 2.8, -0.8, 1.6 }, { 0, 3.0, 0.8, 1.6 },
+	}
+	for i = 1, #B do
+		k:ball(B[i][4], { B[i][1], B[i][2], B[i][3] }, 1)
+	end
+	-- fulmini: x, y di attacco, larghezza dei denti, lunghezza
+	local L = { { -1.7, 2.5, 0.35, 1.7 }, { 0.15, 2.3, 0.45, 2.3 }, { 1.8, 2.5, 0.35, 1.4 } }
+	for j = 1, #L do
+		local x, y, w, h = L[j][1], L[j][2], L[j][3], L[j][4]
+		local P = { { x + w * 0.4, y }, { x - w * 0.6, y - h * 0.45 }, { x + w * 0.5, y - h * 0.55 }, { x - w * 0.4, y - h } }
+		for i = 1, 3 do
+			seg(k, { P[i][1], P[i][2], -0.6 }, { P[i + 1][1], P[i + 1][2], -0.6 }, 0.26 - i * 0.04, 0.14, 2, "Neon")
+		end
+	end
+	k:light({ 0, 1.5, -0.8 }, 2, 18, 3)
 end
 
 function CLOUD.rain(k)
@@ -3058,6 +3212,104 @@ function TECH.conveyor(k)
 	end
 	k:box({ 0.9, 0.7, 0.8 }, { 0.8, y + 0.41, 0 }, nil, "cartone")
 	k:box({ 0.92, 0.12, 0.2 }, { 0.8, y + 0.71, 0 }, nil, "beige")
+end
+
+-- pendolo di Newton: base, due telai a U, cinque palline appese a V (l'ultima sollevata di lato)
+function TECH.newton_cradle(k)
+	local top, by, bd = 1.55, 0.55, 0.36
+	k:box({ 2.4, 0.16, 1.3 }, { 0, 0.08, 0 }, nil, 2, "Wood")
+	for sz = -1, 1, 2 do
+		for sx = -1, 1, 2 do
+			k:cyl(top - 0.16, 0.07, { sx * 1.0, 0.16 + (top - 0.16) / 2, sz * 0.48 }, nil, 1, "Metal")
+		end
+		k:cyl(2.07, 0.07, { 0, top, sz * 0.48 }, { 0, 0, 90 }, 1, "Metal")
+	end
+	local L = top - by
+	local a = math.deg(math.atan2(0.48, L - bd / 2))
+	local sl = math.sqrt(0.48 * 0.48 + (L - bd / 2) * (L - bd / 2))
+	for i = 0, 4 do
+		local x = -0.74 + i * bd * 1.03
+		local s = k:at({ x, top, 0 })
+		if i == 4 then
+			s = k:at({ x, top, 0 }, { 0, 0, 38 })
+		end
+		s:ball(bd, { 0, -L, 0 }, "argento", "Metal")
+		for sz = -1, 1, 2 do
+			s:box({ 0.02, sl, 0.02 }, { 0, -L + bd / 2 + (L - bd / 2) / 2, sz * 0.24 }, { sz * a, 0, 0 }, "nero")
+		end
+	end
+end
+
+-- armadio rack dei server: cabinet alto, cassetti orizzontali con file di LED colorati
+function TECH.server_rack(k)
+	local W, H, D = 1.5, 4.4, 1.5
+	k:box({ W, H, D }, { 0, H / 2 + 0.1, 0 }, nil, 1, "Metal")
+	k:box({ W + 0.1, 0.12, D + 0.1 }, { 0, H + 0.16, 0 }, nil, 2, "Metal")
+	k:box({ W + 0.1, 0.1, D + 0.1 }, { 0, 0.05, 0 }, nil, 2, "Metal")
+	local n = 8
+	for i = 0, n - 1 do
+		local y = 0.5 + i * (H - 0.6) / n
+		k:box({ W - 0.2, 0.36, 0.05 }, { 0, y, -D / 2 - 0.02 }, nil, "grigio_scuro", "Metal")
+		local c = 3
+		if i % 3 == 1 then
+			c = "neon_verde"
+		end
+		k:box({ 0.28, 0.07, 0.03 }, { 0.42, y + 0.06, -D / 2 - 0.05 }, nil, c, "Neon")
+		k:box({ 0.07, 0.07, 0.03 }, { -0.5, y - 0.06, -D / 2 - 0.05 }, nil, "neon_rosso", "Neon")
+	end
+	k:box({ 0.06, 0.6, 0.08 }, { -W / 2 + 0.06, H * 0.55, -D / 2 - 0.06 }, nil, 2, "Metal")
+	k:light({ 0, 2.2, -D / 2 - 0.3 }, 3, 6, 0.6)
+end
+
+-- metal detector dell'aeroporto: due colonne larghe col traverso, luci in cima e tappetino
+function TECH.security_gate(k)
+	local H, X = 6.2, 1.7
+	for sx = -1, 1, 2 do
+		k:box({ 0.5, H, 0.9 }, { sx * X, H / 2, 0 }, nil, 1)
+		k:box({ 0.06, H - 1.2, 0.5 }, { sx * (X - 0.27), H / 2, 0 }, nil, 2, "Neon", 0.2)
+		k:box({ 0.56, 0.2, 0.96 }, { sx * X, 0.1, 0 }, nil, "grigio_scuro")
+	end
+	k:box({ 2 * X + 0.5, 0.6, 0.9 }, { 0, H + 0.3, 0 }, nil, 1)
+	k:box({ 1.4, 0.34, 0.06 }, { 0, H + 0.3, -0.47 }, nil, "nero")
+	k:box({ 0.3, 0.2, 0.04 }, { 0.3, H + 0.3, -0.5 }, nil, "neon_verde", "Neon")
+	k:box({ 0.3, 0.2, 0.04 }, { -0.3, H + 0.3, -0.5 }, nil, "neon_rosso", "Neon")
+	k:box({ 2 * X - 0.5, 0.04, 1.4 }, { 0, 0.02, 0 }, nil, "grigio_scuro")
+	k:box({ 0.6, 1.0, 0.7 }, { X + 0.6, 0.5, -0.6 }, nil, 2)
+end
+
+-- macchina del giorno del giudizio: console con conto alla rovescia, bottone rosso e cisterna luminosa
+function TECH.doomsday(k)
+	k:box({ 3.4, 1.6, 2.0 }, { 0, 0.8, 0.2 }, nil, 1, "Metal")
+	k:box({ 3.4, 0.12, 2.0 }, { 0, 1.66, 0.2 }, nil, 2, "Metal")
+	-- strisce di pericolo
+	for i = 0, 4 do
+		k:box({ 0.24, 0.5, 0.04 }, { -1.2 + i * 0.6, 0.35, -0.82 }, { 0, 0, 35 }, "giallo")
+	end
+	k:box({ 3.4, 0.5, 0.03 }, { 0, 0.35, -0.8 }, nil, "nero")
+	-- schermo inclinato col conto alla rovescia "10" (+X = sinistra di chi guarda)
+	local sc = k:at({ 0.5, 2.25, 0.5 }, { 20, 0, 0 })
+	sc:box({ 1.8, 1.1, 0.2 }, { 0, 0, 0 }, nil, 2, "Metal")
+	sc:box({ 1.55, 0.85, 0.04 }, { 0, 0, -0.11 }, nil, "nero")
+	local z = -0.17
+	sc:box({ 0.08, 0.6, 0.08 }, { 0.38, 0, z }, nil, "neon_rosso", "Neon")
+	sc:box({ 0.08, 0.6, 0.08 }, { 0.0, 0, z }, nil, "neon_rosso", "Neon")
+	sc:box({ 0.08, 0.6, 0.08 }, { -0.4, 0, z }, nil, "neon_rosso", "Neon")
+	sc:box({ 0.4, 0.08, 0.08 }, { -0.2, 0.28, z }, nil, "neon_rosso", "Neon")
+	sc:box({ 0.4, 0.08, 0.08 }, { -0.2, -0.28, z }, nil, "neon_rosso", "Neon")
+	-- il grande bottone rosso su un piedistallo davanti
+	k:cyl(0.12, 1.0, { -0.9, 1.78, -0.35 }, nil, "giallo")
+	k:cyl(0.14, 0.75, { -0.9, 1.88, -0.35 }, nil, "nero")
+	k:cyl(0.22, 0.6, { -0.9, 2.02, -0.35 }, nil, "rosso", "Neon")
+	k:ball(0.6, { -0.9, 2.1, -0.35 }, "rosso", "Neon")
+	-- cisterna luminosa e antenne dietro
+	k:cyl(1.6, 1.0, { -0.9, 2.5, 0.75 }, nil, 3, "Neon", 0.35)
+	k:cyl(0.15, 1.15, { -0.9, 1.78, 0.75 }, nil, 2, "Metal")
+	k:cyl(0.15, 1.15, { -0.9, 3.35, 0.75 }, nil, 2, "Metal")
+	for sx = -1, 1, 2 do
+		k:cyl(1.4, 0.08, { sx * 1.5, 2.4, 0.9 }, nil, 2, "Metal")
+		k:ball(0.22, { sx * 1.5, 3.15, 0.9 }, "neon_rosso", "Neon")
+	end
+	k:light({ -0.9, 2.2, -0.6 }, "rosso", 10, 2)
 end
 
 function R.tech(k, p)

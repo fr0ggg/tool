@@ -390,7 +390,7 @@ end
 
 -- ======================================================================= BOTTLE
 function R.bottle(k, p)
-	local v = pick(p, { "bottle", "potion", "milk", "ketchup", "jar", "flask" })
+	local v = pick(p, { "bottle", "potion", "milk", "ketchup", "jar", "flask", "beaker", "test_tube" })
 	if v == "bottle" then
 		k:cyl(0.85, 0.56, { 0, 0.425, 0 }, nil, 1, "Glass")
 		k:ball(0.56, { 0, 0.85, 0 }, 1, "Glass")
@@ -440,6 +440,34 @@ function R.bottle(k, p)
 		k:cyl(0.14, 0.2, { 0.2, 1.25, 0 }, nil, 1, "Metal")
 		k:cyl(0.16, 0.26, { 0.2, 1.38, 0 }, nil, 3, "Metal")
 		k:box({ 0.06, 0.2, 0.04 }, { 0.36, 1.32, 0 }, nil, 3, "Metal")
+	elseif v == "beaker" then
+		-- becher da laboratorio: cilindro di vetro col beccuccio, tacche bianche, liquido colorato con le bollicine
+		k:cyl(1.3, 1.0, { 0, 0.65, 0 }, nil, "vetro", "Glass", 0.55)
+		k:cyl(0.06, 1.08, { 0, 1.3, 0 }, nil, "vetro", "Glass", 0.3)
+		k:wedge({ 0.26, 0.12, 0.2 }, { 0.3, 1.33, -0.47 }, { 0, 135, 0 }, "vetro", "Glass", 0.3)
+		k:cyl(0.8, 0.92, { 0, 0.42, 0 }, nil, 1, "Neon", 0.25)
+		k:cyl(0.04, 0.94, { 0, 0.04, 0 }, nil, 1)
+		for i = 0, 3 do
+			k:box({ 0.2 + (i % 2) * 0.12, 0.03, 0.02 }, { 0.12, 0.35 + i * 0.22, -0.5 }, nil, "bianco")
+		end
+		k:ball(0.14, { -0.15, 0.95, -0.1 }, 2, "Neon")
+		k:ball(0.1, { 0.18, 1.08, 0.1 }, 2, "Neon")
+		k:ball(0.08, { 0.0, 1.2, -0.15 }, 2, "Neon")
+	elseif v == "test_tube" then
+		-- portaprovette di legno con tre provette dal fondo tondo piene di liquidi di tre colori
+		k:box({ 1.7, 0.12, 0.6 }, { 0, 0.06, 0 }, nil, "legno_chiaro", "Wood")
+		k:box({ 1.7, 0.1, 0.6 }, { 0, 0.85, 0 }, nil, "legno_chiaro", "Wood")
+		k:box({ 0.1, 0.8, 0.5 }, { 0.8, 0.5, 0 }, nil, "legno_chiaro", "Wood")
+		k:box({ 0.1, 0.8, 0.5 }, { -0.8, 0.5, 0 }, nil, "legno_chiaro", "Wood")
+		for i = 0, 2 do
+			local x = 0.48 - i * 0.48
+			local h = 0.5 + ((i + 1) % 3) * 0.18
+			k:cyl(1.3, 0.3, { x, 0.95, 0 }, nil, "vetro", "Glass", 0.55)
+			k:ball(0.3, { x, 0.3, 0 }, "vetro", "Glass", 0.55)
+			k:cyl(h, 0.24, { x, 0.3 + h / 2, 0 }, nil, i + 1, "Neon", 0.15)
+			k:ball(0.24, { x, 0.3, 0 }, i + 1, "Neon", 0.15)
+			k:cyl(0.04, 0.34, { x, 1.6, 0 }, nil, "vetro", "Glass", 0.3)
+		end
 	end
 end
 
@@ -1127,7 +1155,7 @@ end
 
 -- ======================================================================= SCREEN
 function R.screen(k, p)
-	local v = pick(p, { "tv", "computer", "laptop", "phone", "tablet", "console" })
+	local v = pick(p, { "tv", "computer", "laptop", "phone", "tablet", "console", "window" })
 	if v == "tv" then
 		k:box({ 4.2, 2.5, 0.16 }, { 0, 1.8, 0 }, nil, "nero")
 		k:box({ 3.95, 2.25, 0.04 }, { 0, 1.8, -0.1 }, nil, "azzurro", "Neon")
@@ -1190,6 +1218,29 @@ function R.screen(k, p)
 		c:cyl(0.08, 0.12, { 0.15, 0.1, 0.05 }, nil, "nero")
 		c:box({ 0.12, 0.04, 0.12 }, { -0.32, 0.09, -0.05 }, nil, "grigio_scuro")
 		c:ball(0.08, { 0.32, 0.09, -0.08 }, "rosso")
+	elseif v == "window" then
+		-- finestra pop-up che fluttua: pannello con la barra del titolo, i tre tastini (X rossa a destra), righe di testo, tasto OK
+		local w = k:at({ 0, 1.45, 0 })
+		w:box({ 2.6, 1.8, 0.1 }, { 0, 0, 0 }, nil, 1)
+		w:box({ 2.6, 0.34, 0.14 }, { 0, 1.07, 0 }, nil, 2)
+		-- +X e' la sinistra di chi guarda: i tastini stanno verso -X
+		w:box({ 0.26, 0.22, 0.04 }, { -1.1, 1.07, -0.09 }, nil, "rosso")
+		w:box({ 0.2, 0.04, 0.03 }, { -1.1, 1.07, -0.12 }, { 0, 0, 45 }, "bianco")
+		w:box({ 0.2, 0.04, 0.03 }, { -1.1, 1.07, -0.12 }, { 0, 0, -45 }, "bianco")
+		w:box({ 0.22, 0.18, 0.04 }, { -0.8, 1.07, -0.09 }, nil, "grigio_chiaro")
+		w:box({ 0.22, 0.04, 0.04 }, { -0.52, 1.0, -0.09 }, nil, "grigio_chiaro")
+		w:box({ 0.8, 0.06, 0.03 }, { 0.75, 1.07, -0.09 }, nil, "bianco")
+		-- icona di avviso e righe di testo
+		w:cyl(0.04, 0.5, { 0.85, 0.25, -0.06 }, { 90, 0, 0 }, "giallo")
+		w:box({ 0.07, 0.22, 0.03 }, { 0.85, 0.3, -0.09 }, nil, "nero")
+		w:box({ 0.07, 0.07, 0.03 }, { 0.85, 0.12, -0.09 }, nil, "nero")
+		w:box({ 1.3, 0.08, 0.03 }, { -0.1, 0.42, -0.06 }, nil, "grigio")
+		w:box({ 1.0, 0.08, 0.03 }, { 0.05, 0.22, -0.06 }, nil, "grigio")
+		w:box({ 1.2, 0.08, 0.03 }, { -0.05, 0.02, -0.06 }, nil, "grigio")
+		-- tasto OK
+		w:box({ 0.7, 0.3, 0.06 }, { -0.75, -0.6, -0.07 }, nil, 2)
+		w:box({ 0.4, 0.05, 0.03 }, { -0.75, -0.6, -0.11 }, nil, "bianco")
+		w:box({ 2.66, 1.86, 0.06 }, { 0.06, -0.06, 0.06 }, nil, "nero", nil, 0.6)
 	end
 end
 
@@ -1595,7 +1646,7 @@ end
 
 -- ========================================================================== HAT
 function R.hat(k, p)
-	local v = pick(p, { "top", "cowboy", "wizard", "cap", "helmet", "chef", "pirate", "party", "beanie", "viking", "crown_hat", "diving", "space", "graduation" })
+	local v = pick(p, { "top", "cowboy", "wizard", "cap", "helmet", "chef", "pirate", "party", "beanie", "viking", "crown_hat", "diving", "space", "graduation", "helmet_brain" })
 	if v == "graduation" then
 		-- tocco da laureato: calotta, tavola quadrata piatta sopra (girata a rombo), bottone e nappina che pende (2)
 		k:cyl(0.55, 1.25, { 0, 0.275, 0 }, nil, 1, "Fabric")
@@ -1711,6 +1762,25 @@ function R.hat(k, p)
 		end
 		k:cyl(0.3, 0.3, { 0, 2.1, 0.1 }, nil, 2, "Metal")
 		k:cyl(0.35, 0.18, { 0.1, 1.85, 0.75 }, { 0, 0, -60 }, 2, "Metal")
+	elseif v == "helmet_brain" then
+		-- casco leggipensieri: fascia di metallo con le lucine, cupola di vetro col cervello dentro, due antenne
+		k:cyl(0.34, 1.6, { 0, 0.17, 0 }, nil, 1, "Metal")
+		for i = 0, 3 do
+			local a = math.rad(-45 + i * 30)
+			k:box({ 0.16, 0.12, 0.06 }, { math.sin(a) * 0.8, 0.18, -math.cos(a) * 0.8 }, { 0, -math.deg(a), 0 }, 2, "Neon")
+		end
+		k:ball(1.04, { 0, 0.62, 0 }, "rosa")
+		k:ball(0.72, { 0.24, 0.8, -0.05 }, "rosa")
+		k:ball(0.72, { -0.24, 0.8, -0.05 }, "rosa")
+		k:box({ 0.04, 0.4, 0.9 }, { 0, 1.0, 0 }, nil, "fucsia")
+		k:ball(1.55, { 0, 0.62, 0 }, "vetro", "Glass", 0.6)
+		for sx = -1, 1, 2 do
+			local s = k:at({ sx * 0.62, 0.95, 0 }, { 0, 0, -sx * 28 })
+			s:cyl(0.9, 0.06, { 0, 0.45, 0 }, nil, 1, "Metal")
+			s:ball(0.2, { 0, 0.95, 0 }, 2, "Neon")
+			k:cyl(0.16, 0.24, { sx * 0.8, 0.2, 0 }, { 0, 0, 90 }, 1, "Metal")
+		end
+		k:light({ 0, 1.2, 0 }, 2, 8, 1)
 	elseif v == "space" then
 		-- casco da astronauta: bianco e tondo, grande visiera dorata, anello del collo, lucine ai lati
 		k:cyl(0.35, 1.7, { 0, 0.18, 0 }, nil, 3, "Metal")
@@ -1819,7 +1889,7 @@ local function head(k, y)
 end
 
 function R.clothes(k, p)
-	local v = pick(p, { "shirt", "cape", "armor", "jacket", "dress", "scarf", "belt", "glasses", "mask", "toga" })
+	local v = pick(p, { "shirt", "cape", "armor", "jacket", "dress", "scarf", "belt", "glasses", "mask", "toga", "boots_hero" })
 	if v == "shirt" then
 		stand(k, 2.0)
 		k:box({ 1.8, 1.7, 0.8 }, { 0, 1.95, 0 }, nil, 1, "Fabric")
@@ -1930,6 +2000,18 @@ function R.clothes(k, p)
 		for i = 0, 9 do
 			local a = i * 32 + 36
 			k:at({ 0, 3.75, 0 }, { 0, a, 0 }):box({ 0.12, 0.2, 0.3 }, { 0, 0, -0.58 }, { 30, 0, 0 }, 3, "Metal")
+		end
+	elseif v == "boots_hero" then
+		-- paio di stivali da supereroe alti al ginocchio: risvolto a punta davanti, suola, stemmino a rombo
+		for sx = -1, 1, 2 do
+			local b = k:at({ sx * 0.55, 0, 0 }, { 0, sx * -6, 0 })
+			b:box({ 0.82, 0.16, 1.45 }, { 0, 0.08, -0.25 }, nil, 2)
+			b:box({ 0.76, 0.46, 0.95 }, { 0, 0.39, -0.3 }, nil, 1)
+			b:cyl(0.46, 0.76, { 0, 0.39, -0.78 }, nil, 1)
+			b:box({ 0.8, 1.7, 0.85 }, { 0, 1.15, 0.22 }, nil, 1)
+			b:box({ 0.94, 0.3, 0.98 }, { 0, 2.05, 0.22 }, nil, 2)
+			b:wedge({ 0.94, 0.4, 0.45 }, { 0, 2.4, -0.04 }, { 0, 180, 0 }, 2)
+			b:box({ 0.26, 0.26, 0.04 }, { 0, 1.35, -0.22 }, { 0, 0, 45 }, 3, "Neon")
 		end
 	end
 end

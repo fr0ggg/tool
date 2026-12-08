@@ -1438,6 +1438,29 @@ local BP = {
 		hx = function(hk, P)
 			hk:ball(0.2, { 0, -0.32, -0.88 }, "nero")
 		end },
+	-- oca: piu' grossa della papera, collo lungo e dritto, becco arancione col pomello, sopracciglia arrabbiate e becco aperto
+	goose = { bs = 1.3, bl = 0.8, bp = 12, leg = 0.45, lt = 0.1, web = true, toe = 0.38, legc = 2, hs = 0.52, nt = 0.32,
+		neckPts = { { 0, 0.45, -0.12 }, { 0, 0.95, -0.1 }, { 0, 1.3, -0.2 } }, hoff = { 0, 0.1, -0.12 },
+		beak = "cone", beakc = 2, bk = 0.42, bd = 0.22, wl = 1.25, ww = 0.7, wc2 = "grigio_chiaro", tail = "up", tl = 0.45, tc = 1,
+		hx = function(hk, P)
+			hk:ball(0.18, { 0, 0.08, -0.26 }, 2)
+			seg(hk, { 0, -0.14, -0.2 }, { 0, -0.3, -0.52 }, 0.12, 2)
+			hk:ball(0.1, { 0, -0.15, -0.36 }, "rosa")
+			for s = -1, 1, 2 do
+				hk:box({ 0.2, 0.05, 0.05 }, { s * 0.17, 0.2, -0.24 }, { 0, 0, s * 25 }, "nero")
+			end
+		end },
+	-- cicogna: bianca con le punte delle ali nere, zampe lunghe e becco lungo dritto rossi
+	stork = { bs = 1.05, bl = 0.6, bp = 10, leg = 1.9, lt = 0.08, legc = 3, lx = 0.15, hs = 0.42, nt = 0.24,
+		neckPts = { { 0, 0.4, -0.15 }, { 0, 0.8, -0.2 }, { 0, 1.0, -0.35 } }, hoff = { 0, 0.05, -0.12 },
+		beak = "cone", beakc = 3, bk = 0.95, bd = 0.15, wl = 1.3, ww = 0.7, wc2 = 2, tail = "short", tl = 0.45, ta = -5 },
+	-- avvoltoio: corpo scuro ingobbito, collo e testa calvi e rosa, collare di piume chiare, becco a uncino
+	vulture = { bs = 1.45, bl = 0.55, bp = 40, leg = 0.65, lt = 0.13, thigh = 0.5, legc = "grigio", hs = 0.45, hcol = 2, nl = 0.7, na = 60, nt = 0.2, nc = 2,
+		beak = "hook", beakc = "osso", bk = 0.36, bd = 0.2, eyec = "nero", wl = 1.7, ww = 1.0, wa = -10, wc2 = "nero", tail = "short", tl = 0.7, ta = -20,
+		x = function(k, C)
+			k:ball(0.95, add(C.nb, { 0, 0.05, 0.08 }), "beige", "Fabric")
+			k:ball(0.7, add(C.nb, { 0, 0.3, -0.05 }), "beige", "Fabric")
+		end },
 }
 
 function R.bird(k, p)
@@ -1731,6 +1754,18 @@ local FP = {
 			k:ball(0.34, lure, 3, "Neon")
 			k:light(lure, 3, 10, 1.5)
 		end },
+	-- pesce volante: pesce snello con le pinne pettorali lunghissime aperte come ali
+	flying_fish = { L = 2.0, H = 0.62, belly = true, dh = 0.25, dl = 0.35, dbox = true, tail = "fork", fl = 0.75, fa = 40, cute = true,
+		x = function(k, C)
+			for s = -1, 1, 2 do
+				local w = k:at({ s * C.H * 0.42, C.cy + 0.08, C.zF + 0.4 }, { 0, 0, -s * 8 })
+				w:box({ 1.7, 0.05, 0.75 }, { s * 0.8, 0, 0.35 }, { 0, -s * 22, 0 }, 2, nil, 0.2)
+				for i = 0, 2 do
+					w:box({ 1.6, 0.08, 0.06 }, { s * 0.75, 0.02, 0.12 + i * 0.25 }, { 0, -s * 22, 0 }, 1)
+				end
+				k:box({ 0.55, 0.04, 0.35 }, { s * 0.42, C.cy - 0.18, C.M[3] + 0.45 }, { 0, -s * 25, 0 }, 2, nil, 0.2)
+			end
+		end },
 	-- pesce sega: squalo piatto con la sega dentata davanti
 	sawfish = { L = 4.4, H = 0.9, belly = true, dh = 0.8, dl = 0.8, ps = 1.0, pa = 15, tail = "crescent", fl = 1.1, mouth = false,
 		x = function(k, C)
@@ -1765,6 +1800,30 @@ local function sunfish(k)
 	for i = -1, 1 do
 		j:ball(0.42, { 0, i * 0.7, 0.32 }, 1)
 	end
+	k:mark("Head", { 0, cy, -0.8 })
+end
+
+-- sogliola (pesce piatto): un ovale schiacciato sdraiato sul fondo, frangia di pinna tutto intorno, tutti e due gli occhi sopra
+local function flatfish(k)
+	local cy = 0.2
+	k:cyl(0.32, 1.7, { 0, cy, -0.35 }, nil, 1)
+	k:cyl(0.32, 1.7, { 0, cy, 0.3 }, nil, 1)
+	k:cyl(0.08, 2.05, { 0, cy - 0.06, -0.35 }, nil, 2)
+	k:cyl(0.08, 2.05, { 0, cy - 0.06, 0.3 }, nil, 2)
+	local spots = { { 0.4, -0.1 }, { -0.35, 0.25 }, { 0.15, 0.55 }, { -0.2, -0.45 }, { 0.5, 0.45 } }
+	for i = 1, #spots do
+		k:cyl(0.04, 0.3, { spots[i][1], cy + 0.17, spots[i][2] }, nil, 2)
+	end
+	-- occhi sporgenti tutti e due sul lato di sopra, un po' storti
+	local E = { { 0.28, -0.85 }, { -0.05, -0.68 } }
+	for i = 1, 2 do
+		k:ball(0.28, { E[i][1], cy + 0.24, E[i][2] }, "bianco")
+		k:ball(0.15, { E[i][1], cy + 0.33, E[i][2] - 0.04 }, "nero")
+	end
+	k:box({ 0.32, 0.06, 0.08 }, { 0.12, cy, -1.2 }, { 0, 25, 0 }, "nero")
+	local j = k:joint("Tail", { 0, cy, 1.1 })
+	j:box({ 0.9, 0.06, 0.6 }, { 0, 0, 0.3 }, nil, 2)
+	j:box({ 0.4, 0.2, 0.3 }, { 0, 0, 0.0 }, nil, 1)
 	k:mark("Head", { 0, cy, -0.8 })
 end
 
@@ -1846,6 +1905,8 @@ function R.fish(k, p)
 		eel(k)
 	elseif v == "sunfish" then
 		sunfish(k)
+	elseif v == "flatfish" then
+		flatfish(k)
 	else
 		fish(k, pick(FP, v))
 	end
@@ -2255,6 +2316,27 @@ function SEA.manatee(k)
 	k:mark("Seat", { 0, 1.55, 0.2 })
 end
 
+-- riccio di mare: palla scura coperta di aculei lunghi in tutte le direzioni
+function SEA.urchin(k)
+	local c = { 0, 0.85, 0 }
+	k:ball(1.6, c, 1)
+	for j = 0, 2 do
+		local lat = rad(-12 + j * 32)
+		for i = 0, 7 do
+			local lon = rad(i * 45 + j * 22.5)
+			local d = { cos(lat) * sin(lon), sin(lat), cos(lat) * cos(lon) }
+			seg(k, add(c, { d[1] * 0.6, d[2] * 0.6, d[3] * 0.6 }), add(c, { d[1] * 1.55, d[2] * 1.55, d[3] * 1.55 }), 0.08, 2)
+		end
+	end
+	for i = 0, 3 do
+		local lon = rad(i * 90)
+		local d = { 0.45 * sin(lon), 0.9, 0.45 * cos(lon) }
+		seg(k, add(c, { d[1] * 0.6, d[2] * 0.6, d[3] * 0.6 }), add(c, { d[1] * 1.6, d[2] * 1.6, d[3] * 1.6 }), 0.08, 2)
+	end
+	seg(k, c, add(c, { 0, 1.6, 0 }), 0.08, 2)
+	k:mark("Head", add(c, { 0, 0, -0.8 }))
+end
+
 function R.sea(k, p)
 	local list = { "octopus", "squid", "crab", "lobster", "jellyfish", "starfish", "shrimp", "snail", "kraken", "seal", "walrus", "clam" }
 	local f = SEA[p.v]
@@ -2644,6 +2726,24 @@ local BG = {
 			j:box({ 0.04, 0.3, 0.3 }, { 0, 1.32, 0.72 }, { 45, 0, 0 }, 2, "Neon")
 		end },
 	wasp = { y = 0.75, hs = 0.42, ts = 0.5, ad = 0.55, al = 1.1, waist = 0.18, atilt = -0.05, stripes = 3, sting = 0.25, wings = "clear", wl = 0.95, ant = "elbow", antl = 0.5, span = 0.9, legc = 1, mand = true, eyec = "nero" },
+	-- cervo volante: scarabeo con le mandibole enormi a corna di cervo
+	stag_beetle = { y = 0.5, hs = 0.5, ts = 0.6, ad = 0.95, al = 1.3, ay = 0.05, shell = 1.3, shmat = "Metal", ant = "elbow", antl = 0.35, span = 1.2, legc = "nero",
+		x = function(k, C)
+			for s = -1, 1, 2 do
+				chain(C.hk, { { s * 0.16, 0.0, -0.3 }, { s * 0.45, 0.15, -0.8 }, { s * 0.35, 0.32, -1.25 }, { s * 0.08, 0.36, -1.4 } }, 0.17, 0.08, 2, "Metal", true)
+				seg(C.hk, { s * 0.42, 0.18, -0.8 }, { s * 0.2, 0.2, -0.9 }, 0.08, 2, "Metal")
+			end
+		end },
+	-- tardigrado (orsetto d'acqua): corpo cicciotto a rotoli, otto zampette tozze, bocca a tubo
+	tardigrade = { y = 0.65, hs = 0.62, ts = 0.85, ad = 1.0, al = 1.5, atilt = 0, ay = 0, legs = 8, span = 0.65, knee = -0.1, lt = 0.26, ant = "none", eye = 0.09, legc = 1, cute = true,
+		x = function(k, C)
+			for i = 0, 2 do
+				local p = lerp(C.T, C.A2, i / 2)
+				k:cyl(0.14, 1.05, p, { 90, 0, 0 }, 2)
+			end
+			C.hk:cyl(0.22, 0.3, { 0, -0.08, -0.32 }, { 90, 0, 0 }, 2)
+			C.hk:cyl(0.24, 0.14, { 0, -0.08, -0.33 }, { 90, 0, 0 }, "nero")
+		end },
 }
 
 function R.bug(k, p)

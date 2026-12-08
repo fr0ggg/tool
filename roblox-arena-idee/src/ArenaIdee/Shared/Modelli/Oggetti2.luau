@@ -254,6 +254,45 @@ function SYM.plus(k)
 	k:box({ 1.92, 0.72, T * 0.6 }, { 0, 0.9, 0.05 }, nil, 2)
 end
 
+-- doppia elica del DNA: due file di palline che girano attorno all'asse, unite dai pioli
+function SYM.helix(k)
+	local r = 0.48
+	for i = 0, 9 do
+		local a = i * 36
+		local y = 0.2 + i * 0.19
+		local ca, sa = math.cos(math.rad(a)), math.sin(math.rad(a))
+		k:ball(0.26, { r * ca, y, r * sa }, 1)
+		k:ball(0.26, { -r * ca, y, -r * sa }, 2)
+		k:box({ 2 * r - 0.15, 0.07, 0.07 }, { 0, y, 0 }, { 0, -a, 0 }, 3)
+	end
+end
+
+-- freccina del mouse: punta in alto a sinistra, codino in basso a destra, bordo nero dietro
+function SYM.cursor(k)
+	-- girato di 180 gradi: chi guarda il davanti (da -Z) vede la freccia dritta
+	k = k:at({ 0, 0, 0 }, { 0, 180, 0 })
+	local a = k:at({ 0.25, 0.1, 0 }, { 0, 0, 24 })
+	tri(a, 1.15, 1.25, T, { 0, 0.85, 0 }, nil, 1)
+	a:box({ 0.32, 0.95, T }, { 0, 0.45, 0 }, nil, 1)
+	tri(a, 1.45, 1.55, T * 0.6, { 0, 0.68, T * 0.45 }, nil, 2)
+	a:box({ 0.56, 1.1, T * 0.6 }, { 0, 0.5, T * 0.45 }, nil, 2)
+end
+
+-- stemma dell'eroe sul petto: scudo a cinque punte col bordo e una stella al centro
+function SYM.emblem(k)
+	local function shield(w, top, mid, bot, z, t, c)
+		k:box({ w, top - mid, t }, { 0, (top + mid) / 2, z }, nil, c)
+		tri(k, w, mid - bot, t, { 0, mid, z }, { 0, 0, 180 }, c)
+	end
+	shield(1.9, 2.0, 1.25, 0.05, 0.08, T * 0.6, 2)
+	shield(1.6, 1.86, 1.25, 0.32, 0, T, 1)
+	local cy = 1.25
+	discZ(k, 0.42, 0.06, { 0, cy, -T / 2 - 0.02 }, 3)
+	for i = 0, 4 do
+		tri(k:at({ 0, cy, -T / 2 - 0.02 }, { 0, 0, i * 72 }), 0.3, 0.32, 0.06, { 0, 0.16, 0 }, nil, 3)
+	end
+end
+
 R.symbol = function(k, p)
 	run(SYM, "star", k, p)
 end
@@ -623,6 +662,23 @@ function FL.fishfood(k)
 	for i = 0, 2 do
 		k:box({ 0.3, 0.035, 0.03 }, { 0, 0.66 + i * 0.14, -0.2 + math.abs(i - 1) * 0.02 }, { 0, 0, 30 }, "marrone_scuro")
 	end
+end
+
+-- spiedino in piedi: bastoncino a punta con pezzi di carne (1) alternati a verdure (2 e 3)
+function FL.skewer(k)
+	k:cyl(1.9, 0.05, { 0, 0.95, 0 }, nil, "legno_chiaro")
+	k:cyl(0.12, 0.03, { 0, 1.96, 0 }, nil, "legno_chiaro")
+	local C = { 1, 2, 1, 3, 1, 2 }
+	for i = 1, #C do
+		local y = 0.35 + (i - 1) * 0.24
+		if C[i] == 1 then
+			k:box({ 0.3, 0.22, 0.3 }, { 0, y, 0 }, { 0, i * 25, 8 }, 1)
+		else
+			k:box({ 0.36, 0.1, 0.32 }, { 0, y, 0 }, { 0, i * 40, 0 }, C[i])
+		end
+	end
+	k:box({ 0.32, 0.03, 0.04 }, { 0, 0.42, -0.16 }, { 0, 0, 10 }, "marrone_scuro")
+	k:box({ 0.32, 0.03, 0.04 }, { 0, 0.9, -0.16 }, { 0, 0, -10 }, "marrone_scuro")
 end
 
 R.food_long = function(k, p)
@@ -1115,6 +1171,69 @@ function FD.toast(k)
 	discZ(k, 0.36, 0.14, { -0.2, 0.66, 0 }, "caramello")
 	discZ(k, 0.36, 0.14, { 0.2, 0.66, 0 }, "caramello")
 	k:box({ 0.22, 0.2, 0.05 }, { 0.05, 0.45, -0.08 }, { 0, 0, 18 }, "giallo_chiaro")
+end
+
+-- ravioli cinesi (gyoza): due mezzelune di pasta con le pieghe sul dorso, su un piattino con la ciotolina di soia
+function FD.dumpling(k)
+	local top = plate(k, 1.6, "bianco")
+	local D = { { 0.3, 0.05, 15 }, { -0.32, -0.12, -25 } }
+	for i = 1, #D do
+		local d = k:at({ D[i][1], top + 0.17, D[i][2] }, { 0, D[i][3], 0 }):at({ 0, 0, 0 }, { -90, 0, 0 })
+		arc(d, 0, -0.18, 0.36, 15, 165, 4, function(t)
+			return 0.22 + 0.14 * math.sin(math.pi * t)
+		end, 1, nil, true)
+		local x0, y0 = 0.36 * math.cos(math.rad(15)), -0.18 + 0.36 * math.sin(math.rad(15))
+		d:ball(0.22, { x0, y0, 0 }, 1)
+		d:ball(0.22, { -x0, y0, 0 }, 1)
+		for j = 0, 2 do
+			local a = 55 + j * 35
+			d:box({ 0.04, 0.09, 0.08 }, { 0.36 * math.cos(math.rad(a)), -0.18 + 0.36 * math.sin(math.rad(a)), 0.17 }, { 0, 0, a - 90 }, 1)
+		end
+	end
+	k:cyl(0.12, 0.38, { 0.15, top + 0.06, 0.52 }, nil, "nero")
+	k:cyl(0.02, 0.32, { 0.15, top + 0.12, 0.52 }, nil, "marrone_scuro")
+end
+
+-- ciotolona di ramen con le bacchette che tirano su i noodles (che pendono), uovo, alga e narutomaki
+function FD.noodlebowl(k)
+	local top = bowl(k, 1.3, 1)
+	k:cyl(0.04, 1.18, { 0, top - 0.01, 0 }, nil, "caramello")
+	for i = 0, 3 do
+		k:cyl(0.7, 0.06, { (i - 1.5) * 0.12, top + 0.03, 0.15 }, { 90, i * 30 - 45, 0 }, "giallo_chiaro")
+	end
+	-- uovo sodo tagliato, alga, narutomaki
+	k:cyl(0.06, 0.34, { -0.32, top + 0.04, -0.22 }, nil, "bianco")
+	k:cyl(0.07, 0.17, { -0.32, top + 0.05, -0.22 }, nil, "arancione")
+	k:box({ 0.36, 0.42, 0.03 }, { 0.3, top + 0.12, 0.4 }, { -20, 0, 0 }, rgb(30, 42, 30))
+	k:cyl(0.05, 0.28, { 0.3, top + 0.04, -0.25 }, nil, "bianco")
+	k:cyl(0.06, 0.1, { 0.3, top + 0.05, -0.25 }, nil, "rosa")
+	-- bacchette alzate e noodles che pendono
+	local tx, ty = -0.05, top + 0.85
+	rod(k, { tx - 0.03, ty, -0.05 }, { 0.55, ty + 0.55, 0.25 }, 0.05, "legno_chiaro")
+	rod(k, { tx + 0.03, ty - 0.04, 0.03 }, { 0.6, ty + 0.45, 0.32 }, 0.05, "legno_chiaro")
+	for i = 0, 3 do
+		local x = tx - 0.09 + i * 0.06
+		local h = 0.75 + (i % 2) * 0.12
+		k:cyl(h, 0.05, { x, ty - h / 2 + 0.02, -0.01 + (i % 2) * 0.04 }, { 0, 0, (i - 1.5) * 4 }, "giallo_chiaro")
+	end
+end
+
+-- rotolo tagliato (maki o involtino): tronchetto sdraiato e tre fette in piedi che mostrano gli strati (1 fuori, 2 dentro, 3 ripieno)
+function FD.roll(k)
+	k:box({ 2.1, 0.1, 0.9 }, { 0, 0.05, 0 }, nil, "legno_chiaro")
+	local y = 0.1 + 0.24
+	k:cyl(0.85, 0.48, { 0.55, y, 0.05 }, { 0, 0, 90 }, 1)
+	k:cyl(0.02, 0.4, { 0.12, y, 0.05 }, { 0, 0, 90 }, 2)
+	k:cyl(0.03, 0.16, { 0.115, y, 0.05 }, { 0, 0, 90 }, 3)
+	for i = 0, 2 do
+		local x = -0.2 - i * 0.36
+		local z = 0.08 - (i % 2) * 0.16
+		k:cyl(0.3, 0.48, { x, 0.25, z }, nil, 1)
+		k:cyl(0.02, 0.4, { x, 0.41, z }, nil, 2)
+		k:cyl(0.03, 0.16, { x, 0.42, z }, nil, 3)
+	end
+	k:ball(0.16, { 0.75, 0.16, -0.32 }, "verde_chiaro")
+	k:box({ 0.24, 0.05, 0.16 }, { 0.45, 0.13, -0.33 }, { 0, 20, 0 }, "rosa_chiaro")
 end
 
 R.food_dish = function(k, p)
@@ -1727,6 +1846,56 @@ function CO.trashbag(k)
 	tri(k, 0.24, 0.3, 0.04, { 0.03, 1.12, 0 }, { 0, 0, -35 }, c)
 	k:box({ 0.03, 0.4, 0.03 }, { 0.15, 0.6, -0.48 }, { 0, 0, 10 }, "grigio_scuro")
 	k:box({ 0.03, 0.3, 0.03 }, { -0.2, 0.5, -0.46 }, { 0, 0, -15 }, "grigio_scuro")
+end
+
+-- tajine: piatto largo e basso con il coperchio a cono e il pomello in cima
+function CO.tajine(k)
+	k:cyl(0.12, 1.5, { 0, 0.06, 0 }, nil, 2)
+	k:cyl(0.16, 2.1, { 0, 0.2, 0 }, nil, 2)
+	k:cyl(0.06, 1.9, { 0, 0.31, 0 }, nil, 3)
+	k:cyl(0.1, 1.8, { 0, 0.37, 0 }, nil, 1)
+	coneCap(k, 0.42, 0.9, 1.35, 12, 1)
+	k:cyl(0.1, 1.84, { 0, 0.47, 0 }, nil, 3)
+	k:cyl(0.25, 0.26, { 0, 1.55, 0 }, nil, 1)
+	k:ball(0.36, { 0, 1.78, 0 }, 1)
+end
+
+-- mortaio di pietra col pestello appoggiato dentro
+function CO.mortar(k)
+	k:cyl(0.14, 0.9, { 0, 0.07, 0 }, nil, 1)
+	k:cyl(0.3, 1.1, { 0, 0.29, 0 }, nil, 1)
+	k:cyl(0.3, 1.25, { 0, 0.58, 0 }, nil, 1)
+	k:cyl(0.16, 1.36, { 0, 0.81, 0 }, nil, 1)
+	k:cyl(0.03, 1.1, { 0, 0.89, 0 }, nil, 2)
+	for i = 0, 1 do
+		k:cyl(0.04, 1.3 - i * 0.05, { 0, 0.35 + i * 0.3, 0 }, nil, 3)
+	end
+	local s = k:at({ 0.1, 0.8, 0.05 }, { 0, 0, -28 })
+	s:cyl(1.1, 0.16, { 0, 0.3, 0 }, nil, 3)
+	s:ball(0.28, { 0, -0.2, 0 }, 3)
+	s:ball(0.2, { 0, 0.85, 0 }, 3)
+end
+
+-- valigia aperta sdraiata: coperchio alzato dietro, vestiti piegati che strabordano, calzino che pende fuori
+function CO.suitcase_open(k)
+	local W, D, H = 1.9, 1.3, 0.42
+	k:box({ W, 0.08, D }, { 0, 0.04, 0 }, nil, 1)
+	k:box({ W, H, 0.08 }, { 0, H / 2, -D / 2 + 0.04 }, nil, 1)
+	k:box({ 0.08, H, D }, { W / 2 - 0.04, H / 2, 0 }, nil, 1)
+	k:box({ 0.08, H, D }, { -W / 2 + 0.04, H / 2, 0 }, nil, 1)
+	k:box({ W, H, 0.08 }, { 0, H / 2, D / 2 - 0.04 }, nil, 1)
+	local lid = k:at({ 0, H, D / 2 }, { 105, 0, 0 })
+	lid:box({ W, 0.1, D }, { 0, 0.05, -D / 2 }, nil, 1)
+	lid:box({ W - 0.2, 0.04, D - 0.2 }, { 0, -0.02, -D / 2 }, nil, 2, "Fabric")
+	lid:box({ 0.6, 0.06, 0.1 }, { 0, 0.1, -D + 0.05 }, nil, "nero")
+	-- vestiti
+	local C = { { 0.4, 0.2, 2, 0.75, 0.3, 0.55, -10 }, { -0.4, -0.15, 3, 0.8, 0.28, 0.5, 15 }, { 0.35, 0.05, "bianco", 0.7, 0.2, 0.5, 30 }, { -0.35, 0.1, "azzurro", 0.65, 0.22, 0.55, -20 } }
+	for i = 1, #C do
+		local y = 0.2 + C[i][5] / 2 + math.floor((i - 1) / 2) * 0.3
+		k:box({ C[i][4], C[i][5], C[i][6] }, { C[i][1], y, C[i][2] }, { 0, C[i][7], 0 }, C[i][3], "Fabric")
+	end
+	k:box({ 0.14, 0.5, 0.04 }, { -0.5, 0.3, -D / 2 - 0.05 }, { 0, 0, 8 }, 3, "Fabric")
+	k:box({ 0.24, 0.12, 0.04 }, { -0.57, 0.07, -D / 2 - 0.05 }, nil, 3, "Fabric")
 end
 
 R.container = function(k, p)
