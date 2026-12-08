@@ -1,11 +1,27 @@
-# Eclipse Blade — mossa finale con spada per Roblox
+# Eclipse Blade — 11 mosse finali con spada per Roblox
 
-Una scena d'attacco completa, lunga circa 12 secondi, pronta da mettere in un gioco Roblox:
-spada evocata dal cielo, scatto, combo a terra, lancio in aria, raffica di tagli, schianto,
-carica sotto un'eclissi, taglio iai e finale con impact frame disegnati fotogramma per fotogramma.
+Undici scene d'attacco complete, ognuna lunga 12–14 secondi, pronte da mettere in un gioco Roblox.
+Ogni mossa ha la sua spada, i suoi colori, la sua coreografia, la sua regia e i suoi impact frame
+disegnati fotogramma per fotogramma, in stile anime.
 
-Tutto è fatto **da codice**: animazione, spada, effetti, camera, impact frame.
+Tutto è fatto **da codice**: animazione, spade, effetti, camera, impact frame.
 Non c'è niente da caricare su Roblox (niente animazioni, mesh o immagini): importi un file e funziona.
+
+## Le mosse
+
+| Mossa | Spada e colori | Cosa la rende unica | Kanji | Durata |
+| --- | --- | --- | --- | --- |
+| **Lama dell'Eclissi** | spada lunga, viola e magenta | fulmine, raffica in aria, eclissi e taglio iai che esplode in ritardo | 斬 | 12,9 s |
+| **Fenice Cremisi** | spadone a due mani, arancio e cremisi | lo spadone cade dal cielo, il terreno erutta, picchiata della fenice | 炎 | 12,6 s |
+| **Zero Assoluto** | katana di ghiaccio, azzurro e bianco | duello fermo e preciso: affondi, prigione di cristallo, il tempo si ferma, un solo taglio | 氷 | 13,6 s |
+| **Giudizio del Tuono** | stocco, giallo elettrico | chi attacca sparisce e colpisce da sei lati, gabbia di fulmini, il fulmine cade a spalle girate | 雷 | 11,8 s |
+| **Mietitore d'Ombre** | lama curva, nero e cremisi | si affonda nella propria ombra, quattro cloni, spine nere, falciata nel buio | 影 | 13,7 s |
+| **Lama Stellare** | spada lunga, oro su blu notte | i tagli appuntano una costellazione, pioggia di meteore, supernova | 星 | 13,1 s |
+| **Danza dei Petali** | katana, rosa ciliegio | piroette attorno al bersaglio, il percorso disegna un fiore, i petali sbocciano alla fine | 桜 | 12,9 s |
+| **Drago Ascendente** | sciabola larga, giada e oro | un drago a segmenti porta il bersaglio in cielo: tutta la mossa è verticale | 龍 | 13,3 s |
+| **Mille Lame** | spada-bacchetta, argento e ciano | chi attacca non tocca quasi mai il bersaglio: dirige lame evocate da cerchi magici | 剣 | 12,7 s |
+| **Fenditura del Vuoto** | lama di cristallo, bianco e nero con un solo blu | ogni fendente apre uno squarcio nello spazio; ci si entra e si esce da un altro | 虚 | 13,3 s |
+| **Gemelle Tempesta** | due sciabole, turchese | corpo a corpo senza respiro, trottola, ciclone e una X di vento dall'alto | 嵐 | 11,7 s |
 
 ## Installazione (2 minuti)
 
@@ -22,37 +38,25 @@ Chi usa [Rojo](https://rojo.space) può invece sincronizzare la cartella con `de
 
 ## Come si usa
 
-- Avvicinati a un bersaglio (entro 70 studs) e premi **E** (controller: **Y**; telefono: bottone **ECLISSE**).
+- **Scegli la mossa**: tasti **Q** / **R** (controller: croce direzionale sinistra / destra),
+  oppure le frecce della barra in basso, che serve soprattutto su telefono.
+- **Attacca**: avvicinati a un bersaglio (entro 70 studs) e premi **E** (controller: **Y**; telefono: bottone touch).
 - La mossa sceglie il bersaglio più vicino e più al centro dello schermo.
 - Poi c'è una ricarica di 15 secondi (il bottone touch mostra il conto alla rovescia).
 
-Per farla partire da un tuo script (per esempio da un Tool o da un tuo menu abilità), dal client:
+Da un tuo script (per esempio un Tool o un menu abilità):
 
 ```lua
-game.ReplicatedStorage.EclipseBlade.Remotes.Request:FireServer(modelloDelBersaglio)
+-- dal client: fa partire una mossa precisa
+game.ReplicatedStorage.EclipseBlade.Remotes.Request:FireServer(modelloDelBersaglio, "Fenice")
+
+-- da qualsiasi script: cambia la mossa scelta dal giocatore
+player:SetAttribute("EclipseBladeMove", "Drago")
 ```
 
-Il server ricontrolla comunque distanza, ricarica e che il bersaglio sia vivo.
-
-## La scena
-
-| Momento | Cosa succede |
-| --- | --- |
-| 0.0 s | Aura, il braccio va al cielo |
-| 0.75 s | Un fulmine pianta la spada nella mano |
-| 1.35 s | Guardia bassa, la lama si carica |
-| 2.07 s | Scatto e primo taglio (impact frame) |
-| 2.50 – 2.85 s | Taglio ascendente e discendente |
-| 3.30 s | Montante: il bersaglio vola in aria |
-| 3.95 – 4.70 s | Raffica di sei tagli in aria |
-| 5.40 s | Lama d'energia gigante e schianto a terra, con cratere |
-| 6.15 s | Atterraggio, eclissi, carica |
-| 7.63 s | Taglio iai: tutto si ferma in bianco e nero |
-| 8.70 s | La lama si scrolla, i tagli esplodono (impact frame finale con kanji) |
-| 9.90 s | La spada si dissolve, la camera torna al giocatore |
-
-I tempi sono quelli della coreografia: a ogni impact frame il tempo si ferma un attimo (hitstop),
-quindi la durata reale è di circa 12,3 secondi.
+I nomi da usare sono quelli di `Config.Moves`: `Eclipse`, `Fenice`, `ZeroAssoluto`, `Tuono`, `Ombra`,
+`Stellare`, `Petali`, `Drago`, `MilleLame`, `Vuoto`, `Tempesta`.
+Il server ricontrolla comunque distanza, ricarica, che la mossa esista e che il bersaglio sia vivo.
 
 ## Personalizzare
 
@@ -60,15 +64,20 @@ Tutto quello che serve di solito sta in `Shared/Config` (dentro lo script, in St
 
 | Voce | A cosa serve |
 | --- | --- |
-| `Key`, `GamepadKey`, `ButtonTitle` | Tasto, tasto del controller, scritta del bottone touch |
+| `Moves` | Quali mosse sono attive e in che ordine: togli una riga per disattivarla. La prima è quella scelta all'inizio |
+| `Key`, `GamepadKey` | Tasto d'attacco da PC e da controller |
+| `PrevKey`, `NextKey`, `GamepadPrevKey`, `GamepadNextKey` | Tasti per cambiare mossa |
+| `ShowMoveBar` | Barra in basso con il nome della mossa e le frecce |
 | `Range`, `Cooldown`, `TotalDamage` | Distanza, ricarica, danno totale (100 = uccide) |
+| `DamageByMove` | Danno diverso per una mossa sola, per esempio `{ Eclipse = 60 }` |
 | `CanTargetPlayers` | `false` = colpisce solo gli NPC |
 | `ProtectDuringCutscene` | ForceField invisibile sui due personaggi durante la scena |
 | `SpawnTestDummy` | Manichino di prova: **mettilo `false` nel gioco vero** |
 | `CinematicCamera`, `Letterbox` | Camera cinematografica e bande nere |
 | `ImpactFrames`, `Kanji` | Impact frame e kanji finale |
-| `ReducedFlashing` | `true` = niente lampi bianco/nero a tutto schermo |
-| `Palette` | I colori di spada ed effetti |
+| `ReducedFlashing` | `true` = niente lampi a tutto schermo |
+| `Sounds` | Suoni accesi o spenti |
+| `Palette` | I colori della Lama dell'Eclissi; ogni altra mossa ha la sua tavolozza in cima al suo file |
 | `Textures`, `SoundIds` | Texture delle particelle e suoni |
 
 **Attenzione ai lampi.** Gli impact frame alternano bianco e nero a tutto schermo per pochi fotogrammi.
@@ -80,12 +89,33 @@ Sono generici: se carichi i tuoi, metti gli id in `Config.Textures` e `Config.So
 (`"rbxassetid://NUMERO"`). `Slash` e `Trail` sono vuoti apposta: riempili per dare una texture
 ai fendenti e alla scia della spada.
 
-Per cambiare la scena vera e propria:
+## Com'è fatta una mossa
 
-- `Shared/Choreography` — pose, spostamenti, camera e la lista degli eventi con i loro tempi.
-- `Shared/ImpactFrameData` — gli impact frame, un fotogramma alla volta (sfondo, silhouette, raggi, tagli, kanji, scossa di camera).
-- `Client/…/Director` — cosa fa ogni evento (quali effetti partono).
-- `Client/…/Vfx` — i mattoni degli effetti: mezzelune, anelli, fulmini, detriti, cratere, eclissi.
+Ogni mossa sono due file con lo stesso nome:
+
+- `Shared/Moves/<Nome>` — solo dati: tavolozza, spada, pose, spostamenti, camera, la lista degli eventi
+  con i loro tempi e gli impact frame, un fotogramma alla volta.
+- `Client/…/Scenes/<Nome>` — cosa fa ogni evento di quella mossa (quali effetti partono).
+
+Il resto è in comune:
+
+- `Shared/MoveKit` — le convenzioni (spazio della scena, pose, tempi) e gli attrezzi per scrivere una mossa.
+- `Shared/MoveList` — il registro delle mosse attive, letto da `Config.Moves`.
+- `Client/…/Director` — gli eventi generici, uguali per tutte le mosse.
+- `Client/…/Vfx` — i mattoni degli effetti: mezzelune, anelli, fulmini, detriti, crateri, cristalli,
+  tornado, spade spettrali.
+- `Client/…/ImpactFrames` — disegna gli impact frame.
+- `Client/…/SwordBuilder` — costruisce le spade (spada lunga, spadone, katana, stocco, sciabola, cristallo).
+
+Per aggiungere una mossa tua: copia i due file di una mossa esistente, cambia `Id` e `Name`,
+e aggiungi il nome a `Config.Moves`.
+
+### Gli impact frame
+
+Sono disegnati a mano, fotogramma per fotogramma: sfondo, silhouette, raggi, linee di velocità,
+macchie d'inchiostro, tratteggio, crepe, anelli, kanji, scossa di camera. I più importanti restano
+a schermo qualche fotogramma in più, come una vignetta di manga su carta, e il tratto "trema"
+leggermente come nei disegni animati.
 
 ## Come funziona, in breve
 
@@ -94,42 +124,46 @@ Per cambiare la scena vera e propria:
 - Ogni **client** riproduce la scena per conto suo: muove i giunti dei personaggi a ogni fotogramma,
   costruisce spada ed effetti, e (solo per chi attacca e chi subisce) guida camera e impact frame.
 - Gli impact frame usano un `ColorCorrectionEffect` locale per appiattire il mondo in bianco o nero,
-  degli `Highlight` per le silhouette e una `ScreenGui` per raggi, tagli e kanji.
+  degli `Highlight` per le silhouette e una `ScreenGui` per tutto il resto del disegno.
 
 ## Cosa è stato verificato e cosa no
 
-Questo progetto è stato scritto senza poter aprire Roblox Studio. Per non consegnare codice mai eseguito,
+Questo progetto è stato scritto senza poter aprire Roblox Studio, e in questo ambiente non è stato
+possibile usare nemmeno gli strumenti ufficiali di Luau. Per non consegnare codice mai eseguito,
 in `tools/sim` c'è un piccolo simulatore fatto apposta: un interprete Lua e un "Roblox finto" i cui nomi
 di classi, proprietà, metodi ed enum sono controllati contro le definizioni ufficiali dell'API.
 
-Verificato nel simulatore:
+Verificato nel simulatore, per **tutte le 11 mosse**:
 
 - script del server e del giocatore girano dall'inizio alla fine senza errori né avvisi;
 - nessuna proprietà, metodo o enum inesistente, nessun tipo sbagliato, nessuna variabile globale dimenticata;
 - danni e tempi coincidono con i colpi; a fine scena non resta niente in giro (effetti, camera, ancoraggi);
-- la mossa funziona due volte di fila, con un personaggio R6, e con ogni opzione di `Config` accesa o spenta;
-- pose e inquadrature sono state controllate a occhio su `dist/anteprima.html`.
+- ogni mossa funziona due volte di fila, con un personaggio R6, con i lampi ridotti e senza camera,
+  bande e kanji, e con impact frame e suoni spenti;
+- pose e inquadrature sono state controllate a occhio sull'anteprima.
 
 **Non** verificato, perché serve Roblox vero:
 
 - l'aspetto finale (luci, materiali, texture delle particelle, bloom) e i suoni;
 - che gli `Highlight` restino pieni sopra il `ColorCorrectionEffect` come previsto: è la tecnica usuale
   per gli impact frame, ma va guardata in Studio;
-- l'orientamento della punta della spada (un `WedgePart`): se la punta risulta girata, in `SwordBuilder`
+- l'orientamento della punta delle spade (un `WedgePart`): se la punta risulta girata, in `SwordBuilder`
   basta ruotare di 180° il `C0` del pezzo `Tip`;
-- le prestazioni su telefoni lenti e il comportamento con molta latenza.
+- le prestazioni su telefoni lenti (alcune mosse creano molti pezzi insieme) e il comportamento con molta latenza.
 
 Limiti noti:
 
-- la scena ignora muri e ostacoli: funziona al meglio in un'arena aperta e piana;
-- con personaggi **R6** si muove il corpo intero ma non braccia e gambe (le pose sono pensate per R15);
+- le scene ignorano muri e ostacoli: funzionano al meglio in un'arena aperta e piana;
+- con personaggi **R6** si muove il corpo intero ma non braccia e gambe (le pose sono pensate per R15),
+  e in alcuni momenti la spada entra nel terreno;
 - il bersaglio viene ancorato per tutta la scena, anche se è un giocatore.
 
 ## Anteprima senza Roblox
 
 `dist/anteprima.html` è una ricostruzione semplificata (personaggi a blocchi, niente texture) ottenuta
-facendo girare gli script veri nel simulatore. Si apre in qualsiasi browser: play, pausa, avanti di un
-fotogramma alla volta e camera libera.
+facendo girare gli script veri nel simulatore. Si apre in qualsiasi browser: scegli la mossa dal menu,
+poi play, pausa, avanti di un fotogramma alla volta e camera libera. Pesa circa 12 MB perché contiene
+tutte le 11 scene.
 
 ## Rigenerare i file
 
@@ -138,12 +172,17 @@ python3 build.py                      # ricrea dist/EclipseBlade.rbxmx dai sorge
 
 # simulatore (serve Node 18+ e il file globalTypes.d.luau del progetto luau-lsp)
 cd tools/sim
-node run-sim.js globalTypes.d.luau                      # controllo completo
-node run-sim.js globalTypes.d.luau --twice              # due usi di fila
-node run-sim.js globalTypes.d.luau --r6                 # attaccante R6
-node run-sim.js globalTypes.d.luau --config '{"ReducedFlashing":true}'
-node run-sim.js globalTypes.d.luau --record rec.json    # registra la scena
-node build-preview.js rec.json ../../dist/anteprima.html
+node list-moves.js globalTypes.d.luau                           # elenco delle mosse e durate
+node run-sim.js globalTypes.d.luau --move Fenice --check        # controllo completo di una mossa
+node run-sim.js globalTypes.d.luau --move Fenice --twice        # due usi di fila
+node run-sim.js globalTypes.d.luau --move Fenice --r6           # attaccante R6
+node run-sim.js globalTypes.d.luau --move Fenice --config '{"ReducedFlashing":true}'
+node posecheck.js globalTypes.d.luau - --move Fenice --all      # dove finiscono mani, piedi e spada in ogni posa
+node run-sim.js globalTypes.d.luau --move Fenice --record fenice.json   # registra la scena
+
+# anteprima: un file solo, oppure una cartella che carica le scene una alla volta (serve un server web)
+node build-preview.js --out ../../dist/anteprima.html Fenice="Fenice Cremisi"=fenice.json Eclipse="Lama dell'Eclissi"=eclipse.json
+node build-preview.js --split --out sito/index.html Fenice="Fenice Cremisi"=fenice.json
 ```
 
 I sorgenti sono scritti in un Luau "semplice" (niente `+=`, `continue` o annotazioni di tipo) proprio
