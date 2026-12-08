@@ -197,7 +197,11 @@ function Ideas.removeFighter(key)
 		G.dismissNpc(owned[i])
 	end
 	if G.Progress then
-		G.Progress.save(ps)
+		if G.Progress.release then
+			G.Progress.release(ps)
+		else
+			G.Progress.save(ps)
+		end
 	end
 	G.players[key] = nil
 	if G.onFightersChanged then
@@ -220,8 +224,10 @@ function Ideas.attachCharacter(ps, char)
 	if not hum or not root then
 		return
 	end
-	hum.MaxHealth = G.Config.PlayerHealth
-	hum.Health = G.Config.PlayerHealth
+	-- Rookie (primi turni): +30% vita
+	local hp = G.Config.PlayerHealth * (ps.rookie and 1.3 or 1)
+	hum.MaxHealth = hp
+	hum.Health = hp
 	local u = G.addUnit({
 		model = char,
 		root = root,
@@ -438,6 +444,9 @@ function Ideas.submit(key, text)
 	end
 	if G.Progress and item and not r.mystery then
 		G.Progress.discover(ps, item.id, (r.entry and r.entry.name) or label)
+		if G.Progress.used then
+			G.Progress.used(ps, item.id)
+		end
 	end
 	G.stat(key, "Ideas", 1)
 
@@ -563,6 +572,9 @@ function Ideas.decorate(model, rec)
 	hl.OutlineTransparency = 0.15
 	hl.DepthMode = Enum.HighlightDepthMode.Occluded
 	hl.Parent = model
+	if G.Progress and G.Progress.decorate then
+		pcall(G.Progress.decorate, model, rec)
+	end
 	if G.ModVisual then
 		local ok, err = pcall(G.ModVisual.apply, model, rec.item)
 		if not ok then

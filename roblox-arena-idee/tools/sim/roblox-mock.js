@@ -470,7 +470,7 @@ class Env {
     this.game = new Instance(this, 'DataModel');
     this.game.name = 'game';
     this.services = {};
-    for (const s of ['Workspace', 'Players', 'Lighting', 'ReplicatedStorage', 'ServerScriptService', 'StarterPlayer', 'StarterGui', 'RunService', 'ContextActionService', 'Debris', 'TweenService', 'SoundService', 'UserInputService', 'ReplicatedFirst', 'ServerStorage', 'HttpService', 'CollectionService', 'Teams', 'TextChatService', 'PhysicsService', 'StarterPack', 'GuiService', 'TextService']) {
+    for (const s of ['Workspace', 'Players', 'Lighting', 'ReplicatedStorage', 'ServerScriptService', 'StarterPlayer', 'StarterGui', 'RunService', 'ContextActionService', 'Debris', 'TweenService', 'SoundService', 'UserInputService', 'ReplicatedFirst', 'ServerStorage', 'HttpService', 'CollectionService', 'Teams', 'TextChatService', 'PhysicsService', 'StarterPack', 'GuiService', 'TextService', 'DataStoreService']) {
       const inst = new Instance(this, s);
       inst.setParent(this.game);
       this.services[s] = inst;
@@ -652,6 +652,37 @@ class Env {
     };
     M['UserInputService.GetMouseLocation'] = () => [new Vector2(640, 360)];
     M['GuiService.GetGuiInset'] = () => [new Vector2(0, 36), new Vector2(0, 0)];
+    // DataStore in memoria (copie profonde, come il vero: niente riferimenti condivisi)
+    const dsCopy = (v) => {
+      if (!(v instanceof LuaTable)) return v;
+      const t = new LuaTable();
+      for (let i = 0; i < v.arr.length; i++) t.arr.push(dsCopy(v.arr[i]));
+      for (const [k, x] of v.hash) t.hash.set(k, dsCopy(x));
+      return t;
+    };
+    M['DataStoreService.GetDataStore'] = (env, s, a) => {
+      env.dataStores = env.dataStores || {};
+      const name = String(a[0]);
+      if (!env.dataStores[name]) {
+        const ds = new Instance(env, 'DataStore');
+        ds.name = name;
+        ds.data = new Map();
+        env.dataStores[name] = ds;
+      }
+      return [env.dataStores[name]];
+    };
+    M['DataStoreService.GetOrderedDataStore'] = M['DataStoreService.GetDataStore'];
+    M['DataStore.GetAsync'] = (env, s, a) => [dsCopy(s.data.get(String(a[0])))];
+    M['DataStore.SetAsync'] = (env, s, a) => { s.data.set(String(a[0]), dsCopy(a[1])); return []; };
+    M['DataStore.RemoveAsync'] = (env, s, a) => { const o = s.data.get(String(a[0])); s.data.delete(String(a[0])); return [o]; };
+    M['DataStore.IncrementAsync'] = (env, s, a) => { const v = (s.data.get(String(a[0])) || 0) + (a[1] || 1); s.data.set(String(a[0]), v); return [v]; };
+    M['DataStore.UpdateAsync'] = (env, s, a, vm) => {
+      const key = String(a[0]);
+      const res = vm.call(a[1], [dsCopy(s.data.get(key))]);
+      const v = Array.isArray(res) ? res[0] : res;
+      if (v !== undefined) s.data.set(key, dsCopy(v));
+      return [dsCopy(v === undefined ? s.data.get(key) : v)];
+    };
     M['UserInputService.IsKeyDown'] = () => [false];
     M['UserInputService.GetFocusedTextBox'] = () => [undefined];
     A['Players.LocalPlayer'] = { get: (s) => s.env.localPlayer };

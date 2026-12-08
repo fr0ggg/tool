@@ -113,5 +113,16 @@ Non provato in Studio.
   l'Ispirazione); il ciclo degli elementi resta acqua>fuoco>ghiaccio>fulmine>acqua.
   Lo scatto (Dash) resta per tutti (non sbloccato al livello 5) per non indebolire i nuovi.
 
+- 6,7,8,10 [fatto in sim]: `Server/Progress.luau` v2 = profilo `ArenaIdee_v2` con blocco di sessione (UpdateAsync,
+  scade dopo 300 s; legge una volta i dati v1), salva ogni 60 s / uscita (rilascia il blocco) / BindToClose.
+  `Shared/Rarita.luau`: rarità per parola (Common..Secret, scelte a mano per drago/brainrot/6 7...; leggende = Mythic),
+  monete una volta 5/10/25/50/100/250/500, 6 set a tema (8 voci) -> titolo + aura (solo estetica).
+  Idea Index (bottone INDEX): set + una categoria alla volta, griglia con "?" per le voci non trovate.
+  Rare+ annunciata a tutti; Epic+ prima scoperta globale (`ArenaIdee_First`, scrive solo se vuoto) ->
+  cartello "Discovered by X" sopra la voce. XP: turno 50+punti/5, scoperta 20, missione 100; xpNext = 100+40*livello.
+  Lv10 Double Jump (client), Lv20 Shield Burst (R), Lv30 Ground Slam (G) in `Server/Abilities.luau`; un preferito
+  in più ogni 5 livelli; maestria 10/50/200 usi = contorno bronzo/argento/oro. Rookie primi 3 turni: +30% vita,
+  chi lo elimina prende metà punti. Test: `pvp.js --profile` (il sim ora ha un DataStore in memoria).
+
 ## Prossimo passo
 Più combo per categoria; comportamento per categoria per ogni oggetto; rifinitura (bilanciamento firme, più firme per voci popolari).

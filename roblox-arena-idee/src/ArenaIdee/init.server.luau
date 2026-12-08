@@ -39,7 +39,7 @@ sharedFolder.Parent = root
 local remotes = Instance.new("Folder")
 remotes.Name = "Remotes"
 remotes.Parent = root
-local REMOTE_NAMES = { "Idea", "Use", "Select", "Ulti", "Aim", "Steer", "State", "Notify", "Fx", "Motion", "Event", "Shop" }
+local REMOTE_NAMES = { "Idea", "Use", "Select", "Ulti", "Aim", "Steer", "State", "Notify", "Fx", "Motion", "Event", "Shop", "Ability" }
 local R = {}
 for i = 1, #REMOTE_NAMES do
 	local ev = Instance.new("RemoteEvent")
@@ -98,8 +98,8 @@ Npc.init(G)
 Ultimates.init(G)
 Arena.build(G)
 -- moduli facoltativi (se ci sono): aspetto dei modificatori, firme, mossa finale, progressi,
--- comportamenti unici per voce (Behaviors + Shared/Comportamenti) e combinazioni (Combos)
-for _, name in ipairs({ "ModVisual", "Signatures", "Progress", "Finisher", "Legends", "Behaviors", "Combos" }) do
+-- comportamenti unici per voce (Behaviors + Shared/Comportamenti), combinazioni (Combos), abilita' dei livelli
+for _, name in ipairs({ "ModVisual", "Signatures", "Progress", "Finisher", "Legends", "Behaviors", "Combos", "Abilities" }) do
 	local m = serverFolder:FindFirstChild(name)
 	if m then
 		local ok, mod = pcall(require, m)

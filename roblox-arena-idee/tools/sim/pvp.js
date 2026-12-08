@@ -446,6 +446,7 @@ if (flag('--shop')) {
   guard(() => B.call(g('Ideas').get('submit'), players[0], 'dragon'));
   run0(2);
   const c2 = coins();
+  ps.get('data').set('coins', 0);
   guard(() => B.call(P.get('request'), players[0], 'buy', 'Fenice'));
   const poorMove = ps.get('move');
   guard(() => B.call(P.get('addCoins'), ps, 500));
@@ -465,7 +466,7 @@ if (flag('--shop')) {
   const shopRows = find('Shop') ? find('Shop').child('List').children.filter((c) => c.className === 'Frame').length : -1;
   click(find('DiaryBtn'));
   run0(0.5);
-  const diaryRows = find('Diary') ? find('Diary').child('List').children.filter((c) => c.className === 'TextLabel').length : -1;
+  const diaryRows = find('Diary') ? find('Diary').child('List').descendants().filter((c) => c.className === 'Frame' && c.parent && c.parent.children.some((x) => x.className === 'UIGridLayout')).length : -1;
   const coinTxt = find('Coins') ? find('Coins').child('N').props.get('Text') : '?';
   console.log(`DIARIO: monete ${c0} -> ${c1} (prima volta) -> ${c2} (seconda volta)`);
   console.log(`NEGOZIO: senza soldi mossa=${poorMove}, comprata=${boughtMove} resto=${left}, equip Eclipse=${eqMove}, equip non posseduta=${notOwned}`);
@@ -546,6 +547,58 @@ if (flag('--combos')) {
   console.log(`ERRORI segnalati dal gioco ([ArenaIdee]): ${ws.length}`);
   for (const w of [...new Set(ws)].slice(0, 15)) console.log(`  ${w}`);
   process.exit(!errors.size && !ws.length && fired.length >= list.length * 0.7 ? 0 : 1);
+}
+// ------------------------------------------------------------ --profile: salvataggio con blocco, livelli, rarita', set
+if (flag('--profile')) {
+  run0(3);
+  const P = g('Progress');
+  const ps = g('players').get(players[0]);
+  const ds = env.dataStores && env.dataStores['ArenaIdee_v2'];
+  const key = 'p_' + players[0].props.get('UserId');
+  const out = [];
+  const d = ps.get('data');
+  out.push('profilo caricato=' + !!ps.get('loaded') + ' bloccato da noi=' + !!(ds && ds.data.get(key) && ds.data.get(key).get('lock')));
+  // livelli
+  guard(() => B.call(P.get('addXP'), ps, 1000, 'test'));
+  out.push('XP 1000 -> livello ' + d.get('level') + ' xp ' + d.get('xp') + ' (atteso 5)');
+  // rarita'
+  const R = P.get('Rarita');
+  const rn = (id) => R.get('NAMES').get(B.call(P.get('rarityOf'), id));
+  out.push('rarita: dragon=' + rn('drago') + ' 6 7=' + rn('sei_sette') + ' apple=' + rn('mela') + ' house=' + rn('casa') + ' god=' + rn('legend_divine_blade'));
+  // set: scopre tutti gli animali
+  for (const id of ['cane', 'gatto', 'mucca', 'rana', 'pinguino', 'orso', 'lupo', 'coniglio']) guard(() => B.call(P.get('discover'), ps, id, id));
+  out.push('set animali=' + !!d.get('sets').get('animals') + ' titolo=' + d.get('title'));
+  // salvataggio
+  guard(() => B.call(P.get('save'), ps));
+  run0(0.2);
+  const saved = ds && ds.data.get(key);
+  out.push('salvato livello=' + (saved && saved.get('level')) + ' indice=' + (saved && [...saved.get('index').hash.keys()].length));
+  // un altro server prende il blocco: non si sovrascrive
+  const lk = new LuaTable(); lk.set('job', 'altro'); lk.set('t', 4102444800); saved.set('lock', lk); saved.set('coins', 7);
+  ds.data.set(key, saved);
+  guard(() => B.call(P.get('save'), ps));
+  run0(0.2);
+  out.push('con blocco di un altro server: monete salvate=' + ds.data.get(key).get('coins') + ' (atteso 7)');
+  lk.set('t', 0); ds.data.get(key).set('lock', lk);
+  guard(() => B.call(P.get('release'), ps));
+  out.push('rilascio: blocco=' + (ds.data.get(key).get('lock') === undefined ? 'nessuno' : 'presente') + ' monete=' + ds.data.get(key).get('coins'));
+  // abilita' dei livelli
+  const Ab = g('Abilities');
+  const u0 = ps.get('unit'); if (u0) { u0.set('invulnerable', undefined); }
+  let a1 = false, a2 = false, a3 = true;
+  guard(() => { a1 = B.call(Ab.get('use'), players[0], 'groundslam'); });
+  guard(() => B.call(P.get('addXP'), ps, 200000, 'test'));
+  guard(() => { a2 = B.call(Ab.get('use'), players[0], 'groundslam') && B.call(Ab.get('use'), players[0], 'shieldburst'); });
+  guard(() => { a3 = B.call(Ab.get('use'), players[0], 'groundslam'); });
+  run0(0.5);
+  out.push('abilita: prima del livello=' + a1 + ' al livello ' + d.get('level') + '=' + a2 + ' subito di nuovo=' + a3);
+  for (const l of out) console.log('PROFILO: ' + l);
+  console.log(`ERRORI non catturati: ${errors.size}`);
+  for (const [m, e] of errors) console.log(`  x${e.n} ${m}`);
+  const ws = B.out.warns.filter((w) => String(w).includes('[ArenaIdee]'));
+  console.log(`ERRORI segnalati dal gioco ([ArenaIdee]): ${ws.length}`);
+  for (const w of ws.slice(0, 10)) console.log('  ' + w);
+  process.exit(errors.size || ws.length ? 1 : 0);
 }
 function run0(sec) { for (let i = 0; i < sec / DT; i++) guard(() => env.frame(DT)); }
 

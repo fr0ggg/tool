@@ -206,7 +206,8 @@ function Round.onKill(u, killer)
 	local what = u.lastIdeaLabel or ""
 	if kps and Round.phase == "round" then
 		kps.kos = (kps.kos or 0) + 1
-		award(kps, G.Config.PointsKO, "KO")
+		-- chi elimina un Rookie (primi turni) prende meta' punti
+		award(kps, victim.rookie and math.floor(G.Config.PointsKO / 2) or G.Config.PointsKO, "KO")
 		G.charge(owner, G.Config.FinisherChargePerKO)
 		if G.isRealPlayer(owner) then
 			owner:SetAttribute("KOs", kps.kos)
@@ -383,6 +384,9 @@ function Round.startResults()
 		ps.lastCoins = coins
 		if G.Progress and coins > 0 then
 			G.Progress.addCoins(ps, coins)
+		end
+		if G.Progress and ps.inRound and G.Progress.roundEnd then
+			pcall(G.Progress.roundEnd, ps, ps.points or 0)
 		end
 		out[i] = { name = ps.name, points = ps.points or 0, kos = ps.kos or 0, color = ps.color, bot = not G.isRealPlayer(ps.player), best = ps.bestIdea }
 	end

@@ -498,7 +498,7 @@ local function buildRight()
 		cb.onPunch()
 	end)
 	punchBtn.Position = UDim2.fromScale(0.08, 0.5)
-	local keys = text({ Name = "Keys", Size = UDim2.fromScale(1, 0.08), Position = UDim2.fromScale(0, 0.92), Text = "Click: punch/use   Q: dash   E: finish", TextColor3 = Color3.fromRGB(220, 220, 240) }, right)
+	local keys = text({ Name = "Keys", Size = UDim2.fromScale(1, 0.08), Position = UDim2.fromScale(0, 0.92), Text = "Click: use  Q: dash  E: finish  R: shield (Lv20)  G: slam (Lv30)", TextColor3 = Color3.fromRGB(220, 220, 240) }, right)
 	keys.Visible = not touch
 end
 
@@ -551,7 +551,7 @@ end
 ---------------------------------------------------------------------
 -- top left: coins, SHOP (finisher moves), DIARY (ideas discovered)
 ---------------------------------------------------------------------
-local coinsLabel, shopFrame, diaryFrame
+local coinsLabel, shopFrame, diaryFrame, levelLabel, levelFill
 local shopRendered = ""
 
 local function closePanels()
@@ -640,21 +640,138 @@ local function buildMenu()
 			pop(shopFrame, 0.6)
 		end
 	end)
-	local diaryBtn = button({ Name = "DiaryBtn", Position = UDim2.fromScale(0.71, 0), Size = UDim2.fromScale(0.29, 1), BackgroundColor3 = Color3.fromRGB(80, 170, 110), Text = "DIARY" }, bar, function()
+	local diaryBtn = button({ Name = "DiaryBtn", Position = UDim2.fromScale(0.71, 0), Size = UDim2.fromScale(0.29, 1), BackgroundColor3 = Color3.fromRGB(80, 170, 110), Text = "INDEX" }, bar, function()
 		local open = not diaryFrame.Visible
 		closePanels()
 		diaryFrame.Visible = open
 		if open then
 			pop(diaryFrame, 0.6)
 			if cb.shop then
-				cb.shop("diary")
+				cb.shop("index")
 			end
 		end
 	end)
+	local lv = panel({ Name = "Level", Position = UDim2.new(0, 0, 1, 6), Size = UDim2.fromScale(1, 0.62) }, bar)
+	local track = new("Frame", { Name = "Track", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 6, 1, -4), Size = UDim2.new(1, -12, 0.22, 0), BackgroundColor3 = C.ink, BorderSizePixel = 0 }, lv)
+	corner(track)
+	levelFill = new("Frame", { Name = "Fill", Size = UDim2.fromScale(0, 1), BackgroundColor3 = C.insp2, BorderSizePixel = 0 }, track)
+	corner(levelFill)
+	levelLabel = text({ Name = "L", Position = UDim2.new(0, 6, 0, 2), Size = UDim2.new(1, -12, 0.62, 0), Text = "Lv 1", TextXAlignment = Enum.TextXAlignment.Left }, lv)
 	shopFrame = sheet("Shop", "FINISHER SHOP")
-	diaryFrame = sheet("Diary", "IDEA DIARY")
-	diaryFrame.Sub.Text = "Every new idea you create: +coins"
+	diaryFrame = sheet("Diary", "IDEA INDEX")
+	diaryFrame.Sub.Text = "Every new idea you create: +coins (rarer = more)"
 	Ui._menu = { shop = shopBtn, diary = diaryBtn }
+end
+
+-- Idea Index: set a tema + una categoria alla volta (griglia con sagome per quelle non trovate)
+local indexIds, indexSets, indexCat = {}, {}, 1
+local catsCache = nil
+
+local function categories()
+	if catsCache then
+		return catsCache
+	end
+	local A = cb.archivio
+	local out, by = {}, {}
+	if A and A.Items then
+		for _, e in ipairs(A.Items) do
+			local c = e.cat or "?"
+			if not by[c] then
+				by[c] = {}
+				out[#out + 1] = c
+			end
+			table.insert(by[c], e)
+		end
+	end
+	catsCache = { list = out, by = by }
+	return catsCache
+end
+
+local function rarityOf(e)
+	local R = cb.rarita
+	if not R then
+		return 1
+	end
+	local ok, r = pcall(R.of, e, cb.elenco)
+	return ok and r or 1
+end
+
+local function renderIndex()
+	if not diaryFrame then
+		return
+	end
+	local list = diaryFrame.List
+	clearList(list)
+	local R = cb.rarita
+	local order = 0
+	local function nextOrder()
+		order = order + 1
+		return order
+	end
+	-- set a tema
+	if R and R.SETS then
+		text({ Size = UDim2.new(1, -8, 0, 24), LayoutOrder = nextOrder(), Font = TITLE, Text = "THEMED SETS", TextColor3 = C.gold, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 22 }, list)
+		for _, set in ipairs(R.SETS) do
+			local n = 0
+			for _, id in ipairs(set.ids) do
+				if indexIds[id] then
+					n = n + 1
+				end
+			end
+			local done = indexSets[set.id] or n >= #set.ids
+			text({ Size = UDim2.new(1, -8, 0, 22), LayoutOrder = nextOrder(), Text = string.format("%s  %d/%d  -  title: %s%s", set.name, n, #set.ids, set.title, done and "  (done!)" or ""), TextColor3 = done and C.good or C.white, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 22 }, list)
+		end
+	end
+	-- una categoria
+	local cats = categories()
+	if #cats.list == 0 then
+		return
+	end
+	indexCat = ((indexCat - 1) % #cats.list) + 1
+	local cat = cats.list[indexCat]
+	local entries = cats.by[cat]
+	local found = 0
+	for _, e in ipairs(entries) do
+		if indexIds[e.id] then
+			found = found + 1
+		end
+	end
+	local nav = new("Frame", { Size = UDim2.new(1, -8, 0, 34), LayoutOrder = nextOrder(), BackgroundTransparency = 1, ZIndex = 21 }, list)
+	button({ Size = UDim2.fromScale(0.16, 1), BackgroundColor3 = Color3.fromRGB(90, 90, 130), Text = "<", ZIndex = 22 }, nav, function()
+		indexCat = indexCat - 1
+		renderIndex()
+	end)
+	text({ Position = UDim2.fromScale(0.18, 0), Size = UDim2.fromScale(0.64, 1), Font = TITLE, Text = string.format("%s  %d/%d", string.upper(cat), found, #entries), ZIndex = 22 }, nav)
+	button({ Position = UDim2.fromScale(0.84, 0), Size = UDim2.fromScale(0.16, 1), BackgroundColor3 = Color3.fromRGB(90, 90, 130), Text = ">", ZIndex = 22 }, nav, function()
+		indexCat = indexCat + 1
+		renderIndex()
+	end)
+	local grid = new("Frame", { Size = UDim2.new(1, -8, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = nextOrder(), BackgroundTransparency = 1, ZIndex = 21 }, list)
+	new("UIGridLayout", { CellSize = UDim2.fromOffset(84, 46), CellPadding = UDim2.fromOffset(5, 5), SortOrder = Enum.SortOrder.LayoutOrder }, grid)
+	for i, e in ipairs(entries) do
+		local r = rarityOf(e)
+		local col = (R and R.COLORS and R.COLORS[r]) or C.white
+		local got = indexIds[e.id]
+		local tile = new("Frame", { LayoutOrder = i, BackgroundColor3 = got and col:Lerp(C.panel, 0.45) or Color3.fromRGB(16, 16, 24), BorderSizePixel = 0, ZIndex = 22 }, grid)
+		corner(tile)
+		stroke(tile, 2, col, got and 0 or 0.4)
+		text({ Size = UDim2.new(1, -6, 1, -6), Position = UDim2.fromOffset(3, 3), Text = got and escape(e.name or e.id) or "?", TextColor3 = got and C.white or col, ZIndex = 23 }, tile)
+	end
+end
+
+local function showIndex(d)
+	indexIds = {}
+	for _, id in ipairs(type(d.ids) == "table" and d.ids or {}) do
+		indexIds[id] = true
+	end
+	indexSets = {}
+	for _, id in ipairs(type(d.sets) == "table" and d.sets or {}) do
+		indexSets[id] = true
+	end
+	if diaryFrame then
+		diaryFrame.Sub.Text = string.format("Discovered %d / %d   (rarer ideas give more coins)", d.count or 0, d.total or 0)
+	end
+	renderIndex()
 end
 
 local function showDiary(d)
@@ -855,6 +972,10 @@ function Ui.setState(s)
 	if coinsLabel and s.coins then
 		coinsLabel.Text = tostring(s.coins) .. " C"
 	end
+	if levelLabel and s.level then
+		levelLabel.Text = "Lv " .. tostring(s.level) .. (s.rookie and "  ROOKIE" or "") .. (s.title and ("  " .. escape(s.title)) or "")
+		levelFill.Size = UDim2.fromScale(math.clamp((s.xp or 0) / math.max(1, s.xpNext or 100), 0, 1), 1)
+	end
 	if shopFrame and shopFrame.Visible then
 		renderShop()
 	end
@@ -917,8 +1038,22 @@ function Ui.event(name, d)
 		showResults(d)
 	elseif name == "diary" then
 		showDiary(d)
+	elseif name == "index" then
+		showIndex(d)
+	elseif name == "levelup" then
+		Ui.announce({ text = "LEVEL UP!", sub = "Level " .. tostring(d.level) .. (d.unlock and ("  -  Unlocked: " .. tostring(d.unlock)) or (d.fav and "  -  +1 favourite slot" or "")), style = "legend" })
+		if cb.sound then
+			cb.sound("coin")
+		end
+	elseif name == "discovery" then
+		local R = cb.rarita
+		local col = (R and R.COLORS and R.COLORS[d.rarity or 1]) or C.gold
+		feedRow({ { "★ " .. escape(d.who), d.color }, { "discovered", C.white }, { escape(d.label) .. "!", col } })
 	elseif name == "discover" then
-		popup("NEW IDEA! " .. tostring(d.count or "") .. "/" .. tostring(d.total or ""), C.gold)
+		local R = cb.rarita
+		local rn = R and R.NAMES and R.NAMES[d.rarity or 1] or ""
+		local col = (R and R.COLORS and R.COLORS[d.rarity or 1]) or C.gold
+		popup("NEW IDEA! " .. string.upper(rn) .. "  +" .. tostring(d.coins or 0) .. " C", col)
 		if cb.sound then
 			cb.sound("coin")
 		end

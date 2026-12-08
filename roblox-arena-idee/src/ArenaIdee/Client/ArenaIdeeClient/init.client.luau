@@ -28,7 +28,7 @@ local remotes = root:WaitForChild("Remotes")
 local Config = require(shared:WaitForChild("Config"))
 
 local R = {}
-for _, name in ipairs({ "Idea", "Use", "Ulti", "Aim", "State", "Notify", "Fx", "Motion", "Event", "Shop" }) do
+for _, name in ipairs({ "Idea", "Use", "Ulti", "Aim", "State", "Notify", "Fx", "Motion", "Event", "Shop", "Ability" }) do
 	R[name] = remotes:WaitForChild(name)
 end
 
@@ -296,6 +296,9 @@ Ui.init(player, Config, {
 	onPunch = use,
 	onDash = dash,
 	onFinisher = finisher,
+	archivio = Archivio,
+	rarita = safeRequire(shared:FindFirstChild("Rarita"), "Rarita"),
+	elenco = Elenco,
 	shop = function(action, id)
 		if R.Shop then
 			R.Shop:FireServer(action, id)
@@ -411,6 +414,32 @@ end)
 ---------------------------------------------------------------------
 local holding = false
 
+-- Double Jump (livello 10): un secondo salto in aria
+local airJumped = false
+UserInputService.JumpRequest:Connect(function()
+	if not (lastState.unlocks and lastState.unlocks.doublejump) or Ui.isTyping() then
+		return
+	end
+	local h, hrp = hum(), myRoot()
+	if not h or not hrp or h.Health <= 0 or hrp.Anchored then
+		return
+	end
+	if h.FloorMaterial ~= Enum.Material.Air then
+		airJumped = false
+		return
+	end
+	if airJumped then
+		return
+	end
+	airJumped = true
+	local v = hrp.AssemblyLinearVelocity
+	hrp.AssemblyLinearVelocity = Vector3.new(v.X, 55, v.Z)
+	if Juice then
+		Juice.sound("dash", hrp.Position, 0.6, 1.4)
+	end
+	Fx.play("dash", { model = player.Character, pos = hrp.Position, dir = Vector3.new(0, 1, 0) })
+end)
+
 UserInputService.InputBegan:Connect(function(input, processed)
 	if Ui.isTyping() then
 		return
@@ -432,6 +461,16 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		dash()
 	elseif k == Enum.KeyCode.E or k == Enum.KeyCode.ButtonY then
 		finisher()
+	elseif k == Enum.KeyCode.R or k == Enum.KeyCode.ButtonL1 then
+		-- Shield Burst (livello 20)
+		if lastState.unlocks and lastState.unlocks.shieldburst and R.Ability then
+			R.Ability:FireServer("shieldburst")
+		end
+	elseif k == Enum.KeyCode.G or k == Enum.KeyCode.ButtonL2 then
+		-- Ground Slam (livello 30)
+		if lastState.unlocks and lastState.unlocks.groundslam and R.Ability then
+			R.Ability:FireServer("groundslam")
+		end
 	elseif k == Enum.KeyCode.ButtonR2 then
 		use()
 	elseif k == Enum.KeyCode.Return or k == Enum.KeyCode.T then
