@@ -302,7 +302,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 1	asteroide	Asteroide	Natura	mount	3	asteroid low poly
 1	primavera	Primavera	Natura	summon	2.5	springtime low poly
 1	tartufo	Tartufo	Cibo	summon	3	truffle low poly
-1	zucca	Zucca	Cibo	mount	3.5	pumpkin low poly
+1	zucca	Zucca	Cibo	mount	5	pumpkin low poly
 1	parmigiano	Parmigiano	Cibo	uproot	2.5	parmesan low poly
 1	formaggio	Formaggio	Cibo	summon	3	cheese low poly
 1	sardine	Sardina	Cibo	summon	0.8	sardine low poly
@@ -693,7 +693,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 1	maestro_del_sushi	Maestro del sushi	Piatti del mondo	summon	5	sushi chef low poly
 1	barca_del_sushi	Barca del sushi	Piatti del mondo	mount	4.8	sushi boat low poly
 1	baozi	Baozi	Piatti del mondo	summon	4	baozi low poly
-1	gyoza	Gyoza	Piatti del mondo	summon	0.6	gyoza low poly
+1	gyoza	Gyoza	Piatti del mondo	summon	0.8	gyoza low poly
 1	anatra_laccata	Anatra laccata	Piatti del mondo	summon	2.6	peking duck low poly
 1	carrello_dim_sum	Carrello dei dim sum	Piatti del mondo	mount	5	dim sum low poly
 1	calamari_fritti	Calamari fritti	Piatti del mondo	summon	2	fried calamari low poly
@@ -774,7 +774,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 1	quark	Quark	Scienza e laboratorio	summon	0.5	quark low poly
 1	mitosi	Cellula	Scienza e laboratorio	summon	1.5	cells low poly
 1	ameba	Ameba	Scienza e laboratorio	summon	2.5	amoeba low poly
-1	batterio	Batterio	Scienza e laboratorio	summon	0.8	bacterium low poly
+1	batterio	Batterio	Scienza e laboratorio	summon	0.6	bacterium low poly
 1	anticorpi	Anticorpi	Scienza e laboratorio	summon	1.5	antibodies low poly
 1	brodo_primordiale	Brodo primordiale	Scienza e laboratorio	summon	1.5	primordial soup low poly
 1	tardigrado	Tardigrado	Scienza e laboratorio	summon	1.5	tardigrade low poly
@@ -789,7 +789,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 1	riflesso_condizionato	Riflesso condizionato	Scienza e laboratorio	summon	3	conditioned reflex low poly
 1	ornitottero	Ornitottero	Scienza e laboratorio	mount	8	ornithopter low poly
 1	robot_laboratorio	Robot di laboratorio	Scienza e laboratorio	summon	3.5	lab robot low poly
-1	carrozza_fatata	Carrozza fatata	Fiabe e leggende	mount	3.5	enchanted coach low poly
+1	carrozza_fatata	Carrozza fatata	Fiabe e leggende	mount	5	enchanted coach low poly
 1	topolini_cocchieri	Topolini cocchieri	Fiabe e leggende	summon	3	coachman mice low poly
 1	gigante_delle_nuvole	Gigante delle nuvole	Fiabe e leggende	summon	6.5	cloud giant low poly
 1	gallina_uova_d_oro	Gallina dalle uova d'oro	Fiabe e leggende	summon	2	hen that lays golden eggs low poly
@@ -859,6 +859,123 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 1	worm_informatico	Worm informatico	Computer e internet	summon	1	computer worm low poly
 1	bug_informatico	Bug informatico	Computer e internet	summon	1	software bug low poly
 1	tecnico_informatico	Tecnico informatico	Computer e internet	summon	5	it guy low poly
+1	pantofole_coniglio	Pantofole a coniglietto	Moda e vestiti	summon	2.1	bunny slippers low poly
+1	scarpe_rotelle	Scarpe con le rotelle	Moda e vestiti	mount	1	roller shoes low poly
+1	cappellone_fiori	Cappellone	Moda e vestiti	summon	0.8	floppy hat low poly
+1	cerchietto_gatto	Cerchietto	Moda e vestiti	summon	2.4	cat ears low poly
+1	capelli_cotonati	Capelli cotonati	Moda e vestiti	summon	1.2	big hair low poly
+1	modella	Modella	Moda e vestiti	summon	5	fashion model low poly
+1	leopardato	Leopardato	Moda e vestiti	summon	3	leopard print low poly
+1	tuta_da_sci	Tuta da sci	Moda e vestiti	mount	3	ski suit low poly
+1	robot_tosaerba	Robot tosaerba	Giardino e orto	summon	2.3	robot mower low poly
+1	lombricaio	Lombricaio	Giardino e orto	summon	0.6	worm farm low poly
+1	orto	Orto	Giardino e orto	summon	1	vegetable garden low poly
+1	fenicottero_prato	Fenicottero da prato	Giardino e orto	summon	1.6	lawn flamingo low poly
+1	bagnetto_uccelli	Bagnetto per uccelli	Giardino e orto	summon	1.2	birdbath low poly
+1	carpa_koi	Carpa koi	Giardino e orto	summon	2	koi low poly
+1	topiaria	Siepe a forma di animale	Giardino e orto	summon	2.4	topiary low poly
+1	hotel_insetti	Hotel per insetti	Giardino e orto	summon	1.4	bug hotel low poly
+1	putto_giardino	Putto da giardino	Giardino e orto	summon	2	garden cherub low poly
+1	cane_vicino	Cane del vicino	Giardino e orto	summon	3	neighbor s dog low poly
+1	cespuglio_vivente	Cespuglio vivente	Giardino e orto	summon	2.4	walking bush low poly
+1	bocca_di_leone	Bocca di leone	Giardino e orto	summon	3.2	snapdragon low poly
+1	magnolia	Magnolia	Giardino e orto	uproot	10.8	magnolia low poly
+1	pianta_monstera	Monstera	Giardino e orto	summon	4	monstera low poly
+1	erba_gatta	Erba gatta	Giardino e orto	summon	3	catnip low poly
+1	rapa	Rapa	Giardino e orto	uproot	3	turnip low poly
+1	rosa_canina	Rosa canina	Giardino e orto	summon	3	dog rose low poly
+1	gnomo_pescatore	Gnomo pescatore	Giardino e orto	summon	2	fishing gnome low poly
+1	carrello_pulizie	Carrello delle pulizie	Pulizie e bagno	mount	3.2	janitor cart low poly
+1	lavasciuga	Lavasciuga	Pulizie e bagno	mount	5.4	floor scrubber low poly
+1	batuffolo_polvere	Batuffolo di polvere	Pulizie e bagno	summon	1	dust bunny low poly
+1	robot_lavavetri	Robot lavavetri	Pulizie e bagno	summon	1	window cleaning robot low poly
+1	lavatrice_impazzita	Lavatrice impazzita	Pulizie e bagno	summon	3	runaway washing machine low poly
+1	mostro_mangiacalzini	Mostro mangiacalzini	Pulizie e bagno	summon	3	sock monster low poly
+1	calzino_spaiato	Calzino spaiato	Pulizie e bagno	summon	0.5	lost sock low poly
+1	panni_sporchi	Panni sporchi	Pulizie e bagno	summon	2	dirty laundry low poly
+1	mummia_carta_igienica	Mummia di carta igienica	Pulizie e bagno	summon	4	toilet paper mummy low poly
+1	vasca_piedini	Vasca con i piedini	Pulizie e bagno	mount	2.4	clawfoot tub low poly
+1	water_a_reazione	Water a reazione	Pulizie e bagno	mount	3	rocket toilet low poly
+1	flotta_paperelle	Flotta di paperelle	Pulizie e bagno	summon	1.4	rubber duck flotilla low poly
+1	cane_bagnato	Cane bagnato	Pulizie e bagno	summon	3	wet dog low poly
+1	bidone_mangione	Bidone mangione	Pulizie e bagno	summon	1.5	hungry trash can low poly
+1	golem_spazzatura	Golem di spazzatura	Pulizie e bagno	summon	9	trash golem low poly
+1	bidone_carrellato	Bidone carrellato	Pulizie e bagno	mount	1.6	wheeled bin low poly
+1	formica_proiettile	Formica proiettile	Insetti e bestiole	summon	1.3	bullet ant low poly
+1	scarabeo_ercole	Scarabeo ercole	Insetti e bestiole	mount	4	hercules beetle low poly
+1	ditisco	Ditisco	Insetti e bestiole	mount	3	diving beetle low poly
+1	afide	Afide	Insetti e bestiole	summon	0.4	aphid low poly
+1	zanzara_tigre	Zanzara tigre	Insetti e bestiole	summon	0.8	tiger mosquito low poly
+1	tafano	Tafano	Insetti e bestiole	summon	1.2	horsefly low poly
+1	effimera	Effimera	Insetti e bestiole	summon	0.6	mayfly low poly
+1	bombo	Bombo	Insetti e bestiole	summon	1.6	bumblebee low poly
+1	ape_assassina	Ape assassina	Insetti e bestiole	summon	0.8	killer bee low poly
+1	fuco	Fuco	Insetti e bestiole	summon	2	drone bee low poly
+1	vespa_mandarinia	Vespa mandarinia	Insetti e bestiole	summon	2.2	asian hornet low poly
+1	vespa_tarantola	Vespa delle tarantole	Insetti e bestiole	summon	1.8	tarantula hawk low poly
+1	sfinge_testa_di_morto	Sfinge testa di morto	Insetti e bestiole	summon	1.5	death's head hawkmoth low poly
+1	tettigonia	Tettigonia	Insetti e bestiole	summon	1	katydid low poly
+1	ragno_lupo	Ragno lupo	Insetti e bestiole	summon	1.3	wolf spider low poly
+1	tarantola_golia	Tarantola golia	Insetti e bestiole	summon	3	goliath birdeater low poly
+1	ragno_cammello	Ragno cammello	Insetti e bestiole	mount	3	camel spider low poly
+1	scorpione_imperatore	Scorpione imperatore	Insetti e bestiole	summon	3	emperor scorpion low poly
+1	scutigera	Scutigera	Insetti e bestiole	summon	0.6	house centipede low poly
+1	insetto	Insetto	Insetti e bestiole	summon	1	insect low poly
+1	lumaca_africana	Lumaca africana	Insetti e bestiole	mount	8	african land snail low poly
+1	planaria	Planaria	Insetti e bestiole	summon	0.8	planarian low poly
+1	formica_velluto	Formica velluto	Insetti e bestiole	summon	1.3	velvet ant low poly
+1	entomologo	Entomologo	Insetti e bestiole	summon	5	entomologist low poly
+1	robot_cameriere	Robot cameriere	Robot e macchine	summon	5	robot waiter low poly
+1	robot_cuoco	Robot cuoco	Robot e macchine	summon	5	robot chef low poly
+1	robot_guardia	Robot guardia	Robot e macchine	summon	5	security robot low poly
+1	robot_clown	Robot clown	Robot e macchine	summon	5	robot clown low poly
+1	robot_mimo	Robot mimo	Robot e macchine	summon	5	robot mime low poly
+1	robot_ballerino	Robot ballerino	Robot e macchine	summon	5	dancing robot low poly
+1	robot_salvadanaio	Robot salvadanaio	Robot e macchine	summon	2.2	piggy bank robot low poly
+1	robot_distributore	Robot distributore	Robot e macchine	summon	3	vending robot low poly
+1	robot_tostapane	Robot tostapane	Robot e macchine	summon	3	toaster robot low poly
+1	robot_frigorifero	Robot frigorifero	Robot e macchine	summon	3	robot fridge low poly
+1	robot_telecomandato	Robot telecomandato	Robot e macchine	summon	2.9	remote control robot low poly
+1	gatto_robot	Gatto robot	Robot e macchine	summon	3	robot cat low poly
+1	dinosauro_robot	Dinosauro robot	Robot e macchine	mount	4.8	robot dinosaur low poly
+1	squalo_robot	Squalo robot	Robot e macchine	mount	1.5	robot shark low poly
+1	serpente_robot	Serpente robot	Robot e macchine	summon	1	robot snake low poly
+1	scorpione_robot	Scorpione robot	Robot e macchine	summon	2	robot scorpion low poly
+1	toro_meccanico	Toro meccanico	Robot e macchine	mount	3	mechanical bull low poly
+1	cavallo_meccanico	Cavallo meccanico	Robot e macchine	mount	3	mechanical horse low poly
+1	gorilla_robot	Gorilla robot	Robot e macchine	summon	5	robot gorilla low poly
+1	pinguino_robot	Pinguino robot	Robot e macchine	summon	2	robot penguin low poly
+1	granchio_robot	Granchio robot	Robot e macchine	summon	3	robot crab low poly
+1	polpo_robot	Polpo robot	Robot e macchine	summon	2	robot octopus low poly
+1	gufo_meccanico	Gufo meccanico	Robot e macchine	summon	2	clockwork owl low poly
+1	drago_meccanico	Drago meccanico	Robot e macchine	summon	4.8	mecha dragon low poly
+1	elefante_meccanico	Elefante meccanico	Robot e macchine	mount	3	mechanical elephant low poly
+1	scarabeo_meccanico	Scarabeo meccanico	Robot e macchine	summon	1.4	clockwork beetle low poly
+1	mucca_robot	Mucca robot	Robot e macchine	summon	3	robot cow low poly
+1	pecora_elettrica	Pecora elettrica	Robot e macchine	summon	3	electric sheep low poly
+1	robot_ninja	Robot ninja	Robot e macchine	summon	5	robot ninja low poly
+1	robot_pirata	Robot pirata	Robot e macchine	summon	5	robot pirate low poly
+1	robot_esploratore	Robot esploratore	Robot e macchine	summon	2.8	explorer robot low poly
+1	robot_monoruota	Robot monoruota	Robot e macchine	mount	4	unicycle robot low poly
+1	robot_sosia	Robot sosia	Robot e macchine	summon	5	robot double low poly
+1	sciame_robottini	Sciame di robottini	Robot e macchine	summon	0.9	robot swarm low poly
+1	robot_impazzito	Robot impazzito	Robot e macchine	summon	5	haywire robot low poly
+1	robot_arrugginito	Robot arrugginito	Robot e macchine	summon	5	rusty robot low poly
+1	robot_occhi_laser	Robot occhi laser	Robot e macchine	summon	5	laser eye robot low poly
+1	fabbrica_robot	Fabbrica di robot	Robot e macchine	summon	5	robot factory low poly
+1	robot_a_vapore	Robot a vapore	Robot e macchine	summon	5	steam robot low poly
+1	carrozza_a_vapore	Carrozza a vapore	Robot e macchine	mount	5	steam carriage low poly
+1	soldato_a_orologeria	Soldato a orologeria	Robot e macchine	summon	3.5	clockwork soldier low poly
+1	tamburino_a_carica	Tamburino a carica	Robot e macchine	summon	1.8	wind-up drummer low poly
+1	pulcino_a_carica	Pulcino a carica	Robot e macchine	summon	0.8	wind-up chick low poly
+1	dinosauro_a_carica	Dinosauro a carica	Robot e macchine	summon	1.2	wind-up dinosaur low poly
+1	pressa_per_auto	Pressa per auto	Robot e macchine	uproot	2.8	car crusher low poly
+1	pinza_autobloccante	Pinza autobloccante	Attrezzi e fai da te	summon	2.6	locking pliers low poly
+1	carrello_portautensili	Carrello portautensili	Attrezzi e fai da te	mount	2.7	tool cart low poly
+1	borsa_attrezzi	Borsa degli attrezzi	Attrezzi e fai da te	summon	1.6	tool bag low poly
+1	tuttofare	Tuttofare	Attrezzi e fai da te	summon	5	handyman low poly
+1	spaccalegna	Spaccalegna	Attrezzi e fai da te	uproot	5.4	log splitter low poly
+1	segheria	Segheria	Attrezzi e fai da te	uproot	10	sawmill low poly
 2	catapulta	Catapulta	Armi	build	4.8	catapult low poly
 2	balista	Balista	Armi	build	11.3	ballista low poly
 2	torretta	Torretta	Armi	build	3	turret low poly
@@ -897,7 +1014,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 2	furgone_polizia	Furgone della polizia	Veicoli	build	9	police van low poly
 2	camper	Camper	Veicoli	build	9	camper low poly
 2	mech	Mech	Veicoli	transform	14	mech low poly
-2	carro_coperto	Carro coperto	Veicoli	build	9	covered wagon low poly
+2	carro_coperto	Carro coperto	Veicoli	build	5	covered wagon low poly
 2	palma	Palma	Natura	build	18	palm low poly
 2	albero_secco	Albero secco	Natura	build	18	dead tree low poly
 2	baobab	Baobab	Natura	build	18	baobab low poly
@@ -1152,9 +1269,9 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 2	bakeneko	Bakeneko	Fiabe e leggende	transform	3	bakeneko low poly
 2	pennello_magico	Pennello magico	Fiabe e leggende	build	4	magic paintbrush low poly
 2	surriscaldamento	Surriscaldamento	Computer e internet	transform	3	overheating low poly
-2	supercomputer	Supercomputer	Computer e internet	transform	6	supercomputer low poly
+2	supercomputer	Supercomputer	Computer e internet	transform	3	supercomputer low poly
 2	pc_gaming	Pc da gaming	Computer e internet	build	3.8	gaming pc low poly
-2	armadio_server	Armadio dei server	Computer e internet	build	6	server rack low poly
+2	armadio_server	Armadio dei server	Computer e internet	build	3	server rack low poly
 2	webcam	Webcam	Computer e internet	build	1.2	webcam low poly
 2	zoom_indietro	Zoom indietro	Computer e internet	transform	0.8	zoom out low poly
 2	router	Router	Computer e internet	build	1.2	router low poly
@@ -1165,6 +1282,67 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 2	videochiamata	Videochiamata	Computer e internet	build	2.5	video call low poly
 2	avatar	Avatar	Computer e internet	transform	5	avatar low poly
 2	ransomware	Ransomware	Computer e internet	build	3.2	ransomware low poly
+2	velo_da_sposa	Velo da sposa	Moda e vestiti	transform	3	bridal veil low poly
+2	tutina_dinosauro	Tutina da dinosauro	Moda e vestiti	transform	3.2	dinosaur onesie low poly
+2	cosplay	Cosplay	Moda e vestiti	transform	2	cosplay low poly
+2	trousse	Trousse	Moda e vestiti	transform	2	makeup kit low poly
+2	telaio	Telaio	Moda e vestiti	build	10	loom low poly
+2	boutique	Boutique	Moda e vestiti	build	14	boutique low poly
+2	scarpiera	Scarpiera	Moda e vestiti	build	3	shoe rack low poly
+2	trucco_da_mimo	Trucco da mimo	Moda e vestiti	transform	0.9	mime makeup low poly
+2	spalliera_giardino	Graticcio	Giardino e orto	build	8	trellis low poly
+2	biotrituratore	Biotrituratore	Giardino e orto	build	1.5	wood chipper low poly
+2	scacciatalpe	Scacciatalpe	Giardino e orto	build	0.8	mole repeller low poly
+2	orto_rialzato	Orto rialzato	Giardino e orto	build	3.6	raised bed low poly
+2	aiuola	Aiuola	Giardino e orto	build	3.6	flower bed low poly
+2	ponticello_giardino	Ponticello del giardino	Giardino e orto	build	3.5	garden bridge low poly
+2	arco_rose	Arco di rose	Giardino e orto	build	5	rose arch low poly
+2	lampioncino_solare	Lampioncino solare	Giardino e orto	build	2	solar garden light low poly
+2	legnaia	Legnaia	Giardino e orto	build	2.8	woodpile low poly
+2	albero_limoni	Albero di limoni	Giardino e orto	build	5.4	lemon tree low poly
+2	germoglio	Germoglio	Giardino e orto	transform	2	sprout low poly
+2	pianta_pomodoro	Pianta di pomodori	Giardino e orto	build	2.4	tomato plant low poly
+2	bouganville	Bouganville	Giardino e orto	build	2.4	bougainvillea low poly
+2	oleandro	Oleandro	Giardino e orto	build	2.7	oleander low poly
+2	chiuso_per_pulizie	Chiuso per pulizie	Pulizie e bagno	build	4	closed for cleaning low poly
+2	amido_spray	Amido spray	Pulizie e bagno	transform	1	spray starch low poly
+2	macchina_bolle	Macchina delle bolle	Pulizie e bagno	build	2	bubble machine low poly
+2	cesto_biancheria	Cesto della biancheria	Pulizie e bagno	build	3.2	laundry basket low poly
+2	maschera_bellezza	Maschera di bellezza	Pulizie e bagno	transform	1.5	beauty mask low poly
+2	scaldasalviette	Scaldasalviette	Pulizie e bagno	build	3	towel warmer low poly
+2	scolapiatti	Scolapiatti	Pulizie e bagno	build	3.5	dish rack low poly
+2	inceneritore	Inceneritore	Pulizie e bagno	build	3	incinerator low poly
+2	formica_tessitrice	Formica tessitrice	Insetti e bestiole	build	6	weaver ant low poly
+2	formicaio	Formicaio	Insetti e bestiole	build	1.5	anthill low poly
+2	gesso_antiformiche	Gesso antiformiche	Insetti e bestiole	build	4.8	ant chalk low poly
+2	termitaio	Termitaio	Insetti e bestiole	build	8.4	termite mound low poly
+2	vespaio	Vespaio	Insetti e bestiole	build	1.8	wasp nest low poly
+2	crisalide	Crisalide	Insetti e bestiole	transform	1	chrysalis low poly
+2	gabbietta_del_grillo	Gabbietta del grillo	Insetti e bestiole	build	1	cricket cage low poly
+2	corazza_da_insetto	Corazza da insetto	Insetti e bestiole	transform	3	bug armor low poly
+2	lampada_antizanzare	Lampada antizanzare	Insetti e bestiole	build	1.8	bug zapper low poly
+2	terrario	Terrario	Insetti e bestiole	build	3	terrarium low poly
+2	robot_vigile	Robot vigile	Robot e macchine	build	4.8	traffic robot low poly
+2	robot_dj	Robot dj	Robot e macchine	build	4	robot dj low poly
+2	robot_muratore	Robot muratore	Robot e macchine	build	6.3	builder robot low poly
+2	chip_potenziamento	Chip di potenziamento	Robot e macchine	transform	1.5	upgrade chip low poly
+2	armatura_a_vapore	Armatura a vapore	Robot e macchine	transform	4.2	steam armor low poly
+2	robot_industriale	Robot industriale	Robot e macchine	build	2.4	industrial robot low poly
+2	altoforno	Altoforno	Robot e macchine	build	9	blast furnace low poly
+2	trasformatore	Trasformatore	Robot e macchine	build	2.4	power transformer low poly
+2	robot_assemblatore	Robot assemblatore	Robot e macchine	build	6	assembler robot low poly
+2	base_ricarica	Base di ricarica	Robot e macchine	build	1.8	charging dock low poly
+2	sega_da_banco	Sega da banco	Attrezzi e fai da te	build	2.1	table saw low poly
+2	schiuma_poliuretanica	Schiuma poliuretanica	Attrezzi e fai da te	build	1.3	expanding foam low poly
+2	cartongesso	Cartongesso	Attrezzi e fai da te	build	8	drywall low poly
+2	intonaco	Intonaco	Attrezzi e fai da te	transform	0.5	wall plaster low poly
+2	scaffalatura	Scaffalatura	Attrezzi e fai da te	build	4.8	metal shelving low poly
+2	faro_da_cantiere	Faro da cantiere	Attrezzi e fai da te	build	3	work light low poly
+2	forgia	Forgia	Attrezzi e fai da te	build	0.7	forge low poly
+2	banco_falegname	Banco da falegname	Attrezzi e fai da te	build	3.3	workbench low poly
+2	mobile_da_montare	Mobile da montare	Attrezzi e fai da te	build	3	flat pack low poly
+2	puntello	Puntello	Attrezzi e fai da te	build	7.8	shoring prop low poly
+2	divano_pallet	Divano di pallet	Attrezzi e fai da te	build	3	pallet sofa low poly
 3	katana	Katana	Armi	melee	4.8	katana low poly
 3	spadone	Spadone	Armi	melee	6.5	greatsword low poly
 3	sciabola	Sciabola	Armi	melee	4.5	saber low poly
@@ -1309,7 +1487,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 3	foca	Foca	Animali	shoot	2	seal low poly
 3	alveare	Alveare	Animali	bomb	2	beehive low poly
 3	scarabeo	Scarabeo	Animali	throw	1	scarab low poly
-3	cervo_volante	Scarabeo cervo	Animali	melee	1.5	stag beetle low poly
+3	cervo_volante	Cervo volante	Animali	melee	1.5	stag beetle low poly
 3	mantide	Mantide	Animali	melee	1	mantis low poly
 3	bruco	Bruco	Animali	shoot	1	caterpillar low poly
 3	anchilosauro	Anchilosauro	Animali	shield	4	ankylosaurus low poly
@@ -1439,7 +1617,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 3	mortadella	Mortadella	Cibo	throw	3.8	mortadella low poly
 3	prosciutto	Prosciutto	Cibo	melee	3.5	ham low poly
 3	salsiccia	Salsiccia	Cibo	melee	1.2	sausage low poly
-3	spiedino	Spiedino	Cibo	melee	7	skewer low poly
+3	spiedino	Spiedino	Cibo	melee	1.5	skewer low poly
 3	coscia_di_pollo	Coscia di pollo	Cibo	melee	3.5	chicken leg low poly
 3	polpetta	Polpetta	Cibo	throw	1	meatball low poly
 3	baccala	Baccalà	Cibo	melee	1.5	frozen fish low poly
@@ -2223,7 +2401,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 3	okonomiyaki	Okonomiyaki	Piatti del mondo	throw	1	okonomiyaki low poly
 3	dango	Dango	Piatti del mondo	throw	1.2	dango low poly
 3	piastra_teppanyaki	Piastra teppanyaki	Piatti del mondo	shield	4.2	teppanyaki low poly
-3	involtino_primavera	Involtino primavera	Piatti del mondo	throw	1.2	spring roll low poly
+3	involtino_primavera	Involtino primavera	Piatti del mondo	throw	0.8	spring roll low poly
 3	riso_cantonese	Riso cantonese	Piatti del mondo	shoot	0.7	fried rice low poly
 3	cestello_di_bambu	Cestello di bambu	Piatti del mondo	shield	5	bamboo steamer low poly
 3	kimchi	Kimchi	Piatti del mondo	bomb	1.6	kimchi low poly
@@ -2301,7 +2479,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 3	dischi_da_lancio	Dischi da lancio	Supereroi e cattivi	shoot	1	throwing discs low poly
 3	tentacoli_meccanici	Tentacoli meccanici	Supereroi e cattivi	melee	1.2	mechanical tentacles low poly
 3	frusta_elettrica	Frusta elettrica	Supereroi e cattivi	melee	1.2	electro whip low poly
-3	macchina_del_giudizio	Macchina del giorno del giudizio	Supereroi e cattivi	bomb	1.5	doomsday device low poly
+3	macchina_del_giudizio	Macchina del giorno del giudizio	Supereroi e cattivi	bomb	3	doomsday device low poly
 3	raggio_trasformante	Raggio trasformante	Supereroi e cattivi	shoot	1.4	mutation ray low poly
 3	raggio_paralizzante	Raggio paralizzante	Supereroi e cattivi	shoot	2.2	paralysis ray low poly
 3	scettro_del_dominio	Scettro del dominio	Supereroi e cattivi	melee	6	scepter of domination low poly
@@ -2309,7 +2487,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 3	tradimento	Tradimento	Supereroi e cattivi	melee	1.8	betrayal low poly
 3	pipetta	Pipetta	Scienza e laboratorio	shoot	0.8	pipette low poly
 3	cilindro_graduato	Cilindro graduato	Scienza e laboratorio	throw	1.9	graduated cylinder low poly
-3	portaprovette	Portaprovette	Scienza e laboratorio	shoot	1	test tube rack low poly
+3	portaprovette	Portaprovette	Scienza e laboratorio	shoot	1.1	test tube rack low poly
 3	sodio	Sodio	Scienza e laboratorio	bomb	0.9	sodium low poly
 3	idrogeno	Idrogeno	Scienza e laboratorio	bomb	1.8	hydrogen low poly
 3	nitroglicerina	Nitroglicerina	Scienza e laboratorio	throw	1.3	nitroglycerin low poly
@@ -2326,7 +2504,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 3	aerogel	Aerogel	Scienza e laboratorio	shield	2.4	aerogel low poly
 3	guanti_lattice	Guanti di lattice	Scienza e laboratorio	melee	0.8	latex gloves low poly
 3	magnete_neodimio	Magnete al neodimio	Scienza e laboratorio	throw	0.8	neodymium magnet low poly
-3	pendolo_newton	Pendolo di newton	Scienza e laboratorio	melee	2	newtons cradle low poly
+3	pendolo_newton	Pendolo di newton	Scienza e laboratorio	melee	3	newtons cradle low poly
 3	pendolo_foucault	Pendolo di foucault	Scienza e laboratorio	melee	4.5	foucault pendulum low poly
 3	azione_reazione	Azione e reazione	Scienza e laboratorio	shield	3.2	action and reaction low poly
 3	gabbia_faraday	Gabbia di faraday	Scienza e laboratorio	shield	3	faraday cage low poly
@@ -2334,11 +2512,11 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 3	prisma	Prisma	Scienza e laboratorio	shoot	1.2	prism low poly
 3	fibra_ottica	Fibra ottica	Scienza e laboratorio	melee	1.2	optical fiber low poly
 3	cannone_vortici	Cannone a vortici	Scienza e laboratorio	shoot	1.5	vortex cannon low poly
-3	germi	Germe	Scienza e laboratorio	shoot	0.6	germ low poly
+3	germi	Germe	Scienza e laboratorio	shoot	0.5	germ low poly
 3	enzima	Enzima	Scienza e laboratorio	shoot	1.1	enzyme low poly
-3	dna	Dna	Scienza e laboratorio	melee	1.2	dna low poly
+3	dna	Dna	Scienza e laboratorio	melee	2	dna low poly
 3	cromosoma	Cromosoma	Scienza e laboratorio	throw	1.3	chromosome low poly
-3	ingranaggio	Ingranaggio	Scienza e laboratorio	throw	1.3	gear low poly
+3	ingranaggio	Ingranaggio	Scienza e laboratorio	throw	1	gear low poly
 3	pistone	Pistone	Scienza e laboratorio	melee	3.5	piston low poly
 3	razzo_ad_acqua	Razzo ad acqua	Scienza e laboratorio	shoot	1.6	water rocket low poly
 3	uovo_paracadute	Esperimento dell'uovo	Scienza e laboratorio	throw	1	egg drop low poly
@@ -2378,8 +2556,8 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 3	vissero_felici	E vissero felici e contenti	Fiabe e leggende	shield	2	happily ever after low poly
 3	libro_delle_fiabe	Libro delle fiabe	Fiabe e leggende	shoot	1.2	storybook low poly
 3	mouse_computer	Mouse del computer	Computer e internet	throw	0.8	computer mouse low poly
-3	tastiera_computer	Tastiera del computer	Computer e internet	melee	1.6	computer keyboard low poly
-3	tastiera_meccanica	Tastiera meccanica	Computer e internet	shoot	1.4	mechanical keyboard low poly
+3	tastiera_computer	Tastiera del computer	Computer e internet	melee	0.6	computer keyboard low poly
+3	tastiera_meccanica	Tastiera meccanica	Computer e internet	shoot	0.6	mechanical keyboard low poly
 3	computer_vecchio	Computer vecchio	Computer e internet	throw	2.5	old computer low poly
 3	hard_disk	Hard disk	Computer e internet	throw	1	hard drive low poly
 3	floppy	Floppy	Computer e internet	throw	1.5	floppy low poly
@@ -2410,6 +2588,272 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 3	copia_sicurezza	Copia di sicurezza	Computer e internet	shield	1.5	data backup low poly
 3	autenticazione	Autenticazione a due fattori	Computer e internet	shield	2.5	two factor authentication low poly
 3	password_debole	Password debole	Computer e internet	shield	1.6	weak password low poly
+3	stivali_cowboy	Stivali da cowboy	Moda e vestiti	melee	1	cowboy boots low poly
+3	zoccoli	Zoccoli	Moda e vestiti	throw	1.3	clogs low poly
+3	calzascarpe	Calzascarpe	Moda e vestiti	melee	3.3	shoehorn low poly
+3	scarpa_lanciata	Scarpa lanciata	Moda e vestiti	throw	1	shoe throw low poly
+3	bretelle	Bretelle	Moda e vestiti	melee	3	suspenders low poly
+3	fibbione	Fibbione	Moda e vestiti	throw	1.4	belt buckle low poly
+3	guanto_di_sfida	Guanto di sfida	Moda e vestiti	melee	1	gloves low poly
+3	basco	Basco	Moda e vestiti	throw	1.1	beret low poly
+3	poncho	Poncho	Moda e vestiti	shield	3	poncho low poly
+3	jeans	Jeans	Moda e vestiti	throw	3	jeans low poly
+3	gonna	Gonna	Moda e vestiti	melee	3	skirt low poly
+3	sparamagliette	Cannone spara magliette	Moda e vestiti	shoot	4	t-shirt cannon low poly
+3	camicia	Camicia	Moda e vestiti	shield	3	shirt low poly
+3	crinolina	Crinolina	Moda e vestiti	shield	4.8	crinoline low poly
+3	berretto_da_notte	Berretto da notte	Moda e vestiti	throw	1	nightcap low poly
+3	occhiali_a_stella	Occhiali a stella	Moda e vestiti	shoot	3	star glasses low poly
+3	spilla	Spilla	Moda e vestiti	throw	0.5	brooch low poly
+3	bottoni	Bottone	Moda e vestiti	shoot	0.5	buttons low poly
+3	orecchini	Orecchini	Moda e vestiti	throw	1.1	earrings low poly
+3	collanona	Collanona	Moda e vestiti	melee	1.2	bling low poly
+3	boa_di_piume	Boa di piume	Moda e vestiti	melee	1.2	feather boa low poly
+3	specchietto	Specchietto	Moda e vestiti	shield	1.4	compact mirror low poly
+3	borse_shopping	Borse dello shopping	Moda e vestiti	shoot	1.4	shopping bags low poly
+3	etichetta	Etichetta	Moda e vestiti	shoot	1	clothing tag low poly
+3	gemelli_da_polso	Gemelli da polso	Moda e vestiti	shoot	0.4	cufflinks low poly
+3	bigiotteria	Bigiotteria	Moda e vestiti	shoot	0.5	costume jewelry low poly
+3	rossetto	Rossetto	Moda e vestiti	shoot	2	lipstick low poly
+3	smalto	Smalto	Moda e vestiti	shoot	0.8	nail polish low poly
+3	lima_per_unghie	Lima per unghie	Moda e vestiti	melee	1.3	nail file low poly
+3	forcine	Forcina	Moda e vestiti	shoot	0.5	hairpin low poly
+3	elastico_per_capelli	Elastico per capelli	Moda e vestiti	shoot	0.6	hair tie low poly
+3	spuma_per_capelli	Spuma per capelli	Moda e vestiti	bomb	1	hair mousse low poly
+3	ago_da_cucito	Ago	Moda e vestiti	shoot	0.8	sewing needle low poly
+3	rocchetto	Rocchetto	Moda e vestiti	throw	1.1	spool of thread low poly
+3	ditale	Ditale	Moda e vestiti	melee	1	thimble low poly
+3	metro_da_sarta	Metro da sarta	Moda e vestiti	melee	1	tailor tape low poly
+3	uncinetto	Uncinetto	Moda e vestiti	shoot	1.4	crochet hook low poly
+3	ferri_da_maglia	Ferri da maglia	Moda e vestiti	melee	1.4	knitting needles low poly
+3	forbici_zigzag	Forbici a zigzag	Moda e vestiti	melee	2.1	pinking shears low poly
+3	mascara	Mascara	Moda e vestiti	shoot	1.2	mascara low poly
+3	cappello_da_pescatore	Cappello da pescatore	Moda e vestiti	throw	1.2	bucket hat low poly
+3	fez	Fez	Moda e vestiti	melee	1	fez low poly
+3	extension	Extension	Moda e vestiti	melee	1.2	hair extensions low poly
+3	trapiantatoio	Trapiantatoio	Giardino e orto	melee	1.8	garden trowel low poly
+3	sarchiello	Sarchiatore	Giardino e orto	melee	1	hand cultivator low poly
+3	rullo_prato	Rullo da prato	Giardino e orto	throw	2.8	lawn roller low poly
+3	spandiconcime	Spandiconcime	Giardino e orto	shoot	1.6	seed spreader low poly
+3	vaso_terracotta	Vaso di terracotta	Giardino e orto	throw	1.4	terracotta pot low poly
+3	sacco_terriccio	Sacco di terriccio	Giardino e orto	bomb	1.8	bag of soil low poly
+3	tutore	Tutore per piante	Giardino e orto	throw	4.8	plant stake low poly
+3	avvolgitubo	Avvolgitubo	Giardino e orto	shoot	1.5	hose reel low poly
+3	lancia_spruzzo	Lancia a spruzzo	Giardino e orto	shoot	2	spray nozzle low poly
+3	spruzzino_piante	Spruzzino per piante	Giardino e orto	shoot	1	plant mister low poly
+3	svettatoio	Potatore telescopico	Giardino e orto	melee	7	pole pruner low poly
+3	campana_vetro	Cloche da giardino	Giardino e orto	shield	4	garden cloche low poly
+3	sottovaso	Sottovaso	Giardino e orto	throw	1.6	plant saucer low poly
+3	sfera_specchiante	Sfera specchiante	Giardino e orto	shield	1.8	gazing ball low poly
+3	muretto_secco	Muretto a secco	Giardino e orto	shield	3.5	dry stone wall low poly
+3	margherita	Margherita	Giardino e orto	shoot	2	daisy low poly
+3	mughetto	Mughetto	Giardino e orto	bomb	2	lily of the valley low poly
+3	ortensia	Ortensia	Giardino e orto	shield	2.4	hydrangea low poly
+3	garofano	Garofano	Giardino e orto	throw	1.6	carnation low poly
+3	peonia	Peonia	Giardino e orto	bomb	2.6	peony low poly
+3	dalia	Dalia	Giardino e orto	shoot	1.6	dahlia low poly
+3	mimosa	Mimosa	Giardino e orto	shoot	2	mimosa low poly
+3	cuscino_suocera	Cuscino della suocera	Giardino e orto	throw	1.2	golden barrel cactus low poly
+3	lingua_suocera	Lingua di suocera	Giardino e orto	melee	2.8	snake plant low poly
+3	erba_cipollina	Erba cipollina	Giardino e orto	shoot	1.2	chives low poly
+3	zucchina	Zucchina	Giardino e orto	melee	2.4	zucchini low poly
+3	ravanello	Ravanello	Giardino e orto	throw	0.9	radish low poly
+3	barbabietola	Barbabietola	Giardino e orto	throw	1.2	beet low poly
+3	fagiolini	Fagiolino	Giardino e orto	shoot	0.8	green beans low poly
+3	rabarbaro	Rabarbaro	Giardino e orto	melee	2	rhubarb low poly
+3	mirtillo	Mirtillo	Giardino e orto	shoot	0.6	blueberry low poly
+3	seme_anguria	Seme di anguria	Giardino e orto	shoot	0.6	watermelon seed low poly
+3	cardo	Cardo	Giardino e orto	throw	1.6	thistle low poly
+3	lappola	Lappola	Giardino e orto	throw	1	burdock low poly
+3	edera_velenosa	Edera velenosa	Giardino e orto	melee	1.2	poison ivy low poly
+3	stella_di_natale	Stella di natale	Giardino e orto	shoot	2	poinsettia low poly
+3	fiore_di_zucca	Fiore di zucca	Giardino e orto	throw	1.6	squash blossom low poly
+3	peperone	Peperone	Giardino e orto	bomb	1.8	bell pepper low poly
+3	nido_uccellini	Nido di uccellini	Giardino e orto	bomb	1	bird nest low poly
+3	potare	Potare	Giardino e orto	melee	1.6	pruning low poly
+3	paletta_polvere	Paletta della polvere	Pulizie e bagno	melee	2.5	dustpan low poly
+3	straccio	Straccio	Pulizie e bagno	melee	1.8	rag low poly
+3	canovaccio	Canovaccio	Pulizie e bagno	melee	1.2	tea towel low poly
+3	asciugamano_arrotolato	Asciugamano arrotolato	Pulizie e bagno	melee	1.2	towel whip low poly
+3	panno_microfibra	Panno in microfibra	Pulizie e bagno	shield	1.8	microfiber cloth low poly
+3	spazzola_pavimenti	Spazzola da pavimento	Pulizie e bagno	melee	2.8	scrubbing brush low poly
+3	paglietta_acciaio	Paglietta d acciaio	Pulizie e bagno	throw	1.2	steel wool low poly
+3	guanti_di_gomma	Guanti di gomma	Pulizie e bagno	bomb	1.1	yellow rubber gloves low poly
+3	tergivetro	Tergivetro	Pulizie e bagno	melee	2.5	squeegee low poly
+3	sacchetto_aspirapolvere	Sacchetto dell aspirapolvere	Pulizie e bagno	bomb	1.2	vacuum bag low poly
+3	aria_compressa	Bomboletta d aria compressa	Pulizie e bagno	shoot	1	compressed air low poly
+3	candeggina	Candeggina	Pulizie e bagno	throw	1.3	bleach low poly
+3	sgrassatore	Sgrassatore	Pulizie e bagno	shoot	1	degreaser low poly
+3	vaporizzatore	Vaporizzatore	Pulizie e bagno	shoot	1.1	spray bottle low poly
+3	sapone_liquido	Sapone liquido	Pulizie e bagno	shoot	1.6	liquid soap low poly
+3	capsula_detersivo	Capsula di detersivo	Pulizie e bagno	bomb	0.7	detergent pod low poly
+3	sapone_marsiglia	Sapone di marsiglia	Pulizie e bagno	throw	0.8	laundry soap low poly
+3	palla_di_calzini	Palla di calzini	Pulizie e bagno	throw	1.6	balled socks low poly
+3	levapelucchi	Rullo levapelucchi	Pulizie e bagno	melee	3.5	lint roller low poly
+3	maglione_ristretto	Maglione ristretto	Pulizie e bagno	throw	1.2	shrunken sweater low poly
+3	asse_per_lavare	Asse per lavare	Pulizie e bagno	melee	0.8	washboard low poly
+3	acqua_sporca	Acqua sporca	Pulizie e bagno	throw	2	dirty water low poly
+3	bomba_da_bagno	Bomba da bagno	Pulizie e bagno	bomb	0.8	bath bomb low poly
+3	tappo_vasca	Tappo della vasca	Pulizie e bagno	throw	0.8	bath plug low poly
+3	tenda_doccia	Tenda della doccia	Pulizie e bagno	shield	3	shower curtain low poly
+3	spazzola_capelli	Spazzola per capelli	Pulizie e bagno	melee	2	hairbrush low poly
+3	pettine	Pettine	Pulizie e bagno	throw	1	comb low poly
+3	filo_interdentale	Filo interdentale	Pulizie e bagno	shoot	1	dental floss low poly
+3	cotton_fioc	Cotton fioc	Pulizie e bagno	throw	0.9	cotton swab low poly
+3	batuffolo_cotone	Batuffolo di cotone	Pulizie e bagno	throw	0.6	cotton ball low poly
+3	schiuma_da_barba	Schiuma da barba	Pulizie e bagno	shoot	1	shaving foam low poly
+3	pennello_da_barba	Pennello da barba	Pulizie e bagno	melee	1.4	shaving brush low poly
+3	tagliaunghie	Tagliaunghie	Pulizie e bagno	melee	0.8	nail clipper low poly
+3	cuffia_doccia	Cuffia da doccia	Pulizie e bagno	shield	1.2	shower cap low poly
+3	tavoletta_water	Tavoletta del water	Pulizie e bagno	throw	1.3	toilet seat low poly
+3	bigodini	Bigodini	Pulizie e bagno	shoot	0.8	hair rollers low poly
+3	shampoo	Shampoo	Pulizie e bagno	bomb	1.3	shampoo low poly
+3	piastrella	Piastrella	Pulizie e bagno	shoot	1.2	tiles low poly
+3	rotolo_vuoto	Rotolo vuoto	Pulizie e bagno	shoot	0.5	empty roll low poly
+3	occupato	Occupato	Pulizie e bagno	shield	2.8	occupied low poly
+3	sonda_sturatubi	Sonda sturatubi	Pulizie e bagno	melee	1.2	drain snake low poly
+3	spazzola_schiena	Spazzola per la schiena	Pulizie e bagno	melee	4	back scrubber low poly
+3	guanto_spugna	Guanto di spugna	Pulizie e bagno	melee	1.2	bath mitt low poly
+3	luffa	Luffa	Pulizie e bagno	throw	1.2	loofah low poly
+3	palla_di_pelo	Palla di pelo	Pulizie e bagno	throw	1.2	hairball low poly
+3	bottiglia_plastica	Bottiglia di plastica	Pulizie e bagno	throw	1.6	plastic bottle low poly
+3	lattina_schiacciata	Lattina schiacciata	Pulizie e bagno	throw	0.8	crushed can low poly
+3	torsolo	Torsolo	Pulizie e bagno	throw	0.6	apple core low poly
+3	lisca	Lisca	Pulizie e bagno	throw	1	fish bone low poly
+3	cubo_rifiuti	Cubo di rifiuti	Pulizie e bagno	throw	2	trash cube low poly
+3	schiaccialattine	Schiaccialattine	Pulizie e bagno	melee	3.5	can crusher low poly
+3	pinza_raccogli	Pinza raccogli rifiuti	Pulizie e bagno	melee	2.2	litter picker low poly
+3	riciclo	Riciclo	Pulizie e bagno	throw	1.2	recycle low poly
+3	sacchetto_cacca	Sacchetto per la cacca	Pulizie e bagno	bomb	0.6	poop bag low poly
+3	formica_tagliafoglie	Formica tagliafoglie	Insetti e bestiole	shoot	1	leaf cutter ant low poly
+3	formicaio_artificiale	Formicaio artificiale	Insetti e bestiole	throw	2.4	ant farm low poly
+3	palla_di_sterco	Palla di sterco	Insetti e bestiole	throw	1.4	dung ball low poly
+3	maggiolino	Maggiolino	Insetti e bestiole	throw	0.8	cockchafer low poly
+3	coccinella_sette_punti	Coccinella sette punti	Insetti e bestiole	shoot	0.8	seven spot ladybird low poly
+3	scarabeo_gioiello	Scarabeo gioiello	Insetti e bestiole	throw	0.6	jewel beetle low poly
+3	punteruolo	Punteruolo	Insetti e bestiole	melee	1.6	weevil low poly
+3	lucciole_in_barattolo	Lucciole in barattolo	Insetti e bestiole	shoot	1.3	firefly jar low poly
+3	scarafaggio_volante	Scarafaggio volante	Insetti e bestiole	throw	0.8	flying cockroach low poly
+3	pettine_per_pidocchi	Pettine per pidocchi	Insetti e bestiole	melee	1	lice comb low poly
+3	mosca_tse_tse	Mosca tse tse	Insetti e bestiole	shoot	1	tsetse fly low poly
+3	mosca_nella_minestra	Mosca nella minestra	Insetti e bestiole	throw	0.9	fly in the soup low poly
+3	damigella	Damigella	Insetti e bestiole	shoot	0.6	damselfly low poly
+3	ape_carpentiere	Ape carpentiere	Insetti e bestiole	shoot	1.2	carpenter bee low poly
+3	pungiglione	Pungiglione	Insetti e bestiole	melee	1.1	stinger low poly
+3	morfo_blu	Morfo blu	Insetti e bestiole	shoot	1.2	blue morpho low poly
+3	falena_atlante	Falena atlante	Insetti e bestiole	shield	3	atlas moth low poly
+3	bruco_peloso	Bruco peloso	Insetti e bestiole	throw	0.7	hairy caterpillar low poly
+3	bozzolo	Bozzolo	Insetti e bestiole	shield	3	cocoon low poly
+3	insetto_stecco	Insetto stecco	Insetti e bestiole	melee	6	stick insect low poly
+3	ragno_palombaro	Ragno palombaro	Insetti e bestiole	shield	4.5	diving bell spider low poly
+3	ragno_lanciarete	Ragno lanciarete	Insetti e bestiole	shoot	1	net casting spider low poly
+3	filo_di_seta	Filo di seta	Insetti e bestiole	shoot	1.2	spider silk low poly
+3	uovo_di_ragno	Uovo di ragno	Insetti e bestiole	bomb	1	spider egg sac low poly
+3	coda_di_scorpione	Coda di scorpione	Insetti e bestiole	melee	1.2	scorpion tail low poly
+3	porcellino_di_terra	Porcellino di terra	Insetti e bestiole	throw	1	woodlouse low poly
+3	forbicina	Forbicina	Insetti e bestiole	melee	1.6	earwig low poly
+3	mandibole	Mandibole	Insetti e bestiole	melee	1.2	mandibles low poly
+3	occhi_composti	Occhi composti	Insetti e bestiole	shoot	1.2	compound eyes low poly
+3	guscio_di_lumaca	Guscio di lumaca	Insetti e bestiole	shield	2	snail shell low poly
+3	vermi_da_pesca	Vermi da pesca	Insetti e bestiole	throw	0.6	fishing worms low poly
+3	cocciniglia	Cocciniglia	Insetti e bestiole	throw	0.6	cochineal low poly
+3	verme_di_velluto	Verme di velluto	Insetti e bestiole	shoot	0.8	velvet worm low poly
+3	scacciamosche	Scacciamosche	Insetti e bestiole	melee	1.5	fly swatter low poly
+3	racchetta_antizanzare	Racchetta antizanzare	Insetti e bestiole	melee	5.5	electric fly swatter low poly
+3	retino_acchiappainsetti	Retino acchiappainsetti	Insetti e bestiole	melee	5.5	bug catcher low poly
+3	barattolo_per_insetti	Barattolo per insetti	Insetti e bestiole	throw	1.3	bug jar low poly
+3	bombetta_insetticida	Bombetta insetticida	Insetti e bestiole	bomb	1.2	bug bomb low poly
+3	pompetta_insetticida	Pompetta insetticida	Insetti e bestiole	shoot	2	bug sprayer low poly
+3	collezione_di_insetti	Collezione di insetti	Insetti e bestiole	shoot	2	insect collection low poly
+3	robot_maggiordomo	Robot maggiordomo	Robot e macchine	shield	5	robot butler low poly
+3	robot_lavapiatti	Robot lavapiatti	Robot e macchine	shoot	3	dishwashing robot low poly
+3	robot_stiratore	Robot stiratore	Robot e macchine	melee	3.2	ironing robot low poly
+3	robot_gelataio	Robot gelataio	Robot e macchine	shoot	1.4	ice cream robot low poly
+3	robot_pizzaiolo	Robot pizzaiolo	Robot e macchine	throw	1.6	pizza robot low poly
+3	robot_cassiere	Robot cassiere	Robot e macchine	shoot	2	robot cashier low poly
+3	robot_postino	Robot postino	Robot e macchine	throw	1.5	mail robot low poly
+3	robot_chitarrista	Robot chitarrista	Robot e macchine	melee	3.5	robot guitarist low poly
+3	robot_portiere	Robot portiere	Robot e macchine	shield	5	goalkeeper robot low poly
+3	robot_calciatore	Robot calciatore	Robot e macchine	throw	2	soccer robot low poly
+3	robot_tennista	Robot tennista	Robot e macchine	shoot	1.8	tennis robot low poly
+3	robot_pugile	Robot pugile	Robot e macchine	melee	1.2	boxing robot low poly
+3	robot_samurai	Robot samurai	Robot e macchine	melee	4.8	robot samurai low poly
+3	robot_cowboy	Robot cowboy	Robot e macchine	shoot	1	robot cowboy low poly
+3	robot_verniciatore	Robot verniciatore	Robot e macchine	shoot	2	painting robot low poly
+3	robot_subacqueo	Robot subacqueo	Robot e macchine	shoot	2	underwater robot low poly
+3	robot_palla	Robot palla	Robot e macchine	throw	2	ball robot low poly
+3	braccio_cannone	Braccio cannone	Robot e macchine	shoot	3.1	arm cannon low poly
+3	braccio_motosega	Braccio motosega	Robot e macchine	melee	3	chainsaw arm low poly
+3	mano_pinza	Mano a pinza	Robot e macchine	throw	1.2	claw hand low poly
+3	pugno_pneumatico	Pugno pneumatico	Robot e macchine	melee	1.9	piston punch low poly
+3	razzi_da_spalla	Razzi sulle spalle	Robot e macchine	shoot	2.4	shoulder rockets low poly
+3	scudo_esagonale	Scudo esagonale	Robot e macchine	shield	3.2	hex shield low poly
+3	cannone_a_vapore	Cannone a vapore	Robot e macchine	shoot	4	steam cannon low poly
+3	pianola_meccanica	Pianola meccanica	Robot e macchine	shoot	2	player piano low poly
+3	rana_a_carica	Rana a carica	Robot e macchine	throw	0.9	wind-up frog low poly
+3	robot_bomba_orologeria	Robot a orologeria	Robot e macchine	bomb	2.2	countdown robot low poly
+3	ferraglia	Ferraglia	Robot e macchine	shoot	0.8	scrap metal low poly
+3	giratubi	Giratubi	Attrezzi e fai da te	melee	2.4	pipe wrench low poly
+3	cricchetto	Cricchetto	Attrezzi e fai da te	melee	1.6	ratchet low poly
+3	chiave_dinamometrica	Chiave dinamometrica	Attrezzi e fai da te	melee	2.7	torque wrench low poly
+3	chiave_a_stella	Chiave a stella	Attrezzi e fai da te	throw	1.6	ring spanner low poly
+3	tronchese	Tronchese	Attrezzi e fai da te	melee	3.2	bolt cutter low poly
+3	cesoie_lamiera	Cesoie da lamiera	Attrezzi e fai da te	melee	1.6	tin snips low poly
+3	spellafili	Spellafili	Attrezzi e fai da te	melee	1.6	wire stripper low poly
+3	pinza_becchi_lunghi	Pinza a becchi lunghi	Attrezzi e fai da te	melee	2.1	needle nose pliers low poly
+3	multiattrezzo	Multiattrezzo	Attrezzi e fai da te	melee	1.3	multitool low poly
+3	seghetto_alternativo	Seghetto alternativo	Attrezzi e fai da te	melee	1.6	jigsaw saw low poly
+3	sega_da_traforo	Sega da traforo	Attrezzi e fai da te	melee	1.3	coping saw low poly
+3	sega_giapponese	Sega giapponese	Attrezzi e fai da te	melee	4.8	japanese saw low poly
+3	tagliapiastrelle	Tagliapiastrelle	Attrezzi e fai da te	melee	1.9	tile cutter low poly
+3	sgorbia	Sgorbia	Attrezzi e fai da te	melee	1.6	gouge low poly
+3	raschietto	Raschietto	Attrezzi e fai da te	melee	1.8	paint scraper low poly
+3	martello_perforatore	Martello perforatore	Attrezzi e fai da te	melee	2.2	rotary hammer low poly
+3	avvitatore_impulsi	Avvitatore a impulsi	Attrezzi e fai da te	shoot	1.6	impact driver low poly
+3	cacciavite_elettrico	Cacciavite elettrico	Attrezzi e fai da te	melee	1.6	electric screwdriver low poly
+3	punta_trapano	Punta da trapano	Attrezzi e fai da te	throw	1	drill bit low poly
+3	sega_a_tazza	Sega a tazza	Attrezzi e fai da te	shoot	0.7	hole saw low poly
+3	rivettatrice	Rivettatrice	Attrezzi e fai da te	shoot	1.6	rivet gun low poly
+3	saldatore_stagno	Saldatore a stagno	Attrezzi e fai da te	shoot	1.6	soldering iron low poly
+3	vite	Vite da legno	Attrezzi e fai da te	throw	0.6	screw low poly
+3	barattolo_viti	Barattolo di viti	Attrezzi e fai da te	bomb	1.6	jar of screws low poly
+3	colla_epossidica	Colla epossidica	Attrezzi e fai da te	bomb	1.6	epoxy low poly
+3	nastratrice	Nastratrice	Attrezzi e fai da te	shoot	1.6	tape gun low poly
+3	pennellessa	Pennellessa	Attrezzi e fai da te	melee	3.2	wide paintbrush low poly
+3	vaschetta_rullo	Vaschetta del rullo	Attrezzi e fai da te	throw	1.2	paint tray low poly
+3	telo_protettivo	Telo protettivo	Attrezzi e fai da te	throw	4.2	drop cloth low poly
+3	carta_da_parati	Carta da parati	Attrezzi e fai da te	throw	1.3	wallpaper low poly
+3	spatola_dentata	Spatola dentata	Attrezzi e fai da te	melee	2.3	notched trowel low poly
+3	blocco_cemento	Blocco di cemento	Attrezzi e fai da te	throw	1.4	cinder block low poly
+3	secchio_muratore	Secchio da muratore	Attrezzi e fai da te	throw	2	builder's bucket low poly
+3	staggia	Staggia	Attrezzi e fai da te	melee	6	screed board low poly
+3	polistirolo	Polistirolo	Attrezzi e fai da te	shield	3	polystyrene low poly
+3	compensato	Compensato	Attrezzi e fai da te	throw	3.6	plywood low poly
+3	asse_di_legno	Asse di legno	Attrezzi e fai da te	melee	7.2	wooden plank low poly
+3	lastra_vetro	Lastra di vetro	Attrezzi e fai da te	shield	4	glass pane low poly
+3	metro_pieghevole	Metro pieghevole	Attrezzi e fai da te	melee	3	folding ruler low poly
+3	matita_falegname	Matita da falegname	Attrezzi e fai da te	throw	2	carpenter pencil low poly
+3	maschera_saldatore	Maschera da saldatore	Attrezzi e fai da te	shield	1.2	welding mask low poly
+3	guanti_da_lavoro	Guanti da lavoro	Attrezzi e fai da te	melee	1	work gloves low poly
+3	grembiule_da_lavoro	Grembiule da lavoro	Attrezzi e fai da te	shield	2.4	work apron low poly
+3	avvolgicavo	Avvolgicavo	Attrezzi e fai da te	throw	1.3	cable reel low poly
+3	filo_di_ferro	Filo di ferro	Attrezzi e fai da te	melee	1.2	iron wire low poly
+3	tubo_di_ferro	Tubo di ferro	Attrezzi e fai da te	melee	3.5	metal pipe low poly
+3	guarnizione	Guarnizione	Attrezzi e fai da te	throw	0.6	gasket low poly
+3	cinghia_cricchetto	Cinghia a cricchetto	Attrezzi e fai da te	throw	1.2	ratchet strap low poly
+3	ventosa_sollevavetri	Ventosa sollevavetri	Attrezzi e fai da te	shoot	1.6	suction lifter low poly
+3	pannello_portautensili	Pannello portautensili	Attrezzi e fai da te	shoot	2.6	pegboard low poly
+3	set_cacciaviti	Set di cacciaviti	Attrezzi e fai da te	shoot	1.6	screwdriver set low poly
+3	martello_tappezziere	Martello da tappezziere	Attrezzi e fai da te	melee	2.1	tack hammer low poly
+3	testa_martello	Testa del martello	Attrezzi e fai da te	throw	0.6	flying hammer head low poly
+3	chiodo_storto	Chiodo storto	Attrezzi e fai da te	throw	0.5	bent nail low poly
+3	spazzola_metallica	Spazzola metallica	Attrezzi e fai da te	melee	2	wire brush low poly
+3	trucioli	Trucioli	Attrezzi e fai da te	shoot	1.6	wood shavings low poly
+3	segone	Segone	Attrezzi e fai da te	melee	3.5	two man saw low poly
+3	squadra_falegname	Squadra da falegname	Attrezzi e fai da te	melee	2.4	carpenter's square low poly
+3	ferro_rovente	Ferro rovente	Attrezzi e fai da te	throw	3	red hot iron low poly
+3	metro_laser	Metro laser	Attrezzi e fai da te	shoot	1	laser measure low poly
+3	secchio_chiodi	Secchio di chiodi	Attrezzi e fai da te	throw	1.4	bucket of nails low poly
 4	triboli	Triboli	Armi	trap	1	caltrops low poly
 4	raggio_congelante	Raggio congelante	Armi	beam	2.2	freeze ray low poly
 4	pistola_gravitazionale	Pistola gravitazionale	Armi	force	2.2	gravity gun low poly
@@ -2463,7 +2907,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 4	calamaro	Calamaro	Animali	aura	2	squid low poly
 4	granchio	Granchio	Animali	trap	2	crab low poly
 4	medusa	Medusa	Animali	trap	2	jellyfish low poly
-4	riccio_mare	Riccio di mare	Animali	trap	1.8	sea urchin low poly
+4	riccio_mare	Riccio di mare	Animali	trap	1.2	sea urchin low poly
 4	lumaca	Lumaca	Animali	trap	2	snail low poly
 4	lamantino	Lamantino	Animali	buff	3	manatee low poly
 4	ragno	Ragno	Animali	trap	1	spider low poly
@@ -3045,7 +3489,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 4	stivali_lunari	Stivali lunari	Spazio e fantascienza	buff	1	lunar boots low poly
 4	cibo_spaziale	Cibo liofilizzato	Spazio e fantascienza	buff	1	space food low poly
 4	propulsore	Propulsore	Spazio e fantascienza	move	2	thruster low poly
-4	modulo_lunare	Modulo lunare	Spazio e fantascienza	strike	4.8	lunar module low poly
+4	modulo_lunare	Modulo lunare	Spazio e fantascienza	strike	8	lunar module low poly
 4	vela_solare	Vela solare	Spazio e fantascienza	move	2	solar sail low poly
 4	ascensore_spaziale	Ascensore spaziale	Spazio e fantascienza	move	6	space elevator low poly
 4	nave_madre	Nave madre	Spazio e fantascienza	strike	24	mothership low poly
@@ -3392,7 +3836,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 4	bicchieri_musicali	Bicchieri musicali	Musica e arte	aura	1	glass harp low poly
 4	ocarina	Ocarina	Musica e arte	strike	0.6	ocarina low poly
 4	corno_francese	Corno francese	Musica e arte	beam	3.5	french horn low poly
-4	corno_alpino	Corno delle alpi	Musica e arte	force	10.5	alphorn low poly
+4	corno_alpino	Corno delle alpi	Musica e arte	force	4.2	alphorn low poly
 4	vuvuzela	Vuvuzela	Musica e arte	aura	3.5	vuvuzela low poly
 4	theremin	Theremin	Musica e arte	beam	1.2	theremin low poly
 4	launchpad	Launchpad	Musica e arte	trap	0.9	launchpad low poly
@@ -3847,7 +4291,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 4	asciugainsalata	Asciugainsalata	Piatti del mondo	force	2	salad spinner low poly
 4	slurp	Slurp	Piatti del mondo	force	1	slurp low poly
 4	corsa_al_gate	Corsa al gate	Viaggi e vacanze	move	1.2	running to the gate low poly
-4	varco_sicurezza	Varco di sicurezza	Viaggi e vacanze	trap	4.2	security gate low poly
+4	varco_sicurezza	Varco di sicurezza	Viaggi e vacanze	trap	2.1	security gate low poly
 4	scanner_bagagli	Scanner dei bagagli	Viaggi e vacanze	beam	3	baggage scanner low poly
 4	nastro_bagagli	Nastro bagagli	Viaggi e vacanze	force	3	baggage carousel low poly
 4	bagaglio_in_eccesso	Bagaglio in eccesso	Viaggi e vacanze	strike	6	excess baggage low poly
@@ -3889,7 +4333,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 4	zanzariera	Zanzariera	Viaggi e vacanze	trap	1	mosquito net low poly
 4	cestino_picnic	Cestino da picnic	Viaggi e vacanze	buff	2	picnic basket low poly
 4	tenda_allagata	Tenda allagata	Viaggi e vacanze	strike	5	flooded tent low poly
-4	skilift	Skilift	Viaggi e vacanze	force	1	t-bar lift low poly
+4	skilift	Skilift	Viaggi e vacanze	force	10	t-bar lift low poly
 4	pista_nera	Pista nera	Viaggi e vacanze	move	3	black run low poly
 4	trampolino_sci	Trampolino da sci	Viaggi e vacanze	move	3	ski jump low poly
 4	skipass	Skipass	Viaggi e vacanze	buff	1	ski pass low poly
@@ -3947,7 +4391,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 4	siero_eroe	Siero del supereroe	Supereroi e cattivi	buff	1	super serum low poly
 4	cambio_costume	Cambio di costume	Supereroi e cattivi	buff	3.2	quick change low poly
 4	emblema_sul_petto	Emblema sul petto	Supereroi e cattivi	buff	2	chest emblem low poly
-4	stivali_magnetici	Stivali magnetici	Supereroi e cattivi	buff	1	magnet boots low poly
+4	stivali_magnetici	Stivali magnetici	Supereroi e cattivi	buff	3	magnet boots low poly
 4	salto_tra_i_palazzi	Salto tra i palazzi	Supereroi e cattivi	move	3	rooftop leap low poly
 4	posa_eroica	Posa eroica	Supereroi e cattivi	buff	2	hero pose low poly
 4	salvataggio_eroico	Salvataggio eroico	Supereroi e cattivi	buff	2	heroic rescue low poly
@@ -4043,7 +4487,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 4	briciole_di_pane	Briciole di pane	Fiabe e leggende	trap	0.3	breadcrumbs low poly
 4	bosco_incantato	Bosco incantato	Fiabe e leggende	strike	5.4	enchanted forest low poly
 4	treccia_lunghissima	Treccia lunghissima	Fiabe e leggende	move	1.2	let down your hair low poly
-4	arcolaio	Arcolaio	Fiabe e leggende	force	2.5	spinning wheel low poly
+4	arcolaio	Arcolaio	Fiabe e leggende	force	2	spinning wheel low poly
 4	sonno_di_cento_anni	Sonno di cento anni	Fiabe e leggende	strike	2	hundred year sleep low poly
 4	bella_addormentata	Bella addormentata	Fiabe e leggende	buff	2.5	sleeping beauty low poly
 4	bacio_vero_amore	Bacio del vero amore	Fiabe e leggende	buff	2	true love's kiss low poly
@@ -4054,7 +4498,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 4	pentolino_magico	Pentolino magico	Fiabe e leggende	strike	2	magic porridge pot low poly
 4	macina_del_sale	Macina magica	Fiabe e leggende	strike	3	magic mill low poly
 4	zuppa_di_sasso	Zuppa di sasso	Fiabe e leggende	buff	1	stone soup low poly
-4	paglia_in_oro	Paglia in oro	Fiabe e leggende	aura	2.5	straw into gold low poly
+4	paglia_in_oro	Paglia in oro	Fiabe e leggende	aura	2	straw into gold low poly
 4	elmo_invisibilita	Elmo dell'invisibilita	Fiabe e leggende	buff	1.2	cap of invisibility low poly
 4	scarpette_rosse	Scarpette rosse	Fiabe e leggende	buff	1	red shoes low poly
 4	fiammiferi_magici	Fiammiferi magici	Fiabe e leggende	buff	0.6	little match girl low poly
@@ -4103,7 +4547,7 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 4	aggiorna_pagina	Aggiorna pagina	Computer e internet	buff	0.9	refresh low poly
 4	zoom_avanti	Zoom avanti	Computer e internet	buff	2	zooming in low poly
 4	touchscreen	Touchscreen	Computer e internet	strike	2.5	touchscreen low poly
-4	cursore	Cursore	Computer e internet	strike	1.6	cursor low poly
+4	cursore	Cursore	Computer e internet	strike	1.4	cursor low poly
 4	cestino_digitale	Cestino del computer	Computer e internet	force	1	recycle bin low poly
 4	cartella_zip	File zip	Computer e internet	strike	2	zip file low poly
 4	screenshot	Screenshot	Computer e internet	aura	1	screenshot low poly
@@ -4146,8 +4590,350 @@ priorita	id	nome	categoria	comportamento	altezza_studs	cerca_nella_toolbox
 4	felpa_hacker	Felpa da hacker	Computer e internet	buff	3	hacker hoodie low poly
 4	correzione_bug	Correzione bug	Computer e internet	buff	1	bug fix low poly
 4	captcha	Captcha	Computer e internet	trap	1.5	captcha low poly
-4	popup	Pop up	Computer e internet	trap	1.3	pop-up low poly
+4	popup	Pop up	Computer e internet	trap	1.5	pop-up low poly
 4	pixel_morto	Pixel morto	Computer e internet	trap	0.6	dead pixel low poly
 4	carta_inceppata	Carta inceppata	Computer e internet	trap	1.2	paper jam low poly
 4	correttore_automatico	Correttore automatico	Computer e internet	beam	2	autocorrect low poly
 4	salta_pubblicita	Salta pubblicita	Computer e internet	move	2	skip ad low poly
+4	zeppe	Zeppe	Moda e vestiti	buff	1.2	platform shoes low poly
+4	scarpe_luminose	Scarpe luminose	Moda e vestiti	move	1	light up shoes low poly
+4	lacci_scarpe	Lacci delle scarpe	Moda e vestiti	trap	0.6	shoelaces low poly
+4	babbucce	Babbucce	Moda e vestiti	move	1	curly toe shoes low poly
+4	paraorecchie	Paraorecchie	Moda e vestiti	buff	1	earmuffs low poly
+4	cuffia_di_lana	Cuffia di lana	Moda e vestiti	buff	1.2	beanie low poly
+4	sombrero	Sombrero	Moda e vestiti	strike	3.6	sombrero low poly
+4	abito_da_sposa	Abito da sposa	Moda e vestiti	aura	3.6	wedding dress low poly
+4	smoking	Smoking	Moda e vestiti	buff	3	tuxedo low poly
+4	pigiama	Pigiama	Moda e vestiti	aura	3	pyjamas low poly
+4	impermeabile	Impermeabile	Moda e vestiti	buff	3	raincoat low poly
+4	trench	Trench	Moda e vestiti	buff	3	trench coat low poly
+4	giaccone	Giaccone	Moda e vestiti	buff	3.9	puffer jacket low poly
+4	giacca_di_pelle	Giacca di pelle	Moda e vestiti	aura	3	leather jacket low poly
+4	pantaloni	Pantaloni	Moda e vestiti	aura	3	pants low poly
+4	maglione	Maglione	Moda e vestiti	aura	3	sweater low poly
+4	canottiera	Canottiera	Moda e vestiti	buff	2.7	tank top low poly
+4	costume_da_bagno	Costume da bagno	Moda e vestiti	aura	3	swimsuit low poly
+4	collant	Collant	Moda e vestiti	trap	1	tights low poly
+4	tuta_da_ginnastica	Tuta da ginnastica	Moda e vestiti	buff	3	tracksuit low poly
+4	scaldamuscoli	Scaldamuscoli	Moda e vestiti	aura	3	leg warmers low poly
+4	zampa_d_elefante	Pantaloni a zampa	Moda e vestiti	force	3	bell bottoms low poly
+4	vestaglia	Vestaglia	Moda e vestiti	buff	3	dressing gown low poly
+4	abito_da_ballo	Vestito da principessa	Moda e vestiti	aura	3.6	ball gown low poly
+4	gorgiera	Gorgiera	Moda e vestiti	force	1.5	ruff low poly
+4	kilt	Kilt	Moda e vestiti	strike	7.2	kilt low poly
+4	taglia_xxl	Taglia xxl	Moda e vestiti	buff	6	xxl low poly
+4	mantello_ermellino	Mantello di ermellino	Moda e vestiti	buff	3	ermine robe low poly
+4	borchie	Borchie	Moda e vestiti	aura	3	studs low poly
+4	paillettes	Paillettes	Moda e vestiti	aura	3	sequins low poly
+4	cappello_piumato	Cappello piumato	Moda e vestiti	buff	1.2	plumed hat low poly
+4	colbacco	Colbacco	Moda e vestiti	aura	1.4	ushanka low poly
+4	bandana	Bandana	Moda e vestiti	buff	1.8	bandana low poly
+4	cappelliera	Cappelliera	Moda e vestiti	trap	2	hat box low poly
+4	cappellino_elica	Cappellino con l'elica	Moda e vestiti	buff	1.2	propeller hat low poly
+4	occhiali_a_cuore	Occhiali a cuore	Moda e vestiti	beam	3	heart glasses low poly
+4	occhiali_da_aviatore	Occhiali da aviatore	Moda e vestiti	move	3	aviator goggles low poly
+4	orologio_da_taschino	Orologio da taschino	Moda e vestiti	beam	2	pocket watch low poly
+4	cerniera	Cerniera	Moda e vestiti	strike	0.7	zipper low poly
+4	medaglione	Medaglione	Moda e vestiti	buff	0.8	locket low poly
+4	braccialetto	Braccialetto	Moda e vestiti	buff	0.7	bracelet low poly
+4	anello_di_fidanzamento	Anello di fidanzamento	Moda e vestiti	beam	0.5	engagement ring low poly
+4	corona_di_fiori	Corona di fiori	Moda e vestiti	trap	1	flower crown low poly
+4	portagioie	Portagioie	Moda e vestiti	strike	2	jewelry box low poly
+4	cipria	Cipria	Moda e vestiti	aura	2	face powder low poly
+4	tinta_per_capelli	Tinta per capelli	Moda e vestiti	strike	1.6	hair dye low poly
+4	crema_antirughe	Crema antirughe	Moda e vestiti	buff	1.6	anti wrinkle cream low poly
+4	profumo_della_nonna	Profumo della nonna	Moda e vestiti	aura	1.6	grandma perfume low poly
+4	puntaspilli	Puntaspilli	Moda e vestiti	trap	0.8	pincushion low poly
+4	toppa	Toppa	Moda e vestiti	buff	1	sewn patch low poly
+4	rotolo_di_stoffa	Rotolo di stoffa	Moda e vestiti	strike	1	fabric roll low poly
+4	fiocco	Fiocco	Moda e vestiti	strike	1.2	ribbon bow low poly
+4	gessetto_da_sarta	Gessetto da sarta	Moda e vestiti	strike	2	tailor chalk low poly
+4	sfilata	Sfilata	Moda e vestiti	move	3	fashion show low poly
+4	moda	Moda	Moda e vestiti	aura	2	fashion low poly
+4	fascia_da_miss	Fascia da miss	Moda e vestiti	buff	3	pageant sash low poly
+4	armadio_stracolmo	Armadio stracolmo	Moda e vestiti	strike	3	overstuffed closet low poly
+4	corsetto	Corsetto	Moda e vestiti	buff	2.4	corset low poly
+4	spalline	Spalline	Moda e vestiti	move	3	shoulder pads low poly
+4	vestito_a_pois	Vestito a pois	Moda e vestiti	trap	0.8	polka dot dress low poly
+4	tacco_rotto	Tacco rotto	Moda e vestiti	trap	1	broken heel low poly
+4	rastrello_foglie	Rastrello per foglie	Giardino e orto	force	5	leaf rake low poly
+4	scarpe_arieggiatrici	Scarpe arieggiatrici	Giardino e orto	move	1	lawn aerator shoes low poly
+4	irroratrice	Irroratrice	Giardino e orto	beam	2	backpack sprayer low poly
+4	diserbante	Diserbante	Giardino e orto	aura	1.3	weed killer low poly
+4	esca_antilumache	Esca antilumache	Giardino e orto	trap	0.6	slug pellets low poly
+4	trappola_birra	Trappola alla birra	Giardino e orto	trap	0.7	beer trap low poly
+4	fertilizzante	Fertilizzante	Giardino e orto	buff	1.2	plant food low poly
+4	rete_antiuccelli	Rete antiuccelli	Giardino e orto	trap	1.2	bird netting low poly
+4	pacciamatura	Pacciamatura	Giardino e orto	trap	0.7	mulch low poly
+4	irrigazione_goccia	Irrigazione a goccia	Giardino e orto	aura	1.6	drip irrigation low poly
+4	guanti_giardinaggio	Guanti da giardinaggio	Giardino e orto	buff	0.7	gardening gloves low poly
+4	cisterna_pioggia	Cisterna per la pioggia	Giardino e orto	strike	3.5	rain barrel low poly
+4	aspirafoglie	Aspirafoglie	Giardino e orto	force	2	leaf vacuum low poly
+4	irrigatore_oscillante	Irrigatore oscillante	Giardino e orto	strike	2.8	oscillating sprinkler low poly
+4	irrigatore_scomparsa	Irrigatore a scomparsa	Giardino e orto	strike	2.4	pop-up sprinkler low poly
+4	telo_antigelo	Telo antigelo	Giardino e orto	buff	3	frost cloth low poly
+4	bustina_semi	Bustina di semi	Giardino e orto	trap	0.8	seed packet low poly
+4	prato	Prato	Giardino e orto	buff	3	lawn low poly
+4	rotolo_prato	Rotolo di prato	Giardino e orto	strike	2.4	sod roll low poly
+4	erba_tagliata	Erba tagliata	Giardino e orto	force	2	grass clippings low poly
+4	cumulo_talpa	Cumulo della talpa	Giardino e orto	trap	0.5	molehill low poly
+4	laghetto_giardino	Laghetto da giardino	Giardino e orto	trap	2	garden pond low poly
+4	pietre_sentiero	Pietre del sentiero	Giardino e orto	move	2.3	stepping stones low poly
+4	torcia_citronella	Torcia alla citronella	Giardino e orto	force	2.2	citronella torch low poly
+4	giardino_zen	Giardino zen	Giardino e orto	buff	2.1	zen garden low poly
+4	pollice_verde	Pollice verde	Giardino e orto	buff	1.2	green thumb low poly
+4	erbe_aromatiche	Erbe aromatiche	Giardino e orto	buff	1.4	herbs low poly
+4	raccolto	Raccolto	Giardino e orto	buff	1.6	harvest low poly
+4	frutteto	Frutteto	Giardino e orto	strike	1	orchard low poly
+4	orchidea	Orchidea	Giardino e orto	aura	2	orchid low poly
+4	papavero	Papavero	Giardino e orto	aura	2	poppy low poly
+4	giglio	Giglio	Giardino e orto	beam	2	lily low poly
+4	lavanda	Lavanda	Giardino e orto	aura	2	lavender low poly
+4	geranio	Geranio	Giardino e orto	strike	2	geranium low poly
+4	nontiscordardime	Nontiscordardime	Giardino e orto	aura	2	forget me not low poly
+4	campanula	Campanula	Giardino e orto	aura	1	bellflower low poly
+4	narciso	Narciso	Giardino e orto	buff	2	daffodil low poly
+4	gelsomino	Gelsomino	Giardino e orto	buff	2	jasmine low poly
+4	glicine	Glicine	Giardino e orto	trap	2	wisteria low poly
+4	crisantemo	Crisantemo	Giardino e orto	aura	1.6	chrysanthemum low poly
+4	calendula	Calendula	Giardino e orto	buff	1.2	marigold low poly
+4	iris	Iris	Giardino e orto	beam	2	iris low poly
+4	petali	Petali	Giardino e orto	strike	2	petals low poly
+4	nettare	Nettare dei fiori	Giardino e orto	buff	0.8	nectar low poly
+4	bulbo_fiore	Bulbo da fiore	Giardino e orto	trap	0.7	flower bulb low poly
+4	saguaro	Saguaro	Giardino e orto	strike	7.5	saguaro low poly
+4	agave	Agave	Giardino e orto	trap	1.8	agave low poly
+4	nepente	Nepente	Giardino e orto	trap	2	pitcher plant low poly
+4	drosera	Drosera	Giardino e orto	trap	1.4	sundew low poly
+4	menta	Menta	Giardino e orto	aura	1.2	mint low poly
+4	rosmarino	Rosmarino	Giardino e orto	buff	0.8	rosemary low poly
+4	salvia	Salvia	Giardino e orto	buff	1.2	sage low poly
+4	prezzemolo	Prezzemolo	Giardino e orto	move	2	parsley low poly
+4	origano	Origano	Giardino e orto	strike	0.8	oregano low poly
+4	timo	Timo	Giardino e orto	aura	1	thyme low poly
+4	asparago	Asparago	Giardino e orto	strike	1.5	asparagus low poly
+4	vigna	Vigna	Giardino e orto	trap	2	vineyard low poly
+4	erbaccia	Erbaccia	Giardino e orto	trap	2	weed low poly
+4	viola_del_pensiero	Viola del pensiero	Giardino e orto	strike	3	pansy low poly
+4	erba_alta	Erba alta	Giardino e orto	buff	4	tall grass low poly
+4	ibisco	Ibisco	Giardino e orto	aura	2	hibiscus low poly
+4	seminare	Seminare	Giardino e orto	strike	2	sow low poly
+4	annaffiare	Annaffiare	Giardino e orto	aura	1.4	watering low poly
+4	zappare	Zappare	Giardino e orto	strike	5	hoeing low poly
+4	pulire	Pulire	Pulizie e bagno	buff	2	clean low poly
+4	scovolino	Scovolino	Pulizie e bagno	move	1.6	bottle brush low poly
+4	vaporetto	Vaporetto	Pulizie e bagno	beam	2	steam cleaner low poly
+4	aspirabriciole	Aspirabriciole	Pulizie e bagno	force	2	handheld vacuum low poly
+4	aspiraliquidi	Aspiraliquidi	Pulizie e bagno	force	1.4	wet vac low poly
+4	aspirapolvere_zaino	Aspirapolvere a zaino	Pulizie e bagno	move	2	backpack vacuum low poly
+4	strizzamocio	Secchio con strizzatore	Pulizie e bagno	trap	2.4	mop bucket low poly
+4	cera_pavimenti	Cera per pavimenti	Pulizie e bagno	trap	0.8	floor wax low poly
+4	pulizie_di_primavera	Pulizie di primavera	Pulizie e bagno	buff	5	spring cleaning low poly
+4	anticalcare	Anticalcare	Pulizie e bagno	beam	1	limescale remover low poly
+4	detersivo_polvere	Detersivo in polvere	Pulizie e bagno	strike	2	washing powder low poly
+4	ammorbidente	Ammorbidente	Pulizie e bagno	buff	1.6	fabric softener low poly
+4	smacchiatore	Smacchiatore	Pulizie e bagno	strike	1	stain remover low poly
+4	deodorante_ambienti	Deodorante per ambienti	Pulizie e bagno	aura	1	air freshener low poly
+4	naftalina	Naftalina	Pulizie e bagno	trap	0.3	mothballs low poly
+4	disgorgante	Disgorgante	Pulizie e bagno	strike	1.6	drain cleaner low poly
+4	ammoniaca	Ammoniaca	Pulizie e bagno	aura	1.6	ammonia low poly
+4	schiuma	Schiuma	Pulizie e bagno	aura	4	foam low poly
+4	sacchetto_lavanda	Sacchetto di lavanda	Pulizie e bagno	aura	0.8	lavender sachet low poly
+4	centrifuga_lavatrice	Centrifuga della lavatrice	Pulizie e bagno	aura	3	spin cycle low poly
+4	pelucchi	Pelucchi	Pulizie e bagno	aura	4	dryer lint low poly
+4	tinozza	Tinozza	Pulizie e bagno	trap	2.1	washtub low poly
+4	bruciatura_ferro	Bruciatura del ferro	Pulizie e bagno	trap	2	iron burn low poly
+4	molletta_naso	Molletta sul naso	Pulizie e bagno	buff	0.8	nose clip low poly
+4	calzino_rosso_bucato	Calzino rosso nel bucato	Pulizie e bagno	aura	1.5	red sock in the wash low poly
+4	sali_da_bagno	Sali da bagno	Pulizie e bagno	buff	1.2	bath salts low poly
+4	gorgo_scarico	Gorgo dello scarico	Pulizie e bagno	strike	2.4	drain low poly
+4	collutorio	Collutorio	Pulizie e bagno	aura	1.6	mouth rinse low poly
+4	dopobarba	Dopobarba	Pulizie e bagno	buff	1.6	aftershave low poly
+4	sciacquone	Sciacquone	Pulizie e bagno	strike	1.6	flush low poly
+4	carta_assorbente	Carta assorbente	Pulizie e bagno	buff	1.2	paper towel low poly
+4	salviette	Salviette umidificate	Pulizie e bagno	buff	0.8	wet wipes low poly
+4	rubinetto_gocciola	Rubinetto che gocciola	Pulizie e bagno	strike	0.5	dripping tap low poly
+4	vasino	Vasino	Pulizie e bagno	strike	2	potty low poly
+4	bagno_turco	Bagno turco	Pulizie e bagno	aura	4	steam room low poly
+4	specchio_appannato	Specchio appannato	Pulizie e bagno	aura	2.1	foggy mirror low poly
+4	cetrioli_occhi	Cetrioli sugli occhi	Pulizie e bagno	buff	0.8	cucumber slices low poly
+4	crema_mani	Crema per le mani	Pulizie e bagno	buff	1	hand cream low poly
+4	talco	Talco	Pulizie e bagno	aura	1.6	talcum powder low poly
+4	lacca	Lacca per capelli	Pulizie e bagno	aura	1	hairspray low poly
+4	gel_capelli	Gel per capelli	Pulizie e bagno	buff	1	hair gel low poly
+4	aspiratore_bagno	Aspiratore del bagno	Pulizie e bagno	force	2	bathroom fan low poly
+4	asciugamani_elettrico	Asciugamani elettrico	Pulizie e bagno	force	2.8	hand dryer low poly
+4	mostro_del_water	Mostro del water	Pulizie e bagno	trap	2.5	toilet monster low poly
+4	groviglio_capelli	Capelli nello scarico	Pulizie e bagno	trap	0.5	hair clog low poly
+4	blocchetto_water	Tavoletta igienizzante	Pulizie e bagno	trap	0.6	toilet block low poly
+4	soffione_doccia	Soffione della doccia	Pulizie e bagno	strike	2.4	rain shower head low poly
+4	scendibagno	Scendibagno	Pulizie e bagno	trap	0.5	bath mat low poly
+4	lavandino_intasato	Lavandino intasato	Pulizie e bagno	aura	0.5	clogged sink low poly
+4	impronte_fango	Impronte di fango	Pulizie e bagno	trap	0.5	muddy footprints low poly
+4	macchia_unto	Macchia di unto	Pulizie e bagno	trap	0.5	stain low poly
+4	muffa	Muffa	Pulizie e bagno	aura	0.5	mold low poly
+4	deumidificatore	Deumidificatore	Pulizie e bagno	aura	1.5	dehumidifier low poly
+4	piatti_sporchi	Piatti sporchi	Pulizie e bagno	strike	2	dirty dishes low poly
+4	brillantante	Brillantante	Pulizie e bagno	aura	1.6	rinse aid low poly
+4	discarica	Discarica	Pulizie e bagno	strike	9	landfill low poly
+4	pattumiera_pedale	Pattumiera a pedale	Pulizie e bagno	trap	0.8	pedal bin low poly
+4	formica_legionaria	Formica legionaria	Insetti e bestiole	strike	1	army ant low poly
+4	formica_di_fuoco	Formica di fuoco	Insetti e bestiole	trap	0.7	fire ant low poly
+4	formica_del_miele	Formica del miele	Insetti e bestiole	buff	0.9	honeypot ant low poly
+4	formicaleone	Formicaleone	Insetti e bestiole	trap	1.4	antlion low poly
+4	cordyceps	Cordyceps	Insetti e bestiole	aura	1.5	cordyceps low poly
+4	lente_sulle_formiche	Lente sulle formiche	Insetti e bestiole	strike	0.9	magnifying glass on ants low poly
+4	esca_per_formiche	Esca per formiche	Insetti e bestiole	trap	0.5	ant bait low poly
+4	albero_delle_termiti	Albero delle termiti	Insetti e bestiole	strike	18	termite tree low poly
+4	scarabeo_bombardiere	Scarabeo bombardiere	Insetti e bestiole	beam	0.8	bombardier beetle low poly
+4	coleottero_tigre	Coleottero tigre	Insetti e bestiole	move	0.8	tiger beetle low poly
+4	scarafaggio_sibilante	Scarafaggio sibilante	Insetti e bestiole	aura	1.4	hissing cockroach low poly
+4	trappola_per_scarafaggi	Trappola per scarafaggi	Insetti e bestiole	trap	0.8	roach trap low poly
+4	cimice	Cimice	Insetti e bestiole	aura	0.6	stink bug low poly
+4	cimice_dei_letti	Cimice dei letti	Insetti e bestiole	trap	1.3	bedbug low poly
+4	salto_della_pulce	Salto della pulce	Insetti e bestiole	move	0.4	flea jump low poly
+4	acaro	Acaro	Insetti e bestiole	aura	0.3	dust mite low poly
+4	moscone_verde	Moscone verde	Insetti e bestiole	strike	1	blowfly low poly
+4	drosofila	Drosofila	Insetti e bestiole	aura	0.3	fruit fly low poly
+4	nugolo_di_moscerini	Nugolo di moscerini	Insetti e bestiole	force	2.4	gnat cloud low poly
+4	pappa_reale	Pappa reale	Insetti e bestiole	buff	1	royal jelly low poly
+4	cera_d_api	Cera d'api	Insetti e bestiole	trap	1.2	beeswax low poly
+4	affumicatore	Affumicatore	Insetti e bestiole	aura	1.4	bee smoker low poly
+4	tuta_da_apicoltore	Tuta da apicoltore	Insetti e bestiole	buff	3	beekeeper suit low poly
+4	trappola_per_vespe	Trappola per vespe	Insetti e bestiole	trap	1.9	wasp trap low poly
+4	danza_delle_api	Danza delle api	Insetti e bestiole	buff	1	bee dance low poly
+4	farfalla_monarca	Farfalla monarca	Insetti e bestiole	aura	1.3	monarch butterfly low poly
+4	falena_luna	Falena luna	Insetti e bestiole	move	1.5	luna moth low poly
+4	processionaria	Processionaria	Insetti e bestiole	strike	1	processionary caterpillar low poly
+4	ali_di_farfalla	Ali di farfalla	Insetti e bestiole	buff	2	butterfly wings low poly
+4	farfalle_nello_stomaco	Farfalle nello stomaco	Insetti e bestiole	aura	1	butterflies in the stomach low poly
+4	cicala	Cicala	Insetti e bestiole	aura	1.5	cicada low poly
+4	grillotalpa	Grillotalpa	Insetti e bestiole	move	1	mole cricket low poly
+4	insetto_foglia	Insetto foglia	Insetti e bestiole	buff	2	leaf insect low poly
+4	mantide_orchidea	Mantide orchidea	Insetti e bestiole	trap	1	orchid mantis low poly
+4	insetto_pattinatore	Insetto pattinatore	Insetti e bestiole	buff	1.4	water strider low poly
+4	ragno_violino	Ragno violino	Insetti e bestiole	strike	0.8	brown recluse low poly
+4	ragno_pavone	Ragno pavone	Insetti e bestiole	aura	0.6	peacock spider low poly
+4	scorpione_del_deserto	Scorpione del deserto	Insetti e bestiole	trap	0.8	deathstalker low poly
+4	scorpione_frusta	Scorpione frusta	Insetti e bestiole	beam	1	whip scorpion low poly
+4	antenne	Antenne da insetto	Insetti e bestiole	buff	0.8	antennae low poly
+4	ronzio	Ronzio	Insetti e bestiole	strike	2	buzz low poly
+4	puntura_d_insetto	Puntura d'insetto	Insetti e bestiole	strike	2	bug bite low poly
+4	pomata_per_punture	Pomata per punture	Insetti e bestiole	buff	0.8	bite cream low poly
+4	feromoni	Feromoni	Insetti e bestiole	force	1.5	pheromones low poly
+4	lumaca_banana	Lumaca banana	Insetti e bestiole	trap	2.6	banana slug low poly
+4	verme_solitario	Verme solitario	Insetti e bestiole	buff	1	tapeworm low poly
+4	sanguisuga	Sanguisuga	Insetti e bestiole	aura	1	leech low poly
+4	vermi_della_farina	Vermi della farina	Insetti e bestiole	buff	0.7	mealworm low poly
+4	bigattini	Bigattini	Insetti e bestiole	aura	0.3	maggots low poly
+4	ali_di_libellula	Ali di libellula	Insetti e bestiole	move	2	dragonfly wings low poly
+4	carta_moschicida	Carta moschicida	Insetti e bestiole	trap	1	flypaper low poly
+4	zampirone	Zampirone	Insetti e bestiole	aura	0.8	mosquito coil low poly
+4	aspirainsetti	Aspirainsetti	Insetti e bestiole	force	1.2	bug vacuum low poly
+4	robot_da_cucina	Robot da cucina	Robot e macchine	aura	3.2	food processor low poly
+4	tata_robot	Tata robot	Robot e macchine	aura	5	nanny robot low poly
+4	robot_barista	Robot barista	Robot e macchine	buff	1.2	robot barista low poly
+4	drone_consegne	Drone delle consegne	Robot e macchine	strike	2.4	delivery drone low poly
+4	robot_arbitro	Robot arbitro	Robot e macchine	aura	5	robot referee low poly
+4	robot_professore	Robot professore	Robot e macchine	beam	5	robot teacher low poly
+4	robot_cantante	Robot cantante	Robot e macchine	aura	4.9	singing robot low poly
+4	ballo_robot	Ballo del robot	Robot e macchine	aura	2.5	robot dance low poly
+4	robot_sveglia	Robot sveglia	Robot e macchine	buff	2.6	alarm robot low poly
+4	robot_lavatrice	Lavatrice robot	Robot e macchine	force	3	washing machine robot low poly
+4	robot_scacchista	Robot scacchista	Robot e macchine	strike	2.9	chess robot low poly
+4	robot_sumo	Robot sumo	Robot e macchine	force	4.9	sumo robot low poly
+4	robot_minatore	Robot minatore	Robot e macchine	strike	4	mining robot low poly
+4	robot_pompiere	Robot pompiere	Robot e macchine	beam	2.4	firefighter robot low poly
+4	robot_saldatore	Robot saldatore	Robot e macchine	beam	1.8	welding robot low poly
+4	robot_volante	Robot volante	Robot e macchine	move	2	flying robot low poly
+4	robot_spia	Robot spia	Robot e macchine	buff	0.6	spy robot low poly
+4	costume_robot	Costume da robot	Robot e macchine	buff	2.4	robot costume low poly
+4	rivolta_robot	Rivolta dei robot	Robot e macchine	strike	3	robot uprising low poly
+4	braccio_trivella	Braccio trivella	Robot e macchine	move	3.2	drill arm low poly
+4	gambe_a_molla	Gambe a molla	Robot e macchine	move	1	spring legs low poly
+4	visore_tattico	Visore tattico	Robot e macchine	buff	3	targeting visor low poly
+4	cella_energetica	Cella energetica	Robot e macchine	buff	1.3	power cell low poly
+4	pacco_batterie	Pacco batterie	Robot e macchine	buff	2.2	battery pack low poly
+4	oliatore	Oliatore	Robot e macchine	buff	1.2	oil can low poly
+4	chiave_di_carica	Chiave di carica	Robot e macchine	buff	2.4	wind-up key low poly
+4	pezzi_di_ricambio	Pezzi di ricambio	Robot e macchine	buff	1.2	spare parts low poly
+4	braccio_magnetico	Braccio magnetico	Robot e macchine	force	1.2	magnet arm low poly
+4	macchina_a_vapore	Macchina a vapore	Robot e macchine	force	3.5	steam motor low poly
+4	valvola_vapore	Valvola di sfogo	Robot e macchine	strike	1.8	steam valve low poly
+4	fischio_a_vapore	Fischio a vapore	Robot e macchine	aura	2	steam whistle low poly
+4	organo_a_vapore	Organo a vapore	Robot e macchine	aura	2	steam organ low poly
+4	ballerina_meccanica	Ballerina meccanica	Robot e macchine	aura	2.5	music box dancer low poly
+4	meccanismo_orologeria	Meccanismo a orologeria	Robot e macchine	aura	3	clockwork low poly
+4	cuore_meccanico	Cuore meccanico	Robot e macchine	buff	2	clockwork heart low poly
+4	carroponte	Carroponte	Robot e macchine	strike	2.4	overhead crane low poly
+4	benna_mordente	Benna mordente	Robot e macchine	trap	3	grab bucket low poly
+4	trituratore	Trituratore	Robot e macchine	trap	2.4	crusher low poly
+4	punzonatrice	Punzonatrice	Robot e macchine	trap	1	punch press low poly
+4	laminatoio	Laminatoio	Robot e macchine	strike	4.2	rolling mill low poly
+4	turbina	Turbina	Robot e macchine	force	3.2	turbine low poly
+4	ventola_industriale	Ventola industriale	Robot e macchine	force	5	industrial fan low poly
+4	telaio_meccanico	Telaio meccanico	Robot e macchine	trap	1.8	mechanical loom low poly
+4	talpa_meccanica	Talpa meccanica	Robot e macchine	move	4.8	tunnel boring machine low poly
+4	spegnimento_emergenza	Spegnimento di emergenza	Robot e macchine	aura	2.2	emergency stop low poly
+4	motore_surriscaldato	Motore surriscaldato	Robot e macchine	aura	2.1	overheated engine low poly
+4	cortocircuito	Cortocircuito	Robot e macchine	aura	2	short circuit low poly
+4	sovraccarico	Sovraccarico	Robot e macchine	buff	2	overload low poly
+4	scarica_emp	Onda elettromagnetica	Robot e macchine	aura	1.5	emp wave low poly
+4	autoriparazione	Autoriparazione	Robot e macchine	buff	1.6	self repair low poly
+4	ricarica_rapida	Ricarica rapida	Robot e macchine	buff	1.5	fast charge low poly
+4	fumo_dal_motore	Fumo dal motore	Robot e macchine	aura	3.2	exhaust smoke low poly
+4	morsetto	Morsetto a c	Attrezzi e fai da te	trap	1.9	c clamp low poly
+4	sega_a_nastro	Sega a nastro	Attrezzi e fai da te	beam	2.9	bandsaw low poly
+4	troncatrice	Troncatrice	Attrezzi e fai da te	strike	1.8	miter saw low poly
+4	tagliavetro	Tagliavetro	Attrezzi e fai da te	trap	0.4	glass cutter low poly
+4	trapano_a_colonna	Trapano a colonna	Attrezzi e fai da te	strike	4.8	drill press low poly
+4	fresatrice	Fresatrice	Attrezzi e fai da te	strike	2.1	wood router low poly
+4	pirografo	Pirografo	Attrezzi e fai da te	beam	2.4	pyrography pen low poly
+4	mola_da_banco	Mola da banco	Attrezzi e fai da te	aura	1	bench grinder low poly
+4	tornio	Tornio	Attrezzi e fai da te	force	2.1	lathe low poly
+4	girabacchino	Girabacchino	Attrezzi e fai da te	beam	1.6	hand brace low poly
+4	pistola_termica	Pistola termica	Attrezzi e fai da te	beam	2	heat gun low poly
+4	trapano_del_vicino	Trapano del vicino	Attrezzi e fai da te	aura	2.6	neighbor's drill low poly
+4	vite_avanzata	Vite avanzata	Attrezzi e fai da te	trap	0.4	leftover screw low poly
+4	tassello	Tassello	Attrezzi e fai da te	trap	0.4	wall plug low poly
+4	fascette	Fascetta	Attrezzi e fai da te	trap	0.6	zip tie low poly
+4	nastro_biadesivo	Nastro biadesivo	Attrezzi e fai da te	trap	0.8	double sided tape low poly
+4	pistola_silicone	Pistola per silicone	Attrezzi e fai da te	beam	2	caulking gun low poly
+4	vernice_rovesciata	Vernice rovesciata	Attrezzi e fai da te	trap	0.8	spilled paint low poly
+4	antiruggine	Antiruggine	Attrezzi e fai da te	buff	1	anti rust paint low poly
+4	acquaragia	Acquaragia	Attrezzi e fai da te	aura	1.6	turpentine low poly
+4	sbloccante	Sbloccante	Attrezzi e fai da te	buff	1	penetrating oil low poly
+4	colla_parati	Colla per parati	Attrezzi e fai da te	trap	1.6	wallpaper paste low poly
+4	crocette_distanziatrici	Crocette distanziatrici	Attrezzi e fai da te	trap	0.6	tile spacers low poly
+4	tondino	Tondino	Attrezzi e fai da te	strike	6	rebar low poly
+4	crepa_nel_muro	Crepa nel muro	Attrezzi e fai da te	strike	4	crack in the wall low poly
+4	buco_nel_muro	Buco nel muro	Attrezzi e fai da te	move	2.8	hole in the wall low poly
+4	lana_di_vetro	Lana di vetro	Attrezzi e fai da te	aura	2.4	glass wool low poly
+4	parquet	Parquet	Attrezzi e fai da te	move	2.4	parquet low poly
+4	grondaia	Grondaia	Attrezzi e fai da te	strike	6	rain gutter low poly
+4	scivolo_macerie	Scivolo per macerie	Attrezzi e fai da te	strike	3	debris chute low poly
+4	battifilo	Battifilo	Attrezzi e fai da te	strike	0.6	chalk reel low poly
+4	tracciatore_laser	Tracciatore laser	Attrezzi e fai da te	beam	0.6	laser level low poly
+4	cercatubi	Cercatubi	Attrezzi e fai da te	strike	1.2	stud finder low poly
+4	pietra_affilare	Pietra per affilare	Attrezzi e fai da te	buff	0.8	whetstone low poly
+4	cuffie_antirumore	Cuffie antirumore	Attrezzi e fai da te	buff	1	ear defenders low poly
+4	scarpe_antinfortunistiche	Scarpe antinfortunistiche	Attrezzi e fai da te	aura	1	steel toe boots low poly
+4	cintura_porta_attrezzi	Cintura porta attrezzi	Attrezzi e fai da te	buff	3	tool belt low poly
+4	cappello_di_giornale	Cappello di giornale	Attrezzi e fai da te	buff	1.2	newspaper hat low poly
+4	torcia_elettrica	Torcia elettrica	Attrezzi e fai da te	beam	2.2	flashlight low poly
+4	fusibile	Fusibile	Attrezzi e fai da te	aura	0.8	electrical fuse low poly
+4	interruttore	Interruttore	Attrezzi e fai da te	aura	1	light switch low poly
+4	prendiviti	Prendiviti	Attrezzi e fai da te	force	0.9	magnetic pickup tool low poly
+4	mantice	Mantice	Attrezzi e fai da te	force	2.8	bellows low poly
+4	dito_martellato	Dito martellato	Attrezzi e fai da te	aura	1.2	smashed thumb low poly
+4	libretto_istruzioni	Libretto di istruzioni	Attrezzi e fai da te	aura	1.2	instruction manual low poly
+4	pezzo_mancante	Pezzo mancante	Attrezzi e fai da te	buff	2	missing piece low poly
+4	fai_da_te	Fai da te	Attrezzi e fai da te	buff	1.6	diy low poly
+4	cuneo	Cuneo	Attrezzi e fai da te	trap	0.9	wedge low poly
+4	piattaforma_aerea	Piattaforma aerea	Attrezzi e fai da te	move	2.7	cherry picker low poly
+4	piastra_vibrante	Piastra vibrante	Attrezzi e fai da te	aura	1.2	plate compactor low poly
+4	segatura	Segatura	Attrezzi e fai da te	aura	2.4	sawdust low poly
+4	nastro_teflon	Nastro di teflon	Attrezzi e fai da te	trap	0.5	thread seal tape low poly
+4	miscelatore_malta	Miscelatore per malta	Attrezzi e fai da te	aura	2.1	paddle mixer low poly
+4	tagliatubi	Tagliatubi	Attrezzi e fai da te	aura	1.6	pipe cutter low poly
+4	guaina_catramata	Guaina catramata	Attrezzi e fai da te	trap	0.6	roofing felt low poly
