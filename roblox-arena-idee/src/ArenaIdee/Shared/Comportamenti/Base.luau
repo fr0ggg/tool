@@ -1,8 +1,8 @@
 -- Comportamenti: Base (27 voci). GENERATO da tools/comportamenti/genera.py: modifica
 -- concetti.txt / mano.txt e rigenera. Formato: vedi Server/Behaviors.luau.
 return {
-	["casa"] = {mv="bob",e=3.5,a={{"drop_on",d=15.3},{"summon",hp=20,n=1}},p={{"tough",k=1.3}},c="ed73dc",s="quake",sp=0.9,t="HOME SWEET HOME",g="building,wood,house"},
-	["albero"] = {mv="sway",e=3.2,a={{"lob",d=6.5,look="seed",n=4,r=3},{"geyser",d=8.2,look="spikes",r=5}},p={{"tough",k=1.3}},c="f4cbd1",s="quake",sp=0.9,t="ROOT ERUPTION",g="wood,plant,tree,big"},
+	["casa"] = {mv="bob",e=3.5,a={{"drop_on",d=15.3},{"summon",hp=20,n=1}},p={{"tough",k="1.3"}},c="ed73dc",s="quake",sp=0.9,t="HOME SWEET HOME",g="building,wood,house"},
+	["albero"] = {mv="sway",e=3.2,a={{"lob",d=6.5,look="seed",n=4,r=3},{"geyser",d=8.2,look="spikes",r=5}},p={{"tough",k="1.3"}},c="f4cbd1",s="quake",sp=0.9,t="ROOT ERUPTION",g="wood,plant,tree,big"},
 	["macigno"] = {mv="tumble",e=3.1,a={{"dash",d=13.6,fx="earth",kb=90,t=0.9},{"lob",d=10.9,fx="earth",look="ball",r=6}},c="8c6946",s="quake",sp=0.8,t="ROLLING STONE",g="rock,earth,big"},
 	["macchina"] = {mv="roll",e=3.6,a={{"dash",d=15.2,t=0.6},{"push",d=7,pw=100,rg=10}},c="674c41",s="dash",sp=1,t="HIGHWAY RUSH",g="vehicle,metal"},
 	["spada"] = {mv="twirl",e=3.6,w=3,a={{"proj",d=11.1,look="laser",pierce=true,sp=70},{"spin",d=10,r=6}},c="f4c3f0",s="swish",sp=1,t="SWORD WAVE",g="sword,metal"},
@@ -26,6 +26,6 @@ return {
 	["fantasma"] = {mv="drift",e=3.8,a={{"vanish",d=9,r=5,t=1.5},{"hex",fx="wind",st="confuse",stt=1.6}},p={{"dodge",n=1}},c="dcf4ff",s="shimmer",sp=1.3,t="BOO!",g="ghost,undead,monster,wind"},
 	["pozione"] = {mv="wobble",e=3.4,a={{"lob",d=8,look="goo",r=5,z="poison"},{"heal",amt=12}},c="45dd5d",s="pop",sp=1.2,t="DRINK ME",g="glass,magic,potion,metal"},
 	["trampolino"] = {mv="bounce",e=3.1,a={{"lift",d=6,up=80},{"push",d=5,pw=130,rg=8}},c="dde348",s="pop",sp=1,t="SKY BOUNCE",g="sports,rubber,jump"},
-	["robot"] = {mv="march",e=3.4,a={{"proj",burst=3,d=9.8,look="laser",n=3},{"shield",amt=25,t=5}},p={{"tough",k=1.3}},c="4ff7c7",s="scifi",sp=1,t="SERVO VOLLEY",g="robot,metal,tech,electric"},
+	["robot"] = {mv="march",e=3.4,a={{"proj",burst=3,d=9.8,look="laser",n=3},{"shield",amt=25,t=5}},p={{"tough",k="1.3"}},c="4ff7c7",s="scifi",sp=1,t="SERVO VOLLEY",g="robot,metal,tech,electric"},
 	["tornado_piccolo"] = {mv="spin",e=3.3,a={{"vortex",d=3.8,fx="wind",lift=true,r=10},{"push",d=6.2,fx="wind",pw=90,rg=16}},c="dcf4ff",s="whoosh",sp=0.8,t="TWISTER",g="tornado,wind,storm,baby"},
 }

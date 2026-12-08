@@ -111,7 +111,8 @@ def parse_actions(s):
         for t in toks[1:]:
             if "=" in t:
                 k, v = t.split("=", 1)
-                a[1][k] = parse_val(v)
+                # testi e colori restano testo ("01" non deve diventare 1, "000000" non deve diventare 0)
+                a[1][k] = v if k in ("tx", "c", "c2", "mode", "k", "on", "an", "cs", "ws", "s") else parse_val(v)
         acts.append(a)
     return acts
 
@@ -121,9 +122,9 @@ def parse_line(line):
     if not line.strip():
         return None
     parts = [p.strip() for p in line.split(" ; ")]
-    while len(parts) < 7:
+    while len(parts) < 8:
         parts.append("")
-    key, mv, acts, title, tags, snd, pas = parts[:7]
+    key, mv, acts, title, tags, snd, pas, voice = parts[:8]
     d = {"key": key}
     if mv and mv != "-":
         d["mv"] = mv
@@ -134,7 +135,11 @@ def parse_line(line):
         d["t"] = title
     if tags and tags != "-":
         d["g"] = tags
-    if snd and snd != "-":
+    if voice and voice != "-":
+        d["vo"] = voice  # voce: "slap@1.9" o a strati "pop@1.4+ding@2"
+    if snd and "+" in snd:
+        d["s"] = snd  # suono a strati, ogni strato con la sua intonazione
+    elif snd and snd != "-":
         sp = snd.split("@")
         d["s"] = sp[0]
         if len(sp) > 1:
@@ -515,7 +520,7 @@ def apply_element(b, e, el, key):
     st = STATUS_BY_ELEM.get(el)
     for a in b.get("a", []):
         name, p = a
-        if name in ("heal", "buff", "shield", "drop", "summon", "rage", "vanish", "orbit"):
+        if name in ("heal", "buff", "shield", "drop", "summon", "rage", "vanish", "orbit", "show"):
             continue
         if name in ("aura", "zone", "trail") and "z" not in p and el in ELEM_ZONE:
             p["z"] = ELEM_ZONE[el]
@@ -758,7 +763,7 @@ def lua_entry(id_, b):
         fields.append("a=" + lua_acts(b["a"]))
     if b.get("p"):
         fields.append("p=" + lua_acts(b["p"]))
-    for k in ("c", "s", "sp", "t", "g"):
+    for k in ("c", "s", "sp", "vo", "t", "g"):
         if k in b:
             fields.append("%s=%s" % (k, lua_val(b[k])))
     return '\t["%s"] = {%s},' % (id_, ",".join(fields))
@@ -820,9 +825,29 @@ def main():
     SOUNDS = set(re.findall(r"^\t(\w+) = \{", open(os.path.join(ROOT, "src", "ArenaIdee", "Shared", "Suoni.luau"), encoding="utf-8").read(), re.M))
     SOUNDS |= set(re.findall(r"^\t\t\t(\w+) = \{ \d", open(os.path.join(ROOT, "src", "ArenaIdee", "Client", "ArenaIdeeClient", "Fx3.luau"), encoding="utf-8").read(), re.M))
     LOOKS = set(re.findall(r"^\t(\w+) = \{ shape", open(os.path.join(ROOT, "src", "ArenaIdee", "Server", "Projectiles.luau"), encoding="utf-8").read(), re.M))
+    ANS = set(re.findall(r"^\t(\w+) = function\(u, k, h\)", open(os.path.join(ROOT, "src", "ArenaIdee", "Server", "Behaviors.luau"), encoding="utf-8").read(), re.M))
+
+    SCENES = set(re.findall(r"^H\.(\w+) = function", open(os.path.join(ROOT, "src", "ArenaIdee", "Client", "ArenaIdeeClient", "Scena.luau"), encoding="utf-8").read(), re.M))
+
+    def bad_sound(v):
+        if not isinstance(v, str):
+            return True
+        for layer in v.split("+"):
+            k = layer.split("@")[0].strip()
+            if k not in SOUNDS:
+                return True
+        return False
     bad = []
     for id_, (e, b) in built.items():
+        if "vo" in b and bad_sound(b["vo"]):
+            bad.append("%s: voce %s" % (id_, b["vo"]))
         for a in b.get("a", []):
+            if "an" in a[1] and a[1]["an"] not in ANS:
+                bad.append("%s: animazione %s" % (id_, a[1]["an"]))
+            if a[0] == "show" and a[1].get("k", "glyphs") not in SCENES:
+                bad.append("%s: scena %s" % (id_, a[1].get("k")))
+            if "cs" in a[1] and bad_sound(a[1]["cs"]):
+                bad.append("%s: suono di lancio %s" % (id_, a[1]["cs"]))
             if a[0] not in ACTS:
                 bad.append("%s: azione %s" % (id_, a[0]))
             if "look" in a[1] and a[1]["look"] not in LOOKS and a[1]["look"] != "spikes":
@@ -834,7 +859,7 @@ def main():
                 bad.append("%s: passiva %s" % (id_, a[0]))
         if b.get("mv") not in MOVES:
             bad.append("%s: movimento %s" % (id_, b.get("mv")))
-        if b.get("s") not in SOUNDS:
+        if bad_sound(b.get("s")):
             bad.append("%s: suono %s" % (id_, b.get("s")))
     if bad:
         print("PROBLEMI (%d):" % len(bad))

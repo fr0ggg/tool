@@ -320,7 +320,87 @@ local ACTIVE = {
 	flipk = function(u, k, h)
 		return CFrame.new(0, 0.5 * h, 0) * A(-k * math.pi * 2, 0, 0) * CFrame.new(0, -0.5 * h, 0)
 	end,
+	-- schiacciata: si abbassa di colpo e torna su con un rimbalzo
+	squash = function(u, k, h)
+		local s = k < 0.3 and (k / 0.3) or math.max(0, 1 - (k - 0.3) / 0.7)
+		return CFrame.new(0, -0.12 * h * s + sin(k * math.pi * 3) * 0.03 * h * (1 - k), 0) * A(rad(6) * s, 0, 0)
+	end,
+	-- rinculo: indietro e su, poi torna (chi spara)
+	recoil = function(u, k, h)
+		local s = k < 0.15 and (k / 0.15) or math.max(0, 1 - (k - 0.15) / 0.85)
+		return CFrame.new(0, 0.03 * h * s, 0.18 * h * s) * A(rad(14) * s, 0, 0)
+	end,
+	-- carica in avanti
+	lunge = function(u, k, h)
+		local s = k < 0.35 and (-0.4 * k / 0.35) or (k < 0.55 and ((k - 0.35) / 0.2) or math.max(0, 1 - (k - 0.55) / 0.45))
+		return CFrame.new(0, 0, -0.3 * h * s) * A(-rad(12) * s, 0, 0)
+	end,
+	-- si impenna e ricade (ruggito, soffio, raggio)
+	rear = function(u, k, h)
+		local up = sin(math.min(1, k / 0.6) * math.pi)
+		local hit = k > 0.6 and sin((k - 0.6) / 0.4 * math.pi) or 0
+		return CFrame.new(0, 0.1 * h * up, 0) * A(rad(28) * up - rad(8) * hit, 0, 0)
+	end,
+	-- sale e sbatte giu' (onde d'urto)
+	slam = function(u, k, h)
+		local y = k < 0.55 and sin(k / 0.55 * math.pi * 0.5) or math.max(0, 1 - (k - 0.55) / 0.12)
+		local shake = k > 0.67 and sin(k * 70) * 0.03 * h * (1 - k) or 0
+		return CFrame.new(shake, 0.45 * h * y, 0) * A(-rad(10) * y, 0, 0)
+	end,
+	twist = function(u, k, h)
+		return A(0, sin(k * math.pi * 2) * rad(50) * (1 - k), sin(k * math.pi * 4) * rad(8))
+	end,
+	nod = function(u, k, h)
+		return A(rad(18) * sin(k * math.pi * 2) * (1 - k), 0, 0)
+	end,
+	wiggle = function(u, k, h)
+		return A(0, sin(k * 40) * rad(12) * (1 - k), sin(k * 33) * rad(10) * (1 - k))
+	end,
+	tremble = function(u, k, h)
+		return CFrame.new(sin(k * 120) * 0.04 * h, abs(sin(k * 90)) * 0.03 * h, cos(k * 110) * 0.04 * h)
+	end,
+	puff = function(u, k, h)
+		local s = sin(k * math.pi)
+		return CFrame.new(0, 0.18 * h * s, 0) * A(0, k * math.pi * 2, sin(k * 20) * rad(5) * s)
+	end,
+	bow = function(u, k, h)
+		return CFrame.new(0, -0.05 * h * sin(k * math.pi), 0) * A(-rad(30) * sin(k * math.pi), 0, 0)
+	end,
+	hopk = function(u, k, h)
+		return CFrame.new(0, abs(sin(k * math.pi * 2)) * 0.3 * h * (1 - k * 0.5), 0)
+	end,
+	roll = function(u, k, h)
+		return CFrame.new(0, 0.5 * h, 0) * A(0, 0, k * math.pi * 2) * CFrame.new(0, -0.5 * h, 0)
+	end,
+	dive = function(u, k, h)
+		local s = sin(k * math.pi)
+		return CFrame.new(0, -0.15 * h * s, -0.2 * h * s) * A(-rad(40) * s, 0, 0)
+	end,
 }
+Behaviors.ACTIVE = ACTIVE
+
+-- animazione del corpo e categoria per le parti (client) di ogni azione, se la voce non ne sceglie una (an=)
+local DEF_AN = {
+	proj = "recoil", ring = "twist", lob = "nod", nova = "slam", leap = "leap", dash = "lunge", beam = "rear",
+	strike = "rear", geyser = "slam", pull = "rear", push = "lunge", breath = "rear", spin = "spin", orbit = "twist",
+	spew = "shake", summon = "grow", heal = "puff", shield = "squash", buff = "puff", hex = "wiggle", blink = "tremble",
+	wave = "slam", mine = "bow", drop = "bow", roar = "rear", vortex = "spin", chain = "tremble", drain = "wiggle",
+	rage = "tremble", vanish = "twist", bounce = "hopk", meteor = "rear", rain = "puff", zone = "squash",
+	spray = "recoil", boomerang = "twist", lift = "rear", aura = "puff", mimic = "wiggle", drop_on = "slam",
+}
+local AN_DUR = { spin = 0.6, leap = 0.6, slam = 0.7, rear = 0.7, lunge = 0.45, recoil = 0.3, puff = 0.7, grow = 0.6,
+	squash = 0.45, twist = 0.55, nod = 0.4, wiggle = 0.5, tremble = 0.5, bow = 0.6, hopk = 0.5, roll = 0.6, dive = 0.5,
+	windup = 0.5, shake = 0.5, flipk = 0.6 }
+-- per le parti del modello (Client/Anim2): attacco, magia, urlo, colpo a terra, difesa
+local ACT_CAT = {
+	proj = "attack", ring = "cast", lob = "attack", nova = "slam", leap = "slam", dash = "attack", beam = "roar",
+	strike = "cast", geyser = "slam", pull = "attack", push = "attack", breath = "roar", spin = "spin", orbit = "cast",
+	spew = "roar", summon = "cast", heal = "guard", shield = "guard", buff = "cast", hex = "cast", blink = "cast",
+	wave = "slam", mine = "guard", drop = "guard", roar = "roar", vortex = "spin", chain = "cast", drain = "cast",
+	rage = "roar", vanish = "cast", bounce = "slam", meteor = "cast", rain = "cast", zone = "cast", spray = "attack",
+	boomerang = "attack", lift = "cast", aura = "guard", mimic = "cast", drop_on = "slam", show = "cast",
+}
+Behaviors.DEF_AN = DEF_AN
 
 function Behaviors.motionCF(u, t)
 	local h = math.max(1, u.height or 4)
@@ -1573,6 +1653,66 @@ PASSIVE.death = function(S, a)
 	end
 end
 
+-- EVENTO DI SCENA (solo effetti, nessun danno): lo fa il client (Fx3 "bhfx").
+--   k   glyphs | screen | label | tint | glitch | props | bolt | spot | ring | confetti | holo | smoke | sparkle | beamto
+--   tx  testo (i "_" diventano spazi): simboli per glyphs ("01", "$", "ZZZ"), righe per screen, scritta per label
+--   c, c2 colori (esadecimale) ; n quanti ; r raggio ; dur durata ; mode (glyphs: rain burst rise orbit swirl;
+--   props: cube ball cyl wedge) ; size grandezza ; on = me | target | enemies (su ognuno, max 6) | area ; rg raggio per enemies
+ACT.show = function(S, a)
+	local spots = {}
+	local on = a.on or "me"
+	if on == "enemies" then
+		for _, o in ipairs(enemiesNear(S, S.from, tonumber(a.rg) or 18)) do
+			spots[#spots + 1] = { pos = G.pos(o), model = o.model, h = o.height }
+			if #spots >= 6 then
+				break
+			end
+		end
+		if #spots == 0 then
+			return
+		end
+	elseif on == "target" or on == "area" then
+		spots[1] = { pos = S.at, model = on == "target" and S.t and S.t.model or nil, h = S.t and S.t.height }
+	else
+		local me = S.me or S.src
+		spots[1] = { pos = me and G.pos(me) or S.from, model = me and me.model, h = me and me.height }
+	end
+	local c = hex(a.c, S.c)
+	local c2 = a.c2 and hex(a.c2, c) or nil
+	for _, sp in ipairs(spots) do
+		G.fx("bhfx", {
+			k = a.k or "glyphs",
+			tx = a.tx and tostring(a.tx) or nil,
+			c = c,
+			c2 = c2,
+			n = tonumber(a.n),
+			r = tonumber(a.r),
+			dur = tonumber(a.dur),
+			mode = a.mode,
+			size = tonumber(a.size),
+			pos = sp.pos,
+			from = S.from,
+			model = sp.model,
+			h = sp.h or 4,
+		})
+	end
+	if type(a.s) == "string" then
+		sfx(S, a.s, tonumber(a.sp2))
+	end
+end
+
+-- evento d'entrata: un'azione (di solito show) quando la cosa appare
+PASSIVE.intro = function(S, a)
+	local act = ACT[a.act or "show"]
+	if act then
+		G.after(0.4, function()
+			if not S.me or S.me.alive ~= false then
+				pcall(act, S, a)
+			end
+		end, "intro comportamento")
+	end
+end
+
 ---------------------------------------------------------------------
 -- esecuzione
 ---------------------------------------------------------------------
@@ -1634,12 +1774,43 @@ local function runAct(S, a)
 	end
 	Behaviors.fired[S.id] = (Behaviors.fired[S.id] or 0) + 1
 	Behaviors.acts[name] = (Behaviors.acts[name] or 0) + 1
-	local ok, err = pcall(f, S, a)
-	if not ok then
-		G.report("comportamento " .. tostring(S.id) .. " " .. tostring(name), err)
-		return false
+	local me = S.me
+	local an = a.an or DEF_AN[name]
+	local function go()
+		if me and me.isNpc and an and ACTIVE[an] then
+			anim(me, an, tonumber(a.ad) or AN_DUR[an] or 0.5)
+		end
+		if me and me.model and me.model.Parent and not me.isPlayer then
+			me.model:SetAttribute("Act", ACT_CAT[name] or "cast")
+			me.model:SetAttribute("ActT", now())
+		end
+		if type(a.cs) == "string" then
+			sfx(S, a.cs, tonumber(a.cp))
+		end
+		local ok, err = pcall(f, S, a)
+		if not ok then
+			G.report("comportamento " .. tostring(S.id) .. " " .. tostring(name), err)
+			return false
+		end
+		return true
 	end
-	return true
+	-- carica (wu = secondi): si prepara, ronza, poi colpisce
+	local wu = tonumber(a.wu)
+	if wu and wu > 0 then
+		wu = math.min(wu, 1.5)
+		if me and me.isNpc then
+			anim(me, "windup", wu)
+		end
+		G.fx("sfx", { key = a.ws or "hover", pos = S.from, p = 0.6 })
+		G.fx("warn", { pos = G.ground(S.at or S.from), r = tonumber(a.r) or 5, time = wu, c = S.c })
+		G.after(wu, function()
+			if not me or me.alive ~= false then
+				go()
+			end
+		end, "carica comportamento")
+		return true
+	end
+	return go()
 end
 Behaviors.run = runAct
 
@@ -1680,6 +1851,20 @@ local function setupUnit(e, item, u, rec)
 	local acts = e.a
 	local S0 = ctxUnit(e, item, u, rec, nil)
 	runPassives(S0)
+	-- voce: un suono suo ogni tanto (abbaia, ronza, cigola...), con un cenno del corpo
+	if type(e.vo) == "string" and e.vo ~= "" then
+		local function speak()
+			if not u.alive then
+				return
+			end
+			G.fx("sfx", { key = e.vo, pos = G.pos(u), p = (tonumber(e.vp) or 1) * (0.93 + math.random() * 0.14) })
+			if u.isNpc and not u.moveAnim then
+				anim(u, "nod", 0.4)
+			end
+			G.after(5 + math.random() * 4, speak, "voce comportamento")
+		end
+		G.after(0.6 + math.random() * 0.6, speak, "voce comportamento")
+	end
 	if type(acts) ~= "table" or #acts == 0 then
 		return
 	end
@@ -1697,6 +1882,13 @@ local function setupUnit(e, item, u, rec)
 			idx = idx % #acts + 1
 			local S = ctxUnit(e, item, me, rec, t)
 			local ok = runAct(S, acts[idx])
+			-- uno "show" (solo scena) porta con se' l'azione dopo
+			local guard = 0
+			while acts[idx][1] == "show" and #acts > 1 and guard < #acts do
+				guard = guard + 1
+				idx = idx % #acts + 1
+				ok = runAct(ctxUnit(e, item, me, rec, t), acts[idx]) or ok
+			end
 			if ok and not shown then
 				shown = true
 				title(S, G.pos(me) + UP * (me.height or 4))
@@ -1719,6 +1911,10 @@ local function weaponUse(e, item, ps, w)
 	end
 	local idx = (math.floor(n / nth) - 1) % #acts + 1
 	local S = ctxPlayer(e, item, ps, w)
+	if acts[idx][1] == "show" and #acts > 1 then
+		runAct(S, acts[idx])
+		idx = idx % #acts + 1
+	end
 	if runAct(S, acts[idx]) and n == nth then
 		title(S, S.from + UP * 2)
 	end

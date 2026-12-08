@@ -1,0 +1,506 @@
+--[[
+	SCENA (client): gli "eventi di scena" dei comportamenti (Server/Behaviors ACT.show -> Fx "bhfx").
+	Solo effetti: niente danni, niente collisioni. Pezzi Anchored, CanCollide/CanQuery/CanTouch spenti.
+	  glyphs   simboli che piovono / esplodono / salgono / girano (tx = i simboli: "01", "$", "ZZZ", "?!")
+	  screen   uno schermo sopra la cosa con righe che scorrono (tx = parole da mescolare: "ERROR_404_HACK")
+	  label    scritta grande che salta fuori (tx = "HACKED!", "BONK", "404")
+	  tint     colora il modello (Highlight) a impulsi
+	  glitch   il modello sfarfalla di colori, quadratini che saltano intorno
+	  props    pezzetti che schizzano fuori e rimbalzano (mode = cube ball cyl wedge)
+	  bolt     fulmine dal cielo          spot   colonna di luce        ring   anelli che si allargano
+	  confetti coriandoli                 holo   ologramma che gira (tx = scritta sopra)
+	  smoke    sbuffi di fumo colorato    sparkle scintille            beamto raggio da chi lo fa al punto
+]]
+
+local TweenService = game:GetService("TweenService")
+local Debris = game:GetService("Debris")
+local Players = game:GetService("Players")
+
+local Scena = {}
+local folder = workspace
+local player = Players.LocalPlayer
+
+local V3 = Vector3.new
+local rnd = math.random
+
+local function myPos()
+	local c = player.Character
+	local h = c and c:FindFirstChild("HumanoidRootPart")
+	return h and h.Position
+end
+
+local function tween(obj, t, goal, style, dir)
+	local tw = TweenService:Create(obj, TweenInfo.new(t, style or Enum.EasingStyle.Quad, dir or Enum.EasingDirection.Out), goal)
+	tw:Play()
+	return tw
+end
+
+local function part(props)
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Material = props.material or Enum.Material.Neon
+	p.Color = props.color or Color3.new(1, 1, 1)
+	p.Transparency = props.transp or 0
+	p.Shape = props.shape or Enum.PartType.Block
+	p.Size = props.size or V3(1, 1, 1)
+	p.CFrame = props.cf or CFrame.new()
+	p.Parent = folder
+	Debris:AddItem(p, props.life or 3)
+	return p
+end
+
+local RunService = game:GetService("RunService")
+
+-- chiama fn(tempo trascorso) ogni frame (ogni "step" secondi se dato) finche' dura o finche' fn ritorna false
+local function every(dur, step, fn)
+	local t0 = os.clock()
+	local nextT = 0
+	local conn
+	conn = RunService.Heartbeat:Connect(function()
+		local k = os.clock() - t0
+		if k >= dur then
+			conn:Disconnect()
+			return
+		end
+		if step and k < nextT then
+			return
+		end
+		nextT = k + (step or 0)
+		local ok, more = pcall(fn, k)
+		if not ok or more == false then
+			conn:Disconnect()
+		end
+	end)
+end
+
+local function text(tx)
+	if type(tx) ~= "string" or tx == "" then
+		return nil
+	end
+	return (string.gsub(tx, "_", " "))
+end
+
+-- un simbolo a caso del testo (rispetta le lettere UTF-8: ♥ ♪ ★ sono piu' byte)
+local function chars(tx)
+	local out = {}
+	for ch in string.gmatch(tx, "[%z\1-\127\194-\244][\128-\191]*") do
+		if ch ~= " " then
+			out[#out + 1] = ch
+		end
+	end
+	if #out == 0 then
+		out[1] = "?"
+	end
+	return out
+end
+
+local function billboard(adornee, size, txt, color, font)
+	local bb = Instance.new("BillboardGui")
+	bb.Size = size
+	bb.AlwaysOnTop = false
+	bb.LightInfluence = 0
+	bb.MaxDistance = 220
+	bb.Adornee = adornee
+	local l = Instance.new("TextLabel")
+	l.BackgroundTransparency = 1
+	l.Size = UDim2.fromScale(1, 1)
+	l.Font = font or Enum.Font.FredokaOne
+	l.TextScaled = true
+	l.Text = txt
+	l.TextColor3 = color
+	l.TextStrokeTransparency = 0.2
+	l.TextStrokeColor3 = Color3.new(0, 0, 0)
+	l.Parent = bb
+	bb.Parent = adornee
+	return bb, l
+end
+
+local function holder(pos, life)
+	return part({ size = V3(0.2, 0.2, 0.2), cf = CFrame.new(pos), transp = 1, life = life })
+end
+
+local function topOf(d)
+	local h = math.clamp(tonumber(d.h) or 4, 1, 40)
+	if typeof(d.model) == "Instance" and d.model.Parent then
+		local ok, cf, size = pcall(function()
+			return d.model:GetBoundingBox()
+		end)
+		if ok then
+			return cf.Position + V3(0, size.Y / 2, 0), size.Y
+		end
+	end
+	return d.pos + V3(0, h, 0), h
+end
+
+local H = {}
+
+H.glyphs = function(d)
+	local list = chars(text(d.tx) or "01")
+	local n = math.clamp(d.n or 18, 1, 40)
+	local r = math.clamp(d.r or 6, 1, 30)
+	local dur = math.clamp(d.dur or 2, 0.4, 6)
+	local mode = d.mode or "rain"
+	local size = math.clamp(d.size or 1.6, 0.5, 6)
+	local center = d.pos
+	for i = 1, n do
+		task.delay((i / n) * dur * (mode == "rain" and 0.7 or 0.25), function()
+			local ch = list[rnd(1, #list)]
+			local c = (d.c2 and rnd() < 0.4) and d.c2 or d.c
+			local a = rnd() * math.pi * 2
+			local dd = rnd() * r
+			local start, goal
+			if mode == "burst" then
+				start = center + V3(0, 2, 0)
+				goal = start + V3(math.cos(a) * r, rnd() * r * 0.6 + 1, math.sin(a) * r)
+			elseif mode == "rise" then
+				start = center + V3(math.cos(a) * dd, 0.5, math.sin(a) * dd)
+				goal = start + V3(0, 6 + rnd() * 4, 0)
+			elseif mode == "orbit" or mode == "swirl" then
+				start = center + V3(math.cos(a) * r, 1 + rnd() * 3, math.sin(a) * r)
+				goal = nil
+			else -- rain
+				start = center + V3(math.cos(a) * dd, 10 + rnd() * 4, math.sin(a) * dd)
+				goal = V3(start.X, center.Y + 0.3, start.Z)
+			end
+			local hp = holder(start, dur + 0.6)
+			local bb, l = billboard(hp, UDim2.fromScale(size, size), ch, c, mode == "rain" and Enum.Font.Code or Enum.Font.FredokaOne)
+			bb.Size = UDim2.new(size, 0, size, 0)
+			local life = dur * 0.6 + rnd() * 0.4
+			if goal then
+				tween(hp, life, { CFrame = CFrame.new(goal) }, mode == "rain" and Enum.EasingStyle.Linear or Enum.EasingStyle.Quad)
+			else
+				local spin = (mode == "swirl" and 4 or 2) * (rnd() < 0.5 and 1 or -1)
+				every(life, nil, function(k)
+					if not hp.Parent then
+						return false
+					end
+					local rr = mode == "swirl" and r * (1 - k / life) or r
+					hp.CFrame = CFrame.new(center + V3(math.cos(a + k * spin) * rr, 1.5 + k * (mode == "swirl" and 2 or 0.3), math.sin(a + k * spin) * rr))
+				end)
+			end
+			task.delay(life * 0.7, function()
+				if l.Parent then
+					tween(l, life * 0.3, { TextTransparency = 1, TextStrokeTransparency = 1 })
+				end
+			end)
+		end)
+	end
+end
+
+H.screen = function(d)
+	local top, hgt = topOf(d)
+	local w = math.clamp((d.size or 1) * math.max(4, hgt * 0.9), 3, 16)
+	local dur = math.clamp(d.dur or 3, 0.5, 8)
+	local scr = part({ size = V3(w, w * 0.6, 0.15), cf = CFrame.new(top + V3(0, w * 0.4 + 0.6, 0)), color = Color3.new(0.02, 0.03, 0.03), material = Enum.Material.SmoothPlastic, transp = 0.1, life = dur + 0.5 })
+	local cam = workspace.CurrentCamera
+	if cam then
+		local look = cam.CFrame.Position - scr.Position
+		look = V3(look.X, 0, look.Z)
+		if look.Magnitude > 0.1 then
+			scr.CFrame = CFrame.lookAt(scr.Position, scr.Position + look)
+		end
+	end
+	local frame = part({ size = V3(w + 0.4, w * 0.6 + 0.4, 0.1), cf = scr.CFrame * CFrame.new(0, 0, 0.06), color = d.c, transp = 0.2, life = dur + 0.5 })
+	frame.Transparency = 0.3
+	local sg = Instance.new("SurfaceGui")
+	sg.Face = Enum.NormalId.Front
+	sg.CanvasSize = Vector2.new(400, 240)
+	sg.LightInfluence = 0
+	sg.Brightness = 2
+	sg.Adornee = scr
+	sg.Parent = scr
+	local words = {}
+	for wd in string.gmatch(d.tx or "01", "[^_]+") do
+		words[#words + 1] = wd
+	end
+	local lines = {}
+	for i = 1, 8 do
+		local l = Instance.new("TextLabel")
+		l.BackgroundTransparency = 1
+		l.Size = UDim2.new(1, -10, 0, 30)
+		l.Position = UDim2.fromOffset(5, (i - 1) * 30)
+		l.Font = Enum.Font.Code
+		l.TextSize = 26
+		l.TextXAlignment = Enum.TextXAlignment.Left
+		l.TextColor3 = d.c
+		l.Text = ""
+		l.Parent = sg
+		lines[i] = l
+	end
+	local function newLine()
+		local s = {}
+		for _ = 1, rnd(2, 5) do
+			local wd = words[rnd(1, #words)]
+			if #words == 1 and #wd <= 3 then
+				-- pochi simboli: una riga di simboli a caso ("01" -> 0110 1001...)
+				local cs = chars(wd)
+				local g = {}
+				for _ = 1, rnd(4, 8) do
+					g[#g + 1] = cs[rnd(1, #cs)]
+				end
+				wd = table.concat(g)
+			end
+			s[#s + 1] = wd
+		end
+		return table.concat(s, " ")
+	end
+	every(dur, 0.09, function()
+		if not scr.Parent then
+			return false
+		end
+		for i = 1, 7 do
+			lines[i].Text = lines[i + 1].Text
+			lines[i].TextColor3 = lines[i + 1].TextColor3
+		end
+		lines[8].Text = newLine()
+		lines[8].TextColor3 = (d.c2 and rnd() < 0.3) and d.c2 or d.c
+	end)
+	task.delay(dur - 0.3, function()
+		if scr.Parent then
+			tween(scr, 0.3, { Size = V3(w, 0.05, 0.15) })
+			tween(frame, 0.3, { Size = V3(w + 0.4, 0.05, 0.1), Transparency = 1 })
+		end
+	end)
+end
+
+H.label = function(d)
+	local top = topOf(d)
+	local dur = math.clamp(d.dur or 1.6, 0.5, 5)
+	local hp = holder(top + V3(rnd() - 0.5, 1.5, rnd() - 0.5), dur + 0.3)
+	local s = math.clamp(d.size or 1, 0.4, 3)
+	local bb, l = billboard(hp, UDim2.fromOffset(220 * s, 80 * s), text(d.tx) or "!", d.c)
+	bb.AlwaysOnTop = true
+	l.Rotation = rnd(-12, 12)
+	local sc = Instance.new("UIScale")
+	sc.Scale = 0.1
+	sc.Parent = bb
+	tween(sc, 0.18, { Scale = 1.25 }, Enum.EasingStyle.Back)
+	task.delay(0.18, function()
+		if sc.Parent then
+			tween(sc, 0.12, { Scale = 1 })
+		end
+	end)
+	tween(hp, dur, { CFrame = hp.CFrame + V3(0, 2.5, 0) })
+	task.delay(dur * 0.7, function()
+		if l.Parent then
+			tween(l, dur * 0.3, { TextTransparency = 1, TextStrokeTransparency = 1 })
+		end
+	end)
+end
+
+local function highlight(model, color, dur)
+	if typeof(model) ~= "Instance" or not model.Parent then
+		return nil
+	end
+	local hl = Instance.new("Highlight")
+	hl.FillColor = color
+	hl.OutlineColor = color
+	hl.FillTransparency = 0.4
+	hl.OutlineTransparency = 0
+	hl.DepthMode = Enum.HighlightDepthMode.Occluded
+	hl.Adornee = model
+	hl.Parent = model
+	Debris:AddItem(hl, dur)
+	return hl
+end
+
+H.tint = function(d)
+	local dur = math.clamp(d.dur or 1.5, 0.3, 6)
+	local hl = highlight(d.model, d.c, dur)
+	if not hl then
+		return
+	end
+	every(dur, nil, function(t)
+		if not hl.Parent then
+			return false
+		end
+		local k = t / dur
+		hl.FillTransparency = 0.3 + 0.5 * math.abs(math.sin(k * 12)) + 0.2 * k
+	end)
+end
+
+H.glitch = function(d)
+	local dur = math.clamp(d.dur or 1.5, 0.3, 5)
+	local hl = highlight(d.model, d.c, dur)
+	local top, hgt = topOf(d)
+	local mid = top - V3(0, hgt / 2, 0)
+	local cols = { d.c, d.c2 or Color3.fromRGB(255, 0, 140), Color3.fromRGB(0, 255, 255), Color3.new(1, 1, 1) }
+	every(dur, 0.06, function()
+		do
+			if hl and hl.Parent then
+				hl.FillColor = cols[rnd(1, #cols)]
+				hl.FillTransparency = rnd() < 0.3 and 0 or 0.6
+				hl.Enabled = rnd() > 0.15
+			end
+			for _ = 1, 2 do
+				local sz = 0.3 + rnd() * hgt * 0.25
+				part({ size = V3(sz, sz * 0.4, 0.1), cf = CFrame.new(mid + V3((rnd() - 0.5) * hgt, (rnd() - 0.5) * hgt, (rnd() - 0.5) * hgt)), color = cols[rnd(1, #cols)], life = 0.12, transp = 0.1 })
+			end
+		end
+	end)
+end
+
+local SHAPES = { cube = Enum.PartType.Block, ball = Enum.PartType.Ball, cyl = Enum.PartType.Cylinder, wedge = Enum.PartType.Wedge }
+
+H.props = function(d)
+	local n = math.clamp(d.n or 8, 1, 24)
+	local r = math.clamp(d.r or 8, 2, 30)
+	local s = math.clamp(d.size or 0.8, 0.2, 4)
+	local shape = SHAPES[d.mode or "cube"] or Enum.PartType.Block
+	local from = (d.pos or d.from) + V3(0, 2, 0)
+	for i = 1, n do
+		local a = rnd() * math.pi * 2
+		local dist = r * (0.4 + rnd() * 0.6)
+		local land = V3(from.X + math.cos(a) * dist, d.pos.Y + s / 2, from.Z + math.sin(a) * dist)
+		local p = part({ size = V3(s, s, s), shape = shape, cf = CFrame.new(from), color = (d.c2 and i % 2 == 0) and d.c2 or d.c, material = Enum.Material.SmoothPlastic, life = 2.6 })
+		local up = from + (land - from) * 0.5 + V3(0, 3 + rnd() * 4, 0)
+		tween(p, 0.25, { CFrame = CFrame.new(up) * CFrame.Angles(rnd() * 6, rnd() * 6, 0) }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		task.delay(0.25, function()
+			if p.Parent then
+				tween(p, 0.35, { CFrame = CFrame.new(land) * CFrame.Angles(rnd() * 6, rnd() * 6, 0) }, Enum.EasingStyle.Bounce, Enum.EasingDirection.Out)
+			end
+		end)
+		task.delay(1.8, function()
+			if p.Parent then
+				tween(p, 0.6, { Transparency = 1, Size = V3(0.05, 0.05, 0.05) })
+			end
+		end)
+	end
+end
+
+H.bolt = function(d)
+	local to = d.pos
+	local from = to + V3((rnd() - 0.5) * 6, 40, (rnd() - 0.5) * 6)
+	local prev = from
+	for i = 1, 8 do
+		local k = i / 8
+		local nxt = i == 8 and to or (from:Lerp(to, k) + V3((rnd() - 0.5) * 3, 0, (rnd() - 0.5) * 3))
+		local len = (nxt - prev).Magnitude
+		local seg = part({ size = V3(0.35, 0.35, len), cf = CFrame.lookAt((prev + nxt) / 2, nxt), color = d.c, life = 0.35 })
+		tween(seg, 0.3, { Transparency = 1 })
+		prev = nxt
+	end
+	local flash = part({ shape = Enum.PartType.Ball, size = V3(1, 1, 1), cf = CFrame.new(to), color = d.c, life = 0.5 })
+	tween(flash, 0.4, { Size = V3(8, 8, 8), Transparency = 1 })
+end
+
+H.spot = function(d)
+	local dur = math.clamp(d.dur or 1.5, 0.3, 5)
+	local r = math.clamp(d.r or 3, 1, 15)
+	local col = part({ shape = Enum.PartType.Cylinder, size = V3(60, 0.2, 0.2), cf = CFrame.new(d.pos + V3(0, 30, 0)) * CFrame.Angles(0, 0, math.rad(90)), color = d.c, transp = 0.5, life = dur + 0.5 })
+	tween(col, 0.2, { Size = V3(60, r * 2, r * 2) }, Enum.EasingStyle.Back)
+	task.delay(dur, function()
+		if col.Parent then
+			tween(col, 0.4, { Size = V3(60, 0.1, 0.1), Transparency = 1 })
+		end
+	end)
+end
+
+H.ring = function(d)
+	local n = math.clamp(d.n or 3, 1, 6)
+	local r = math.clamp(d.r or 8, 2, 30)
+	for i = 1, n do
+		task.delay((i - 1) * 0.15, function()
+			local w = part({ shape = Enum.PartType.Cylinder, size = V3(0.1, 1, 1), cf = CFrame.new(d.pos + V3(0, 0.25 + i * 0.06, 0)) * CFrame.Angles(0, 0, math.rad(90)), color = (d.c2 and i % 2 == 0) and d.c2 or d.c, transp = 0.2, life = 1 })
+			tween(w, 0.6, { Size = V3(0.1, r * 2, r * 2), Transparency = 1 })
+		end)
+	end
+end
+
+H.confetti = function(d)
+	local n = math.clamp(d.n or 30, 5, 60)
+	local r = math.clamp(d.r or 6, 2, 20)
+	local cols = { d.c, d.c2 or Color3.fromRGB(255, 220, 60), Color3.fromRGB(80, 200, 255), Color3.fromRGB(255, 90, 160), Color3.fromRGB(120, 255, 120) }
+	for _ = 1, n do
+		local a, dd = rnd() * math.pi * 2, rnd() * r
+		local start = d.pos + V3(math.cos(a) * dd, 8 + rnd() * 5, math.sin(a) * dd)
+		local p = part({ size = V3(0.35, 0.05, 0.25), cf = CFrame.new(start), color = cols[rnd(1, #cols)], material = Enum.Material.SmoothPlastic, life = 3 })
+		tween(p, 2 + rnd(), { CFrame = CFrame.new(start.X + (rnd() - 0.5) * 3, d.pos.Y + 0.2, start.Z + (rnd() - 0.5) * 3) * CFrame.Angles(rnd() * 9, rnd() * 9, rnd() * 9) }, Enum.EasingStyle.Sine)
+	end
+end
+
+H.holo = function(d)
+	local top, hgt = topOf(d)
+	local dur = math.clamp(d.dur or 2.5, 0.5, 6)
+	local s = math.clamp((d.size or 1) * hgt * 0.5, 1.5, 10)
+	local shape = (d.mode == "ball") and Enum.PartType.Ball or Enum.PartType.Block
+	local p = part({ shape = shape, size = V3(s, s, s), cf = CFrame.new(top + V3(0, s * 0.8, 0)), color = d.c, transp = 0.6, material = Enum.Material.ForceField, life = dur + 0.4 })
+	every(dur, nil, function(k)
+		if not p.Parent then
+			return false
+		end
+		p.CFrame = CFrame.new(top + V3(0, s * 0.8 + math.sin(k * 3) * 0.3, 0)) * CFrame.Angles(k * 0.7, k * 1.5, 0)
+	end)
+	if text(d.tx) then
+		local bb = billboard(p, UDim2.fromOffset(200, 50), text(d.tx), d.c2 or d.c, Enum.Font.Code)
+		bb.StudsOffset = V3(0, s * 0.7, 0)
+	end
+end
+
+H.smoke = function(d)
+	local n = math.clamp(d.n or 8, 2, 20)
+	local r = math.clamp(d.r or 4, 1, 15)
+	for i = 1, n do
+		task.delay(i * 0.05, function()
+			local a, dd = rnd() * math.pi * 2, rnd() * r
+			local p = part({ shape = Enum.PartType.Ball, size = V3(1, 1, 1), cf = CFrame.new(d.pos + V3(math.cos(a) * dd, 1, math.sin(a) * dd)), color = (d.c2 and i % 2 == 0) and d.c2 or d.c, material = Enum.Material.SmoothPlastic, transp = 0.3, life = 2 })
+			local g = 2 + rnd() * 3
+			tween(p, 1.6, { Size = V3(g, g, g), Transparency = 1, CFrame = p.CFrame + V3(0, 2 + rnd() * 2, 0) })
+		end)
+	end
+end
+
+H.sparkle = function(d)
+	local n = math.clamp(d.n or 14, 3, 40)
+	local r = math.clamp(d.r or 4, 1, 15)
+	for i = 1, n do
+		task.delay(rnd() * 0.4, function()
+			local a = rnd() * math.pi * 2
+			local p0 = d.pos + V3(math.cos(a) * rnd() * r, 1 + rnd() * 4, math.sin(a) * rnd() * r)
+			local p = part({ size = V3(0.3, 0.3, 0.3), cf = CFrame.new(p0) * CFrame.Angles(0, 0, math.rad(45)), color = (d.c2 and i % 2 == 0) and d.c2 or d.c, life = 0.8 })
+			tween(p, 0.6, { Size = V3(0.02, 0.9, 0.02), Transparency = 1 })
+		end)
+	end
+end
+
+H.beamto = function(d)
+	local a = (d.from or d.pos) + V3(0, 0.5, 0)
+	local b = d.pos + V3(0, 1, 0)
+	local len = (b - a).Magnitude
+	if len < 0.5 then
+		return
+	end
+	local w = math.clamp(d.size or 0.6, 0.1, 4)
+	local p = part({ size = V3(w, w, len), cf = CFrame.lookAt((a + b) / 2, b), color = d.c, transp = 0.1, life = math.clamp(d.dur or 0.6, 0.2, 3) + 0.4 })
+	tween(p, math.clamp(d.dur or 0.6, 0.2, 3), { Size = V3(0.05, 0.05, len), Transparency = 1 })
+end
+
+function Scena.init(f)
+	folder = f or workspace
+end
+
+function Scena.play(d)
+	if type(d) ~= "table" or typeof(d.pos) ~= "Vector3" then
+		return
+	end
+	local me = myPos()
+	if me and (d.pos - me).Magnitude > 260 then
+		return
+	end
+	if typeof(d.c) ~= "Color3" then
+		d.c = Color3.new(1, 1, 1)
+	end
+	if d.c2 ~= nil and typeof(d.c2) ~= "Color3" then
+		d.c2 = nil
+	end
+	local h = H[d.k]
+	if h then
+		h(d)
+	end
+end
+
+return Scena

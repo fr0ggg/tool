@@ -223,7 +223,7 @@ if (!NOCLIENT) {
     const fn = vm.load(ls.source, ls.chunkName, { script: ls, require: (a) => [B.require(a[0])] });
     fn([]);
     clientOk = true;
-    for (const n of ['Fx', 'Fx2']) { const m = ls.child(n); if (m) B.require(m).set('debug', true); }
+    for (const n of ['Fx', 'Fx2', 'Fx3']) { const m = ls.child(n); if (m) B.require(m).set('debug', true); }
   });
   console.log('CLIENT: ' + (clientOk ? 'caricato' : 'NON caricato'));
 }

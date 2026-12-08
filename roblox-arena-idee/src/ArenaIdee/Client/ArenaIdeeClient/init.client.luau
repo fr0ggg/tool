@@ -50,6 +50,7 @@ local Anim = require(script:WaitForChild("Anim"))
 local Juice = safeRequire(script:FindFirstChild("Juice"), "Juice")
 local Fx = safeRequire(script:FindFirstChild("Fx"), "Fx") or { init = function() end, play = function() end }
 local Fx2 = safeRequire(script:FindFirstChild("Fx2"), "Fx2")
+local Anim2 = safeRequire(script:FindFirstChild("Anim2"), "Anim2") -- parti dei modelli veri e pose delle mosse
 local Fx3 = safeRequire(script:FindFirstChild("Fx3"), "Fx3") -- suoni dei comportamenti, popup COMBO!
 local Suoni = safeRequire(shared:FindFirstChild("Suoni"), "Suoni") or {}
 local Parser = safeRequire(shared:FindFirstChild("Parser"), "Parser")
@@ -372,6 +373,9 @@ if Fx3 then
 	Fx3.init({ juice = Juice, folder = fxFolder, suoni = Suoni })
 end
 Anim.init()
+if Anim2 then
+	pcall(Anim2.init)
+end
 
 -- suoni e scossoni per gli effetti "vecchi" (Fx.luau non ne ha)
 local FX_SOUND = {
