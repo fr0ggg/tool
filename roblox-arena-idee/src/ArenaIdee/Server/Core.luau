@@ -533,6 +533,7 @@ function G.damage(src, target, amount, info)
 	local hp = G.getHp(target)
 	setHp(target, hp - amount)
 	target.lastHit = now
+	target.hitAt = now
 	target.lastAttacker = src
 
 	local pos = info.pos or G.pos(target)

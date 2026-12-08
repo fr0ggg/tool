@@ -35,6 +35,16 @@ Design: `DESIGN_PVP.md` · Stato traguardi: `ROADMAP.md`.
   Test: `node tools/sim/pvp.js --all --sigs --per 6` (tutte e 30 senza errori; mostra i danni di
   ognuna), `--elem` (×1,5 verificato).
 
+- **Animazione procedurale** (traguardo 9, `Server/Npc.luau`: `Npc.styleFor`, `Npc.offset`):
+  ogni modello, anche statico della Toolbox, si muove secondo la ricetta (cammina, saltella, vola,
+  serpeggia, nuota, veicoli che vibrano, cose che fluttuano, macchine che sobbalzano quando sparano),
+  entra "a molla" da terra e sussulta quando viene colpito. Attributo `AnimStyle` sul modello.
+- **Finisher** (traguardo 7, `Server/Finisher.luau`): E con la barra piena su un nemico sotto il 35%
+  entro 40 studs → scena di Eclipse Blade (la mossa in `ps.move`, default "Eclipse"), uccide sempre,
+  una volta per turno; nei risultati il primo la esegue sul secondo senza danno. Eclipse Blade è
+  dentro lo stesso `dist/ArenaIdee.rbxmx` (`ArenaIdee/Pacchetti/EclipseBlade`) e in Arena spegne i
+  suoi tasti e la sua barra. Senza Eclipse Blade c'è una versione semplice. Test: `pvp.js --finisher`.
+
 ## Da provare in Studio (in quest'ordine)
 1. Installa `dist/ArenaIdee.rbxmx` (vedi `../GUIDA_TRASFERIMENTO.md` / `STUDIO_MCP.md`), Play.
 2. Si parte in lobby sospesa; dopo 8 s 3-2-1 e teletrasporto sull'isola. Controlla: niente
@@ -48,6 +58,10 @@ Design: `DESIGN_PVP.md` · Stato traguardi: `ROADMAP.md`.
 6. **Suoni**: gli id in `Shared/Suoni.luau` vengono da ricerche web, **non verificati**. Se uno
    non suona o è sbagliato, cambia solo il numero in quella tabella.
 7. Telefono (emulatore di Studio): pulsanti a destra, chip suggerimenti, tastiera.
+8. Finisher: fai 2 KO, porta un bot sotto il 35%, premi E: deve partire la scena di Eclipse Blade
+   (camera, impact frame) e il bot deve morire alla fine. Controlla che il tasto E/Q/R di Eclipse
+   Blade e la sua barra in basso NON compaiano (in Arena li comanda il gioco). Controlla che in
+   `ServerScriptService` lo Script `EclipseBlade` giri (messaggio "[EclipseBlade] pronto").
 
 ## Rischi noti
 - `Players:CreateHumanoidModelFromDescription` nei bot (dentro pcall, ricade su un rig semplice);
@@ -57,5 +71,5 @@ Design: `DESIGN_PVP.md` · Stato traguardi: `ROADMAP.md`.
 - Gli NPC sopra il vuoto usano il pavimento di riserva (non cadono).
 
 ## Prossimo passo
-Traguardo 9 (animazione procedurale di qualsiasi modello statico), poi 7 (finisher Eclipse
-Blade), 10 (parole leggendarie), 11 (archivio meme/folklore).
+Traguardo 10 (parole leggendarie: "god" → spada divina...), 11 (archivio meme/folklore con nomi
+generici), poi resto del 7 (negozio Mosse, Diario, DataStore con ripiego di sessione).

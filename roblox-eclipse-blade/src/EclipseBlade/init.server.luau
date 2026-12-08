@@ -75,6 +75,10 @@ end
 local busy = {} -- personaggi dentro una scena
 local lastUse = {} -- giocatore -> os.clock() dell'ultimo uso
 
+local function Shared_root_embedded()
+	return root:GetAttribute("Embedded") == true
+end
+
 local LEAD = 0.25 -- anticipo, cosi' tutti i client partono insieme
 
 local function parts(character)
@@ -137,7 +141,26 @@ end
 ---------------------------------------------------------------------
 -- la mossa
 ---------------------------------------------------------------------
+--[[
+	startScene(attacker, target, moveId, opts) -> durata in secondi (o nil se non parte)
+	  attacker, target  modelli con Humanoid (giocatori, bot o NPC)
+	  opts.player       giocatore che attacca (per la ricarica); nil = nessuna ricarica
+	  opts.ignoreRange  true = nessun controllo di distanza
+	  opts.damage       danno totale (default Config.TotalDamage); 0 = scena senza danno
+	  opts.noKill       true = alla fine non da' il colpo di grazia
+]]
+local startScene
+
 local function tryStart(player, target, moveId)
+	if Shared_root_embedded() then
+		return -- dentro un altro gioco le scene le fa partire solo quel gioco
+	end
+	return startScene(player.Character, target, moveId, { player = player })
+end
+
+startScene = function(attacker, target, moveId, opts)
+	opts = opts or {}
+	local player = opts.player
 	if moveId == nil then
 		moveId = MoveList.ids()[1]
 	end
@@ -148,7 +171,6 @@ local function tryStart(player, target, moveId)
 	if not move then
 		return
 	end
-	local attacker = player.Character
 	local aHumanoid, aRoot = parts(attacker)
 	local tHumanoid, tRoot = parts(target)
 	if not aHumanoid or not tHumanoid or attacker == target then
@@ -158,15 +180,15 @@ local function tryStart(player, target, moveId)
 		return
 	end
 	local now = os.clock()
-	if lastUse[player] and now - lastUse[player] < Config.Cooldown then
+	if player and lastUse[player] and now - lastUse[player] < Config.Cooldown then
 		return
 	end
-	if not Config.CanTargetPlayers and Players:GetPlayerFromCharacter(target) then
+	if player and not Config.CanTargetPlayers and Players:GetPlayerFromCharacter(target) then
 		return
 	end
 	local aPos = aRoot.Position
 	local tPos = tRoot.Position
-	if (aPos - tPos).Magnitude > Config.Range + 8 then
+	if not opts.ignoreRange and (aPos - tPos).Magnitude > Config.Range + 8 then
 		return
 	end
 
@@ -190,7 +212,9 @@ local function tryStart(player, target, moveId)
 	local feet = stage:PointToObjectSpace(Vector3.new(aPos.X, groundA, aPos.Z))
 	local startOffset = feet - Vector3.new(0, 0, move.StartZ)
 
-	lastUse[player] = now
+	if player then
+		lastUse[player] = now
+	end
 	lock(attacker, aHumanoid, aRoot)
 	lock(target, tHumanoid, tRoot)
 
@@ -201,8 +225,11 @@ local function tryStart(player, target, moveId)
 	if type(Config.DamageByMove) == "table" and type(Config.DamageByMove[moveId]) == "number" then
 		totalDamage = Config.DamageByMove[moveId]
 	end
+	if type(opts.damage) == "number" then
+		totalDamage = opts.damage
+	end
 	local startHealth = tHumanoid.Health
-	local lethal = totalDamage >= startHealth
+	local lethal = totalDamage >= startHealth and not opts.noKill
 
 	playEvent:FireAllClients({
 		move = moveId,
@@ -246,7 +273,34 @@ local function tryStart(player, target, moveId)
 			tHumanoid.Health = 0
 		end
 	end)
+	return LEAD + realDuration + 0.05
 end
+
+-- API per gli altri script del server (es. Arena delle Idee):
+--   ServerStorage.EclipseBladeApi:Invoke("start", attacker, target, moveId, opts) -> durata
+--   ServerStorage.EclipseBladeApi:Invoke("moves") -> lista degli id
+--   ServerStorage.EclipseBladeApi:Invoke("embed")  -> spegne tasti e barra di Eclipse Blade
+local api = Instance.new("BindableFunction")
+api.Name = "EclipseBladeApi"
+api.OnInvoke = function(action, a, b, c, d)
+	if action == "start" then
+		local ok, res = pcall(startScene, a, b, c, d)
+		if not ok then
+			warn("[EclipseBlade] " .. tostring(res))
+			return nil
+		end
+		return res
+	elseif action == "moves" then
+		return MoveList.ids()
+	elseif action == "embed" then
+		root:SetAttribute("Embedded", true)
+		return true
+	elseif action == "busy" then
+		return busy[a] == true
+	end
+	return nil
+end
+api.Parent = game:GetService("ServerStorage")
 
 requestEvent.OnServerEvent:Connect(function(player, target, moveId)
 	tryStart(player, target, moveId)
@@ -288,7 +342,12 @@ local function spawnDummy()
 end
 
 if Config.SpawnTestDummy then
-	task.spawn(spawnDummy)
+	-- dentro un altro gioco (Arena delle Idee) niente manichino
+	task.delay(2, function()
+		if not Shared_root_embedded() and not ReplicatedStorage:FindFirstChild("ArenaIdee") then
+			spawnDummy()
+		end
+	end)
 end
 
 print("[EclipseBlade] pronto: " .. tostring(#MoveList.ids()) .. " mosse. Avvicinati a un bersaglio, scegli con " .. Config.PrevKey.Name .. " / " .. Config.NextKey.Name .. " e premi " .. Config.Key.Name .. ".")

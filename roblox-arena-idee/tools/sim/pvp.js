@@ -375,6 +375,37 @@ if (flag('--elem')) {
   console.log(`ELEMENTI: acqua su fuoco ${h0 - h1} danni, acqua su acqua ${h1 - h2} danni, effetti super ${tally.fx.get('super') || 0}`);
   process.exit((h0 - h1) === 15 && (h1 - h2) === 10 ? 0 : 1);
 }
+// ------------------------------------------------------------ --finisher: carica piena, bot vicino sotto il 35%
+if (flag('--finisher')) {
+  const Round = g('Round');
+  guard(() => B.call(Round.get('startCountdown')));
+  run0(4);
+  guard(() => B.call(Round.get('startRound')));
+  Round.set('phaseEnd', 1e12);
+  run0(4);
+  const ps = g('players').get(players[0]);
+  const me = ps.get('unit');
+  const bot = g('units').arr.find((o) => o instanceof LuaTable && o.get('alive') && o.get('isFighter') && o !== me);
+  const hrp = me.get('root');
+  bot.get('root').cf = new CFrame(hrp.cf.p.add(new Vector3(0, 0, -8)));
+  bot.set('invulnerable', undefined); me.set('invulnerable', undefined);
+  const hum = bot.get('hum');
+  hum.props.set('Health', 40);
+  ps.set('charge', 100);
+  let started = false;
+  guard(() => { started = B.call(g('Finisher').get('try'), ps); });
+  const midInv = bot.get('invulnerable');
+  run0(3);
+  const killed = !bot.get('alive');
+  console.log(`FINISHER: partito=${started} vittima protetta durante=${!!midInv} uccisa=${killed} usato=${ps.get('finisherUsed')} punti=${ps.get('points') || 0}`);
+  let again = true;
+  ps.set('charge', 100);
+  guard(() => { again = B.call(g('Finisher').get('try'), ps); });
+  console.log(`FINISHER: seconda volta nello stesso turno partito=${again}`);
+  console.log(`ERRORI non catturati: ${errors.size}`);
+  for (const [m, e] of errors) console.log(`  x${e.n} ${m}`);
+  process.exit(started && killed && !again && !errors.size ? 0 : 1);
+}
 function run0(sec) { for (let i = 0; i < sec / DT; i++) guard(() => env.frame(DT)); }
 
 // ------------------------------------------------------------ tempo

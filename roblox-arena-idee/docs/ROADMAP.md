@@ -12,13 +12,13 @@ Design: `DESIGN_PVP.md`. Ogni traguardo passa prima nel simulatore (`tools/sim`)
 | 4 | Bot e partita da solo. Sim: 1 umano + 3 bot per 150 s, punti per tutti, zero errori | [fatto in sim, non provato in Studio] |
 | 5 | Unicità: effetti dei modificatori su qualsiasi modello, elementi, 30 firme, costo ripetizione | [fatto in sim: ModVisual, Elementi/SUPER!, 30 firme, costo ripetizione; non provato in Studio] |
 | 6 | Feel e UI: freeze al colpo, shake, impact flash, annunci, kill feed, chip, telefono, suoni | [in corso: HUD inglese, kill feed, annunci, impact frame, shake, entrate (Fx2), suoni a id non verificati; non provato in Studio] |
-| 7 | Mossa finale (Eclipse Blade), negozio Mosse, Diario, DataStore | [da fare] |
+| 7 | Mossa finale (Eclipse Blade), negozio Mosse, Diario, DataStore | [in corso: finisher fatto in sim (`Server/Finisher.luau` + API `ServerStorage.EclipseBladeApi`, Eclipse Blade dentro lo stesso rbxmx), vetrina del vincitore nei risultati; da fare: negozio Mosse, Diario, DataStore; non provato in Studio] |
 | 8 | Modelli Toolbox: catalogo + ricerca id + inserimento in blocco; suoni veri; bilanciamento | [da fare] |
 
 ## Richieste aggiunte (2026-12-08, arrivate dalla sessione con Studio)
 - Gioco tutto in **inglese** (UI, etichette "Fire Dragon", notifiche, suggerimenti). [fatto: etichette e HUD]
 - **Niente catalogo modelli da qui**: i modelli li inserisce la sessione con Studio in `ServerStorage/ArenaIdeeModelli/<id>`; il codice li usa già. [preso atto]
-- 9 | **Animazione procedurale di qualsiasi modello** (statico, dalla Toolbox): creature che camminano/saltellano/volano con oscillazione e squash&stretch, armi con fendente e scia, veicoli con rollio, macchine che tremano e sputano oggetti (distributore → lattine), entrata con pop-in/polvere/impact frame; campo per voce per abilità uniche | [da fare]
+- 9 | [fatto in sim, base: stili walk/hop/fly/slither/swim/roll/float/machine in `Npc.offset`, entrata a molla, sussulto ai colpi, sobbalzo quando spara; non provato in Studio] **Animazione procedurale di qualsiasi modello** (statico, dalla Toolbox): creature che camminano/saltellano/volano con oscillazione e squash&stretch, armi con fendente e scia, veicoli con rollio, macchine che tremano e sputano oggetti (distributore → lattine), entrata con pop-in/polvere/impact frame; campo per voce per abilità uniche | [da fare]
 - 10 | **Parole leggendarie** (es. "god" → spada divina con animazione epica, impact frame, luce, suono): fascia "legendary" con abilità e VFX unici | [da fare]
 - 11 | **Archivio pop/meme/folklore**: meme dei ragazzini (brainrot, 6 7, aura, skibidi, sigma, rizz, npc...), folklore (yeti, chupacabra, lupo mannaro, kraken...), creepypasta generiche, archetipi dei giochi Roblox popolari; sempre versioni generiche con nome nostro (es. "slenderman" → "Faceless Stalker") | [da fare]
 - Da "Survive Your Ideas" solo la meccanica: mai lista oggetti, look, testi o disposizione UI. [regola]

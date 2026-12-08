@@ -990,7 +990,7 @@ function Ideas.use(key, aimPos)
 		return
 	end
 	local u = ps.unit
-	if not u or not u.alive or G.disabled(u) then
+	if not u or not u.alive or G.disabled(u) or u.inScene then
 		return
 	end
 	if typeof(aimPos) == "Vector3" then
