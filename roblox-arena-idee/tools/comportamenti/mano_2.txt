@@ -1,7 +1,7 @@
 ascella ; sway ; push rg=10 pw=70 st=confuse | aura z=poison r=6 t=4 ; STINK WAVE ; body,funny,dirty,wind ; whoosh@0.7 ; trail z=poison
 caccola ; wobble ; proj d=6 n=3 look=goo spr=12 fx=sticky ; BOOGER FLICK ; body,sticky,funny,dirty ; slap@1.4 ; -
-unghie ; jitter ; proj d=5 n=5 look=nail spr=20 sp=90 ; NAIL VOLLEY ; body,small,funny ; swish@1.6 ; -
-dente ; hop ; summon n=2 hp=40 d=7 t=14 scale=0.8 atk=bite mv=hop | leap d=8 r=3 ; ANKLE BITERS ; body,bone,funny,monster ; punch@1.5 ; -
+unghie ; jitter ; proj d=5 n=5 look=nail spr=20 sp=90 ; CLAW SCRATCH ; body,small,funny ; swish@1.6 ; -
+dente ; hop ; summon n=2 hp=40 d=7 t=14 scale=0.8 atk=bite mv=hop | leap d=8 r=3 ; TOOTHY CHOMP ; body,bone,funny,monster ; punch@1.5 ; -
 naso ; pulse ; pull rg=16 pw=80 | drain d=6 rg=10 ; MEGA SNIFF ; body,funny,wind ; whoosh@0.6 ; -
 mano ; creep ; mine d=8 n=1 r=4 st=stun stt=1.5 | lift d=6 rg=6 t=1.5 up=12 ; GRABBY HAND ; body,trap,undead ; slap@0.8 ; -
 intelligenza ; levitate ; proj d=7 n=2 look=bolt sp=40 fx=confuse | hex st=confuse stt=2 rg=18 ; BRAIN WAVE ; magic,human,tech ; scifi@1.3 ; -
@@ -142,7 +142,7 @@ pi_greco ; roll ; proj d=8 n=1 look=coin sp=55 bounce=6 fx=gold ; ENDLESS CIRCLE
 divisione ; pulse ; aura z=gravity r=9 t=6 | hex st=slow stt=3 rg=10 d=5 ; DIVIDED BY TWO ; school,magic,math ; shimmer@0.8 ; -
 moltiplicazione ; spin ; lob d=6 n=5 r=3 look=ball fx=fire | nova d=8 r=5 ; MULTIPLY BOMB ; school,bomb,math,explosive ; explosion@1.3 ; -
 esperimento_chimica ; boil ; nova d=11 r=7 fx=fire st=confuse stt=2 | zone z=poison r=6 t=5 ; MAD MIXTURE ; glass,poison,explosive,school ; explosion@1.5 ; -
-circuito_elettrico ; vibrate ; mine d=10 n=1 r=4 st=stun stt=1.5 | chain d=6 n=3 rg=10 fx=shock ; SHORT CIRCUIT ; electric,shock,trap,school ; zap@1.1 ; -
+circuito_elettrico ; vibrate ; mine d=10 n=1 r=4 st=stun stt=1.5 | chain d=6 n=3 rg=10 fx=shock ; LIVE CIRCUIT ; electric,shock,trap,school ; zap@1.1 ; -
 fagiolo_cotone ; sway ; proj d=5 n=3 look=seed spr=20 sp=50 | heal amt=10 r=0 ; SPROUT SHOT ; plant,seed,school,garden ; pop@1.4 ; -
 linea_del_tempo ; drift ; blink d=8 rg=22 | buff stat=speed amt=1.3 t=4 ; TIME SKIP ; time,paper,school,magic ; portal@1.2 ; -
 riassunto ; zigzag ; buff stat=speed amt=1.6 t=8 | buff stat=armor amt=0.3 t=8 ; IN SHORT ; book,school,small,fast ; pop@1.9 ; fast k=1.4
@@ -225,7 +225,7 @@ percorso_ostacoli ; hop ; mine d=6 n=4 r=3 st=slow stt=1.5 | zone z=mud r=4 t=6 
 tazze_rotanti ; spin ; spin d=6 r=4 t=3 | hex st=confuse stt=2.5 rg=5 ; TEACUP SPIN ; drink,party,circus,funny ; spin@1.4 ; -
 tagada ; roll ; vortex r=9 t=3 pw=60 lift=4 d=5 | push rg=12 pw=130 ; SPIN AND FLING ; circus,party,metal,big ; spin@0.8 ; -
 tiro_a_segno ; vibrate ; proj d=6 n=6 look=dart burst=6 sp=110 | buff stat=power amt=1.1 t=6 ; SHOOTING GALLERY ; game,gun,circus,wood ; shoot@1.3 ; -
-pugnometro ; shake ; buff stat=power amt=1.6 t=6 ; HIGH SCORE ; sports,martial,strong,metal ; punchFinal@0.9 ; -
+pugnometro ; shake ; buff stat=power amt=1.6 t=6 ; PUNCH METER ; sports,martial,strong,metal ; punchFinal@0.9 ; -
 barattoli ; tumble ; spew n=8 d=5 heal=0 look=ball | nova d=8 r=5 kb=30 ; CAN PYRAMID ; metal,circus,game ; can@1.2 ; -
 cabina_foto ; vibrate ; hex st=blind stt=1.5 rg=12 | nova d=4 r=8 st=blind stt=2 fx=holy ; FOUR FLASHES ; screen,light,tech,party ; click@1.6 ; -
 boss_finale ; stomp ; summon n=1 hp=220 d=14 t=20 scale=1.6 atk=slam mv=stomp | meteor d=12 r=6 kb=50 ; FINAL BOSS ; villain,monster,big,game ; boom@0.6 ; tough k=1.3
@@ -388,7 +388,7 @@ occhiolino ; bob ; proj d=4 n=1 look=star sp=70 fx=love | hex st=charm stt=3 rg=
 strabico ; wobble ; aura z=confuse r=8 t=7 | hex st=confuse stt=3 rg=8 ; CROSS EYED ; body,funny,trick ; shimmer@0.6 ; -
 bulbo_oculare ; roll ; bounce d=7 n=6 | hex st=freeze stt=1 rg=6 ; STARING EYE ; body,monster,ball ; slap@1.7 ; -
 pacca_sulla_spalla ; strut ; buff stat=power amt=1.25 t=8 | heal amt=12 r=8 ; YOU GOT THIS ; body,love,human ; slap@1.1 ; -
-batti_cinque ; hop ; dash d=12 dist=4 kb=100 fx=sound | nova d=4 r=3 ; HIGH FIVE ; body,sound,funny ; slap@0.7 ; -
+batti_cinque ; hop ; dash d=12 dist=4 kb=100 fx=sound | nova d=4 r=3 ; SLAP FIVE ; body,sound,funny ; slap@0.7 ; -
 riccioli ; bounce ; mine d=5 n=2 r=3 | lift d=5 rg=4 t=1.5 up=30 ; SPRING CURLS ; hair,trap,rubber,funny ; pop@1.3 ; -
 pelata ; rock ; beam d=8 rg=20 w=3 fx=holy | hex st=blind stt=2 rg=20 ; SHINY DOME ; body,light,funny,sun ; shimmer@1.9 ; -
 alluce ; wobble ; drop_on d=16 r=6 rg=18 st=slow stt=2 fx=earth ; GIANT BIG TOE ; body,funny,big,heavy ; thud@0.5 ; -

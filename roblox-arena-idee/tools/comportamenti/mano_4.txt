@@ -20,7 +20,7 @@ videochiamata ; shake ; roar r=10 st=stun stt=1.2 d=4 | zone z=sound r=8 t=5 ; M
 buongiornissimo ; rock ; heal amt=20 r=10 | zone z=love r=6 t=5 self=1 | buff stat=speed amt=1.3 t=6 ; GOOD MORNING ; drink,love,funny,hot ; heal@1.3
 diretta_streaming ; hover ; buff stat=power amt=1.4 t=8 | spew n=8 d=3 heal=3 look=star ; GOING LIVE ; tech,screen,party ; go@1.2
 video_virale ; pulse ; hex st=charm stt=2.5 rg=12 | aura z=love r=8 t=6 ; GONE VIRAL ; phone,love,screen ; shimmer@1.2
-dislike ; stomp ; drop_on d=16 r=5 rg=20 st=stun stt=1 ; THUMBS DOWN ; body,funny,heavy ; thud@0.8
+dislike ; stomp ; drop_on d=16 r=5 rg=20 st=stun stt=1 ; BOO BUTTON ; body,funny,heavy ; thud@0.8
 faccina_piange ; wobble ; spray d=5 n=10 look=water sp=60 | push rg=10 pw=60 ; SOB FOUNTAIN ; water,funny,cute ; splash@1.4
 faccina_arrabbiata ; shake ; breath d=9 rg=14 fx=fire z=fire | rage amt=1.3 t=5 ; RED RAGE ; fire,hot,funny ; fire@1.3
 unboxing ; hop ; spew n=10 d=6 heal=4 look=star | nova d=8 r=6 ; UNBOX IT ; box,party,toy ; pop@1.1
@@ -30,7 +30,7 @@ notizia_falsa ; drift ; pull rg=14 pw=40 | strike d=8 n=1 r=5 st=confuse stt=2 ;
 spoiler ; flip ; roar r=9 st=stun stt=1.6 d=6 ; SPOILER ALERT ; book,paper,funny ; slap@1.2
 gif_animata ; twirl ; strike d=8 n=3 r=3 gap=0.3 ; LOOP LOOP ; paper,screen,funny ; click@1.5
 hashtag ; jitter ; mine d=9 n=4 r=6 st=slow stt=1 ; TRENDING ; trap,phone,screen ; click@1.1
-avatar ; flip ; buff stat=jump amt=2 t=8 | dash d=10 dist=14 | leap d=12 r=5 ; LEVEL UP ; hero,game,tech,screen ; unlock@1.0
+avatar ; flip ; buff stat=jump amt=2 t=8 | dash d=10 dist=14 | leap d=12 r=5 ; PLAYER ONE ; hero,game,tech,screen ; unlock@1.0
 pixelato ; jitter ; breath d=6 rg=12 fx=confuse | hex st=blind stt=2 rg=10 ; CENSORED ; screen,box,trick ; click@0.7
 scroll_infinito ; vibrate ; mine d=3 n=1 r=4 st=sleep stt=3 | zone z=sleep r=5 t=6 ; DOOMSCROLL ; phone,screen,sleep,trap ; type@0.6
 risparmio_energetico ; sink ; buff stat=armor amt=2 t=8 | buff stat=regen amt=4 t=8 ; LOW POWER ; electric,tech,shield ; nocost@0.8
@@ -92,7 +92,7 @@ cerniera ; slither ; strike d=9 n=4 r=3 gap=0.15 st=glue stt=2 ; ZZZIP ; metal,c
 medaglione ; pulse ; heal amt=18 r=10 | buff stat=power amt=1.3 t=6 ; GRANNY LOCKET ; love,gold,heal ; ding2@1.1
 orecchini ; roll ; proj d=8 n=2 look=ball sp=60 bounce=3 ; HOOP ROLL ; gold,pretty,ball ; ding@1.6
 collanona ; strut ; spin d=11 r=6 t=1.5 | drop amt=2 n=4 coin=1 ; BLING SWING ; gold,coin,metal ; coin@0.7
-borse_shopping ; waddle ; lob d=7 n=5 r=3 look=ball ; SHOPPING SPREE ; cloth,city,funny ; swish@1.0
+borse_shopping ; waddle ; lob d=7 n=5 r=3 look=ball ; BAG LADY ; cloth,city,funny ; swish@1.0
 etichetta ; twirl ; proj d=7 n=3 look=star sp=110 spr=15 ; PRICE STARS ; paper,ninja,coin ; swish@1.8
 gemelli_da_polso ; pulse ; proj d=9 n=2 look=coin sp=100 burst=2 ; TWIN CUFFS ; metal,gold,small ; ding@1.3
 bigiotteria ; jitter ; proj d=4 n=9 look=ball sp=75 spr=40 size=0.5 ; BEAD SCATTER ; plastic,pretty,small ; pop@1.8
@@ -268,7 +268,7 @@ inceneritore ; boil ; aura z=fire r=6 t=8 | breath d=9 rg=12 fx=fire ; INCINERAT
 schiaccialattine ; stomp ; strike d=14 n=1 r=3 st=slow stt=3 ; CAN CRUSHER ; metal,heavy,tool ; thud@0.9
 pinza_raccogli ; peck ; pull d=8 rg=8 pw=40 | drop amt=2 n=3 coin=1 ; LITTER PICK ; tool,clean,coin ; click@1.2
 riciclo ; spin ; boomerang look=arrow d=10 | drain d=5 rg=10 k=0.5 ; RECYCLE ; clean,plant,trick ; swish@1.1
-sacchetto_cacca ; sway ; lob d=12 n=1 r=5 look=goo z=poison zt=5 | roar r=6 st=confuse stt=1 ; STINK BOMB ; dirty,dog,bomb,funny ; splash@0.9
+sacchetto_cacca ; sway ; lob d=12 n=1 r=5 look=goo z=poison zt=5 | roar r=6 st=confuse stt=1 ; FLAMING BAG ; dirty,dog,bomb,funny ; splash@0.9
 formicaio ; jitter ; aura z=poison r=5 t=8 | summon n=6 hp=8 d=2 t=10 scale=0.3 mv=scuttle ; ANT HILL ; bug,earth,building ; hit@1.8
 formicaleone ; sink ; vortex r=5 t=3 pw=40 d=6 | zone z=mud r=5 t=6 ; SAND FUNNEL ; bug,sand,trap ; quake@1.2
 cordyceps ; pulse ; zone z=confuse r=7 t=7 self=1 | hex st=confuse stt=2 rg=9 ; SPORE CONTROL ; plant,poison,bug,dark ; poof@0.8
@@ -318,7 +318,7 @@ robot_lavapiatti ; vibrate ; proj d=7 n=5 look=card sp=90 spr=45 | spray d=2 n=6
 robot_stiratore ; glide ; breath d=8 rg=8 fx=fire | dash d=8 dist=6 ; STEAM PRESS ; robot,hot,cloth ; fire2@1.3
 robot_cassiere ; jitter ; proj d=4 n=8 look=coin sp=90 spr=30 burst=8 | drop amt=2 n=3 coin=1 ; RECEIPT RAIN ; robot,coin,paper ; coin@1.5
 robot_guardia ; march ; summon n=1 hp=90 d=6 t=15 scale=1.2 mv=march | hex st=glue stt=1.5 rg=6 ; NOT ON LIST ; robot,police,strong ; clank@0.7
-robot_arbitro ; tilt ; roar r=12 st=stun stt=2 ; RED CARD ; robot,sports ; beep@1.5
+robot_arbitro ; tilt ; roar r=12 st=stun stt=2 ; ROBO REF ; robot,sports ; beep@1.5
 robot_cantante ; dance ; wave d=6 n=5 r=10 look=note | aura z=sound r=7 t=6 ; OFF KEY BOT ; robot,music,sound ; bass@1.8
 robot_sumo ; stomp ; push rg=8 pw=120 st=stun | buff stat=armor amt=1.5 t=6 ; RING OUT ; robot,sports,heavy ; thud@0.7
 robot_cowboy ; strut ; pull d=8 rg=20 pw=80 st=glue stt=1 ; ROBO LASSO ; robot,rope,metal ; swish@0.9
@@ -368,7 +368,7 @@ nastro_biadesivo ; pulse ; mine d=2 n=2 r=4 st=glue stt=4 | zone z=glue r=4 t=8 
 nastratrice ; jitter ; proj d=6 n=3 look=goo sp=90 spr=10 | hex st=glue stt=1.5 rg=12 ; TAPE GUN ; sticky,tool,box ; swish@1.5
 schiuma_poliuretanica ; wobble ; lob d=6 n=1 r=5 look=goo z=glue zt=5 | hex st=freeze stt=2 rg=8 ; FOAM PRISON ; sticky,building,trap ; poof@0.8
 vaschetta_rullo ; tilt ; wave d=6 n=3 r=6 look=water | hex st=blind stt=2 rg=10 ; PAINT WAVE ; paint,water,art ; splash@1.1
-vernice_rovesciata ; sink ; zone z=sticky r=6 t=8 | mine d=3 n=1 r=5 st=slow stt=2 ; WET PAINT ; paint,trap,art ; splash@0.9
+vernice_rovesciata ; sink ; zone z=sticky r=6 t=8 | mine d=3 n=1 r=5 st=slow stt=2 ; SPILLED COAT ; paint,trap,art ; splash@0.9
 telo_protettivo ; float ; drop_on d=6 r=6 rg=14 st=blind stt=2.5 ; DUST SHEET ; cloth,plastic,paint ; swish@0.7
 antiruggine ; bob ; buff stat=armor amt=2 t=10 | buff stat=reflect amt=0.2 t=10 ; RUST PROOF ; paint,metal,armor ; metal@1.1
 acquaragia ; wobble ; aura z=confuse r=6 t=6 | nova d=4 r=6 st=confuse stt=2 fx=poison ; SOLVENT FUMES ; poison,paint,dirty ; splash@0.8

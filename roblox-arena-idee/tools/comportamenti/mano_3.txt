@@ -26,7 +26,7 @@ mal_di_testa ; pulse ; hex st=confuse stt=2 rg=30 d=8 | strike d=8 n=1 r=3 st=st
 mal_di_pancia ; boil ; mine d=5 n=3 r=4 st=slow stt=3 t=20 | zone z=poison r=6 t=10 ; TUMMY TROUBLE ; body,poison,trap,funny ; body@0.8 ; -
 vocione ; pulse ; push rg=16 pw=90 | roar r=12 st=stun stt=0.8 d=6 ; BOOMING VOICE ; sound,music,big ; bass@0.6 ; -
 conta_fino_a_dieci ; tilt ; nova d=18 r=12 kb=50 fx=sound ; COUNT TO TEN ; clock,time,bomb ; bigExplosion@1.0 ; -
-inchiostro_simpatico ; wobble ; lob d=6 n=4 r=5 look=goo z=dark zt=6 ; INK SPLAT ; ink,trick,bomb,dark ; splash@1.0 ; -
+inchiostro_simpatico ; wobble ; lob d=6 n=4 r=5 look=goo z=dark zt=6 ; INVISIBLE INK ; ink,trick,bomb,dark ; splash@1.0 ; -
 pigiama_a_reazione ; glide ; dash d=8 dist=40 sp=90 fx=fire | buff stat=jump amt=2 t=8 ; JET PAJAMAS ; cloth,sleep,fire,fast ; skydrop@1.1 ; trail z=sleep
 pantofole_a_razzo ; zigzag ; dash d=10 dist=35 sp=100 z=fire fx=fire ; ROCKET SLIPPER ; shoe,fire,fast ; dash@1.2 ; trail z=fire
 tempura ; bob ; proj d=9 n=2 look=flame sp=60 fx=fire ; CRISPY SHRIMP ; food,hot,fire,fish ; fire@1.3 ; -
@@ -141,7 +141,7 @@ volo_in_ritardo ; sink ; aura z=gravity r=10 t=10 | roar r=10 st=slow stt=3 ; DE
 ultima_chiamata ; pulse ; roar r=14 st=stun stt=1 d=5 | ring n=8 look=note d=5 sp=40 ; LAST CALL ; sound,tech,travel,music ; ding2@1.2 ; -
 pista_atterraggio ; glide ; wave d=14 n=8 r=4 step=4 | meteor d=12 r=5 kb=40 ; RUNWAY CRASH ; vehicle,sky,travel,big ; skydrop@0.6 ; -
 decollo ; glide ; lift d=0 rg=0 t=2 up=40 | dash d=8 dist=40 sp=100 ; TAKEOFF ; vehicle,sky,fast,travel ; hover@0.9 ; -
-turbolenza ; shake ; aura z=wind r=12 t=8 | vortex r=10 t=2 pw=40 lift=20 d=3 ; FASTEN BELTS ; wind,cloud,sky,travel ; thunder@0.8 ; -
+turbolenza ; shake ; aura z=wind r=12 t=8 | vortex r=10 t=2 pw=40 lift=20 d=3 ; BUMPY RIDE ; wind,cloud,sky,travel ; thunder@0.8 ; -
 posto_in_mezzo ; rock ; mine d=3 n=1 r=4 st=stun stt=3 t=30 ; MIDDLE SEAT ; furniture,trap,travel,funny ; thud@1.3 ; -
 tappi_orecchie ; bob ; shield amt=20 t=10 | buff stat=armor amt=0.5 t=10 ; NO HEARING ; small,sound,shield ; nocost@1.3 ; -
 conto_minibar ; drift ; drop_on d=13 r=4 rg=30 st=stun stt=1.2 | drain d=5 rg=20 k=1 ; MINIBAR BILL ; paper,coin,funny ; coin@0.7 ; -
@@ -217,7 +217,7 @@ bracciali_deviaproiettili ; spin ; buff stat=reflect amt=1 t=4 | shield amt=25 t
 frecce_speciali ; tilt ; proj d=12 n=1 look=arrow sp=90 burst=1 fx=fire | lob d=8 n=1 r=4 look=arrow ; TRICK ARROW ; hero,bomb,wood ; shoot@1.0 ; -
 ali_meccaniche ; flap ; dash d=8 dist=30 sp=90 | proj d=5 n=4 look=nail spr=30 sp=70 ; STEEL WINGS ; metal,robot,sky,hero ; metal@1.1 ; -
 sparaschiuma ; shake ; spray d=4 n=8 look=bubble sp=45 | zone z=glue r=6 t=8 ; FOAM SPRAY ; gun,bubble,sticky,soap ; splash@1.4 ; -
-cambio_costume ; spin ; heal amt=25 r=0 | buff stat=power amt=1.3 t=8 | shield amt=15 t=8 ; QUICK CHANGE ; hero,cloth,city ; poof@1.1 ; -
+cambio_costume ; spin ; heal amt=25 r=0 | buff stat=power amt=1.3 t=8 | shield amt=15 t=8 ; COSTUME SWAP ; hero,cloth,city ; poof@1.1 ; -
 dischi_da_lancio ; spin ; proj d=9 n=3 look=star spr=20 sp=85 ; RAZOR DISCS ; hero,metal,knife,ninja ; slash@1.5 ; -
 salvataggio_eroico ; pounce ; heal amt=30 r=14 | shield amt=20 t=6 ; SAVE THE DAY ; hero,heal,love,holy ; victory@1.1 ; -
 ingresso_trionfale ; levitate ; blink d=10 rg=30 | nova d=10 r=8 kb=70 fx=holy ; GRAND ENTRANCE ; hero,light,party ; finale@1.2 ; -
@@ -230,13 +230,13 @@ robot_distruttore ; stomp ; summon n=1 hp=180 d=12 t=20 scale=1.8 atk=meteor mv=
 tentacoli_meccanici ; sway ; spin d=9 r=6 t=3 | strike d=7 n=4 r=5 gap=0.15 ; STEEL TENTACLE ; metal,robot,villain ; clank@1.0 ; -
 raggio_letale ; vibrate ; beam d=14 rg=30 w=2 fx=poison | nova d=8 r=4 fx=poison ; DOOM RAY ; laser,villain,tech,poison ; laser@0.6 ; -
 raggio_trasformante ; jitter ; proj d=7 n=1 look=laser sp=90 | hex st=confuse stt=2.5 rg=30 ; MUTATE ZAP ; laser,villain,magic,tech ; scifi@1.4 ; -
-raggio_paralizzante ; tilt ; proj d=6 n=1 look=bolt sp=95 | hex st=stun stt=2 rg=30 ; FREEZE FRAME ; laser,tech,electric ; zap@0.8 ; -
+raggio_paralizzante ; tilt ; proj d=6 n=1 look=bolt sp=95 | hex st=stun stt=2 rg=30 ; PARALYZE RAY ; laser,tech,electric ; zap@0.8 ; -
 trappola_mortale ; shake ; mine d=16 n=2 r=4 st=stun stt=1.5 t=30 ; GEAR TRAP ; trap,metal,villain ; clank@0.7 ; -
 pavimento_elettrificato ; vibrate ; mine d=8 n=3 r=4 st=stun stt=1 t=25 | zone z=shock r=6 t=12 ; SHOCK TILES ; electric,trap,shock ; zap@1.2 ; -
 muri_che_si_chiudono ; stomp ; pull d=14 rg=16 pw=100 st=stun stt=1 ; CRUSHING WALLS ; building,trap,heavy,villain ; quake@1.0 ; -
 gas_soporifero ; drift ; aura z=sleep r=10 t=10 | zone z=sleep r=8 t=10 ; SLEEPY GAS ; sleep,cloud,poison,villain ; hover@0.7 ; -
 scettro_del_dominio ; levitate ; strike d=12 n=1 r=4 st=blind stt=2 fx=dark ; DOMINION ORB ; magic,villain,king,dark ; orb@0.8 ; -
-pulsante_autodistruzione ; jitter ; nova d=18 r=12 kb=80 fx=fire ; SELF DESTRUCT ; bomb,tech,villain,explosive ; bigExplosion@0.9 ; death act=nova d=10 r=8 fx=fire
+pulsante_autodistruzione ; jitter ; nova d=18 r=12 kb=80 fx=fire ; BIG RED BUTTON ; bomb,tech,villain,explosive ; bigExplosion@0.9 ; death act=nova d=10 r=8 fx=fire
 conquista_del_mondo ; stomp ; buff stat=power amt=1.6 t=10 | buff stat=armor amt=0.5 t=10 | roar r=12 st=slow stt=2 ; WORLD DOMINION ; planet,villain,big,king ; bass@0.5 ; -
 evasione ; zigzag ; dash d=10 dist=30 kb=40 | vanish t=2 ; JAILBREAK ; trick,fast,villain ; unlock@1.2 ; -
 tradimento ; creep ; vanish t=2 d=14 r=3 | strike d=14 n=1 r=3 ; BACKSTAB ; knife,villain,dark,trick ; slash@0.9 ; -
