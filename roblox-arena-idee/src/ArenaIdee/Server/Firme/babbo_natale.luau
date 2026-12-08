@@ -86,13 +86,16 @@ return function(G, S)
 		S.pose(model, "ArmR", CFrame.Angles(math.rad(160), 0, 0), 0.3)
 		S.say(model, "OH OH OH! REGALI!", SNOW, 1.2)
 		for i = 1, 3 do
-			local land = S.ground(base + side * ((i - 2) * 5) + me.facing * ((i == 2) and 0 or 2))
 			S.seq({
-				{ (i - 1) * 0.2, function()
+				{ (i - 1) * 0.25, function()
 					if not (me.alive and S.alive(rec)) then
 						return
 					end
-					S.warn(land, 3.5, 0.9, GOLD)
+					-- ogni regalo mira dove si trova il nemico in quel momento (l'ultimo e' quello centrale)
+					local tp = t.alive and S.ground(G.pos(t)) or base
+					local off = (i == 3) and 0 or (i == 1 and -5 or 5)
+					local land = S.ground(tp + side * off)
+					S.warn(land, 4, 0.9, GOLD)
 					local g = gift(WRAP[i], 1)
 					local from = G.pos(me) + UP * (me.height * 0.7)
 					S.anim(0.9, function(a)
@@ -107,7 +110,7 @@ return function(G, S)
 						end
 						S.show("confetti", land + UP, { c = WRAP[i], c2 = GOLD, n = 14 })
 						S.show("label", land + UP * 3, { tx = "POP!", c = GOLD })
-						local n, list = S.hit(me, land, 3.5, 6 * k, { knock = 10, fx = item.fx, bag = rec }); print("DBG land", land, G.pos(t), t.isPlayer, t.invulnerable, n, rec.sceneDmg)
+						local n, list = S.hit(me, land, 4, 6 * k, { knock = 10, fx = item.fx, bag = rec })
 						for j = 1, #list do
 							local o = list[j].u
 							S.status(o, "glue", 1.6, 1, me)
