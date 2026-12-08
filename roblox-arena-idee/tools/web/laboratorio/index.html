@@ -1052,11 +1052,11 @@ function createViewer(THREE, canvas, host) {
     if (person.visible) { person.position.set(-(discR + 1.7), 0, 0); person.updateMatrixWorld(true); fb.expandByObject(person); }
     const sphere = fb.getBoundingSphere(new THREE.Sphere());
     const r = Math.max(0.4, sphere.radius);
-    state.wantTarget.set(sphere.center.x, sphere.center.y * 0.92, 0);
+    state.wantTarget.set(sphere.center.x, sphere.center.y - r * 0.1, 0);
     state.radius = r;
     const vfov = (camera.fov * Math.PI) / 180;
     const hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
-    state.wantDist = (r / Math.sin(Math.min(vfov, hfov) / 2)) * 0.86;
+    state.wantDist = (r / Math.sin(Math.min(vfov, hfov) / 2)) * 0.9;
     if (reset) state.zoom = 1;
     // ombre e luci in scala con il modello
     const L = r * 1.4;
