@@ -13,7 +13,7 @@ Design: `DESIGN_PVP.md`. Ogni traguardo passa prima nel simulatore (`tools/sim`)
 | 5 | Unicità: effetti dei modificatori su qualsiasi modello, elementi, 30 firme, costo ripetizione | [fatto in sim: ModVisual, Elementi/SUPER!, 30 firme, costo ripetizione; non provato in Studio] |
 | 6 | Feel e UI: freeze al colpo, shake, impact flash, annunci, kill feed, chip, telefono, suoni | [in corso: HUD inglese, kill feed, annunci, impact frame, shake, entrate (Fx2), suoni a id non verificati; non provato in Studio] |
 | 7 | Mossa finale (Eclipse Blade), negozio Mosse, Diario, DataStore | [fatto in sim: finisher (`Server/Finisher.luau` + API `ServerStorage.EclipseBladeApi`), vetrina del vincitore, negozio Mosse (11 mosse, 0-500 monete), Diario (+5 monete alla prima volta di ogni voce), DataStore `ArenaIdee_v1` con ripiego di sessione (`Server/Progress.luau`); non provato in Studio] |
-| 8 | Modelli Toolbox: catalogo + ricerca id + inserimento in blocco; suoni veri; bilanciamento | [da fare] |
+| 8 | Modelli Toolbox: catalogo + ricerca id + inserimento in blocco; suoni veri; bilanciamento | [catalogo e ricerca id: esclusi su richiesta (i modelli si mettono a mano in `ServerStorage/ArenaIdeeModelli/<id>`); suoni veri e bilanciamento: da fare] |
 
 ## Richieste aggiunte (2026-12-08, arrivate dalla sessione con Studio)
 - Gioco tutto in **inglese** (UI, etichette "Fire Dragon", notifiche, suggerimenti). [fatto: etichette e HUD]
