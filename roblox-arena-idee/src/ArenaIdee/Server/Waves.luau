@@ -74,11 +74,26 @@ local function enemiesAlive()
 	return n
 end
 
+-- dove nasce un nemico: a 45-75 passi da un giocatore a caso (dentro l'arena), cosi' arriva presto
 local function edgePoint()
 	local c = G.Config.ArenaCenter
-	local r = G.Config.ArenaSize * 0.42
+	local half = G.Config.ArenaSize * 0.45
+	local around = c
+	local list = {}
+	for p, ps in pairs(G.players) do
+		if ps.unit and ps.unit.alive then
+			list[#list + 1] = G.pos(ps.unit)
+		end
+	end
+	if #list > 0 then
+		around = list[math.random(1, #list)]
+	end
 	local a = math.random() * math.pi * 2
-	return c + Vector3.new(math.cos(a) * r, 0, math.sin(a) * r)
+	local r = 45 + math.random() * 30
+	local p = around + Vector3.new(math.cos(a) * r, 0, math.sin(a) * r)
+	local x = math.clamp(p.X, c.X - half, c.X + half)
+	local z = math.clamp(p.Z, c.Z - half, c.Z + half)
+	return G.ground(Vector3.new(x, c.Y, z))
 end
 
 function Waves.spawnEnemy(boss)
@@ -115,7 +130,7 @@ function Waves.spawnEnemy(boss)
 		pos = pos,
 		team = "enemies",
 		hp = hp,
-		speed = math.clamp((e.p.speed or 16) * 0.75, 9, 22),
+		speed = math.clamp((e.p.speed or 16) * 0.8, 12, 24),
 		dmg = dmg,
 		atk = atk,
 		proj = e.p.proj,

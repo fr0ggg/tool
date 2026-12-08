@@ -107,6 +107,18 @@ function Ideas.playerAdded(player)
 	}
 	G.players[player] = ps
 	player:SetAttribute("UltCharge", 0)
+	-- classifica in alto a destra
+	if not player:FindFirstChild("leaderstats") then
+		local ls = Instance.new("Folder")
+		ls.Name = "leaderstats"
+		for _, name in ipairs({ "Uccisioni", "Idee" }) do
+			local v = Instance.new("IntValue")
+			v.Name = name
+			v.Value = 0
+			v.Parent = ls
+		end
+		ls.Parent = player
+	end
 	player.CharacterAdded:Connect(function(char)
 		Ideas.characterAdded(player, char)
 	end)
@@ -228,6 +240,7 @@ function Ideas.submit(player, text)
 		return
 	end
 	Ideas.give(player, item)
+	G.stat(player, "Idee", 1)
 	local msg = "Hai creato: " .. item.label
 	if r.mystery then
 		msg = "Idea misteriosa! Nessuno sa cosa fara'..."

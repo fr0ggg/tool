@@ -283,6 +283,16 @@ function G.kill(u, killer)
 	local p = G.ownerOf(killer)
 	if p and G.players[p] and not u.isBuild and u.team == "enemies" then
 		G.players[p].kills = (G.players[p].kills or 0) + 1
+		G.stat(p, "Uccisioni", 1)
+	end
+end
+
+-- classifica di Roblox (leaderstats): aggiunge "amt" alla voce "name" del giocatore
+function G.stat(player, name, amt)
+	local ls = player:FindFirstChild("leaderstats")
+	local v = ls and ls:FindFirstChild(name)
+	if v then
+		v.Value = v.Value + amt
 	end
 end
 
