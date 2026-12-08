@@ -359,6 +359,14 @@ function Ideas.submit(key, text)
 		return
 	end
 	text = string.sub(text, 1, G.Config.MaxIdeaLength)
+	-- parole leggendarie ("god", "ban hammer", "sun"...): non passano dal parser
+	if G.Legends then
+		local leg = G.Legends.match(text)
+		if leg then
+			G.Legends.submit(ps, leg)
+			return
+		end
+	end
 	local ok, r = pcall(G.Parser.parse, text)
 	if not ok then
 		G.report("parser", r)
@@ -1219,6 +1227,7 @@ function Ideas.sendState(key)
 		finisherUsed = ps.finisherUsed or false,
 		pen = ps.goldenPen or false,
 		rep = ps.repeats,
+		legends = ps.legendsUsed,
 		color = ps.color,
 		move = ps.move,
 	})

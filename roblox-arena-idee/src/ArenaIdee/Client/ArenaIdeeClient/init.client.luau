@@ -223,7 +223,16 @@ local SUGGEST = {
 	"ice bear", "banana bomb", "robot", "pirate ship", "volcano", "electric eel",
 }
 
+local Leggende = safeRequire(shared:FindFirstChild("Leggende"), "Leggende")
+
 local function preview(text)
+	if Leggende then
+		local ok, leg = pcall(Leggende.match, text)
+		if ok and leg then
+			local used = type(lastState.legends) == "table" and lastState.legends[leg.id]
+			return "★ " .. leg.label, used and nil or Leggende.COST
+		end
+	end
 	if not Parser or not Costo then
 		return nil, nil
 	end

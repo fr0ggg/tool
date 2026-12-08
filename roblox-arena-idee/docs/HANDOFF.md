@@ -45,6 +45,13 @@ Design: `DESIGN_PVP.md` · Stato traguardi: `ROADMAP.md`.
   dentro lo stesso `dist/ArenaIdee.rbxmx` (`ArenaIdee/Pacchetti/EclipseBlade`) e in Arena spegne i
   suoi tasti e la sua barra. Senza Eclipse Blade c'è una versione semplice. Test: `pvp.js --finisher`.
 
+- **Parole leggendarie** (traguardo 10): `Shared/Leggende.luau` (dati) e `Server/Legends.luau`
+  (abilità). "god" → Divine Blade (pilastri di luce, il terzo è JUDGMENT), "ban hammer" (BANNED!,
+  vola in cielo), "sun" (sole tascabile e supernova), "time" (ferma il tempo), "king" (3 cavalieri),
+  "omega" (raggio enorme), "chaos" (ogni clic diverso), "everything" (3 idee a caso), "nothing"
+  (invisibile e veloce). Costo 75, una a testa per turno, colonna di luce + impact frame.
+- `Shared/Modelli/Grandi.luau` diviso in Grandi + Grandi2 (ora tutti i moduli sono sotto 180 k).
+
 ## Da provare in Studio (in quest'ordine)
 1. Installa `dist/ArenaIdee.rbxmx` (vedi `../GUIDA_TRASFERIMENTO.md` / `STUDIO_MCP.md`), Play.
 2. Si parte in lobby sospesa; dopo 8 s 3-2-1 e teletrasporto sull'isola. Controlla: niente
@@ -53,6 +60,7 @@ Design: `DESIGN_PVP.md` · Stato traguardi: `ROADMAP.md`.
    con entrata e contorno colorato; la spada deve volare in mano. Il drago di fuoco deve avere
    fiamme vere addosso; il distributore deve sparare lattine; "golden frog" luccica.
    Prova anche alcune firme: dog, robot, ninja, cannon, banana, magnet.
+   E le leggende: "god", "ban hammer", "sun", "time" (servono 75 di ispirazione).
 4. Pugni e scatto (clic/F, Q) contro i bot; KO → kill feed, +100, impact frame al 3° pugno.
 5. Fine turno: pannello risultati, podio in lobby.
 6. **Suoni**: gli id in `Shared/Suoni.luau` vengono da ricerche web, **non verificati**. Se uno
@@ -66,10 +74,9 @@ Design: `DESIGN_PVP.md` · Stato traguardi: `ROADMAP.md`.
 ## Rischi noti
 - `Players:CreateHumanoidModelFromDescription` nei bot (dentro pcall, ricade su un rig semplice);
   da passare a `...Async`.
-- `Shared/Modelli/Grandi.luau` è 201 k caratteri (sopra il limite di 180 k): da dividere.
 - `tools/sim/play.js` è il vecchio banco (slot/ondate): rotto, usare `pvp.js`.
 - Gli NPC sopra il vuoto usano il pavimento di riserva (non cadono).
 
 ## Prossimo passo
-Traguardo 10 (parole leggendarie: "god" → spada divina...), 11 (archivio meme/folklore con nomi
-generici), poi resto del 7 (negozio Mosse, Diario, DataStore con ripiego di sessione).
+Traguardo 11 (archivio meme/folklore con nomi generici), poi resto del 7 (negozio Mosse, Diario,
+DataStore con ripiego di sessione).

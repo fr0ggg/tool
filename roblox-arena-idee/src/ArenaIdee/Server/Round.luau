@@ -300,6 +300,7 @@ function Round.startCountdown()
 		ps.charge = 0
 		ps.finisherUsed = false
 		ps.repeats = {}
+		ps.legendsUsed = {}
 		ps.inspiration = G.Config.InspirationMax
 		ps.goldenPen = false
 		ps.bestIdea = nil

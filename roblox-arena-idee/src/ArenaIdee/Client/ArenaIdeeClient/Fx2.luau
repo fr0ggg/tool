@@ -388,6 +388,45 @@ H.cast = function(d)
 	end
 end
 
+-- leggenda: colonna di luce dal cielo, raggi che girano, scossone (e impact frame per chi la chiama)
+H.legend = function(d)
+	local pos = vec(d.pos)
+	if not pos or far(pos, 600) then
+		return
+	end
+	local c = colr(d.c, Color3.fromRGB(255, 230, 140))
+	local r = math.clamp(tonumber(d.r) or 8, 2, 30)
+	local h = d.big and 160 or 90
+	local beam = part({ shape = Enum.PartType.Cylinder, size = Vector3.new(h, r * 0.4, r * 0.4), cf = CFrame.new(pos + Vector3.new(0, h / 2, 0)) * CFrame.Angles(0, 0, math.rad(90)), color = c, transp = 0.15, life = 1.6 })
+	tween(beam, 0.15, { Size = Vector3.new(h, r * 1.4, r * 1.4) }, Enum.EasingStyle.Back)
+	task.delay(0.5, function()
+		if beam.Parent then
+			tween(beam, 0.8, { Size = Vector3.new(h, 0.2, 0.2), Transparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		end
+	end)
+	local w = ring(pos, 1, 0.2, c, 0.12, 1.2)
+	tween(w, 0.6, { Size = Vector3.new(0.12, r * 3, r * 3), Transparency = 1 })
+	for i = 1, (d.big and 10 or 6) do
+		local a = i / (d.big and 10 or 6) * math.pi * 2
+		local ray = part({ size = Vector3.new(0.6, 0.6, r * 2.5), cf = CFrame.new(pos + Vector3.new(0, 1, 0)) * CFrame.Angles(0, a, 0) * CFrame.new(0, 0, -r * 1.25), color = c, transp = 0.3, life = 1 })
+		tween(ray, 0.7, { Transparency = 1, Size = Vector3.new(0.1, 0.1, r * 4) })
+	end
+	sparks(pos + Vector3.new(0, 3, 0), c, d.big and 24 or 12, r + 6, 0.8)
+	if Juice then
+		Juice.sound(d.big and "thunder" or "zap", pos)
+		if d.entrance then
+			Juice.sound("unlock", pos)
+		end
+		local mine = typeof(d.model) == "Instance" and d.model == player.Character
+		if mine and d.entrance then
+			Juice.impact(d.model, { color = c, shake = 2.5 })
+			Juice.fov(8, 0.5)
+		else
+			Juice.shakeAt(pos, d.big and 2.2 or 1, 0.5, d.big and 120 or 60)
+		end
+	end
+end
+
 -- scritta "SUPER!" quando un elemento batte l'altro
 H.super = function(d)
 	local pos = vec(d.pos)
