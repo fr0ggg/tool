@@ -470,7 +470,7 @@ class Env {
     this.game = new Instance(this, 'DataModel');
     this.game.name = 'game';
     this.services = {};
-    for (const s of ['Workspace', 'Players', 'Lighting', 'ReplicatedStorage', 'ServerScriptService', 'StarterPlayer', 'StarterGui', 'RunService', 'ContextActionService', 'Debris', 'TweenService', 'SoundService', 'UserInputService', 'ReplicatedFirst']) {
+    for (const s of ['Workspace', 'Players', 'Lighting', 'ReplicatedStorage', 'ServerScriptService', 'StarterPlayer', 'StarterGui', 'RunService', 'ContextActionService', 'Debris', 'TweenService', 'SoundService', 'UserInputService', 'ReplicatedFirst', 'ServerStorage', 'HttpService', 'CollectionService', 'Teams', 'TextChatService', 'PhysicsService', 'StarterPack']) {
       const inst = new Instance(this, s);
       inst.setParent(this.game);
       this.services[s] = inst;

@@ -83,6 +83,16 @@ end
 
 function G.tick(dt)
 	dt = math.min(dt, 0.1)
+	if G.unitsDirty then
+		G.unitsDirty = false
+		local alive = {}
+		for i = 1, #G.units do
+			if G.units[i].alive then
+				alive[#alive + 1] = G.units[i]
+			end
+		end
+		G.units = alive
+	end
 	local list = G.steps
 	local keep = {}
 	G.steps = keep
@@ -127,12 +137,11 @@ end
 
 function G.removeUnit(u)
 	u.alive = false
-	G.unitByModel[u.model] = nil
-	for i = #G.units, 1, -1 do
-		if G.units[i] == u then
-			table.remove(G.units, i)
-		end
+	if G.unitByModel[u.model] == u then
+		G.unitByModel[u.model] = nil
 	end
+	-- tolto dall'elenco solo al prossimo frame: chi sta scorrendo G.units non trova buchi
+	G.unitsDirty = true
 	if u.shield and u.shield.part then
 		u.shield.part:Destroy()
 	end
@@ -333,6 +342,8 @@ end
 -- stati
 ---------------------------------------------------------------------
 -- nomi: burn, poison, freeze, stun, slow, sticky, confuse, charm, blind, shrink, lift, glue
+local HARD_CC = { stun = true, freeze = true, sleep = true, grab = true, charm = true, glue = true }
+
 function G.status(u, name, time, power, src)
 	if not u or not u.alive or u.isBuild then
 		return
@@ -341,6 +352,14 @@ function G.status(u, name, time, power, src)
 		return
 	end
 	local now = G.now()
+	-- giocatori: niente blocchi a catena (dura meta' e poi un attimo di immunita')
+	if u.isPlayer and HARD_CC[name] and src ~= u then
+		if u.ccImmune and now < u.ccImmune then
+			return
+		end
+		time = time * 0.5
+		u.ccImmune = now + time + 1.5
+	end
 	local s = u.status[name]
 	if s and s.t > now + time then
 		return
