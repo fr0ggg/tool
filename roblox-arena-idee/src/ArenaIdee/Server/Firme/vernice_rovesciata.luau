@@ -45,10 +45,12 @@ return function(G, S)
 					roll[i] = S.part({ shape = "Cylinder", size = Vector3.new(4 + i * 0.1, 1, 1), color = cols[i], transp = 1, life = L })
 				end
 				S.loop(function(dt, t)
-					if not can.Parent then
+					if st.done or not strip[1].Parent then
 						return false
 					end
-					can.CFrame = CFrame.lookAt(A - d * 1.2 + UP * 1, A + UP * 1) * CFrame.Angles(st.tip, 0, 0) * CFrame.new(0, 0.1, 0) * CFrame.Angles(0, 0, math.pi / 2)
+					if can.Parent then
+						can.CFrame = CFrame.lookAt(A - d * 1.2 + UP * 1, A + UP * 1) * CFrame.Angles(-st.tip, 0, 0) * CFrame.new(0, 0.1, 0) * CFrame.Angles(0, 0, math.pi / 2)
+					end
 					local len = st.s1 - st.s0
 					for i = 1, 3 do
 						local mid = A + d * ((st.s0 + st.s1) / 2) + side * ((i - 2) * 1.4) + UP * 0.08
@@ -123,6 +125,7 @@ return function(G, S)
 						st.D = 5 - 4.4 * a
 						st.ang = st.r / 1.2
 					end, function()
+						st.done = true
 						for i = 1, 3 do
 							S.fade(strip[i], 0.5)
 							S.fade(roll[i], 0.3)

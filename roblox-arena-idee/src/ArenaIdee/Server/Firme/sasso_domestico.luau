@@ -27,20 +27,22 @@ return function(G, S)
 			end
 			local h = S.height(m)
 			local r = u.radius or (h * 0.5)
-			local cf = S.cf(m)
-			local base = CFrame.new(G.pos(u) + UP * (u.hover or 0), G.pos(u) + UP * (u.hover or 0) + (u.facing or Vector3.new(0, 0, -1)))
-			if cf then
-				base = CFrame.new(cf.Position) * (base - base.Position)
+			local f = u.facing or Vector3.new(0, 0, -1)
+			f = Vector3.new(f.X, 0, f.Z)
+			if f.Magnitude < 0.1 then
+				f = Vector3.new(0, 0, -1)
 			end
+			local p = G.pos(u) + UP * (u.hover or 0)
+			local base = CFrame.lookAt(p, p + f.Unit)
 			local j = u.googly or 0.1
-			local eL = base * CFrame.new(-0.4, h * 0.25, -r * 0.85)
-			local eR = base * CFrame.new(0.4, h * 0.25, -r * 0.85)
+			local eL = base * CFrame.new(-0.4, h * 0.6, -r * 0.85)
+			local eR = base * CFrame.new(0.4, h * 0.6, -r * 0.85)
 			wl.CFrame = eL
 			wr.CFrame = eR
 			pl.CFrame = eL * CFrame.new(math.sin(t * 13) * 0.2 * j * 3, math.cos(t * 11) * 0.2 * j * 3 - 0.1, -0.15)
 			pr.CFrame = eR * CFrame.new(math.cos(t * 12) * 0.2 * j * 3, math.sin(t * 14) * 0.2 * j * 3 - 0.1, -0.15)
 			return true
-		end)
+		end, L)
 	end
 
 	local function fetch(me, t, rec)

@@ -23,7 +23,6 @@ return function(G, S)
 		if d.Magnitude < 0.1 then
 			d = S.dir(u, ps.aim)
 		end
-		local side = Vector3.new(-d.Z, 0, d.X)
 		local A = S.ground(G.pos(u) + d * 3)
 		local stop = P - d * 3.5
 		local L = 2.3
@@ -62,7 +61,7 @@ return function(G, S)
 		-- la barra spaziatrice con la molla
 		local bar = S.part({ size = Vector3.new(6.5, 0.9, 2), color = cK, cf = CFrame.new(P - UP * 1.2) * face * CFrame.Angles(0, math.pi / 2, 0), life = L })
 		local glow = S.part({ size = Vector3.new(6.1, 0.2, 1.6), color = cN, neon = true, cf = CFrame.new(P - UP * 0.7) * face * CFrame.Angles(0, math.pi / 2, 0), life = L })
-		local spring = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 1, 1), color = Color3.fromRGB(200, 200, 210), mat = "Metal", life = L })
+		local spring = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 1, 1), color = Color3.fromRGB(200, 200, 210), mat = "Metal", cf = CFrame.new(P - UP * 1.5), life = L })
 		local rot = face * CFrame.Angles(0, math.pi / 2, 0)
 		S.seq({
 			{ 0.9, function()
@@ -100,7 +99,6 @@ return function(G, S)
 			glow.Color = Color3.fromHSV((t * 1.5) % 1, 0.8, 1)
 			return u.alive
 		end, L)
-		local _ = side
 	end
 
 	return {

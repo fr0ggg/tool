@@ -87,7 +87,7 @@ return function(G, S)
 		end, "salvadanaio pieno")
 		for n = 1, 3 do
 			G.after(1.6 + (n - 1) * 0.42, function()
-				print("DBG hic", n, G.now(), P, me.alive, S.alive(rec), model.Parent, me.hp)
+				print("DBG hic", n, G.now(), P, G.pos(t), t.alive, t.hp)
 				if not (P and me.alive and S.alive(rec) and model.Parent) then
 					return
 				end
