@@ -68,6 +68,8 @@ return function(G, S)
 					S.show("bubble", P + UP * 6, { tx = "SU LE MANI!", c = c2 })
 				end },
 				{ 1.6, function()
+					local oo = S.owner(rec)
+					print("DBGF", P, S.alive(rec), oo and oo.alive, A.alive, #units)
 					if not (P and S.alive(rec)) then
 						return
 					end
