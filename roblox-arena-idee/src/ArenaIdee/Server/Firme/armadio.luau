@@ -36,10 +36,9 @@ return function(G, S)
 			local c = item.colors[1] or WOOD
 			dir = dir or S.dir(u)
 			local H = 7 * math.clamp(item.size or 1, 0.8, 1.6)
-			local base = S.ground(G.pos(u) + dir * 9)
-			local face = S.face(base, -dir)
-			local front = S.ground(base - dir * -0.1 + dir * -(-4))
-			front = S.ground(base + (G.pos(u) - base).Unit * 0 - dir * 4)
+			local base = S.ground(G.pos(u) + dir * 5)
+			local face = S.face(base, dir)
+			local front = S.ground(base + dir * 5)
 			local box = S.model(item, { height = H })
 			rec.model = box
 			S.place(box, face * CFrame.new(0, -H, 0))
@@ -49,9 +48,11 @@ return function(G, S)
 				end
 			end)
 			S.fx("uproot", { pos = base, r = 4 })
-			local W = H * 0.32
-			local doorL = S.lid(box, { size = Vector3.new(W, H * 0.8, 0.3), pos = Vector3.new(-W / 2, H * 0.45, -H * 0.22), hinge = Vector3.new(-W / 2, 0, 0), axis = "y", color = c })
-			local doorR = S.lid(box, { size = Vector3.new(W, H * 0.8, 0.3), pos = Vector3.new(W / 2, H * 0.45, -H * 0.22), hinge = Vector3.new(W / 2, 0, 0), axis = "y", color = c })
+			-- interno buio (non si apre mai) e due ante che girano sui cardini laterali
+			local s = H / 6.5
+			S.lid(box, { size = Vector3.new(3.9 * s, 5.6 * s, 0.05), pos = Vector3.new(0, 3.4 * s, -1.16 * s), color = Color3.fromRGB(25, 18, 12) })
+			local doorL = S.lid(box, { size = Vector3.new(1.95 * s, 5.6 * s, 0.12), pos = Vector3.new(-0.99 * s, 3.4 * s, -1.24 * s), hinge = Vector3.new(-0.97 * s, 0, 0), axis = "y", color = c, mat = "Wood" })
+			local doorR = S.lid(box, { size = Vector3.new(1.95 * s, 5.6 * s, 0.12), pos = Vector3.new(0.99 * s, 3.4 * s, -1.24 * s), hinge = Vector3.new(0.97 * s, 0, 0), axis = "y", color = c, mat = "Wood" })
 			local victims = {}
 			S.seq({
 				{ 0.5, function()

@@ -26,7 +26,6 @@ return function(G, S)
 		local len = gap * 4 + H
 		local butter = S.part({ size = Vector3.new(4.5, 0.12, len), cf = S.face(start + dir * (len / 2) + UP * 0.07, dir), color = c, transp = 0.15, mat = "Glass", life = 3.4 })
 		S.fade(butter, 3.3)
-		S.line(u, start, start + dir * len, 0, 0, { bag = w }) -- (nessun danno: solo per coerenza dei bersagli)
 		for i = 1, 4 do
 			S.warn(start + dir * (gap * (i - 1) + H * 0.6), 3, 1.2, c)
 		end

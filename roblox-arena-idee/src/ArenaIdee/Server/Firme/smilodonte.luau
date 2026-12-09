@@ -108,9 +108,14 @@ return function(G, S)
 						S.show("props", me.pos + UP * h * 0.6, { mode = "box", c = ICE, n = 10, r = r, size = 0.8 })
 						S.show("label", me.pos + UP * (h + 1), { tx = "CRACK!", c = ICE })
 						S.say(me.model, "BRRR!", ICE, 0.7)
-						if me.model and me.model.Parent then
-							S.spin(me.model, 0, 0.1)
-						end
+						-- si scrolla: il muso oscilla di qua e di la'
+						local f0 = me.facing
+						S.anim(0.5, function(a)
+							if me.alive and f0 then
+								local wob = math.sin(a * 40) * 0.5 * (1 - a)
+								me.facing = (f0 + Vector3.new(-f0.Z, 0, f0.X) * wob).Unit
+							end
+						end)
 					end)
 				end
 			end
