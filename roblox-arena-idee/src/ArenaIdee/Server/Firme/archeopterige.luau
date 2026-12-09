@@ -79,7 +79,9 @@ return function(G, S)
 					return
 				end
 				S.show("label", P + UP * 5, { tx = "ZAC!", c = cols[1], size = 1.3 })
-				S.fx("swing", { arc = 160, c = c, model = bird, n = 2, reach = 3 })
+				if bird and bird.Parent then
+					S.fx("swing", { arc = 160, c = c, model = bird, n = 2, reach = 3 })
+				end
 				S.hit(u, P, 3.6, 8 * k, { knock = 30, up = 10, fx = item.fx, bag = bag })
 				S.show("props", P + UP * 2, { c = cols[2], n = 5, mode = "wedge" })
 				if bird and bird.Parent then

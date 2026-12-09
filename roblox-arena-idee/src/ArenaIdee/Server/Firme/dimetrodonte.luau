@@ -83,7 +83,7 @@ return function(G, S)
 				S.fx("line", { big = true, c = SUN, from = u.root.Position + UP * 3, to = P + UP * 0.5, w = 1.2 })
 				S.show("label", P + UP * 6, { tx = "SFRIGOLA!", c = c, size = 1.2 })
 				S.show("smoke", P, { c = Color3.fromRGB(90, 80, 70), n = 4 })
-				S.hit(u, P, 4.5, 7 * k, { knock = 15, burn = 2, fx = item.fx, bag = bag })
+				S.hit(u, P, 4.5, 7 * k, { knock = 3, burn = 2, fx = item.fx, bag = bag })
 				local disc = S.part({ shape = "Cylinder", size = Vector3.new(0.2, 9, 9), color = c, neon = true, transp = 0.4, life = 1.4,
 					cf = CFrame.new(P + UP * 0.1) * CFrame.Angles(0, 0, math.pi / 2) })
 				S.fade(disc, 1.3)
