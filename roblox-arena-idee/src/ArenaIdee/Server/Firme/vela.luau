@@ -26,8 +26,8 @@ return function(G, S)
 			d = S.dir(u, ps.aim)
 		end
 		local side = Vector3.new(-d.Z, 0, d.X)
-		local A = S.ground(G.pos(u) + d * 3 + side * 2.5)
-		local Z = P + d * 4 + side * 2.5
+		local A = S.ground(G.pos(u) + d * 3 + side * 1.5)
+		local Z = P + d * 4 + side * 1.5
 		local L = 2.8
 		local deck = S.part({ size = Vector3.new(2.6, 0.4, 4.6), color = WOOD, mat = "Wood", life = L })
 		local wheels = {}

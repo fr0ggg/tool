@@ -109,7 +109,6 @@ return function(G, S)
 				end)
 			end },
 		})
-		S.remove(lane, 1.6)
 	end
 
 	return {
