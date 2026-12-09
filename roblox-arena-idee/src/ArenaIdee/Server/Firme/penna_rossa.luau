@@ -71,8 +71,7 @@ return function(G, S)
 					if not (S.alive(rec) and u.alive) then
 						return
 					end
-					-- il segno di inserimento: due stecche a V rovesciata che cadono a punta in giu'... sul nemico
-					local side = Vector3.new(-d.Z, 0, d.X)
+					-- il segno di inserimento: due stecche a V rovesciata (la punta in alto) che cadono sul nemico
 					local arms = {}
 					for i = 1, 2 do
 						arms[i] = S.part({ size = Vector3.new(0.7, 4, 0.7), color = cR, neon = true, life = 1.4 })
@@ -81,7 +80,7 @@ return function(G, S)
 						local top = P + UP * (14 - 9.5 * a * a)
 						for i = 1, 2 do
 							local s = i == 1 and 1 or -1
-							arms[i].CFrame = S.face(top - side * s * 1, d) * CFrame.fromAxisAngle(d, s * 0.5) * CFrame.new(0, -1.8, 0)
+							arms[i].CFrame = S.face(top, d) * CFrame.Angles(0, 0, s * 0.5) * CFrame.new(0, -1.8, 0)
 						end
 					end, function()
 						if not u.alive then

@@ -49,12 +49,11 @@ return function(G, S)
 						end
 						local f = (i / 7) * math.max(dist - 2, 3)
 						local s = (i % 2 == 0) and 0.6 or -0.6
-						keep(S.part({ shape = "Cylinder", size = Vector3.new(0.1, 1, 1.5), color = cI, life = 3.4,
-							cf = S.face(O + d * f + side * s + UP * 0.06, d) * CFrame.Angles(0, 0, math.pi / 2) }))
+						keep(S.part({ size = Vector3.new(0.8, 0.08, 1.4), color = cI, life = 3.4, cf = S.face(O + d * f + side * s + UP * 0.06, d) }))
 					end, "inchiostro impronta")
 				end
 				S.say(O + d * 4 + UP * 3, "?!", cI, 0.6)
-				S.warn(P, 4, 1.0, c)
+				S.warn(P, 4, 1.2, c)
 				-- la macchiolina simpatica
 				local st = { pos = P - d * 2.5, sq = 1, tr = 1, sz = 1 }
 				local body = keep(S.part({ shape = "Ball", size = Vector3.new(3, 2.6, 3), color = cI, transp = 1, life = 3.4 }))
