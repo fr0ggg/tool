@@ -24,7 +24,7 @@ return function(G, S)
 		local cY = item.colors[1] or YEL
 		local cG = item.colors[2] or GREEN
 		local c = G.fxColor(item.fx, cG)
-		local L = 3.5
+		local L = 3.1
 		local fE = S.part({ size = Vector3.new(1.2, 1.2, W), color = FRAME, transp = 0.45, life = L })
 		local fM = S.part({ size = Vector3.new(1.2, 1.2, W), color = FRAME, transp = 0.45, life = L })
 		local seg, where, flyP = {}, {}, {}
@@ -72,10 +72,10 @@ return function(G, S)
 			return u.alive
 		end, L)
 		S.say(st.cE + UP * 1.5, "ANF... ANF...", cG, 0.9)
-		S.status(e, "slow", 2.2)
+		S.status(e, "slow", 1.6)
 		for i = 1, N do
 			local j = N + 1 - i
-			G.after(0.45 + (i - 1) * 0.35, function()
+			G.after(0.3 + (i - 1) * 0.25, function()
 				if not u.alive then
 					return
 				end
@@ -90,14 +90,14 @@ return function(G, S)
 		end
 		local P
 		S.seq({
-			{ 1.95, function()
+			{ 1.45, function()
 				if not (u.alive and e.alive) then
 					return
 				end
 				P = S.ground(G.pos(e))
 				st.rd = (P + UP * 2 - st.cM).Unit
 				S.say(u.model, "SECONDO FIATO!", cY, 0.8)
-				S.warn(P, 4.5, 0.65, c)
+				S.warn(P, 4.5, 0.62, c)
 				for j = 1, N do
 					seg[j].Color = cY
 				end
@@ -105,7 +105,7 @@ return function(G, S)
 					st.turn = S.ease.out(a)
 				end)
 			end },
-			{ 2.45, function()
+			{ 1.95, function()
 				if not (P and u.alive) then
 					return
 				end
@@ -124,7 +124,7 @@ return function(G, S)
 					end)
 				end)
 			end },
-			{ 3.1, function()
+			{ 2.65, function()
 				S.fade(fE, 0.3)
 				S.fade(fM, 0.3)
 				for j = 1, N do

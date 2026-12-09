@@ -32,14 +32,12 @@ return function(G, S)
 		S.say(me.model, "MODALITA' EDITOR!", cN, 0.8)
 		-- la griglia di debug: 4 righe per lato
 		local grid = {}
-		for i = 0, 3 do
-			local o = (i - 1.5) * (OFF * 2 / 3)
-			grid[#grid + 1] = S.part({ size = Vector3.new(0.15, 0.06, OFF * 2.2), color = cN, neon = true, transp = 0.3, life = L, cf = S.face(P + sd * o + UP * 0.06, d) })
-			grid[#grid + 1] = S.part({ size = Vector3.new(0.15, 0.06, OFF * 2.2), color = cN, neon = true, transp = 0.3, life = L, cf = S.face(P + d * o + UP * 0.06, sd) })
+		for i = 1, 8 do
+			grid[i] = S.part({ size = Vector3.new(0.15, 0.06, OFF * 2.2), color = cN, neon = true, transp = 0.3, life = L })
 		end
 		local dirs = { d, sd, -d, -sd }
 		local blocks = {}
-		local st = { off = OFF }
+		local st = { off = OFF, lock = false }
 		for i = 1, 4 do
 			G.after(0.25 + (i - 1) * 0.2, function()
 				if not S.alive(rec) then
@@ -58,6 +56,15 @@ return function(G, S)
 			if not grid[1].Parent then
 				return false
 			end
+			-- la griglia segue il nemico finche' non compare l'avviso, poi resta ferma
+			if not st.lock and t.alive then
+				P = S.ground(G.pos(t))
+			end
+			for i = 0, 3 do
+				local o = (i - 1.5) * (OFF * 2 / 3)
+				grid[i * 2 + 1].CFrame = S.face(P + sd * o + UP * 0.06, d)
+				grid[i * 2 + 2].CFrame = S.face(P + d * o + UP * 0.06, sd)
+			end
 			for i = 1, 4 do
 				if blocks[i] and blocks[i].Parent then
 					blocks[i].CFrame = S.face(P + dirs[i] * st.off + UP * (CELL / 2), d)
@@ -68,6 +75,7 @@ return function(G, S)
 		S.seq({
 			{ 0.95, function()
 				if S.alive(rec) then
+					st.lock = true
 					S.warn(P, 3.6, 0.9, c)
 				end
 			end },

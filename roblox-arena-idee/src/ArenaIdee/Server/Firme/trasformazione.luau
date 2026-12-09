@@ -39,7 +39,7 @@ return function(G, S)
 		S.say(Q + UP * 5, "CUBO!", cG, 0.6)
 		local ball
 		S.seq({
-			{ 0.7, function()
+			{ 0.55, function()
 				if not u.alive then
 					return
 				end
@@ -52,21 +52,21 @@ return function(G, S)
 				S.warn(P, 3.2, 0.65, c)
 				ball = S.part({ shape = "Ball", size = Vector3.new(3.4, 3.4, 3.4), color = cV, life = 1.4, cf = CFrame.new(Q + UP * 1.7) })
 			end },
-			{ 1.2, function()
+			{ 0.95, function()
 				if not (u.alive and ball) then
 					return
 				end
 				local seen = {}
 				local A, B = Q + UP * 1.7, P - sd * 7 + UP * 1.7
 				local last = A
-				S.anim(0.45, function(a)
+				S.anim(0.4, function(a)
 					local p = A:Lerp(B, a)
 					ball.CFrame = CFrame.new(p) * CFrame.Angles(0, 0, -a * 8)
 					S.sweep(u, last, p, 2.6, 5 * k, { knock = 20, fx = item.fx, bag = bag }, seen)
 					last = p
 				end)
 			end },
-			{ 1.75, function()
+			{ 1.4, function()
 				if not u.alive then
 					return
 				end
@@ -76,7 +76,7 @@ return function(G, S)
 				end
 				P = S.ground(G.pos(e))
 				S.say(P + UP * 6, "ANELLO!", cG, 0.6)
-				S.warn(P, 4.8, 0.85, c)
+				S.warn(P, 4.8, 0.7, c)
 				local ring = {}
 				for i = 1, N do
 					ring[i] = S.part({ size = Vector3.new(0.9, 0.9, 2.4), color = (i % 2 == 0) and cG or cV, neon = true, life = 1.6 })
@@ -96,8 +96,8 @@ return function(G, S)
 				S.anim(0.4, function(a)
 					st.y = -1 + 2.8 * S.ease.out(a)
 				end)
-				G.after(0.5, function()
-					S.anim(0.3, function(a)
+				G.after(0.42, function()
+					S.anim(0.28, function(a)
 						st.r = 5 - 3 * a * a
 					end, function()
 						if not u.alive then
@@ -107,7 +107,7 @@ return function(G, S)
 						S.show("label", P + UP * 6, { tx = "STRIZZ!", c = cV, size = 1.2 })
 					end)
 				end, "trasformazione anello")
-				G.after(1.25, function()
+				G.after(1.1, function()
 					S.say(P + UP * 6, "E ORA... BOH!", cG, 0.7)
 					S.show("confetti", P + UP * 3, { c = cG, c2 = cV, n = 16 })
 					S.anim(0.3, function(a)
