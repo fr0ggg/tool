@@ -10,7 +10,7 @@ return function(G, S)
 	local PIN = Color3.fromRGB(245, 240, 225)
 	local LS = 26 -- filo
 	local AMP = 0.27 -- ampiezza (radianti): circa 7 studs di corsa
-	local T = 0.6 -- mezzo periodo
+	local T = 0.5 -- mezzo periodo
 	local NP = 8
 
 	local function museum(ps, item, w)
@@ -19,7 +19,7 @@ return function(G, S)
 		if not (e and u.root) then
 			return
 		end
-		w.foucT = G.now() + 3.4
+		w.foucT = G.now() + 3
 		local k = S.mul(item)
 		local bag = { item = item }
 		local cG = item.colors[1] or GOLD
@@ -32,7 +32,7 @@ return function(G, S)
 		end
 		local psi0 = math.atan2(d0.Z, d0.X)
 		local pivot = P + UP * (LS + 2)
-		local L = 3.4
+		local L = 2.9
 		local bob = S.part({ shape = "Ball", size = Vector3.new(3, 3, 3), color = cG, mat = "Metal", life = L })
 		local wire = S.part({ size = Vector3.new(0.15, LS, 0.15), color = cI, mat = "Metal", life = L })
 		local pins, down = {}, {}
@@ -88,29 +88,29 @@ return function(G, S)
 			return u.alive
 		end, L)
 		S.say(P + UP * 9, "SILENZIO, SIAMO AL MUSEO...", cG, 0.8)
-		S.anim(0.6, function(a)
+		S.anim(0.5, function(a)
 			st.drop = 1 - S.ease.out(a)
 		end)
 		S.seq({
-			{ 0.2, function()
-				S.warn(P, 7.2, 2.4, c)
+			{ 0.1, function()
+				S.warn(P, 7.2, 2, c)
 			end },
-			{ 0.8, function()
+			{ 0.6, function()
 				st.t0 = st.clock or 0
 			end },
-			{ 1.1, function()
+			{ 0.85, function()
 				S.show("label", P + UP * 8, { tx = "LA TERRA GIRA!", c = cG, size = 1 })
 			end },
-			{ 2.0, function()
+			{ 1.5, function()
 				S.say(bob, "ULTIMA PASSATA!", cG, 0.5)
 			end },
-			{ 2.45, function()
+			{ 1.95, function()
 				if u.alive then
 					S.show("label", P + UP * 7, { tx = "TUTTI GIU'!", c = c, size = 1.3 })
 					S.shake(P, 0.3)
 				end
 			end },
-			{ 2.8, function()
+			{ 2.25, function()
 				S.anim(0.5, function(a)
 					st.drop = a * a
 				end)

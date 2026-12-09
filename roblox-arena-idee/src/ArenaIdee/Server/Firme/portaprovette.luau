@@ -128,6 +128,7 @@ return function(G, S)
 				if not u.alive then
 					return
 				end
+				print("DBGPP hit", (G.pos(e) - P).Magnitude, e.alive, G.pos(e), P)
 				S.show("label", P + UP * 6, { tx = "PLINNN!", c = cols[4], size = 1.3 })
 				S.show("confetti", P + UP * 3, { c = cols[2], c2 = cols[3], n = 14 })
 				S.fx("pop", { c = c, pos = P + UP * 2, r = 4.5 })
