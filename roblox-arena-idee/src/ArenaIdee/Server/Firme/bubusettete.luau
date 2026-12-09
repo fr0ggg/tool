@@ -89,7 +89,7 @@ return function(G, S)
 					M = S.ground(G.pos(e))
 				end
 				local best, bd = 3, 1e9
-				for i = 1, 3 do
+				for i = 2, 3 do
 					local dd = (pairs3[i].spot - M).Magnitude
 					if dd < bd then
 						best, bd = i, dd

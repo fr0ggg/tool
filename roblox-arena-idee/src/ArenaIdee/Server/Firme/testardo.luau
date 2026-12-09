@@ -89,30 +89,30 @@ return function(G, S)
 			end)
 		end
 		S.seq({
-			{ 0.35, function()
+			{ 0.25, function()
 				charge(0)
 			end },
-			{ 0.6, function()
+			{ 0.5, function()
 				bump("TOC!")
 			end },
-			{ 0.95, function()
+			{ 0.72, function()
 				charge(0.65)
 			end },
-			{ 1.2, function()
+			{ 0.97, function()
 				bump("TOC! CRIC...")
 				S.say(body, "IO PASSO!", cR, 0.6)
+				S.warn(P, 5, 1.05, c)
 			end },
-			{ 1.6, function()
-				S.warn(P, 5, 1, c)
-				S.anim(0.4, function(a)
+			{ 1.2, function()
+				S.anim(0.3, function(a)
 					st.x = 0.65 - 0.4 * a
 					st.hop = a * math.pi * 3
 				end)
 			end },
-			{ 2.05, function()
+			{ 1.5, function()
 				charge(0.25)
 			end },
-			{ 2.3, function()
+			{ 1.75, function()
 				if not u.alive then
 					return
 				end
@@ -123,13 +123,13 @@ return function(G, S)
 					if b.Parent then
 						free[i] = true
 						local to = S.ground(P + side * ((i % 3) - 1) * 2 + d * (i > 3 and 2 or 0)) + UP * 0.6
-						S.fly(b, b.Position, to, 0.35, 3, function()
+						S.fly(b, b.Position, to, 0.27, 3, function()
 							S.fade(b, 0.4)
 						end, 1)
 					end
 				end
 			end },
-			{ 2.6, function()
+			{ 2.02, function()
 				if not u.alive then
 					return
 				end
@@ -138,7 +138,7 @@ return function(G, S)
 				S.hit(u, P, 5.2, 9 * k, { knock = 24, up = 12, stun = 0.5, fx = item.fx, bag = bag })
 				S.say(body, "PASSO SEMPRE IO!", cR, 0.8)
 			end },
-			{ 3.0, function()
+			{ 2.7, function()
 				S.fade(body, 0.3)
 				for i = 1, 2 do
 					S.fade(eyes[i], 0.3)
