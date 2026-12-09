@@ -69,7 +69,7 @@ return function(G, S)
 					end)
 				end)
 			end },
-			{ 1.05, function()
+			{ 1.05, function() print("DBG105", u.alive, u.root)
 				if not (u.alive and u.root) then
 					return
 				end
@@ -102,7 +102,7 @@ return function(G, S)
 				end)
 				S.warn(Q, 4.5, 0.75, c)
 			end },
-			{ 1.8, function()
+			{ 1.8, function() print("DBG18", st.Q, u.alive)
 				local Q = st.Q
 				if not (Q and u.alive) then
 					return
