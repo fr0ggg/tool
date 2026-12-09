@@ -29,52 +29,54 @@ return function(G, S)
 			local c = G.fxColor(item.fx, item.colors[1] or PINK)
 			local c2 = item.colors[2] or SKY
 			local R = 4.5
-			local P
+			local P, target
+			-- tutti di corsa in cerchio attorno al nemico
+			local function ring(time, hop)
+				for i = 1, #units do
+					local v = units[i]
+					if v.alive and v.pos then
+						local ang = i * math.pi * 2 / #units
+						local slot = P + Vector3.new(math.cos(ang), 0, math.sin(ang)) * 3.2
+						local from = v.pos
+						S.anim(time, function(a)
+							if v.alive then
+								v.pos = S.ground(from:Lerp(slot, a))
+								v.hover = math.abs(math.sin(a * math.pi * hop)) * 0.8
+								v.facing = G.flatDir(v.pos, P)
+							end
+						end)
+					end
+				end
+			end
 			for i = 1, #units do
-				S.hold(units[i], 2.8)
+				S.hold(units[i], 2.4)
 			end
 			S.seq({
-				{ 0.05, function() local n=0 for i=1,#units do if units[i].alive then n=n+1 end end G.report("DBG005", n .. " " .. tostring(S.alive(rec))) end },
-				{ 0.5, function() local n=0 for i=1,#units do if units[i].alive then n=n+1 end end G.report("DBG05", n .. " " .. tostring(S.alive(rec))) end },
-				{ 1.2, function() local n=0 for i=1,#units do if units[i].alive then n=n+1 end end G.report("DBG12", n .. " " .. tostring(S.alive(rec)) .. " exp " .. tostring((rec.expires or 0) - G.now()) .. " hp " .. tostring(units[1].hp)) end },
-				{ 1.4, function() local n=0 for i=1,#units do if units[i].alive then n=n+1 end end G.report("DBG14", n .. " " .. tostring(S.alive(rec)) .. " exp " .. tostring((rec.expires or 0) - G.now()) .. " hp " .. tostring(units[1].hp)) end },
-				{ 1.0, function() local n=0 for i=1,#units do if units[i].alive then n=n+1 end end G.report("DBG10", n .. " " .. tostring(S.alive(rec)) .. " hp " .. tostring(units[1].hp)) end },
-				{ 0.3, function()
+				{ 0.25, function()
 					local src = S.owner(rec) or A
 					local e = S.alive(rec) and S.enemy(src, 50)
 					if not e then
 						return
 					end
 					P = S.ground(G.pos(e))
+					target = e
 					S.say(A.model, "LO PRENDIAMO NOI!", c, 0.9)
-					-- tutti di corsa in cerchio attorno al nemico
-					for i = 1, #units do
-						local v = units[i]
-						if v.alive and v.pos then
-							local ang = i * math.pi * 2 / #units
-							local slot = P + Vector3.new(math.cos(ang), 0, math.sin(ang)) * 3.2
-							local from = v.pos
-							S.anim(0.45, function(a)
-								if v.alive then
-									v.pos = S.ground(from:Lerp(slot, a))
-									v.hover = math.abs(math.sin(a * math.pi * 3)) * 0.8
-									v.facing = G.flatDir(v.pos, P)
-								end
-							end)
-						end
-					end
+					ring(0.35, 3)
 				end },
-				{ 0.8, function()
+				{ 0.65, function()
 					if not (P and S.alive(rec)) then
 						return
 					end
-					S.warn(P, R, 0.8, c)
+					-- ultimo aggiustamento sul nemico, poi il punto resta fermo (avviso)
+					if target and target.alive then
+						P = S.ground(G.pos(target))
+						ring(0.12, 0)
+					end
+					S.warn(P, R, 0.6, c)
 					arms(units, CFrame.Angles(math.rad(170), 0, 0))
 					S.show("bubble", P + UP * 6, { tx = "SU LE MANI!", c = c2 })
 				end },
-				{ 1.6, function()
-					local oo = S.owner(rec)
-					G.report("DBGF", tostring(P) .. " " .. tostring(S.alive(rec)) .. " " .. tostring(oo and oo.alive) .. " " .. tostring(A.alive) .. " " .. #units)
+				{ 1.25, function()
 					if not (P and S.alive(rec)) then
 						return
 					end
@@ -102,7 +104,7 @@ return function(G, S)
 						end
 					end)
 				end },
-				{ 2.6, function()
+				{ 2.3, function()
 					arms(units, CFrame.new())
 					for i = 1, #units do
 						if units[i].alive then
