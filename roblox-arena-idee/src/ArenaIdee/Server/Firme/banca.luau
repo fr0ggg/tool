@@ -11,7 +11,6 @@ return function(G, S)
 
 	local function vault(rec, unit)
 		local u = S.owner(rec)
-		print("DBG0", u and u.alive, unit and unit.alive, S.alive(rec))
 		if not (u and u.alive and unit and unit.alive and S.alive(rec)) then
 			return
 		end
@@ -20,15 +19,20 @@ return function(G, S)
 		local cg = G.fxColor(item.fx, item.colors[2] or GOLD)
 		local bp = S.ground(unit.pos)
 		local t = G.nearestEnemy(u.team, bp, 45)
-		local dir = t and G.flatDir(bp, G.pos(t)) or G.flatDir(bp, G.pos(u))
+		local R0 = unit.radius or 6
+		-- la porta guarda il nemico; se e' ancora sotto la banca, guarda verso chi l'ha chiamata
+		local dir = G.flatDir(bp, G.pos(u))
+		if t then
+			local d = G.pos(t) - bp
+			if Vector3.new(d.X, 0, d.Z).Magnitude > R0 then
+				dir = G.flatDir(bp, G.pos(t))
+			end
+		end
 		if dir.Magnitude < 0.1 then
 			dir = Vector3.new(0, 0, -1)
 		end
-		local door0 = bp + dir * ((unit.radius or 6) + 0.8) + UP * 4
-		local zone = S.ground(t and G.pos(t) or door0 + dir * 10)
-		if (zone - bp).Magnitude < (unit.radius or 6) + 4 then
-			zone = S.ground(door0 + dir * 10)
-		end
+		local door0 = bp + dir * (R0 + 0.8) + UP * 4
+		local zone = S.ground(t and G.pos(t) or (door0 + dir * 10))
 		-- la porta tonda del caveau, con il cardine a lato
 		local side = Vector3.new(-dir.Z, 0, dir.X)
 		local hinge = door0 + side * 3.5
@@ -66,7 +70,7 @@ return function(G, S)
 					return
 				end
 				S.show("glyphs", zone + UP * 2, { tx = "$", c = cg, n = 10, mode = "burst" })
-				local e = S.enemy(u, 80); print("DBG1", zone, e and G.pos(e), bp, unit.radius, S.hit(u, zone, 6, 7 * k, { knock = 35, fx = item.fx, bag = rec }))
+				S.hit(u, zone, 6, 7 * k, { knock = 35, fx = item.fx, bag = rec })
 				S.show("sparkle", zone, { c = cg, n = 12 })
 			end },
 			-- la trappola: avviso rosso, porta che sbatte, gabbia che cade
