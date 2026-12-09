@@ -242,7 +242,7 @@ C	microonde	microonde	bomb	Il nemico finisce nel microonde: gira, si gonfia come
 C	ombrello	ombrello	shield	Apri l'ombrello come scudo che respinge i colpi, poi lo usi per planare lentamente come un paracadute.
 C	specchio	specchio	shield	Lo specchio rimanda indietro i colpi dei nemici e mostra loro un riflesso così brutto che scappano.
 C	ciabatta	ciabatta	throw	La ciabatta volante insegue i nemici che scappano e colpisce sempre: "TAC!".
-C	mutande	mutande	throw	davanti a te spuntano due paletti con l'elastico delle mutande teso in mezzo: una fionda di biancheria! "TIRA...", e le mutande volano ad arco e si spiaccicano per terra sul nemico ("CIAF!"), che non capisce piu' niente. All'ultimo tiro arrivano i MUTANDONI a pois: atterrano in piedi, si gonfiano tremando e "POIS IN LIBERTA'!": tutti i pallini saltano via e rimbalzano addosso al nemico.
+C	mutande	mutande	throw	davanti a te spuntano due paletti con l'elastico delle mutande teso in mezzo: una fionda di biancheria! "TIRA...", e le mutande volano ad arco e si spiaccicano per terra sul nemico ("CIAF!"), che non capisce piu' niente. All'ultimo tiro arrivano i MUTANDONI: atterrano in piedi davanti a lui, dai due buchi spuntano due gambette, "GAMBE IN SPALLA!", trotterellano fino al nemico (il cerchio e' l'avviso) e gli mollano un calcione a piedi uniti: "CALCIONE!". Poi scappano via saltellando.
 C	computer_fisso	computer	shoot	Il computer mostra una schermata blu che congela tutti i nemici, poi si riavvia con un'esplosione.
 C	console	console	transform	Prendi il controller e comandi un nemico come un personaggio, facendolo combattere per te.
 C	trampolino	trampolino	move	Il trampolino lancia te e i nemici in aria; tu atterri sopra di loro con un pestone.
