@@ -47,6 +47,11 @@ return function(G, S)
 			if not hose.Parent then
 				return false
 			end
+			-- finche' la goccia non molla, il gocciolatore insegue il nemico
+			if not st.locked and e.alive then
+				P = P:Lerp(S.ground(G.pos(e)), math.min(1, dt * 5))
+				B = P + side * 2.4
+			end
 			local A = O + d * 1.5 + UP * 0.15
 			local Z = A:Lerp(B + UP * 0.15, st.len)
 			hose.Size = Vector3.new(0.35, 0.35, math.max(0.2, (Z - A).Magnitude))
@@ -98,6 +103,7 @@ return function(G, S)
 			end },
 			{ 1.55, function()
 				S.say(drop, "NO NO NO!", cW, 0.5)
+				st.locked = true
 				if not u.alive then
 					return
 				end
