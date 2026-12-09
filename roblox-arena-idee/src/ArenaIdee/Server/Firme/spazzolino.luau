@@ -57,7 +57,7 @@ return function(G, S)
 			handle.CFrame = S.face(p + UP * 2.4 + side * 4, side) * CFrame.Angles(math.rad(-15), 0, 0)
 		end
 		placeBrush(a0 + UP * 8)
-		local seen = {}
+		local seen1, seen2 = {}, {}
 		S.seq({
 			{ 0.8, function()
 				if not u.alive then
@@ -72,10 +72,7 @@ return function(G, S)
 					local f = a < 0.5 and a * 2 or (1 - a) * 2
 					local p = a0:Lerp(b0, f)
 					placeBrush(p)
-					if a > 0.48 and a < 0.52 then
-						seen = {}
-					end
-					S.sweep(u, last, p, 3, 5 * k, { fx = item.fx, knock = 8, slow = 1.5, bag = w }, seen)
+					S.sweep(u, last, p, 3, 5 * k, { fx = item.fx, knock = 8, slow = 1.5, bag = w }, a < 0.5 and seen1 or seen2)
 					last = p
 					if math.random() < 0.25 then
 						S.show("bubble", p + UP * 2, { tx = "o O o", c = FOAM, dur = 0.5 })
