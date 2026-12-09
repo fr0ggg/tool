@@ -27,12 +27,10 @@ return function(G, S)
 		if d.Magnitude < 0.1 then
 			d = S.dir(u, ps.aim)
 		end
-		local side = Vector3.new(-d.Z, 0, d.X)
 		local amp = P + d * 4.5
 		local L = 3.1
 		-- il cavo a puntini
 		local dots = {}
-		local span = (amp - me).Magnitude
 		for i = 1, ND do
 			local q = me:Lerp(amp, i / (ND + 1)) + UP * 0.15
 			dots[i] = { p = S.part({ size = Vector3.new(0.3, 0.2, 0.9), color = cN, neon = true, transp = 1, life = L, cf = CFrame.lookAt(q, q + d) }), q = q }
