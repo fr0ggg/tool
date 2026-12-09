@@ -98,7 +98,7 @@ return function(G, S)
 			end, "pace")
 		end
 		S.seq({
-			{ 1.7, function()
+			{ 1.6, function()
 				S.say(P + UP * 9, "PACE FATTA!", cW, 1)
 				S.warn(P, 5, 0.6, c)
 				st.fly = 0
@@ -114,7 +114,7 @@ return function(G, S)
 					st.fly = a
 				end)
 			end },
-			{ 2.3, function()
+			{ 2.2, function()
 				if not u.alive then
 					return
 				end
@@ -125,7 +125,7 @@ return function(G, S)
 					S.status(list[j].u, "sleep", 1.2)
 				end
 			end },
-			{ 2.4, function()
+			{ 2.3, function()
 				S.anim(0.4, function(a)
 					st.rise = 1 - a
 				end)
@@ -146,7 +146,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			G.after(0.15, function()
+			G.after(0.05, function()
 				peace(ps, item)
 			end, "pace")
 		end,

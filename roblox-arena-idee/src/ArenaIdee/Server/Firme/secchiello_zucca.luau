@@ -2,7 +2,8 @@
 -- ogni cinque, davanti al nemico spunta un SECCHIELLO-ZUCCA gigante col sorriso intagliato e dentro si muove
 -- qualcosa: "DOLCETTO?". Ne esce un VERME GOMMOSO a strisce lunghissimo che si curva sopra di lui e, "SPLAT!",
 -- gli si spiaccica addosso (il cerchio e' l'avviso). Si rialza e lo frusta di lato come una liquirizia:
--- "SCIAF!", resta appiccicoso. Poi si rituffa nel secchiello, che fa un ruttino di caramelle: "BURP! GRAZIE!".
+-- "SCIAF!", resta appiccicoso. Poi si rituffa nel secchiello, che sgranocchia contento e lancia coriandoli
+-- di caramelle: "GNAM! GRAZIE!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local ORANGE = Color3.fromRGB(245, 135, 30)
@@ -124,7 +125,7 @@ return function(G, S)
 				end)
 			end },
 			{ 2.7, function()
-				S.say(pail, "BURP! GRAZIE!", cO, 0.6)
+				S.say(pail, "GNAM! GRAZIE!", cO, 0.6)
 				S.show("confetti", B + UP * 2, { c = c, c2 = PINK, n = 12 })
 				S.anim(0.35, function(a)
 					st.rise = 1 - a
