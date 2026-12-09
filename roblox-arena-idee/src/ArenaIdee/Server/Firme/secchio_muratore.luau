@@ -59,7 +59,8 @@ return function(G, S)
 						st.pos = a0:Lerp(b0, a) + UP * (arc * 4 * a * (1 - a))
 					end)
 				end
-				local HEAD = P + UP * 5
+				-- il bersaglio si fissa quando compare il cerchio (al terzo "A TE!")
+				local tg = { P = P, HEAD = P + UP * 5 }
 				S.say(spots[1], "A TE!", c, 0.4)
 				S.seq({
 					{ 0.3, function()
@@ -71,25 +72,29 @@ return function(G, S)
 					end },
 					{ 1.2, function()
 						S.say(spots[3], "A TE!", c, 0.4)
-						S.warn(P, 3.2, 0.8, c)
+						if e and e.alive then
+							tg.P = S.ground(G.pos(e))
+							tg.HEAD = tg.P + UP * 5
+						end
+						S.warn(tg.P, 3.2, 0.8, c)
 					end },
 					{ 1.4, function()
-						hop(spots[3], HEAD, 0.6, 3)
+						hop(spots[3], tg.HEAD, 0.6, 3)
 						S.anim(0.6, function(a)
 							st.flip = a
 						end)
 						for j = 5, 6 do
-							S.fly(gloves[j], gloves[j].Position, HEAD + side * (j * 2 - 11) * 1.5, 0.6, 1)
+							S.fly(gloves[j], gloves[j].Position, tg.HEAD + side * (j * 2 - 11) * 1.5, 0.6, 1)
 						end
 					end },
 					{ 2.0, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.show("label", P + UP * 8, { tx = "CAPPELLO NUOVO!", c = c, size = 1 })
-						S.show("props", HEAD - UP, { mode = "ball", c = cM, n = 8, size = 0.4 })
-						S.hit(u, P, 3.2, 5 * k, { knock = 0, slow = 2.5, fx = item.fx, bag = rec })
-						S.warn(P, 3, 0.55, c)
+						S.show("label", tg.P + UP * 8, { tx = "CAPPELLO NUOVO!", c = c, size = 1 })
+						S.show("props", tg.HEAD - UP, { mode = "ball", c = cM, n = 8, size = 0.4 })
+						S.hit(u, tg.P, 3.2, 5 * k, { knock = 0, slow = 2.5, fx = item.fx, bag = rec })
+						S.warn(tg.P, 3, 0.55, c)
 					end },
 				})
 				for n = 1, 2 do
@@ -98,19 +103,19 @@ return function(G, S)
 							if not (S.alive(rec) and u.alive) then
 								return
 							end
-							S.show("label", HEAD + UP * 2, { tx = "DONG!", c = ORANGE, size = 0.8 + n * 0.2 })
-							S.fx("pulse", { c = c, pos = HEAD, r = 2 })
-							S.hit(u, P, 3, 3 * k, { knock = (n == 2) and 18 or 0, up = (n == 2) and 6 or 0, stun = 0.4, fx = item.fx, bag = rec })
+							S.show("label", tg.HEAD + UP * 2, { tx = "DONG!", c = ORANGE, size = 0.8 + n * 0.2 })
+							S.fx("pulse", { c = c, pos = tg.HEAD, r = 2 })
+							S.hit(u, tg.P, 3, 3 * k, { knock = (n == 2) and 18 or 0, up = (n == 2) and 6 or 0, stun = 0.4, fx = item.fx, bag = rec })
 							if n == 1 then
-								S.warn(P, 3, 0.55, c)
+								S.warn(tg.P, 3, 0.55, c)
 							end
 						end },
 					})
 				end
 				S.seq({
 					{ 3.3, function()
-						S.say(HEAD, "TA-DAA!", c, 0.6)
-						hop(HEAD, HEAD + UP * 6 + side * 3, 0.5, 1)
+						S.say(tg.HEAD, "TA-DAA!", c, 0.6)
+						hop(tg.HEAD, tg.HEAD + UP * 6 + side * 3, 0.5, 1)
 						S.fade(body, 0.5)
 						S.fade(mortar, 0.5)
 						for j = 1, #gloves do

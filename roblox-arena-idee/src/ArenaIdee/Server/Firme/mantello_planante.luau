@@ -80,7 +80,6 @@ return function(G, S)
 				S.show("label", P + UP * 7, { tx = "FLOP!", c = cR, size = 1.2 })
 				S.hit(u, P, 3.6, 7 * k, { knock = 0, stun = 1, fx = item.fx, bag = bag })
 				S.say(P + UP * 5.5, "MMMF!", cG, 0.7)
-				S.warn(P, 4.5, 0.8, c)
 			end)
 		end, "mantello foglia")
 		-- si gonfia come una vela e riparte
@@ -88,16 +87,20 @@ return function(G, S)
 			if not (u.alive and cape.Parent) then
 				return
 			end
+			-- il mantello resta addosso al nemico: si mira dove si trova adesso
+			local Q = e.alive and S.ground(G.pos(e)) or P
+			local p1 = st.pos
+			S.warn(Q, 4.5, 0.7, c)
 			S.anim(0.7, function(a)
 				st.bulge = a * 1.6
-				st.pos = P + UP * (4.6 + math.sin(a * 30) * 0.15)
+				st.pos = p1:Lerp(Q + UP * 4.6, math.min(1, a * 4)) + UP * (math.sin(a * 30) * 0.15)
 			end, function()
 				if not u.alive then
 					return
 				end
-				S.show("label", P + UP * 7.5, { tx = "FRUSH!", c = cG, size = 1.3 })
-				S.show("ring", P + UP, { c = Color3.new(1, 1, 1), r = 5, n = 2 })
-				S.hit(u, P, 4.5, 5 * k, { knock = 22, up = 8, fx = item.fx, bag = bag })
+				S.show("label", Q + UP * 7.5, { tx = "FRUSH!", c = cG, size = 1.3 })
+				S.show("ring", Q + UP, { c = Color3.new(1, 1, 1), r = 5, n = 2 })
+				S.hit(u, Q, 4.5, 5 * k, { knock = 22, up = 8, fx = item.fx, bag = bag })
 				st.shade = 0
 				local p0 = st.pos
 				S.anim(0.6, function(a)

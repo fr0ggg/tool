@@ -17,6 +17,7 @@ return function(G, S)
 		if not e then
 			return
 		end
+		print("DBG start", w.n)
 		local k = S.mul(item)
 		local cP = item.colors[1] or WHITE
 		local cC = item.colors[2] or YELLOW
