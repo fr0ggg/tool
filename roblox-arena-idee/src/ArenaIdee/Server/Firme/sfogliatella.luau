@@ -88,6 +88,9 @@ return function(G, S)
 				end)
 			end, "sfogliatella")
 		end
+		G.after(1.7, function()
+			S.warn(P, 3.2, 0.6, SUGAR)
+		end, "sfogliatella")
 		G.after(1.9, function()
 			if not (u.alive and heart.Parent) then
 				return
