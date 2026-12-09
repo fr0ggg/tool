@@ -82,28 +82,28 @@ return function(G, S)
 					S.hit(u, P + side * sg * 1.5, 3.6, 2 * k, { knock = 10, fx = item.fx, bag = bag })
 				end)
 				S.anim(0.6, function(a)
-					st.dev = math.max(st.dev, (t0 - 0.4) / 1.2 + a * 0.3)
+					st.dev = math.max(st.dev, (t0 - 0.35) / 1 + a * 0.3)
 				end)
 			end, "foto mossa sventolata")
 		end
-		wave(0.65, 1, 0.35)
-		wave(1.0, -1, 0.5)
-		wave(1.35, 1, 0.65)
+		wave(0.55, 1, 0.35)
+		wave(0.85, -1, 0.5)
+		wave(1.15, 1, 0.65)
 		S.seq({
-			{ 1.6, function()
+			{ 1.35, function()
 				S.anim(0.2, function(a)
 					st.ang = 0.65 * (1 - a)
 				end)
 				st.dev = 1
 				S.say(pivot + UP * 1.5, "OPS... MOSSA!", SWIRL[1], 0.8)
-				S.warn(P, 3.4, 0.7, c)
+				S.warn(P, 3.4, 0.6, c)
 			end },
-			{ 1.8, function()
+			{ 1.5, function()
 				S.anim(0.3, function(a)
 					st.out = S.ease.out(a)
 				end)
 			end },
-			{ 2.3, function()
+			{ 1.95, function()
 				if not u.alive then
 					return
 				end
@@ -114,7 +114,7 @@ return function(G, S)
 					S.status(list[i].u, "confuse", 1.5)
 				end
 			end },
-			{ 2.8, function()
+			{ 2.5, function()
 				st.gone = true
 				S.fade(frame, 0.3)
 				S.fade(img, 0.3)

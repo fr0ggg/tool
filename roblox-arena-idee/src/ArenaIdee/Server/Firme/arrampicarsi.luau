@@ -1,15 +1,18 @@
 -- ARRAMPICARSI (stella R, move): ti aggrappi e ti tiri su in un attimo, come sempre. In piu' accanto al
--- nemico spunta da terra un ALBERO DELLA CUCCAGNA, un palo liscio a strisce con la campanella in cima, e un
+-- nemico spunta da terra un ALBERO DELLA CUCCAGNA, un palo liscio a strisce con un pacco regalo in cima, e un
 -- omino tondo ci si arrampica abbracciato: "SU... SU...", scivola giu' un pezzo ("UNTO!") e riparte. In cima
--- suona "DIN DIN! IN CIMA!", ma il palo comincia a ondeggiare (i cerchi in fila sono l'avviso) e
--- "ATTENZIONEEE!": cade lungo disteso sul nemico, "TUNF!". L'omino rotola giu': "CE L'HO FATTA... QUASI!".
+-- grida "IL PREMIO!" e tira il fiocco (il cerchio sul nemico e' l'avviso): il coperchio salta e dal pacco
+-- schizza una MOLLA DI CORIANDOLI con una stella in punta che si allunga ad arco fino al nemico, "BOIIING!".
+-- Poi la molla torna dentro e l'omino scende a scivolone lungo il palo: "CHE PREMIO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WOOD = Color3.fromRGB(170, 120, 75)
 	local BAND = Color3.fromRGB(220, 60, 60)
 	local GOLD = Color3.fromRGB(245, 200, 60)
 	local GUY = Color3.fromRGB(255, 160, 60)
+	local BLUE = Color3.fromRGB(70, 140, 235)
 	local PL = 12
+	local NC = 8
 
 	local function climb(ps, item)
 		local u = ps.unit
@@ -23,8 +26,8 @@ return function(G, S)
 		local k = S.mul(item)
 		local bag = { item = item }
 		local cP = item.colors[1] or WOOD
-		local cG = item.colors[2] or Color3.fromRGB(150, 150, 160)
-		local c = G.fxColor(item.fx, BAND)
+		local cG = item.colors[2] or BLUE
+		local c = G.fxColor(item.fx, GOLD)
 		local P = S.ground(G.pos(e))
 		local d = G.flatDir(G.pos(u), P)
 		if d.Magnitude < 0.1 then
@@ -32,45 +35,65 @@ return function(G, S)
 		end
 		local fd = Vector3.new(-d.Z, 0, d.X)
 		local Q = S.ground(P - fd * 6)
-		local axis = UP:Cross(fd).Unit
-		local L = 2.9
+		local L = 3
 		local pole = S.part({ shape = "Cylinder", size = Vector3.new(PL, 0.9, 0.9), color = cP, mat = "Glass", life = L })
 		local bands = {}
 		for i = 1, 3 do
 			bands[i] = S.part({ shape = "Cylinder", size = Vector3.new(0.5, 1.05, 1.05), color = BAND, life = L })
 		end
-		local bell = S.part({ shape = "Ball", size = Vector3.new(1.3, 1.3, 1.3), color = GOLD, mat = "Metal", life = L })
-		local flag = S.part({ size = Vector3.new(0.1, 0.9, 1.4), color = cG, life = L })
+		local box = S.part({ size = Vector3.new(2, 1.6, 2), color = cG, life = L })
+		local lid = S.part({ size = Vector3.new(2.3, 0.4, 2.3), color = BAND, life = L })
 		local body = S.part({ shape = "Ball", size = Vector3.new(1.8, 1.8, 1.8), color = GUY, life = L })
 		local limbs = {}
 		for i = 1, 4 do
 			limbs[i] = S.part({ size = Vector3.new(0.35, 0.35, 1.3), color = GUY, life = L })
 		end
-		-- y: salita del palo; tilt: inclinazione verso il nemico; h: altezza dell'omino; free: omino staccato
-		local st = { y = -PL, tilt = 0, h = 1.2, shim = 0, free = nil }
+		local coils = {}
+		for i = 1, NC do
+			coils[i] = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 1.4, 1.4), color = (i % 2 == 0) and GOLD or BAND, neon = (i % 2 == 0), transp = 1, life = L })
+		end
+		local star = S.part({ shape = "Ball", size = Vector3.new(1.8, 1.8, 1.8), color = GOLD, neon = true, transp = 1, life = L })
+		-- y: salita del palo; h: altezza dell'omino; ext: molla fuori (0..1); lidOff: coperchio saltato
+		local st = { y = -PL, h = 1.2, shim = 0, ext = 0, lidOff = false, to = P }
 		S.loop(function(dt, t)
 			if not pole.Parent then
 				return false
 			end
-			local R = CFrame.fromAxisAngle(axis, st.tilt)
-			local pc = CFrame.new(Q + UP * st.y) * R
-			pole.CFrame = pc * CFrame.new(0, PL / 2, 0) * CFrame.Angles(0, 0, math.pi / 2)
+			local base = Q + UP * st.y
+			pole.CFrame = CFrame.new(base + UP * (PL / 2)) * CFrame.Angles(0, 0, math.pi / 2)
 			for i = 1, 3 do
-				bands[i].CFrame = pc * CFrame.new(0, PL * i / 4, 0) * CFrame.Angles(0, 0, math.pi / 2)
+				bands[i].CFrame = CFrame.new(base + UP * (PL * i / 4)) * CFrame.Angles(0, 0, math.pi / 2)
 			end
-			bell.CFrame = pc * CFrame.new(0, PL + 0.6, 0)
-			flag.CFrame = pc * CFrame.new(0, PL + 1.8, 0) * CFrame.new(-d * 0.7)
-			local upv = R * UP
-			local sv = R * fd
-			local cp = st.free or ((pc * CFrame.new(0, st.h, 0)).Position + R * (-d * 1.1))
+			local top = base + UP * (PL + 0.8)
+			box.CFrame = CFrame.lookAt(top, top + d)
+			if not st.lidOff then
+				lid.CFrame = CFrame.lookAt(top + UP * 1, top + UP * 1 + d)
+			end
+			local cp = base + UP * st.h - d * 1.1
 			body.CFrame = CFrame.new(cp)
 			local w = math.sin(st.shim) * 0.4
-			if not st.free then
-				for i = 1, 4 do
-					local s = (i % 2 == 0) and 1 or -1
-					local up = (i <= 2) and (1 + w * s) or (-1 + w * s)
-					local p = cp + upv * up + sv * (0.6 * s) + R * (d * 0.5)
-					limbs[i].CFrame = CFrame.lookAt(p, p + upv)
+			for i = 1, 4 do
+				local s = (i % 2 == 0) and 1 or -1
+				local up = (i <= 2) and (1 + w * s) or (-1 + w * s)
+				local p = cp + UP * up + fd * (0.6 * s) + d * 0.5
+				limbs[i].CFrame = CFrame.lookAt(p, p + UP)
+			end
+			-- la molla: arco dal pacco fino al nemico, lunga quanto ext
+			if st.ext > 0 then
+				local A = top + UP * 1.2
+				local B = st.to + UP * 2.5
+				local M = (A + B) / 2 + UP * 6
+				local prev = A
+				for i = 1, NC + 1 do
+					local f = st.ext * i / (NC + 1)
+					local p = A * (1 - f) * (1 - f) + M * 2 * f * (1 - f) + B * f * f
+					local wob = Vector3.new(0, math.sin(t * 30 + i) * 0.15 * st.ext, 0)
+					if i <= NC then
+						coils[i].CFrame = CFrame.lookAt(p + wob, p + wob + (p - prev)) * CFrame.Angles(0, math.pi / 2, 0)
+					else
+						star.CFrame = CFrame.new(p)
+					end
+					prev = p
 				end
 			end
 			return u.alive
@@ -97,66 +120,73 @@ return function(G, S)
 				end)
 			end },
 			{ 0.75, function()
-				goUp(4, PL - 1, 0.3)
+				goUp(4, PL - 1.2, 0.3)
 			end },
 			{ 1.05, function()
 				if not u.alive then
 					return
 				end
-				S.show("label", bell.Position + UP * 2, { tx = "DIN DIN!", c = GOLD, size = 1 })
-				S.say(body, "IN CIMA!", GUY, 0.6)
-				-- il palo si piega verso dove il nemico e' adesso: da qui la mira resta ferma
+				-- la mira si ferma qui, dove il nemico e' adesso
 				if e.alive then
-					local np = S.ground(G.pos(e)) - Q
-					np = Vector3.new(np.X, 0, np.Z)
-					if np.Magnitude > 0.5 then
-						fd = np.Unit
-						axis = UP:Cross(fd).Unit
-					end
+					st.to = S.ground(G.pos(e))
 				end
-				for i = 1, 3 do
-					S.warn(Q + fd * (i * 3.5 - 0.5), 3, 0.6, c)
-				end
-				S.anim(0.35, function(a)
-					st.tilt = math.sin(a * math.pi * 3) * 0.12 * (1 + a)
-				end)
+				S.say(body, "IL PREMIO!", GUY, 0.6)
+				S.warn(st.to, 3.5, 0.65, c)
 			end },
-			{ 1.4, function()
-				S.show("label", Q + fd * 6 + UP * 8, { tx = "ATTENZIONEEE!", c = c, size = 1 })
-				local t0 = st.tilt
-				S.anim(0.25, function(a)
-					st.tilt = t0 + (math.pi / 2 - 0.05 - t0) * a * a
-				end)
-			end },
-			{ 1.65, function()
+			{ 1.35, function()
 				if not u.alive then
 					return
 				end
-				local M = Q + fd * 6
-				S.show("label", M + UP * 5, { tx = "TUNF!", c = cP, size = 1.4 })
-				S.fx("thud", { pos = M, r = 5 })
-				S.shake(M, 0.8)
-				S.sweep(u, Q + UP, Q + fd * PL + UP, 2.3, 12 * k, { knock = 10, stun = 1, fx = item.fx, bag = bag }, {})
-				local from = body.Position
-				local to = S.ground(Q + fd * (PL + 2.5)) + UP * 0.9
-				for i = 1, 4 do
-					S.fade(limbs[i], 0.2)
+				st.lidOff = true
+				S.fly(lid, lid.Position, lid.Position + UP * 6 - d * 3, 0.5, 2, function()
+					S.fade(lid, 0.2)
+				end, 2)
+				S.show("label", box.Position + UP * 3, { tx = "TLAC!", c = BAND, size = 0.9 })
+				for i = 1, NC do
+					coils[i].Transparency = 0
 				end
-				S.anim(0.5, function(a)
-					st.free = from:Lerp(to, a) + UP * (2 * 4 * a * (1 - a))
+				star.Transparency = 0
+				S.anim(0.35, function(a)
+					st.ext = S.ease.out(a)
 				end)
 			end },
-			{ 2.05, function()
-				S.say(body, "CE L'HO FATTA... QUASI!", GUY, 0.8)
-				S.show("glyphs", body.Position + UP * 1.5, { tx = "*", c = GOLD, mode = "spin", n = 4 })
+			{ 1.7, function()
+				if not u.alive then
+					return
+				end
+				S.show("label", st.to + UP * 6, { tx = "BOIIING!", c = GOLD, size = 1.4 })
+				S.show("confetti", st.to + UP * 3, { c = GOLD, c2 = cG, n = 16 })
+				S.hit(u, st.to, 3.5, 12 * k, { knock = 14, up = 18, stun = 0.8, fx = item.fx, bag = bag })
 			end },
-			{ 2.45, function()
+			{ 2.0, function()
+				S.anim(0.3, function(a)
+					st.ext = 1 - a
+				end, function()
+					for i = 1, NC do
+						if coils[i].Parent then
+							coils[i].Transparency = 1
+						end
+					end
+					if star.Parent then
+						star.Transparency = 1
+					end
+				end)
+				S.say(body, "WIII!", GUY, 0.4)
+				local h0 = st.h
+				S.anim(0.35, function(a)
+					st.h = h0 + (1.2 - h0) * a * a
+				end)
+			end },
+			{ 2.4, function()
+				S.say(body, "CHE PREMIO!", GUY, 0.6)
 				S.fade(pole, 0.4)
-				S.fade(bell, 0.4)
-				S.fade(flag, 0.4)
+				S.fade(box, 0.4)
 				S.fade(body, 0.4)
 				for i = 1, 3 do
 					S.fade(bands[i], 0.4)
+				end
+				for i = 1, 4 do
+					S.fade(limbs[i], 0.3)
 				end
 			end },
 		})

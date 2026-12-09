@@ -78,35 +78,35 @@ return function(G, S)
 					lens.CFrame = cc * CFrame.new(0, 0, -0.6) * CFrame.Angles(0, math.pi / 2, 0)
 					return S.alive(rec)
 				end, L)
-				S.anim(0.5, function(a)
+				S.anim(0.4, function(a)
 					st.x = 1 - S.ease.out(a)
 				end)
 				S.seq({
-					{ 0.5, function()
+					{ 0.4, function()
 						S.say(P + UP * 7, "STRINGETEVI!", PALS[1], 0.7)
 						S.warn(P, 2.6, 0.55, c)
 					end },
-					{ 0.85, function()
+					{ 0.75, function()
 						st.hop = 0
 						S.anim(0.2, function(a)
 							st.sq = S.ease.back(a)
 						end)
 					end },
-					{ 1.05, function()
+					{ 0.95, function()
 						if not u.alive then
 							return
 						end
 						S.show("label", P + UP * 5, { tx = "SQUISH!", c = PALS[3], size = 0.9 })
 						S.hit(u, P, 2.6, 3 * k, { knock = 0, fx = item.fx, bag = rec })
 					end },
-					{ 1.15, function()
+					{ 1.0, function()
 						S.say(cam, "UNO...", WHITE, 0.4)
 						S.warn(P, 3, 0.8, c)
 					end },
-					{ 1.55, function()
+					{ 1.3, function()
 						S.say(cam, "DUE...", WHITE, 0.4)
 					end },
-					{ 1.95, function()
+					{ 1.6, function()
 						if not u.alive then
 							return
 						end
@@ -116,7 +116,7 @@ return function(G, S)
 						end)
 						S.hit(u, P, 3, 4 * k, { knock = 0, up = 16, fx = item.fx, bag = rec })
 					end },
-					{ 2.25, function()
+					{ 1.85, function()
 						if not u.alive then
 							return
 						end
@@ -139,7 +139,7 @@ return function(G, S)
 						end
 						S.warn(P, 3.4, 0.6, c)
 					end },
-					{ 2.85, function()
+					{ 2.4, function()
 						S.anim(0.15, function(a)
 							st.y = 4.5 * (1 - a * a)
 						end, function()
@@ -152,7 +152,7 @@ return function(G, S)
 							S.hit(u, P, 3.4, 6 * k, { knock = 12, fx = item.fx, bag = rec })
 						end)
 					end },
-					{ 3.3, function()
+					{ 2.95, function()
 						for i = 1, 5 do
 							local pp = pals[i]
 							for _, p in ipairs({ pp.body, pp.eyeL, pp.eyeR, pp.smile }) do
