@@ -94,7 +94,7 @@ return function(G, S)
 						return
 					end
 					S.show("label", P + UP * 4, { tx = "FRAGOLA!", c = PINK, size = 0.8 })
-					S.hit(u, P, 3, 4 * k, { knock = 5, slow = 1.2, fx = item.fx, bag = rec })
+					print("DBG1", k, P, S.enemy(u,45) and G.pos(S.enemy(u,45))); print("DBG1n", S.hit(u, P, 3, 4 * k, { knock = 5, slow = 1.2, fx = item.fx, bag = rec }))
 					local e = S.enemy(u, 45)
 					P = S.ground(e and G.pos(e) or P)
 					S.warn(P, 3.5, 0.7, MINT)
@@ -106,7 +106,7 @@ return function(G, S)
 					end
 					S.show("label", P + UP * 5, { tx = "CHE FREDDO IN TESTA!", c = MINT, size = 1.1 })
 					S.show("confetti", P + UP * 2, { c = PINK, c2 = MINT, n = 18 })
-					S.hit(u, P, 3.5, 10 * k, { knock = 12, freeze = 1, fx = item.fx, bag = rec })
+					print("DBG2", P, S.enemy(u,45) and G.pos(S.enemy(u,45))); print("DBG2n", S.hit(u, P, 3.5, 10 * k, { knock = 12, freeze = 1, fx = item.fx, bag = rec }), rec.sceneDmg)
 				end },
 				{ 3.4, function()
 					if not van.Parent then

@@ -65,7 +65,7 @@ return function(G, S)
 			S.show("label", front + UP * 6, { tx = tag, c = c, size = 0.9 })
 			S.shake(front, 0.6)
 		end
-		local steps = { 0.9, 1.4, 1.9 }
+		local steps = { 0.7, 1.1, 1.5 }
 		for i = 1, 3 do
 			G.after(steps[i], function()
 				if not u.alive then
@@ -81,7 +81,7 @@ return function(G, S)
 			end, "testuggine")
 		end
 		S.seq({
-			{ 2.45, function()
+			{ 1.95, function()
 				if not u.alive then
 					return
 				end
@@ -96,7 +96,7 @@ return function(G, S)
 				end)
 			end },
 			-- le piastre ricadono
-			{ 3.0, function()
+			{ 2.5, function()
 				S.anim(0.4, function(a)
 					st.y = -5 * a
 					put()

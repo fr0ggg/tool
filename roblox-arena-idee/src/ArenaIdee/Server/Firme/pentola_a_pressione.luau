@@ -10,7 +10,7 @@ return function(G, S)
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
-			rec.life = 4.6
+			rec.life = 4.6; G.report("DBG", tostring(G.now()) .. " " .. table.concat({tostring(1)}, "") .. " " ..  tostring("DBG start")
 			rec.expires = G.now() + 4.6
 			local u = S.owner(rec)
 			if not (u and u.alive) then
@@ -73,7 +73,7 @@ return function(G, S)
 						if not S.alive(rec) then
 							return
 						end
-						st.buzz = 3
+						st.buzz = 3; G.report("DBG", tostring(G.now()) .. " " .. table.concat({tostring(1)}, "") .. " " ..  tostring("DBG fiii", S.alive(rec), u.alive)
 						S.say(pot, "FIIIIII!", STEAM, 0.8)
 						S.warn(goal, R, 0.8, c)
 					end },
@@ -86,7 +86,7 @@ return function(G, S)
 						S.anim(0.45, function(a)
 							st.lp = l0 + UP * 26 * S.ease.out(a)
 						end)
-						S.remove(pot); print("DBG boom", goal, e and G.pos(e), R, u.team, e and e.team)
+						S.remove(pot); G.report("DBG", tostring(G.now()) .. " " .. table.concat({tostring(1)}, "") .. " " ..  tostring("DBG boom", goal, e and G.pos(e), R, u.team, e and e.team)
 						S.boom(u, goal, R, 12 * k, { knock = 35, up = 12, burn = 1.2, fx = item.fx, bag = rec, c = c })
 						S.show("ring", goal + UP, { c = STEAM, r = R })
 						S.show("smoke", goal + UP * 2, { c = STEAM, n = 6 })

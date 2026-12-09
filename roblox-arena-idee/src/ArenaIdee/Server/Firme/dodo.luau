@@ -47,36 +47,41 @@ return function(G, S)
 		end
 		local P
 		S.seq({
-			-- guarda il nemico: avviso
+			-- trattiene il fiato, poi guarda il nemico: avviso
 			{ 0.95, function()
 				if not (S.alive(rec) and me.alive and t.alive) then
 					return
 				end
-				P = S.ground(G.pos(t))
-				S.warn(P, 4.2, 1.15, c)
 				S.say(me.model, "MMMF!", c, 0.6)
 				S.anim(0.6, function(a)
 					st.b = 1.55 + math.sin(a * 30) * 0.08
 				end)
 			end },
+			{ 1.25, function()
+				if not (S.alive(rec) and me.alive and t.alive) then
+					return
+				end
+				P = S.ground(G.pos(t))
+				S.warn(P, 4.5, 0.85, c)
+			end },
 			-- PTUI!
-			{ 1.6, function()
+			{ 1.55, function()
 				if not (P and S.alive(rec) and me.alive) then
 					return
 				end
 				S.show("label", G.pos(me) + UP * (hgt + 2), { tx = "PTUI!", c = c, size = 1 })
 				st.b = 0.9
 				for i = 1, 3 do
-					local off = Vector3.new(math.cos(i * 2.1), 0, math.sin(i * 2.1)) * 1.4
+					local off = Vector3.new(math.cos(i * 2.1), 0, math.sin(i * 2.1)) * 1.2
 					local rock = S.part({ shape = "Ball", size = Vector3.new(1.2, 1.2, 1.2), color = STONE, mat = "Slate", life = 1.4 })
 					local from = G.pos(me) + UP * hgt * 0.7
-					S.fly(rock, from, P + off + UP * 0.6, 0.4 + i * 0.1, 7, function()
+					S.fly(rock, from, P + off + UP * 0.6, 0.3 + i * 0.07, 6, function()
 						if not S.alive(rec) then
 							return
 						end
 						S.fx("thud", { pos = P + off, r = 1.5 })
 						S.show("label", P + off + UP * 4, { tx = "TOC!", c = STONE, size = 0.6 + i * 0.1 })
-						print('DODODBG', P, t.alive and G.pos(t), G.pos(me), me.team, t.team) S.hit(me, P + off, 3, 3 * k, { knock = 6 + i * 4, up = i == 3 and 12 or 0, stun = 0.3, fx = item.fx, bag = rec })
+						S.hit(me, P + off, 3.5, 3 * k, { knock = 6 + i * 4, up = i == 3 and 12 or 0, stun = 0.3, fx = item.fx, bag = rec })
 						S.fade(rock, 0.4)
 					end, 2)
 				end

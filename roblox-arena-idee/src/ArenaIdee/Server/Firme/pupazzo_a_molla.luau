@@ -1,4 +1,4 @@
--- PUPAZZO A MOLLA (stella H, trap): le scatole a sorpresa si posano come sempre. In piu' una scatola
+-- PUPAZZO A MOLLA (stella H, trap): prima delle solite scatole a sorpresa arriva una scatola
 -- gigante saltella verso il nemico mentre la manovella gira da sola ("TIN... TIN... TIN..."), e a terra
 -- si accende la corsia. Poi il coperchio salta: "SORPRESA!" e il pagliaccio parte di lato sulla molla
 -- come un pugno, colpisce e confonde. Resta li' a dondolare ridendo ("IH IH IH!") e torna nella scatola.
@@ -19,7 +19,6 @@ return function(G, S)
 			if not (u and u.alive and u.root) then
 				return
 			end
-			S.base(u, item, { pos = spot }, rec.ps)
 			local k = S.mul(item)
 			local sz = math.clamp(item.size or 1, 0.8, 1.5)
 			local c1 = item.colors[1] or Color3.fromRGB(220, 40, 40)
@@ -68,10 +67,6 @@ return function(G, S)
 				nose.CFrame = hc * CFrame.new(0, 0, -0.9 * sz)
 				eyeL.CFrame = hc * CFrame.new(-0.4 * sz, 0.35 * sz, -0.75 * sz)
 				eyeR.CFrame = hc * CFrame.new(0.4 * sz, 0.35 * sz, -0.75 * sz)
-				if math.floor(t * 10) ~= math.floor((t - dt) * 10) then
-					local e3 = S.enemy(u, 80)
-					print("DBGT", string.format("%.2f", t), tostring(G.pos(u)), e3 and tostring(G.pos(e3)) or "nil")
-				end
 				return t < 3.5
 			end, 3.6)
 			S.seq({
@@ -113,7 +108,6 @@ return function(G, S)
 						st.d = d
 					end
 					st.P = P
-					print("DBGL", G.now(), tostring(P), tostring(st.pos), tostring(G.pos(u)))
 					S.warn(P, 3.5 * sz, 0.65, c)
 					local len = (P - st.pos).Magnitude + 3
 					S.part({ size = Vector3.new(2.4 * sz, 0.1, len), color = c, neon = true, transp = 0.55, life = 0.65,
@@ -131,8 +125,6 @@ return function(G, S)
 						st.ext = a
 					end, function()
 						local top = box.Position + UP * (B / 2 - 0.6)
-						local e2 = S.enemy(u, 80)
-						print("DBG", G.now(), tostring(st.P), tostring(top), e2 and tostring(G.pos(e2)) or "nil", tostring(G.pos(u)))
 						local hits = S.sweep(u, top, st.P + UP * 2.2, 3 * sz, 9 * k, { knock = 45, up = 20, fx = item.fx, bag = rec }, {})
 						for i = 1, #hits do
 							S.status(hits[i], "confuse", 1.5)
@@ -141,6 +133,12 @@ return function(G, S)
 						st.wob = 1
 						S.say(head, "IH IH IH!", c1, 0.9)
 					end)
+				end },
+				-- dopo la sorpresa si posano le scatole normali
+				{ 1.9, function()
+					if S.alive(rec) and u.alive then
+						S.base(u, item, { pos = spot }, rec.ps)
+					end
 				end },
 				{ 2.7, function()
 					if not box.Parent then

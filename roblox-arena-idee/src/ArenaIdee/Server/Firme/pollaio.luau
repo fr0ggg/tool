@@ -105,7 +105,7 @@ return function(G, S)
 				S.show("label", P + UP * 7, { tx = "SORPRESA!", c = ROOF, size = 1.3 })
 				S.show("props", P + UP * 2, { mode = "wedge", c = FEATHER, c2 = item.colors[3] or FEATHER, n = 16, r = 6, size = 0.4 })
 				S.say(P + UP * 3, "COCCODE'!!", FEATHER, 0.9)
-				print("DBG", P, G.pos(e), e.alive, S.hit(u, P, 5, 9 * k, { knock = 28, up = 12, fx = item.fx, bag = rec }))
+				S.hit(u, P, 5, 9 * k, { knock = 28, up = 12, fx = item.fx, bag = rec })
 			end },
 			{ 2.4, function()
 				for i = 1, 3 do
