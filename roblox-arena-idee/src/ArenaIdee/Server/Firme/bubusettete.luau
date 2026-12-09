@@ -76,8 +76,8 @@ return function(G, S)
 				h.open = S.ease.back(t)
 			end)
 		end
-		local real = pairs3[3]
-		local M = P + (real.spot - P) * 0.3
+		-- la faccina vera esce dalle mani piu' vicine al nemico (scelte quando si accende il cerchio)
+		local M = P
 		S.seq({
 			{ 0.5, function()
 				open(1)
@@ -85,6 +85,17 @@ return function(G, S)
 				S.show("glyphs", pairs3[1].spot + UP * 3, { tx = "?", c = skin, mode = "rise", n = 3 })
 			end },
 			{ 0.6, function()
+				if e.alive then
+					M = S.ground(G.pos(e))
+				end
+				local best, bd = 3, 1e9
+				for i = 1, 3 do
+					local dd = (pairs3[i].spot - M).Magnitude
+					if dd < bd then
+						best, bd = i, dd
+					end
+				end
+				pairs3[best], pairs3[3] = pairs3[3], pairs3[best]
 				S.warn(M, 4.5 * sz, 0.8, c)
 			end },
 			{ 0.85, function()
