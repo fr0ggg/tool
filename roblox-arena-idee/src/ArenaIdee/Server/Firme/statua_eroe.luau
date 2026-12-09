@@ -64,25 +64,25 @@ return function(G, S)
 				S.say(B0 + UP * 7, "GIOCHIAMO?", GOLD, 0.5)
 				-- tre giri di "UN, DUE, TRE... STELLA!"
 				for i = 1, 3 do
-					local t0 = 0.45 + (i - 1) * 0.7
+					local t0 = 0.4 + (i - 1) * 0.55
 					G.after(t0, function()
 						if not (S.alive(rec) and m.Parent) then
 							return
 						end
 						S.show("label", P + UP * 8, { tx = "UN, DUE, TRE...", c = Color3.new(1, 1, 1), size = 0.8 })
 						if i == 3 then
-							S.warn(P, 3.6, 0.85, c)
+							S.warn(P, 3.6, 0.8, c)
 						end
 						local from = st.pos
 						local to = steps[i]
 						st.yaw, st.lean = 0, 0
-						S.anim(0.35, function(a)
+						S.anim(0.3, function(a)
 							st.pos = from:Lerp(to, a) + UP * (2.5 * math.sin(a * math.pi))
 						end, function()
 							S.fx("thud", { pos = to, r = 1.5 })
 						end)
 					end, "statua passo")
-					G.after(t0 + 0.45, function()
+					G.after(t0 + 0.38, function()
 						if not (S.alive(rec) and m.Parent) then
 							return
 						end
@@ -95,7 +95,7 @@ return function(G, S)
 					end, "statua stella")
 				end
 				-- "PRESO!": spintarella di pietra
-				G.after(2.7, function()
+				G.after(2.3, function()
 					if not (S.alive(rec) and u.alive and m.Parent) then
 						return
 					end
@@ -116,7 +116,7 @@ return function(G, S)
 						end)
 					end)
 				end, "statua preso")
-				G.after(3.4, function()
+				G.after(3.0, function()
 					if not m.Parent then
 						return
 					end

@@ -56,7 +56,7 @@ return function(G, S)
 			st.dia = 0.3 + 2.3 * S.ease.back(a)
 		end)
 		-- la striscia d'avviso
-		S.part({ size = Vector3.new(3.6, 0.1, (B - A).Magnitude + 2), cf = CFrame.lookAt((A + B) / 2 - UP * 1.2, B - UP * 1.2), color = c, neon = true, transp = 0.55, life = 0.75 })
+		S.part({ size = Vector3.new(3.6, 0.1, (B - A).Magnitude + 2), cf = CFrame.lookAt((A + B) / 2 - UP * 1.2, (A + B) / 2 - UP * 1.2 + d), color = c, neon = true, transp = 0.55, life = 0.75 })
 		S.warn(P, 3.5, 0.75, c)
 		local seen = {}
 		S.seq({
