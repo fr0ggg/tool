@@ -77,11 +77,11 @@ return function(G, S)
 				end
 				return
 			end
-			local at = S.ground(G.pos(e)); print("DBG lock", G.now(), at, G.pos(u), e.isFighter, e.item and e.item.id); S.loop(function(dt,t) print("DBG e", t, G.pos(e), G.pos(u)) return t < 1 end, 1.1)
+			local at = S.ground(G.pos(e))
 			local d = G.flatDir(G.pos(u), at)
-			S.warn(at - d * 2.4, 6, 0.75, fxc)
+			S.warn(at - d * 2.4, 6.5, 0.75, fxc)
 			-- crolla: la cima cade per prima, sul nemico; le altre in fila verso di te
-			G.after(0.6, function()
+			G.after(0.5, function()
 				mode = "fall"
 				if not u.alive then
 					return
@@ -95,17 +95,17 @@ return function(G, S)
 							if not (p[1].Parent and u.alive) then
 								return
 							end
-							S.fly(p[1], from, spot + UP * 1.2, 0.3, 3, nil, 1)
-							S.fly(p[2], from, spot + UP * 1.2, 0.3, 3, function()
+							S.fly(p[1], from, spot + UP * 1.2, 0.25, 3, nil, 1)
+							S.fly(p[2], from, spot + UP * 1.2, 0.25, 3, function()
 								if not u.alive then
 									return
 								end
-								S.fx("thud", { pos = spot, r = 2.5 }); print("DBG land", i, G.now(), spot, e.alive and G.pos(e))
+								S.fx("thud", { pos = spot, r = 2.5 })
 								if i == N then
 									S.show("label", at + UP * 5, { tx = "BOING!", c = gold, size = 1.2 })
-									S.hit(u, at, 3.5, 9 * k, { knock = 35, up = 15, fx = item.fx, bag = bag })
+									S.hit(u, at, 4.2, 9 * k, { knock = 35, up = 15, fx = item.fx, bag = bag })
 								else
-									S.hit(u, spot, 2.5, 3 * k, { knock = 8, fx = item.fx, bag = bag })
+									S.hit(u, spot, 3, 3 * k, { knock = 8, fx = item.fx, bag = bag })
 								end
 								S.fade(p[1], 0.5)
 								S.fade(p[2], 0.5)

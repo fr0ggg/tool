@@ -7,6 +7,8 @@ return function(G, S)
 	local PINK = Color3.fromRGB(255, 130, 110)
 
 	local function reverse(me0, t, rec)
+		local b1 = rec.units[1]
+		G.report("GDBG fn", tostring(#rec.units) .. " " .. tostring(b1 and b1.alive) .. " " .. tostring(b1 and b1.model) .. " " .. tostring(me0.model and me0.model.Parent) .. " " .. tostring(me0 == b1))
 		if not (S.alive(rec) and t and t.alive) then
 			return false
 		end

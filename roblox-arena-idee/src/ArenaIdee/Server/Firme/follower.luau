@@ -34,6 +34,11 @@ return function(G, S)
 				S.hold(units[i], 2.8)
 			end
 			S.seq({
+				{ 0.05, function() local n=0 for i=1,#units do if units[i].alive then n=n+1 end end G.report("DBG005", n .. " " .. tostring(S.alive(rec))) end },
+				{ 0.5, function() local n=0 for i=1,#units do if units[i].alive then n=n+1 end end G.report("DBG05", n .. " " .. tostring(S.alive(rec))) end },
+				{ 1.2, function() local n=0 for i=1,#units do if units[i].alive then n=n+1 end end G.report("DBG12", n .. " " .. tostring(S.alive(rec)) .. " exp " .. tostring((rec.expires or 0) - G.now()) .. " hp " .. tostring(units[1].hp)) end },
+				{ 1.4, function() local n=0 for i=1,#units do if units[i].alive then n=n+1 end end G.report("DBG14", n .. " " .. tostring(S.alive(rec)) .. " exp " .. tostring((rec.expires or 0) - G.now()) .. " hp " .. tostring(units[1].hp)) end },
+				{ 1.0, function() local n=0 for i=1,#units do if units[i].alive then n=n+1 end end G.report("DBG10", n .. " " .. tostring(S.alive(rec)) .. " hp " .. tostring(units[1].hp)) end },
 				{ 0.3, function()
 					local src = S.owner(rec) or A
 					local e = S.alive(rec) and S.enemy(src, 50)
@@ -69,7 +74,7 @@ return function(G, S)
 				end },
 				{ 1.6, function()
 					local oo = S.owner(rec)
-					print("DBGF", P, S.alive(rec), oo and oo.alive, A.alive, #units)
+					G.report("DBGF", tostring(P) .. " " .. tostring(S.alive(rec)) .. " " .. tostring(oo and oo.alive) .. " " .. tostring(A.alive) .. " " .. #units)
 					if not (P and S.alive(rec)) then
 						return
 					end
