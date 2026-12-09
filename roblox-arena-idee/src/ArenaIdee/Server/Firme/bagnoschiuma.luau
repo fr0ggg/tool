@@ -17,7 +17,6 @@ return function(G, S)
 			return
 		end
 		local k = S.mul(item)
-		print('DBG start', G.now())
 		local bag = { item = item }
 		local sz = math.clamp(item.size or 1, 0.8, 1.4)
 		local c = G.fxColor(item.fx, item.colors[1] or BLUE)
@@ -53,12 +52,12 @@ return function(G, S)
 		S.say(bottle, "SHAMPOO!", c, 0.6)
 		S.fade(bottle, 0.8)
 		for i = 1, N do
-			G.after(0.3 + i * 0.13, function()
+			G.after(0.25 + i * 0.1, function()
 				if not u.alive then
 					return
 				end
 				local s = (1.8 - i * 0.12) * sz
-				balls[i] = S.part({ shape = "Ball", size = Vector3.new(s, s, s), color = cF, transp = 0.15, mat = "Glass", life = 3.4 - i * 0.13 })
+				balls[i] = S.part({ shape = "Ball", size = Vector3.new(s, s, s), color = cF, transp = 0.15, mat = "Glass", life = 3.2 - i * 0.1 })
 				st.n = i
 			end, "bagnoschiuma bolla")
 		end
@@ -68,20 +67,19 @@ return function(G, S)
 					S.hit(u, P, 3.6, 2 * k, { knock = 0, slow = 2, fx = item.fx, bag = bag })
 				end
 			end },
-			{ 1.3, function()
-				print('DBG 1.3', G.now()); st.wob = 0.18
+			{ 1.0, function()
+				st.wob = 0.18
 				S.say(base + UP * 10, "TRABALLA...", c, 0.8)
-				S.warn(P + d * 1.5, 5.5 * sz, 1.2, c)
+				S.warn(P + d * 1, 5.5 * sz, 1.1, c)
 			end },
-			{ 2.2, function()
-				print('DBG 2.2', G.now()); st.wob = 0
-				S.anim(0.3, function(a)
+			{ 1.8, function()
+				st.wob = 0
+				S.anim(0.25, function(a)
 					st.fall = a * a
 				end)
 			end },
-			{ 2.5, function()
-				local L = P + d * 1.5
-				print('DBG 2.5', u.alive, (G.pos(e) - L).Magnitude, e.alive)
+			{ 2.1, function()
+				local L = P + d * 1
 				S.show("label", L + UP * 6, { tx = "SPLOF!", c = cF, size = 1.4 })
 				S.show("props", L + UP * 2, { mode = "ball", c = cF, c2 = c, n = 12, size = 0.8 })
 				S.show("smoke", L + UP * 1, { c = cF, n = 10 })
@@ -94,7 +92,7 @@ return function(G, S)
 					end
 				end
 			end },
-			{ 3.0, function()
+			{ 2.6, function()
 				st.done = true
 			end },
 		})
