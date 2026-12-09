@@ -104,8 +104,14 @@ L'idea è che **tutto sia divertente ma niente rompa il gioco**. Più è forte, 
 - **I nomi**: tanti sinonimi italiani (anche quelli che scriverebbe un ragazzino: "cagnolino", "bici",
   "tele"), poi quelli inglesi. Non usare nomi troppo generici ("cosa", "oggetto") né parole che sono
   modificatori (gigante, piccolo, fuoco, ghiaccio, oro…: vedi `Modificatori.luau`), a meno che la voce
-  sia proprio quella cosa (es. la voce "fuoco"). Un nome può stare in una voce sola: se il controllo
+  sia proprio quella cosa (es. la voce "fuoco"). Una parola-modificatore usata come nome ("gigante",
+  "acqua", "gomma") porta alla voce solo se è scritta da sola: "spada gigante" resta spada + gigante e
+  "pippo gigante" un'idea misteriosa gigante. Un nome può stare in una voce sola: se il controllo
   dice che è già di un'altra voce, toglilo dalla tua.
+- **Errori di battitura**: il parser corregge un errore fino a 8 lettere e due da 9 in su, solo con la
+  stessa prima lettera e solo tasti vicini (o c/k, s/z, i/y): "pioggia" non diventa "poggio". Se una
+  parola comune finisce su una voce sbagliata, la cura è darle un nome giusto in una voce adatta
+  (o, se non esiste, metterla in `Normalize.NoFuzzy`).
 - **Niente marchi né personaggi protetti** (niente nomi di prodotti, giochi, film, supereroi famosi):
   solo cose generiche ("supereroe", "robot gigante", "idraulico").
 

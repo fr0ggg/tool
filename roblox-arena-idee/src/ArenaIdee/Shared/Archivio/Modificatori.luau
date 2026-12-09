@@ -18,7 +18,7 @@
 return {
 	-- grandezza
 	{ id = "gigante", n = "gigante,enorme,colossale,gigantesco,maxi,mega,grandissimo,grosso,grande,immenso|giant,huge,big,mega,colossal,enormous,large,massive", a = "gigante", size = 2.4, dmg = 1.6, cd = 1.5, speed = 0.8, hp = 1.8 },
-	{ id = "titanico", n = "titanico,titanica,mostruoso,smisurato|titanic,titan,gargantuan", a = "titanico", size = 3.6, dmg = 2.2, cd = 2.2, speed = 0.65, hp = 2.6 },
+	{ id = "titanico", n = "titanico,titanica,titano,mostruoso,smisurato|titanic,titan,gargantuan", a = "titanico", size = 3.6, dmg = 2.2, cd = 2.2, speed = 0.65, hp = 2.6 },
 	{ id = "mini", n = "mini,piccolo,piccolissimo,minuscolo,micro,tascabile,nano|mini,small,tiny,little,micro,pocket", a = "mini", size = 0.45, dmg = 0.6, cd = 0.5, speed = 1.3, hp = 0.6, count = 1 },
 	-- elementi
 	{ id = "fuoco", n = "fuoco,infuocato,fiammeggiante,ardente,rovente,bollente,fiamme,fiamma|fire,flaming,burning,blazing,hot,flame", a = "di fuoco", fx = "fire", tint = "fuoco", mat = "Neon", glow = true },

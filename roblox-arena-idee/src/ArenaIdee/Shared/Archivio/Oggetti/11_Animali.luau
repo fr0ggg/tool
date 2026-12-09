@@ -106,7 +106,7 @@ return {
 		{ id = "dodo", n = "dodo,dodi|dodo", k = "summon", m = "bird:dodo", c = "grigio,giallo", d = 5, cd = 12, x = { atk = "bite", count = 3, hp = 30, speed = 14, life = 18 }, desc = "Goffi e un po' tonti, ma sono tanti" },
 
 		-- ============================================================ RETTILI E ANFIBI
-		{ id = "coccodrillo", n = "coccodrillo,coccodrilli,cocco|crocodile,croc", k = "trap", m = "reptile:crocodile", c = "squame,verde_scuro", d = 40, cd = 8, x = { mode = "snare", life = 25 }, desc = "Si nasconde e azzanna chi passa" },
+		{ id = "coccodrillo", n = "coccodrillo,coccodrilli|crocodile,croc", k = "trap", m = "reptile:crocodile", c = "squame,verde_scuro", d = 40, cd = 8, x = { mode = "snare", life = 25 }, desc = "Si nasconde e azzanna chi passa" },
 		{ id = "alligatore", n = "alligatore,alligatori,caimano|alligator,gator,caiman", k = "summon", m = "reptile:crocodile", c = "verde_scuro,oliva", d = 24, cd = 25, x = { atk = "bite", hp = 280, speed = 16, life = 25 } },
 		{ id = "serpente", n = "serpente,serpentello,biscia,serpe,rettile|snake,serpent,grass snake", k = "summon", m = "snake:snake", c = "verde,giallo", d = 8, cd = 12, fx = "poison", x = { atk = "bite", hp = 60, speed = 20, life = 20 } },
 		{ id = "cobra", n = "cobra,cobra sputatore,naja|cobra,king cobra,spitting cobra", k = "shoot", m = "snake:cobra", c = "marrone,ocra", d = 8, cd = 0.9, fx = "poison,dark", x = { proj = "goo", speed = 90 }, desc = "Sputa veleno negli occhi" },

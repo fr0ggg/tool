@@ -11,7 +11,8 @@
 	  2) "ulti"/"ultimate" davanti = vuole cambiare l'ultimate
 	  3) cerca lo schema ("pioggia di", "esercito di"...) se c'e' anche un oggetto
 	  4) cerca l'oggetto: frase piu' lunga possibile, prima uguale, poi al singolare, poi "simile"
-	     (errori di battitura); se una parola e' sia oggetto sia modificatore ("fuoco") vince l'altra
+	     (errori di battitura: stessa prima lettera, un errore fino a 8 lettere, due da 9, tasti vicini);
+	     se una parola e' sia oggetto sia modificatore ("fuoco") vince l'altra
 	  5) le parole che restano diventano modificatori (gigante, di fuoco, doppio...) o numeri
 	  6) se non trova niente: idea misteriosa (oggetto inventato, sempre uguale per la stessa parola)
 ]]
@@ -116,6 +117,22 @@ function Parser.lookup(kind, words, allowFuzzy)
 			end
 		end
 	end
+	-- i modificatori sono scritti al maschile: "magica", "velenose", "magiche" -> "magico", "velenoso"
+	if kind == "mod" and #words == 1 and #key >= 4 then
+		local stem = nil
+		local tail3 = string.sub(key, -3)
+		if tail3 == "che" or tail3 == "ghe" then
+			stem = string.sub(key, 1, -3)
+		elseif string.sub(key, -1) == "a" or string.sub(key, -1) == "e" then
+			stem = string.sub(key, 1, -2)
+		end
+		if stem then
+			e = index[stem .. "o"]
+			if e then
+				return e, 2
+			end
+		end
+	end
 	if allowFuzzy and #key >= 4 then
 		e = fuzzy(kind, key)
 		if e then
@@ -163,8 +180,10 @@ local function findBest(tokens, kinds)
 					if q == 1 and n >= 2 then
 						score = score - (n - 1) * 8
 					end
+					-- una parola che e' anche modificatore perde contro qualunque altro nome,
+					-- anche solo "simile" ("dargo gigante" e' un drago gigante)
 					if n == 1 and isModWord(words[1]) then
-						score = score - 5
+						score = score - 7
 					end
 					-- a parita' vince la prima parola (in italiano il nome viene prima)
 					score = score - i * 0.01
@@ -297,6 +316,17 @@ function Parser.parse(text)
 		kinds[2] = { kind = "ult", bonus = 2 }
 	end
 	local best = findBest(tokens, kinds)
+	-- una parola che e' anche modificatore ("gigante", "acqua") diventa la sua voce solo se nella
+	-- frase non c'e' altro da capire: "pippo gigante" resta un'idea misteriosa gigante
+	if best and best.n == 1 and isModWord(tokens[best.i]) then
+		for k = 1, #tokens do
+			local w = tokens[k]
+			if k ~= best.i and not Normalize.Numbers[w] and not Parser.lookup("mod", { w }, true) then
+				best = nil
+				break
+			end
+		end
+	end
 	if not result.ult then
 		-- "tsunami" anche senza "ulti" diventa l'ultimate; e un'ultimate scritta giusta
 		-- vince su un oggetto trovato solo "simile" ("tempo fermo" non e' "tempio")

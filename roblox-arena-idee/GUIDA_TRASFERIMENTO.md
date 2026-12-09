@@ -134,7 +134,7 @@ Un interprete Lua scritto in JS più una finta API Roblox costruita dalle defini
 - `node check-archivio.js [--file "<categoria>"] [--stats]` → controlla tutto l'archivio (doppioni,
   parametri, ricette esistenti). Deve finire con "OK: nessun errore."
 - `node parse.js "drago di fuoco" "tre bombe"` → mostra cosa capisce il parser.
-  `node parse.js --cases parser-cases.txt` → 70 casi di prova.
+  `node parse.js --cases parser-cases.txt` → 99 casi di prova.
 - `node play.js casa drago --server` → fa girare il vero codice del server (e del client senza
   `--server`) su quelle parole contro nemici finti e conta danni, effetti ed errori.
   `node play.js --all [--cat "<categoria>"] --seconds 1 --server` → prova tutte le voci.
