@@ -12,6 +12,7 @@ return function(G, S)
 			return false
 		end
 		rec.contaBusy = G.now() + 3.2
+		print("DBG conta", G.now())
 		local item = rec.item
 		local k = S.mul(item)
 		local c = G.fxColor(item.fx, item.colors[2] or CREAM)
@@ -58,6 +59,7 @@ return function(G, S)
 				S.fade(pads[i], 0.3)
 			end
 			S.fade(bulb, 0.3)
+			print("DBG fine", S.alive(rec), me.alive)
 			if not (S.alive(rec) and me.alive) then
 				return
 			end
