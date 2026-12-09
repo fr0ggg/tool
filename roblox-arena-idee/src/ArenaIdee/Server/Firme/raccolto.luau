@@ -87,7 +87,7 @@ return function(G, S)
 					st.len = 0.5 + (full - 0.5) * a
 					local now = A + dirZ * st.len
 					if a > 0.3 and u.alive then
-						S.sweep(u, last + UP * 1.5, now + UP * 1.5, 1.6, 7 * k, { knock = 18, stun = 0.5, fx = item.fx, bag = bag }, seen)
+						S.sweep(u, last + UP * 1.5, now + UP * 1.5, 1.6, 7 * k, { knock = 8, stun = 0.5, fx = item.fx, bag = bag }, seen)
 					end
 					last = now
 				end, function()
@@ -95,7 +95,7 @@ return function(G, S)
 				end)
 			end },
 			{ 1.75, function()
-				S.warn(P, 4, 0.65, c)
+				S.warn(P, 5, 0.65, c)
 				S.anim(0.3, function(a)
 					st.bloom = 0.15 + 0.85 * S.ease.back(a)
 				end)
@@ -114,7 +114,7 @@ return function(G, S)
 				S.show("label", P + UP * 6, { tx = "PRIMO PREMIO!", c = RIBBON, size = 1.3 })
 				S.show("confetti", P + UP * 2, { c = cF, c2 = RIBBON, n = 24, r = 5 })
 				S.fx("pop", { c = cF, pos = P + UP, r = 4 })
-				S.hit(u, P, 4, 8 * k, { knock = 10, up = 30, fx = item.fx, bag = bag })
+				S.hit(u, P, 5, 8 * k, { knock = 10, up = 30, fx = item.fx, bag = bag })
 			end },
 			{ 2.9, function()
 				S.fade(zuc, 0.3)

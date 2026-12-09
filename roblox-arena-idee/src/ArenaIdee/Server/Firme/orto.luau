@@ -48,7 +48,8 @@ return function(G, S)
 				crops[i].CFrame = cf * CFrame.new(0, h, 0) * CFrame.Angles(st.pop * 6, 0, 0)
 				tops[i].CFrame = cf * CFrame.new(0, h + CROPS[i].s * 0.5 + 0.3, 0)
 			end
-			return S.alive(rec)
+			-- la scena dura L secondi anche se le verdure cadono prima
+			return u.alive
 		end, L)
 		S.anim(0.3, function(a)
 			st.y = -0.6 * (1 - a)
@@ -57,7 +58,7 @@ return function(G, S)
 		S.warn(P, 4.2, 1.6, c)
 		for j = 1, 3 do
 			G.after(0.35 + j * 0.4, function()
-				if not (S.alive(rec) and u.alive) then
+				if not (u.alive and ring.Parent) then
 					return
 				end
 				local r0 = st.rot
@@ -76,7 +77,7 @@ return function(G, S)
 			S.warn(P, 4.4, 0.6, c)
 		end, "orto avviso")
 		G.after(2.1, function()
-			if not (S.alive(rec) and u.alive) then
+			if not (u.alive and ring.Parent) then
 				return
 			end
 			S.show("label", P + UP * 6, { tx = "RACCOLTO!", c = LEAF, size = 1.3 })
