@@ -1,13 +1,14 @@
 -- LUNA NUOVA (stella P, buff): diventi invisibile e veloce come sempre. In piu' accanto al nemico cade dal
 -- cielo un pacco con il fiocco: "CONSEGNA: UNA LUNA NUOVA DI ZECCA!". Il coperchio si apre... ed e' vuoto?
--- No: la luna nuova non si vede! Si vede solo il cartellino del prezzo che esce, sale e dondola sopra il
--- nemico appeso al niente: "C'E', MA NON SI VEDE!" (il cerchio e' l'avviso). "TONK!": la luna invisibile gli
--- cade in testa e per un attimo se ne vede il contorno. Poi rimbalza dritta nel pacco: "RESO GRATUITO!".
+-- No: la luna nuova non si vede! Si vede solo il FIOCCO REGALO che ha in testa: esce, sale e dondola
+-- a mezz'aria sopra il nemico, "C'E', MA NON SI VEDE!" (il cerchio e' l'avviso). "TONK!": la luna invisibile gli
+-- cade in testa e per un attimo se ne vede il contorno. Poi rimbalza dritta nel pacco: "RITORNO AL MITTENTE!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local BOX = Color3.fromRGB(70, 70, 95)
 	local RIBBON = Color3.fromRGB(230, 200, 90)
 	local TAG = Color3.fromRGB(250, 250, 240)
+	local BOW = Color3.fromRGB(240, 90, 150)
 	local GHOST = Color3.fromRGB(170, 180, 210)
 
 	local function deliver(ps, item)
@@ -32,9 +33,11 @@ return function(G, S)
 		local band = S.part({ size = Vector3.new(4.1, 4.1, 0.6), color = RIBBON, life = L })
 		local lid = S.part({ size = Vector3.new(4.3, 0.4, 4.3), color = item.colors[1] or BOX, life = L })
 		local moon = S.part({ shape = "Ball", size = Vector3.new(R, R, R), color = GHOST, transp = 1, life = L })
-		local string_ = S.part({ size = Vector3.new(0.08, 1.5, 0.08), color = TAG, life = L })
-		local tag = S.part({ size = Vector3.new(1.6, 1, 0.12), color = TAG, life = L })
-		local all = { box, band, lid, moon, string_, tag }
+		-- il fiocco regalo sulla testa della luna invisibile: nodo e due asole
+		local knot = S.part({ shape = "Ball", size = Vector3.new(0.7, 0.7, 0.7), color = BOW, life = L })
+		local loopL = S.part({ shape = "Ball", size = Vector3.new(1.6, 1, 0.5), color = BOW, life = L })
+		local loopR = S.part({ shape = "Ball", size = Vector3.new(1.6, 1, 0.5), color = BOW, life = L })
+		local all = { box, band, lid, moon, knot, loopL, loopR }
 		-- by = altezza del pacco, lid = coperchio (0 chiuso, 1 aperto), mp = luna invisibile
 		local st = { by = 18, lid = 0, mp = B + UP * 2 }
 		S.loop(function(dt, t)
@@ -48,8 +51,10 @@ return function(G, S)
 			lid.CFrame = CFrame.lookAt(hinge, hinge - d) * CFrame.Angles(st.lid * 1.9, 0, 0) * CFrame.new(0, 0, -2.15)
 			moon.CFrame = CFrame.new(st.mp)
 			local top = st.mp + UP * (R / 2)
-			string_.CFrame = CFrame.new(top + UP * 0.75)
-			tag.CFrame = CFrame.lookAt(top + UP * 1.9, top + UP * 1.9 - d) * CFrame.Angles(0, 0, math.sin(t * 5) * 0.3)
+			local bc0 = CFrame.lookAt(top + UP * 0.35, top + UP * 0.35 - d) * CFrame.Angles(0, 0, math.sin(t * 5) * 0.3)
+			knot.CFrame = bc0
+			loopL.CFrame = bc0 * CFrame.new(-0.9, 0.2, 0) * CFrame.Angles(0, 0, 0.4)
+			loopR.CFrame = bc0 * CFrame.new(0.9, 0.2, 0) * CFrame.Angles(0, 0, -0.4)
 			return u.alive
 		end, L)
 		S.anim(0.35, function(a)
@@ -100,7 +105,7 @@ return function(G, S)
 					S.anim(0.2, function(a)
 						st.lid = 1 - a
 					end)
-					S.show("label", B + UP * 6, { tx = "RESO GRATUITO!", c = RIBBON, size = 1 })
+					S.show("label", B + UP * 6, { tx = "RITORNO AL MITTENTE!", c = RIBBON, size = 1 })
 				end)
 			end },
 			{ 3.1, function()

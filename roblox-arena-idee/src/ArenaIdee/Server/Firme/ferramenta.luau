@@ -70,23 +70,23 @@ return function(G, S)
 					st.y = 18 - (18 - H) * S.ease.out(a)
 				end)
 				S.say(P + UP * (H + 4), "COLORE SU MISURA!", cR, 0.8)
-				S.warn(P, 3.5, 0.9, paint)
+				S.warn(P, 3.5, 0.75, paint)
 				S.seq({
-					{ 0.4, function()
-						S.anim(1.2, function(a)
+					{ 0.35, function()
+						S.anim(0.95, function(a)
 							st.amp = 0.08 + 0.45 * a
 						end)
 						S.show("label", P + UP * (H + 2.5), { tx = "BRRRRRR!", c = cS, size = 0.9 })
 					end },
-					{ 0.9, function()
+					{ 0.75, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
 						S.show("props", P + UP * 3, { mode = "ball", c = paint, n = 6, size = 0.3 })
-						print("DBG0", P, e and G.pos(e), G.now()); S.hit(u, P, 3.5, 3 * k, { knock = 0, slow = 1, fx = item.fx, bag = rec })
-						S.warn(P, 3.5, 0.7, paint)
+						S.hit(u, P, 3.5, 3 * k, { knock = 0, slow = 1, fx = item.fx, bag = rec })
+						S.warn(P, 3.5, 0.55, paint)
 					end },
-					{ 1.6, function()
+					{ 1.3, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -97,7 +97,6 @@ return function(G, S)
 						S.show("label", P + UP * (H + 3), { tx = "TAPP!", c = cR, size = 1 })
 						S.show("props", P + UP * (H - 1), { mode = "ball", c = paint, n = 16, size = 0.5 })
 						S.fx("geyser", { c = paint, pos = P, r = 3 })
-						local ee = S.enemy(u, 80); print("DBG", P, ee and G.pos(ee), G.pos(u), G.now())
 						local n, list = S.hit(u, P, 3.5, 8 * k, { knock = 4, slow = 2.5, fx = item.fx, bag = rec })
 						for i = 1, #list do
 							S.status(list[i].u, "glue", 1)
@@ -105,16 +104,16 @@ return function(G, S)
 						end
 						S.part({ shape = "Cylinder", size = Vector3.new(0.12, 6, 6), color = paint, cf = CFrame.new(P + UP * 0.07) * CFrame.Angles(0, 0, math.pi / 2), life = 2.2 })
 					end },
-					{ 2.2, function()
+					{ 1.8, function()
 						S.warn(P, 4, 0.65, paint)
 						S.say(P + UP * (H + 4), "UNA MANO DI FINITURA!", cR, 0.6)
 					end },
-					{ 2.4, function()
+					{ 2.0, function()
 						st.can = false
 						S.fly(can, can.Position, P + UP * 2, 0.45, 2, nil, 3)
 						S.fly(band, band.Position, P + UP * 2, 0.45, 2, nil, 3)
 					end },
-					{ 2.85, function()
+					{ 2.45, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end

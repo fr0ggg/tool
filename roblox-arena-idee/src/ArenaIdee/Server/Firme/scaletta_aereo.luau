@@ -26,7 +26,7 @@ return function(G, S)
 			local cG = item.colors[2] or GREY
 			local c = G.fxColor(item.fx, PINK)
 			local L = 4
-			G.after(0.2, function()
+			G.after(0.25, function()
 				if not (S.alive(rec) and u.alive) then
 					return
 				end
@@ -34,6 +34,7 @@ return function(G, S)
 				local P = S.ground(e and G.pos(e) or S.front(u, 14))
 				local d = G.flatDir(G.pos(u), P)
 				local st = { back = 16, door = 0, ride = nil, wave = 0 }
+				local Q = P
 				-- la rampa (cuneo) scende verso il nemico: la parte alta e' dietro di lui
 				local ramp = S.part({ shape = "Wedge", size = Vector3.new(4, 6, 9), color = cW, mat = "Metal", life = L })
 				local deck = S.part({ size = Vector3.new(4, 0.5, 3), color = cW, mat = "Metal", life = L })
@@ -87,7 +88,9 @@ return function(G, S)
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.warn(P, 3.6, 1.05, c)
+						Q = S.ground(e and e.alive and G.pos(e) or P)
+						print("DBG0", tostring(P), tostring(e and G.pos(e)), tostring(G.pos(u)))
+						S.warn(Q, 3.6, 1.05, c)
 						S.say(bagp, "WHEEE!", c, 0.6)
 						-- scivola sul corrimano, dall'alto in basso
 						local top = P + d * 11.2 + UP * 9
@@ -100,7 +103,7 @@ return function(G, S)
 							-- salto finale ad arco sulla testa del nemico
 							local from = low + side * 1.8
 							S.anim(0.4, function(a)
-								local pos = from:Lerp(P + UP * 4, a) + UP * (5 * 4 * a * (1 - a))
+								local pos = from:Lerp(Q + UP * 4, a) + UP * (5 * 4 * a * (1 - a))
 								st.ride = CFrame.new(pos) * CFrame.Angles(a * 6.3, 0, 0)
 							end)
 						end)
@@ -109,12 +112,13 @@ return function(G, S)
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.show("label", P + UP * 8, { tx = "AUTOGRAFO!", c = c, size = 1.3 })
-						S.fx("thud", { pos = P, r = 3.5 })
-						S.hit(u, P, 3.6, 11 * k, { knock = 20, up = 10, stun = 0.7, fx = item.fx, bag = rec })
-						S.show("flash", P, { c = Color3.new(1, 1, 1), r = 10 })
-						S.show("sparkle", P + UP * 4, { c = Color3.new(1, 1, 1), n = 10 })
-						S.show("confetti", P + UP * 4, { c = c, c2 = cW, n = 12 })
+						S.show("label", Q + UP * 8, { tx = "AUTOGRAFO!", c = c, size = 1.3 })
+						S.fx("thud", { pos = Q, r = 3.5 })
+						do local ee = S.enemy(u, 80); print("DBG", tostring(Q), tostring(ee and G.pos(ee)), tostring(G.pos(u)), S.alive(rec)) end
+						S.hit(u, Q, 3.6, 11 * k, { knock = 20, up = 10, stun = 0.7, fx = item.fx, bag = rec })
+						S.show("flash", Q, { c = Color3.new(1, 1, 1), r = 10 })
+						S.show("sparkle", Q + UP * 4, { c = Color3.new(1, 1, 1), n = 10 })
+						S.show("confetti", Q + UP * 4, { c = c, c2 = cW, n = 12 })
 					end },
 					{ 2.7, function()
 						local from = st.ride and st.ride.Position or P + UP * 4

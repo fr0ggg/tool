@@ -81,17 +81,17 @@ return function(G, S)
 			end, "nuvola scende")
 		end
 		S.say(A + UP * 6, "CIAO CIAO, CI VEDIAMO IN AUTUNNO!", WHITE, 0.9)
-		G.after(0.45, function()
+		G.after(0.35, function()
 			local mid = A:Lerp(B, 0.5) + UP * 0.08
 			local len = (B - A).Magnitude
 			S.part({ size = Vector3.new(3.4, 0.1, len), cf = CFrame.lookAt(mid, mid + d), color = c, neon = true, transp = 0.65, life = 2.2 })
 			S.warn(P, 3, 0.8, c)
 		end, "nuvole avviso")
 		for i = 1, N do
-			G.after(1.05 + (i - 1) * 0.28, function()
+			G.after(0.8 + (i - 1) * 0.22, function()
 				local cl = clouds[i]
 				cl.walk = true
-				S.anim(1.5, function(a)
+				S.anim(1.2, function(a)
 					cl.a = a
 				end, function()
 					cl.walk = false
@@ -103,17 +103,17 @@ return function(G, S)
 				end)
 			end, "nuvola cammina")
 		end
-		G.after(1.6, function()
+		G.after(1.2, function()
 			S.say(P + UP * 6, "PERMESSO! SCUSI!", WHITE, 0.8)
 		end, "nuvole permesso")
-		G.after(1.9, function()
+		G.after(1.45, function()
 			if not (u.alive and e.alive) then
 				return
 			end
 			P = S.ground(G.pos(e))
 			S.warn(P, 3.5, 0.7, c)
 		end, "valigia avviso")
-		G.after(2.25, function()
+		G.after(1.8, function()
 			local cl = clouds[N]
 			if not (u.alive and cl[3].Parent) then
 				return
@@ -129,7 +129,7 @@ return function(G, S)
 				S.hit(u, P, 3.5, 6 * k, { knock = 10, stun = 0.6, fx = item.fx, bag = bag })
 			end)
 		end, "valigia")
-		G.after(2.9, function()
+		G.after(2.5, function()
 			if sun.Parent then
 				S.say(sun, "BUONGIORNO!", cS, 0.8)
 				S.show("sparkle", sun, { c = cS, n = 8 })

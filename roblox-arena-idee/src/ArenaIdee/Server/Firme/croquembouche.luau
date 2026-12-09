@@ -72,13 +72,13 @@ return function(G, S)
 					return
 				end
 				local e = S.enemy(u, 55)
-				local P = S.ground(e and G.pos(e) or (G.pos(u) + dir * 14)); print("CROQ", e and "e" or "none", P, G.pos(u))
+				local P = S.ground(e and G.pos(e) or (G.pos(u) + dir * 14))
 				-- quattro bigne' dalla cima: 3 attorno al nemico, l'ultimo dritto su di lui
 				local spots = { P + side * 3, P - side * 3, P + dir * 3, P }
 				for n = 1, 4 do
 					local q = puffs[#puffs - n + 1]
 					local to = spots[n]
-					G.after(0.15 + (n - 1) * 0.25, function()
+					G.after(0.1 + (n - 1) * 0.2, function()
 						if not (S.alive(rec) and q.p.Parent) then
 							return
 						end
@@ -96,9 +96,13 @@ return function(G, S)
 					end, "croquembouche bigne")
 				end
 				S.seq({
-					{ 1.25, function()
+					{ 1.0, function()
 						if not S.alive(rec) then
 							return
+						end
+						-- la gabbia va dove il nemico e' adesso (poi resta ferma: avviso e colpo nello stesso punto)
+						if e and e.alive then
+							P = S.ground(G.pos(e))
 						end
 						st.cage = P
 						st.cageS = 0.3
@@ -108,32 +112,32 @@ return function(G, S)
 						S.warn(P, 3.5, 0.6, c)
 						S.say(P + UP * 8, "GABBIA DI ZUCCHERO!", cK, 0.8)
 					end },
-					{ 1.85, function()
+					{ 1.6, function()
 						if S.alive(rec) and u.alive then
 							S.hit(u, P, 3.5, 3 * k, { knock = 0, stun = 1.2, fx = item.fx, bag = rec })
-							S.warn(P, 4.5, 0.9, c)
+							S.warn(P, 4.5, 0.75, c)
 						end
 					end },
-					{ 2.75, function()
+					{ 2.35, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
 						S.show("label", P + UP * 7, { tx = "CROC!", c = cK, size = 1.5 })
 						S.show("sparkle", P + UP * 3, { c = cK, n = 14 })
 						S.show("props", P + UP * 3, { mode = "wedge", c = cK, n = 10, size = 0.4 })
-						print("CROQFIN", G.pos(e or u)); S.hit(u, P, 4.5, 8 * k, { knock = 16, up = 8, fx = item.fx, bag = rec })
+						S.hit(u, P, 4.5, 8 * k, { knock = 16, up = 8, fx = item.fx, bag = rec })
 						for i = 1, 3 do
 							S.fade(rings[i], 0.2)
 						end
 					end },
-					{ 3.3, function()
+					{ 2.9, function()
 						for i = 1, #puffs do
 							if not puffs[i].gone then
 								S.fade(puffs[i].p, 0.4)
 							end
 						end
 					end },
-					{ 3.8, function()
+					{ 3.5, function()
 						st.on = false
 					end },
 				})

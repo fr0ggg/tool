@@ -1,8 +1,8 @@
--- LUNA BLU (stella P, aura): i nemici vicini perdono monete come sempre. In piu' accanto al nemico spunta un
+-- LUNA BLU (stella P, aura): l'aura della luna blu resta come sempre. In piu' accanto al nemico spunta un
 -- CALENDARIO da strappare gigante: "UNA VOLTA OGNI... QUANDO?". I fogli si strappano da soli a tutta
 -- velocita', "GEN! FEB! MAR!...", e gli volano addosso come una bufera di carta (il cerchio e' l'avviso).
 -- Finalmente il calendario si ferma su un foglio tutto blu: "OGGI: LUNA BLU!". Dal foglio salta fuori una
--- grossa luna azzurra, felicissima, e gli piomba in testa: "RARISSIMA!", con una pioggia di monetine.
+-- grossa luna azzurra, felicissima, e gli piomba in testa: "RARISSIMA!", in uno scoppio di stelline blu.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local BLUE = Color3.fromRGB(80, 140, 255)
@@ -89,7 +89,8 @@ return function(G, S)
 					return
 				end
 				S.show("label", P + UP * 7, { tx = "RARISSIMA!", c = cB, size = 1.4 })
-				S.fx("coins", { pos = P + UP * 2 })
+				S.show("sparkle", P + UP * 2, { c = cB, n = 12 })
+				S.show("confetti", P + UP * 4, { c = cB, c2 = SKY, n = 12 })
 				S.shake(P, 0.4)
 				S.hit(u, P, 4.5, 10 * k, { knock = 14, up = 8, fx = item.fx, bag = bag })
 			end },

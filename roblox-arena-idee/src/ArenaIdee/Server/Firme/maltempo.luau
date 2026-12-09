@@ -87,33 +87,39 @@ return function(G, S)
 				S.say(H + UP * 6, word, col, 0.5)
 			end, "maltempo giro")
 		end
-		G.after(0.35, function()
+		G.after(0.3, function()
 			S.say(H + UP * 6, "BEL TEMPO!", SUN, 0.5)
 		end, "maltempo sole")
-		turn(0.75, "MALTEMPO!", cW, 0.25)
-		turn(1.1, "BEL...", SUN, 0.15)
-		turn(1.3, "MAL...", cW, 0.12)
-		G.after(1.0, function()
-			S.warn(P, 4.5, 0.85, c)
+		turn(0.55, "MALTEMPO!", cW, 0.2)
+		turn(0.8, "BEL...", SUN, 0.12)
+		turn(0.95, "MAL...", cW, 0.1)
+		G.after(0.8, function()
+			if e.alive then
+				P = S.ground(G.pos(e))
+			end
+			S.warn(P, 4.5, 0.65, c)
 			S.show("label", H + UP * 8, { tx = "DECIDITI!", c = SUN, size = 1 })
 			local r0 = st.rot
-			S.anim(0.8, function(a)
+			S.anim(0.65, function(a)
 				st.rot = r0 + a * a * 9
 			end)
 		end, "maltempo decidi")
-		G.after(1.85, function()
+		G.after(1.5, function()
 			if not u.alive then
 				return
 			end
 			S.show("props", H + UP * 2, { mode = "ball", c = cW, c2 = Color3.fromRGB(200, 230, 255), n = 10, size = 0.4 })
 			S.hit(u, P, 4.5, 4 * k, { knock = 10, slow = 1.5, fx = item.fx, bag = bag })
-			S.anim(0.5, function(a)
+			if e.alive then
+				P = S.ground(G.pos(e))
+			end
+			S.anim(0.45, function(a)
 				st.cl = S.ease.inOut(a)
 				st.big = 1 + a * 0.8
 			end)
-			S.warn(P, 4, 0.8, c)
+			S.warn(P, 4, 0.65, c)
 		end, "maltempo schizzi")
-		G.after(2.65, function()
+		G.after(2.15, function()
 			if not u.alive then
 				return
 			end
@@ -123,7 +129,7 @@ return function(G, S)
 			S.hit(u, P, 4, 9 * k, { knock = 12, slow = 2, fx = item.fx, bag = bag })
 			S.say(figs[2][2], "TE L'AVEVO DETTO.", cW, 0.8)
 		end, "maltempo scroscio")
-		G.after(3.3, function()
+		G.after(2.8, function()
 			for i = 1, 3 do
 				S.fade(cloud[i], 0.4)
 			end

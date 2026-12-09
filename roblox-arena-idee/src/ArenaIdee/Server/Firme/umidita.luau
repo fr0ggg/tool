@@ -71,18 +71,21 @@ return function(G, S)
 				S.show("label", P + UP * (12 + amp * 0.3), { tx = word, c = CAP, size = 0.8 })
 			end, "saliera scossa")
 		end
-		shake(0.5, 1.5, "TOC!")
-		shake(0.8, 1.5, "TOC!")
-		G.after(1.05, function()
+		shake(0.4, 1.5, "TOC!")
+		shake(0.62, 1.5, "TOC!")
+		G.after(0.85, function()
 			S.say(P + UP * 13, "SI E' INTASATA!", cD, 0.7)
-			S.anim(0.9, function(a)
+			S.anim(0.8, function(a)
 				st.drip = a
 			end)
-			S.warn(P, 4, 1.0, c)
+			if e.alive then
+				P = S.ground(G.pos(e))
+			end
+			S.warn(P, 4, 0.9, c)
 		end, "saliera intasata")
-		shake(1.4, 3, "TOC!!")
-		shake(1.75, 3.5, "TOC!!!")
-		G.after(2.05, function()
+		shake(1.05, 3, "TOC!!")
+		shake(1.3, 3.5, "TOC!!!")
+		G.after(1.55, function()
 			if not (u.alive and salt.Parent) then
 				return
 			end
@@ -104,7 +107,7 @@ return function(G, S)
 				S.fade(lump, 0.8)
 			end)
 		end, "saliera plof")
-		G.after(2.6, function()
+		G.after(2.1, function()
 			S.say(P + UP * 12, "ECCO, ORA SI'.", cG, 0.6)
 			S.anim(0.5, function(a)
 				st.y = a * 16

@@ -56,13 +56,14 @@ return function(G, S)
 					end
 				end
 				-- grow = bracci, twig = rametti, flat = 0 in piedi / 1 piatto, y = altezza, spin = giro
-				local st = { grow = 0, twig = 0, flat = 0, y = 9, spin = 0 }
+				local st = { grow = 0, twig = 0, flat = 0, y = 9, spin = 0, C = P }
 				S.loop(function(dt, t)
 					if not hub.Parent then
 						return false
 					end
 					st.spin = st.spin + dt * (1.2 + st.flat * 3)
-					local C = P + UP * (st.y + 1)
+					st.C = st.C:Lerp(P, math.min(1, dt * 8))
+					local C = st.C + UP * (st.y + 1)
 					local base = CFrame.lookAt(C, C + face) * CFrame.Angles(-st.flat * math.pi / 2, 0, 0) * CFrame.Angles(0, 0, st.spin)
 					hub.CFrame = base
 					local R = 3.6 * sz * st.grow
@@ -93,20 +94,23 @@ return function(G, S)
 						S.say(P + UP * 14, "CRIC... CRIC...", cW, 0.5)
 						S.show("sparkle", P + UP * 10, { c = cW, n = 8 })
 					end },
-					{ 1.05, function()
+					{ 0.95, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						if e and e.alive then
-							P = S.ground(G.pos(e))
-						end
 						S.show("label", P + UP * 14, { tx = "UNICO AL MONDO!", c = c, size = 1.1 })
-						S.warn(P, 4.5 * sz, 0.85, c)
 						S.anim(0.4, function(a)
 							st.flat = S.ease.inOut(a)
 						end)
 					end },
-					{ 1.7, function()
+					{ 1.1, function()
+						-- mira bloccata qui: da ora il cerchio resta fermo fino al colpo
+						if e and e.alive then
+							P = S.ground(G.pos(e))
+						end
+						S.warn(P, 4.5 * sz, 0.65, c)
+					end },
+					{ 1.55, function()
 						S.anim(0.2, function(a)
 							st.y = 9 * (1 - a * a) + 0.2 * a
 						end, function()
