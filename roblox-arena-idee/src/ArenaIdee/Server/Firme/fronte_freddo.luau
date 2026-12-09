@@ -48,6 +48,7 @@ return function(G, S)
 				local merc = S.part({ size = Vector3.new(0.3, 3, 0.3), color = MERC, neon = true, life = L })
 				local st = { x = -6, draw = 0, h = 0.3, temp = 1, tilt = 0 }
 				local T = P - d * 6 + side * (W / 2 + 1.5)
+				local Q = P + d * 6
 				S.loop(function(dt, t)
 					if not line.Parent then
 						return false
@@ -96,13 +97,15 @@ return function(G, S)
 								S.sweep(u, O - side * (W / 2), O + side * (W / 2), 1.6, 8 * k, { knock = 14, freeze = 1.0, fx = item.fx, bag = rec }, seen)
 							end
 						end)
-						S.warn(P + d * 6, 5, 0.85, c)
 					end },
-					{ 1.85, function()
+					{ 1.3, function()
+						Q = S.ground((e and e.alive) and G.pos(e) or (P + d * 6))
+						S.warn(Q, 5, 0.6, c)
+					end },
+					{ 1.9, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						local Q = P + d * 6
 						S.show("label", Q + UP * 7, { tx = "CRIC CRAC!", c = c, size = 1.3 })
 						S.anim(0.2, function(a)
 							st.tilt = 1.4 * a
