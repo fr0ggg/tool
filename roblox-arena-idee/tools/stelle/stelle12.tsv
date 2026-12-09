@@ -1,0 +1,201 @@
+tier	id	nome	k	idea
+N	rastrello_foglie	rastrello per foglie	force	-
+N	rullo_prato	rullo da prato	throw	-
+N	irrigatore_oscillante	irrigatore oscillante	strike	-
+N	irrigatore_scomparsa	irrigatore a scomparsa	strike	-
+N	avvolgitubo	avvolgitubo	shoot	-
+N	lancia_spruzzo	lancia a spruzzo	shoot	-
+N	spruzzino_piante	spruzzino per piante	shoot	-
+N	robot_tosaerba	robot tosaerba	summon	-
+N	aspirafoglie	aspirafoglie	force	-
+N	biotrituratore	biotrituratore	build	-
+N	cisterna_pioggia	cisterna per la pioggia	strike	-
+N	scacciatalpe	scacciatalpe	build	-
+N	cumulo_talpa	cumulo della talpa	trap	-
+N	fenicottero_prato	fenicottero da prato	summon	-
+N	sfera_specchiante	sfera specchiante	shield	-
+N	bagnetto_uccelli	bagnetto per uccelli	summon	-
+N	carpa_koi	carpa koi	summon	-
+N	topiaria	siepe a forma di animale	summon	-
+N	lampioncino_solare	lampioncino solare	build	-
+N	hotel_insetti	hotel per insetti	summon	-
+N	cespuglio_vivente	cespuglio vivente	summon	-
+N	pollice_verde	pollice verde	buff	-
+N	erba_tagliata	erba tagliata	force	-
+N	nepente	nepente	trap	-
+N	drosera	drosera	trap	-
+N	erba_gatta	erba gatta	summon	-
+N	saguaro	saguaro	strike	-
+N	ravanello	ravanello	throw	-
+N	pianta_pomodoro	pianta di pomodori	build	-
+N	narciso	narciso	buff	-
+N	glicine	glicine	trap	-
+N	bulbo_fiore	bulbo da fiore	trap	-
+N	germoglio	germoglio	transform	-
+N	cardo	cardo	throw	-
+N	lappola	lappola	throw	-
+N	nido_uccellini	nido di uccellini	bomb	-
+N	gnomo_pescatore	gnomo pescatore	summon	-
+N	annaffiare	annaffiare	aura	-
+N	zappare	zappare	strike	-
+N	seminare	seminare	strike	-
+N	straccio	straccio	melee	-
+N	canovaccio	canovaccio	melee	-
+N	asciugamano_arrotolato	asciugamano arrotolato	melee	-
+N	spazzola_pavimenti	spazzola da pavimento	melee	-
+N	guanti_di_gomma	guanti di gomma	bomb	-
+N	tergivetro	tergivetro	melee	-
+N	vaporetto	vaporetto	beam	-
+N	carrello_pulizie	carrello delle pulizie	mount	-
+N	lavasciuga	lavasciuga	mount	-
+N	aspirabriciole	aspirabriciole	force	-
+N	aspirapolvere_zaino	aspirapolvere a zaino	move	-
+N	sacchetto_aspirapolvere	sacchetto dell aspirapolvere	bomb	-
+N	batuffolo_polvere	batuffolo di polvere	summon	-
+N	strizzamocio	secchio con strizzatore	trap	-
+N	cera_pavimenti	cera per pavimenti	trap	-
+N	pulizie_di_primavera	pulizie di primavera	buff	-
+N	robot_lavavetri	robot lavavetri	summon	-
+N	aria_compressa	bomboletta d aria compressa	shoot	-
+N	macchina_bolle	macchina delle bolle	build	-
+N	sapone_marsiglia	sapone di marsiglia	throw	-
+N	centrifuga_lavatrice	centrifuga della lavatrice	aura	-
+N	lavatrice_impazzita	lavatrice impazzita	summon	-
+N	mostro_mangiacalzini	mostro mangiacalzini	summon	-
+N	cesto_biancheria	cesto della biancheria	build	-
+N	palla_di_calzini	palla di calzini	throw	-
+N	levapelucchi	rullo levapelucchi	melee	-
+N	maglione_ristretto	maglione ristretto	throw	-
+N	asse_per_lavare	asse per lavare	melee	-
+N	molletta_naso	molletta sul naso	buff	-
+N	calzino_rosso_bucato	calzino rosso nel bucato	aura	-
+N	sali_da_bagno	sali da bagno	buff	-
+N	tappo_vasca	tappo della vasca	throw	-
+N	gorgo_scarico	gorgo dello scarico	strike	-
+N	tenda_doccia	tenda della doccia	shield	-
+N	schiuma_da_barba	schiuma da barba	shoot	-
+N	pennello_da_barba	pennello da barba	melee	-
+N	cuffia_doccia	cuffia da doccia	shield	-
+N	specchio_appannato	specchio appannato	aura	-
+N	bigodini	bigodini	shoot	-
+N	cetrioli_occhi	cetrioli sugli occhi	buff	-
+N	talco	talco	aura	-
+N	lacca	lacca per capelli	aura	-
+N	groviglio_capelli	capelli nello scarico	trap	-
+N	sonda_sturatubi	sonda sturatubi	melee	-
+N	spazzola_schiena	spazzola per la schiena	melee	-
+N	flotta_paperelle	flotta di paperelle	summon	-
+N	soffione_doccia	soffione della doccia	strike	-
+N	cane_bagnato	cane bagnato	summon	-
+N	impronte_fango	impronte di fango	trap	-
+N	scolapiatti	scolapiatti	build	-
+N	lattina_schiacciata	lattina schiacciata	throw	-
+N	schiaccialattine	schiaccialattine	melee	-
+N	pinza_raccogli	pinza raccogli rifiuti	melee	-
+N	bidone_mangione	bidone mangione	summon	-
+N	riciclo	riciclo	throw	-
+N	bidone_carrellato	bidone carrellato	mount	-
+N	formica_tagliafoglie	formica tagliafoglie	shoot	-
+N	formica_tessitrice	formica tessitrice	build	-
+N	formicaleone	formicaleone	trap	-
+N	scarabeo_ercole	scarabeo ercole	mount	-
+N	scarabeo_bombardiere	scarabeo bombardiere	beam	-
+N	palla_di_sterco	palla di sterco	throw	-
+N	maggiolino	maggiolino	throw	-
+N	coleottero_tigre	coleottero tigre	move	-
+N	ditisco	ditisco	mount	-
+N	lucciole_in_barattolo	lucciole in barattolo	shoot	-
+N	salto_della_pulce	salto della pulce	move	-
+N	afide	afide	summon	-
+N	tafano	tafano	summon	-
+N	moscone_verde	moscone verde	strike	-
+N	nugolo_di_moscerini	nugolo di moscerini	force	-
+N	mosca_nella_minestra	mosca nella minestra	throw	-
+N	effimera	effimera	summon	-
+N	fuco	fuco	summon	-
+N	vespaio	vespaio	build	-
+N	pappa_reale	pappa reale	buff	-
+N	affumicatore	affumicatore	aura	-
+N	tuta_da_apicoltore	tuta da apicoltore	buff	-
+N	danza_delle_api	danza delle api	buff	-
+N	morfo_blu	morfo blu	shoot	-
+N	falena_luna	falena luna	move	-
+N	bruco_peloso	bruco peloso	throw	-
+N	bozzolo	bozzolo	shield	-
+N	farfalle_nello_stomaco	farfalle nello stomaco	aura	-
+N	cicala	cicala	aura	-
+N	grillotalpa	grillotalpa	move	-
+N	insetto_stecco	insetto stecco	melee	-
+N	insetto_foglia	insetto foglia	buff	-
+N	mantide_orchidea	mantide orchidea	trap	-
+N	gabbietta_del_grillo	gabbietta del grillo	build	-
+N	insetto_pattinatore	insetto pattinatore	buff	-
+N	ragno_pavone	ragno pavone	aura	-
+N	ragno_palombaro	ragno palombaro	shield	-
+N	filo_di_seta	filo di seta	shoot	-
+N	porcellino_di_terra	porcellino di terra	throw	-
+N	forbicina	forbicina	melee	-
+N	occhi_composti	occhi composti	shoot	-
+N	ronzio	ronzio	strike	-
+N	lumaca_banana	lumaca banana	trap	-
+N	retino_acchiappainsetti	retino acchiappainsetti	melee	-
+N	robot_cuoco	robot cuoco	summon	-
+N	robot_maggiordomo	robot maggiordomo	shield	-
+N	tata_robot	tata robot	aura	-
+N	robot_barista	robot barista	buff	-
+N	robot_gelataio	robot gelataio	shoot	-
+N	robot_pizzaiolo	robot pizzaiolo	throw	-
+N	robot_postino	robot postino	throw	-
+N	robot_arbitro	robot arbitro	aura	-
+N	robot_clown	robot clown	summon	-
+N	robot_mimo	robot mimo	summon	-
+N	robot_dj	robot dj	build	-
+N	robot_ballerino	robot ballerino	summon	-
+N	robot_sveglia	robot sveglia	buff	-
+N	robot_salvadanaio	robot salvadanaio	summon	-
+N	robot_tostapane	robot tostapane	summon	-
+N	robot_portiere	robot portiere	shield	-
+N	robot_scacchista	robot scacchista	strike	-
+N	pinguino_robot	pinguino robot	summon	-
+N	polpo_robot	polpo robot	summon	-
+N	gufo_meccanico	gufo meccanico	summon	-
+N	pecora_elettrica	pecora elettrica	summon	-
+N	robot_pompiere	robot pompiere	beam	-
+N	robot_subacqueo	robot subacqueo	shoot	-
+N	robot_monoruota	robot monoruota	mount	-
+N	sciame_robottini	sciame di robottini	summon	-
+N	robot_arrugginito	robot arrugginito	summon	-
+N	costume_robot	costume da robot	buff	-
+N	gambe_a_molla	gambe a molla	move	-
+N	chiave_di_carica	chiave di carica	buff	-
+N	pezzi_di_ricambio	pezzi di ricambio	buff	-
+N	organo_a_vapore	organo a vapore	aura	-
+N	fischio_a_vapore	fischio a vapore	aura	-
+N	ballerina_meccanica	ballerina meccanica	aura	-
+N	tamburino_a_carica	tamburino a carica	summon	-
+N	pulcino_a_carica	pulcino a carica	summon	-
+N	rana_a_carica	rana a carica	throw	-
+N	carroponte	carroponte	strike	-
+N	talpa_meccanica	talpa meccanica	move	-
+N	autoriparazione	autoriparazione	buff	-
+N	base_ricarica	base di ricarica	build	-
+N	cricchetto	cricchetto	melee	-
+N	tronchese	tronchese	melee	-
+N	morsetto	morsetto a c	trap	-
+N	multiattrezzo	multiattrezzo	melee	-
+N	sega_da_traforo	sega da traforo	melee	-
+N	pirografo	pirografo	beam	-
+N	pistola_silicone	pistola per silicone	beam	-
+N	nastro_biadesivo	nastro biadesivo	trap	-
+N	vernice_rovesciata	vernice rovesciata	trap	-
+N	carta_da_parati	carta da parati	throw	-
+N	metro_pieghevole	metro pieghevole	melee	-
+N	tracciatore_laser	tracciatore laser	beam	-
+N	cercatubi	cercatubi	strike	-
+N	cappello_di_giornale	cappello di giornale	buff	-
+N	avvolgicavo	avvolgicavo	throw	-
+N	chiodo_storto	chiodo storto	throw	-
+N	mobile_da_montare	mobile da montare	build	-
+N	libretto_istruzioni	libretto di istruzioni	aura	-
+N	pezzo_mancante	pezzo mancante	buff	-
+N	piastra_vibrante	piastra vibrante	aura	-

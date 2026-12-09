@@ -522,3 +522,14 @@ ufficio, scherzi e qualche oggetto di città.
 - Le parole da videogioco restano generiche: mai i potenziamenti, gli oggetti o i suoni famosi di un
   gioco preciso.
 - Gli scherzi sono innocui (molle, coriandoli, schiuma), mai cattivi.
+
+## Lista 12 (2301-2500)
+
+Altre 200 parole in `tools/stelle/stelle12.tsv`, **fascia N**: attrezzi e piante del giardino,
+pulizie, bucato e bagno, riciclo, insetti e animaletti, robot e giocattoli a carica, attrezzi da
+officina e fai da te.
+
+- Insetti e animaletti sono da cartone, mai primi piani schifosi.
+- Il bagno resta pulito e buffo (bolle, schiuma, paperelle), senza battute da gabinetto.
+- I robot hanno un aspetto nostro, mai quello di robot famosi di film o giocattoli.
+- Gli attrezzi elettrici non tagliano né feriscono nessuno: fanno segatura, scintille, colla, nastro.
