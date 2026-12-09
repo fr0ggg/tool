@@ -11,9 +11,10 @@ return function(G, S)
 	local RAIN = Color3.fromRGB(110, 170, 255)
 	local TAPE = Color3.fromRGB(245, 205, 165)
 
-	local function paint(model, col)
+	-- ricolora solo i pezzi del colore "triste" (gli occhietti restano come sono)
+	local function paint(model, from, col)
 		for _, p in ipairs(model:GetDescendants()) do
-			if p:IsA("BasePart") and p.Transparency < 1 then
+			if p:IsA("BasePart") and math.abs(p.Color.R - from.R) + math.abs(p.Color.G - from.G) + math.abs(p.Color.B - from.B) < 0.06 then
 				p.Color = col
 			end
 		end
@@ -115,7 +116,7 @@ return function(G, S)
 							end
 							S.fade(cloud[i], 0.3)
 						end
-						paint(heart, cH)
+						paint(heart, cG, cH)
 						S.say(heart, "TUTTO AGGIUSTATO!", cH, 0.8)
 						S.show("sparkle", S.cf(heart).Position, { c = cH, n = 8 })
 						wk:hop(1.5, 0.4)
