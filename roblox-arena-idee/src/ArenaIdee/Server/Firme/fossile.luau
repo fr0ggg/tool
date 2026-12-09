@@ -61,6 +61,8 @@ return function(G, S)
 		me.fossilRibs = (me.fossilRibs or 0) + 1
 		S.hold(me, 1.1)
 		local P = S.ground(G.pos(t))
+		local ow = S.owner(rec)
+		G.report("DBG pick", tostring(G.pos(t)) .. " me " .. tostring(me.pos) .. " pl " .. tostring(ow and G.pos(ow)) .. " " .. tostring(G.now()))
 		S.say(me.model, "CRAC! UNA COSTOLA!", cb, 0.7)
 		S.warn(P, 3.5, 0.7, ce)
 		local b = bone(me.pos + UP * 4, cb, 4, false)
@@ -68,6 +70,7 @@ return function(G, S)
 			if not (S.alive(rec) and me.alive) then
 				return
 			end
+			G.report("DBG land", tostring(G.pos(t)) .. " P " .. tostring(P) .. " pl " .. tostring(G.pos(S.owner(rec))) .. " " .. tostring(G.now()))
 			S.fx("thud", { pos = P, r = 3 })
 			S.show("label", P + UP * 3, { tx = "TONK!", c = cb })
 			S.hit(me, P, 3.5, 6 * k, { knock = 20, fx = item.fx, bag = rec })

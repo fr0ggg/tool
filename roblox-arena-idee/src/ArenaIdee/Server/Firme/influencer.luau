@@ -59,7 +59,6 @@ return function(G, S)
 			end
 			return t < 2.9
 		end, 3.2)
-		print("DBGINF start", G.now(), #fans)
 		S.seq({
 			-- i fan arrivano attorno al bersaglio (cerchio d'avviso)
 			{ 0.3, function()
@@ -75,7 +74,7 @@ return function(G, S)
 				end
 				S.show("flash", center, { c = WHITE, r = 12 })
 				S.flash(center + UP * 3, WHITE, 6)
-				print("DBGINF flash", G.now(), tgt and (G.pos(tgt) - center).Magnitude); local _, list = S.hit(u, center, 5, 6 * k, { knock = 0, fx = item.fx, bag = rec })
+				local _, list = S.hit(u, center, 5, 6 * k, { knock = 0, fx = item.fx, bag = rec })
 				for i = 1, #list do
 					S.status(list[i].u, "confuse", 1, 1, u)
 					S.show("label", list[i].u, { tx = "FLASH!", c = WHITE })
@@ -102,23 +101,25 @@ return function(G, S)
 				end
 			end, "selfie")
 		end
-		-- gran finale: pioggia di cuori (avviso 0,6 s)
+		-- gran finale: pioggia di cuori sul bersaglio (mira bloccata con l'avviso, 0,6 s)
+		local heart
 		G.after(2, function()
 			if u.alive and center and S.alive(rec) then
-				S.warn(center, 4.5, 0.6, PINK)
+				heart = S.ground((tgt and tgt.alive) and G.pos(tgt) or center)
+				S.warn(heart, 4.5, 0.6, PINK)
 			end
 		end, "cuori")
 		G.after(2.6, function()
-			if not (u.alive and center and S.alive(rec)) then
-				return
-			end
-			S.show("glyphs", center + UP * 2, { tx = "<3", c = PINK, n = 12, mode = "burst" })
-			S.show("label", center + UP * 7, { tx = "+1000 LIKE", c = PINK, size = 1.2 })
-			local nn = S.hit(u, center, 4.5, 4 * k, { knock = 35, fx = item.fx, bag = rec }); print("DBGINF hearts", nn, tgt and tgt.alive, tgt and (G.pos(tgt) - center).Magnitude, G.now())
 			S.remove(phone)
 			for i = 1, #phones do
 				S.remove(phones[i])
 			end
+			if not (u.alive and heart and S.alive(rec)) then
+				return
+			end
+			S.show("glyphs", heart + UP * 2, { tx = "<3", c = PINK, n = 12, mode = "burst" })
+			S.show("label", heart + UP * 7, { tx = "+1000 LIKE", c = PINK, size = 1.2 })
+			S.hit(u, heart, 4.5, 4 * k, { knock = 35, fx = item.fx, bag = rec })
 		end, "cuori")
 	end
 
