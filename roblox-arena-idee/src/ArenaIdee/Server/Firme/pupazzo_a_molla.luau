@@ -117,8 +117,6 @@ return function(G, S)
 						st.ext = a
 					end, function()
 						local top = box.Position + UP * (B / 2 - 0.6)
-						local e2 = S.enemy(u, 80)
-						print("DBG", tostring(st.P), tostring(top), e2 and tostring(G.pos(e2)) or "nil", tostring(G.pos(u)))
 						local hits = S.sweep(u, top, st.P + UP * 2.2, 3 * sz, 9 * k, { knock = 45, up = 20, fx = item.fx, bag = rec }, {})
 						for i = 1, #hits do
 							S.status(hits[i], "confuse", 1.5)
