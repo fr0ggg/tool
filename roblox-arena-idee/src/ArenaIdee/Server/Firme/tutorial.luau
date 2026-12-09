@@ -85,8 +85,8 @@ return function(G, S)
 					return
 				end
 				Q = S.ground((e and e.alive) and G.pos(e) or P)
-				A = Q - side * 7 + UP * 0.6
-				B = Q + side * 7 + UP * 0.6
+				A = Q - side * 7 + UP * 1.5
+				B = Q + side * 7 + UP * 1.5
 				st.r = P + UP * 40
 				S.show("label", Q + UP * 10, { tx = "TUTORIAL 2/2", c = cA, size = 0.9 })
 				S.part({ size = Vector3.new(14, 0.08, 3.2), color = c, neon = true, transp = 0.55, cf = CFrame.fromMatrix(Q + UP * 0.06, side, UP), life = 1.0 })
