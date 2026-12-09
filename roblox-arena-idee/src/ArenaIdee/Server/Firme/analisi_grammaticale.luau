@@ -31,17 +31,18 @@ return function(G, S)
 		local Q = P + side * 7
 		S.warn(P, 2.6, 0.55, cR)
 		local posts = {}
+		local offs = {}
 		for i = 1, 4 do
 			local a = (i - 0.5) * math.pi / 2
 			posts[i] = S.part({ size = Vector3.new(0.5, 3, 0.5), color = cR, life = 2, cf = CFrame.new(P - UP * 20) })
-			posts[i]:SetAttribute("off", Vector3.new(math.cos(a), 0, math.sin(a)) * 2.2)
+			offs[i] = Vector3.new(math.cos(a), 0, math.sin(a)) * 2.2
 		end
 		S.seq({
 			-- STATO IN LUOGO: i paletti cadono attorno
 			{ 0.3, function()
 				for i = 1, 4 do
 					local p = posts[i]
-					local to = P + p:GetAttribute("off") + UP * 1.5
+					local to = P + offs[i] + UP * 1.5
 					S.fly(p, to + UP * 12, to, 0.25, 0)
 				end
 			end },

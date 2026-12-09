@@ -72,7 +72,7 @@ return function(G, S)
 					st.r = 1 + 4.5 * a
 					st.sag = 1.6 * a
 				end)
-				S.warn(P, 5, 1.3, c)
+				S.warn(P, 5, 1.65, c)
 				for i = 1, 3 do
 					G.after(0.3 + i * 0.25, function()
 						S.show("label", P + side * (i - 2) * 1.5 + UP * (H - 2), { tx = "PLIC!", c = c, size = 0.6 })
