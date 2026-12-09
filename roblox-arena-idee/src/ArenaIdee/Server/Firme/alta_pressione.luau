@@ -66,9 +66,10 @@ return function(G, S)
 			eyes[2].CFrame = sp * CFrame.new(0.5, 0.4, -1.2 * g)
 			eyes[3].CFrame = sp * CFrame.new(0, -0.45, -1.25 * g)
 			for i = 1, 2 do
-				local r = 2 + ((st.iso + i * 0.5) % 1) * 13
+				local ph = (t * 1.4 + i * 0.5) % 1
+				local r = 2 + ph * 13
 				iso[i].Size = Vector3.new(0.1, r, r)
-				iso[i].Transparency = (st.iso > 0) and (0.4 + 0.5 * ((st.iso + i * 0.5) % 1)) or 1
+				iso[i].Transparency = 1 - st.iso * (0.6 - 0.5 * ph)
 				iso[i].CFrame = CFrame.new(P + UP * 0.3) * CFrame.Angles(0, 0, math.pi / 2)
 			end
 			return true
@@ -94,8 +95,8 @@ return function(G, S)
 				S.anim(0.35, function(a)
 					st.sun = S.ease.back(a)
 				end)
-				S.anim(0.9, function(a)
-					st.iso = a * 2
+				S.anim(0.3, function(a)
+					st.iso = a
 				end)
 			end },
 			{ 1.1, function()
@@ -125,8 +126,9 @@ return function(G, S)
 					S.fade(bars[i], 0.5)
 					S.fade(eyes[i], 0.5)
 				end
-				S.fade(iso[1], 0.3)
-				S.fade(iso[2], 0.3)
+				S.anim(0.3, function(a)
+					st.iso = 1 - a
+				end)
 			end },
 		})
 	end

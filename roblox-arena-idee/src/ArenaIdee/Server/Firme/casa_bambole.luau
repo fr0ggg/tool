@@ -80,7 +80,7 @@ return function(G, S)
 						end
 						S.show("label", P + UP * 6, { tx = "MINI!", c = c1, size = 1.2 })
 						S.show("sparkle", P + UP * 2, { c = c2, n = 8 })
-						local _, list = S.hit(u, P, 4, 6 * k, { knock = -6, stun = 1.2, fx = item.fx, bag = rec })
+						local _, list = S.hit(u, P, 4, 6 * k, { knock = 2, stun = 1.2, fx = item.fx, bag = rec })
 						for i = 1, #list do
 							S.status(list[i].u, "shrink", 2.5)
 						end

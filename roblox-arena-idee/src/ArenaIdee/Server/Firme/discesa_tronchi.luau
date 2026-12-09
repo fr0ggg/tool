@@ -54,7 +54,6 @@ return function(G, S)
 						return
 					end
 					local p = T + (B - T) * st.a
-					S.place(log, slope * CFrame.new(0, 1.2, 0) + (p - slope.Position) * 0 + (p - (T + B) / 2) * 0)
 					local cf = CFrame.lookAt(p + UP * 1.2, p + UP * 1.2 + (B - T).Unit) * CFrame.Angles(st.rock, 0, 0)
 					S.place(log, cf)
 				end

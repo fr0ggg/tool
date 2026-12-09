@@ -26,6 +26,12 @@ return function(G, S)
 		local side = Vector3.new(-d.Z, 0, d.X)
 		local L = 2.9
 		S.hold(me, 2.4)
+		for q = 0, 16 do
+			G.after(q * 0.1, function()
+				local o = S.owner(rec)
+				G.report("DBG", string.format("%.1f t=%s o=%s", q * 0.1, tostring(G.pos(target)), tostring(o and G.pos(o))))
+			end, "dbg")
+		end
 		S.say(me.model, "CRIIIC...", c, 0.7)
 		S.show("sparkle", me.model, { c = c, n = 6 })
 		local halves = {}
