@@ -29,7 +29,7 @@ return function(G, S)
 			d = Vector3.new(0, 0, -1)
 		end
 		local R = 6
-		local L = 3.4
+		local L = 3
 		local board = S.part({ size = Vector3.new(1.3, 0.25, 4.2), color = deck, life = L })
 		local panels, lines = {}, {}
 		for i = 1, 3 do
@@ -65,22 +65,22 @@ return function(G, S)
 		-- avvicinamento al bordo dell'anello, poi l'anello acceso (avviso) e il giro di surf
 		local start = P - d * R
 		local from = st.pos
-		S.anim(0.5, function(a)
+		S.anim(0.4, function(a)
 			st.pos = from:Lerp(start + UP * 0.3, a)
 		end)
 		S.say(u.model, "VENTO IN POPPA!", sail, 0.9)
-		S.warn(P, R + 1.2, 0.7, c)
-		S.show("ring", P + UP * 0.2, { c = FOAM, r = R, dur = 0.7 })
+		S.warn(P, R + 1.2, 0.55, c)
+		S.show("ring", P + UP * 0.2, { c = FOAM, r = R, dur = 0.55 })
 		local seen = {}
 		S.seq({
-			{ 0.65, function()
+			{ 0.5, function()
 				if not (u.alive and board.Parent) then
 					return
 				end
 				local a0 = math.atan2(-d.Z, -d.X)
 				local prev = st.pos
 				local nextFoam = 0
-				S.anim(1, function(a, dt)
+				S.anim(0.8, function(a, dt)
 					local ang = a0 + a * math.pi * 2
 					local p = P + Vector3.new(math.cos(ang), 0, math.sin(ang)) * R + UP * 0.3
 					local tan = Vector3.new(-math.sin(ang), 0, math.cos(ang))
@@ -97,7 +97,7 @@ return function(G, S)
 				end)
 			end },
 			-- BIG AIR: sale sopra il nemico, gira e ricade
-			{ 1.7, function()
+			{ 1.3, function()
 				if not (u.alive and board.Parent) then
 					return
 				end
@@ -105,15 +105,15 @@ return function(G, S)
 				local T = tgt and S.ground(G.pos(tgt)) or P
 				st.T = T
 				S.show("label", st.pos + UP * 5, { tx = "BIG AIR!", c = sail, size = 1.1 })
-				S.warn(T, 4, 0.8, c)
+				S.warn(T, 4, 0.7, c)
 				local p0 = st.pos
-				S.anim(0.6, function(a)
+				S.anim(0.5, function(a)
 					st.pos = p0:Lerp(T + UP * 10, S.ease.out(a))
 					st.dir = d
 					st.roll = a * math.pi * 2
 				end)
 			end },
-			{ 2.4, function()
+			{ 1.9, function()
 				if not (u.alive and board.Parent and st.T) then
 					return
 				end

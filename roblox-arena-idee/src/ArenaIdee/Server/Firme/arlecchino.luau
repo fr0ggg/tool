@@ -16,7 +16,7 @@ return function(G, S)
 		local cols = { item.colors[1] or Color3.fromRGB(220, 40, 40), item.colors[2] or Color3.fromRGB(40, 170, 70), item.colors[3] or Color3.fromRGB(255, 210, 40) }
 		local c = G.fxColor(item.fx, cols[3])
 		me.arlBusy = true
-		S.hold(me, 3)
+		S.hold(me, 2.7)
 		local P = S.ground(G.pos(t))
 		local d = G.flatDir(me.pos, P)
 		if d.Magnitude < 0.1 then
@@ -31,17 +31,17 @@ return function(G, S)
 		end
 		S.say(me.model, "ECCOMI QUA!", cols[3], 0.8)
 		for i = 1, 3 do
-			S.seq({ { 0.1 + (i - 1) * 0.6, function()
+			S.seq({ { 0.1 + (i - 1) * 0.5, function()
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
 				local to = spots[i]
 				tiles[i] = S.part({ size = Vector3.new(2.8, 0.12, 2.8), color = cols[i], transp = 0.5, life = 3.4,
 					cf = CFrame.new(to + UP * 0.07) * CFrame.Angles(0, math.pi / 4 + base, 0) })
-				S.warn(to, 2.4, 0.55, cols[i])
+				S.warn(to, 2.4, 0.5, cols[i])
 				local from = me.pos
 				local dest = Vector3.new(to.X, from.Y, to.Z)
-				S.anim(0.55, function(a)
+				S.anim(0.5, function(a)
 					if me.alive then
 						me.pos = from:Lerp(dest, a)
 						me.hover = 6 * math.sin(math.pi * a)
@@ -60,7 +60,7 @@ return function(G, S)
 			end } })
 		end
 		S.seq({
-			{ 1.75, function()
+			{ 1.6, function()
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
@@ -70,11 +70,11 @@ return function(G, S)
 					S.part({ size = Vector3.new(0.6, 0.1, (b - a).Magnitude), color = cols[i], neon = true, transp = 0.3, life = 0.9,
 						cf = CFrame.lookAt((a + b) / 2 + UP * 0.1, b + UP * 0.1) })
 				end
-				S.warn(P, R - 0.5, 0.75, c)
+				S.warn(P, R - 0.5, 0.7, c)
 				S.say(me.model, "UN INCHINO...", cols[1], 0.7)
 				me.facing = G.flatDir(me.pos, P)
 			end },
-			{ 2.5, function()
+			{ 2.3, function()
 				me.arlBusy = nil
 				if not (me.alive and S.alive(rec)) then
 					return

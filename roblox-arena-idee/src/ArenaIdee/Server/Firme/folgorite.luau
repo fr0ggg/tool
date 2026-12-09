@@ -53,14 +53,16 @@ return function(G, S)
 						local o = Vector3.new(math.cos(a), 0, math.sin(a))
 						local h = 3.5 + (i % 3) * 0.8
 						local root = P + o * 2.6
-						local lean = -0.25 - (i % 2) * 0.15
+						local lean = 0.25 + (i % 2) * 0.15
+						local v = UP * math.cos(lean) - o * math.sin(lean) -- storta verso il centro
 						local tube = S.part({ shape = "Cylinder", size = Vector3.new(0.2, 0.7, 0.7), color = GLASS, mat = "Glass", transp = 0.25, life = 2.2 })
 						tubes[i] = tube
 						S.anim(0.2, function(t)
 							if tube.Parent then
-								local len = h * S.ease.out(t)
-								tube.Size = Vector3.new(math.max(len, 0.2), 0.7, 0.7)
-								tube.CFrame = CFrame.lookAt(root, root + o) * CFrame.Angles(math.pi / 2 + lean, 0, 0) * CFrame.new(0, 0, -len / 2) * CFrame.Angles(0, math.pi / 2, 0)
+								local len = math.max(h * S.ease.out(t), 0.2)
+								local m = root + v * (len / 2)
+								tube.Size = Vector3.new(len, 0.7, 0.7)
+								tube.CFrame = CFrame.lookAt(m, m + v) * CFrame.Angles(0, math.pi / 2, 0)
 							end
 						end)
 					end

@@ -25,7 +25,7 @@ return function(G, S)
 		if d.Magnitude < 0.1 then
 			d = Vector3.new(0, 0, -1)
 		end
-		local L = 3.2
+		local L = 2.9
 		local body = S.part({ size = Vector3.new(2.4, 0.35, 5), color = dough, mat = "Sand", life = L })
 		local slit = S.part({ size = Vector3.new(0.5, 0.4, 1.8), color = Color3.fromRGB(150, 95, 45), life = L })
 		local dust = S.part({ size = Vector3.new(2.2, 0.1, 4.6), color = item.colors[2] or SUGAR, transp = 0.35, mat = "Sand", life = L })
@@ -37,7 +37,7 @@ return function(G, S)
 			dust.CFrame = cf * CFrame.new(0, 0.2, 0)
 		end
 		local from = st.pos
-		S.anim(0.45, function(a)
+		S.anim(0.4, function(a)
 			st.pos = from:Lerp(P + UP * st.h, S.ease.out(a)) + UP * (4 * a * (1 - a))
 		end)
 		S.loop(function(dt, t)
@@ -53,7 +53,7 @@ return function(G, S)
 		local cols = { dough, SUGAR, item.colors[3] or Color3.fromRGB(255, 200, 120) }
 		for n = 1, 3 do
 			S.seq({
-				{ 0.45 + (n - 1) * 0.4, function()
+				{ 0.4 + (n - 1) * 0.35, function()
 					if not (u.alive and body.Parent) then
 						return
 					end
@@ -75,7 +75,7 @@ return function(G, S)
 		end
 		-- si stufa di parlare: spiaccicata
 		S.seq({
-			{ 1.75, function()
+			{ 1.4, function()
 				if not (u.alive and body.Parent) then
 					return
 				end
@@ -90,7 +90,7 @@ return function(G, S)
 					st.spin = a * math.pi
 				end)
 			end },
-			{ 2.45, function()
+			{ 2.1, function()
 				if not (u.alive and body.Parent and st.T) then
 					return
 				end

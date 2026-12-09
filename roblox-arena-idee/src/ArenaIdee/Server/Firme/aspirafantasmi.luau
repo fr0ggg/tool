@@ -79,8 +79,7 @@ return function(G, S)
 		end, "aspirafantasmi")
 		-- troppo pieno: striscia d'avviso, poi BLEAH!
 		local A, B
-		G.after(1.2, function()
-			G.report("DBG", tostring(u.alive) .. " " .. tostring(A) .. " " .. tostring(G.now())) -- full", u.alive, u.root ~= nil, G.pos(u))
+		G.after(1.35, function()
 			if not (u.alive and u.root) then
 				return
 			end
@@ -92,11 +91,10 @@ return function(G, S)
 			end
 			A = S.ground(G.pos(u)) + d * 2
 			B = A + d * 24
-			S.part({ size = Vector3.new(3.6, 0.1, 24), cf = S.face((A + B) / 2 + UP * 0.08, d), color = c, neon = true, transp = 0.6, life = 0.8 })
-			S.warn(B - d * 6, 3, 0.7, c)
+			S.part({ size = Vector3.new(5, 0.1, 24), cf = S.face((A + B) / 2 + UP * 0.08, d), color = c, neon = true, transp = 0.6, life = 0.7 })
+			S.warn(B - d * 10, 3, 0.55, c)
 		end, "aspirafantasmi")
 		G.after(1.9, function()
-			G.report("DBG", tostring(u.alive) .. " " .. tostring(A) .. " " .. tostring(G.now())) -- bleah", u.alive, A, B, S.enemy(u,60) and G.pos(S.enemy(u,60)))
 			if not (u.alive and A) then
 				return
 			end
@@ -111,15 +109,13 @@ return function(G, S)
 			S.anim(0.4, function(a)
 				local p = A:Lerp(B, a) + UP * 2.5
 				ghostAt(g, CFrame.lookAt(p, p + (B - A).Unit), 2.2)
-				local hit = S.sweep(u, last, p, 2.2, 7 * k, { knock = 30, up = 10, fx = item.fx, bag = w }, seen)
+				local hit = S.sweep(u, last, p, 2.6, 7 * k, { knock = 30, up = 10, fx = item.fx, bag = w }, seen)
 				for j = 1, #hit do
 					S.status(hit[j], "confuse", 1, 1, u)
 					S.show("label", G.pos(hit[j]) + UP * 4, { tx = "BUUU!", c = GHOST, size = 0.9 })
 				end
 				last = p
 			end, function()
-				local en = S.enemy(u, 80)
-				G.report("DBG2", tostring(en and G.pos(en)) .. " d=" .. tostring(en and G.hitDist(en, A + UP * 2.5, B + UP * 2.5)) .. " me=" .. tostring(G.pos(u)))
 				for i = 1, 3 do
 					S.fade(g[i], 0.3)
 				end

@@ -12,6 +12,15 @@ return function(G, S)
 		return CFrame.new(pos) * CFrame.Angles(0, 0, math.pi / 2)
 	end
 
+	-- sposta un dischetto restando piatto (tilt = giri di dondolo)
+	local function move(disc, from, to, time, tilt)
+		S.anim(time, function(a)
+			if disc.Parent then
+				disc.CFrame = CFrame.new(from:Lerp(to, a)) * CFrame.Angles(math.sin(a * math.pi * 2 * tilt) * 0.4, 0, math.pi / 2)
+			end
+		end)
+	end
+
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
@@ -86,7 +95,7 @@ return function(G, S)
 						parts["hole" .. i] = S.part({ shape = "Cylinder", size = Vector3.new(0.12, R * 2, R * 2), color = DARK, life = 2.6, cf = vertical(Hp + UP * 0.32) })
 						local disc = S.part({ shape = "Cylinder", size = Vector3.new(0.4, R * 2, R * 2), color = PAPER, life = 2.5, cf = vertical(Hp + UP * 0.4) })
 						parts["disc" .. i] = disc
-						S.fly(disc, Hp + UP * 0.4, Hp + UP * 11, 0.4, 0)
+						move(disc, Hp + UP * 0.4, Hp + UP * 11, 0.4, 0)
 						S.show("confetti", Hp + UP * 2, { c = PAPER, c2 = body, n = 10 })
 						local _, list = S.hit(u, Hp, R, 7 * k, { knock = 0, fx = item.fx, bag = rec })
 						for j = 1, #list do
@@ -104,7 +113,7 @@ return function(G, S)
 						S.warn(holes[i], R + 0.6, 0.7, PAPER)
 						local disc = parts["disc" .. i]
 						if disc and disc.Parent then
-							S.spin(disc, 2, 0.6)
+							move(disc, disc.Position, disc.Position, 0.6, 3)
 						end
 					end
 					S.say(holes[1] + UP * 9, "E ORA...", PAPER, 0.6)
@@ -113,7 +122,7 @@ return function(G, S)
 					for i = 1, 2 do
 						local disc = parts["disc" .. i]
 						if disc and disc.Parent then
-							S.fly(disc, disc.Position, holes[i] + UP * 0.4, 0.2, 0)
+							move(disc, disc.Position, holes[i] + UP * 0.4, 0.2, 0)
 						end
 					end
 				end },
