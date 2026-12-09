@@ -596,7 +596,8 @@ erbe e orto, giardino, fattoria, falegnameria, piccoli animali e natura.
 Le ultime 160 parole dell'archivio senza mossa firma, in `tools/stelle/stelle18.tsv`, **fascia T**:
 edifici e natura, persone e famiglia, superpoteri, parole astratte e di tutti i giorni (basta, ok,
 mistero, nulla, vita, verità, sfida, scusa...), cantiere, piatti dal mondo, giardino, pulizie,
-insetti, robot di fabbrica, abiti da lavoro. Con questa lista ogni oggetto dell'archivio ha una firma.
+insetti, robot di fabbrica, abiti da lavoro. Dopo questa lista restano senza firma solo le parole
+scartate apposta (doppioni, nomi troppo simili ad altri, temi non adatti).
 
 - Le parole astratte diventano un personaggio o una scenetta visiva della parola.
 - I piatti del mondo si festeggiano: niente caricature di popoli; il piccante è una faccina "HOT!", senza fuoco.

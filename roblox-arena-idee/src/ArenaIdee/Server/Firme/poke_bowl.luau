@@ -49,8 +49,10 @@ return function(G, S)
 			end
 			for i = 1, #all do
 				local a = all[i]
-				local pos = P + a.off * ((i <= 11) and st.s or 1) + UP * st.y
-				a.p.CFrame = CFrame.new(pos) * a.rot
+				if a.p.Parent then
+					local pos = P + a.off * ((i <= 11) and st.s or 1) + UP * st.y
+					a.p.CFrame = CFrame.new(pos) * a.rot
+				end
 			end
 			return u.alive
 		end, L)
