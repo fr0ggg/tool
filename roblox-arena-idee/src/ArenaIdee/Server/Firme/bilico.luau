@@ -38,13 +38,13 @@ return function(G, S)
 				local planks, pivots, ang = {}, {}, { -0.3, -0.3, -0.3 }
 				for i = 1, 3 do
 					pivots[i] = S.part({ shape = "Wedge", size = Vector3.new(1.4, 1.3, 1.6) * sz, color = baseC, life = 3.4 })
-					planks[i] = S.part({ size = Vector3.new(1.3, 0.3, HL * 2) * sz / sz, color = plankC, mat = "Wood", life = 3.4 })
+					planks[i] = S.part({ size = Vector3.new(1.3 * sz, 0.3, HL * 2), color = plankC, mat = "Wood", life = 3.4 })
 				end
 				local ball = S.part({ shape = "Ball", size = Vector3.new(1.8, 1.8, 1.8) * sz, color = item.colors[3] or BALL, life = 3.4 })
 				ball.Transparency = 1
 				local st = { rise = 0 }
 				local function plankCF(i)
-					return S.face(centers[i] + UP * (1.3 * sz + st.rise * 0 + (st.rise - 1) * 3), d) * CFrame.Angles(ang[i], 0, 0)
+					return S.face(centers[i] + UP * (1.3 * sz + (st.rise - 1) * 3), d) * CFrame.Angles(ang[i], 0, 0)
 				end
 				local function nearEnd(i)
 					return plankCF(i):PointToWorldSpace(Vector3.new(0, 0.3 + 0.9 * sz, HL - 0.6))

@@ -100,7 +100,7 @@ return function(G, S)
 					end
 					S.show("label", P + UP * 7, { tx = "TOC!", c = red, size = 1.3 })
 					S.fx("pop", { c = red, pos = P + UP * 4, r = 2 })
-					local _, list = S.hit(u, P, 3.5, 9 * k, { knock = 0, stun = 1, fx = item.fx, bag = bag }); local ee = S.enemy(u, 80); print("DBG", #list, P, ee and G.pos(ee), G.pos(u), bag.sceneDmg)
+					local _, list = S.hit(u, P, 3.5, 9 * k, { knock = 0, stun = 1, fx = item.fx, bag = bag }); local ee = S.enemy(u, 80); warn("[ArenaIdee] DBG", #list, P, ee and G.pos(ee), G.pos(u), bag.sceneDmg)
 					for i = 1, #list do
 						S.show("glyphs", list[i].u, { tx = "★", c = c, n = 5, mode = "orbit", dur = 1.2 })
 					end
