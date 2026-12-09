@@ -38,14 +38,11 @@ return function(G, S)
 					-- il cartello sale da terra
 					local pole = S.part({ size = Vector3.new(0.3, 5, 0.3), color = STEEL, mat = "Metal", life = 3.2 })
 					local disc = S.part({ shape = "Cylinder", size = Vector3.new(0.2, 2.6, 2.6), color = RED, life = 3.2 })
-					local bar = S.part({ size = Vector3.new(0.25, 0.4, 2.4), color = Color3.fromRGB(40, 90, 200), life = 3.2 })
 					local base = at + side * 3
 					S.anim(0.35, function(a)
 						local y = -5 + 5 * S.ease.back(a)
 						pole.CFrame = CFrame.new(base + UP * (2.5 + y))
-						local top = S.face(base + UP * (5 + y), side) * CFrame.Angles(0, math.pi / 2, 0)
-						disc.CFrame = top
-						bar.CFrame = top * CFrame.Angles(math.rad(45), 0, 0)
+						disc.CFrame = S.face(base + UP * (5 + y), side) * CFrame.Angles(0, math.pi / 2, 0)
 					end)
 					S.say(base + UP * 7, "DIVIETO DI SOSTA!", RED, 1)
 					S.warn(at, 4, 1.1, RED)
@@ -85,17 +82,12 @@ return function(G, S)
 				end },
 				{ 0.8, function()
 					if ok() then
-						S.anim(0.3, function(a)
-							armOut = S.ease.out(a)
+						-- il braccio si allunga sopra il nemico, poi cala il gancio
+						S.anim(0.55, function(a)
+							armOut = S.ease.out(math.min(1, a * 1.8))
+							drop = math.max(0, (a - 0.55) / 0.45) * 4
 						end)
 						S.say(truck, "AGGANCIO IN CORSO...", c, 0.8)
-					end
-				end },
-				{ 1.1, function()
-					if ok() and hook.Parent then
-						S.anim(0.25, function(a)
-							drop = a * 4
-						end)
 					end
 				end },
 				{ 1.4, function()
@@ -108,8 +100,7 @@ return function(G, S)
 					end
 					hooked = true
 					S.show("label", at + UP * 6, { tx = "AGGANCIATO!", c = c })
-					S.hitOne(u, e, 6 * k, { knock = 0, up = 20, fx = item.fx, bag = rec })
-					S.status(e, "stun", 1.2, 1, u)
+					S.hitOne(u, e, 6 * k, { knock = 0, up = 20, stun = 1.2, fx = item.fx, bag = rec })
 				end },
 				{ 1.7, function()
 					if ok() and hooked then
@@ -123,26 +114,14 @@ return function(G, S)
 						S.show("label", G.pos(e) + UP * 4, { tx = "MULTA!", c = YEL, size = 1.3 })
 						S.hit(u, S.ground(G.pos(e)), 4, 9 * k, { knock = 25, stun = 0.4, fx = item.fx, bag = rec })
 						S.fx("thud", { pos = S.ground(G.pos(e)), r = 3 })
-						local ticket = S.part({ size = Vector3.new(1.2, 1.6, 0.1), color = YEL, life = 1.6 })
-						S.loop(function(dt, t)
-							if not (ticket.Parent and e.alive) then
-								return false
-							end
-							ticket.CFrame = CFrame.new(G.pos(e) + UP * 0.5) * CFrame.Angles(0.2, t * 2, 0.3)
-							return t < 1.4
-						end, 1.5)
+						local ticket = S.part({ size = Vector3.new(1.2, 1.6, 0.1), color = YEL, life = 1.4 })
+						S.fly(ticket, hook.Position, G.pos(e) + UP * 0.5, 0.25, 2, nil, 2)
 					end
 				end },
 				{ 3.0, function()
 					if truck and truck.Parent then
-						S.say(truck, "BIP!", c, 0.5)
-						local from = S.cf(truck)
-						S.anim(0.6, function(a)
-							if truck.Parent then
-								S.place(truck, from + side * 25 * a * a)
-							end
-						end)
-						S.fade(truck, 0.7)
+						S.say(truck, "BIP BIP!", c, 0.5)
+						S.fade(truck, 0.6)
 					end
 				end },
 			})
