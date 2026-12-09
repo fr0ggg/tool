@@ -119,8 +119,8 @@ return function(G, S)
 						if not u.alive then
 							return
 						end
-						local _, n = S.line(u, a, b, 2.6, 6 * k, { knock = 10, up = 15, stun = 0.8, fx = item.fx, bag = rec }), nil
-						if n == nil then
+						local n = S.line(u, a, b, 2.6, 6 * k, { knock = 10, up = 15, stun = 0.8, fx = item.fx, bag = rec })
+						if n > 0 then
 							S.show("label", b + UP * 3, { tx = "INCIAMPO!", c = ROPE })
 						end
 					end, "firma")

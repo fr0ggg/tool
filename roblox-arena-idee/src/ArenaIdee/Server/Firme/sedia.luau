@@ -76,7 +76,18 @@ return function(G, S)
 		local c = item.colors[1] or WOOD
 		local c2 = item.colors[2] or c
 		local dir = S.dir(u, ps.aim)
-		local spot = S.ground(G.pos(u) + dir * 5)
+		-- mira: il nemico piu' vicino entro 14 (la sedia si allunga fino a 11 davanti), altrimenti 5 avanti
+		local reach = 5
+		local foe = S.enemy(u, 14)
+		if foe then
+			local d = G.pos(foe) - G.pos(u)
+			d = Vector3.new(d.X, 0, d.Z)
+			if d.Magnitude > 0.5 then
+				dir = d.Unit
+				reach = math.clamp(d.Magnitude, 4, 11)
+			end
+		end
+		local spot = S.ground(G.pos(u) + dir * reach)
 		local r = 4.5
 		item.ready = math.max(item.ready or 0, G.now() + 1.2)
 		S.say(u.model, "SEDIATA!", TXT, 0.8)
