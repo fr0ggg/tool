@@ -1,7 +1,7 @@
 -- ZATTERA (stella H, scudo): alzi la zattera come sempre, e in piu' davanti a te si pianta in piedi un
 -- zatterone di cinque tronchi alto come un albero ("TRONCHI SU!"). Per un attimo ogni proiettile nemico
 -- che ci arriva resta conficcato nel legno ("TOC!"). Poi le corde scricchiolano, a terra si accende il
--- cerchio e il zatterone si abbatte in avanti come una porta: "TONF!", con uno spruzzo d'acqua che sbalza
+-- cerchio e lo zatterone si abbatte in avanti come una porta: "TONF!", con uno spruzzo d'acqua che sbalza
 -- via chi c'e' sotto. Piu' proiettili ha preso, piu' forte colpisce.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
