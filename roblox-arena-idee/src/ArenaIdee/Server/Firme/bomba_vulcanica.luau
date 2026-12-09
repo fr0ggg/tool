@@ -102,7 +102,7 @@ return function(G, S)
 							S.show("label", T + UP * 7, { tx = "BADABUM!", c = cL, size = 1.4 })
 							S.fx("boom", { c = cL, pos = T, r = 5 })
 							S.shake(T, 0.7)
-							S.hit(u, T, 5, 10 * k, { knock = 26, up = 6, burn = 1.5, fx = item.fx, bag = rec })
+							S.hit(u, T, 5, 10 * k, { knock = 6, burn = 1.5, fx = item.fx, bag = rec })
 						end)
 					end },
 					{ 2.45, function()

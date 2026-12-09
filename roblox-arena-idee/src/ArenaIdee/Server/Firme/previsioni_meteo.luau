@@ -101,7 +101,7 @@ return function(G, S)
 					end
 					S.fx("bolt", { big = true, c = cB, from = sky, to = P })
 					S.show("label", P + UP * 6, { tx = "ZAP!", c = cB, size = 0.9 })
-					S.hit(u, P, 4.5, dmg * k, { stun = 0.4, knock = 8, fx = item.fx, bag = rec })
+					S.hit(u, P, 4.5, dmg * k, { stun = 0.4, knock = 2, fx = item.fx, bag = rec })
 				end
 				S.seq({
 					{ 0.45, function()

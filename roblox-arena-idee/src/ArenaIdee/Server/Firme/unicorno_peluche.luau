@@ -1,106 +1,95 @@
 -- UNICORNO DI PELUCHE (stella M, summon): l'unicornino di pezza ti rimette in sesto come sempre. Ogni tanto
--- grida "LANCIO DEGLI ANELLI!" come al luna park, ma il paletto e' il nemico: col corno lancia tre cerchi
--- colorati che girano in aria e gli cadono attorno uno sopra l'altro, "CENTRO!" (il cerchio a terra avvisa),
--- rallentandolo; e a ogni centro tu vinci un po' di vita. Al terzo: "TRIS! PREMIO!", gli anelli si
--- stringono e saltano via insieme, lanciandolo in aria tra i coriandoli.
+-- si apre la cerniera sul pancino, "ZIP!", e sputa una fila di batuffoli d'imbottitura pastello che rotolano
+-- fino al nemico e gli si appiccicano ai piedi, "PUF PUF!" (la corsia e il cerchio sono l'avviso): lo
+-- rallentano. Poi l'unicorno si accorge di essere vuoto e fa "SLUUURP!": risucchia tutti i batuffoli, che
+-- tornano indietro trascinando il nemico verso di lui. Si gonfia tondo tondo ("PIENO!") e tu guarisci.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
-	local HOOPS = { Color3.fromRGB(255, 120, 190), Color3.fromRGB(120, 210, 255), Color3.fromRGB(250, 210, 60) }
-	local SEG = 5
+	local FLUFF = { Color3.fromRGB(255, 200, 225), Color3.fromRGB(215, 190, 255), Color3.fromRGB(255, 250, 245) }
+	local N = 5
 
-	local function toss(me, t, rec)
+	local function stuff(me, t, rec)
 		local u = S.owner(rec)
-		if not (S.alive(rec) and u and u.alive and me.alive and me.model) then
+		local model = me.model
+		if not (S.alive(rec) and u and u.alive and me.alive and model) then
 			return false
 		end
 		local item = rec.item
 		local k = S.mul(item)
-		local c = G.fxColor(item.fx, item.colors[2] or HOOPS[1])
+		local cP = item.colors[1] or FLUFF[1]
+		local c = G.fxColor(item.fx, item.colors[2] or FLUFF[2])
 		local P = S.ground(G.pos(t))
-		local L = 2.9
-		S.hold(me, 2.4)
-		S.say(me.model, "LANCIO DEGLI ANELLI!", item.colors[1] or HOOPS[1], 0.8)
-		local rings = {}
-		S.loop(function(dt)
-			for i = 1, #rings do
-				local r = rings[i]
-				r.spin = r.spin + r.spd * (dt or 0.03)
-				for j = 1, SEG do
-					local s = r.segs[j]
-					if s.Parent then
-						local a = r.spin + j * 2 * math.pi / SEG
-						local mid = r.pos + Vector3.new(math.cos(a), 0, math.sin(a)) * r.R * 0.81
-						s.Size = Vector3.new(0.35, 0.35, 2 * r.R * 0.59)
-						s.CFrame = CFrame.lookAt(mid, mid + Vector3.new(-math.sin(a), 0, math.cos(a)))
-					end
-				end
-			end
-			return #rings == 0 or rings[1].segs[1].Parent ~= nil
-		end, L)
-		local function throw(i)
-			if not (S.alive(rec) and me.alive) then
+		local O = S.ground(me.pos)
+		local d = G.flatDir(O, P)
+		if d.Magnitude < 0.1 then
+			d = me.facing or Vector3.new(0, 0, -1)
+		end
+		local dist = math.max(3, (P - O).Magnitude)
+		local okS, sc0 = pcall(function()
+			return model:GetScale()
+		end)
+		local sc = (okS and type(sc0) == "number") and math.max(0.2, sc0) or 1
+		S.hold(me, 2.6)
+		S.say(model, "ZIP!", cP, 0.6)
+		local lane = S.part({ size = Vector3.new(2.4, 0.06, dist), color = c, neon = true, transp = 0.6, life = 1.5, cf = S.face(O:Lerp(P, 0.5) + UP * 0.08, d) })
+		S.warn(P, 3.4, 0.9, c)
+		local puffs = {}
+		local mouth = O + d * 1 + UP * 1.2
+		for i = 1, N do
+			local b = S.part({ shape = "Ball", size = Vector3.new(1.3, 1.3, 1.3), color = FLUFF[(i - 1) % 3 + 1], mat = "Fabric", life = 2.8 })
+			b.CFrame = CFrame.new(mouth)
+			puffs[i] = b
+			local a0 = i * 2 * math.pi / N
+			local spotI = (i == N) and (P + UP * 0.6) or (P + Vector3.new(math.cos(a0), 0, math.sin(a0)) * 1.6 + UP * 0.6)
+			G.after((i - 1) * 0.08, function()
+				S.fly(b, mouth, spotI, 0.5, 2.5, nil, 2)
+			end, "unicorno batuffolo")
+		end
+		G.after(0.9, function()
+			if not (S.alive(rec) and u.alive) then
 				return
 			end
-			local r = { pos = me.pos + UP * ((me.height or 2) + 0.5), R = 2.6, spin = 0, spd = 9, segs = {} }
-			for j = 1, SEG do
-				r.segs[j] = S.part({ size = Vector3.new(0.35, 0.35, 1), color = HOOPS[i], neon = true, life = L })
+			S.show("label", P + UP * 4, { tx = "PUF PUF!", c = cP, size = 0.9 })
+			S.hit(me, P, 3.4, 3 * k, { knock = 0, slow = 2, fx = item.fx, bag = rec })
+			S.warn(P, 3.4, 0.7, c)
+			S.say(model, "OPS... SONO VUOTO!", cP, 0.6)
+		end, "unicorno puf")
+		G.after(1.65, function()
+			if lane.Parent then
+				S.fade(lane, 0.2)
 			end
-			rings[#rings + 1] = r
-			S.warn(P, 3, 0.75, c)
-			local from = r.pos
-			local high = P + UP * 5
-			local y = 0.3 + (i - 1) * 0.45
-			S.anim(0.5, function(a)
-				r.pos = from:Lerp(high, a) + UP * 3 * math.sin(a * math.pi)
-			end, function()
-				S.anim(0.2, function(a)
-					r.pos = high:Lerp(P + UP * y, a * a)
-				end, function()
-					r.spd = 2
-					if not (S.alive(rec) and u.alive) then
-						return
-					end
-					S.show("label", P + UP * 4.5, { tx = "CENTRO!", c = HOOPS[i], size = 0.8 })
-					S.hit(me, P, 3, 2 * k, { knock = 0, slow = 1.5, fx = item.fx, bag = rec })
-					G.heal(u, 3 * k)
-				end)
-			end)
-		end
-		S.seq({
-			{ 0.1, function() throw(1) end },
-			{ 0.6, function() throw(2) end },
-			{ 1.1, function() throw(3) end },
-			{ 1.85, function()
-				S.say(P + UP * 5, "TRIS! PREMIO!", HOOPS[3], 0.8)
-				S.warn(P, 3.4, 0.6, c)
-				for i = 1, #rings do
-					local r = rings[i]
-					r.spd = 14
-					S.anim(0.5, function(a)
-						r.R = 2.6 - 1.4 * a
+			if not (S.alive(rec) and u.alive and me.alive) then
+				return
+			end
+			S.show("label", O + UP * 5, { tx = "SLUUURP!", c = c, size = 1.3 })
+			S.show("ring", P + UP, { c = cP, r = 3.4, dur = 0.3 })
+			-- tirato verso l'unicorno: il colpo parte da dietro il nemico
+			S.sweep(me, P + d * 3 + UP, O + d * 1.5 + UP, 2.2, 6 * k, { knock = 26, fx = item.fx, bag = rec }, {})
+			for i = 1, N do
+				local b = puffs[i]
+				if b.Parent then
+					S.fly(b, b.Position, O + UP * 1.2, 0.3, 1, function()
+						S.remove(b)
 					end)
 				end
-			end },
-			{ 2.45, function()
-				if not (S.alive(rec) and u.alive) then
-					return
+			end
+		end, "unicorno slurp")
+		G.after(1.95, function()
+			if not (me.alive and me.model) then
+				return
+			end
+			S.grow(me.model, sc, sc * 1.35, 0.25)
+			S.say(me.model, "PIENO!", cP, 0.6)
+			S.show("sparkle", me.model, { c = FLUFF[2], n = 8 })
+			if u.alive then
+				G.heal(u, 8 * k)
+			end
+			G.after(0.5, function()
+				if me.alive and me.model then
+					S.grow(me.model, sc * 1.35, sc, 0.3)
 				end
-				S.show("confetti", P + UP * 3, { c = HOOPS[1], c2 = HOOPS[2], n = 14 })
-				S.hit(me, P, 3.4, 5 * k, { knock = 8, up = 16, fx = item.fx, bag = rec })
-				G.heal(u, 4 * k)
-				for i = 1, #rings do
-					local r = rings[i]
-					local from = r.pos
-					S.anim(0.4, function(a)
-						r.pos = from + UP * (8 + i * 2) * a
-						r.R = 1.2 + 3 * a
-					end)
-					for j = 1, SEG do
-						S.fade(r.segs[j], 0.4)
-					end
-				end
-			end },
-		})
+			end, "unicorno sgonfia")
+		end, "unicorno pieno")
 		return true
 	end
 
@@ -108,11 +97,11 @@ return function(G, S)
 		onUnit = function(u, rec)
 			u.special = {
 				every = 7,
-				range = 36,
+				range = 34,
 				pause = 2.4,
 				next = G.now() + 0.4,
 				fn = function(me, t)
-					return toss(me, t, rec)
+					return stuff(me, t, rec)
 				end,
 			}
 		end,

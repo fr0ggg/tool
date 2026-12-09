@@ -20,7 +20,7 @@ return function(G, S)
 		local cG = item.colors[2] or GOLD
 		local c = G.fxColor(item.fx, cG)
 		local L = 2.8
-		local P = S.ground(G.pos(e))
+		local P = S.ground(G.pos(e)); print("DBG start", (G.pos(e)-G.pos(u)).Magnitude)
 		local from = S.ground(S.front(u, 3))
 		local d = G.flatDir(from, P)
 		if d.Magnitude < 0.1 then
