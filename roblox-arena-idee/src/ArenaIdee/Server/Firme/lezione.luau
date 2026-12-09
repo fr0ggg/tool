@@ -86,9 +86,9 @@ return function(G, S)
 			end, "lezione fila")
 		end
 		local P3 = P
-		slide(1, 0.85, 0.4, "UNO...", 3)
-		slide(2, 1.45, 0.3, "DUE...", 3)
-		G.after(1.7, function()
+		slide(1, 0.7, 0.35, "UNO...", 3)
+		slide(2, 1.15, 0.3, "DUE...", 3)
+		G.after(1.3, function()
 			if u.alive then
 				local e3 = S.enemy(u, 50)
 				P3 = S.ground((e3 and G.pos(e3)) or P)
@@ -96,7 +96,7 @@ return function(G, S)
 				S.warn(P3, 3.2, 0.65, c)
 			end
 		end, "lezione e fa")
-		G.after(2.3, function()
+		G.after(1.95, function()
 			if not u.alive then
 				return
 			end
@@ -110,7 +110,7 @@ return function(G, S)
 				S.status(list[i].u, "sleep", 1.4)
 			end
 		end, "lezione dieci")
-		G.after(2.75, function()
+		G.after(2.4, function()
 			S.say(P + UP * 7, "BRAVI TUTTI!", cW, 0.6)
 			S.fade(postA, 0.4)
 			S.fade(postB, 0.4)

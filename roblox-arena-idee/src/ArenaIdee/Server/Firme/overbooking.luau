@@ -1,16 +1,15 @@
 -- OVERBOOKING (stella R, force): "Non c'e' posto!" e tutti spinti fuori, come sempre. Al primo uso e poi ogni
--- terzo, accanto al nemico cominciano a piovere dal cielo SEDILI imbottiti, tutti con lo stesso numero:
--- "12B!... 12B!... 12B!". Si impilano uno sull'altro in una torre sempre piu' alta e traballante (il cerchio
--- e' l'avviso), finche' l'ultimo, quello di troppo, la fa pendere... e crollare tutta sul nemico: "TUTTI
--- SEDUTI?!". I sedili rimbalzano via da tutte le parti e resta solo un cartellino: "POSTI ESAURITI".
+-- terzo, attorno al nemico scivolano due SEDILI imbottiti, uno per lato, entrambi col numero "12B!", e lo
+-- stringono in mezzo: "PIGIA PIGIA!" (il cerchio e' l'avviso). Ma sotto di lui spunta pure un terzo sedile,
+-- sempre "12B", che protesta: "MI SCUSI, E' IL MIO POSTO!". Il cuscino si carica su una molla gigante e lo
+-- EIETTA in alto come un tappo: "BOIOIOING!". I tre sedili si sistemano soddisfatti: "POSTI ESAURITI".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local SEAT = Color3.fromRGB(200, 40, 50)
 	local TRIM = Color3.fromRGB(245, 245, 245)
-	local N = 5
-	local STEP = 1.25
+	local COIL = Color3.fromRGB(170, 175, 185)
 
-	local function stack(ps, item, w)
+	local function bump(ps, item, w)
 		local u = ps.unit
 		local e = u and u.alive and S.enemy(u, 45)
 		if not e then
@@ -28,93 +27,96 @@ return function(G, S)
 			d = Vector3.new(0, 0, 1)
 		end
 		local side = Vector3.new(-d.Z, 0, d.X)
-		local Q = P + side * 3
-		local axis = Vector3.new(0, 1, 0):Cross(P - Q).Unit
-		local rot = CFrame.lookAt(Vector3.new(0, 0, 0), -d)
+		local face = CFrame.lookAt(Vector3.new(0, 0, 0), -d)
 		local L = 3.3
 		local seats = {}
-		for i = 1, N do
+		for i = 1, 3 do
 			seats[i] = {
-				S.part({ size = Vector3.new(2.4, 0.6, 2.2), color = cS, mat = "Fabric", life = L }),
-				S.part({ size = Vector3.new(2.4, 2.1, 0.45), color = cS, mat = "Fabric", life = L }),
-				S.part({ size = Vector3.new(2, 0.5, 0.5), color = cT, life = L }),
+				S.part({ size = Vector3.new(2.4, 0.7, 2.2), color = cS, mat = "Fabric", life = L }),
+				S.part({ size = Vector3.new(2.4, 2.3, 0.5), color = cS, mat = "Fabric", life = L }),
+				S.part({ size = Vector3.new(2, 0.5, 0.55), color = cT, life = L }),
 			}
 		end
-		-- drop: quanto manca all'arrivo di ogni sedile (in studs); lean: inclinazione della torre
-		-- free: dopo il crollo ogni sedile vola per conto suo
-		local st = { drop = {}, lean = 0, wob = 0, free = false }
-		for i = 1, N do
-			st.drop[i] = 40
-		end
-		local function draw(i, cf)
-			local s = seats[i]
+		local coil = S.part({ shape = "Cylinder", size = Vector3.new(0.2, 1.2, 1.2), color = COIL, mat = "Metal", life = L })
+		-- sx: distanza dei sedili laterali; my: salita del sedile di mezzo; sp: molla (altezza)
+		local st = { sx = 9, my = -3, sp = 0, sq = 0 }
+		local function draw(s, cf)
 			s[1].CFrame = cf
-			s[2].CFrame = cf * CFrame.new(0, 1.3, 1)
-			s[3].CFrame = cf * CFrame.new(0, 2.4, 1)
+			s[2].CFrame = cf * CFrame.new(0, 1.4, 1)
+			s[3].CFrame = cf * CFrame.new(0, 2.6, 1)
 		end
 		S.loop(function(dt, t)
-			if not seats[1][1].Parent then
+			if not coil.Parent then
 				return false
 			end
-			if st.free then
-				return true
-			end
-			local ang = st.lean + math.sin(t * 7) * 0.05 * st.wob
-			local tower = CFrame.new(Q) * CFrame.fromAxisAngle(axis, ang)
-			for i = 1, N do
-				local h = 0.3 + (i - 1) * STEP + st.drop[i]
-				draw(i, tower * CFrame.new(0, h, 0) * rot * CFrame.Angles(0, (i % 2) * 0.25 - 0.12, 0))
-			end
+			local jig = math.sin(t * 30) * 0.12 * st.sq
+			draw(seats[1], CFrame.new(P - side * (st.sx + jig) + UP * 0.4) * face)
+			draw(seats[2], CFrame.new(P + side * (st.sx + jig) + UP * 0.4) * face)
+			draw(seats[3], CFrame.new(P + UP * (0.4 + st.my + st.sp)) * face)
+			coil.Size = Vector3.new(math.max(0.2, st.sp + 0.2), 1.2, 1.2)
+			coil.CFrame = CFrame.new(P + UP * (st.my + st.sp / 2 + 0.05)) * CFrame.Angles(0, 0, math.pi / 2)
 			return true
 		end, L)
 		S.say(u.model, "NON C'E' POSTO!", cS, 0.6)
-		S.warn(P, 3.8, 1.6, c)
-		for i = 1, N do
-			G.after(0.1 + (i - 1) * 0.26, function()
-				S.anim(0.2, function(a)
-					st.drop[i] = 40 * (1 - a * a)
-				end, function()
-					S.say(seats[i][2], "12B!", cT, 0.4)
-					st.wob = i / N
-					S.fx("thud", { pos = Q, r = 1.5 })
-				end)
-			end, "overbooking")
-		end
+		S.anim(0.4, function(a)
+			st.sx = 9 - 5.6 * S.ease.out(a)
+		end, function()
+			S.say(seats[1][2], "12B!", cT, 0.5)
+			S.say(seats[2][2], "12B!", cT, 0.5)
+		end)
+		S.warn(P, 3.2, 0.75, c)
 		S.seq({
-			{ 1.45, function()
-				S.show("label", Q + UP * 9, { tx = "UNO DI TROPPO!", c = cT, size = 0.8 })
-				S.anim(0.3, function(a)
-					st.lean = 1.3 * a * a
+			{ 0.75, function()
+				S.anim(0.15, function(a)
+					st.sx = 3.4 - 1.4 * a
 				end)
 			end },
-			{ 1.75, function()
+			{ 0.9, function()
 				if not u.alive then
 					return
 				end
-				st.free = true
-				for i = 1, N do
-					local s = seats[i]
-					local from = s[1].Position
-					local to = S.ground(P + Vector3.new(math.random() * 10 - 5, 0, math.random() * 10 - 5)) + UP * 0.4
-					for j = 1, 3 do
-						local off = s[j].Position - from
-						S.fly(s[j], s[j].Position, to + off, 0.45 + i * 0.03, 4 + i, nil, 1)
-					end
+				st.sq = 1
+				S.show("label", P + UP * 6, { tx = "PIGIA PIGIA!", c = cT, size = 1.1 })
+				S.hit(u, P, 3.2, 3 * k, { knock = 0, stun = 1.1, fx = item.fx, bag = bag })
+			end },
+			{ 1.1, function()
+				S.warn(P, 3.2, 0.75, c)
+				S.anim(0.3, function(a)
+					st.my = -3 + 2.8 * S.ease.back(a)
+				end)
+				S.say(P + UP * 4, "MI SCUSI, E' IL MIO POSTO!", cT, 0.8)
+			end },
+			{ 1.5, function()
+				S.show("meter", P + UP * 6, { tx = "MOLLA", c = c, dur = 0.35 })
+			end },
+			{ 1.85, function()
+				if not u.alive then
+					return
 				end
-				S.show("label", P + UP * 7, { tx = "TUTTI SEDUTI?!", c = c, size = 1.3 })
-				S.fx("crater", { pos = P, r = 3 })
-				S.shake(P, 0.7)
-				S.hit(u, P, 3.8, 10 * k, { knock = 20, up = 12, stun = 0.4, fx = item.fx, bag = bag })
+				st.sq = 0
+				S.anim(0.12, function(a)
+					st.sp = 4 * S.ease.out(a)
+				end)
+				S.show("label", P + UP * 8, { tx = "BOIOIOING!", c = c, size = 1.4 })
+				S.show("props", P + UP * 2, { mode = "ball", c = cT, n = 6, size = 0.4 })
+				S.hit(u, P, 3.2, 9 * k, { knock = 8, up = 32, fx = item.fx, bag = bag })
+			end },
+			{ 2.1, function()
+				S.anim(0.5, function(a)
+					st.sp = 4 * (1 - S.ease.bounce(a))
+					st.sx = 2 + 0.6 * a
+				end)
 			end },
 			{ 2.4, function()
-				S.say(P + UP * 3, "POSTI ESAURITI", cT, 0.8)
+				S.say(P + UP * 4, "POSTI ESAURITI", cT, 0.8)
 			end },
-			{ 2.8, function()
-				for i = 1, N do
+			{ 2.85, function()
+				for i = 1, 3 do
 					for j = 1, 3 do
 						S.fade(seats[i][j], 0.4)
 					end
 				end
+				S.fade(coil, 0.4)
 			end },
 		})
 	end
@@ -125,7 +127,7 @@ return function(G, S)
 			if not w or (w.n or 1) % 3 ~= 1 or G.now() < (w.postiT or 0) then
 				return
 			end
-			stack(ps, item, w)
+			bump(ps, item, w)
 		end,
 	}
 end

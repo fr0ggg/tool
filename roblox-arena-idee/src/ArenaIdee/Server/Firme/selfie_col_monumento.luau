@@ -1,17 +1,17 @@
--- SELFIE COL MONUMENTO (stella R, strike): tiri fuori il bastone dei selfie e alle spalle del nemico sale da
--- terra una TORRE inventata, a fasce bianche e color pietra con la cupoletta in cima, che pende gia' un
--- pochino. "FACCIAMO FINTA DI REGGERLA!": dal cielo scende un DITONE col guanto bianco, come nelle foto
--- ricordo, e sul telefono parte il conto alla rovescia (il cerchio e la scia per terra sono l'avviso).
--- "CLIC!"... il dito sfiora la cima e la torre cade davvero, dritta sul nemico: "OPS!". Poi controlli la
--- foto: "E' VENUTA MOSSA... RIFACCIAMO?".
+-- SELFIE COL MONUMENTO (stella R, strike): tiri fuori il bastone dei selfie e lontano, alle spalle del nemico,
+-- sale da terra una TORRE inventata a fasce bianche e color pietra con la cupoletta. "LA PRENDO CON DUE
+-- DITA!": e' la classica foto in prospettiva, e dal cielo scendono un pollice e un indice giganti col guanto
+-- bianco... ma sbagliano mira e PIZZICANO il nemico (il cerchio e' l'avviso): "PIZZICATO!", lui resta appeso a
+-- mezz'aria. Sul telefono parte il conto alla rovescia, "CLIC!", flash. Poi l'indice si carica e gli da' un
+-- buffetto che lo spedisce via: "TIC!". E tu guardi la foto: "LA TORRE E' VENUTA BENISSIMO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WHITE = Color3.fromRGB(245, 243, 235)
 	local STONE = Color3.fromRGB(200, 185, 150)
 	local GLOVE = Color3.fromRGB(250, 250, 250)
 	local PHONE = Color3.fromRGB(35, 35, 45)
-	local SEG, SH = 4, 2.6
-	local H = 0.8 + SEG * SH
+	local SEG, SH = 3, 2.4
+	local H = 0.6 + SEG * SH
 
 	return {
 		route = "custom",
@@ -34,7 +34,7 @@ return function(G, S)
 				phone.CFrame = cf * CFrame.new(0, 0.5, -3.1) * CFrame.Angles(0, math.pi, 0)
 				return u.alive
 			end, 3.7)
-			S.say(u.model, "FACCIAMO FINTA DI REGGERLA!", STONE, 1)
+			S.say(u.model, "LA PRENDO CON DUE DITA!", STONE, 1)
 			G.after(0.25, function()
 				if not (S.alive(rec) and u.alive) then
 					return
@@ -49,80 +49,107 @@ return function(G, S)
 				if d.Magnitude < 0.1 then
 					d = dir
 				end
-				-- la torre sta oltre il nemico e cade verso di te, passandogli sopra
-				local B = P + d * 6
-				local tip = B - d * H
+				local side = Vector3.new(-d.Z, 0, d.X)
+				-- la torre sta lontana, dietro il nemico, e resta sempre dritta
+				local B = P + d * 12 + side * 2
 				local L = 3.4
-				local plinth = S.part({ size = Vector3.new(3.8, 0.8, 3.8), color = cB, mat = "Concrete", life = L })
 				local segs = {}
 				for i = 1, SEG do
-					segs[i] = S.part({ size = Vector3.new(2.7 - i * 0.12, SH, 2.7 - i * 0.12), color = (i % 2 == 1) and cA or cB, mat = "Marble", life = L })
+					segs[i] = S.part({ size = Vector3.new(2.4 - i * 0.2, SH, 2.4 - i * 0.2), color = (i % 2 == 1) and cA or cB, mat = "Marble", life = L })
 				end
-				local dome = S.part({ shape = "Ball", size = Vector3.new(2.6, 2.6, 2.6), color = cB, mat = "Marble", life = L })
-				local palm = S.part({ size = Vector3.new(2.4, 2, 1.2), color = GLOVE, life = L })
-				local finger = S.part({ shape = "Cylinder", size = Vector3.new(2.6, 0.8, 0.8), color = GLOVE, life = L })
-				-- y: salita; th: caduta (0 dritta, pi/2 a terra); fy: altezza del ditone
-				local st = { y = -H, th = 0.08, fy = 30 }
-				local look = CFrame.lookAt(B, B + d)
+				local dome = S.part({ shape = "Ball", size = Vector3.new(2, 2, 2), color = cB, mat = "Marble", life = L })
+				local palm = S.part({ size = Vector3.new(2.6, 2.4, 1.2), color = GLOVE, life = L })
+				local thumb = S.part({ shape = "Cylinder", size = Vector3.new(2.6, 0.9, 0.9), color = GLOVE, life = L })
+				local index = S.part({ shape = "Cylinder", size = Vector3.new(3, 0.85, 0.85), color = GLOVE, life = L })
+				-- y: salita della torre; hy: altezza della mano; gap: apertura delle dita; cock: indice caricato
+				local st = { y = -H, hy = 30, gap = 2.6, cock = 0, at = P }
+				local face = CFrame.lookAt(Vector3.new(0, 0, 0), -d)
 				S.loop(function(dt, t)
-					if not plinth.Parent then
+					if not palm.Parent then
 						return false
 					end
-					local lay = st.th / (math.pi / 2)
-					local cf = CFrame.new(UP * (st.y + 1.3 * lay)) * look * CFrame.Angles(st.th, 0, 0)
-					plinth.CFrame = cf * CFrame.new(0, 0.4, 0)
 					for i = 1, SEG do
-						segs[i].CFrame = cf * CFrame.new(0, 0.8 + SH * (i - 0.5), 0)
+						segs[i].CFrame = CFrame.new(B + UP * (st.y + 0.6 + SH * (i - 0.5)))
 					end
-					dome.CFrame = cf * CFrame.new(0, H + 0.9, 0)
-					local top = B + UP * (H + 1.6) + d * 2.2
-					palm.CFrame = CFrame.lookAt(top + UP * st.fy + d * 1.5, top + UP * st.fy + d * 1.5 - d)
-					finger.CFrame = CFrame.lookAt(top + UP * st.fy, top + UP * st.fy - d) * CFrame.Angles(0, math.pi / 2, 0)
+					dome.CFrame = CFrame.new(B + UP * (st.y + H + 0.6))
+					local hc = CFrame.new(st.at + UP * (4.2 + st.hy)) * face
+					palm.CFrame = hc * CFrame.new(0, 2.4, 0.6)
+					thumb.CFrame = hc * CFrame.new(-st.gap / 2 - 0.4, 0.2, 0) * CFrame.Angles(0, 0, math.pi / 2 - 0.2)
+					index.CFrame = hc * CFrame.new(st.gap / 2 + 0.4, 0.4, 0) * CFrame.Angles(st.cock, 0, math.pi / 2 + 0.2)
 					return true
 				end, L)
 				S.anim(0.5, function(a)
 					st.y = -H * (1 - S.ease.back(a))
 				end)
-				S.fx("uproot", { pos = B, r = 3 })
+				S.fx("uproot", { pos = B, r = 2.5 })
+				local victim
 				S.seq({
-					{ 0.5, function()
-						S.warn(P, 3.4, 1.25, c)
-						S.warn(B - d * (H * 0.8), 2.6, 1.25, c)
-						S.show("count", phone, { n = 3, tx = "CLIC!", c = cA, c2 = c, dur = 1.2 })
-						S.anim(0.7, function(a)
-							st.fy = 30 * (1 - S.ease.out(a))
+					{ 0.4, function()
+						S.warn(P, 3, 0.75, c)
+						S.anim(0.6, function(a)
+							st.hy = 30 * (1 - S.ease.out(a))
 						end)
 					end },
-					{ 1.25, function()
-						S.show("label", B + UP * (H + 3), { tx = "TIC!", c = GLOVE, size = 0.8 })
-						S.anim(0.5, function(a)
-							st.th = 0.08 + (math.pi / 2 - 0.08) * a * a
-						end)
-						S.anim(0.4, function(a)
-							st.fy = 18 * a
+					{ 1.0, function()
+						S.anim(0.15, function(a)
+							st.gap = 2.6 - 1.6 * a
 						end)
 					end },
-					{ 1.75, function()
+					{ 1.15, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.show("flash", P, { c = Color3.new(1, 1, 1), r = 30 })
-						S.show("label", P + UP * 6, { tx = "OPS!", c = c, size = 1.4 })
-						S.fx("thud", { pos = P, r = 5 })
-						S.shake(P, 0.7)
-						S.show("props", tip + UP, { mode = "cube", c = cB, n = 8, size = 0.5 })
-						S.line(u, B, tip, 2.4, 10 * k, { knock = 10, up = 14, stun = 0.5, fx = item.fx, bag = rec })
+						S.show("label", P + UP * 7, { tx = "PIZZICATO!", c = c, size = 1.2 })
+						S.fx("pop", { c = GLOVE, pos = P + UP * 4, r = 2 })
+						local _, list = S.hit(u, P, 3, 4 * k, { knock = 0, up = 12, stun = 1.2, fx = item.fx, bag = rec })
+						victim = list and list[1] and list[1].u
+						S.anim(0.4, function(a)
+							st.hy = 1.5 * a
+						end)
+						S.show("count", phone, { n = 3, tx = "CLIC!", c = cA, c2 = c, dur = 1 })
 					end },
-					{ 1.95, function()
-						S.anim(0.3, function(a)
-							st.th = math.pi / 2 - 0.12 * math.sin(a * math.pi)
+					{ 1.3, function()
+						-- la mano segue chi ha pizzicato
+						S.loop(function()
+							if not palm.Parent or st.cock < 0 then
+								return false
+							end
+							if victim and victim.alive then
+								local vp = G.pos(victim)
+								st.at = st.at:Lerp(Vector3.new(vp.X, P.Y, vp.Z), 0.3)
+							end
+							return true
+						end, 1.2)
+					end },
+					{ 1.6, function()
+						S.warn(S.ground(st.at), 3.4, 0.7, c)
+						S.say(palm, "UN BUFFETTO...", GLOVE, 0.5)
+						S.anim(0.5, function(a)
+							st.gap = 1 + 1.6 * a
+							st.cock = 0.9 * a
 						end)
 					end },
-					{ 2.4, function()
-						S.say(u.model, "E' VENUTA MOSSA... RIFACCIAMO?", STONE, 0.9)
+					{ 2.15, function()
+						S.show("flash", P, { c = Color3.new(1, 1, 1), r = 30 })
 					end },
-					{ 2.9, function()
-						for _, p in ipairs({ plinth, segs[1], segs[2], segs[3], segs[4], dome, palm, finger }) do
+					{ 2.3, function()
+						if not (S.alive(rec) and u.alive) then
+							return
+						end
+						local Q = S.ground(st.at)
+						st.cock = -0.8
+						S.show("label", Q + UP * 6, { tx = "TIC!", c = c, size = 1.4 })
+						S.shake(Q, 0.5)
+						S.hit(u, Q - d * 2, 3.4, 9 * k, { knock = 34, up = 8, fx = item.fx, bag = rec })
+					end },
+					{ 2.7, function()
+						S.say(u.model, "LA TORRE E' VENUTA BENISSIMO!", STONE, 0.9)
+						S.anim(0.4, function(a)
+							st.hy = 1.5 + 25 * a * a
+						end)
+					end },
+					{ 3.0, function()
+						for _, p in ipairs({ segs[1], segs[2], segs[3], dome }) do
 							S.fade(p, 0.4)
 						end
 					end },

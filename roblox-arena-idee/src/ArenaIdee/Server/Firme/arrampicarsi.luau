@@ -76,6 +76,7 @@ return function(G, S)
 			return u.alive
 		end, L)
 		S.fx("uproot", { pos = Q, r = 2 })
+		S.loop(function(dt, t) print("DBG", G.now(), G.pos(u), e and G.pos(e), Q, fd) return t < 2.2 end, 3)
 		S.anim(0.3, function(a)
 			st.y = -PL * (1 - S.ease.out(a))
 		end)
@@ -136,6 +137,7 @@ return function(G, S)
 				S.show("label", M + UP * 5, { tx = "TUNF!", c = cP, size = 1.4 })
 				S.fx("thud", { pos = M, r = 5 })
 				S.shake(M, 0.8)
+				print("DBG HIT", #S.sweep(u, Q + UP, Q + fd * PL + UP, 2.3, 0, { bag = bag }, {}))
 				S.sweep(u, Q + UP, Q + fd * PL + UP, 2.3, 12 * k, { knock = 10, stun = 1, fx = item.fx, bag = bag }, {})
 				local from = body.Position
 				local to = S.ground(Q + fd * (PL + 2.5)) + UP * 0.9
