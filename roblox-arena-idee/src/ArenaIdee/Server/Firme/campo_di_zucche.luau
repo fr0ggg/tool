@@ -1,7 +1,7 @@
 -- CAMPO DI ZUCCHE (stella L, trap): le tre zucche dispettose che azzannano le caviglie restano. In piu'
 -- attorno al nemico spuntano tre zucchette sorridenti che fanno la GARA DELLA ZUCCA PIU' GROSSA: a turno
 -- si gonfiano, "IO!", "NO, IO!", "IO DI PIU'!" (il cerchio e' l'avviso), finche' sono cosi' ciccione che
--- si schiacciano tutte addosso a lui: "STRIZZ!". Poi tornano piccole e sul nemico cade la coccarda: "1° PREMIO!".
+-- si schiacciano tutte addosso a lui: "STRIZZ!". Poi tornano piccole e sul nemico cade la coccarda: "PRIMO PREMIO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local ORANGE = Color3.fromRGB(245, 140, 35)
@@ -109,7 +109,7 @@ return function(G, S)
 				G.after(2.3, function()
 					local rib = S.part({ shape = "Cylinder", size = Vector3.new(0.2, 1.8, 1.8), color = BLUE, neon = true, life = 1 })
 					S.fly(rib, P + UP * 10, P + UP * 4, 0.4, 0, function()
-						S.show("label", P + UP * 6, { tx = "1° PREMIO!", c = BLUE, size = 1 })
+						S.show("label", P + UP * 6, { tx = "PRIMO PREMIO!", c = BLUE, size = 1 })
 						S.fade(rib, 0.4)
 					end)
 					for i = 1, 3 do

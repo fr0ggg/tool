@@ -67,7 +67,8 @@ return function(G, S)
 						S.fx("thud", { pos = to, r = r })
 						S.hit(u, to, r, dmg * k, opts)
 						if last and stool.Parent then
-							S.spin(stool, 3, 0.8)
+							S.warn(to, r, 0.55, c)
+							S.spin(stool, 4, 0.9)
 						end
 					end)
 				end
@@ -81,13 +82,13 @@ return function(G, S)
 					{ 1.7, function()
 						hop(P, "SOL!", 4, 9, { knock = 14, up = 8, stun = 0.8, fx = item.fx, bag = rec }, true)
 					end },
-					{ 2.5, function()
+					{ 2.85, function()
 						if S.alive(rec) and u.alive then
 							S.show("label", P + UP * 6, { tx = "GIRA-GIRA!", c = cS, size = 1 })
 							S.hit(u, P, 4, 3 * k, { knock = 18, fx = item.fx, bag = rec })
 						end
 					end },
-					{ 3.2, function()
+					{ 3.4, function()
 						if stool.Parent then
 							S.fx("poof", { c = cS, pos = P + UP, r = 2.5 })
 							S.fade(stool, 0.3)
