@@ -77,7 +77,7 @@ return function(G, S)
 						end)
 						local _, list = S.hit(u, P, 3.5, 3 * k, { knock = 0, fx = item.fx, bag = rec })
 						for j = 1, #list do
-							S.status(list[j].u, "freeze", 1.3, 1, u)
+							S.status(list[j].u, "freeze", 1.4, 1, u)
 							S.show("tint", list[j].u, { c = STONE, dur = 1.3 })
 						end
 					end },
@@ -89,6 +89,10 @@ return function(G, S)
 						S.say(kid, "MMM... BELLA!", cols[2], 0.6)
 					end },
 					{ 1.3, function()
+						-- se nel frattempo e' stato spinto via, il gioco lo segue
+						if e and e.alive then
+							P = S.ground(G.pos(e))
+						end
 						S.say(kid, "HAI RESPIRATO! FUORI!", cols[1], 0.7)
 						S.warn(P, 3.5, 0.6, c)
 					end },
@@ -101,8 +105,11 @@ return function(G, S)
 						end)
 						S.show("label", P + UP * 6, { tx = "FUORI!", c = cols[3], size = 1.4 })
 						S.shake(P, 0.3)
-						local nn = S.hit(u, P, 3.5, 10 * k, { knock = 22, up = 8, stun = 0.3, fx = item.fx, bag = rec })
-						print("DBGG", nn, e and e.alive and (G.pos(e) - P).Magnitude)
+						local opts = { knock = 22, up = 8, stun = 0.3, fx = item.fx, bag = rec }
+						-- la statuina era bloccata sul piedistallo: se e' scivolata un po' via, la spinta la trova lo stesso
+						if S.hit(u, P, 3.5, 10 * k, opts) == 0 and e and e.alive and (G.pos(e) - P).Magnitude < 12 then
+							S.hitOne(u, e, 10 * k, opts)
+						end
 					end },
 					{ 2.4, function()
 						S.show("confetti", kid, { n = 14 })

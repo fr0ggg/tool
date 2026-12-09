@@ -1,8 +1,9 @@
 -- ASPIRAFANTASMI (stella I, force): il risucchio a cono resta. Al primo colpo e poi ogni tre, dal nemico
 -- salta fuori il suo fantasmino della paura ("UUUH!") e l'aspiratore lo tira dentro la boccia di vetro
 -- che hai sulla schiena. La boccia si accende come una LANTERNA MAGICA, "CLIC!": un fascio di luce verde
--- disegna per terra davanti al nemico l'ombra di un fantasmone (il cerchio e' l'avviso). L'ombra si alza
--- in piedi tutta d'un colpo e gli salta addosso: "BU!", e lui scappa via spaventato e confuso.
+-- disegna per terra davanti a te l'ombra di un fantasmone (il cerchio e' l'avviso), e il risucchio ci
+-- trascina sopra il nemico. L'ombra si alza in piedi tutta d'un colpo e balza in avanti: "BU!", e lui
+-- vola via spaventato e confuso.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local GREEN = Color3.fromRGB(120, 255, 140)
@@ -69,17 +70,17 @@ return function(G, S)
 					end)
 				end)
 			end },
-			{ 1.05, function() print("DBG105", u.alive, u.root)
+			{ 1.05, function()
 				if not (u.alive and u.root) then
 					return
 				end
 				-- la lanterna magica: il fascio e l'ombra del fantasmone per terra
 				local en = S.enemy(u, 40)
-				local Q = S.ground(en and G.pos(en) or P)
-				local d = G.flatDir(G.pos(u), Q)
+				local d = G.flatDir(G.pos(u), en and G.pos(en) or P)
 				if d.Magnitude < 0.1 then
 					d = S.dir(u, ps.aim)
 				end
+				local Q = S.ground(G.pos(u) + d * 5)
 				st.Q = Q
 				st.d = d
 				tank.Material = Enum.Material.Neon
@@ -100,9 +101,9 @@ return function(G, S)
 					eyes[1].CFrame = cf * CFrame.new(-0.9 * s, 0.1, -1.2 * s)
 					eyes[2].CFrame = cf * CFrame.new(0.9 * s, 0.1, -1.2 * s)
 				end)
-				S.warn(Q, 4.5, 0.75, c)
+				S.warn(Q, 5, 0.75, c)
 			end },
-			{ 1.8, function() print("DBG18", st.Q, u.alive)
+			{ 1.8, function()
 				local Q = st.Q
 				if not (Q and u.alive) then
 					return
@@ -111,13 +112,13 @@ return function(G, S)
 				local d = st.d
 				-- l'ombra si alza in piedi e balza in avanti
 				local seen = {}
-				local prev = Q - d * 3 + UP * 2
+				local prev = Q - d * 5 + UP * 2
 				S.anim(0.25, function(a)
 					local cf = S.face(Q + UP * 3 * a + d * (5 * a - 2), d) * CFrame.Angles(math.pi / 2 * a, 0, 0)
 					shade.CFrame = cf
 					eyes[1].CFrame = cf * CFrame.new(-0.9, 0.3, -1.2)
 					eyes[2].CFrame = cf * CFrame.new(0.9, 0.3, -1.2)
-					local p = Q + d * (7 * a - 3) + UP * 2
+					local p = Q + d * (10 * a - 5) + UP * 2
 					if u.alive then
 						local hit = S.sweep(u, prev, p, 3, 8 * k, { knock = 26, up = 8, fx = item.fx, bag = w }, seen)
 						for j = 1, #hit do
