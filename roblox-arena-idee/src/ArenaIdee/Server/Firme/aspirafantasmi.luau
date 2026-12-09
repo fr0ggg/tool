@@ -40,12 +40,29 @@ return function(G, S)
 			return u.root.Position + u.root.CFrame.LookVector * 2.2 + UP * 0.6
 		end
 		ghost.CFrame = CFrame.new(P + UP * 3)
+		-- lamp: la lanterna magica accesa, l'ombra segue te (e il risucchio ci porta sopra il nemico)
+		local function shadowAt()
+			return S.ground(G.pos(u)) + st.d * 4
+		end
 		S.loop(function()
 			if not (tank.Parent and u.alive and u.root) then
 				return false
 			end
 			tank.Size = Vector3.new(st.tank, st.tank, st.tank)
 			tank.CFrame = CFrame.new(back())
+			if st.lamp then
+				local Q = shadowAt()
+				local s = st.lamp
+				local cf = S.face(Q + UP * 0.12, st.d)
+				shade.Size = Vector3.new(5, 0.2, 6) * s
+				shade.CFrame = cf
+				eyes[1].CFrame = cf * CFrame.new(-0.9 * s, 0.1, -1.2 * s)
+				eyes[2].CFrame = cf * CFrame.new(0.9 * s, 0.1, -1.2 * s)
+				local from = back()
+				local to = Q + UP * 0.1
+				beam.Size = Vector3.new(0.6, 0.6, math.max(0.2, (to - from).Magnitude))
+				beam.CFrame = CFrame.lookAt((from + to) / 2, to)
+			end
 			return true
 		end, L)
 		S.say(P + UP * 6, "UUUH!", GHOST, 0.6)
@@ -80,36 +97,26 @@ return function(G, S)
 				if d.Magnitude < 0.1 then
 					d = S.dir(u, ps.aim)
 				end
-				local Q = S.ground(G.pos(u) + d * 5)
-				st.Q = Q
 				st.d = d
 				tank.Material = Enum.Material.Neon
 				S.show("label", back() + UP * 2, { tx = "CLIC!", c = c, size = 0.8 })
-				local from = back()
-				local to = Q + UP * 0.1
-				beam.Size = Vector3.new(0.6, 0.6, (to - from).Magnitude)
-				beam.CFrame = CFrame.lookAt((from + to) / 2, to)
 				beam.Transparency = 0.6
 				shade.Transparency = 0.25
 				eyes[1].Transparency = 0
 				eyes[2].Transparency = 0
 				S.anim(0.35, function(a)
-					local s = 0.3 + 0.7 * S.ease.back(a)
-					local cf = S.face(Q + UP * 0.12 - d * 2, d)
-					shade.Size = Vector3.new(5, 0.2, 6) * s
-					shade.CFrame = cf
-					eyes[1].CFrame = cf * CFrame.new(-0.9 * s, 0.1, -1.2 * s)
-					eyes[2].CFrame = cf * CFrame.new(0.9 * s, 0.1, -1.2 * s)
+					st.lamp = 0.3 + 0.7 * S.ease.back(a)
 				end)
-				S.warn(Q, 5, 0.75, c)
+				S.warn(shadowAt(), 5, 0.75, c)
 			end },
 			{ 1.8, function()
-				local Q = st.Q
-				if not (Q and u.alive) then
+				if not (st.lamp and u.alive) then
 					return
 				end
+				st.lamp = nil
 				S.fade(beam, 0.2)
 				local d = st.d
+				local Q = shadowAt()
 				-- l'ombra si alza in piedi e balza in avanti
 				local seen = {}
 				local prev = Q - d * 5 + UP * 2
