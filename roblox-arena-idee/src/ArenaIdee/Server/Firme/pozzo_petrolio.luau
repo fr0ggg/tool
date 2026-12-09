@@ -44,7 +44,7 @@ return function(G, S)
 				local head = S.part({ shape = "Wedge", size = Vector3.new(1.2, 2.4, 1.6) * sz, color = oil, mat = "Metal", life = L })
 				local weight = S.part({ shape = "Cylinder", size = Vector3.new(0.8, 2.2, 2.2) * sz, color = oil, mat = "Metal", life = L })
 				local puddle = S.part({ shape = "Cylinder", size = Vector3.new(0.12, 1, 1), color = oil, mat = "Glass", life = 3.6 })
-				local st = { rise = 0, ang = 0, speed = 4, r = 0.5 }
+				local st = { rise = 0, ang = 0, speed = 4, r = 0.5, pc = P }
 				S.anim(0.35, function(a)
 					st.rise = S.ease.back(a)
 				end)
@@ -63,7 +63,7 @@ return function(G, S)
 					head.CFrame = pivot * CFrame.new(0, -0.6 * sz, -4 * sz) * CFrame.Angles(0, math.pi, 0)
 					weight.CFrame = pivot * CFrame.new(0, -0.8 * sz, 3.6 * sz) * CFrame.Angles(0, 0, math.pi / 2)
 					if puddle.Parent then
-						puddle.CFrame = CFrame.new(P + UP * 0.07) * CFrame.Angles(0, 0, math.pi / 2)
+						puddle.CFrame = CFrame.new(st.pc + UP * 0.07) * CFrame.Angles(0, 0, math.pi / 2)
 						puddle.Size = Vector3.new(0.12, st.r * 2, st.r * 2)
 					end
 					return t < 3.2
@@ -94,43 +94,54 @@ return function(G, S)
 						S.status(list[j].u, "sticky", 1.2)
 					end
 				end, "pozzo pozza")
+				-- la vena di petrolio insegue il nemico sotto terra: il getto esce dove sta adesso
+				local Q = P
 				G.after(1.5, function()
-					if S.alive(rec) then
-						S.say(B + UP * 9 * sz, "C'E' PETROLIO!", c, 0.9)
-						S.warn(P, R, 0.55, c)
-						S.shake(P, 0.4)
-					end
-				end, "pozzo avviso")
-				-- il getto nero
-				G.after(2.05, function()
-					print("DBG geyser", S.alive(rec), u.alive, #(S.targets(u.team, P, 30)))
-					for _, x in ipairs(S.targets(u.team, P, 30)) do print("DBG t", (G.pos(x.u) - P).Magnitude, G.pos(x.u).Y - P.Y) end
 					if not (S.alive(rec) and u.alive) then
 						return
 					end
-					S.fx("geyser", { c = oil, pos = P, r = R })
-					S.show("label", P + UP * 9, { tx = "GLOP-SPLOOSH!", c = paint, size = 1.3 })
+					local t2 = S.enemy(u, 60)
+					if t2 and (S.ground(G.pos(t2)) - P).Magnitude < 20 then
+						Q = S.ground(G.pos(t2))
+					end
+					S.anim(0.3, function(a)
+						st.pc = P:Lerp(Q, a)
+					end)
+					if (Q - P).Magnitude > 1 then
+						S.fx("line", { from = P + UP * 0.1, to = Q + UP * 0.1, c = oil, w = 1.5 })
+					end
+					S.say(B + UP * 9 * sz, "C'E' PETROLIO!", c, 0.9)
+					S.warn(Q, R, 0.55, c)
+					S.shake(Q, 0.4)
+				end, "pozzo avviso")
+				-- il getto nero
+				G.after(2.05, function()
+					if not (S.alive(rec) and u.alive) then
+						return
+					end
+					S.fx("geyser", { c = oil, pos = Q, r = R })
+					S.show("label", Q + UP * 9, { tx = "GLOP-SPLOOSH!", c = paint, size = 1.3 })
 					local jet = S.part({ shape = "Cylinder", size = Vector3.new(1, 3, 3), color = oil, mat = "Glass", life = 1.4 })
 					S.anim(0.35, function(a)
 						if jet.Parent then
 							local h = 2 + 20 * S.ease.out(a)
 							jet.Size = Vector3.new(h, 3 * sz, 3 * sz)
-							jet.CFrame = CFrame.new(P + UP * (h / 2)) * CFrame.Angles(0, 0, math.pi / 2)
+							jet.CFrame = CFrame.new(Q + UP * (h / 2)) * CFrame.Angles(0, 0, math.pi / 2)
 						end
 					end, function()
 						S.fade(jet, 0.8)
 					end)
-					local _, list = S.hit(u, P, R, 9 * k, { knock = 6, up = 24, fx = item.fx, bag = rec })
+					local _, list = S.hit(u, Q, R, 9 * k, { knock = 6, up = 24, fx = item.fx, bag = rec })
 					for j = 1, #(list or {}) do
 						S.status(list[j].u, "sticky", 1.5)
 					end
 					-- le gocce che ricadono
 					for i = 1, 3 do
 						local a = i * 2.09 + 0.5
-						local D = S.ground(P + (side * math.cos(a) + d * math.sin(a)) * 5.5 * sz)
+						local D = S.ground(Q + (side * math.cos(a) + d * math.sin(a)) * 5.5 * sz)
 						S.warn(D, 2.6, 0.6, oil)
 						local drop = S.part({ shape = "Ball", size = Vector3.new(1.4, 1.4, 1.4), color = oil, mat = "Glass", life = 1 })
-						S.fly(drop, P + UP * 18, D + UP * 0.5, 0.6, 4, function()
+						S.fly(drop, Q + UP * 18, D + UP * 0.5, 0.6, 4, function()
 							S.remove(drop)
 							S.fx("pop", { c = oil, pos = D + UP * 0.5, r = 2 })
 							if u.alive then

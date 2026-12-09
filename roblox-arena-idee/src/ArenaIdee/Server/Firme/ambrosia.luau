@@ -36,7 +36,7 @@ return function(G, S)
 		end)
 		S.say(u.model, "SQUISITO!", c, 0.9)
 		for i = 1, 3 do
-			local tw = 0.35 + (i - 1) * 0.65
+			local tw = 0.3 + (i - 1) * 0.6
 			local C
 			G.after(tw, function()
 				if not (u.alive and u.root) then
@@ -57,7 +57,7 @@ return function(G, S)
 				local seen = {}
 				local dmg = (big and 8 or 4) * k
 				-- l'onda si allarga: chi tocca prende il colpo una sola volta
-				S.anim(0.35, function(a)
+				S.anim(0.25, function(a)
 					if not u.alive then
 						return
 					end

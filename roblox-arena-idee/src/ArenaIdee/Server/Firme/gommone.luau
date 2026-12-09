@@ -72,8 +72,12 @@ return function(G, S)
 					if not (S.alive(rec) and u.alive and st.m and st.m.Parent) then
 						return
 					end
+					-- il nemico di adesso, se non e' appiccicato a te (se no il punto di prima)
 					local tgt = S.enemy(u, 55)
-					local T = tgt and S.ground(G.pos(tgt)) or st.P
+					local T = st.P
+					if tgt and (G.pos(tgt) - G.pos(u)).Magnitude > 7 then
+						T = S.ground(G.pos(tgt))
+					end
 					st.T = T
 					S.warn(T, 3.6, 0.75, c)
 					S.say(st.m, "PRRRT!", cA, 0.8)

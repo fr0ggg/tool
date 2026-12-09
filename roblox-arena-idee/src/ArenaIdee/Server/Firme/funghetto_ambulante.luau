@@ -15,7 +15,7 @@ return function(G, S)
 		local k = S.mul(item)
 		local capC = item.colors[1] or CAP
 		local c = G.fxColor(item.fx, capC)
-		me.torre = true
+		me.torre = true; print("TORRE START", G.now())
 		S.hold(me, 2.3)
 		local B = S.ground(me.pos)
 		local d = G.flatDir(B, G.pos(t))
@@ -78,7 +78,7 @@ return function(G, S)
 			if not (me.alive and S.alive(rec)) then
 				return
 			end
-			st.wob = 0
+			st.wob = 0; print("TORRE CROLLA", G.now())
 			S.show("label", B + d * (len / 2) + UP * 5, { tx = "CROLLOOO!", c = c, size = 1.2 })
 			S.anim(0.3, function(a)
 				st.ang = (math.pi / 2) * a * a
@@ -86,7 +86,7 @@ return function(G, S)
 			end, function()
 				st.ang = math.pi / 2
 				S.fx("thud", { pos = B + d * (len / 2), r = 4 })
-				S.line(me, B + d * 1.5, B + d * len, 1.6, 6 * k, { knock = 14, fx = item.fx, bag = rec })
+				print("TORRE", B, d, len, G.pos(t), t.alive, S.line(me, B + d * 1.5, B + d * len, 1.6, 6 * k, { knock = 14, fx = item.fx, bag = rec }))
 				for i = 1, N do
 					local m = shrooms[i]
 					local q = B + d * (m.h + 2.2)

@@ -52,7 +52,7 @@ return function(G, S)
 				if e.alive and u.alive then
 					L = S.ground(G.pos(e))
 					S.show("sparkle", e, { c = c, n = 8 })
-					S.warn(L, 3, 0.55, c)
+					S.warn(L, 3.5, 0.55, c)
 				end
 			end, "teletrasporto avviso")
 			G.after(t0 + 0.55, function()
@@ -61,7 +61,7 @@ return function(G, S)
 				end
 				S.fx("poof", { c = SMOKE, pos = L + UP * 2, r = 3 })
 				S.show("label", L + UP * 5, { tx = "PUF!", c = c, size = 0.9 })
-				local _, list = S.hit(u, L, 3, 3 * k, { knock = 0, fx = item.fx, bag = bag })
+				local _, list = S.hit(u, L, 3.5, 3 * k, { knock = 0, fx = item.fx, bag = bag })
 				for j = 1, #list do
 					local o = list[j].u
 					local Q = S.ground(G.pos(o) + hops[i]) + UP * 3
@@ -78,7 +78,7 @@ return function(G, S)
 				return
 			end
 			P3 = S.ground(G.pos(e))
-			S.warn(P3, 4.5, 0.8, c)
+			S.warn(P3, 5.5, 0.8, c)
 			S.show("glyphs", e, { tx = "*", c = c, n = 10, mode = "spin" })
 			S.say(P3 + UP * 5, "OH NO... ANCORA!", c, 0.7)
 		end, "teletrasporto avviso finale")
@@ -87,7 +87,8 @@ return function(G, S)
 				return
 			end
 			local ep = G.pos(e)
-			if Vector3.new(ep.X - P3.X, 0, ep.Z - P3.Z).Magnitude > 5 then
+			print("DBG up", P3, ep)
+			if Vector3.new(ep.X - P3.X, 0, ep.Z - P3.Z).Magnitude > 6 then
 				S.say(ep + UP * 4, "SCAMPATO!", SMOKE, 0.6)
 				return
 			end
@@ -104,10 +105,11 @@ return function(G, S)
 			if not (u.alive and P3) then
 				return
 			end
+			print("DBG splat", P3, G.pos(u), S.enemy(u, 80) and G.pos(S.enemy(u, 80)))
 			S.show("label", P3 + UP * 4, { tx = "SPLAT!", c = c, size = 1.4 })
 			S.fx("quake", { pos = P3, r = 5 })
 			S.show("ring", P3 + UP * 0.5, { c = c, r = 5, n = 2 })
-			S.hit(u, P3, 4.5, 10 * k, { knock = 12, stun = 0.8, fx = item.fx, bag = bag })
+			S.hit(u, P3, 5.5, 10 * k, { knock = 12, stun = 0.8, fx = item.fx, bag = bag })
 		end, "teletrasporto splat")
 	end
 
