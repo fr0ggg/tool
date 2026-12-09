@@ -60,7 +60,7 @@ return function(G, S)
 				S.hold(d, 0.45)
 				if d.model then
 					S.say(d.model, SAY[i], paint, 0.7)
-					S.grow(d.model, SCALE[i] * 0.4, SCALE[i], 0.3)
+					S.grow(d.model, 0.4, 1, 0.3)
 				end
 				if i == #SCALE then
 					d.special = { every = 1.8, range = 6, pause = 0.9, fn = function(me, t)
