@@ -2,7 +2,7 @@
 -- piu' dal cielo cade un guscio gigante proprio sopra il nemico (il cerchio e' l'avviso), "TOC!": dentro c'e'
 -- uno SCIVOLO A CHIOCCIOLA! Il guscio gira e lui scende giu' per la spirale, "GIRO 1!" "GIRO 2!" "GIRO 3!",
 -- poi la bocca del guscio si gira e lo sputa fuori a tutta velocita': "WHEEE!". Dalla bocca sbuca la
--- lumachina bagnina col fischietto: "IL PROSSIMO, IN FILA!".
+-- lumachina bagnina: "IL PROSSIMO, IN FILA!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local BEIGE = Color3.fromRGB(235, 210, 160)
@@ -75,7 +75,7 @@ return function(G, S)
 			S.show("label", P + UP * 8, { tx = "TOC!", c = cB, size = 1.1 })
 			S.fx("thud", { pos = P, r = 3 })
 			S.hit(u, P, 3.4, 3 * k, { knock = 0, stun = 1.6, fx = item.fx, bag = bag })
-			S.warn(P, 3.4, 0.6, c)
+			S.warn(P, 3.4, 1.15, c)
 		end)
 		-- giu' per la spirale: il guscio gira
 		G.after(0.7, function()

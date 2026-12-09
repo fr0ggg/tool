@@ -31,24 +31,24 @@ return function(G, S)
 				d = S.dir(u, ps.aim)
 			end
 			-- il gambo spunta dietro il nemico e si piega verso di te, sopra la sua testa
-			local R = P + d * 3.5
+			local R = P + d * 6
 			local L = 3.3
 			local seg = {}
 			for i = 1, 3 do
-				seg[i] = S.part({ shape = "Cylinder", size = Vector3.new(3, 0.7, 0.7), color = GREEN, life = L })
+				seg[i] = S.part({ shape = "Cylinder", size = Vector3.new(3.4, 0.7, 0.7), color = GREEN, life = L })
 			end
 			local disc = S.part({ shape = "Cylinder", size = Vector3.new(0.6, 2.6, 2.6), color = BROWN, life = L })
 			local pet = {}
 			for i = 1, NP do
 				pet[i] = S.part({ size = Vector3.new(0.3, 1.6, 0.9), color = DRY, life = L })
 			end
-			local st = { grow = 0, bend = 2.3, fresh = 0 }
+			local st = { grow = 0, bend = 1.5, fresh = 0 }
 			S.loop(function(dt, t)
 				if not disc.Parent then
 					return false
 				end
 				local p = R
-				local sl = 3 * st.grow
+				local sl = 3.4 * st.grow
 				local dirv = UP
 				for i = 1, 3 do
 					local phi = st.bend * i / 3 + math.sin(t * 2) * 0.05 * (1 - st.fresh)
@@ -92,7 +92,7 @@ return function(G, S)
 					end
 					S.anim(0.35, function(a)
 						st.fresh = math.min(1, (i - 1 + a) * 0.45)
-						st.bend = 2.3 - 0.35 * (i - 1 + a)
+						st.bend = 1.5 - 0.25 * (i - 1 + a)
 					end)
 				end, "sete")
 			end
@@ -110,7 +110,7 @@ return function(G, S)
 					end
 					S.say(R + UP * 9, "AAAH, CHE FRESCO!", cY, 1)
 					S.anim(0.25, function(a)
-						st.bend = 1.6 * (1 - S.ease.back(a)) - 0.2 * a
+						st.bend = 1.0 - 1.2 * S.ease.back(a)
 					end)
 					S.show("sparkle", R + UP * 8, { c = cY, n = 8 })
 					S.hit(u, P, 4, 9 * k, { knock = 14, up = 24, fx = item.fx, bag = w })

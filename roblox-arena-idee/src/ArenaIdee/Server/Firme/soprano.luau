@@ -40,7 +40,7 @@ return function(G, S)
 			if not body.Parent then
 				return false
 			end
-			local ang = math.sin(t * (8 + 14 * st.wob)) * 0.12 * st.wob + st.fall * (math.pi / 2)
+			local ang = math.sin(t * (8 + 14 * st.wob)) * 0.12 * st.wob - st.fall * (math.pi / 2)
 			local F = CFrame.lookAt(Q, Q - d) * CFrame.Angles(0, 0, ang) * CFrame.new(0, -7 * (1 - st.grow), 0)
 			body.CFrame = F * CFrame.new(0, 3.5, 0)
 			win.CFrame = F * CFrame.new(0, 4.6, 0)
