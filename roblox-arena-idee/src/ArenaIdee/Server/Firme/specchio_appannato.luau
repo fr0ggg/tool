@@ -54,14 +54,14 @@ return function(G, S)
 		S.say(frame, "PRONTI... VIA!", c, 0.7)
 		S.show("smoke", M + UP * 6, { c = FOG, n = 5, r = 2 })
 		-- la gara: le gocce scendono a strattoni
-		S.anim(1.2, function(a, dt)
+		S.anim(1, function(a, dt)
 			for i = 1, 3 do
 				local v = SPEED[i] * (0.6 + math.max(0, math.sin(a * 30 + i * 2)) * 1.4)
-				st.y[i] = math.max(-2.8, st.y[i] - dt * 4.3 * v)
+				st.y[i] = math.max(-2.8, st.y[i] - dt * 5.2 * v)
 			end
 		end)
 		local spots = { S.ground(P + side * 2), nil, S.ground(P - side * 2) }
-		local loseT = { 1.05, nil, 1.35 }
+		local loseT = { 0.95, nil, 1.2 }
 		for _, i in ipairs({ 1, 3 }) do
 			G.after(loseT[i] - 0.6, function()
 				S.warn(spots[i], 3, 0.6, c)
@@ -84,7 +84,7 @@ return function(G, S)
 			end, "specchio plic")
 		end
 		-- la vincitrice si gonfia e rotola fino al nemico
-		G.after(1.35, function()
+		G.after(1.15, function()
 			if not u.alive then
 				return
 			end
@@ -105,7 +105,7 @@ return function(G, S)
 				end)
 			end)
 		end, "specchio vince")
-		G.after(2.3, function()
+		G.after(2.1, function()
 			if not u.alive then
 				return
 			end
@@ -137,9 +137,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			G.after(0.2, function()
-				race(ps, item)
-			end, "specchio appannato")
+			race(ps, item)
 		end,
 	}
 end

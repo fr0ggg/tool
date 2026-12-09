@@ -83,7 +83,7 @@ return function(G, S)
 		end, "cetrioli bip")
 		-- i raggi freschi lo sollevano
 		for n = 1, 2 do
-			G.after(1.35 + (n - 1) * 0.4, function()
+			G.after(1.2 + (n - 1) * 0.4, function()
 				if not u.alive then
 					return
 				end
@@ -92,10 +92,10 @@ return function(G, S)
 				S.hit(u, P, 3.2, 3 * k, { knock = 0, up = (n == 1) and 22 or 12, fx = item.fx, bag = bag })
 			end, "cetrioli raggio")
 		end
-		G.after(1.8, function()
+		G.after(1.6, function()
 			S.warn(P, 4, 0.75, c)
 		end, "cetrioli avviso")
-		G.after(2.2, function()
+		G.after(2.0, function()
 			st.beam = 1
 			S.say(P + UP * 9, "...PLOF!", cD, 0.6)
 			for i = 1, 2 do
@@ -107,7 +107,7 @@ return function(G, S)
 				end)
 			end
 		end, "cetrioli spenti")
-		G.after(2.55, function()
+		G.after(2.35, function()
 			if not u.alive then
 				return
 			end
@@ -134,9 +134,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			G.after(0.2, function()
-				saucers(ps, item)
-			end, "cetrioli occhi")
+			saucers(ps, item)
 		end,
 	}
 end

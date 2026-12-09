@@ -124,9 +124,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			G.after(0.2, function()
-				spa(ps, item)
-			end, "sali da bagno")
+			spa(ps, item)
 		end,
 	}
 end
