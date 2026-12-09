@@ -137,7 +137,10 @@ return function(G, S)
 			if w then
 				return
 			end
-			stuffed(ps, item)
+			-- breve attesa: il tempo di trovare il nemico davanti
+			G.after(0.2, function()
+				stuffed(ps, item)
+			end, "panino")
 		end,
 	}
 end

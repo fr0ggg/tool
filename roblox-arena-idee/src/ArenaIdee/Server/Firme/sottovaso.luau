@@ -1,7 +1,7 @@
 -- SOTTOVASO (stella Q, throw): il sottovaso lanciato come un frisbee resta. In piu' un secondo sottovaso
 -- atterra a terra e ci salta sopra una PIANTINA nel suo vaso: lo usa come uno skateboard! "SI VA!", fa lo
 -- slalom attorno al nemico (il cerchio e' l'avviso) e passandogli accanto gli molla due schiaffoni di
--- foglie, "SCIAF! SCIAF!". Poi una gran sgommata proprio davanti a lui: "FRENATA!", e l'acqua stagnante
+-- foglie, "SCIAF! SCIAF!". Poi una gran sgommata proprio davanti a lui: "FRENATA!", e l'acqua del sottovaso
 -- del sottovaso gli schizza tutta addosso, lasciandolo nel pantano che rallenta.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)

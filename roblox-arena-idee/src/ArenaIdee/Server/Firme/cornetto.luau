@@ -136,7 +136,10 @@ return function(G, S)
 			if w then
 				return
 			end
-			crab(ps, item)
+			-- breve attesa: il tempo di trovare il nemico davanti
+			G.after(0.2, function()
+				crab(ps, item)
+			end, "cornetto")
 		end,
 	}
 end
