@@ -26,7 +26,7 @@ return function(G, S)
 			d = S.dir(u, ps.aim)
 		end
 		local side = Vector3.new(-d.Z, 0, d.X)
-		local L = 3.0
+		local L = 2.4
 		local sl = {}
 		for i = 1, 2 do
 			local o = {
@@ -70,7 +70,7 @@ return function(G, S)
 				local h = 0
 				for j = 1, N do
 					h = h + cu * (0.55 + j * 0.12)
-					local dirj = d * math.cos(h) + UP * math.sin(h)
+					local dirj = (o.dir or d) * math.cos(h) + UP * math.sin(h)
 					p = p + dirj * o.len
 					o.beads[j].CFrame = CFrame.new(p)
 				end
@@ -86,8 +86,12 @@ return function(G, S)
 				P = S.ground(G.pos(e))
 			end
 			local A = O + side * (o.s * 2.2)
-			local dd = d
-			local lane = S.part({ size = Vector3.new(2.2, 0.06, 15), color = c, neon = true, transp = 0.55, life = 0.7, cf = S.face(A + d * 9.5 + UP * 0.08, d) })
+			local dd = G.flatDir(A, P)
+			if dd.Magnitude < 0.1 then
+				dd = d
+			end
+			o.dir = dd
+			local lane = S.part({ size = Vector3.new(2.2, 0.06, 15), color = c, neon = true, transp = 0.55, life = 0.7, cf = S.face(A + dd * 9.5 + UP * 0.08, dd) })
 			S.warn(P, big and 4 or 3, 0.65, c)
 			G.after(0.6, function()
 				if lane.Parent then
@@ -106,8 +110,6 @@ return function(G, S)
 						return
 					end
 					local from = A + UP * 0.7
-					local ee = S.enemy(u, 80)
-					G.report("DBG", tostring(i) .. " e " .. tostring(ee and (G.pos(ee) - from)) .. " u " .. tostring(G.pos(u) - from) .. " dd " .. tostring(dd))
 					S.sweep(u, from, from + dd * 16, big and 3 or 2.5, dmg * k, { knock = big and 32 or 10, up = big and 8 or 0, fx = item.fx, bag = bag }, {})
 					S.show("sparkle", (o.tip or P) + UP, { c = cG, n = 6 })
 					G.after(0.35, function()
@@ -117,19 +119,20 @@ return function(G, S)
 							o.len = 1.75 - (1.75 - 0.55) * a
 						end, function()
 							o.idle = true
+							o.dir = nil
 						end)
 					end, "babbucce arriccia")
 				end)
 			end, "babbucce srotola")
 		end
 		S.seq({
-			{ 0.25, function()
+			{ 0.1, function()
 				unroll(1, 5)
 			end },
-			{ 1.2, function()
+			{ 0.7, function()
 				unroll(2, 8, true)
 			end },
-			{ 2.5, function()
+			{ 2.0, function()
 				S.say(O + UP * 4, "RIARRICCIATE!", cV, 0.5)
 				for i = 1, 2 do
 					for _, p in pairs(sl[i]) do
@@ -152,7 +155,7 @@ return function(G, S)
 				return
 			end
 			-- aspetta l'atterraggio del gran salto
-			G.after(1.0, function()
+			G.after(0.8, function()
 				slippers(ps, item)
 			end, "babbucce")
 		end,
