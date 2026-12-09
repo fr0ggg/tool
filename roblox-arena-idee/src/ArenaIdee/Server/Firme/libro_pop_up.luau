@@ -56,7 +56,7 @@ return function(G, S)
 				return false
 			end
 			pages[1].CFrame = F * CFrame.new(0, 0.08, -2.3)
-			pages[2].CFrame = F * CFrame.new(0, 0.08, 2.3) * CFrame.new(0, 0, -2.3) * CFrame.Angles(st.close * 2.9, 0, 0) * CFrame.new(0, 0, 2.3)
+			pages[2].CFrame = F * CFrame.new(0, 0.08, 2.3) * CFrame.new(0, 0, -2.3) * CFrame.Angles(-st.close * 2.9, 0, 0) * CFrame.new(0, 0, 2.3)
 			local base = F * CFrame.new(0, 0.2, 0) * CFrame.Angles(-(1 - st.open) * math.pi / 2, 0, 0)
 			for i = 1, #spec do
 				local cf = base * CFrame.new(spec[i][2], spec[i][3], 0)

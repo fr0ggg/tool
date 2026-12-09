@@ -63,7 +63,7 @@ return function(G, S)
 				return
 			end
 			P = st.pos
-			st.mode = "spin"
+			st.mode = "spin"; print("DBG spin", P, G.pos(u))
 			S.warn(P, 4.5, 0.95, c)
 			S.say(P + UP * 7, "DRRRR...", cG, 0.8)
 			S.anim(0.95, function(a, dt)
@@ -95,7 +95,7 @@ return function(G, S)
 			if not w then
 				return
 			end
-			print("DBG use", w.n, S.enemy(ps.unit, 45) ~= nil)
+			-- il primo colpo con un nemico a tiro, poi uno ogni cinque
 			w.gettoneN = (w.gettoneN or 4) + 1
 			if w.gettoneN < 5 or G.now() < (w.gettoneT or 0) then
 				return

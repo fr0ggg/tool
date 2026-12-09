@@ -54,11 +54,9 @@ return function(G, S)
 						return false
 					end
 					local wob = math.sin(t * 45) * 0.12 * st.shake
-					local base = st.hold and (st.cloud - UP * 1.2) or st.spear
+					-- in mano alla nuvola: la lancia pende sotto di lei, sempre di punta in giu'
+					local base = st.hold and (st.cloud - UP * 8.6) or st.spear
 					local cf = CFrame.new(base) * CFrame.Angles(st.tilt + wob, 0, wob)
-					if st.hold then
-						cf = CFrame.new(base) * CFrame.Angles(math.pi + wob, 0, 0)
-					end
 					shaft.CFrame = cf * CFrame.new(0, 3.5, 0) * CFrame.Angles(0, 0, math.pi / 2)
 					tip.CFrame = cf * CFrame.new(0, -0.3, 0) * CFrame.Angles(math.pi, 0, 0)
 					local ccf = CFrame.lookAt(st.cloud, st.cloud - d) * CFrame.new(math.sin(t * 30) * 0.15 * st.shake, 0, 0)
@@ -118,7 +116,7 @@ return function(G, S)
 						end
 						st.hold = false
 						st.tilt = 0
-						local top = st.cloud - UP * 1.2
+						local top = st.cloud - UP * 8.6
 						S.anim(0.25, function(a)
 							st.spear = top:Lerp(P, a * a) - UP * 0.1
 						end, function()
