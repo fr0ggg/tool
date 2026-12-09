@@ -177,6 +177,7 @@ return function(G, S)
 								-- il tratto all'altezza del corpo (il centro del bersaglio e' ~3 sopra il suolo)
 								S.sweep(u, last + UP * 3, g + UP * 3, 2.6, 8 * k, { knock = 14, up = 6, fx = item.fx, bag = rec }, seen)
 							end
+							if e then print('DBG', a, tostring(g), tostring(G.pos(e)), e.alive) end
 							last = g
 						end, function()
 							st.walk = 0
@@ -194,6 +195,7 @@ return function(G, S)
 							st.spin = a * math.pi * 4
 						end)
 						S.show("label", E + UP * 6, { tx = "FRRRUSH!", c = cS, size = 1.1 })
+						print('DBG2', tostring(E), e and tostring(G.pos(e)))
 						S.hit(u, E, 4.5, 5 * k, { knock = 18, fx = item.fx, bag = rec })
 					end },
 					{ 4.05, function()
