@@ -1,5 +1,5 @@
--- SUPERCATTIVO (stella D, arma): il raggio malvagio dagli occhi resta. Un colpo si' e uno no, accanto a te
--- spunta un leggio con un grosso pulsante rosso: "MUAHAHA!", lo premi (si schiaccia) e sotto il nemico
+-- SUPERCATTIVO (stella D, creatura): il cattivo spara il suo raggio malvagio come sempre. Ogni tanto accanto a
+-- lui spunta un leggio con un grosso pulsante rosso: "MUAHAHA!", lo premi (si schiaccia) e sotto il nemico
 -- si apre una botola a due ante (cerchio d'avviso prima). Chi ci casca prende la botta; poi dal cielo
 -- cala una gabbia sul punto dove si trova il nemico in quel momento (altro avviso) e lo chiude dentro.
 return function(G, S)
@@ -8,19 +8,17 @@ return function(G, S)
 	local IRON = Color3.fromRGB(70, 70, 80)
 	local DARK = Color3.fromRGB(20, 15, 25)
 
-	local function scheme(ps, item, w)
-		local u = ps.unit
-		if not (u and u.alive and u.root) then
-			return
+	local function scheme(u, t, rec)
+		if not (u and u.alive and u.model and t and t.alive and S.alive(rec)) then
+			return false
 		end
-		local t = S.enemy(u, 50)
-		if not t then
-			return
-		end
+		local item = rec.item
 		local k = S.mul(item)
+		S.hold(u, 1.2)
 		local evil = G.fxColor(item.fx, item.colors[1] or Color3.fromRGB(150, 60, 200))
 		-- il leggio col pulsante
-		local dir = S.dir(u, ps.aim)
+		local dir = G.flatDir(G.pos(u), G.pos(t))
+		u.facing = dir
 		local side = Vector3.new(-dir.Z, 0, dir.X)
 		local bp = S.ground(G.pos(u) + side * 2.5 + dir * 1.5)
 		local stand = S.part({ shape = "Cylinder", size = Vector3.new(3, 1, 1), cf = CFrame.new(bp + UP * 1.5) * CFrame.Angles(0, 0, math.pi / 2), color = DARK, life = 3 })
@@ -38,7 +36,7 @@ return function(G, S)
 		local p = S.ground(G.pos(t))
 		S.warn(p, 3, 0.7, RED)
 		G.after(0.7, function()
-			if not u.alive then
+			if not (u.alive and S.alive(rec)) then
 				return
 			end
 			S.show("label", bp + UP * 5, { tx = "CLICK!", c = RED })
@@ -55,11 +53,11 @@ return function(G, S)
 				end)
 			end
 			S.fx("pit", { pos = p, r = 3 })
-			S.hit(u, p, 3, 6 * k, { knock = 0, slow = 1.2, fx = item.fx, bag = w })
+			S.hit(u, p, 3, 6 * k, { knock = 0, slow = 1.2, fx = item.fx, bag = rec })
 		end, "supercattivo")
 		-- 2) la gabbia dal cielo sul punto dove il nemico e' adesso
 		G.after(1.3, function()
-			if not (u.alive and t.alive) then
+			if not (u.alive and t.alive and S.alive(rec)) then
 				return
 			end
 			local q = S.ground(G.pos(t))
@@ -83,7 +81,7 @@ return function(G, S)
 				S.fx("thud", { pos = q, r = 3 })
 				S.show("label", q + UP * 7, { tx = "CLANG!", c = IRON })
 				if u.alive then
-					local _, list = S.hit(u, q, 3, 5 * k, { knock = 0, fx = item.fx, bag = w })
+					local _, list = S.hit(u, q, 3, 5 * k, { knock = 0, fx = item.fx, bag = rec })
 					for j = 1, #(list or {}) do
 						S.status(list[j].u, "stun", 1.5, 1, u)
 					end
@@ -96,14 +94,19 @@ return function(G, S)
 				end, "supercattivo")
 			end)
 		end, "supercattivo")
+		return true
 	end
 
 	return {
-		onUse = function(ps, item, w)
-			if not w or (w.n or 0) % 2 ~= 1 then
-				return
-			end
-			scheme(ps, item, w)
+		onUnit = function(u, rec)
+			u.special = {
+				every = 6,
+				range = 40,
+				pause = 1.4,
+				fn = function(me, t)
+					return scheme(me, t, rec)
+				end,
+			}
 		end,
 	}
 end

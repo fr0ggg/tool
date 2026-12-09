@@ -17,7 +17,7 @@ return function(G, S)
 		local bag = { item = item }
 		local k = S.mul(item)
 		local c = G.fxColor(item.fx, LILAC)
-		local R = 11 * math.clamp(item.size or 1, 0.8, 1.4)
+		local R = 15 * math.clamp(item.size or 1, 0.8, 1.4)
 		-- il berretto a punta (un cuneo lungo) col pompon che dondola
 		local cap = S.part({ shape = "Wedge", size = Vector3.new(1.3, 2.4, 1.3), color = item.colors[1] or CAP, mat = "Fabric", life = 4.2 })
 		local pom = S.part({ shape = "Ball", size = Vector3.new(0.7, 0.7, 0.7), color = WHITE, mat = "Fabric", life = 4.2 })

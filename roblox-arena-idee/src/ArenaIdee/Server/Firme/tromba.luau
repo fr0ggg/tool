@@ -1,4 +1,4 @@
--- TROMBA (stella D): suona e spinge via come sempre, ma ogni terzo squillo parte la FANFARA: le guance
+-- TROMBA (stella D): suona e spinge via come sempre, ma al primo squillo e poi ogni tre parte la FANFARA: le guance
 -- si gonfiano come due palloncini ("TA-TA-TAAA!"), e dalla campana escono tre note d'ottone che
 -- rimbalzano a terra lungo la riga segnata, colpendo a ogni rimbalzo ("PAM! PAM! PAM!"). L'ultima nota
 -- esce stonata ("PRRRT!"): cerchio d'avviso in fondo, e chi c'e' resta stordito dal fischio.
@@ -100,7 +100,7 @@ return function(G, S)
 			if not (w and ps and ps.unit) then
 				return
 			end
-			if (w.n or 0) % 3 == 0 and not w.busy then
+			if (w.n or 0) % 3 == 1 and not w.busy then
 				fanfare(ps, item, w)
 			end
 		end,

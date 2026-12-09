@@ -685,6 +685,10 @@ local function applyOpts(u, t, dmg, opts, from)
 			end
 		end
 	end
+	-- opts.up = spinta verso l'alto in piu' (lancio in aria), anche senza danni
+	if type(opts.up) == "number" and opts.up > 0 and t.alive then
+		G.knock(t, Vector3.new(0, opts.up, 0))
+	end
 	if opts.stun then
 		G.status(t, "stun", opts.stun, 1, u)
 	end

@@ -1,5 +1,5 @@
--- MORSO (stella D, arma): i morsi normali restano. Ogni quarto morso salta fuori una dentiera gigante che
--- batte "CLACK CLACK" e saltella dietro al nemico piu' vicino. Quando lo raggiunge si ferma, spalanca la
+-- MORSO (stella D, creatura): il mostriciattolo morde come sempre, ma ogni tanto sputa fuori una dentiera
+-- gigante che batte "CLACK CLACK" e saltella dietro al nemico piu' vicino. Quando lo raggiunge si ferma, spalanca la
 -- bocca (cerchio d'avviso) e GNAC!: lo morde sul sedere, lui vola in aria urlando "AHIA!" e a te torna
 -- un po' di vita.
 return function(G, S)
@@ -7,16 +7,15 @@ return function(G, S)
 	local GUM = Color3.fromRGB(235, 110, 130)
 	local TOOTH = Color3.fromRGB(250, 250, 240)
 
-	local function denture(ps, item, w)
-		local u = ps.unit
-		if not (u and u.alive and u.root) then
-			return
+	local function denture(u, t, rec)
+		if not (u and u.alive and u.model and t and t.alive and S.alive(rec)) then
+			return false
 		end
-		local t = S.enemy(u, 35)
-		if not t then
-			return
-		end
+		local item = rec.item
+		local owner = S.owner(rec)
 		local k = S.mul(item)
+		S.hold(u, 1)
+		S.say(u.model, "PTUH!", TOOTH, 0.6)
 		local sz = math.clamp(item.size or 1, 0.8, 1.8)
 		local gum = G.fxColor(item.fx, item.colors[1] or GUM)
 		-- due gengive e otto denti (4 sopra, 4 sotto)
@@ -29,7 +28,8 @@ return function(G, S)
 			end
 			jaws[j] = { g = g, teeth = teeth }
 		end
-		local st = { pos = S.ground(G.pos(u) + S.dir(u, ps.aim) * 3), face = S.dir(u, ps.aim), open = 0, alive = true }
+		local face0 = G.flatDir(G.pos(u), G.pos(t))
+		local st = { pos = S.ground(G.pos(u) + face0 * 3), face = face0, open = 0 }
 		local function place()
 			local base = S.face(st.pos + UP * (1 + 0.5 * math.abs(math.sin(G.now() * 12))), st.face)
 			for j = 1, 2 do
@@ -44,7 +44,6 @@ return function(G, S)
 			end
 		end
 		local function cleanup()
-			st.alive = false
 			for j = 1, 2 do
 				S.fade(jaws[j].g, 0.3)
 				for i = 1, 4 do
@@ -88,26 +87,31 @@ return function(G, S)
 				end)
 				if u.alive then
 					S.show("label", p + UP * 3, { tx = "GNAC!", c = TOOTH })
-					local _, list = S.hit(u, p, 2.6 * sz, 7 * k, { knock = 20, up = 55, fx = item.fx, bag = w })
+					local _, list = S.hit(u, p, 2.6 * sz, 7 * k, { knock = 20, up = 55, fx = item.fx, bag = rec })
 					for i = 1, #(list or {}) do
 						S.say(G.pos(list[i].u) + UP * 4, "AHIA!", Color3.fromRGB(255, 220, 220), 1)
 					end
-					if list and #list > 0 then
-						G.heal(u, 4 * k, u)
-						S.fx("heal", { amt = math.floor(4 * k), pos = G.pos(u) })
+					if list and #list > 0 and owner and owner.alive then
+						G.heal(owner, 4 * k, owner)
+						S.fx("heal", { amt = math.floor(4 * k), pos = G.pos(owner) })
 					end
 				end
 				G.after(0.5, cleanup, "morso")
 			end)
 		end)
+		return true
 	end
 
 	return {
-		onUse = function(ps, item, w)
-			if not w or (w.n or 0) % 4 ~= 0 then
-				return
-			end
-			denture(ps, item, w)
+		onUnit = function(u, rec)
+			u.special = {
+				every = 5,
+				range = 30,
+				pause = 1,
+				fn = function(me, t)
+					return denture(me, t, rec)
+				end,
+			}
 		end,
 	}
 end

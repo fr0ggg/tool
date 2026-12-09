@@ -118,7 +118,10 @@ return function(G, S)
 			if w then
 				return
 			end
-			split(ps, item)
+			-- un attimo dopo lo scatto, cosi' la mira parte da dove sei arrivato
+			G.after(0.25, function()
+				split(ps, item)
+			end, "firma glitch")
 		end,
 	}
 end

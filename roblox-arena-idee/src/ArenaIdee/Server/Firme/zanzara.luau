@@ -23,7 +23,7 @@ return function(G, S)
 		-- i puntini rossi restano attaccati al nemico
 		local dots, offs = {}, {}
 		S.loop(function(dt, tt)
-			if tt > 3.6 or not t.alive then
+			if tt > 3 or not t.alive then
 				for i = 1, #dots do
 					S.remove(dots[i])
 				end
@@ -36,7 +36,7 @@ return function(G, S)
 			return true
 		end, 4)
 		for i = 1, 4 do
-			G.after((i - 1) * 0.45, function()
+			G.after((i - 1) * 0.35, function()
 				if not (t.alive and me.alive) then
 					return
 				end
@@ -47,7 +47,7 @@ return function(G, S)
 			end)
 		end
 		S.seq({
-			{ 1.5, function()
+			{ 1.2, function()
 				if not (t.alive and me.alive) then
 					return
 				end
@@ -56,7 +56,7 @@ return function(G, S)
 			end },
 		})
 		for i = 1, 3 do
-			G.after(2.2 + (i - 1) * 0.4, function()
+			G.after(1.8 + (i - 1) * 0.35, function()
 				if i == 3 then
 					me.busy = nil
 				end
@@ -71,7 +71,7 @@ return function(G, S)
 				end
 			end)
 		end
-		G.after(3.1, function()
+		G.after(2.7, function()
 			if model.Parent then
 				S.pose(model, "WingL", CFrame.new(), 0.2)
 				S.pose(model, "WingR", CFrame.new(), 0.2)
@@ -91,7 +91,7 @@ return function(G, S)
 				every = 6,
 				range = 20,
 				pause = 0.5,
-				next = G.now() + 0.8,
+				next = G.now() + 0.4,
 				fn = function(me, t)
 					return itch(me, t, rec)
 				end,

@@ -69,6 +69,7 @@ return function(G, S)
 				local balloon = i == 3
 				local e = S.enemy(u, 45)
 				local land = e and S.ground(G.pos(e)) or S.ground(base + dir * (12 + i * 3))
+				local aimAt = e and G.pos(e) or land
 				local r = balloon and 5 or 3
 				S.warn(land, r, 0.7, balloon and WATER or BARK)
 				shutter:open(0.25, 100)
@@ -84,9 +85,9 @@ return function(G, S)
 						S.show("label", land + UP * 3, { tx = balloon and "SPLASH!" or "TOC!", c = balloon and WATER or PLANK })
 						if balloon then
 							S.show("props", land, { mode = "ball", c = WATER, n = 10, r = 5, size = 0.35 })
-							S.hit(u, land, r, 6 * k, { knock = 20, slow = 1.5, fx = item.fx, bag = rec })
+							S.hit(u, aimAt, r, 6 * k, { knock = 20, slow = 1.5, fx = item.fx, bag = rec })
 						else
-							S.hit(u, land, r, 5 * k, { knock = 15, fx = item.fx, bag = rec })
+							S.hit(u, aimAt, r, 5 * k, { knock = 15, fx = item.fx, bag = rec })
 						end
 					end, 3)
 				end, "firma")

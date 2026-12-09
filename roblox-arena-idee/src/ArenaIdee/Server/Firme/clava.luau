@@ -60,7 +60,7 @@ return function(G, S)
 				local tip = club.Parent and S.cf(club).Position or hitAt + UP * 2
 				S.remove(club)
 				S.say(tip, "CRAC!", c, 0.7)
-				local handle = S.part({ size = Vector3.new(0.8, L * 0.5, 0.8) * 1, cf = CFrame.new(G.pos(u) + dir * 2 + UP * 0.5) * CFrame.Angles(0.5, 0, 0.3), color = c, mat = "Wood", life = 1.6 })
+				local handle = S.part({ size = Vector3.new(0.8, L * 0.5, 0.8), cf = CFrame.new(G.pos(u) + dir * 2 + UP * 0.5) * CFrame.Angles(0.5, 0, 0.3), color = c, mat = "Wood", life = 1.6 })
 				S.fade(handle, 1.5)
 				local far, fd = nil, 0
 				local list = G.targets(u.team, G.pos(u), 35)
@@ -70,7 +70,7 @@ return function(G, S)
 					end
 				end
 				local land = S.ground(far and G.pos(far) or (G.pos(u) + dir * 20))
-				local head = S.part({ size = Vector3.new(1.8, L * 0.45, 1.8) * 1, shape = "Cylinder", color = c, mat = "Wood", life = 1.4 })
+				local head = S.part({ size = Vector3.new(1.8, L * 0.45, 1.8), shape = "Cylinder", color = c, mat = "Wood", life = 1.4 })
 				S.warn(land, 3, 0.7, fxc)
 				S.fly(head, tip, land + UP * 1, 0.7, 8, function()
 					S.remove(head)

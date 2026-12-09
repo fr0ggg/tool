@@ -16,9 +16,12 @@ return function(G, S)
 		local c = G.fxColor(item.fx, item.colors[1] or Color3.fromRGB(220, 40, 40))
 		local h = S.height(model)
 		local ext = Vector3.new(h * 1.2, h, h * 2.4)
-		pcall(function()
-			ext = model:GetExtentsSize()
+		local okE, size = pcall(function()
+			return model:GetExtentsSize()
 		end)
+		if okE and typeof(size) == "Vector3" then
+			ext = size
+		end
 		local W, L = math.max(ext.X, 2), math.max(ext.Z, 3)
 		S.hold(me, 2.6)
 		-- 1) inchiodata di traverso accanto al nemico

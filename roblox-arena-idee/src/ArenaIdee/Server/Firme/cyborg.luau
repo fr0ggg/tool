@@ -82,10 +82,10 @@ return function(G, S)
 			return true
 		end, 9)
 		S.seq({
-			{ 0.2, function()
+			{ 1.0, function()
 				burst(ps, item, bag, eye, gun, ext)
 			end },
-			{ 5.0, function()
+			{ 5.5, function()
 				burst(ps, item, bag, eye, gun, ext)
 			end },
 			{ 8.3, function()

@@ -19,10 +19,10 @@ return function(G, S)
 		local c = G.fxColor(item.fx, (item.colors and item.colors[1]) or GOLD)
 		local r = 18 * math.clamp(item.size or 1, 0.8, 1.5)
 		local glass = S.prop("clock", "hourglass", { GOLD, SAND }, 2.4)
-		local dial = S.part({ shape = "Cylinder", size = Vector3.new(0.15, r * 2, r * 2), color = c, transp = 0.75, life = 4 })
-		local hand = S.part({ size = Vector3.new(0.5, 0.2, r * 0.85), color = c, neon = true, life = 4 })
+		local dial = S.part({ shape = "Cylinder", size = Vector3.new(0.15, r * 2, r * 2), color = c, transp = 0.75, life = 2.8 })
+		local hand = S.part({ size = Vector3.new(0.5, 0.2, r * 0.85), color = c, neon = true, life = 2.8 })
 		local flip = 0
-		S.anim(3.6, function(a)
+		S.anim(2.5, function(a)
 			if not (u.alive and u.root) then
 				return
 			end
@@ -53,7 +53,7 @@ return function(G, S)
 		local caught = {}
 		local marks = {}
 		local spots = {}
-		S.seq({ { 0.3, function()
+		S.seq({ { 0.2, function()
 			if not u.alive then
 				return
 			end
@@ -62,14 +62,14 @@ return function(G, S)
 				local o = list[i].u
 				caught[#caught + 1] = o
 				marks[o] = 0
-				S.status(o, "slow", 3.4, 1, u)
-				S.say(G.pos(o) + UP * 3, "NOOOOOOOO...", VIOLET, 2.6)
-				S.show("tint", o, { c = VIOLET, dur = 2.8 })
+				S.status(o, "slow", 2.4, 1, u)
+				S.say(G.pos(o) + UP * 3, "NOOOOOOOO...", VIOLET, 1.9)
+				S.show("tint", o, { c = VIOLET, dur = 2 })
 			end
 		end } })
-		-- le scie: ogni 0,6 s una tua copia trasparente accanto a ogni nemico (un colpo da parte)
+		-- le scie: ogni 0,35 s una tua copia trasparente accanto a ogni nemico (un colpo da parte)
 		for tick = 1, 4 do
-			S.seq({ { 0.3 + tick * 0.55, function()
+			S.seq({ { 0.2 + tick * 0.35, function()
 				if not u.alive then
 					return
 				end
@@ -88,7 +88,7 @@ return function(G, S)
 		end
 		-- la clessidra si gira: avviso e poi il tempo riparte
 		S.seq({
-			{ 2.7, function()
+			{ 1.6, function()
 				S.anim(0.3, function(a)
 					flip = a
 				end)
@@ -100,7 +100,7 @@ return function(G, S)
 					end
 				end
 			end },
-			{ 3.3, function()
+			{ 2.2, function()
 				if not u.alive then
 					return
 				end

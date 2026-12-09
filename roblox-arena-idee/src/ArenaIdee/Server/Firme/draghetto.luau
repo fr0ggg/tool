@@ -26,7 +26,7 @@ return function(G, S)
 		local k = S.mul(item)
 		local sz = math.clamp(item.size or 1, 0.8, 2)
 		local c = G.fxColor(item.fx, FIRE)
-		S.hold(me, 4)
+		S.hold(me, 3.4)
 		me.facing = G.flatDir(me.pos, G.pos(t))
 		local base = me.hover or 0
 		local target
@@ -37,11 +37,11 @@ return function(G, S)
 				S.show("smoke", mouth(me), { c = SMOKE, n = 4 })
 				S.say(model, "PUFF?", SMOKE, 0.7)
 			end },
-			{ 0.4, function()
+			{ 0.3, function()
 				jaw(model, false)
 			end },
 			-- 2) il singhiozzo
-			{ 0.9, function()
+			{ 0.6, function()
 				if not me.alive then
 					return
 				end
@@ -54,18 +54,18 @@ return function(G, S)
 				end)
 			end },
 			-- 3) si gonfia: il cerchio si fissa sotto il nemico
-			{ 1.5, function()
+			{ 1.1, function()
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
 				target = S.ground(t.alive and G.pos(t) or (me.pos + me.facing * 12))
 				me.facing = G.flatDir(me.pos, target)
-				S.warn(target, 6 * sz, 1, c)
+				S.warn(target, 6 * sz, 0.9, c)
 				S.say(model, "ORA SI'...", c, 0.8)
 				S.show("meter", model, { tx = "FUOCO", c = c, dur = 0.9 })
 				-- la fiamma che si gonfia in bocca
 				local glow = S.part({ size = Vector3.new(0.4, 0.4, 0.4), shape = "Ball", color = c, neon = true, transp = 0.2, life = 1 })
-				S.anim(0.95, function(a)
+				S.anim(0.85, function(a)
 					if glow.Parent and me.alive then
 						local d = 0.4 + 1.8 * a * sz
 						glow.Size = Vector3.new(d, d, d)
@@ -75,7 +75,7 @@ return function(G, S)
 					S.remove(glow)
 				end)
 			end },
-			{ 2.5, function()
+			{ 2.0, function()
 				if not (me.alive and S.alive(rec) and target) then
 					return
 				end
@@ -106,7 +106,7 @@ return function(G, S)
 					S.show("sparkle", mouth(me) + UP, { c = Color3.fromRGB(255, 240, 120), n = 5 })
 				end)
 			end },
-			{ 3.6, function()
+			{ 3.1, function()
 				if model.Parent then
 					jaw(model, false)
 					for _, leg in ipairs({ "LegFL", "LegFR", "LegBL", "LegBR", "LegL", "LegR" }) do
@@ -124,7 +124,7 @@ return function(G, S)
 				every = 8,
 				range = 30,
 				pause = 3.8,
-				next = G.now() + 0.8,
+				next = G.now() + 0.5,
 				fn = function(me, t)
 					return tryFire(me, t, rec)
 				end,

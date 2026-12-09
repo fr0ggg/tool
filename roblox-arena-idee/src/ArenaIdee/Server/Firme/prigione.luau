@@ -51,7 +51,7 @@ return function(G, S)
 				rise = 8 * S.ease.out(a)
 			end)
 			S.say(at + UP * 9, "CLANG!", IRON, 0.7)
-			S.show("count", at + UP * 7, { n = 3, tx = "VIA!", c = c })
+			S.show("count", at + UP * 7, { n = 3, tx = "VIA!", c = c, dur = 2.8 })
 			S.seq({
 				{ 1.4, function()
 					if S.alive(rec) then

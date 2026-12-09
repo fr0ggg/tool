@@ -1,4 +1,4 @@
--- KETCHUP (stella D, arma): gli schizzi normali restano. Ogni decimo colpo la bottiglia fa "PFFRRT..." a
+-- KETCHUP (stella D, arma): gli schizzi normali restano. Ogni sesto colpo la bottiglia fa "PFFRRT..." a
 -- vuoto (escono solo goccioline e la bottiglia trema), intanto davanti a te si accendono i cerchi
 -- dove arrivera' lo spruzzo. Poi SPLOTCH!: uno schizzo enorme a ventaglio che acceca chi e' davanti
 -- (confuso) e lascia per terra tre strisce rosse: chi ci resta sopra scivola via.
@@ -86,7 +86,7 @@ return function(G, S)
 
 	return {
 		replaceUse = function(ps, item, w)
-			if not w or (w.n or 0) % 10 ~= 0 then
+			if not w or (w.n or 0) % 6 ~= 0 then
 				return false
 			end
 			return squirt(ps, item, w)

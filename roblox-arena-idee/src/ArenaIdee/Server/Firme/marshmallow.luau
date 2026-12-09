@@ -108,7 +108,11 @@ return function(G, S)
 					end)
 					S.warn(land, 5.5, 0.9, white)
 				end },
-, land + UP * 3, { tx = "POP!", c = cloudC })
+				{ 3.2, function()
+					if not S.alive(rec) then
+						return
+					end
+					S.show("label", land + UP * 3, { tx = "POP!", c = cloudC })
 					S.show("ring", land + UP, { c = white, r = 6, n = 1 })
 					if u.alive and S.alive(rec) then
 						S.hit(u, land, 5.5, 4 * k, { knock = 25, fx = item.fx, bag = rec })

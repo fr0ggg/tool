@@ -1,8 +1,9 @@
 -- GAME OVER (stella D): attorno al nemico cadono dal cielo, una alla volta, le lettere G-A-M-E-O-V-E-R
 -- e si piantano in cerchio come un recinto (ognuna col suo cerchietto: chi ci sta sotto viene
--- schiacciato). Poi sopra il recinto appare "CONTINUA?" con il conto alla rovescia 3... 2... 1...: chi
--- esce in tempo dal cerchio rosso si salva, chi resta dentro quando il conto finisce viene travolto dalle
--- lettere che crollano tutte verso il centro e resta BLOCCATO.
+-- schiacciato; la G piomba proprio sul nemico e poi saltella al suo posto). Poi sopra il recinto appare
+-- "CONTINUA?" con il conto alla rovescia 3... 2... 1...: chi esce in tempo dal cerchio rosso si salva,
+-- chi resta dentro quando il conto finisce viene travolto dalle lettere che crollano tutte verso il
+-- centro e resta BLOCCATO.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local RED = Color3.fromRGB(230, 40, 40)
@@ -39,9 +40,14 @@ return function(G, S)
 							if not S.alive(rec) then
 								return
 							end
-							S.warn(p, 1.8, 0.6, c)
-							local b = S.part({ size = Vector3.new(2.2, 3.4, 0.8), color = (i <= 4) and c or BLACK, solid = true, life = 6.5 })
-							b.CFrame = cf + UP * 30
+							-- la prima lettera piomba proprio sul nemico, poi saltella al suo posto nel recinto
+							local first = i == 1
+							local land = first and center or p
+							local lcf = first and (cf - cf.Position + center + UP * 1.7) or cf
+							local lr = first and 2.6 or 1.8
+							S.warn(land, lr, 0.6, c)
+							local b = S.part({ size = Vector3.new(2.2, 3.4, 0.8), color = (i <= 4) and c or BLACK, solid = not first, life = 6.5 })
+							b.CFrame = lcf + UP * 30
 							letters[#letters + 1] = { part = b, cf = cf }
 							local bb = S.say(b, WORD[i], WHITE, 5.5)
 							if bb then
@@ -50,14 +56,26 @@ return function(G, S)
 							end
 							S.anim(0.6, function(a)
 								if b.Parent then
-									b.CFrame = cf + UP * 30 * (1 - a * a)
+									b.CFrame = lcf + UP * 30 * (1 - a * a)
 								end
 							end, function()
 								if not S.alive(rec) then
 									return
 								end
-								S.fx("thud", { pos = p, r = 2 })
-								S.hit(u, p, 1.8, 4 * k, { knock = 20, fx = item.fx, bag = rec })
+								S.fx("thud", { pos = land, r = lr })
+								S.hit(u, land, lr, (first and 6 or 4) * k, { knock = 20, fx = item.fx, bag = rec })
+								if first then
+									S.show("label", land + UP * 5, { tx = "G!", c = c })
+									S.anim(0.35, function(a)
+										if b.Parent then
+											b.CFrame = lcf:Lerp(cf, a) + UP * (4 * a * (1 - a) * 3)
+										end
+									end, function()
+										if b.Parent then
+											b.CanCollide = true
+										end
+									end)
+								end
 							end)
 						end, "game over")
 					end

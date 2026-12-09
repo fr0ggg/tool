@@ -17,6 +17,7 @@ return function(G, S)
 		if not t or (G.pos(t) - G.pos(u)).Magnitude > 28 then
 			return false
 		end
+		print("LING tongue", (G.pos(t) - G.pos(u)).Magnitude)
 		local k = S.mul(item)
 		local c = G.fxColor(item.fx, item.colors[1] or TONGUE)
 		local endp = G.pos(t) + UP * 1.5 -- mira bloccata: chi si sposta in tempo la evita
@@ -49,6 +50,7 @@ return function(G, S)
 		S.anim(0.6, function(a)
 			draw(S.ease.out(a), a * 10)
 		end, function()
+			print("LING end", t.alive, (G.pos(t)-endp).Magnitude)
 			if t.alive and Vector3.new(G.pos(t).X - endp.X, 0, G.pos(t).Z - endp.Z).Magnitude < 3.5 then
 				S.hitOne(u, t, 8 * k, { knock = 12, fx = item.fx, bag = w })
 				S.status(t, "confuse", 1.8, 1, u)
@@ -96,6 +98,7 @@ return function(G, S)
 	return {
 		route = "weapon",
 		replaceUse = function(ps, item, w)
+			print("LING use", w and w.n)
 			if not w or (w.n or 1) % 4 ~= 1 then
 				return false
 			end

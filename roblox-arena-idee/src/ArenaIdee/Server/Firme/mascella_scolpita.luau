@@ -52,7 +52,7 @@ return function(G, S)
 			end, 6.5)
 
 			S.seq({
-				{ 4.0, function()
+				{ 3.2, function()
 					if not (u.alive and u.root) then
 						return
 					end
@@ -84,7 +84,7 @@ return function(G, S)
 						end
 					end, "firma")
 				end },
-				{ 5.6, function()
+				{ 5.0, function()
 					S.anim(0.4, function(a)
 						smile = 1 - a
 					end)

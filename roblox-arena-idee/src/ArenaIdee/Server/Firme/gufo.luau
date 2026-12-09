@@ -22,7 +22,6 @@ return function(G, S)
 		local k = S.mul(item)
 		local c = G.fxColor(item.fx, Color3.fromRGB(90, 60, 140))
 		local guard = 18 * math.clamp(item.size or 1, 0.8, 1.4)
-		print("GUFODBG start")
 		S.hold(me, 2.4)
 		-- 1) si posa sulla spalla
 		local from = me.pos
@@ -53,14 +52,15 @@ return function(G, S)
 			if not (me.alive and o.alive and S.alive(rec)) then
 				return
 			end
-			print("GUFODBG stage3")
 			-- 3) chi e' nel cerchio di guardia viene notato
-			local e = G.nearestEnemy(o.team, G.pos(o), guard) or (t.alive and t)
-			if not e then
+			local e = t
+			if not (e.alive and (G.pos(e) - G.pos(o)).Magnitude <= guard + 12) then
+				e = G.nearestEnemy(o.team, G.pos(o), guard)
+			end
+			if not (e and e.alive) then
 				return
 			end
 			local spot = S.ground(G.pos(e))
-			print("GUFODBG spot")
 			S.warn(spot, 3.5, 0.6, c)
 			S.show("label", spot + UP * 5, { tx = "!", c = EYE })
 			local start = me.pos
@@ -76,7 +76,7 @@ return function(G, S)
 							return
 						end
 						S.show("label", spot + UP * 4, { tx = "TOC!", c = Color3.new(1, 1, 1) })
-						print("GUFODBG", S.hit(me, spot, 3.5, 7 * k, { knock = 25, fx = item.fx, bag = rec }), (G.pos(e) - spot).Magnitude, e == t, e.isPlayer)
+						S.hit(me, spot, 3.5, 7 * k, { knock = 25, fx = item.fx, bag = rec })
 						S.status(e, "confuse", 1.2, 1, me)
 						-- il cappello rubato vola via
 						local hat = S.part({ shape = "Cylinder", size = Vector3.new(1.2, 1.6, 1.6), color = HAT, life = 2 })
