@@ -27,7 +27,7 @@ return function(G, S)
 				local p = start:Lerp(mid, a):Lerp(mid:Lerp(goal + UP * 0.5, a), a)
 				S.place(m, CFrame.lookAt(p, p + (goal - p + UP * 0.01)) * CFrame.Angles(-math.pi / 2, 0, 0))
 				if t >= t0 then
-					t0 = t + 0.08
+					t0 = t + 0.15
 					S.part({ size = Vector3.new(0.7, 0.7, 0.7), shape = "Ball", pos = p, color = SMOKE, transp = 0.4, life = 0.6 })
 				end
 				if a >= 1 then

@@ -16,14 +16,7 @@ return function(G, S)
 		local bag = { item = item }
 		local r = 4.5 * math.max(1, math.sqrt(item.size or 1))
 		local star = S.model(item, { height = 1.6 })
-		for _, d in ipairs(star:GetDescendants()) do
-			if d:IsA("BasePart") then
-				d.Anchored = true
-				d.CanCollide = false
-				d.CanQuery = false
-				d.CanTouch = false
-			end
-		end
+		S.remove(star, 6)
 		S.say(u.model, "BRILLA!", GOLD, 0.8)
 		S.warn(S.ground(G.pos(u)), r, 0.6, c)
 		local last = {}
