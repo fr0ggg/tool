@@ -25,7 +25,7 @@ return function(G, S)
 		end
 		local side = Vector3.new(-d.Z, 0, d.X)
 		local W = S.ground(P - side * 5.5)
-		local L = 3.3
+		local L = 2.8
 		local bowl = S.part({ shape = "Ball", size = Vector3.new(3.6, 2.6, 3.6), color = cB, life = L })
 		local beans = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 3, 3), color = item.colors[1] or BEANS, life = L })
 		local eyes, pupils = {}, {}
@@ -67,18 +67,18 @@ return function(G, S)
 			S.say(bowl, "MMM...", cB, 0.6)
 		end)
 		S.seq({
-			{ 0.4, function()
-				S.anim(0.55, function(a)
+			{ 0.3, function()
+				S.anim(0.3, function(a)
 					st.red = a
 					st.eye = 1 + 0.5 * a
 				end)
 			end },
-			{ 0.95, function()
+			{ 0.6, function()
 				if not S.alive(rec) then
 					return
 				end
 				S.show("label", B + UP * 6, { tx = "HOT!", c = HOT, size = 1.5 })
-				for i = 0, 4 do
+				for i = 0, 3 do
 					G.after(i * 0.2, function()
 						if bowl.Parent then
 							local s2 = Vector3.new(-st.look.Z, 0, st.look.X)
@@ -88,8 +88,8 @@ return function(G, S)
 					end, "chili vapore")
 				end
 				S.say(bowl, "PICCA! PICCA!", HOT, 0.9)
-				S.warn(P, 5.5, 0.85, c)
-				S.anim(0.85, function(a)
+				S.warn(P, 5.5, 0.7, c)
+				S.anim(0.7, function(a)
 					local an = a * math.pi * 3
 					local o = side * math.cos(an) + d * math.sin(an)
 					st.pos = P + o * 4 + UP * math.abs(math.sin(an * 3)) * 1.2
@@ -99,7 +99,7 @@ return function(G, S)
 					st.gl = S.ease.bounce(a)
 				end)
 			end },
-			{ 1.8, function()
+			{ 1.3, function()
 				if not (S.alive(rec) and u.alive) then
 					return
 				end
@@ -108,14 +108,14 @@ return function(G, S)
 					S.status(list[i].u, "confuse", 1.2)
 				end
 				S.show("label", P + UP * 6, { tx = "GIRA GIRA!", c = cB, size = 0.9 })
-				S.warn(W, 7, 0.65, c)
+				S.warn(W, 7, 0.6, c)
 				S.say(bowl, "ACQUA!", WATER, 0.6)
 				local from = st.pos
-				S.anim(0.6, function(a)
+				S.anim(0.55, function(a)
 					st.pos = from:Lerp(W + UP * 3, a) + UP * (6 * a * (1 - a))
 				end)
 			end },
-			{ 2.45, function()
+			{ 1.9, function()
 				if not (S.alive(rec) and u.alive) then
 					return
 				end
@@ -129,7 +129,7 @@ return function(G, S)
 					S.say(bowl, "AAAH...", cB, 0.6)
 				end)
 			end },
-			{ 2.95, function()
+			{ 2.45, function()
 				for _, p in ipairs({ bowl, beans, glass, water, eyes[1], eyes[2], pupils[1], pupils[2] }) do
 					S.fade(p, 0.3)
 				end
@@ -140,8 +140,8 @@ return function(G, S)
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
-			rec.life = 3.7
-			rec.expires = G.now() + 3.7
+			rec.life = 3.2
+			rec.expires = G.now() + 3.2
 			local u = S.owner(rec)
 			if not (u and u.alive) then
 				return
