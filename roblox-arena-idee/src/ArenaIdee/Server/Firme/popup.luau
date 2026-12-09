@@ -79,15 +79,9 @@ return function(G, S)
 						end
 						S.show("label", at + UP * 4, { tx = word, c = cb, size = 1.2 })
 						S.show("ring", at, { c = fxc, r = 4, n = 1 })
-						local stun = 0.7
-						if conf then
-							stun = nil
-						end
-						local n, list = S.hit(u, at, 4, dmg * k, { knock = 20, stun = stun, fx = item.fx, bag = rec })
-						if conf then
-							for i = 1, #list do
-								S.status(list[i].u, "confuse", 1.6, 1, u)
-							end
+						local n, list = S.hit(u, at, 4, dmg * k, { knock = 20, fx = item.fx, bag = rec })
+						for i = 1, #list do
+							S.status(list[i].u, conf and "confuse" or "stun", conf and 1.6 or 0.7, 1, u)
 						end
 						S.anim(0.25, function(a)
 							cy = 5 * a
@@ -103,9 +97,7 @@ return function(G, S)
 						S.say(tip, "TROVATA!", cb, 0.5)
 					end },
 					{ 1.55, function()
-						if P then
-							click(P, 9, "CLICK!", false)
-						end
+						click(P, 9, "CLICK!", false)
 					end },
 					{ 1.9, function()
 						if not (S.alive(rec) and P) then
@@ -115,9 +107,7 @@ return function(G, S)
 						S.warn(P, 4, 0.6, RED)
 					end },
 					{ 2.5, function()
-						if P then
-							click(P, 5, "CLICK CLICK!", true)
-						end
+						click(P, 5, "CLICK CLICK!", true)
 					end },
 					{ 2.9, function()
 						for _, p in ipairs({ win, bar, x, tip, stick }) do

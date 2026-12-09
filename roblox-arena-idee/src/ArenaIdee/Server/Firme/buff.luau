@@ -77,7 +77,7 @@ return function(G, S)
 				end
 				return
 			end
-			local at = S.ground(G.pos(e))
+			local at = S.ground(G.pos(e)); print("DBG lock", G.now(), at, G.pos(u))
 			local d = G.flatDir(G.pos(u), at)
 			S.warn(at - d * 2.4, 6, 0.75, fxc)
 			-- crolla: la cima cade per prima, sul nemico; le altre in fila verso di te
@@ -100,7 +100,7 @@ return function(G, S)
 								if not u.alive then
 									return
 								end
-								S.fx("thud", { pos = spot, r = 2.5 })
+								S.fx("thud", { pos = spot, r = 2.5 }); print("DBG land", i, G.now(), spot, e.alive and G.pos(e))
 								if i == N then
 									S.show("label", at + UP * 5, { tx = "BOING!", c = gold, size = 1.2 })
 									S.hit(u, at, 3.5, 9 * k, { knock = 35, up = 15, fx = item.fx, bag = bag })
