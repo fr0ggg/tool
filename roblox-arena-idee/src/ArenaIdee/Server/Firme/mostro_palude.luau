@@ -19,7 +19,7 @@ return function(G, S)
 		local cM = item.colors[2] or MUD
 		local c = G.fxColor(item.fx, item.colors[3] or SLIME)
 		me.palude = true
-		S.hold(me, 3.3)
+		S.hold(me, 3)
 		local P = S.ground(G.pos(t))
 		local O = S.ground(me.pos)
 		local h0 = me.hover or 0
@@ -58,7 +58,7 @@ return function(G, S)
 			end, done)
 		end
 		S.say(model, "DIVIDIAMOCI!", cM, 0.6)
-		S.anim(0.4, function(a)
+		S.anim(0.3, function(a)
 			st.pr = 6 * a
 			if me.alive then
 				me.hover = h0 - hh * a
@@ -70,28 +70,28 @@ return function(G, S)
 			local a = a0 + (i - 1) * math.pi * 2 / 3
 			spots[i] = S.ground(P + Vector3.new(math.cos(a), 0, math.sin(a)) * 5)
 		end
-		G.after(0.4, function()
+		G.after(0.3, function()
 			for i = 1, 3 do
 				local b = blobs[i]
 				b.body.Transparency = 0.05
 				b.eye.Transparency = 0
-				hop(b, spots[i], 0.45, 4)
+				hop(b, spots[i], 0.4, 4)
 			end
 			S.show("glyphs", O + UP * 2, { tx = "o", c = cM, n = 6, mode = "burst" })
 		end, "palude divisi")
-		G.after(0.85, function()
+		G.after(0.7, function()
 			if t.alive then
 				P = S.ground(G.pos(t))
 			end
-			S.warn(P, 3, 1.25, c)
+			S.warn(P, 3, 1.1, c)
 		end, "palude avviso")
 		for i = 1, 3 do
-			G.after(0.95 + (i - 1) * 0.35, function()
+			G.after(0.8 + (i - 1) * 0.3, function()
 				local b = blobs[i]
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
-				hop(b, P, 0.35, 3, function()
+				hop(b, P, 0.3, 3, function()
 					if not (me.alive and S.alive(rec)) then
 						return
 					end
@@ -102,7 +102,7 @@ return function(G, S)
 			end, "palude salto")
 		end
 		S.seq({
-			{ 2.05, function()
+			{ 1.75, function()
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
@@ -113,19 +113,19 @@ return function(G, S)
 				S.warn(P, 4, 0.65, c)
 				-- intanto la pozzanghera del mostro scivola sotto terra fino a lui
 				local from = st.pp
-				S.anim(0.6, function(a)
+				S.anim(0.5, function(a)
 					st.pp = from:Lerp(P, a)
 					if me.alive then
 						me.pos = st.pp
 					end
 				end)
 			end },
-			{ 2.4, function()
+			{ 2.1, function()
 				for i = 1, 3 do
-					hop(blobs[i], P, 0.3, 3)
+					hop(blobs[i], P, 0.25, 3)
 				end
 			end },
-			{ 2.7, function()
+			{ 2.35, function()
 				for i = 1, 3 do
 					S.remove(blobs[i].body)
 					S.remove(blobs[i].eye)
@@ -150,7 +150,7 @@ return function(G, S)
 					st.pr = 6 * (1 - a)
 				end)
 			end },
-			{ 3.2, function()
+			{ 2.9, function()
 				S.remove(puddle)
 				me.palude = nil
 			end },
@@ -160,7 +160,7 @@ return function(G, S)
 
 	return {
 		onUnit = function(u, rec)
-			u.special = { every = 8, range = 28, pause = 3.2, next = G.now() + 0.4, fn = function(me, t)
+			u.special = { every = 8, range = 28, pause = 3, next = G.now() + 0.2, fn = function(me, t)
 				return split(me, t, rec)
 			end }
 		end,
