@@ -1,8 +1,8 @@
 -- AVVOLGICAVO (stella N, throw): la prolunga che aggancia e riavvolge parte come sempre. In piu' accanto
 -- a te si pianta il rocchetto arancione e la SPINA scende a terra e cammina sulle sue due gambette verso
--- il nemico, "TIP TAP TIP TAP"... ma il cavo e' corto! "NON CI ARRIVO!". Il rocchetto molla l'ultimo
--- metro, sotto il nemico spunta una presa dal pavimento (cerchio d'avviso) e "CLIC!": "ZZZAP!". Poi
--- "RIAVVOLGI!": la spina torna indietro a frustate lungo il cavo acceso e spazza chi c'e' in mezzo.
+-- il nemico, "TIP TAP TIP TAP"... ma il cavo e' corto! "NON CI ARRIVO!". "TIRA... TIRA...": il cavo si
+-- allunga come un elastico (cerchio d'avviso), la spina fa l'ultimo balzo e gli rimbalza in testa, "BOING!".
+-- Poi l'elastico si tende al massimo e "TOING!": la spina torna di scatto nel rocchetto spazzando la corsia.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local ORANGE = Color3.fromRGB(255, 130, 30)
@@ -33,7 +33,7 @@ return function(G, S)
 			local pinA = S.part({ size = Vector3.new(0.15, 0.7, 0.15), color = BRASS, mat = "Metal", life = L })
 			local pinB = S.part({ size = Vector3.new(0.15, 0.7, 0.15), color = BRASS, mat = "Metal", life = L })
 			local cable = S.part({ size = Vector3.new(0.22, 0.22, 1), color = cO, life = L })
-			local st = { p = R, spin = 0, spd = 0, d = dir, walk = 0, jit = 0 }
+			local st = { p = R, spin = 0, spd = 0, d = dir, walk = 0, jit = 0, w = 0.22 }
 			S.loop(function(dt, t)
 				if not drum.Parent then
 					return false
@@ -51,7 +51,7 @@ return function(G, S)
 				local a, b = R, p + st.d * 0.6
 				local len = (b - a).Magnitude
 				if len > 0.1 then
-					cable.Size = Vector3.new(0.22, 0.22, len)
+					cable.Size = Vector3.new(st.w, st.w, len)
 					cable.CFrame = CFrame.lookAt((a + b) / 2, b)
 				end
 				return S.alive(rec)
@@ -88,29 +88,32 @@ return function(G, S)
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						st.spd = -14
-						S.show("label", R + UP * 3, { tx = "SROTOLA!", c = cO, size = 0.7 })
-						S.part({ size = Vector3.new(1.6, 0.6, 1.2), color = Color3.fromRGB(240, 240, 235), life = 1.6, cf = S.face(P + UP * 0.3, -d) })
+						st.w = 0.13
+						st.jit = 0.12
+						S.say(plug, "TIRA... TIRA...", cO, 0.7)
+						S.show("label", R + UP * 3, { tx = "ELASTICO!", c = cO, size = 0.7 })
+						local a0 = st.p
+						S.anim(0.4, function(a)
+							st.p = a0 + d * 0.8 * a
+						end)
 						S.warn(P, 3.2, 0.8, c)
 					end },
-					{ 1.7, function()
-						st.spd = 0
+					{ 1.8, function()
 						st.jit = 0
 						local a0 = st.p
 						S.anim(0.3, function(a)
-							st.p = a0:Lerp(P + UP * 0.9, a) + UP * 2 * math.sin(a * math.pi)
+							st.p = a0:Lerp(P + UP * 3.5, a) + UP * 2.5 * math.sin(a * math.pi)
 						end)
 					end },
 					{ 2.1, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.show("label", P + UP * 5, { tx = "CLIC!", c = cB, size = 0.8 })
-						S.show("bolt", P, { c = c })
-						S.show("label", P + UP * 8, { tx = "ZZZAP!", c = c, size = 1.3 })
+						S.show("label", P + UP * 8, { tx = "BOING!", c = cO, size = 1.3 })
 						S.hit(u, P, 3.2, 9 * k, { knock = 4, stun = 0.8, fx = item.fx, bag = rec })
-						cable.Color = c
-						cable.Material = Enum.Material.Neon
+						S.show("sparkle", P + UP * 4, { c = cO, n = 6 })
+						st.w = 0.09
+						st.jit = 0.2
 						for i = 1, 3 do
 							S.warn(R:Lerp(P, i / 4), 2.4, 0.6, c)
 						end
@@ -119,18 +122,19 @@ return function(G, S)
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.say(drum, "RIAVVOLGI!", cO, 0.6)
+						S.show("label", R:Lerp(P, 0.5) + UP * 5, { tx = "TOING!", c = cO, size = 1.2 })
 						st.spd = 30
+						st.jit = 0
 						local a0 = st.p
 						local last = a0
-						S.anim(0.45, function(a)
-							st.p = a0:Lerp(R + d * 1.5, a) + UP * math.sin(a * 25) * 1.2
+						S.anim(0.3, function(a)
+							st.p = a0:Lerp(R + d * 1.5, S.ease.out(a)) + UP * math.sin(a * 20) * 1.2
+							st.w = 0.09 + 0.13 * a
 							S.sweep(u, last, st.p, 2.4, 5 * k, { knock = 14, fx = item.fx, bag = rec }, seen)
 							last = st.p
 						end, function()
 							st.spd = 0
-							cable.Color = cO
-							S.show("label", R + UP * 4, { tx = "AVVOLTO!", c = cO, size = 0.8 })
+							S.say(drum, "AVVOLTO!", cO, 0.6)
 						end)
 					end },
 					{ 3.6, function()

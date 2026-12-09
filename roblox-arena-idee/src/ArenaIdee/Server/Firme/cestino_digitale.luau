@@ -100,10 +100,10 @@ return function(G, S)
 		end
 		S.seq({
 			{ 0.85, function() throw(1) end },
-			{ 1.2, function()
-				throw(2)
-				S.warn(P, 4, 0.9, c)
+			{ 1.0, function()
+				S.warn(P, 4, 1.1, c)
 			end },
+			{ 1.2, function() throw(2) end },
 			{ 1.65, function()
 				st.wob = 0.15
 				throw(3, true)
