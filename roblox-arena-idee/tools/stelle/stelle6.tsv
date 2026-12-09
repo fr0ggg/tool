@@ -1,0 +1,201 @@
+tier	id	nome	k	idea
+H	fioretto	fioretto	melee	-
+H	spade_gemelle	spade gemelle	melee	-
+H	martello_da_guerra	martello da guerra	melee	-
+H	flagello	flagello	melee	-
+H	chakram	chakram	throw	-
+H	bolas	bolas	throw	-
+H	arco_lungo	arco lungo	shoot	-
+H	frombola	frombola	shoot	-
+H	pistola_a_tappi	pistola a tappi	shoot	-
+H	railgun	cannone elettromagnetico	shoot	-
+H	fucile_al_plasma	fucile al plasma	shoot	-
+H	raggio_traente	raggio traente	force	-
+H	cannone_sonico	cannone sonico	strike	-
+H	idrocannone	idrocannone	beam	-
+H	spararete	spararete	shoot	-
+H	balista	balista	build	-
+H	flashbang	granata stordente	bomb	-
+H	scudo_a_specchio	scudo a specchio	shield	-
+H	scudo_a_cupola	scudo a cupola	shield	-
+H	paintball	paintball	shoot	-
+H	cavia	cavia	aura	-
+H	canarino	canarino	shoot	-
+H	chihuahua	chihuahua	summon	-
+H	san_bernardo	san bernardo	buff	-
+H	bue	bue	mount	-
+H	agnello	agnello	aura	-
+H	tasso	tasso	summon	-
+H	suricato	suricato	build	-
+H	formichiere	formichiere	beam	-
+H	pellicano	pellicano	force	-
+H	cicogna	cicogna	summon	-
+H	passero	passero	summon	-
+H	dodo	dodo	summon	-
+H	iguana	iguana	buff	-
+H	testuggine	testuggine	shield	-
+H	tartaruga_marina	tartaruga marina	throw	-
+H	beluga	beluga	strike	-
+H	murena	murena	trap	-
+H	tonno	tonno	throw	-
+H	pesce_lanterna	pesce lanterna	force	-
+H	ostrica	ostrica	shield	-
+H	riccio_mare	riccio di mare	trap	-
+H	tricheco	tricheco	summon	-
+H	lamantino	lamantino	buff	-
+H	alveare	alveare	bomb	-
+H	calabrone	calabrone	summon	-
+H	falena	falena	aura	-
+H	scarabeo	scarabeo	throw	-
+H	cervo_volante	cervo volante	melee	-
+H	millepiedi	millepiedi	mount	-
+H	manticora	manticora	summon	-
+H	valchiria	valchiria	summon	-
+H	paladino	paladino	summon	-
+H	gorgone	gorgone	beam	-
+H	negromante	negromante	summon	-
+H	uomo_albero	uomo albero	summon	-
+H	elementale	elementale	summon	-
+H	diavoletto	diavoletto	summon	-
+H	occhio_volante	occhio volante	summon	-
+H	ragnatela	tela di ragno	trap	-
+H	druido	druido	summon	-
+H	cappello_mago	cappello da mago	summon	-
+H	scettro	scettro	beam	-
+H	libro_proibito	libro proibito	summon	-
+H	specchio_magico	specchio magico	shield	-
+H	anello_potere	anello del potere	buff	-
+H	runa	runa	trap	-
+H	pergamena_magica	pergamena magica	strike	-
+H	cerchio_delle_fate	cerchio delle fate	build	-
+H	nova_di_gelo	nova di gelo	force	-
+H	raggio_di_gelo	raggio di gelo	beam	-
+H	incantesimo_meteora	incantesimo meteora	strike	-
+H	catena_di_fulmini	catena di fulmini	beam	-
+H	maledizione	maledizione	strike	-
+H	incantesimo_sonno	incantesimo del sonno	strike	-
+H	incubo	incubo	aura	-
+H	fermatempo	fermatempo	aura	-
+H	levitazione	levitazione	move	-
+H	scudo_runico	scudo runico	shield	-
+H	dardi_magici	dardi magici	shoot	-
+H	pietra_filosofale	pietra filosofale	strike	-
+H	vaso_di_pandora	vaso di pandora	bomb	-
+H	polimorfismo	polimorfismo	transform	-
+H	pozione_forza	pozione di forza	buff	-
+H	pozione_velocita	pozione di velocità	buff	-
+H	lacrima_fenice	lacrima di fenice	buff	-
+H	sandali_alati	sandali alati	move	-
+H	lapide	lapide	strike	-
+H	casa_stregata	casa stregata	aura	-
+H	casa_marzapane	casa di marzapane	buff	-
+H	pollaio	pollaio	summon	-
+H	fabbrica	fabbrica	aura	-
+H	gelateria	gelateria	aura	-
+H	caserma_pompieri	caserma dei pompieri	summon	-
+H	discoteca	discoteca	aura	-
+H	biblioteca	biblioteca	strike	-
+H	osservatorio	osservatorio	strike	-
+H	torre_mago	torre del mago	build	-
+H	mulino	mulino a vento	force	-
+H	torre_orologio	torre dell orologio	aura	-
+H	diga	diga	shield	-
+H	ascensore	ascensore	move	-
+H	pozzo	pozzo	force	-
+H	casa_specchi	casa degli specchi	shield	-
+H	cabina_telefonica	cabina telefonica	throw	-
+H	cassonetto	cassonetto	throw	-
+H	idrante	idrante	beam	-
+H	castello_carte	castello di carte	shoot	-
+H	furgone_gelati	furgone dei gelati	build	-
+H	rover_lunare	rover lunare	buff	-
+H	mietitrebbia	mietitrebbia	aura	-
+H	rullo_compressore	rullo compressore	mount	-
+H	muletto	muletto	uproot	-
+H	camion_ribaltabile	camion ribaltabile	strike	-
+H	metropolitana	metropolitana	move	-
+H	tram	tram	mount	-
+H	vagoncino_montagne_russe	vagoncino delle montagne russe	mount	-
+H	triciclo	triciclo	mount	-
+H	carriola	carriola	mount	-
+H	zattera	zattera	shield	-
+H	gondola	gondola	mount	-
+H	rompighiaccio	rompighiaccio	mount	-
+H	drakkar	drakkar	mount	-
+H	sequoia	sequoia	uproot	-
+H	salice	salice	melee	-
+H	ciliegio	ciliegio	aura	-
+H	baobab	baobab	build	-
+H	bonsai	bonsai	buff	-
+H	castagna	castagna	throw	-
+H	ortica	ortica	melee	-
+H	tarassaco	tarassaco	move	-
+H	fungo_trampolino	fungo trampolino	move	-
+H	geode	geode	bomb	-
+H	ossidiana	ossidiana	melee	-
+H	ambra	ambra	strike	-
+H	masso_rotolante	masso rotolante	mount	-
+H	palude	palude	aura	-
+H	gorgo	gorgo	force	-
+H	nuvola_piovosa	nuvola piovosa	strike	-
+H	grandine	grandine	strike	-
+H	fulmine_globulare	fulmine globulare	throw	-
+H	nebulosa	nebulosa	aura	-
+H	pulsar	pulsar	aura	-
+H	eclissi	eclissi	transform	-
+H	mandarino	mandarino	throw	-
+H	melanzana	melanzana	melee	-
+H	carciofo	carciofo	shield	-
+H	calzone	calzone	bomb	-
+H	risotto	risotto	build	-
+H	minestrone	minestrone	aura	-
+H	parmigiano	parmigiano	uproot	-
+H	pandoro	pandoro	strike	-
+H	torrone	torrone	throw	-
+H	mortadella	mortadella	throw	-
+H	grissino	grissino	melee	-
+H	liquirizia	liquirizia	melee	-
+H	caramelle_frizzanti	caramella frizzante	trap	-
+H	pepe	pepe	force	-
+H	maionese	maionese	trap	-
+H	omino_pan_di_zenzero	omino di pan di zenzero	summon	-
+H	bastoncino_zucchero	bastoncino di zucchero	move	-
+H	wasabi	wasabi	transform	-
+H	sedia_a_dondolo	sedia a dondolo	aura	-
+H	cucu	orologio a cucu	summon	-
+H	moka	moka	buff	-
+H	mattarello	mattarello	melee	-
+H	grattugia	grattugia	melee	-
+H	scolapasta	scolapasta	buff	-
+H	teiera	teiera	shoot	-
+H	pentola_a_pressione	pentola a pressione	bomb	-
+H	asse_da_stiro	asse da stiro	mount	-
+H	molletta	molletta	throw	-
+H	borsa_acqua_calda	borsa dell acqua calda	buff	-
+H	annaffiatoio	annaffiatoio	shoot	-
+H	rastrello	rastrello	trap	-
+H	soffiatore	soffiatore	force	-
+H	cacciavite	cacciavite	melee	-
+H	compasso	compasso	melee	-
+H	spillatrice	spillatrice	shoot	-
+H	carillon	carillon	aura	-
+H	pupazzo_a_molla	pupazzo a molla	trap	-
+H	globo_di_neve	sfera con la neve	aura	-
+H	hula_hoop	hula hoop	aura	-
+H	fisarmonica	fisarmonica	force	-
+H	cornamusa	cornamusa	aura	-
+H	gong	gong	strike	-
+H	nacchere	nacchere	melee	-
+H	metronomo	metronomo	trap	-
+H	kazoo	kazoo	shoot	-
+H	trombone	trombone	melee	-
+H	giradischi	giradischi	force	-
+H	jukebox	jukebox	build	-
+H	flipper	flipper	throw	-
+H	palla_medica	palla medica	buff	-
+H	bilanciere	bilanciere	melee	-
+H	bobina_tesla	bobina di tesla	build	-
+H	nanobot	nanobot	summon	-
+H	clonatore	clonatore	summon	-
+H	raggio_ingranditore	raggio ingranditore	buff	-
+H	moschettiere	moschettiere	melee	-
