@@ -92,7 +92,7 @@ return function(G, S)
 				S.show("label", P + UP * 8, { tx = "CRAC!", c = cR, size = 1.4 })
 				S.show("smoke", P + UP, { c = STONE, n = 6, r = 3 })
 				S.shake(P, 0.7)
-				S.hit(u, P, 4, 7 * k, { knock = 26, up = 10, stun = 0.4, fx = item.fx, bag = bag })
+				S.hit(u, P, 4.5, 7 * k, { knock = 26, up = 10, stun = 0.4, fx = item.fx, bag = bag })
 				for i = 1, 4 do
 					local s = stones[i]
 					if s.Parent then
