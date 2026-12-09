@@ -66,16 +66,9 @@ return function(G, S)
 				local a = (i - 0.5) * 2 * math.pi / N
 				local rad = Vector3.new(math.cos(a), 0, math.sin(a))
 				local foot = P + rad * (2.9 + st.out * 3) + UP * (st.y + st.out * 1.5)
-				local mid = P + rad * (3.3 + st.out * 2) + UP * (2.8 + st.y)
-				local tip = top + Vector3.new(math.cos(a) * 0.8, 0, 0)
-				bar(ribs[i], foot, mid, 0.55)
+				local tip = top + rad * (0.6 + st.out * 1.5)
+				bar(ribs[i], foot, tip, 0.55)
 				knobs[i].CFrame = CFrame.new(foot)
-				-- seconda meta' della costola: dal gomito alla spina
-				if i % 2 == 0 then
-					knobs[i].CFrame = CFrame.new(mid)
-				end
-				ribs[i].Size = Vector3.new((tip - foot).Magnitude, 0.55, 0.55)
-				ribs[i].CFrame = CFrame.lookAt((foot + tip) / 2, tip) * CFrame.Angles(0, math.pi / 2, 0)
 			end
 			return u.alive
 		end, L)
@@ -96,7 +89,7 @@ return function(G, S)
 				end
 				S.shake(P, 0.4)
 				S.show("label", P + UP * 8, { tx = "IN GABBIA... TORACICA!", c = BONE, size = 1 })
-				local n, list = S.hit(u, P, 3.2, 5 * k, { stun = 0.8, fx = item.fx, bag = bag })
+				S.hit(u, P, 3.2, 5 * k, { stun = 0.8, fx = item.fx, bag = bag })
 				S.warn(P, 5, 0.9, c)
 			end },
 			{ 2.1, function()
