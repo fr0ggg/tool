@@ -751,6 +751,20 @@ function S.absorb(p)
 	end
 end
 
+-- chiama fn(amount, src, info) ogni volta che l'unita' u prende danni, per dur secondi (o finche'
+-- non chiami la funzione restituita). I danni sono gia' tolti quando fn parte.
+function S.onHurt(u, fn, dur)
+	if not u then
+		return function() end
+	end
+	u.hurtHooks = u.hurtHooks or {}
+	local h = { fn = fn, untilT = dur and (G.now() + dur) or nil }
+	table.insert(u.hurtHooks, h)
+	return function()
+		h.dead = true
+	end
+end
+
 -- colpo a un solo bersaglio (stesse opzioni di S.hit)
 function S.hitOne(u, t, dmg, opts)
 	if t and t.alive then

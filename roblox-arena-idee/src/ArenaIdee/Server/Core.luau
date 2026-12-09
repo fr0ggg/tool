@@ -552,6 +552,22 @@ function G.damage(src, target, amount, info)
 	target.lastHit = now
 	target.hitAt = now
 	target.lastAttacker = src
+	-- agganci delle mosse firma: chi ascolta i colpi presi da questa unita' (S.onHurt)
+	local hooks = target.hurtHooks
+	if hooks then
+		for i = #hooks, 1, -1 do
+			local h = hooks[i]
+			if h.dead or (h.untilT and now > h.untilT) then
+				table.remove(hooks, i)
+			else
+				local ok, err = pcall(h.fn, amount, src, info)
+				if not ok then
+					table.remove(hooks, i)
+					G.report("aggancio colpi presi", err)
+				end
+			end
+		end
+	end
 
 	local pos = info.pos or G.pos(target)
 	if G.Config.DamageNumbers then

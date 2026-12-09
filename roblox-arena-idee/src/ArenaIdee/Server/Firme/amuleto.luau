@@ -19,8 +19,17 @@ return function(G, S)
 		local fxc = G.fxColor(item.fx, c)
 		local gem = S.part({ size = Vector3.new(0.9, 1.3, 0.9), color = c, mat = "Glass", neon = true, life = 3.6 })
 		local chain = S.part({ size = Vector3.new(1.4, 0.12, 0.12), color = gold, mat = "Metal", life = 2.2 })
-		local stored, last, mode = 0, G.getHp(u), "neck"
+		local stored, mode = 0, "neck"
 		S.say(u.model, "TIENI IL CONTO...", gold, 0.9)
+		-- ogni danno subito mentre la gemma e' al collo finisce dentro
+		local stopHurt = S.onHurt(u, function(d)
+			if mode ~= "neck" or not gem.Parent then
+				return
+			end
+			stored = stored + d
+			S.show("label", gem.Position + UP * 2, { tx = "+" .. math.floor(d), c = c, size = 0.6 })
+			gem.Size = Vector3.new(0.9, 1.3, 0.9) * (1 + math.min(1, stored / 40))
+		end, 1.6)
 		S.loop(function(dt, t)
 			if not gem.Parent then
 				return false
@@ -34,20 +43,12 @@ return function(G, S)
 				local cf = u.root.CFrame * CFrame.new(0, 0.5, -0.8)
 				gem.CFrame = cf * CFrame.Angles(0, t * 3, math.rad(45))
 				chain.CFrame = cf * CFrame.new(0, 0.8, 0.2)
-				-- ogni danno subito finisce nella gemma
-				local hp = G.getHp(u)
-				if hp < last - 0.5 then
-					local d = last - hp
-					stored = stored + d
-					S.show("label", gem.Position + UP * 2, { tx = "+" .. math.floor(d), c = c, size = 0.6 })
-					gem.Size = Vector3.new(0.9, 1.3, 0.9) * (1 + math.min(1, stored / 40))
-				end
-				last = hp
 			end
 			return t < 3.5
 		end, 4)
 		S.seq({
 			{ 1.4, function()
+				stopHurt()
 				S.remove(chain)
 				if not (u.alive and gem.Parent) then
 					return
