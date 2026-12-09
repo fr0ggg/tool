@@ -83,9 +83,6 @@ return function(G, S)
 			if not (S.alive(rec) and me.alive) then
 				return
 			end
-			if t.alive then
-				P = S.ground(G.pos(t))
-			end
 			S.warn(P, 4, 1.0, c)
 			st.wob = 0.06
 			S.say(P + UP * 6, "E' TUTTA PER ME?", CHEESE, 0.6)

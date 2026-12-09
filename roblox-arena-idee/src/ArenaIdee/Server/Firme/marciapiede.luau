@@ -1,7 +1,7 @@
 -- MARCIAPIEDE (stella K, colpo): l'onda di lastre che travolge resta. In piu' sotto il nemico si accende un
 -- MARCIAPIEDE MOBILE con le righe gialle ai bordi (l'avviso) e le lastre cominciano a scorrere "TAC TAC TAC",
--- trascinandolo verso un cordolo che spunta alla fine: "ATTENTO AL GRADINO!". Poi tutto il nastro si
--- impenna come un trampolino, "PATAPUM!", e chi c'e' sopra vola via.
+-- trascinandolo verso un cordolo che spunta alla fine: "ATTENTO AL GRADINO!". Il nastro accelera, "PIU'
+-- VELOCE!", lui ci arriva coi piedi che corrono a vuoto, inciampa nel gradino e ruzzola: "INCIAMPATO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local GREY = Color3.fromRGB(150, 150, 155)
@@ -37,8 +37,9 @@ return function(G, S)
 				local LEN, W = 11, 4.2
 				local C = A + d * (LEN / 2)
 				local L = 3.4
-				-- st.tilt = quanto si impenna il nastro (cerniera all'inizio), st.off = scorrimento lastre
-				local st = { tilt = 0, off = 0, curb = -1.2 }
+				-- st.off = scorrimento lastre, st.fast = velocita' del nastro, st.curb = altezza del gradino
+				local st = { off = 0, curb = -1.2, fast = 1 }
+				local E = A + d * (LEN - 2)
 				local base = S.part({ size = Vector3.new(W, 0.3, LEN), color = DARK, mat = "Concrete", life = L })
 				local edges = {}
 				for i = 1, 2 do
@@ -53,8 +54,8 @@ return function(G, S)
 					if not base.Parent then
 						return false
 					end
-					st.off = (st.off + 6 * (dt or 0.03)) % (LEN / 4)
-					local hinge = S.face(A + UP * 0.2, d) * CFrame.Angles(st.tilt, 0, 0)
+					st.off = (st.off + 6 * st.fast * (dt or 0.03)) % (LEN / 4)
+					local hinge = S.face(A + UP * 0.2, d)
 					base.CFrame = hinge * CFrame.new(0, 0, -LEN / 2)
 					edges[1].CFrame = hinge * CFrame.new(W / 2, 0, -LEN / 2)
 					edges[2].CFrame = hinge * CFrame.new(-W / 2, 0, -LEN / 2)
@@ -65,7 +66,7 @@ return function(G, S)
 					curb.CFrame = hinge * CFrame.new(0, st.curb, -LEN + 0.45)
 					return S.alive(rec)
 				end, L)
-				S.warn(C, 5.5, 1.3, c)
+				S.warn(C, 5.5, 1.0, c)
 				S.show("label", C + UP * 4, { tx = "TAC TAC TAC", c = cS, size = 0.8 })
 				-- il nastro trascina verso il cordolo
 				S.loop(function(dt, t)
@@ -75,12 +76,12 @@ return function(G, S)
 					local list = S.targets(u.team, C, 6)
 					for i = 1, #list do
 						local t2 = list[i].u
-						if G.segDist(G.pos(t2), A, A + d * LEN) <= W / 2 + 1 then
-							G.pull(t2, d * 7 * (dt or 0.03))
+						if G.segDist(G.pos(t2), A, A + d * LEN) <= W / 2 + 1 and (G.pos(t2) - A):Dot(d) < LEN - 1.5 then
+							G.pull(t2, d * 7 * st.fast * (dt or 0.03))
 						end
 					end
-					return t < 1.1
-				end, 1.2)
+					return t < 1.5
+				end, 1.6)
 				S.seq({
 					{ 0.6, function()
 						S.anim(0.25, function(a)
@@ -88,21 +89,25 @@ return function(G, S)
 						end)
 						S.say(curb, "ATTENTO AL GRADINO!", YEL, 0.9)
 					end },
-					{ 1.3, function()
+					{ 1.0, function()
+						st.fast = 3
+						S.say(C + UP * 4, "PIU' VELOCE!", c, 0.6)
+						S.warn(E, 5, 0.6, c)
+					end },
+					{ 1.6, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.anim(0.15, function(a)
-							st.tilt = 0.45 * S.ease.back(a)
-						end)
-						S.show("label", C + UP * 6, { tx = "PATAPUM!", c = cS, size = 1.4 })
-						S.fx("thud", { pos = C, r = 4 })
-						S.shake(C, 0.4)
-						S.hit(u, C, 5.5, 8 * k, { knock = 12, up = 28, stun = 0.4, fx = item.fx, bag = rec })
-					end },
-					{ 1.8, function()
-						S.anim(0.4, function(a)
-							st.tilt = 0.45 * (1 - S.ease.out(a))
+						st.fast = 1
+						S.show("label", E + UP * 6, { tx = "INCIAMPATO!", c = cS, size = 1.3 })
+						S.fx("thud", { pos = E, r = 4 })
+						S.shake(E, 0.4)
+						local _, list = S.hit(u, E, 5, 9 * k, { knock = 24, up = 6, stun = 0.9, fx = item.fx, bag = rec })
+						for i = 1, #list do
+							S.show("glyphs", list[i].u, { tx = "*", c = YEL, n = 5, mode = "orbit" })
+						end
+						S.anim(0.3, function(a)
+							st.curb = 0.8 - 2 * a
 						end)
 					end },
 					{ 2.6, function()

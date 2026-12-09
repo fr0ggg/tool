@@ -1,5 +1,5 @@
--- PEZZI DI RICAMBIO (stella N, buff): cambi i pezzi ammaccati e torni come nuovo, come sempre. In piu'
--- accanto a te si apre la cassa dei ricambi: una rotella, una molla, un bullone e un dado ti volano addosso
+-- PEZZI DI RICAMBIO (stella N, buff): cambi i pezzi ammaccati e torni in forma, come sempre. In piu'
+-- accanto a te si apre la cassa dei ricambi: un ingranaggino, una molla, un bullone e un dado ti volano addosso
 -- e si avvitano al loro posto, "CLIC! CLIC! CLIC! CLIC!". Ma ne AVANZA UNA: una rotella da carrello. "E
 -- QUESTA ROTELLA DOVE VA?". La cassa corre a mettersi dietro al nemico, la rotella gli sfreccia sotto i piedi
 -- (il cerchio e' l'avviso), "ROTELLA!", e lui parte all'indietro senza freni fino alla cassa: "BONK!".
@@ -24,6 +24,9 @@ return function(G, S)
 		local e = S.enemy(u, 50)
 		local P = S.ground(e and G.pos(e) or S.front(u, 14))
 		local d = G.flatDir(O, P)
+		if d.Magnitude < 0.1 then
+			d = S.dir(u, ps.aim)
+		end
 		local crate = S.part({ size = Vector3.new(2.4, 1.6, 2.4), color = cW, mat = "WoodPlanks", life = L, cf = CFrame.lookAt(O + UP * 0.8, O + UP * 0.8 + d) })
 		local lid = S.part({ size = Vector3.new(2.5, 0.25, 2.5), color = cW, mat = "WoodPlanks", life = L })
 		-- la rotella avanzata: ruota + forcella
@@ -39,7 +42,7 @@ return function(G, S)
 			lid.CFrame = hinge * CFrame.Angles(-st.lid, 0, 0) * CFrame.new(0, 0.12, -1.25)
 			if st.show then
 				local cf = CFrame.lookAt(st.wpos, st.wpos + d)
-				wheel.CFrame = cf * CFrame.Angles(-st.spin, 0, 0) * CFrame.Angles(0, math.pi / 2, 0)
+				wheel.CFrame = cf * CFrame.Angles(-st.spin, 0, 0)
 				fork.CFrame = cf * CFrame.new(0, 0.7, 0)
 			end
 			return true
@@ -84,7 +87,10 @@ return function(G, S)
 				if e and e.alive then
 					P = S.ground(G.pos(e))
 				end
-				d = G.flatDir(O, P)
+				local nd = G.flatDir(O, P)
+				if nd.Magnitude > 0.1 then
+					d = nd
+				end
 				B = S.ground(P + d * 7)
 				S.warn(P, 3.5, 1.05, c)
 			end },
