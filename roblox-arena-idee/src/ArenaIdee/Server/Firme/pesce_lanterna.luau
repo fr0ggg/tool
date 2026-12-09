@@ -92,7 +92,7 @@ return function(G, S)
 						return
 					end
 					dart(st.P + UP * 13, 0.3)
-					if st.e and st.e.alive then
+					if st.e and st.e.alive and st.e.model then
 						S.say(st.e.model, "LA VOGLIO!", Color3.new(1, 1, 1), 0.6)
 					end
 					S.hit(u, st.P, 4, 3 * k, { knock = 0, up = 30, fx = item.fx, bag = rec })

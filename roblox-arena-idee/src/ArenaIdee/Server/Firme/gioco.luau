@@ -14,8 +14,8 @@ return function(G, S)
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
-			rec.life = 3.9
-			rec.expires = G.now() + 3.9
+			rec.life = 3.5
+			rec.expires = G.now() + 3.5
 			local u = S.owner(rec)
 			if not (u and u.alive) then
 				return
@@ -36,7 +36,7 @@ return function(G, S)
 					d = dir or Vector3.new(0, 0, -1)
 				end
 				local side = Vector3.new(-d.Z, 0, d.X)
-				local L = 3.6
+				local L = 3.2
 				local plinth = S.part({ size = Vector3.new(3.6, 1.4, 3.6), color = STONE, mat = "Marble", life = L })
 				local band = S.part({ size = Vector3.new(3.9, 0.3, 3.9), color = cols[3], life = L })
 				local kid = S.part({ shape = "Ball", size = Vector3.new(2.2, 2.2, 2.2), color = cols[2], life = L })
@@ -64,9 +64,9 @@ return function(G, S)
 				end, L)
 				S.say(kid, "LA LA LA...", cols[2], 0.8)
 				S.show("glyphs", kid, { tx = "♪♫", c = cols[3], n = 5, mode = "orbit", r = 2 })
-				S.warn(P, 3.5, 0.75, c)
+				S.warn(P, 3.5, 0.6, c)
 				S.seq({
-					{ 0.75, function()
+					{ 0.6, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -77,22 +77,22 @@ return function(G, S)
 						end)
 						local _, list = S.hit(u, P, 3.5, 3 * k, { knock = 0, fx = item.fx, bag = rec })
 						for j = 1, #list do
-							S.status(list[j].u, "freeze", 1.6, 1, u)
-							S.show("tint", list[j].u, { c = STONE, dur = 1.6 })
+							S.status(list[j].u, "freeze", 1.3, 1, u)
+							S.show("tint", list[j].u, { c = STONE, dur = 1.3 })
 						end
 					end },
-					{ 1.1, function()
+					{ 0.85, function()
 						st.hop = 1
-						S.anim(0.6, function(a)
+						S.anim(0.45, function(a)
 							st.ka = 1.2 * S.ease.inOut(a)
 						end)
 						S.say(kid, "MMM... BELLA!", cols[2], 0.6)
 					end },
-					{ 1.85, function()
+					{ 1.3, function()
 						S.say(kid, "HAI RESPIRATO! FUORI!", cols[1], 0.7)
 						S.warn(P, 3.5, 0.6, c)
 					end },
-					{ 2.45, function()
+					{ 1.9, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -103,11 +103,11 @@ return function(G, S)
 						S.shake(P, 0.3)
 						S.hit(u, P, 3.5, 10 * k, { knock = 22, up = 8, stun = 0.3, fx = item.fx, bag = rec })
 					end },
-					{ 2.9, function()
+					{ 2.4, function()
 						S.show("confetti", kid, { n = 14 })
 						S.say(kid, "RIGIOCHIAMO?", cols[2], 0.6)
 					end },
-					{ 3.2, function()
+					{ 2.8, function()
 						for _, p in ipairs({ plinth, band, kid, eyes[1], eyes[2] }) do
 							S.fade(p, 0.35)
 						end
