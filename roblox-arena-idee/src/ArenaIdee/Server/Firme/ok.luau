@@ -26,8 +26,8 @@ return function(G, S)
 		local side = Vector3.new(-d.Z, 0, d.X)
 		local L = 3.6
 		-- la mano sta a lato (side); il cerchietto e' verso il nemico (-side)
-		local palm = S.part({ size = Vector3.new(2.6, 3, 1.2), color = cG, mat = "Fabric", life = L })
-		local cuff = S.part({ size = Vector3.new(3, 1.2, 1.6), color = Color3.fromRGB(245, 245, 245), mat = "Fabric", life = L })
+		local palm = S.part({ size = Vector3.new(1.2, 3, 2.6), color = cG, mat = "Fabric", life = L })
+		local cuff = S.part({ size = Vector3.new(1.6, 1.2, 3), color = Color3.fromRGB(245, 245, 245), mat = "Fabric", life = L })
 		local fing = {}
 		for i = 1, 3 do
 			fing[i] = S.part({ size = Vector3.new(0.75, 2.4, 0.75), color = cG, mat = "Fabric", life = L })
@@ -38,7 +38,7 @@ return function(G, S)
 		end
 		-- st.o = centro del palmo; st.fist = 0 dita su, 1 pugno; st.flick = 0 cerchietto, 1 indice teso;
 		-- st.thumb = 1 pollice in su
-		local st = { o = P + side * 5.5 - UP * 5, rr = 1.9, fist = 0, flick = 0, thumb = 0 }
+		local st = { o = P + side * 3.6 - d * 1.6 - UP * 5, rr = 1.9, fist = 0, flick = 0, thumb = 0 }
 		S.loop(function()
 			if not palm.Parent then
 				return false
@@ -53,11 +53,11 @@ return function(G, S)
 				local v = UP:Lerp(side, st.fist)
 				fing[i].CFrame = CFrame.fromMatrix(base + v * 1.1, d, v)
 			end
-			-- cerchietto davanti al palmo, nel piano (side, su): visto da te inquadra il nemico
+			-- cerchietto accanto al palmo, nel piano (side, su): visto da te inquadra il nemico
 			local rc = o + tw * (1.3 + st.rr) + UP * 0.6
 			for i = 1, NR do
 				local th = (i - 1) * 2 * math.pi / NR
-				local p0 = rc + (tw * math.cos(th) + UP * math.sin(th)) * st.rr
+				local p0 = rc + (side * math.cos(th) + UP * math.sin(th)) * st.rr
 				local p1 = o + tw * (1.3 + i * 0.95) + UP * 0.9
 				local p2 = o + UP * (1.8 + i * 0.6) + side * 0.3
 				ring[i].CFrame = CFrame.new(p0:Lerp(p1, st.flick):Lerp(p2, st.thumb))
@@ -104,7 +104,6 @@ return function(G, S)
 				S.show("sparkle", st.o + UP * 4, { c = cG, n = 12 })
 			end },
 			{ 3.2, function()
-				palm.Parent = palm.Parent
 				S.fade(palm, 0.3)
 				S.fade(cuff, 0.3)
 				for i = 1, 3 do

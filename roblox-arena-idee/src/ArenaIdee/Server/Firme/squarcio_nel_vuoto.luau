@@ -55,8 +55,8 @@ return function(G, S)
 						return false
 					end
 					local base = F * CFrame.Angles(-st.th, 0, 0)
-					flap.CFrame = base * CFrame.new(0, 0.2, W / 2)
-					curl.CFrame = base * CFrame.new(0, 0.45, W) * CFrame.Angles(0, 0, 0)
+					flap.CFrame = base * CFrame.new(0, 0.42, W / 2)
+					curl.CFrame = base * CFrame.new(0, 0.7, W)
 					for i = 1, NS do
 						local s = stars[i]
 						local tw = 0.4 + 0.3 * math.abs(math.sin(tt * 6 + i))

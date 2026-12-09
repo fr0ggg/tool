@@ -28,12 +28,12 @@ return function(G, S)
 		local stream = S.part({ shape = "Cylinder", size = Vector3.new(1, 0.7, 0.7), color = cG, mat = "Sand", transp = 1, life = L })
 		local heap = S.part({ shape = "Ball", size = Vector3.new(0.5, 0.2, 0.5), color = cG, mat = "Sand", life = L })
 		local fork = {}
-		fork[1] = S.part({ size = Vector3.new(0.6, 0.35, 6), color = STEEL, mat = "Metal", life = L })
+		fork[1] = S.part({ size = Vector3.new(0.6, 0.35, 6), color = STEEL, mat = "Metal", transp = 1, life = L })
 		for i = 2, 5 do
-			fork[i] = S.part({ size = Vector3.new(0.3, 0.3, 3), color = STEEL, mat = "Metal", life = L })
+			fork[i] = S.part({ size = Vector3.new(0.3, 0.3, 3), color = STEEL, mat = "Metal", transp = 1, life = L })
 		end
-		-- tilt = inclinazione del mestolo, pour = filo che cade, hp = mucchio (0..1), fx = posizione della forchetta
-		local st = { tilt = 0, pour = 0, hp = 0, fpos = P - d * 9, fvis = false }
+		-- tilt = inclinazione del mestolo, pour = filo che cade, hp = mucchio (0..1), fpos = posizione della forchetta
+		local st = { tilt = 0, pour = 0, hp = 0, fpos = P - d * 9 }
 		S.loop(function(dt, tt)
 			if not cup.Parent then
 				return false
@@ -46,9 +46,6 @@ return function(G, S)
 			stream.CFrame = CFrame.new(P + UP * (11.5 - h / 2)) * CFrame.Angles(0, 0, math.pi / 2)
 			heap.Size = Vector3.new(0.5 + 7 * st.hp, 0.2 + 3.2 * st.hp, 0.5 + 7 * st.hp)
 			heap.CFrame = CFrame.new(P + UP * (0.2 + 0.4 * st.hp))
-			for i = 1, 5 do
-				fork[i].Transparency = st.fvis and 0 or 1
-			end
 			local base = CFrame.fromMatrix(st.fpos + UP * 1.2, side, UP)
 			fork[1].CFrame = base * CFrame.new(0, 0, 3)
 			for i = 2, 5 do
@@ -83,7 +80,9 @@ return function(G, S)
 				end, function()
 					stream.Transparency = 1
 				end)
-				st.fvis = true
+				for i = 1, 5 do
+					fork[i].Transparency = 0
+				end
 				S.warn(P - d * 1.5, 5, 0.9, c)
 				S.say(fork[1], "VA SGRANATO!", STEEL, 0.8)
 			end },
