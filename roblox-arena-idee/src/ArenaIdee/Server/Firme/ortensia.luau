@@ -1,8 +1,8 @@
 -- ORTENSIA (stella Q, shield): ti nascondi nella grande palla di fiori come sempre. In piu' dal cespuglio
 -- saltano via quattro pomponi di ortensia BLU che atterrano in cerchio attorno al nemico (il cerchio e'
 -- l'avviso). Poi fanno quello che fanno le ortensie vere quando cambia la terra: CAMBIANO COLORE, uno
--- dopo l'altro, "BLU..." "VIOLA..." "ROSA!", come una miccia colorata. Quando sono tutti rosa:
--- "TUTTE ROSA!", scoppiano insieme in una nuvola di fiorellini che lo sbalza via.
+-- dopo l'altro, "BLU..." "VIOLA..." "ROSA!", come una miccia colorata. Quando sono tutti rosa gli
+-- saltano stretti attorno e "TUTTE ROSA!", scoppiano insieme in una nuvola di fiorellini che lo sbalza via.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local BLUE = Color3.fromRGB(110, 160, 255)
@@ -28,6 +28,7 @@ return function(G, S)
 		local R = 3.4
 		local balls, leaves = {}, {}
 		local col = {}
+		local st = {}
 		for i = 1, N do
 			local a = i * math.pi * 2 / N
 			local Q = P + Vector3.new(math.cos(a), 0, math.sin(a)) * R + UP * 1.2
@@ -76,7 +77,19 @@ return function(G, S)
 				S.show("label", P + UP * 7, { tx = "ROSA!", c = cR, size = 1 })
 			end },
 			{ 1.5, function()
-				S.warn(P, R + 1.6, 0.6, cR)
+				-- i pomponi rosa saltano stretti attorno a dove e' adesso il nemico
+				if e.alive and (G.pos(e) - P).Magnitude < 10 then
+					st.P2 = S.ground(G.pos(e))
+				end
+				local Q2 = st.P2 or P
+				for i = 1, N do
+					local a = i * math.pi * 2 / N
+					if balls[i].Parent then
+						S.fly(balls[i], balls[i].Position, Q2 + Vector3.new(math.cos(a), 0, math.sin(a)) * 2.4 + UP * 1.2, 0.3, 3)
+					end
+					S.fade(leaves[i], 0.3)
+				end
+				S.warn(Q2, R + 0.6, 0.6, cR)
 			end },
 			{ 2.1, function()
 				for i = 1, N do
@@ -84,14 +97,14 @@ return function(G, S)
 						S.fx("pop", { c = cR, pos = balls[i].Position, r = 2 })
 						S.remove(balls[i])
 					end
-					S.fade(leaves[i], 0.4)
 				end
 				if not u.alive then
 					return
 				end
-				S.show("label", P + UP * 8, { tx = "TUTTE ROSA!", c = cR, size = 1.3 })
-				S.show("props", P + UP * 2, { mode = "ball", c = cR, c2 = VIOLET, n = 14, size = 0.45 })
-				S.hit(u, P, R + 1.6, 9 * k, { knock = 24, up = 14, fx = item.fx, bag = bag })
+				local Q2 = st.P2 or P
+				S.show("label", Q2 + UP * 8, { tx = "TUTTE ROSA!", c = cR, size = 1.3 })
+				S.show("props", Q2 + UP * 2, { mode = "ball", c = cR, c2 = VIOLET, n = 14, size = 0.45 })
+				S.hit(u, Q2, R + 0.6, 9 * k, { knock = 24, up = 14, fx = item.fx, bag = bag })
 			end },
 		})
 	end

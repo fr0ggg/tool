@@ -1,8 +1,9 @@
 -- FORBICI A ZIGZAG (stella Q, melee): i due tagli a zigzag larghissimi restano. Al primo colpo e poi ogni
 -- quattro sotto il nemico si stende un grande CARTAMODELLO di carta velina con un cerchio tratteggiato
 -- attorno a lui (e' l'avviso). Le forbici giganti ci corrono sopra ritagliandolo tutto intorno, "ZIG! ZAG!
--- ZIG! ZAG!", e il bordo seghettato si accende pezzo per pezzo. Chiuso il giro: "TESTA O CROCE?", il
--- dischetto di carta fa un salto mortale come una moneta lanciata e lui vola in aria. Ricade: "CROCE!".
+-- ZIG! ZAG!", e il bordo seghettato si accende pezzo per pezzo. Chiuso il giro: "PIEGA, PIEGA...", il
+-- dischetto ritagliato si piega da solo in un AEROPLANINO DI CARTA proprio sotto i suoi piedi e "DECOLLO!":
+-- parte in salita e lo porta in aria con se'. Poi plana via da solo: "BUON VIAGGIO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local PAPER = Color3.fromRGB(245, 230, 190)
@@ -29,7 +30,7 @@ return function(G, S)
 			d = S.dir(u, ps.aim)
 		end
 		local side = Vector3.new(-d.Z, 0, d.X)
-		local L = 2.9
+		local L = 3.2
 		local sheet = S.part({ size = Vector3.new(0.1, 0.1, 13), color = PAPER, mat = "Fabric", life = L })
 		local disc = S.part({ shape = "Cylinder", size = Vector3.new(0.15, R * 2, R * 2), color = PAPER, mat = "Fabric", transp = 1, life = L })
 		local marks = {}
@@ -45,7 +46,10 @@ return function(G, S)
 		local b2 = S.part({ size = Vector3.new(0.3, 0.2, 3.2), color = cB, mat = "Metal", life = L })
 		local r1 = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 1.2, 1.2), color = cH, life = L })
 		local r2 = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 1.2, 1.2), color = cH, life = L })
-		local st = { th = -0.6, open = 0.4, unroll = 0, flip = -1, fy = 0 }
+		local w1 = S.part({ size = Vector3.new(2.4, 0.12, 6), color = PAPER, mat = "Fabric", transp = 1, life = L })
+		local w2 = S.part({ size = Vector3.new(2.4, 0.12, 6), color = PAPER, mat = "Fabric", transp = 1, life = L })
+		local keel = S.part({ size = Vector3.new(0.12, 0.9, 6), color = PAPER, mat = "Fabric", transp = 1, life = L })
+		local st = { th = -0.6, open = 0.4, unroll = 0, fold = -1, pp = P + UP * 0.6, pitch = 0 }
 		S.loop(function(dt, t)
 			if not sheet.Parent then
 				return false
@@ -60,16 +64,30 @@ return function(G, S)
 			b2.CFrame = F * CFrame.Angles(0, -op, 0) * CFrame.new(0, 0.2, -1.6)
 			r1.CFrame = F * CFrame.Angles(0, -op, 0) * CFrame.new(0, 0, 0.9) * CFrame.Angles(0, 0, math.pi / 2)
 			r2.CFrame = F * CFrame.Angles(0, op, 0) * CFrame.new(0, 0.2, 0.9) * CFrame.Angles(0, 0, math.pi / 2)
-			if st.flip >= 0 then
-				disc.Transparency = 0
-				disc.CFrame = CFrame.lookAt(P + UP * (0.2 + st.fy), P + UP * (0.2 + st.fy) + d) * CFrame.Angles(st.flip, 0, 0) * CFrame.Angles(0, 0, math.pi / 2)
+			if st.fold >= 0 then
+				-- il dischetto si rimpicciolisce mentre crescono ali e chiglia dell'aeroplanino
+				local f = st.fold
+				disc.Transparency = (f >= 1) and 1 or 0
+				disc.Size = Vector3.new(0.15, R * 2 * (1 - f) + 0.1, R * 2 * (1 - f) + 0.1)
+				disc.CFrame = CFrame.new(P + UP * 0.2) * CFrame.Angles(0, 0, math.pi / 2)
+				local Fp = CFrame.lookAt(st.pp, st.pp + d) * CFrame.Angles(st.pitch, 0, 0)
+				local ws = math.max(0.1, f)
+				w1.Transparency = 1 - f
+				w2.Transparency = 1 - f
+				keel.Transparency = 1 - f
+				w1.Size = Vector3.new(2.4 * ws, 0.12, 6 * ws)
+				w2.Size = Vector3.new(2.4 * ws, 0.12, 6 * ws)
+				keel.Size = Vector3.new(0.12, 0.9 * ws, 6 * ws)
+				w1.CFrame = Fp * CFrame.new(1.1 * ws, 0, 0) * CFrame.Angles(0, -0.22, 0.15)
+				w2.CFrame = Fp * CFrame.new(-1.1 * ws, 0, 0) * CFrame.Angles(0, 0.22, -0.15)
+				keel.CFrame = Fp * CFrame.new(0, -0.4 * ws, 0)
 			end
 			return u.alive
 		end, L)
 		S.anim(0.25, function(a)
 			st.unroll = S.ease.out(a)
 		end)
-		S.warn(P, R, 1.5, c)
+		S.warn(P, R, 1.75, c)
 		S.say(P + UP * 6, "CARTAMODELLO!", PAPER, 0.5)
 		local lit = 0
 		S.seq({
@@ -90,30 +108,35 @@ return function(G, S)
 			end },
 			{ 1.4, function()
 				st.open = 0
-				S.say(P + UP * 7, "TESTA O CROCE?", cB, 0.5)
-			end },
-			{ 1.5, function()
-				if not u.alive then
-					return
-				end
-				st.flip = 0
+				st.fold = 0
 				for i = 1, N do
 					S.fade(marks[i], 0.2)
 				end
-				S.anim(0.7, function(a)
-					st.flip = a * math.pi * 3
-					st.fy = 7 * 4 * a * (1 - a)
-				end, function()
-					st.fy = 0
-					S.show("label", P + UP * 5, { tx = "CROCE!", c = cB, size = 1 })
-					S.fx("thud", { pos = P, r = 3 })
+				S.say(P + UP * 7, "PIEGA, PIEGA...", cB, 0.5)
+				S.anim(0.3, function(a)
+					st.fold = a
 				end)
-				S.show("label", P + UP * 6, { tx = "FLIP!", c = PAPER, size = 1.2 })
-				S.hit(u, P, R, 9 * k, { knock = 4, up = 22, fx = item.fx, bag = bag })
 			end },
-			{ 2.5, function()
+			{ 1.75, function()
+				if not u.alive then
+					return
+				end
+				S.show("label", P + UP * 6, { tx = "DECOLLO!", c = cB, size = 1.2 })
+				S.hit(u, P, R, 9 * k, { knock = 6, up = 22, fx = item.fx, bag = bag })
+				local from = st.pp
+				S.anim(0.9, function(a)
+					st.pitch = 0.5 * (1 - a)
+					st.pp = from + d * (14 * a) + UP * (8 * math.sin(a * math.pi * 0.6))
+				end, function()
+					S.say(st.pp + UP * 2, "BUON VIAGGIO!", PAPER, 0.5)
+				end)
+			end },
+			{ 2.75, function()
 				S.fade(sheet, 0.3)
 				S.fade(disc, 0.3)
+				S.fade(w1, 0.3)
+				S.fade(w2, 0.3)
+				S.fade(keel, 0.3)
 				S.fade(b1, 0.3)
 				S.fade(b2, 0.3)
 				S.fade(r1, 0.3)

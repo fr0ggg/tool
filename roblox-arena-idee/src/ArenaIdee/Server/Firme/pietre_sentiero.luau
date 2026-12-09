@@ -76,29 +76,29 @@ return function(G, S)
 			S.hit(u, P, 3, 3 * k, { knock = 2, slow = 0.8, fx = item.fx, bag = bag })
 		end
 		S.seq({
-			{ 0.45, function()
+			{ 0.35, function()
 				S.anim(0.2, function(a)
 					st.y = -1 + S.ease.back(a)
 				end)
 				S.say(P + UP * 6, "CLONK?", cS, 0.5)
-				S.warn(P, 3, 0.6, c)
-			end },
-			{ 1.05, function()
-				clonk(0.35, "CLONK!")
 				S.warn(P, 3, 0.55, c)
 			end },
-			{ 1.6, function()
+			{ 0.9, function()
+				clonk(0.35, "CLONK!")
+				S.warn(P, 3, 0.5, c)
+			end },
+			{ 1.4, function()
 				clonk(-0.35, "CLONK!")
 			end },
-			{ 1.7, function()
+			{ 1.45, function()
 				if not u.alive then
 					return
 				end
 				S.say(P + UP * 6, "OCCHIO ALLA POZZA...", WATER, 0.7)
-				S.warn(P, 3.6, 0.75, c)
+				S.warn(P, 3.6, 0.65, c)
 				puddle.Transparency = 0.3
 			end },
-			{ 2.45, function()
+			{ 2.1, function()
 				if not u.alive then
 					return
 				end
@@ -114,7 +114,7 @@ return function(G, S)
 				S.show("props", P + UP * 2, { mode = "ball", c = WATER, n = 8, size = 0.4 })
 				S.hit(u, P, 3.6, 8 * k, { knock = 6, up = 30, slow = 1.5, fx = item.fx, bag = bag })
 			end },
-			{ 3.0, function()
+			{ 2.75, function()
 				for i = 1, 3 do
 					S.fade(stones[i], 0.35)
 				end

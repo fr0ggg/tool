@@ -83,16 +83,16 @@ return function(G, S)
 		end
 		S.seq({
 			{ 0.1, function() wave(1) end },
-			{ 0.85, function() wave(2) end },
-			{ 1.6, function()
+			{ 0.75, function() wave(2) end },
+			{ 1.4, function()
 				st.speed = 16
 				wave(3)
 			end },
-			{ 2.5, function()
+			{ 2.35, function()
 				st.speed = 1.5
 				S.say(body, "NON SI ENTRA...", SNAIL, 0.8)
 			end },
-			{ 2.9, function()
+			{ 2.8, function()
 				for _, p in ipairs({ rim, body, shell, spiral, stalks[1], stalks[2], eyes[1], eyes[2] }) do
 					S.fade(p, 0.35)
 				end
