@@ -77,10 +77,10 @@ return function(G, S)
 		-- tre scosse: giu' sulla sua testa, su
 		local words = { "PACE!", "PACE!", "PACE!" }
 		for i = 1, 3 do
-			local t0 = 0.75 + (i - 1) * 0.45
+			local t0 = 0.6 + (i - 1) * 0.38
 			if i == 1 then
-				G.after(0.2, function()
-					S.warn(P, 3, 1.65, c)
+				G.after(0.1, function()
+					S.warn(P, 3, 1.5, c)
 				end, "pace")
 			end
 			G.after(t0, function()
@@ -98,7 +98,7 @@ return function(G, S)
 			end, "pace")
 		end
 		S.seq({
-			{ 2.15, function()
+			{ 1.7, function()
 				S.say(P + UP * 9, "PACE FATTA!", cW, 1)
 				S.warn(P, 5, 0.6, c)
 				st.fly = 0
@@ -114,7 +114,7 @@ return function(G, S)
 					st.fly = a
 				end)
 			end },
-			{ 2.8, function()
+			{ 2.3, function()
 				if not u.alive then
 					return
 				end
@@ -125,12 +125,12 @@ return function(G, S)
 					S.status(list[j].u, "sleep", 1.2)
 				end
 			end },
-			{ 2.9, function()
+			{ 2.4, function()
 				S.anim(0.4, function(a)
 					st.rise = 1 - a
 				end)
 			end },
-			{ 3.5, function()
+			{ 3.0, function()
 				for i = 1, 3 do
 					S.fade(doves[i].body, 0.4)
 					S.fade(doves[i].wl, 0.4)

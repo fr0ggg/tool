@@ -1,15 +1,15 @@
 -- SOPRANO (stella R, force): l'acuto che scaraventa via tutti resta. Al primo colpo (poi ogni 6 secondi)
--- accanto al nemico spunta una TORRE DI CARTONE dipinta, quella delle scenografie dell'opera. La cantante
--- fa i vocalizzi, "MI-MI-MI...", poi attacca l'acuto "AAAAAH..." e la torre comincia a tremare e ballare
--- sempre di piu': la merlatura salta via e gli cade in testa, "TOC!". All'ultima nota, "IIIIIH!", tutta la
--- torre gli crolla addosso lungo la striscia: "PLOF!". E lei, gentile: "OH! SCUSATE!", tra le rose del pubblico.
+-- la cantante attacca la scala, "A-A-A-A-A-AH!", e la sua voce diventa un NASTRO rosso e oro che si avvolge
+-- a chiocciola attorno al nemico: a ogni nota spunta un gradino nuovo, "DO! RE! MI!...", e lui deve
+-- saltellare su per la scala (il cerchio e' l'avviso). In cima l'acuto "IIIIIH!"... finche' lei resta senza
+-- fiato, "...FIATO!": i gradini si sciolgono in uno scivolo a spirale e lui scende girando tutto confuso,
+-- "WHEEEE!". Lei sorride tra le rose: "GRAZIE, GRAZIE!" e "BRAVA!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
-	local CARD = Color3.fromRGB(205, 175, 130)
-	local PAINT = Color3.fromRGB(150, 150, 165)
-	local WIN = Color3.fromRGB(60, 50, 80)
-	local RED = Color3.fromRGB(170, 30, 50)
-	local GOLD = Color3.fromRGB(240, 195, 80)
+	local RED = Color3.fromRGB(190, 30, 55)
+	local GOLD = Color3.fromRGB(245, 200, 80)
+	local NOTES = { "DO!", "RE!", "MI!", "FA!", "SOL!", "LA!" }
+	local N = 6
 
 	local function aria(ps, item, w)
 		local u = ps.unit
@@ -23,103 +23,84 @@ return function(G, S)
 		local cG = item.colors[2] or GOLD
 		local c = G.fxColor(item.fx, cG)
 		local P = S.ground(G.pos(e))
-		local d = G.flatDir(G.pos(u), P)
-		if d.Magnitude < 0.1 then
-			d = Vector3.new(0, 0, -1)
+		local L = 3.3
+		local steps = {}
+		for i = 1, N do
+			steps[i] = S.part({ size = Vector3.new(3, 0.35, 1.6), color = (i % 2 == 1) and cR or cG, neon = true, transp = 1, life = L })
 		end
-		local side = Vector3.new(-d.Z, 0, d.X)
-		local Q = P + side * 6
-		local L = 3.4
-		-- la scenografia sta su rotelle: prima di ogni avviso si sposta accanto al nemico
-		local function relock()
-			if e.alive and (G.pos(e) - P).Magnitude < 30 then
-				P = S.ground(G.pos(e))
-			end
-			local q0, q1 = Q, P + side * 6
-			S.anim(0.25, function(a)
-				Q = q0:Lerp(q1, a)
-			end)
+		-- shown[i]: gradino comparso (0..1); slide: la scala diventa scivolo; spin: giro della chiocciola
+		local st = { shown = {}, slide = 0, spin = 0 }
+		for i = 1, N do
+			st.shown[i] = 0
 		end
-		local body = S.part({ size = Vector3.new(3.2, 7, 0.5), color = PAINT, mat = "Cardboard", life = L })
-		local win = S.part({ size = Vector3.new(1, 1.6, 0.55), color = WIN, life = L })
-		local top = S.part({ size = Vector3.new(3.8, 1.4, 0.6), color = CARD, mat = "Cardboard", life = L })
-		local prop = S.part({ size = Vector3.new(0.3, 5, 0.3), color = CARD, mat = "Wood", life = L })
-		-- wob: quanto balla la torre; fall: caduta verso il nemico (0..1); tp: dove sta la merlatura (nil = sulla torre)
-		local st = { wob = 0, fall = 0, grow = 0, tp = nil }
 		S.loop(function(dt, t)
-			if not body.Parent then
+			if not steps[1].Parent then
 				return false
 			end
-			local ang = math.sin(t * (8 + 14 * st.wob)) * 0.12 * st.wob - st.fall * (math.pi / 2)
-			local F = CFrame.lookAt(Q, Q - d) * CFrame.Angles(0, 0, ang) * CFrame.new(0, -7 * (1 - st.grow), 0)
-			body.CFrame = F * CFrame.new(0, 3.5, 0)
-			win.CFrame = F * CFrame.new(0, 4.6, 0)
-			prop.CFrame = F * CFrame.new(0, 2.5, 0.5) * CFrame.Angles(0.35, 0, 0)
-			if st.tp then
-				top.CFrame = CFrame.new(st.tp)
-			else
-				top.CFrame = F * CFrame.new(0, 7.6, 0)
+			st.spin = st.spin + dt * (0.6 + 9 * st.slide)
+			for i = 1, N do
+				local a = st.spin + i * math.pi / 3
+				local h = (0.4 + i * 0.9) * (1 - 0.8 * st.slide) * st.shown[i]
+				local r = 2.6 + 1.2 * st.slide
+				local pos = P + Vector3.new(math.cos(a), 0, math.sin(a)) * r + UP * h
+				local tang = Vector3.new(-math.sin(a), 0, math.cos(a))
+				steps[i].CFrame = CFrame.lookAt(pos, pos + tang) * CFrame.Angles(-0.45 * st.slide, 0, 0)
+				steps[i].Transparency = 1 - 0.8 * st.shown[i]
 			end
 			return u.alive
 		end, L)
-		S.anim(0.35, function(a)
-			st.grow = S.ease.back(a)
-		end)
-		S.say(u.model, "MI-MI-MI...", cG, 0.6)
-		S.seq({
-			{ 0.4, function()
-				S.say(u.model, "AAAAAAH...", cG, 1)
-				S.show("meter", G.pos(u) + UP * 6, { tx = "ACUTO", c = cR, dur = 1.6 })
-				S.anim(1.6, function(a)
-					st.wob = a
-				end)
-				relock()
-				S.warn(P, 3, 0.6, c)
-				S.show("glyphs", G.pos(u) + UP * 4, { tx = "~", c = cG, n = 5, mode = "spin" })
-			end },
-			{ 0.55, function()
-				local from = (CFrame.lookAt(Q, Q - d) * CFrame.new(0, 7.6, 0)).Position
-				st.tp = from
-				S.anim(0.45, function(a)
-					st.tp = from:Lerp(P + UP * 5.5, a) + UP * math.sin(a * math.pi) * 3
-				end)
-			end },
-			{ 1.0, function()
+		S.say(u.model, "A-A-A-A-A-AH!", cG, 0.9)
+		S.show("ring", G.pos(u) + UP * 3, { c = cG, r = 3 })
+		S.warn(P, 4, 1.55, c)
+		for i = 1, N do
+			G.after(0.15 + (i - 1) * 0.22, function()
 				if not u.alive then
 					return
 				end
-				S.show("label", P + UP * 7, { tx = "TOC!", c = CARD, size = 1 })
-				S.hit(u, P, 3, 3 * k, { knock = 0, stun = 0.4, fx = item.fx, bag = bag })
-				S.fade(top, 0.3)
+				S.anim(0.15, function(a)
+					st.shown[i] = a
+				end)
+				S.show("label", P + UP * (2 + i), { tx = NOTES[i], c = (i % 2 == 1) and cR or cG, size = 0.5 + i * 0.08 })
+				if i % 2 == 0 then
+					S.hit(u, P, 4, 1.5 * k, { knock = 0, up = 8 + i * 1.5, fx = item.fx, bag = bag })
+				end
+			end, "soprano gradino")
+		end
+		S.seq({
+			{ 1.4, function()
+				if not u.alive then
+					return
+				end
+				S.say(u.model, "IIIIIH!", cR, 0.6)
+				S.show("meter", G.pos(u) + UP * 6, { tx = "FIATO", c = cR, dur = 0.6 })
+				S.show("sparkle", P + UP * 6, { c = cG, n = 8 })
+				S.warn(P, 5, 0.85, c)
 			end },
-			{ 1.45, function()
-				relock()
-				S.say(u.model, "IIIIIH!", cR, 0.7)
-				S.show("ring", G.pos(u) + UP * 3, { c = cG, r = 5, n = 3 })
-				local mid = P + side * 2.5
-				S.part({ size = Vector3.new(7, 0.12, 3.4), cf = CFrame.lookAt(mid + UP * 0.1, mid + UP * 0.1 + d), color = c, neon = true, transp = 0.5, life = 0.8 })
-				S.warn(P, 4, 0.8, c)
-			end },
-			{ 1.95, function()
+			{ 2.0, function()
+				S.say(u.model, "...FIATO!", cR, 0.6)
 				S.anim(0.3, function(a)
-					st.fall = a * a
+					st.slide = S.ease.inOut(a)
 				end)
 			end },
 			{ 2.25, function()
 				if not u.alive then
 					return
 				end
-				S.show("label", P + UP * 5, { tx = "PLOF!", c = CARD, size = 1.4 })
-				S.fx("thud", { pos = P, r = 4 })
-				S.show("smoke", P + UP, { c = CARD, n = 5, r = 3 })
-				S.hit(u, P, 4, 8 * k, { knock = 12, stun = 0.6, fx = item.fx, bag = bag })
+				S.show("label", P + UP * 6, { tx = "WHEEEE!", c = cG, size = 1.4 })
+				S.fx("vortex", { c = c, pos = P, r = 5, time = 0.5 })
+				local n, list = S.hit(u, P, 5, 7 * k, { knock = 16, up = 6, fx = item.fx, bag = bag })
+				for j = 1, #list do
+					S.status(list[j].u, "confuse", 1.2)
+				end
 			end },
-			{ 2.55, function()
-				S.say(u.model, "OH! SCUSATE!", cR, 0.8)
-				S.show("confetti", G.pos(u) + UP * 4, { c = cR, c2 = Color3.fromRGB(255, 255, 255), n = 12 })
-				S.show("label", G.pos(u) + UP * 7, { tx = "BRAVA!", c = cG, size = 1 })
-				for _, p in ipairs({ body, win, prop }) do
-					S.fade(p, 0.5)
+			{ 2.6, function()
+				for i = 1, N do
+					S.fade(steps[i], 0.4)
+				end
+				if u.alive then
+					S.say(u.model, "GRAZIE, GRAZIE!", cR, 0.7)
+					S.show("confetti", G.pos(u) + UP * 4, { c = cR, c2 = Color3.fromRGB(255, 255, 255), n = 12 })
+					S.show("label", G.pos(u) + UP * 7, { tx = "BRAVA!", c = cG, size = 1 })
 				end
 			end },
 		})

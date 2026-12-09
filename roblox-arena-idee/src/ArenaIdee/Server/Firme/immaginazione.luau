@@ -1,6 +1,6 @@
 -- IMMAGINAZIONE (stella R, summon): la fantasia prende vita e tre creature buffe combattono per te, come
 -- sempre. In piu' davanti a te compare un semplice SCATOLONE DI CARTONE... ma con un po' di fantasia
--- "E' UN RAZZO!": gli spuntano le alette disegnate a pennarello, conto alla rovescia e decolla ad arco
+-- "E' UN RAZZO!": gli spuntano le alette disegnate a pennarello, "3, 2, 1... VIA!" e decolla ad arco
 -- fino al nemico (il cerchio e' l'avviso), "BRUUUM!". Atterrato, "NO, E' UN CASTELLO!": dagli angoli
 -- salgono quattro torrette di cartone con le bandierine e dalla torre piu' alta parte una palla di
 -- carta appallottolata che gli piomba in testa: "PUM!". Poi la scatola torna una scatola e sparisce.
@@ -50,18 +50,18 @@ return function(G, S)
 			end, L)
 			S.say(box, "E' UN RAZZO!", PEN[1], 0.8)
 			S.seq({
-				{ 0.25, function()
+				{ 0.15, function()
 					for i = 1, 4 do
 						fins[i].Transparency = 0
 					end
-					S.show("count", st.pos + UP * 3, { n = 3, tx = "VIA!", c = cA })
+					S.show("label", st.pos + UP * 4, { tx = "3, 2, 1... VIA!", c = cA, size = 1 })
 				end },
-				{ 0.4, function()
+				{ 0.3, function()
 					local e = S.enemy(u, 55)
 					st.P = S.ground(e and G.pos(e) or (st.pos + d * 16))
-					S.warn(st.P, 3.4, 1.2, c)
+					S.warn(st.P, 3.4, 0.95, c)
 				end },
-				{ 0.85, function()
+				{ 0.5, function()
 					local from = st.pos
 					S.show("smoke", from - UP, { c = Color3.fromRGB(220, 220, 220), n = 4 })
 					S.anim(0.75, function(a)
@@ -69,7 +69,7 @@ return function(G, S)
 						st.tilt = math.sin(a * math.pi) * 0.5
 					end)
 				end },
-				{ 1.6, function()
+				{ 1.25, function()
 					if not (S.alive(rec) and u.alive) then
 						return
 					end
@@ -78,7 +78,7 @@ return function(G, S)
 					S.shake(st.P, 0.3)
 					S.hit(u, st.P, 3.4, 6 * k, { knock = 20, up = 6, fx = item.fx, bag = rec })
 				end },
-				{ 1.9, function()
+				{ 1.45, function()
 					S.say(box, "NO, E' UN CASTELLO!", PEN[2], 0.9)
 					for i = 1, 4 do
 						fins[i].Transparency = 1
@@ -88,14 +88,14 @@ return function(G, S)
 						st.tow = S.ease.back(a)
 					end)
 				end },
-				{ 2.35, function()
+				{ 1.75, function()
 					local e = S.enemy(u, 30)
 					st.Q = S.ground(e and G.pos(e) or (st.P + d * 5))
 					S.warn(st.Q, 3, 0.8, c)
 					ball.Transparency = 0
 					S.fly(ball, st.pos + CORN[1] + UP * 6.2, st.Q + UP * 1, 0.8, 6, nil, 2)
 				end },
-				{ 3.15, function()
+				{ 2.55, function()
 					if not (S.alive(rec) and u.alive) then
 						return
 					end
@@ -103,7 +103,7 @@ return function(G, S)
 					S.show("confetti", st.Q + UP * 2, { c = PEN[3], c2 = PEN[4], n = 8 })
 					S.hit(u, st.Q, 3, 7 * k, { knock = 16, up = 10, fx = item.fx, bag = rec })
 				end },
-				{ 3.5, function()
+				{ 2.9, function()
 					S.anim(0.3, function(a)
 						st.tow = 1 - a
 					end)

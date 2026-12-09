@@ -30,7 +30,6 @@ return function(G, S)
 		if d.Magnitude < 0.1 then
 			d = Vector3.new(0, 0, -1)
 		end
-		local sd = d:Cross(UP).Unit
 		local A = O + d * 2
 		local Z = P + d * 5
 		local len = (Z - A).Magnitude

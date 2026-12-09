@@ -1,14 +1,16 @@
 -- PARRUCCA (stella R, transform): la parruccona riccia e selvaggia ti trasforma in una bestia, come sempre.
--- In piu' un colpo di vento te la porta via, "UH-OH!", e lei se ne va per conto suo svolazzando come un
--- uccellino riccio fino al nemico: gli atterra in testa e gli cala sugli occhi, "CHI HA SPENTO LA LUCE?".
--- Poi i riccioli diventano MOLLE: "BOING!" e "BOING!" lo fanno saltellare sul posto (il cerchio e'
--- l'avviso), e al terzo, "SBOOOING!", lo sparano in alto. La parrucca fa un inchino e vola via.
+-- In piu' la parrucca salta giu' da sola, "HOP!", mette fuori quattro zampette e corre come un batuffolo
+-- curioso fino ai piedi del nemico, "TIP TIP TIP". Li' alza gli occhioni, lo vede... e si SPAVENTA: "!".
+-- Trema tutta e si gonfia di paura come un gattino arruffato, sempre piu' grossa (il cerchio e' l'avviso),
+-- finche' "CRESPOOO!": i riccioli scattano fuori come molle e lo sbalzano via. Poi si sgonfia, imbarazzata,
+-- "...CHE FIGURA.", e torna di corsa da te.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local YELLOW = Color3.fromRGB(250, 210, 60)
 	local ORANGE = Color3.fromRGB(245, 130, 40)
-	local STEEL = Color3.fromRGB(190, 190, 200)
-	local NC = 6
+	local WHITE = Color3.fromRGB(250, 250, 250)
+	local INK = Color3.fromRGB(30, 30, 35)
+	local NC = 8
 
 	local function go(ps, item)
 		local u = ps.unit
@@ -25,96 +27,135 @@ return function(G, S)
 		local c2 = item.colors[2] or ORANGE
 		local c = G.fxColor(item.fx, c2)
 		local P = S.ground(G.pos(e))
-		local L = 3.1
-		local top = S.part({ shape = "Ball", size = Vector3.new(3.4, 3.4, 3.4), color = c1, mat = "Fabric", life = L })
-		local curls, springs = {}, {}
-		for i = 1, NC do
-			curls[i] = S.part({ shape = "Ball", size = Vector3.new(1.7, 1.7, 1.7), color = (i % 2 == 0) and c2 or c1, mat = "Fabric", life = L })
-			springs[i] = S.part({ shape = "Cylinder", size = Vector3.new(0.2, 0.5, 0.5), color = STEEL, mat = "Metal", transp = 1, life = L })
+		local d = G.flatDir(G.pos(u), P)
+		if d.Magnitude < 0.1 then
+			d = Vector3.new(0, 0, -1)
 		end
-		-- pos = centro della parrucca, spr = lunghezza delle molle, bob = saltello
-		local st = { pos = u.root.Position + UP * 3, spr = 0, bob = 0, flap = 1 }
+		local side = Vector3.new(-d.Z, 0, d.X)
+		local L = 3
+		local body = S.part({ shape = "Ball", size = Vector3.new(2.2, 2.2, 2.2), color = c1, mat = "Fabric", life = L })
+		local curls, legs, eyes, pupils = {}, {}, {}, {}
+		for i = 1, NC do
+			curls[i] = S.part({ shape = "Ball", size = Vector3.new(1.1, 1.1, 1.1), color = (i % 2 == 0) and c2 or c1, mat = "Fabric", life = L })
+		end
+		for i = 1, 4 do
+			legs[i] = S.part({ size = Vector3.new(0.25, 0.8, 0.25), color = c2, mat = "Fabric", life = L })
+		end
+		for i = 1, 2 do
+			eyes[i] = S.part({ shape = "Ball", size = Vector3.new(0.7, 0.7, 0.7), color = WHITE, life = L })
+			pupils[i] = S.part({ shape = "Ball", size = Vector3.new(0.35, 0.35, 0.35), color = INK, life = L })
+		end
+		-- pos = punto a terra sotto il batuffolo, look = dove guarda, sz = gonfiore, run = zampette, out = riccioli sparati
+		local st = { pos = S.ground(G.pos(u)) + d * 2, look = d, sz = 1, run = 0, trem = 0, eye = 1, out = 0, legsOn = true }
 		S.loop(function(dt, t)
-			if not top.Parent then
+			if not body.Parent then
 				return false
 			end
-			local C = st.pos + UP * (st.spr + st.bob)
-			top.CFrame = CFrame.new(C)
+			local r = 1.1 * st.sz
+			local jig = side * math.sin(t * 60) * st.trem
+			local C = st.pos + UP * (r + 0.6) + jig + UP * math.abs(math.sin(t * 18)) * 0.3 * st.run
+			local sd = Vector3.new(-st.look.Z, 0, st.look.X)
+			body.Size = Vector3.new(2.2, 2.2, 2.2) * st.sz
+			body.CFrame = CFrame.new(C)
 			for i = 1, NC do
-				local ang = i * 2 * math.pi / NC + t * 0.8
-				local out = Vector3.new(math.cos(ang), 0, math.sin(ang))
-				local lift = math.sin(t * 16 + i * 1.7) * 0.5 * st.flap
-				local cp = C + out * 1.9 - UP * 0.7 + UP * lift
-				curls[i].CFrame = CFrame.new(cp)
-				if st.spr > 0.1 then
-					local foot = st.pos + out * 1.9 - UP * 0.9
-					springs[i].Transparency = 0
-					springs[i].Size = Vector3.new(st.spr + 0.3, 0.5, 0.5)
-					springs[i].CFrame = CFrame.new((foot + cp) / 2) * CFrame.Angles(0, 0, math.pi / 2)
-				else
-					springs[i].Transparency = 1
-				end
+				local ang = i * 2 * math.pi / NC
+				local dirv = sd * math.cos(ang) + st.look * math.sin(ang) * 0.6 + UP * (0.35 + 0.25 * math.sin(ang * 2))
+				local rr = r * (0.95 + st.out)
+				curls[i].Size = Vector3.new(1.1, 1.1, 1.1) * (0.6 + 0.4 * st.sz)
+				curls[i].CFrame = CFrame.new(C + dirv.Unit * rr + jig * 0.5)
+			end
+			for i = 1, 4 do
+				local fx = (i <= 2) and 0.5 or -0.5
+				local sx = (i % 2 == 0) and 0.5 or -0.5
+				local swing = math.sin(t * 24 + i * 1.6) * 0.4 * st.run
+				local lp = st.pos + st.look * (fx * r + swing) + sd * sx * r + UP * 0.4
+				legs[i].Transparency = st.legsOn and 0 or 1
+				legs[i].CFrame = CFrame.new(lp)
+			end
+			for i = 1, 2 do
+				local sx = (i == 1) and 0.35 or -0.35
+				local ep = C + st.look * r * 0.92 + sd * sx * r + UP * r * 0.25
+				eyes[i].Size = Vector3.new(0.7, 0.7, 0.7) * st.eye
+				eyes[i].CFrame = CFrame.new(ep)
+				pupils[i].CFrame = CFrame.new(ep + st.look * 0.3 * st.eye + UP * 0.1 * st.eye)
 			end
 			return true
 		end, L)
-		S.say(u.root, "UH-OH!", c1, 0.6)
+		S.say(u.root, "HOP!", c1, 0.4)
+		-- corsetta a zig-zag fino ai piedi del nemico
 		local from = st.pos
-		local head = P + UP * 5.2
-		S.anim(0.6, function(a)
-			st.pos = from:Lerp(head, a) + UP * (6 * 4 * a * (1 - a)) + Vector3.new(math.sin(a * 20), 0, 0) * 0.6
+		S.anim(0.75, function(a)
+			st.run = 1
+			local to = P - d * 2.6
+			st.pos = from:Lerp(to, a) + side * math.sin(a * math.pi * 4) * 1.2
+			st.look = d
 		end, function()
-			st.flap = 0.2
-			S.say(head + UP * 3, "CHI HA SPENTO LA LUCE?", c2, 0.7)
-			S.status(e, "confuse", 2)
+			st.run = 0
 		end)
-		S.warn(P, 3.4, 1.65, c)
-		local function boing(at, dmg, up, txt, size)
-			S.seq({
-				{ at - 0.25, function()
-					S.anim(0.25, function(a)
-						st.spr = 1.6 * a
-					end)
-				end },
-				{ at, function()
-					if not u.alive then
-						return
-					end
-					S.show("label", P + UP * 8, { tx = txt, c = c1, size = size })
-					S.hit(u, P, 3.4, dmg, { knock = 3, up = up, fx = item.fx, bag = bag })
-					S.anim(0.3, function(a)
-						st.spr = 1.6 * (1 - a)
-						st.bob = 2.5 * math.sin(a * math.pi)
-					end)
-				end },
-			})
-		end
-		boing(1.1, 3 * k, 14, "BOING!", 0.9)
-		boing(1.55, 3 * k, 18, "BOING!", 1)
 		S.seq({
-			{ 1.6, function()
-				-- la parrucca segue la testa del nemico: il cerchio dell'ultimo salto resta fermo da qui
+			{ 0.25, function()
+				S.say(body, "TIP TIP TIP", c2, 0.5)
+			end },
+			{ 0.8, function()
+				-- si ferma e lo guarda: da qui il cerchio resta fermo
 				if e.alive and (S.ground(G.pos(e)) - P).Magnitude < 12 then
 					P = S.ground(G.pos(e))
-					local p0 = st.pos
-					S.anim(0.15, function(a)
-						st.pos = p0:Lerp(P + UP * 5.2, a)
-					end)
 				end
-				S.warn(P, 3.8, 0.6, c)
-			end },
-		})
-		boing(2.15, 8 * k, 42, "SBOOOING!", 1.4)
-		S.seq({
-			{ 2.3, function()
-				st.flap = 1
-				local p0 = st.pos
-				S.anim(0.4, function(a)
-					st.pos = p0 + UP * 9 * a
+				st.pos = P - d * 2.6
+				S.show("label", st.pos + UP * 4.5, { tx = "!", c = WHITE, size = 1.4 })
+				S.anim(0.15, function(a)
+					st.eye = 1 + 0.8 * a
 				end)
-				S.fade(top, 0.4)
+				S.warn(P, 4.4, 0.85, c)
+			end },
+			{ 1, function()
+				S.say(P + UP * 9, "BRRR...", c1, 0.5)
+				st.legsOn = false
+				S.anim(0.6, function(a)
+					st.sz = 1 + 2.4 * a * a
+					st.trem = 0.08 + 0.25 * a
+				end)
+			end },
+			{ 1.65, function()
+				st.trem = 0
+				if not u.alive then
+					return
+				end
+				S.show("label", P + UP * 9, { tx = "CRESPOOO!", c = c1, size = 1.4 })
+				S.fx("pulse", { c = c, pos = P + UP * 2, r = 5 })
+				S.anim(0.2, function(a)
+					st.out = 1.6 * S.ease.out(a)
+				end)
+				local _, list = S.hit(u, P - d * 1.5, 4.6, 9 * k, { knock = 18, up = 16, fx = item.fx, bag = bag })
+				for i = 1, #list do
+					S.status(list[i].u, "confuse", 1)
+				end
+			end },
+			{ 1.95, function()
+				S.anim(0.35, function(a)
+					st.sz = 3.4 - 2.4 * a
+					st.out = 1.6 * (1 - a)
+					st.eye = 1.8 - 0.8 * a
+				end)
+				S.say(P + UP * 6, "...CHE FIGURA.", c2, 0.6)
+			end },
+			{ 2.3, function()
+				st.legsOn = true
+				st.look = -d
+				st.run = 1
+				local p0 = st.pos
+				local back = S.ground(G.pos(u))
+				S.anim(0.5, function(a)
+					st.pos = p0:Lerp(back, a)
+				end)
+				for _, p in ipairs({ body, eyes[1], eyes[2], pupils[1], pupils[2] }) do
+					S.fade(p, 0.5)
+				end
 				for i = 1, NC do
-					S.fade(curls[i], 0.4)
-					S.remove(springs[i], 0.05)
+					S.fade(curls[i], 0.5)
+				end
+				for i = 1, 4 do
+					S.fade(legs[i], 0.5)
 				end
 			end },
 		})

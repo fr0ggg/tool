@@ -61,14 +61,14 @@ return function(G, S)
 		S.say(puffs[1], "SNIF...", GREY, 1)
 		S.show("smoke", st.pos - UP * 1.5, { c = cR, n = 3 })
 		S.seq({
-			{ 0.5, function()
+			{ 0.35, function()
 				S.say(u.model, "SU, SU!", BLUSH, 0.8)
 				S.show("sparkle", st.pos, { c = BLUSH, n = 5 })
 				S.anim(0.5, function(a)
 					st.glad = S.ease.out(a) * 0.9
 				end)
 			end },
-			{ 0.95, function()
+			{ 0.7, function()
 				local e = S.enemy(u, 55)
 				local P = S.ground(e and G.pos(e) or (G.pos(u) + S.dir(u, ps.aim) * 16))
 				st.P = P
@@ -78,13 +78,13 @@ return function(G, S)
 				S.anim(0.5, function(a)
 					st.pos = from:Lerp(P + UP * 9, S.ease.inOut(a))
 				end)
-				S.warn(P, 3.6, 1.0, c)
+				S.warn(P, 3.6, 0.8, c)
 			end },
-			{ 1.5, function()
+			{ 1.2, function()
 				S.show("label", st.P + UP * 5, { tx = "PLIC!", c = cR, size = 0.9 })
 				S.show("smoke", st.P + UP * 4, { c = cR, n = 4 })
 			end },
-			{ 1.95, function()
+			{ 1.5, function()
 				if not u.alive then
 					return
 				end
@@ -92,7 +92,7 @@ return function(G, S)
 				S.hit(u, st.P, 3.6, 5 * k, { knock = 4, slow = 1.5, fx = item.fx, bag = bag })
 				S.warn(st.P, 4.4, 0.6, c)
 			end },
-			{ 2.55, function()
+			{ 2.1, function()
 				if not u.alive then
 					return
 				end
@@ -100,14 +100,14 @@ return function(G, S)
 				S.fx("geyser", { c = cR, pos = st.P, r = 4 })
 				S.hit(u, st.P, 4.4, 8 * k, { knock = 16, up = 12, slow = 2, fx = item.fx, bag = bag })
 			end },
-			{ 3.0, function()
+			{ 2.5, function()
 				S.anim(0.4, function(a)
 					st.bow = a
 				end)
 				S.say(puffs[1], "GRAZIE, ORA STO MEGLIO!", BLUSH, 1.3)
 				S.show("sparkle", st.pos, { c = WHITE, n = 6 })
 			end },
-			{ 4.1, function()
+			{ 3.6, function()
 				for i = 1, #PUFF do
 					S.fade(puffs[i], 0.4)
 				end
@@ -126,7 +126,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			G.after(0.1, function()
+			G.after(0.05, function()
 				sad(ps, item)
 			end, "tristezza")
 		end,

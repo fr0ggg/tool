@@ -63,14 +63,14 @@ return function(G, S)
 			S.remove(small[i])
 		end
 		S.seq({
-			{ 0.45, function()
+			{ 0.3, function()
 				popWish(1, "UNO: VITA!")
 			end },
-			{ 0.85, function()
+			{ 0.6, function()
 				popWish(2, "DUE: FORZA!")
 				S.show("ring", G.pos(u), { c = cG, r = 3 })
 			end },
-			{ 1.2, function()
+			{ 0.85, function()
 				if not u.alive then
 					return
 				end
@@ -79,7 +79,7 @@ return function(G, S)
 				local e = S.enemy(u, 55)
 				local P = S.ground(e and G.pos(e) or (G.pos(u) + S.dir(u, ps.aim) * 16))
 				st.P = P
-				S.warn(P, 3.8, 1.2, c)
+				S.warn(P, 3.8, 1.15, c)
 				S.fly(small[3], S.cf(small[3]).Position, P + UP * 0.5, 0.5, 5, function()
 					S.remove(small[3])
 					st.star = P
@@ -92,7 +92,7 @@ return function(G, S)
 					end)
 				end)
 			end },
-			{ 1.85, function()
+			{ 1.45, function()
 				if st.P and u.alive then
 					S.show("label", st.P + UP * 4, { tx = "TOC!", c = cG, size = 0.9 })
 					S.hit(u, st.P, 3.8, 3 * k, { knock = 0, fx = item.fx, bag = bag })
@@ -102,7 +102,7 @@ return function(G, S)
 					end)
 				end
 			end },
-			{ 2.4, function()
+			{ 1.95, function()
 				if not (st.P and u.alive) then
 					return
 				end
@@ -113,7 +113,7 @@ return function(G, S)
 				S.show("sparkle", st.P + UP * 4, { c = cL, n = 12 })
 				S.hit(u, st.P, 3.8, 9 * k, { knock = 8, up = 30, fx = item.fx, bag = bag })
 			end },
-			{ 2.95, function()
+			{ 2.5, function()
 				S.fade(disc, 0.35)
 				for i = 1, NPT do
 					S.fade(pts[i], 0.35)
@@ -128,7 +128,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			G.after(0.1, function()
+			G.after(0.05, function()
 				wish(ps, item)
 			end, "desiderio")
 		end,

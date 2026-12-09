@@ -43,7 +43,7 @@ return function(G, S)
 			list[i] = { put = put, parts = parts, land = P + Vector3.new(math.cos(ang), 0, math.sin(ang)) * 2.2, y = 0 }
 		end
 		-- salgono tutti insieme da te fino al cielo sopra il nemico, poi scendono uno alla volta
-		S.anim(0.6, function(a)
+		S.anim(0.5, function(a)
 			for i = 1, 3 do
 				local h = list[i]
 				local sky = h.land + UP * 16
@@ -52,7 +52,7 @@ return function(G, S)
 		end)
 		for i = 1, 3 do
 			local h = list[i]
-			G.after(0.6 + (i - 1) * 0.42, function()
+			G.after(0.55 + (i - 1) * 0.35, function()
 				local now = S.enemy(u, 55)
 				if now then
 					h.land = S.ground(G.pos(now)) + (h.land - P) * 0.5
@@ -93,7 +93,7 @@ return function(G, S)
 			return true
 		end, L)
 		S.seq({
-			{ 1.45, function()
+			{ 1.2, function()
 				local now = S.enemy(u, 55)
 				P = S.ground(now and G.pos(now) or P)
 				S.say(P + UP * 9, "CHE FESTA!", cP, 1)
@@ -105,7 +105,7 @@ return function(G, S)
 					st.y = 30 * (1 - a * a)
 				end)
 			end },
-			{ 2.3, function()
+			{ 2.05, function()
 				if not u.alive then
 					return
 				end
@@ -117,7 +117,7 @@ return function(G, S)
 					st.y = a * 6
 				end)
 			end },
-			{ 2.95, function()
+			{ 2.7, function()
 				for j = 1, 3 do
 					S.fade(tiers[j], 0.35)
 				end
@@ -132,7 +132,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			G.after(0.2, function()
+			G.after(0.1, function()
 				joy(ps, item)
 			end, "felicita")
 		end,

@@ -64,10 +64,10 @@ return function(G, S)
 					end
 					cubes[i].Transparency = 0
 					S.say(cubes[i], LETTERS[i], COLS[i], 1.6)
-					S.warn(land, 2.6, 0.6, COLS[i])
+					S.warn(land, 3, 0.6, COLS[i])
 					S.fly(cubes[i], B, land + UP * 0.9, 0.6, 5, function()
 						if u.alive then
-							S.hit(u, land, 2.6, 3 * k, { knock = 5, fx = item.fx, bag = w })
+							S.hit(u, land, 3, 3 * k, { knock = 5, fx = item.fx, bag = w })
 							S.show("smoke", land, { c = COLS[i], n = 2 })
 						end
 					end, 1)
