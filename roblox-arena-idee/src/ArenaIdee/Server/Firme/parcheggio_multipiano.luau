@@ -34,12 +34,19 @@ return function(G, S)
 				end
 				local e = S.enemy(u, 60)
 				local P = S.ground(e and G.pos(e) or spot)
-				print("DBGPM", e and G.pos(e), P, G.pos(u))
 				local d = G.flatDir(G.pos(u), P)
 				if d.Magnitude < 0.1 then
 					d = dir
 				end
 				local s = Vector3.new(-d.Z, 0, d.X)
+				-- il parcheggio e' una colonna: conta anche chi sta piu' in alto sopra la pila (fino a 20)
+				local function col()
+					local y = P.Y
+					if e and e.alive then
+						y = math.clamp(G.pos(e).Y - 3, P.Y, P.Y + 20)
+					end
+					return Vector3.new(P.X, y, P.Z)
+				end
 				local L = 3.4
 				local slabs, lines, pillars = {}, {}, {}
 				for i = 1, N do
@@ -92,7 +99,7 @@ return function(G, S)
 							st.lv = from + (n - from) * S.ease.out(a)
 						end)
 						S.show("label", P + UP * (5 + n * H), { tx = "PIANO " .. n .. "!", c = c, size = 0.8 + n * 0.1 })
-						S.hit(u, P, 4, 2 * k, { knock = 0, up = 13 + n * 3, fx = item.fx, bag = rec })
+						S.hit(u, col(), 4, 2 * k, { knock = 0, up = 13 + n * 3, fx = item.fx, bag = rec })
 					end, "multipiano piano")
 				end
 				floor(0.7, 1)
@@ -117,7 +124,7 @@ return function(G, S)
 						S.show("label", P + UP * 6, { tx = "PATAPUM!", c = cC, size = 1.4 })
 						S.fx("quake", { pos = P, r = 6 })
 						S.show("smoke", P + UP, { c = cC, n = 8 })
-						S.hit(u, P, 5, 8 * k, { knock = 14, stun = 0.6, fx = item.fx, bag = rec })
+						S.hit(u, col(), 5, 8 * k, { knock = 14, stun = 0.6, fx = item.fx, bag = rec })
 					end },
 					{ 2.9, function()
 						st.stop = true

@@ -56,18 +56,18 @@ return function(G, S)
 		local top = P + UP * 14
 		local from = st.pos
 		S.say(from, "VOLA, MANTELLO!", cG, 0.6)
-		S.anim(0.5, function(a)
+		S.anim(0.4, function(a)
 			st.pos = from:Lerp(top, S.ease.out(a))
 			st.pitch = -0.6 * (1 - a)
 		end)
 		-- cade come una foglia secca
-		G.after(0.6, function()
+		G.after(0.45, function()
 			if not (u.alive and cape.Parent) then
 				return
 			end
-			S.warn(P, 3.6, 1.5, c)
+			S.warn(P, 3.6, 1.25, c)
 			S.say(top, "FRUUU... FRUUU...", Color3.new(1, 1, 1), 0.9)
-			S.anim(1.5, function(a)
+			S.anim(1.25, function(a)
 				local ph = a * math.pi * 3
 				st.pos = P + side * math.sin(ph) * 4.5 * (1 - a) + UP * (14 * (1 - a) + 4.6 * a)
 				st.roll = math.cos(ph) * 0.55 * (1 - a)
@@ -83,15 +83,15 @@ return function(G, S)
 			end)
 		end, "mantello foglia")
 		-- si gonfia come una vela e riparte
-		G.after(2.3, function()
+		G.after(1.85, function()
 			if not (u.alive and cape.Parent) then
 				return
 			end
 			-- il mantello resta appiccicato al nemico e si gonfia sopra di lui (l'avviso e' il mantello stesso)
 			local Q = e.alive and S.ground(G.pos(e)) or P
 			local p1 = st.pos
-			S.warn(Q, 4.5, 0.7, c)
-			S.anim(0.7, function(a)
+			S.warn(Q, 4.5, 0.6, c)
+			S.anim(0.6, function(a)
 				if e.alive then
 					Q = S.ground(G.pos(e))
 				end
