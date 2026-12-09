@@ -1,13 +1,12 @@
 -- TRONCHETTO DI NATALE (stella S, throw): il dolce a forma di tronco che rotola e travolge parte come sempre.
--- In piu' davanti a te si posa un secondo tronchetto intero e un coltello da torta gigante lo taglia a fette:
--- "ZAC! ZAC! ZAC!". Le tre fette, con la spirale di crema, si alzano in piedi come ruote e partono rotolando
+-- In piu' davanti a te atterra un secondo tronchetto intero che saltella sul posto e a ogni saltello si
+-- spacca un pezzo: "CRAC! CRAC! CRAC!". Le tre fette, con la spirale di crema, si alzano in piedi come ruote e partono rotolando
 -- su tre strade diverse che si incrociano proprio sul nemico (il cerchio e' l'avviso): "TUM! TUM! TUUUM!".
 -- Per finire dall'alto scende una nuvola di zucchero a velo che lo lascia imbiancato e lento: "SPOLVERATA!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local CHOC = Color3.fromRGB(95, 55, 30)
 	local CREAM = Color3.fromRGB(245, 230, 200)
-	local STEEL = Color3.fromRGB(200, 205, 215)
 	local SUGAR = Color3.fromRGB(255, 255, 255)
 	local N = 3
 
@@ -28,8 +27,6 @@ return function(G, S)
 		local A = U + d * 3.5
 		local L = 3.6
 		local log = S.part({ shape = "Cylinder", size = Vector3.new(6, 2.6, 2.6), color = cC, mat = "Sand", life = L })
-		local blade = S.part({ size = Vector3.new(0.15, 2.6, 4), color = STEEL, mat = "Metal", life = L })
-		local grip = S.part({ size = Vector3.new(0.5, 0.6, 1.6), color = cW, life = L })
 		local sl = {}
 		for i = 1, N do
 			sl[i] = {
@@ -40,18 +37,15 @@ return function(G, S)
 			}
 		end
 		local logLen = 6
-		local knife = { x = 3, y = 3 }
+		local hop = { y = 0 }
 		local LF = S.face(A + UP * 1.3, d)
 		S.loop(function(dt, t)
 			if not log.Parent then
 				return false
 			end
-			local cut = LF * CFrame.new(-3 + logLen / 2, 0, 0)
+			local cut = LF * CFrame.new(-3 + logLen / 2, hop.y, 0)
 			log.Size = Vector3.new(math.max(0.1, logLen), 2.6, 2.6)
 			log.CFrame = cut
-			local kf = LF * CFrame.new(knife.x, knife.y, 0)
-			blade.CFrame = kf
-			grip.CFrame = kf * CFrame.new(0, 1.6, 0) * CFrame.Angles(math.pi / 2, 0, 0)
 			for i = 1, N do
 				local s = sl[i]
 				if s.on then
@@ -64,14 +58,13 @@ return function(G, S)
 			end
 			return u.alive
 		end, L)
-		-- tre colpi di coltello: a ogni colpo il tronco si accorcia e nasce una fetta
+		-- tre saltelli: a ogni atterraggio il tronco si crepa, si accorcia e nasce una fetta
 		local function chop(i, at)
 			S.seq({
 				{ at, function()
 					local x = 3 - i * 1.2
-					knife.x = x
 					S.anim(0.15, function(a)
-						knife.y = 3 - 3 * a
+						hop.y = 1.6 * math.sin(math.pi * a)
 					end, function()
 						logLen = 6 - i * 1.2
 						local s = sl[i]
@@ -84,7 +77,7 @@ return function(G, S)
 						local mid = (start + P + UP * 1.3) / 2 + lane
 						s.pos = start
 						s.m = G.flatDir(start, mid)
-						S.show("label", start + UP * 3, { tx = "ZAC!", c = STEEL, size = 0.7 })
+						S.show("label", start + UP * 3, { tx = "CRAC!", c = cW, size = 0.7 })
 						-- prima verso la sua strada, poi dritta sul nemico (curva morbida)
 						local dur = 1.1 + (i - 1) * 0.2
 						local last = start
@@ -108,12 +101,9 @@ return function(G, S)
 						end)
 					end)
 				end },
-				{ at + 0.2, function()
-					knife.y = 3
-				end },
 			})
 		end
-		S.say(blade, "ZAC! ZAC! ZAC!", STEEL, 0.8)
+		S.say(log, "CRAC! CRAC! CRAC!", cW, 0.8)
 		chop(1, 0.1)
 		chop(2, 0.35)
 		chop(3, 0.6)
@@ -136,8 +126,6 @@ return function(G, S)
 				S.warn(P, 5, 0.6, SUGAR)
 				S.show("smoke", P + UP * 8, { c = SUGAR, n = 6 })
 				S.fade(log, 0.4)
-				S.fade(blade, 0.4)
-				S.fade(grip, 0.4)
 			end },
 			{ 2.65, function()
 				if not (S.alive(rec) and u.alive) then

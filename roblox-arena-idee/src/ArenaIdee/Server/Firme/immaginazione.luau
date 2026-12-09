@@ -76,7 +76,7 @@ return function(G, S)
 					st.tilt = 0
 					S.show("label", st.P + UP * 6, { tx = "BRUUUM!", c = PEN[1], size = 1.2 })
 					S.shake(st.P, 0.3)
-					S.hit(u, st.P, 3.4, 6 * k, { knock = 20, up = 6, fx = item.fx, bag = rec })
+					S.hit(u, st.P, 3.4, 6 * k, { knock = 6, stun = 0.5, fx = item.fx, bag = rec })
 				end },
 				{ 1.45, function()
 					S.say(box, "NO, E' UN CASTELLO!", PEN[2], 0.9)
@@ -88,12 +88,12 @@ return function(G, S)
 						st.tow = S.ease.back(a)
 					end)
 				end },
-				{ 1.75, function()
+				{ 1.9, function()
 					local e = S.enemy(u, 30)
 					st.Q = S.ground(e and G.pos(e) or (st.P + d * 5))
-					S.warn(st.Q, 3, 0.8, c)
+					S.warn(st.Q, 3.4, 0.65, c)
 					ball.Transparency = 0
-					S.fly(ball, st.pos + CORN[1] + UP * 6.2, st.Q + UP * 1, 0.8, 6, nil, 2)
+					S.fly(ball, st.pos + CORN[1] + UP * 6.2, st.Q + UP * 1, 0.65, 6, nil, 2)
 				end },
 				{ 2.55, function()
 					if not (S.alive(rec) and u.alive) then
@@ -101,7 +101,7 @@ return function(G, S)
 					end
 					S.show("label", st.Q + UP * 5, { tx = "PUM!", c = PEN[4], size = 1.3 })
 					S.show("confetti", st.Q + UP * 2, { c = PEN[3], c2 = PEN[4], n = 8 })
-					S.hit(u, st.Q, 3, 7 * k, { knock = 16, up = 10, fx = item.fx, bag = rec })
+					S.hit(u, st.Q, 3.4, 7 * k, { knock = 16, up = 10, fx = item.fx, bag = rec })
 				end },
 				{ 2.9, function()
 					S.anim(0.3, function(a)

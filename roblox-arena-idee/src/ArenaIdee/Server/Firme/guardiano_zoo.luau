@@ -71,9 +71,9 @@ return function(G, S)
 					end
 					if st.s > 0 and u.alive and S.alive(rec) then
 						local pe, pp = at(se), at(sp)
-						S.sweep(u, lastE, pe, 2.5, 6 * k, { knock = 14, fx = item.fx, bag = rec }, seenE)
+						S.sweep(u, lastE + Vector3.new(0, 3, 0), pe + Vector3.new(0, 3, 0), 2.5, 6 * k, { knock = 14, fx = item.fx, bag = rec }, seenE)
 						if sp > 0 then
-							S.sweep(u, lastP, pp, 2, 3 * k, { knock = 5, slow = 1.5, fx = item.fx, bag = rec }, seenP)
+							S.sweep(u, lastP + Vector3.new(0, 3, 0), pp + Vector3.new(0, 3, 0), 2, 3 * k, { knock = 5, slow = 1.5, fx = item.fx, bag = rec }, seenP)
 							lastP = pp
 						end
 						lastE = pe

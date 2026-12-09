@@ -60,13 +60,13 @@ return function(G, S)
 		end
 		local xP = (P - A):Dot(d)
 		local BEATS = {
-			{ t = 0.3, h = 3, dmg = 3, up = 6, tx = "80 BPM" },
-			{ t = 1.05, h = 5, dmg = 3, up = 8, tx = "120 BPM" },
-			{ t = 1.8, h = 9, dmg = 8, up = 16, tx = "180 BPM!!" },
+			{ t = 0.25, h = 3, dmg = 3, up = 6, tx = "80 BPM" },
+			{ t = 0.9, h = 5, dmg = 3, up = 8, tx = "120 BPM" },
+			{ t = 1.55, h = 9, dmg = 8, up = 16, tx = "180 BPM!!" },
 		}
 		for i = 1, #BEATS do
 			local b = BEATS[i]
-			G.after(b.t - 0.25, function()
+			G.after(b.t - 0.2, function()
 				S.warn(P, 2.6 + i * 0.4, 0.7, c)
 			end, "smartwatch avviso")
 			G.after(b.t, function()
@@ -103,7 +103,7 @@ return function(G, S)
 				end)
 			end, "smartwatch bip")
 		end
-		G.after(2.75, function()
+		G.after(2.5, function()
 			if not u.alive then
 				return
 			end
@@ -112,7 +112,7 @@ return function(G, S)
 			G.heal(u, 5, u)
 			S.fx("heal", { amt = 5, pos = G.pos(u) + UP * 2 })
 		end, "smartwatch ok")
-		G.after(3.2, function()
+		G.after(3.0, function()
 			for _, p in ipairs({ face, glass, strapT, strapB, heart, line }) do
 				S.fade(p, 0.3)
 			end

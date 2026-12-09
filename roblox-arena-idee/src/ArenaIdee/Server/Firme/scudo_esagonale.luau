@@ -2,7 +2,7 @@
 -- piu' sei esagoni si staccano dalla cupola, "STAC! STAC!", volano fino al nemico e si rizzano in piedi
 -- tutt'intorno a lui: una CELLA DA FLIPPER a sei lati, come quella di un alveare (l'anello e' l'avviso).
 -- Ogni lato e' un respingente: "PING! PONG! PANG!", lo rimbalzano da una parete all'altra mentre sale il
--- punteggio. Alla fine "JACKPOT!": le sei pareti si stringono di colpo e si riaprono a molla, sparandolo in alto.
+-- punteggio. Alla fine "SUPER PUNTEGGIO!": le sei pareti si stringono di colpo e si riaprono a molla, sparandolo in alto.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local CYAN = Color3.fromRGB(80, 230, 255)
@@ -80,7 +80,7 @@ return function(G, S)
 			end },
 			{ 1.9, function()
 				st.lit = 0
-				S.show("label", P + UP * 8, { tx = "JACKPOT!", c = WHITE, size = 1.5 })
+				S.show("label", P + UP * 8, { tx = "SUPER PUNTEGGIO!", c = WHITE, size = 1.5 })
 				S.anim(0.15, function(a)
 					st.r = 4.2 - 2.4 * a
 				end)
