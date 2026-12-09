@@ -27,6 +27,10 @@ return function(G, S)
 		local c = G.fxColor(item.fx, cO)
 		local P = S.ground(G.pos(e))
 		local R = 6.5
+		local toMe = G.flatDir(P, G.pos(u))
+		if toMe.Magnitude < 0.1 then
+			toMe = Vector3.new(0, 0, 1)
+		end
 		local L = 3.8
 		local car = S.part({ size = Vector3.new(2, 1.2, 3.6), color = cY, life = L })
 		local top = S.part({ size = Vector3.new(1.8, 1, 1.8), color = cY, transp = 0.2, life = L })
@@ -57,7 +61,7 @@ return function(G, S)
 			head.CFrame = cf * CFrame.new(0, 1.9 + math.abs(math.sin(t * 7)) * 0.2, 1)
 			cap.CFrame = head.CFrame * CFrame.new(0, 0.4, -0.15)
 			arm.CFrame = cf * CFrame.new(0.6, 2.1, 1) * CFrame.Angles(0, 0, -0.4 + math.sin(t * (8 + st.wave * 10)) * 0.6)
-			local scf = CFrame.lookAt(P + UP * st.sign, P + UP * st.sign + (G.pos(u) - P) * Vector3.new(1, 0, 1))
+			local scf = CFrame.lookAt(P + UP * st.sign, P + UP * st.sign + toMe)
 			pole.CFrame = scf
 			plate.CFrame = scf * CFrame.new(0, 2.4, 0) * CFrame.Angles(0, 0, math.sin(t * 3) * 0.08)
 			return u.alive
@@ -65,7 +69,7 @@ return function(G, S)
 		S.anim(0.5, function(a)
 			st.spd = 4.5 * a
 		end)
-		S.warn(P, 4, 2.4, c)
+		S.warn(P, 4, 2.6, c)
 		S.say(head, "PARTIAMO!", cO, 0.6)
 		local function nudge()
 			if not u.alive then
