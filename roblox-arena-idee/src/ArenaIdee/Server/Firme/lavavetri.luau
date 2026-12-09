@@ -41,7 +41,7 @@ return function(G, S)
 		}
 		local foam = {}
 		for i = 1, 5 do
-			foam[i] = { S.part({ shape = "Ball", size = Vector3.new(1.4, 1.4, 0.6), color = FOAM, life = L }), CFrame.new(-4 + i * 1.6, math.sin(i * 2) * 2, 0.3) }
+			foam[i] = { S.part({ shape = "Ball", size = Vector3.new(1.3, 1.3, 1.3), color = FOAM, life = L }), CFrame.new(-4 + i * 1.6, math.sin(i * 2) * 2, 0.3) }
 		end
 		local blade = S.part({ size = Vector3.new(0.5, 7, 0.5), color = RUBBER, life = L })
 		local handle = S.part({ size = Vector3.new(0.3, 0.3, 3.5), color = cF, life = L })

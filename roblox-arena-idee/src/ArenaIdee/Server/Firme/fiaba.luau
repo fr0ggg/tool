@@ -76,6 +76,7 @@ return function(G, S)
 				if not alive() then
 					return
 				end
+				print("DBG fiaba", t.alive, (G.pos(t) - P).Magnitude, me.team, t.team, #S.targets(me.team, P, 3.5))
 				S.show("ring", P, { c = SUN, r = 4 })
 				S.hit(me, P, 3.5, 3 * k, { knock = 4, fx = item.fx, bag = rec })
 				S.warn(P, 3.5, 0.65, MOON)

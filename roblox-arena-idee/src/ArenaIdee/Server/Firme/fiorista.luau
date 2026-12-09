@@ -35,7 +35,7 @@ return function(G, S)
 			local a = i * math.pi * 2 / 5
 			local q = P + Vector3.new(math.cos(a), 0, math.sin(a)) * 1.6
 			local stem = S.part({ size = Vector3.new(0.3, 5, 0.3), color = item.colors[2] or STEM, life = L })
-			local head = S.part({ shape = "Ball", size = Vector3.new(1.5, 1.1, 1.5), color = FLOWERS[i], life = L })
+			local head = S.part({ shape = "Ball", size = Vector3.new(1.4, 1.4, 1.4), color = FLOWERS[i], life = L })
 			local from = G.pos(u) + UP * 2
 			G.after((i - 1) * 0.1, function()
 				S.fly(stem, from, q + UP * 2.5, 0.4, 5)

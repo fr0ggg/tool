@@ -23,7 +23,7 @@ return function(G, S)
 		local P = S.ground(G.pos(t))
 		local R = 4
 		local hole = S.part({ shape = "Cylinder", size = Vector3.new(0.1, 2 * R, 2 * R), cf = CFrame.new(P + UP * 0.06) * VERT, color = TAR, life = 2.8 })
-		local pile = S.part({ shape = "Ball", size = Vector3.new(0.5, 0.2, 0.5), cf = CFrame.new(P), color = GRAVEL, mat = "Slate", life = 2.8 })
+		local pile = S.part({ shape = "Cylinder", size = Vector3.new(0.2, 0.5, 0.5), cf = CFrame.new(P + UP * 0.1) * VERT, color = GRAVEL, mat = "Slate", life = 2.8 })
 		S.say(me.model, "QUI C'E' UNA BUCA!", c, 0.8)
 		S.warn(P, R, 1.05, c)
 		local from = G.pos(me) + UP * 2
@@ -45,7 +45,7 @@ return function(G, S)
 					S.fade(lump, 0.2)
 					S.show("props", P + UP, { mode = "cube", c = GRAVEL, n = 5, size = 0.4 })
 					local s = 1.5 + i * 1.6
-					pile.Size = Vector3.new(s, s * 0.35, s)
+					pile.Size = Vector3.new(s * 0.35, s, s)
 				end, 2)
 			end, "stradino palata")
 		end
@@ -92,7 +92,7 @@ return function(G, S)
 				S.fx("thud", { pos = P, r = R + 0.5 })
 				S.shake(P, 1)
 				S.hit(me, P, R + 0.5, 8 * k, { knock = 12, up = 8, stun = 0.8, fx = item.fx, bag = rec })
-				pile.Size = Vector3.new(2 * R - 0.4, 0.15, 2 * R - 0.4)
+				pile.Size = Vector3.new(0.15, 2 * R - 0.4, 2 * R - 0.4)
 				pile.Color = TAR
 			end },
 			{ 2.3, function()
