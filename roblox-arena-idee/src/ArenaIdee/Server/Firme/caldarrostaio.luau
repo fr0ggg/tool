@@ -38,7 +38,7 @@ return function(G, S)
 		local nuts = {}
 		for i = 1, 3 do
 			local a = i * 2.1
-			nuts[i] = S.part({ shape = "Ball", size = Vector3.new(0.9, 0.8, 0.9), cf = CFrame.new(B + UP * 3.5 + Vector3.new(math.cos(a), 0, math.sin(a)) * 0.8), color = cN, life = L })
+			nuts[i] = S.part({ shape = "Ball", size = Vector3.new(0.9, 0.9, 0.9), cf = CFrame.new(B + UP * 3.5 + Vector3.new(math.cos(a), 0, math.sin(a)) * 0.8), color = cN, life = L })
 		end
 		local st = { wave = 0 }
 		S.loop(function(dt, t)

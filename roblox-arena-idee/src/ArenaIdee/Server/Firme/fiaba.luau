@@ -16,6 +16,7 @@ return function(G, S)
 			return false
 		end
 		me.fiaba = true
+		print("DBG start", S.alive(rec), me.alive, rec.alive)
 		S.hold(me, 3)
 		local item = rec.item
 		local k = S.mul(item)
@@ -73,6 +74,7 @@ return function(G, S)
 				end)
 			end },
 			{ 0.95, function()
+				print("DBG 095", S.alive(rec), me.alive, me.model and me.model.Parent)
 				if not alive() then
 					return
 				end
