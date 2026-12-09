@@ -24,16 +24,15 @@ return function(G, S)
 			local c = G.fxColor(item.fx, MASH)
 			local R = 5 * sz
 			local st = { y = 14 }
-			local plate = S.part({ shape = "Cylinder", size = Vector3.new(0.5, R * 1.7, R * 1.7), color = cS, mat = "DiamondPlate", life = 3.4 })
-			local rod = S.part({ size = Vector3.new(0.6, 6, 0.6), color = cS, mat = "Metal", life = 3.4 })
-			local grip = S.part({ shape = "Cylinder", size = Vector3.new(4 * sz, 1, 1), color = cR, life = 3.4 })
-			local P
 			G.after(0.2, function()
 				if not (S.alive(rec) and u.alive) then
 					return
 				end
 				local e = S.enemy(u, 50)
-				P = S.ground(e and G.pos(e) or (typeof(spot) == "Vector3" and spot or S.front(u, 14)))
+				local P = S.ground(e and G.pos(e) or (typeof(spot) == "Vector3" and spot or S.front(u, 14)))
+				local plate = S.part({ shape = "Cylinder", size = Vector3.new(0.5, R * 1.7, R * 1.7), color = cS, mat = "DiamondPlate", life = 3.4 })
+				local rod = S.part({ size = Vector3.new(0.6, 6, 0.6), color = cS, mat = "Metal", life = 3.4 })
+				local grip = S.part({ shape = "Cylinder", size = Vector3.new(4 * sz, 1, 1), color = cR, life = 3.4 })
 				S.loop(function(dt, t)
 					if not (plate.Parent and S.alive(rec)) then
 						return false

@@ -10,13 +10,13 @@ return function(G, S)
 
 	local function ride(me, t, rec)
 		local model = me.model
-		if me.riding or not (model and model.Parent and t and t.alive and S.alive(rec)) then
+		if me.funiBusy or not (model and model.Parent and t and t.alive and S.alive(rec)) then
 			return false
 		end
 		local item = rec.item
 		local k = S.mul(item)
 		local c = G.fxColor(item.fx, Color3.fromRGB(255, 80, 60))
-		me.riding = true
+		me.funiBusy = true
 		S.hold(me, 3)
 		local O = S.ground(me.pos)
 		local P = S.ground(G.pos(t))
@@ -117,7 +117,7 @@ return function(G, S)
 				S.fx("poof", { c = Color3.new(1, 1, 1), pos = S.cf(car).Position, r = 3 })
 				S.fade(car, 0.4)
 			end
-			me.riding = nil
+			me.funiBusy = nil
 		end, "funicolare fine")
 		return true
 	end

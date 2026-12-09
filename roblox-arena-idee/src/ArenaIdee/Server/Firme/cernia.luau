@@ -79,14 +79,14 @@ return function(G, S)
 				end
 				S.show("label", mouth + UP * 4, { tx = "SLUUURP!", c = c, size = 1.2 })
 				S.warn(S.ground(mouth + d * 2.5), 4, 0.6, c)
-				local _, list = S.cone(me, S.ground(mouth), d, RANGE, 50, 5 * k, { knock = 0, fx = item.fx, bag = rec })
+				S.cone(me, S.ground(mouth), d, RANGE, 50, 5 * k, { knock = 0, fx = item.fx, bag = rec })
 				local all = S.targets(me.team, S.ground(mouth + d * RANGE * 0.5), RANGE * 0.6)
 				for i = 1, #all do
 					local o = all[i].u
 					local v = G.flatDir(G.pos(o), mouth)
 					local toward = G.flatDir(mouth, G.pos(o))
-					if o.alive and toward:Dot(d) > 0.6 then
-						local dist = (Vector3.new(G.pos(o).X - mouth.X, 0, G.pos(o).Z - mouth.Z)).Magnitude
+					local dist = (Vector3.new(G.pos(o).X - mouth.X, 0, G.pos(o).Z - mouth.Z)).Magnitude
+					if o.alive and toward:Dot(d) > 0.85 and dist <= RANGE then
 						G.knock(o, v * math.clamp(dist * 4, 20, 70) + UP * 10)
 					end
 				end

@@ -80,6 +80,7 @@ return function(G, S)
 		-- troppo pieno: striscia d'avviso, poi BLEAH!
 		local A, B
 		G.after(1.2, function()
+			print("DBG full", u.alive, u.root ~= nil, G.pos(u))
 			if not (u.alive and u.root) then
 				return
 			end
@@ -95,6 +96,7 @@ return function(G, S)
 			S.warn(B - d * 6, 3, 0.7, c)
 		end, "aspirafantasmi")
 		G.after(1.9, function()
+			print("DBG bleah", u.alive, A, B, S.enemy(u,60) and G.pos(S.enemy(u,60)))
 			if not (u.alive and A) then
 				return
 			end

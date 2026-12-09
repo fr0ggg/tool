@@ -31,9 +31,9 @@ return function(G, S)
 			local B = P + Vector3.new(math.cos(a), 0, math.sin(a)) * R + UP * 1.4
 			local inward = (P + UP * 1.4 - B).Unit
 			local col = cols[(i - 1) % 3 + 1]
-			local mouth = S.part({ shape = "Cylinder", size = Vector3.new(1.4, 0.7, 0.7), color = col, life = 3.4,
+			local mouth = S.part({ shape = "Cylinder", size = Vector3.new(1.4, 0.7, 0.7), color = col, life = 3,
 				cf = CFrame.lookAt(B, B + inward) * CFrame.Angles(0, math.pi / 2, 0) })
-			local tongue = S.part({ size = Vector3.new(0.8, 0.1, 0.5), color = cols[i % 3 + 1], life = 3.4,
+			local tongue = S.part({ size = Vector3.new(0.8, 0.1, 0.5), color = cols[i % 3 + 1], life = 3,
 				cf = CFrame.lookAt(B + inward * 0.9, B + inward * 2) })
 			horns[i] = { B = B, dir = inward, mouth = mouth, tongue = tongue }
 			S.fx("spawn", { c = col, pos = S.ground(B), r = 1 })
@@ -61,14 +61,14 @@ return function(G, S)
 		for pair = 1, 3 do
 			local h1, h2 = horns[pair], horns[pair + 3]
 			S.seq({
-				{ 0.2 + (pair - 1) * 0.55, function()
+				{ 0.15 + (pair - 1) * 0.45, function()
 					if not u.alive then
 						return
 					end
 					S.part({ size = Vector3.new(1.2, 0.1, R * 2), color = c, neon = true, transp = 0.45, life = 0.6,
 						cf = CFrame.lookAt(S.ground(h1.B) + UP * 0.1, S.ground(h2.B) + UP * 0.1) })
 				end },
-				{ 0.75 + (pair - 1) * 0.55, function()
+				{ 0.65 + (pair - 1) * 0.45, function()
 					if not u.alive then
 						return
 					end
@@ -81,12 +81,12 @@ return function(G, S)
 		end
 		-- gran finale: tutte insieme
 		S.seq({
-			{ 1.8, function()
+			{ 1.4, function()
 				if u.alive then
-					S.warn(P, 4.5, 0.75, cols[1])
+					S.warn(P, 4.5, 0.7, cols[1])
 				end
 			end },
-			{ 2.55, function()
+			{ 2.1, function()
 				if not u.alive then
 					return
 				end

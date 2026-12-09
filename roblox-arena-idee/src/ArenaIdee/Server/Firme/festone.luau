@@ -43,7 +43,7 @@ return function(G, S)
 				end
 			end
 			S.seq({
-				{ 0.25, function()
+				{ 0.2, function()
 					if not (S.alive(rec) and u.alive) then
 						return
 					end
@@ -81,7 +81,7 @@ return function(G, S)
 				if st.mode == "rope" then
 					local tt = G.now() - st.t0
 					-- tre giri: il primo lento, poi sempre piu' veloce (in fondo a ogni giro tocca terra)
-					local speed = (tt < 1.1) and 5.2 or 7.5
+					local speed = (tt < 0.9) and 5.2 or 9
 					st.phi = st.phi + dt * speed
 					if st.phi >= math.pi * 2 then
 						st.phi = st.phi - math.pi * 2
@@ -107,8 +107,8 @@ return function(G, S)
 					st.mode = "done"
 					local tgt = S.enemy(u, 60)
 					local T = tgt and S.ground(G.pos(tgt)) or st.P
-					S.warn(T, 3, 0.6, cols[2])
-					S.anim(0.6, function(a)
+					S.warn(T, 3, 0.55, cols[2])
+					S.anim(0.55, function(a)
 						local pts, ns = {}, {}
 						for i = 1, NP do
 							local ang = i * 1.1 + a * 6
