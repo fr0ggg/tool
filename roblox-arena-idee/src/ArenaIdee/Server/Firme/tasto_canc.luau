@@ -1,8 +1,8 @@
 -- TASTO CANC (stella O, beam): il raggio che cancella resta. Al primo raggio e poi ogni quattro, per terra
--- compare una riga di testo: cinque tasselli bianchi in fila, e il nemico sta in piedi sull'ultimo. In testa
--- alla riga lampeggia il CURSORE nero. "CANC! CANC! CANC!": il cursore non si muove, cancella il tassello
--- davanti a se' e tutta la riga scivola verso di lui, nemico compreso. Quando tocca al tassello del nemico
--- (il cerchio e' l'avviso): "CANC!", sparisce anche lui dalla riga e vola via stordito: "TESTO CANCELLATO".
+-- compare una riga di testo: cinque tasselli bianchi con le loro letterine nere, e il nemico sta in piedi
+-- sull'ultimo, quello rosso. In fondo alla riga lampeggia il CURSORE nero: "CANC! CANC! CANC!", avanza a
+-- scatti e cancella i tasselli uno alla volta (si sbriciolano in pixel). Quando arriva al tassello del
+-- nemico (il cerchio e' l'avviso): "CANC!", sparisce anche lui dalla riga e vola via stordito: "TESTO CANCELLATO".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WHITE = Color3.fromRGB(245, 245, 245)
@@ -30,77 +30,69 @@ return function(G, S)
 		end
 		local s = d:Cross(UP).Unit
 		local L = 3.6
-		-- il cursore sta a sinistra del primo tassello; il nemico e' sul quinto
-		local C = P - s * (4 * GAP + 1.5)
-		local st = { shift = 0, gone = 0 }
-		local tiles, marks = {}, {}
-		for i = 1, 5 do
-			tiles[i] = S.part({ size = Vector3.new(2, 0.4, 2), color = (i == 5) and c or cT, life = L })
-			marks[i] = S.part({ size = Vector3.new(0.5, 0.45, 1.3), color = INK, life = L })
-		end
-		local cur = S.part({ size = Vector3.new(0.4, 5, 0.4), color = INK, neon = false, life = L })
+		-- i tasselli vanno dal primo (lontano) al quinto (sotto il nemico)
 		local function tilePos(i)
-			return P - s * ((5 - i) * GAP + st.shift) + UP * 0.2
+			return P - s * ((5 - i) * GAP) + UP * 0.2
 		end
+		local st = { cur = tilePos(1) - s * 1.4 }
+		local tiles = {}
+		for i = 1, 5 do
+			local cf = S.face(tilePos(i), d)
+			tiles[i] = {
+				S.part({ size = Vector3.new(2, 0.4, 2), color = (i == 5) and c or cT, cf = cf, life = L }),
+				S.part({ size = Vector3.new(0.5, 0.45, 1.3), color = INK, cf = cf * CFrame.new(0, 0.05, 0) * CFrame.Angles(0, (i % 2 == 0) and 0.5 or -0.3, 0), life = L }),
+			}
+		end
+		local cur = S.part({ size = Vector3.new(0.4, 5, 0.4), color = INK, life = L })
 		S.loop(function(dt, t)
 			if not cur.Parent then
 				return false
 			end
-			cur.CFrame = CFrame.new(C + UP * 2.5)
+			cur.CFrame = CFrame.new(st.cur + UP * 2.5)
 			cur.Transparency = (math.floor(t * 4) % 2 == 0) and 0 or 0.85
-			for i = st.gone + 1, 5 do
-				local cf = S.face(tilePos(i), d)
-				tiles[i].CFrame = cf
-				marks[i].CFrame = cf * CFrame.new(0, 0.05, 0) * CFrame.Angles(0, (i % 2 == 0) and 0.5 or -0.3, 0)
-			end
 			return true
 		end, L)
 		S.say(u.model, "CANC!", c, 0.6)
-		S.say(C + UP * 6, "SELEZIONE: TU", INK, 0.8)
-		S.warn(P, 3, 1.1, c)
-		-- cancella il tassello numero i (1..4): la riga scivola di un posto verso il cursore
+		S.say(st.cur + UP * 6, "SELEZIONE: TU", INK, 0.8)
+		-- cancella il tassello i: si sbriciola e il cursore scatta al posto suo
 		local function del(i)
-			if not (u.alive and tiles[i].Parent) then
+			if not (u.alive and tiles[i][1].Parent) then
 				return
 			end
-			st.gone = i
-			S.show("props", tiles[i].Position + UP, { c = cT, n = 5, mode = "cube" })
-			S.show("label", C + UP * 6, { tx = "CANC!", c = c, size = 0.7 + i * 0.1 })
-			S.remove(tiles[i], 0)
-			S.remove(marks[i], 0)
-			local from = st.shift
-			S.anim(0.18, function(a)
-				st.shift = from + GAP * S.ease.out(a)
-			end, function()
-				-- il nemico viene trascinato verso il cursore (spinta da dietro)
-				local here = tilePos(5)
-				S.hit(u, here + s * 1.2, 3.4, 1.5 * k, { knock = 7, fx = item.fx, bag = bag })
-				if i < 4 then
-					S.warn(here - s * GAP, 3, 0.6, c)
-				end
+			local here = tilePos(i)
+			S.show("props", here + UP, { c = cT, n = 5, mode = "cube" })
+			S.show("label", here + UP * 5, { tx = "CANC!", c = c, size = 0.7 + i * 0.1 })
+			S.remove(tiles[i][1], 0)
+			S.remove(tiles[i][2], 0)
+			local from = st.cur
+			S.anim(0.15, function(a)
+				st.cur = from:Lerp(here + s * 1, S.ease.out(a))
 			end)
 		end
 		S.seq({
-			{ 0.9, function() del(1) end },
-			{ 1.3, function() del(2) end },
-			{ 1.7, function() del(3) end },
+			{ 0.8, function() del(1) end },
+			{ 1.15, function() del(2) end },
+			{ 1.45, function()
+				S.warn(tilePos(4), 3.4, 0.65, c)
+				S.warn(P, 3.2, 1.3, c)
+			end },
+			{ 1.5, function() del(3) end },
 			{ 2.1, function()
 				del(4)
-				S.warn(C + s * 1.5, 3.2, 0.6, c)
-				S.say(C + UP * 7, "E ORA TU...", INK, 0.6)
+				if u.alive then
+					S.hit(u, tilePos(4), 3.4, 3 * k, { knock = 6, fx = item.fx, bag = bag })
+				end
+				S.say(P + UP * 7, "E ORA TU...", INK, 0.6)
 			end },
 			{ 2.75, function()
 				if not u.alive then
 					return
 				end
-				local here = tilePos(5)
-				S.fx("poof", { c = cT, pos = here + UP, r = 3 })
-				S.show("glyphs", here + UP * 2, { tx = "abc", c = INK, n = 8, mode = "burst" })
-				S.remove(tiles[5], 0)
-				S.remove(marks[5], 0)
-				st.gone = 5
-				S.hit(u, here, 3.2, 9 * k, { knock = 18, up = 10, stun = 0.8, fx = item.fx, bag = bag })
-				S.show("label", here + UP * 7, { tx = "TESTO CANCELLATO", c = c, size = 1.2 })
+				S.fx("poof", { c = cT, pos = P + UP, r = 3 })
+				S.show("glyphs", P + UP * 2, { tx = "abc", c = INK, n = 8, mode = "burst" })
+				del(5)
+				S.hit(u, P, 3.4, 11 * k, { knock = 18, up = 10, stun = 0.8, fx = item.fx, bag = bag })
+				S.show("label", P + UP * 7, { tx = "TESTO CANCELLATO", c = c, size = 1.2 })
 			end },
 			{ 3.2, function()
 				S.fade(cur, 0.3)

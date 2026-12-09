@@ -28,7 +28,6 @@ return function(G, S)
 		if d.Magnitude < 0.1 then
 			d = S.dir(u, ps.aim)
 		end
-		local side = Vector3.new(-d.Z, 0, d.X)
 		local Bp = P + d * 2.5
 		local W, H = 8, 6
 		local L = 3.2
@@ -41,7 +40,7 @@ return function(G, S)
 		-- rise = schermo che sale, fall = schermo che cade, btn = tasto (0..1), cur = dove sta la freccina
 		local st = { rise = 0, fall = 0, btn = 0, cur = G.pos(u) + UP * 6, fly = 0 }
 		S.loop(function(dt, t)
-			if not frame.Parent then
+			if not (frame.Parent and panel.Parent and btn.Parent and coso.Parent) then
 				return false
 			end
 			local base = CFrame.lookAt(Bp, Bp - d) * CFrame.new(0, -H * (1 - st.rise), 0) * CFrame.Angles(-st.fall * math.pi / 2, 0, 0)
@@ -120,7 +119,7 @@ return function(G, S)
 				S.fade(frame, 0.4)
 				S.fade(panel, 0.4)
 				S.fade(btn, 0.3)
-				S.remove(coso)
+				coso.Transparency = 1
 			end },
 		})
 	end

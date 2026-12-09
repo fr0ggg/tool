@@ -65,8 +65,10 @@ return function(G, S)
 						* CFrame.Angles(0, math.pi / 2 + ((i % 2 == 0) and 0.5 or -0.5), 0)
 				end
 			end
-			pen.CFrame = CFrame.new(st.pen) * CFrame.Angles(0, 0, math.pi / 2 + 0.4)
-			tip.CFrame = pen.CFrame * CFrame.new(-2.6, 0, 0)
+			if pen.Parent and tip.Parent then
+				pen.CFrame = CFrame.new(st.pen) * CFrame.Angles(0, 0, math.pi / 2 + 0.4)
+				tip.CFrame = pen.CFrame * CFrame.new(-2.6, 0, 0)
+			end
 			return u.alive
 		end, L)
 		local function letters(set, life)

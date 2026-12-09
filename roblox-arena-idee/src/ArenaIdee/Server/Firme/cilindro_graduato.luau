@@ -50,7 +50,7 @@ return function(G, S)
 				-- y = altezza del cilindro (cala dal cielo), lvl = livello dell'acqua (0..1), jit = tremolio, pour = getto
 				local st = { y = 30, lvl = 0, jit = 0, pour = 0, tip = 0 }
 				S.loop(function(dt, t)
-					if not glass.Parent then
+					if not (glass.Parent and water.Parent) then
 						return false
 					end
 					local j = Vector3.new(math.sin(t * 55), 0, math.cos(t * 43)) * 0.18 * st.jit
@@ -134,7 +134,7 @@ return function(G, S)
 						st.lvl = 0
 						S.fade(glass, 0.4)
 						S.fade(rim, 0.4)
-						S.remove(water)
+						S.remove(water, 0.45)
 						for i = 1, 4 do
 							S.remove(ticks[i])
 						end

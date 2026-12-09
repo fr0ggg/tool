@@ -544,3 +544,15 @@ scherzi innocui, computer e internet, esperimenti di scienza e fisica, giochi da
 - Computer e internet senza app, siti o marche veri, e niente pirateria o truffe.
 - La scienza è un esperimento da cartone, senza sostanze pericolose vere.
 - I giochi da tavolo non mostrano soldi, scommesse o il tabellone di un gioco famoso.
+
+## Lista 14 (2701-2900)
+
+Altre 200 parole in `tools/stelle/stelle14.tsv`, **fascia P**: mare e spiaggia, meteo, viaggi,
+piatti e cibo, musica, scuola.
+
+- Il cibo non è mai disgustoso e un piatto è solo un piatto: niente caricature di popoli.
+- I viaggi non mostrano compagnie aeree, marche o monumenti come loghi.
+- Il meteo resta da cartone: niente disastri veri con vittime.
+- La musica non usa canzoni, gruppi o marche di strumenti veri.
+- Le battute sulla scuola sono gentili: non si prendono in giro insegnanti o alunni, niente voti umilianti.
+- Niente cose pericolose da imitare (fuoco, elettricità, sostanze chimiche).

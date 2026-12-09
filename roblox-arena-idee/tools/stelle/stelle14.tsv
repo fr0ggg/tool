@@ -1,0 +1,201 @@
+tier	id	nome	k	idea
+P	secchiello_paletta	secchiello e paletta	throw	-
+P	formine	formine	build	-
+P	buca_sabbia	buca nella sabbia	trap	-
+P	telo_mare	telo mare	trap	-
+P	torretta_bagnino	torretta del bagnino	build	-
+P	papera_gonfiabile	papera gonfiabile	summon	-
+P	coccodrillo_gonfiabile	coccodrillo gonfiabile	mount	-
+P	fenicottero_gonfiabile	fenicottero gonfiabile	mount	-
+P	materassino_gonfiabile	materassino gonfiabile	trap	-
+P	banana_boat	banana boat	mount	-
+P	anemone	anemone di mare	trap	-
+P	spugna_mare	spugna di mare	aura	-
+P	tridacna	tridacna	trap	-
+P	foresta_alghe	foresta di alghe	trap	-
+P	barriera_corallina	barriera corallina	strike	-
+P	pesce_volante	pesce volante	summon	-
+P	pesce_luna	pesce luna	summon	-
+P	pesce_pietra	pesce pietra	trap	-
+P	granchio_violinista	granchio violinista	summon	-
+P	pesce_sega	pesce sega	melee	-
+P	asse_pirata	asse del pirata	trap	-
+P	benda_pirata	benda da pirata	buff	-
+P	tricorno	tricorno	buff	-
+P	bandiera_pirata	bandiera pirata	build	-
+P	vela	vela	force	-
+P	albero_maestro	albero maestro	strike	-
+P	nodo_marinaro	nodo marinaro	trap	-
+P	boa_segnalazione	boa di segnalazione	build	-
+P	lampada_faro	lampada del faro	beam	-
+P	lanterna_nave	lanterna da nave	aura	-
+P	canna_mosca	canna da mosca	shoot	-
+P	esca_artificiale	esca artificiale	summon	-
+P	nassa	nassa	build	-
+P	pontile	pontile	build	-
+P	casco_palombaro	casco da palombaro	buff	-
+P	bombola	bombola da sub	move	-
+P	campana_subacquea	campana subacquea	shield	-
+P	muta	muta	transform	-
+P	pinna_squalo	pinna di squalo	move	-
+P	schiuma_mare	schiuma di mare	shoot	-
+P	maltempo	maltempo	aura	-
+P	bel_tempo	bel tempo	aura	-
+P	freddo_cane	freddo cane	summon	-
+P	tempo_da_lupi	tempo da lupi	summon	-
+P	burian	burian	strike	-
+P	fronte_caldo	fronte caldo	strike	-
+P	umidita	umidita	aura	-
+P	spettro_di_brocken	spettro di brocken	summon	-
+P	manica_a_vento	manica a vento	melee	-
+P	cristallo_di_neve	cristallo di neve	throw	-
+P	eclissi_lunare	eclissi lunare	aura	-
+P	arcobaleno_lunare	arcobaleno lunare	beam	-
+P	luna_nuova	luna nuova	buff	-
+P	luna_blu	luna blu	aura	-
+P	notte_stellata	notte stellata	strike	-
+P	sole_di_mezzanotte	sole di mezzanotte	aura	-
+P	ora_dorata	ora dorata	buff	-
+P	mezzogiorno	mezzogiorno	shoot	-
+P	solstizio_d_estate	solstizio d estate	buff	-
+P	solstizio_d_inverno	solstizio d inverno	aura	-
+P	sega_musicale	sega musicale	melee	-
+P	plettro	plettro	throw	-
+P	piatti_batteria	piatti della batteria	aura	-
+P	campane_tubolari	campane tubolari	strike	-
+P	bicchieri_musicali	bicchieri musicali	aura	-
+P	tappi_orecchie	tappi per le orecchie	buff	-
+P	drum_machine	drum machine	build	-
+P	pedale_distorsore	pedale distorsore	trap	-
+P	chiave_di_violino	chiave di violino	throw	-
+P	chitarra_immaginaria	chitarra immaginaria	aura	-
+P	rock_and_roll	rock and roll	beam	-
+P	heavy_metal	heavy metal	strike	-
+P	musica_disco	musica disco	build	-
+P	hip_hop	hip hop	summon	-
+P	opera_lirica	opera lirica	beam	-
+P	ninna_nanna	ninna nanna	aura	-
+P	musica_country	musica country	throw	-
+P	tip_tap	tip tap	melee	-
+P	danza_classica	danza classica	buff	-
+P	cha_cha_cha	cha cha cha	move	-
+P	fan_urlanti	fan urlanti	summon	-
+P	pullman_tour	pullman del tour	mount	-
+P	pass_backstage	pass del backstage	move	-
+P	tappeto_rosso	tappeto rosso	strike	-
+P	clave_giocoliere	clave da giocoliere	throw	-
+P	regista	regista	summon	-
+P	fermo_immagine	fermo immagine	aura	-
+P	costume_di_scena	costume di scena	transform	-
+P	trucco_di_scena	trucco di scena	buff	-
+P	statua_vivente	statua vivente	transform	-
+P	vetrata_colorata	vetrata colorata	shield	-
+P	natura_morta	natura morta	strike	-
+P	cubismo	cubismo	aura	-
+P	audiolibro	audiolibro	aura	-
+P	pop_art	pop art	strike	-
+P	poema_eroico	poema	transform	-
+P	punto_esclamativo	punto esclamativo	strike	-
+P	blocco_scrittore	blocco dello scrittore	strike	-
+P	foglio_protocollo	foglio protocollo	melee	-
+P	cartuccia_inchiostro	cartuccia d'inchiostro	bomb	-
+P	nota_registro	nota sul registro	strike	-
+P	giustificazione	giustificazione	shield	-
+P	unghie_lavagna	unghie sulla lavagna	aura	-
+P	aula	aula	build	-
+P	capoclasse	capoclasse	summon	-
+P	lavoro_di_gruppo	lavoro di gruppo	summon	-
+P	giri_di_campo	giri di campo	buff	-
+P	presidenza	presidenza	trap	-
+P	tocco_laurea	tocco	throw	-
+P	scheletro_aula	scheletro della scuola	summon	-
+P	formula_matematica	formula matematica	strike	-
+P	divisione	divisione	aura	-
+P	moltiplicazione	moltiplicazione	bomb	-
+P	riassunto	riassunto	buff	-
+P	tema_italiano	tema in classe	shoot	-
+P	poesia_memoria	poesia a memoria	strike	-
+P	verbi_irregolari	verbi irregolari	force	-
+P	analisi_grammaticale	analisi grammaticale	melee	-
+P	latino	latino	transform	-
+P	shh	silenzio in biblioteca	strike	-
+P	camerino	camerino	transform	-
+P	vetrina	vetrina	shield	-
+P	reparto_surgelati	reparto surgelati	aura	-
+P	cartina_pieghevole	cartina pieghevole	shield	-
+P	assaggio_gratis	assaggio gratis	buff	-
+P	cartoleria	cartoleria	build	-
+P	negozio_animali	negozio di animali	summon	-
+P	ferramenta	ferramenta	strike	-
+P	borsa_spesa	borsa della spesa	melee	-
+P	lettore_codici	lettore di codici a barre	beam	-
+P	visto_passaporto	visto	melee	-
+P	carta_imbarco	carta d'imbarco	shoot	-
+P	gate_imbarco	gate d'imbarco	build	-
+P	corsa_al_gate	corsa al gate	move	-
+P	tabellone_partenze	tabellone delle partenze	aura	-
+P	volo_in_ritardo	volo in ritardo	aura	-
+P	ultima_chiamata	ultima chiamata	build	-
+P	torre_di_controllo	torre di controllo	build	-
+P	jet_lag	jet lag	aura	-
+P	scaletta_aereo	scaletta dell'aereo	build	-
+P	scanner_bagagli	scanner dei bagagli	beam	-
+P	nastro_bagagli	nastro bagagli	force	-
+P	bagaglio_smarrito	bagaglio smarrito	summon	-
+P	bagaglio_a_mano	bagaglio a mano	throw	-
+P	bagaglio_in_eccesso	bagaglio in eccesso	strike	-
+P	valigia_stracolma	valigia stracolma	bomb	-
+P	etichetta_bagaglio	etichetta del bagaglio	throw	-
+P	lucchetto_combinazione	lucchetto a combinazione	shield	-
+P	avvolgi_bagagli	pellicola per bagagli	trap	-
+P	cane_fiutabagagli	cane fiutabagagli	summon	-
+P	scivolo_emergenza	scivolo d'emergenza	build	-
+P	carrello_bibite	carrello delle bibite	mount	-
+P	pasto_aereo	pasto dell'aereo	throw	-
+P	posto_in_mezzo	posto in mezzo	trap	-
+P	cuscino_da_viaggio	cuscino da viaggio	buff	-
+P	mascherina_notte	mascherina per dormire	throw	-
+P	chiave_magnetica	chiave magnetica	move	-
+P	non_disturbare	non disturbare	shield	-
+P	campanello_reception	campanello della reception	aura	-
+P	servizio_in_camera	servizio in camera	summon	-
+P	cabina_spiaggia	cabina da spiaggia	buff	-
+P	bibita_tropicale	bibita tropicale	buff	-
+P	siamo_arrivati	siamo arrivati	aura	-
+P	cappello_di_paglia	cappello di paglia	throw	-
+P	ballo_di_gruppo	ballo di gruppo	aura	-
+P	all_inclusive	braccialetto all inclusive	buff	-
+P	acquagym	acquagym	aura	-
+P	palma_del_resort	palma del resort	uproot	-
+P	lettino_prenotato	asciugamano sul lettino	build	-
+P	colazione_buffet	colazione a buffet	build	-
+P	picchetti_tenda	picchetti della tenda	trap	-
+P	bastoncini_trekking	bastoncini da trekking	melee	-
+P	borsa_frigo	borsa frigo	throw	-
+P	storie_di_paura	storie di paura	aura	-
+P	cestino_picnic	cestino da picnic	buff	-
+P	tenda_allagata	tenda allagata	strike	-
+P	lampada_campeggio	lampada da campeggio	build	-
+P	pista_nera	pista nera	move	-
+P	ciambella_da_neve	ciambella da neve	mount	-
+P	cannone_sparaneve	cannone sparaneve	shoot	-
+P	fontana_di_cioccolato	fontana di cioccolato	beam	-
+P	croquembouche	croquembouche	build	-
+P	bomba_alla_crema	bomba alla crema	bomb	-
+P	brigadeiro	brigadeiro	shoot	-
+P	sciroppo_d_acero	sciroppo d acero	shoot	-
+P	mozzarella_in_carrozza	mozzarella in carrozza	mount	-
+P	poutine	poutine	trap	-
+P	escargot	escargot	summon	-
+P	asciugainsalata	asciugainsalata	force	-
+P	slurp	slurp	force	-
+P	starnuto_al_wasabi	starnuto al wasabi	force	-
+P	polvere_di_curry	polvere di curry	force	-
+P	anice_stellato	anice stellato	shoot	-
+P	cespuglio_di_peperoncini	cespuglio di peperoncini	uproot	-
+P	chicco_di_riso	chicco di riso	transform	-
+P	fagioli_salterini	fagioli salterini	move	-
+P	pane_carasau	pane carasau	throw	-
+P	tofu	tofu	build	-
+P	takoyaki	takoyaki	shoot	-
+P	dango	dango	throw	-
