@@ -34,7 +34,7 @@ return function(G, S)
 		local cheeks, eyes = {}, {}
 		for i = 1, 2 do
 			cheeks[i] = S.part({ shape = "Ball", size = Vector3.new(1.4, 1.4, 1.4), color = CHEEK, life = L })
-			eyes[i] = S.part({ shape = "Ball", size = Vector3.new(0.4, 0.6, 0.4), color = DARK, life = L })
+			eyes[i] = S.part({ shape = "Ball", size = Vector3.new(0.5, 0.5, 0.5), color = DARK, life = L })
 		end
 		local mouth = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 0.6, 0.6), color = DARK, life = L })
 		local shaft = S.part({ size = Vector3.new(0.15, 0.15, 6), color = FEATHER, life = L })

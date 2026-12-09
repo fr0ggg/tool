@@ -1,14 +1,14 @@
 -- CORONA DI FIORI (stella S, trap): la ghirlanda che mette radici attorno ai nemici resta. In piu' una
--- coroncina gigante gli cade attorno e diventa un OROLOGIO DI FIORI: dodici boccioli al posto delle ore e
--- due lancette di stelo verde che girano a tutta velocita', "TIC TAC TIC TAC!", come se il tempo volasse
--- (il cerchio e' l'avviso). Le lancette rallentano e si fermano insieme sulle dodici: "MEZZOGIORNO!", e
--- tutti i boccioli sbocciano di colpo in un'esplosione di petali che lo lancia in aria.
+-- coroncina gigante vola davanti al nemico e si SFILA: due steli altissimi spuntano ai suoi lati e i fiori
+-- si tendono tra loro come l'elastico di una FIONDA DI FIORI. Il centro della ghirlanda lo acchiappa,
+-- "PRESO!" (il cerchio e' l'avviso), e si tira indietro sempre piu' teso, "TIRA... TIRA...", mentre i
+-- fiori tremano. Poi "SBOING!": l'elastico scatta e lo spara lontano in una pioggia di petali.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local PINK = Color3.fromRGB(245, 130, 180)
 	local YELLOW = Color3.fromRGB(250, 220, 70)
 	local LEAF = Color3.fromRGB(80, 170, 70)
-	local N, RR = 12, 5.2
+	local N = 11
 
 	return {
 		route = "custom",
@@ -35,80 +35,99 @@ return function(G, S)
 				if d.Magnitude < 0.1 then
 					d = dir
 				end
+				local side = Vector3.new(-d.Z, 0, d.X)
 				local L = 3.4
-				local buds, hands = {}, {}
+				local flowers, posts, heads = {}, {}, {}
 				for i = 1, N do
-					buds[i] = S.part({ shape = "Ball", size = Vector3.new(1, 1, 1), color = LEAF, life = L })
+					flowers[i] = S.part({ shape = "Ball", size = Vector3.new(1.1, 1.1, 1.1), color = (i % 2 == 0) and cY or cP, life = L })
 				end
-				hands[1] = S.part({ size = Vector3.new(0.5, 0.3, 4.4), color = LEAF, life = L })
-				hands[2] = S.part({ size = Vector3.new(0.7, 0.35, 3), color = LEAF:Lerp(Color3.new(0, 0, 0), 0.3), life = L })
-				local pin = S.part({ shape = "Ball", size = Vector3.new(1.2, 1.2, 1.2), color = cY, life = L })
-				local face = CFrame.lookAt(P + UP * 0.35, P + UP * 0.35 + d)
-				-- drop = caduta dal cielo, m/h = angoli delle lancette, bloom = sboccio
-				local st = { drop = 12, m = 0, h = 0, bloom = 0 }
+				local foot = { P + d * 2 - side * 4.5, P + d * 2 + side * 4.5 }
+				for i = 1, 2 do
+					posts[i] = S.part({ shape = "Cylinder", size = Vector3.new(0.1, 0.7, 0.7), color = LEAF, life = L })
+					heads[i] = S.part({ shape = "Ball", size = Vector3.new(1.8, 1.8, 1.8), color = cY, life = L })
+				end
+				local rest = P + d * 2 + UP * 3.2
+				-- grow = steli, ring = fiori ancora a corona (1) o tesi (0), pouch = centro dell'elastico, shake = tensione
+				local st = { grow = 0, ring = 1, pouch = rest, shake = 0, ringPos = G.pos(u) + UP * 3 }
 				S.loop(function(dt, t)
-					if not pin.Parent then
+					if not flowers[1].Parent then
 						return false
 					end
-					local base = CFrame.new(UP * st.drop) * face
-					for i = 1, N do
-						local a = i * 2 * math.pi / N
-						local s = 1 + 1.4 * st.bloom
-						buds[i].Size = Vector3.new(s, s, s)
-						local wob = math.sin(t * 8 + i) * 0.1
-						buds[i].CFrame = base * CFrame.Angles(0, -a, 0) * CFrame.new(0, 0.3 + wob + st.bloom * 0.6, -RR)
+					local tops = {}
+					for i = 1, 2 do
+						local h = 3.6 * st.grow
+						posts[i].Size = Vector3.new(math.max(0.1, h), 0.7, 0.7)
+						posts[i].CFrame = CFrame.new(foot[i] + UP * (h / 2)) * CFrame.Angles(0, 0, math.pi / 2)
+						tops[i] = foot[i] + UP * (h + 0.3)
+						heads[i].CFrame = CFrame.new(tops[i]) * CFrame.Angles(0, t * 2, 0)
 					end
-					hands[1].CFrame = base * CFrame.Angles(0, -st.m, 0) * CFrame.new(0, 0.1, -2.2)
-					hands[2].CFrame = base * CFrame.Angles(0, -st.h, 0) * CFrame.new(0, 0.25, -1.5)
-					pin.CFrame = base * CFrame.new(0, 0.4, 0)
+					for i = 1, N do
+						local s = (i - 1) / (N - 1)
+						local band
+						if s < 0.5 then
+							band = tops[1]:Lerp(st.pouch, s * 2)
+						else
+							band = st.pouch:Lerp(tops[2], s * 2 - 1)
+						end
+						local jig = Vector3.new(math.sin(t * 40 + i), math.cos(t * 37 + i), 0) * 0.15 * st.shake
+						local a = i * 2 * math.pi / N + t * 3
+						local crown = st.ringPos + Vector3.new(math.cos(a), 0, math.sin(a)) * 2.4
+						flowers[i].CFrame = CFrame.new(band:Lerp(crown, st.ring) + jig)
+					end
 					return S.alive(rec)
 				end, L)
 				S.anim(0.4, function(a)
-					st.drop = 12 * (1 - a * a)
+					st.ringPos = (G.pos(u) + UP * 3):Lerp(rest, a) + UP * (4 * math.sin(a * math.pi))
 				end, function()
-					S.fx("thud", { pos = P, r = 4 })
+					S.anim(0.3, function(a)
+						st.grow = S.ease.back(a)
+						st.ring = 1 - a
+					end)
 				end)
-				S.warn(P, RR, 0.9, c)
+				S.say(P + UP * 8, "FIONDA DI FIORI!", cP, 0.9)
 				S.seq({
-					{ 0.4, function()
-						S.say(P + UP * 6, "TIC TAC TIC TAC!", LEAF, 0.9)
-						S.anim(1.8, function(a)
-							local s = S.ease.out(a)
-							st.m = s * math.pi * 24
-							st.h = s * math.pi * 2
+					{ 0.5, function()
+						S.warn(P, 3.5, 0.6, c)
+						S.anim(0.6, function(a)
+							st.pouch = rest:Lerp(P + UP * 3, S.ease.inOut(a))
 						end)
 					end },
-					{ 0.9, function()
+					{ 1.1, function()
 						if S.alive(rec) and u.alive then
-							S.show("glyphs", P + UP * 2, { tx = "~", c = LEAF, mode = "orbit", r = 4, n = 8, dur = 1 })
-							S.hit(u, P, RR, 3 * k, { knock = 0, slow = 1.5, fx = item.fx, bag = rec })
+							S.show("label", P + UP * 7, { tx = "PRESO!", c = cY, size = 0.9 })
+							S.hit(u, P, 3.5, 3 * k, { knock = 0, stun = 1.2, fx = item.fx, bag = rec })
 						end
+						S.say(P + UP * 9, "TIRA... TIRA...", LEAF, 0.9)
+						S.anim(0.9, function(a)
+							st.pouch = (P + UP * 3):Lerp(P - d * 4 + UP * 2.5, S.ease.out(a))
+							st.shake = a
+						end)
 					end },
-					{ 1.6, function()
-						S.warn(P, RR, 0.7, c)
-						S.say(P + UP * 6, "QUASI...", cY, 0.6)
+					{ 1.45, function()
+						S.warn(P, 4.5, 0.75, c)
 					end },
-					{ 2.3, function()
-						for i = 1, N do
-							buds[i].Color = (i % 2 == 0) and cY or cP
-						end
-						S.anim(0.25, function(a)
-							st.bloom = S.ease.back(a)
+					{ 2.2, function()
+						st.shake = 0
+						local from = st.pouch
+						S.anim(0.5, function(a)
+							local over = math.sin(a * math.pi * 2.5) * (1 - a) * 5
+							st.pouch = from:Lerp(rest, math.min(1, a * 3)) + d * over
 						end)
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.show("label", P + UP * 8, { tx = "MEZZOGIORNO!", c = cY, size = 1.3 })
-						S.show("confetti", P + UP * 3, { c = cP, n = 18 })
-						S.hit(u, P, RR, 9 * k, { knock = 8, up = 30, fx = item.fx, bag = rec })
+						S.show("label", P + UP * 8, { tx = "SBOING!", c = cP, size = 1.3 })
+						S.show("confetti", P + UP * 3, { c = cP, n = 16 })
+						S.hit(u, P - d * 2.5, 4.5, 9 * k, { knock = 34, up = 18, fx = item.fx, bag = rec })
 					end },
 					{ 2.9, function()
 						for i = 1, N do
-							S.fade(buds[i], 0.4)
+							S.fade(flowers[i], 0.4)
 						end
-						S.fade(hands[1], 0.4)
-						S.fade(hands[2], 0.4)
-						S.fade(pin, 0.4)
+						for i = 1, 2 do
+							S.fade(posts[i], 0.4)
+							S.fade(heads[i], 0.4)
+						end
 					end },
 				})
 			end, "corona_di_fiori")

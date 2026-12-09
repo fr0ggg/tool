@@ -38,10 +38,10 @@ return function(G, S)
 				end
 				local sun = S.part({ shape = "Ball", size = Vector3.new(2.6, 2.6, 2.6), color = SUN, neon = true, life = L })
 				for i = 1, 4 do
-					drops[i] = S.part({ shape = "Ball", size = Vector3.new(0.4, 0.7, 0.4), color = Color3.fromRGB(110, 180, 255), life = L })
+					drops[i] = S.part({ shape = "Ball", size = Vector3.new(0.5, 0.5, 0.5), color = Color3.fromRGB(110, 180, 255), life = L })
 				end
 				for i = 1, NL do
-					leaves[i] = S.part({ shape = "Ball", size = Vector3.new(1.2, 0.3, 0.8), color = (i % 2 == 0) and cL or LEAF, life = L })
+					leaves[i] = S.part({ size = Vector3.new(1.2, 0.2, 0.8), color = (i % 2 == 0) and cL or LEAF, life = L })
 				end
 				for i = 1, NF do
 					flowers[i] = S.part({ shape = "Ball", size = Vector3.new(0.1, 0.1, 0.1), color = FLOWERS[(i % 3) + 1], life = L })
@@ -71,7 +71,7 @@ return function(G, S)
 					for i = 1, NF do
 						local a = i / NF * math.pi * 2
 						local s = 1.5 * st.bloom + 0.05
-						flowers[i].Size = Vector3.new(s, s * 0.6, s)
+						flowers[i].Size = Vector3.new(s, s, s)
 						flowers[i].CFrame = CFrame.new(P + Vector3.new(math.cos(a), 0, math.sin(a)) * 2.5 + UP * 6.4)
 					end
 					return true

@@ -10,7 +10,6 @@ return function(G, S)
 	local NUM = 4
 
 	local function drawers(me, t, rec)
-		print('DBG special', me and me.model and true, t and t.alive, S.alive(rec))
 		local model = me.model
 		if not (model and model.Parent and t and t.alive and S.alive(rec)) then
 			return false
@@ -91,8 +90,12 @@ return function(G, S)
 			end
 			G.after(hop * NUM, function()
 				S.fly(ball, pts[NUM], floor, hop, 0.6, function()
-					local endP = P + d * 6 + UP * 0.8
-					print('DBG roll', tostring(floor), tostring(P), tostring(G.pos(t)), tostring(M), t.alive, S.alive(rec), me.alive)
+					-- rotola verso il nemico da dove e' atterrata (anche se il nemico e' attaccato al carrello)
+					local rd = G.flatDir(floor, P)
+					if rd.Magnitude < 0.1 or (P - floor).Magnitude < 1 then
+						rd = d
+					end
+					local endP = S.ground(P) + rd * 6 + UP * 0.8
 					local from = floor
 					local last = floor
 					local seen = {}

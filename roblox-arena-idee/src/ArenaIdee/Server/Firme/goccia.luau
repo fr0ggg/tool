@@ -9,7 +9,7 @@ return function(G, S)
 	local LEAF = Color3.fromRGB(80, 170, 80)
 	local ROCK = Color3.fromRGB(130, 128, 125)
 	local DARK = Color3.fromRGB(40, 40, 45)
-	local DROPS = { { 0.55, "PLIC!", 2, 0.8 }, { 1.2, "PLOC!", 3, 1 }, { 2.05, "CRAAAC!", 9, 1.6 } }
+	local DROPS = { { 0.75, "PLIC!", 2, 0.8 }, { 1.45, "PLOC!", 3, 1 }, { 2.25, "CRAAAC!", 9, 1.6 } }
 
 	local function drip(ps, item)
 		local u = ps.unit
@@ -54,12 +54,12 @@ return function(G, S)
 			eyes[2].CFrame = CFrame.new(Q - d * st.s * 0.45 - sd * st.s * 0.2 + UP * st.s * 0.1)
 			return u.alive
 		end, L)
-		S.warn(P, 3.2, 2.05, c)
+		S.warn(P, 3.2, 2.25, c)
 		S.say(drop, "PESO... PESO...", cW, 0.5)
 		for i = 1, #DROPS do
 			local dd = DROPS[i]
-			local grow = (i == 1) and 0.4 or 0.5
-			local t0 = dd[1] - grow - 0.3
+			local grow = (i == 3) and 0.4 or 0.3
+			local t0 = dd[1] - grow - 0.25
 			G.after(math.max(0.01, t0), function()
 				st.y = 0
 				st.stretch = 1
@@ -72,8 +72,8 @@ return function(G, S)
 					S.warn(P, 3.5, 0.75, c)
 				end
 			end, "goccia gonfia")
-			G.after(dd[1] - 0.3, function()
-				S.anim(0.3, function(a)
+			G.after(dd[1] - 0.25, function()
+				S.anim(0.25, function(a)
 					st.y = 10 * a * a
 					st.stretch = 1.5 + 0.3 * a
 				end)

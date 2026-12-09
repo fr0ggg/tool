@@ -23,7 +23,7 @@ return function(G, S)
 			blobs[i] = S.part({ shape = "Ball", size = Vector3.new(2.6, 2.2, 2.2), color = cD, life = L })
 		end
 		for i = 1, 2 do
-			eyes[i] = S.part({ shape = "Ball", size = Vector3.new(0.45, 0.6, 0.45), color = DARK, life = L, transp = 1 })
+			eyes[i] = S.part({ shape = "Ball", size = Vector3.new(0.5, 0.5, 0.5), color = DARK, life = L, transp = 1 })
 			legs[i] = S.part({ size = Vector3.new(0.3, 1.6, 0.3), color = DARK, life = L, transp = 1 })
 		end
 		local wheel = S.part({ shape = "Cylinder", size = Vector3.new(0.2, 2.6, 2.6), color = cD, transp = 1, life = L })
