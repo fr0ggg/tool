@@ -34,12 +34,12 @@ return function(G, S)
 				d = nd
 			end
 			me.facing = d
-			B = S.ground(me.pos + d * 2)
-			local dist = (Vector3.new(Q.X - B.X, 0, Q.Z - B.Z)).Magnitude
-			sp = math.clamp(dist / N, 0.9, 2.6)
+			-- la base si mette in modo che la testa cada proprio sul nemico (anche se e' vicinissimo)
+			local dist = (Vector3.new(Q.X - me.pos.X, 0, Q.Z - me.pos.Z)).Magnitude
+			sp = math.clamp(dist / N, 1.1, 2.6)
+			B = S.ground(Q - d * (N * sp))
 		end
 		aimAt(P)
-		print("DBGMP start", G.now(), me.pos, P)
 		local segs, legs = {}, {}
 		for i = 1, N do
 			segs[i] = S.part({ shape = "Ball", size = Vector3.new(1.7, 1.5, 1.7) * sz, color = (i % 2 == 0) and BLACK or c1, life = 3.1 })
@@ -116,7 +116,6 @@ return function(G, S)
 					return
 				end
 				local q = S.ground(segs[N].Position)
-				print("DBGMP tip", q, "t", G.pos(t), "alive", t.alive, "me", me.pos, "B", B, "sp", sp)
 				S.show("label", q + UP * 5, { tx = "TUM!", c = c, size = 1.3 })
 				S.fx("quake", { pos = q, r = 4 })
 				S.hit(me, q, 3.5, 6 * k, { knock = 25, up = 20, stun = 0.5, fx = item.fx, bag = rec })
