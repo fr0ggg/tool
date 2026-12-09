@@ -79,7 +79,7 @@ return function(G, S)
 					st.face = f0:Lerp(d, a).Unit
 				end)
 				front = S.ground(F0 + d * 3)
-				S.warn(front, 3.4, 0.6, fxc)
+				S.warn(front, 4, 0.6, fxc)
 			end },
 			{ 1.3, function()
 				S.anim(0.12, function(a)
@@ -93,8 +93,8 @@ return function(G, S)
 					return
 				end
 				S.show("label", front + UP * 5, { tx = "PIZZICO!", c = c2, size = 1 })
-				S.hit(u, front, 3.4, 4 * k, { knock = 2, stun = 0.35, fx = item.fx, bag = bag })
-				S.warn(front, 3.4, 0.55, fxc)
+				S.hit(u, front, 4, 4 * k, { knock = 2, stun = 0.35, fx = item.fx, bag = bag })
+				S.warn(front, 4, 0.55, fxc)
 			end },
 			{ 1.85, function()
 				S.anim(0.12, function(a)
@@ -104,9 +104,9 @@ return function(G, S)
 					return
 				end
 				S.show("label", front + UP * 5, { tx = "PIZZICO!", c = c2, size = 1.1 })
-				S.hit(u, front, 3.4, 4 * k, { knock = 2, stun = 0.35, fx = item.fx, bag = bag })
+				S.hit(u, front, 4, 4 * k, { knock = 2, stun = 0.35, fx = item.fx, bag = bag })
 				S.say(body, "OPLA'!", c, 0.6)
-				S.warn(front, 4, 0.6, fxc)
+				S.warn(front, 4.5, 0.6, fxc)
 			end },
 			{ 2.45, function()
 				S.anim(0.25, function(a)
@@ -116,7 +116,7 @@ return function(G, S)
 					return
 				end
 				S.show("label", front + UP * 7, { tx = "IN ALTO!", c = c, size = 1.2 })
-				S.hit(u, front, 4, 7 * k, { knock = 10, up = 34, fx = item.fx, bag = bag })
+				S.hit(u, front, 4.5, 7 * k, { knock = 10, up = 34, fx = item.fx, bag = bag })
 			end },
 			{ 2.95, function()
 				S.fx("poof", { c = c2, pos = st.pos + UP * 2, r = 3 })

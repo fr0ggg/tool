@@ -1,8 +1,7 @@
--- CAMION DELLA SPAZZATURA (stella E, forza): il camion arriva in RETROMARCIA verso il nemico ("BIP! BIP!
--- BIP!") e si ferma col retro davanti a lui. Il braccio meccanico alza un bidone, lo porta sopra la sua testa
--- a bocca in giu' e lo scrolla: "SCROLLA SCROLLA!". Piovono palle di carta appallottolata, ognuna col suo
--- cerchio, poi resta incastrato uno scatolone testardo... "TONF!", cade anche quello. Il camion riparte
--- suonando: "ALLA PROSSIMA SETTIMANA!".
+-- CAMION DELLA SPAZZATURA (stella E, forza): il camion arriva in RETROMARCIA verso il nemico ("BIP! BIP!").
+-- Il braccio meccanico alza un bidone, lo porta sopra di lui a bocca in giu' e lo scrolla: "SCROLLA SCROLLA!".
+-- Piovono palle di carta appallottolata, ognuna col suo cerchio, poi uno scatolone testardo che non voleva
+-- uscire: "TONF!". Il camion riparte suonando: "ALLA PROSSIMA SETTIMANA!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local TRASH = Color3.fromRGB(110, 120, 80)

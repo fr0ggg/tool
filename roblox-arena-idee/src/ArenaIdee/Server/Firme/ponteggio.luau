@@ -1,8 +1,7 @@
--- PONTEGGIO (stella I, costruzione): tra te e il nemico si monta da solo un ponteggio a tre piani, "TUM!
--- TUM! TUM!", con le assi messe a zig-zag come una pista. In cima compare una CARRIOLA piena di sabbia che si
--- lancia in discesa: giu' per la prima asse, "TATATA!", poi la seconda, poi la terza, sempre piu' veloce.
--- Dall'ultima asse spicca il volo verso il nemico (il cerchio e' l'avviso) e gli rovescia addosso tutto il
--- carico: "SABBIA IN CONSEGNA!", e chi resta nel mucchio va lento.
+-- PONTEGGIO (stella I, costruzione): tra te e il nemico si monta da solo un ponteggio a tre piani con le assi
+-- a zig-zag come una pista. In cima compare una CARRIOLA piena di sabbia che si lancia in discesa, un'asse dopo
+-- l'altra, "TATATA!", sempre piu' veloce. Dall'ultima spicca il volo verso il nemico (il cerchio e' l'avviso)
+-- e gli rovescia addosso il carico: "SABBIA IN CONSEGNA!", e chi resta nel mucchio va lento.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local PLANK = Color3.fromRGB(170, 125, 70)

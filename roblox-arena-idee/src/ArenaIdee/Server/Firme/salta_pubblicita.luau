@@ -1,8 +1,7 @@
--- SALTA PUBBLICITA (stella O, move): lo scatto in avanti resta. In piu' dietro al nemico si alza un grosso
--- SCHERMO con la pubblicita' di un "SUPER COSO!" che saltella, e il conto alla rovescia "3... 2... 1...".
--- Nell'angolo cresce il tasto "SALTA >>", arriva la freccina del mouse e "CLIC!"... ma il Super Coso lo
--- prende alla lettera: "SALTO!", schizza fuori dallo schermo e gli salta addosso due volte (ogni salto ha il
--- suo cerchio). Lo schermo resta spento e il tasto vola via facendo le capriole.
+-- SALTA PUBBLICITA (stella O, move): lo scatto in avanti resta. In piu' dietro al nemico si alza uno SCHERMO con
+-- la pubblicita' di un "SUPER COSO!" che saltella e il conto "3... 2... 1...". La freccina del mouse clicca il
+-- tasto "SALTA >>"... ma il Super Coso lo prende alla lettera: "SALTO!", schizza fuori dallo schermo e gli salta
+-- addosso due volte (ogni salto ha il suo cerchio), mentre lo schermo resta spento.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local BLACK = Color3.fromRGB(25, 25, 30)

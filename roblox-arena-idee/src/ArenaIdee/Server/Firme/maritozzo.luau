@@ -1,7 +1,7 @@
 -- MARITOZZO (stella K, throw): la brioche piena di panna in faccia resta. In piu' davanti a te si posa un
--- MARITOZZO gigante: il cappello di pan dolce si apre e la panna montata si alza da sola, gonfia come una
--- nuvoletta. Vola sopra il nemico e "PIOVE PANNA!": tre goccioloni, ognuno col suo cerchio. Poi la nuvola si
--- strizza tutta e lascia cadere l'ultimo ciuffo enorme: "SPLAF!". La brioche vuota sospira: "TUTTA FINITA...".
+-- MARITOZZO gigante: il coperchio di pan dolce si apre e la panna montata si alza come una nuvoletta, vola
+-- sopra il nemico e "PIOVE PANNA!": tre goccioloni, ognuno col suo cerchio. Poi la nuvola si strizza e
+-- lascia cadere l'ultimo ciuffo enorme: "SPLAF!". La brioche vuota sospira: "TUTTA FINITA...".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local BUN = Color3.fromRGB(215, 160, 90)

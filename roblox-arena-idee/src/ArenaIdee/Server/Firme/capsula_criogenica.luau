@@ -1,8 +1,7 @@
--- CAPSULA CRIOGENICA (stella L, trap): le trappole che ibernano restano. In piu' accanto a te si posa una
--- capsula d'argento sdraiata col vetro aperto: "IN PISTA!". Parte come un bob su una scia di brina e
--- attraversa il nemico (la scia e il cerchio sono l'avviso), gli fa un giro di pista tutto attorno lasciando
--- un anello gelato, poi punta dritta su di lui e inchioda di traverso come un pattinatore, "SKRRRR!":
--- l'onda di polvere di brina lo investe e lo lascia surgelato: "SPRUZZO DI BRINA!".
+-- CAPSULA CRIOGENICA (stella L, trap): le trappole che ibernano restano. In piu' una capsula d'argento parte
+-- come un bob su una scia di brina e attraversa il nemico (scia e cerchio avvisano), gli fa un giro di pista
+-- attorno, poi punta dritta su di lui e inchioda di traverso come un pattinatore, "SKRRRR!": l'onda di
+-- polvere di brina lo investe e lo surgela: "SPRUZZO DI BRINA!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local SILVER = Color3.fromRGB(200, 210, 225)

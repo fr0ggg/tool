@@ -1,9 +1,7 @@
--- BERRETTO DA NOTTE (stella Q, throw): lanci il berretto e chi lo prende in testa si addormenta, come
--- sempre. In piu' a TE spunta in testa un berretto da notte gigante a righe, e il suo pompon si accende come
--- la lampada-proiettore della cameretta: un raggio morbido arriva al nemico (il cerchio e' l'avviso), lo fa
--- ciondolare lento e gli proietta sopra una nuvoletta con lo steccato. Le pecorelle saltano e si contano,
--- "UNA... DUE...". Al "TRE..." arriva un pecorone che non ce la fa: sbatte sullo steccato e gli rotola
--- addosso, "BEEE!", poi si scusa: "HO SBAGLIATO SALTO!".
+-- BERRETTO DA NOTTE (stella Q, throw): lanci il berretto che fa addormentare, come sempre. In piu' a TE spunta
+-- in testa un berretto gigante col pompon che si accende come la lampada-proiettore della cameretta: il raggio
+-- arriva al nemico (il cerchio avvisa), lo fa ciondolare e gli proietta sopra lo steccato con le pecorelle,
+-- "UNA... DUE...". Al "TRE..." un pecorone sbatte sullo steccato e gli rotola addosso: "BEEE!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local NIGHT = Color3.fromRGB(40, 50, 120)

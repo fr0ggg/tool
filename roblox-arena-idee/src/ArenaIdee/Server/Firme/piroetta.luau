@@ -1,8 +1,7 @@
 -- PIROETTA (stella R, melee): la giravolta normale che solleva chi ti sta attorno resta. Al primo colpo e poi
--- ogni tre, una punta di pattino luccicante ti parte dal piede, arriva dal nemico con un salto e gli disegna
--- attorno un grande OTTO di ghiaccio, un anello per lato (chi pesta la riga mentre si disegna scivola). Lui
--- resta proprio sull'incrocio (il cerchio e' l'avviso): quando l'otto si chiude il ghiaccio brilla e lo
--- spara via di lato tutto confuso, come un pattinatore che sbaglia la curva: "FIGURA OTTO!".
+-- ogni tre, una punta di pattino luccicante salta dal nemico e gli disegna attorno un grande OTTO di ghiaccio
+-- (chi pesta la riga scivola). Lui resta sull'incrocio (il cerchio avvisa): quando l'otto si chiude il
+-- ghiaccio brilla e lo spara via di lato tutto confuso: "FIGURA OTTO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local PINK = Color3.fromRGB(255, 120, 190)
