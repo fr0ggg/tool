@@ -30,13 +30,13 @@ return function(G, S)
 		local side = Vector3.new(-d.Z, 0, d.X)
 		local Q = S.ground(P + side * 5) + UP * 2.4
 		local L = 2.9
-		-- la fetta in piedi: carne fuori, anello d'osso, midollo al centro (asse verso il nemico)
-		local face = CFrame.lookAt(Q, Q - side) * CFrame.Angles(0, math.pi / 2, 0)
+		-- la fetta in piedi: carne fuori, anello d'osso, midollo al centro (la faccia tonda guarda verso di te)
+		local face = CFrame.lookAt(Q, Q + d) * CFrame.Angles(0, math.pi / 2, 0)
 		local meat = S.part({ shape = "Cylinder", size = Vector3.new(1.2, 4.6, 4.6), color = cM, life = L, cf = face })
 		local ring = S.part({ shape = "Cylinder", size = Vector3.new(1.3, 2.4, 2.4), color = cB, life = L, cf = face })
 		local marrow = S.part({ shape = "Ball", size = Vector3.new(1.5, 1.5, 1.5), color = c, life = L, cf = face })
 		S.anim(0.5, function(a)
-			local f = face * CFrame.Angles(math.sin(a * 40) * 0.08, 0, 0)
+			local f = face * CFrame.Angles(0, 0, math.sin(a * 40) * 0.08)
 			meat.CFrame = f
 			ring.CFrame = f
 			marrow.CFrame = f * CFrame.new(math.sin(a * 50) * 0.15, 0, 0)
@@ -44,11 +44,10 @@ return function(G, S)
 		S.say(Q + UP * 3.5, "BLUB... BLUB...", cM, 0.6)
 		-- il midollo-pallina: tre salti, ognuno col suo cerchio
 		local hops = {
-			{ 0, "PLOP!", 5, { knock = 4, fx = item.fx, bag = bag } },
-			{ 0.7, "BOING!", 4, { knock = 4, up = 10, fx = item.fx, bag = bag } },
-			{ 1.4, "SPLAT!", 7, { knock = 10, slow = 1.5, fx = item.fx, bag = bag } },
+			{ 0, "PLOP!", 5, 4, 0, nil },
+			{ 0.7, "BOING!", 4, 4, 10, nil },
+			{ 1.4, "SPLAT!", 7, 10, 0, 1.5 },
 		}
-		local from = Q
 		for i = 1, #hops do
 			local h = hops[i]
 			G.after(h[1], function()
@@ -70,7 +69,7 @@ return function(G, S)
 							return
 						end
 						S.show("label", T + UP * 5, { tx = h[2], c = (i == 3) and HERB or c, size = 0.9 + i * 0.15 })
-						S.hit(u, T, 3, h[3] * k, h[4])
+						S.hit(u, T, 3, h[3] * k, { knock = h[4], up = h[5], slow = h[6], fx = item.fx, bag = bag })
 						if i == 3 then
 							S.show("smoke", T + UP, { c = HERB, n = 4 })
 							S.show("props", T + UP, { c = HERB, n = 8, mode = "wedge" })
