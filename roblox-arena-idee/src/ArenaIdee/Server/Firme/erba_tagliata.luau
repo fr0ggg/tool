@@ -36,7 +36,7 @@ return function(G, S)
 		for i = 1, 2 do
 			spoon[i] = {
 				stick = S.part({ shape = "Cylinder", size = Vector3.new(7, 0.5, 0.5), color = WOOD, mat = "Wood", life = L }),
-				head = S.part({ shape = "Ball", size = Vector3.new(2.2, 0.7, 1.6), color = WOOD, mat = "Wood", life = L }),
+				head = S.part({ shape = "Cylinder", size = Vector3.new(0.6, 2.2, 2.2), color = WOOD, mat = "Wood", life = L }),
 			}
 		end
 		S.loop(function()
@@ -60,7 +60,7 @@ return function(G, S)
 				local s = (i == 1) and st.s1 or st.s2
 				local h = P + side * sg * (3.2 - 2 * s) * g + UP * (1.2 + 4.5 * s)
 				local dir = (side * sg * 0.55 + UP).Unit
-				spoon[i].head.CFrame = CFrame.lookAt(h, h + d) * CFrame.Angles(0, 0, sg * 0.4)
+				spoon[i].head.CFrame = CFrame.lookAt(h, h + d) * CFrame.Angles(0, 0, math.pi / 2 + sg * 0.4)
 				spoon[i].stick.CFrame = CFrame.lookAt(h + dir * 3.8, h + dir * 8) * CFrame.Angles(0, math.pi / 2, 0)
 			end
 			return true

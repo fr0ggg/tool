@@ -13,7 +13,7 @@ return function(G, S)
 		local u = ps.unit
 		local e = u and u.alive and S.enemy(u, 55)
 		if not e then
-			return
+			return false
 		end
 		w.barraT = G.now() + 3
 		local k = S.mul(item)
@@ -101,15 +101,23 @@ return function(G, S)
 				S.fade(fill, 0.4)
 			end },
 		})
+		return true
 	end
 
 	return {
 		route = "weapon",
 		onUse = function(ps, item, w)
-			if not w or (w.n or 1) % 3 ~= 1 or G.now() < (w.barraT or 0) then
+			if not w then
 				return
 			end
-			charge(ps, item, w)
+			-- il primo colpo con un nemico a tiro, poi uno ogni 3
+			w.barraN = (w.barraN or 2) + 1
+			if w.barraN < 3 or G.now() < (w.barraT or 0) then
+				return
+			end
+			if charge(ps, item, w) then
+				w.barraN = 0
+			end
 		end,
 	}
 end

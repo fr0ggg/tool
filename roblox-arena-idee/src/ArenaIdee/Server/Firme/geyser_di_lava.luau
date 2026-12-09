@@ -77,6 +77,7 @@ return function(G, S)
 							if not (S.alive(rec) and u.alive) then
 								return
 							end
+							print("DBG geyser", (G.pos(e) - T).Magnitude, e.alive, G.pos(e).Y, T.Y)
 							S.show("label", T + UP * 9, { tx = "SCOTTA!", c = cL, size = 1 })
 							S.hit(u, T, 3.5, 5 * k, { knock = 8, up = 8, burn = 1, fx = item.fx, bag = rec })
 						end)

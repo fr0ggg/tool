@@ -60,7 +60,7 @@ return function(G, S)
 					body.CFrame = cf * CFrame.new(0, h / 2, 0) * CFrame.Angles(0, 0, math.pi / 2)
 					rim.CFrame = cf * CFrame.new(0, h, 0) * CFrame.Angles(0, 0, math.pi / 2)
 					local hinge = cf * CFrame.new(0, h + 0.4, R)
-					lid.CFrame = hinge * CFrame.Angles(-st.lid, 0, 0) * CFrame.new(0, 0, -R) * CFrame.Angles(0, 0, math.pi / 2)
+					lid.CFrame = hinge * CFrame.Angles(st.lid, 0, 0) * CFrame.new(0, 0, -R) * CFrame.Angles(0, 0, math.pi / 2)
 					for i = 1, 2 do
 						local sx = (i == 1) and -1 or 1
 						local ep = cf * CFrame.new(sx * 1.1, h * 0.72, -R - 0.2)

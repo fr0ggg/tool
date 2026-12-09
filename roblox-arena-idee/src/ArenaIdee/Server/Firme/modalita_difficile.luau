@@ -19,15 +19,12 @@ return function(G, S)
 			return
 		end
 		local e = S.enemy(u, 50)
-		if not e then
-			return
-		end
 		local k = S.mul(item)
 		local bag = { item = item }
 		local cD = item.colors[1] or DARK
 		local c = G.fxColor(item.fx, Color3.fromRGB(255, 50, 40))
 		local L = 3
-		local P = S.ground(G.pos(e))
+		local P = S.ground(e and G.pos(e) or S.front(u, 14))
 		local d = G.flatDir(G.pos(u), P)
 		if d.Magnitude < 0.1 then
 			d = Vector3.new(0, 0, -1)

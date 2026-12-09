@@ -14,7 +14,7 @@ return function(G, S)
 		local u = ps.unit
 		local e = u and u.alive and S.enemy(u, 34)
 		if not e then
-			return
+			return false
 		end
 		w.pixT = G.now() + 3
 		local k = S.mul(item)
@@ -79,15 +79,23 @@ return function(G, S)
 				end
 			end
 		end, "spada_pixel fine")
+		return true
 	end
 
 	return {
 		route = "weapon",
 		onUse = function(ps, item, w)
-			if not w or (w.n or 1) % 4 ~= 1 or G.now() < (w.pixT or 0) then
+			if not w then
 				return
 			end
-			chop(ps, item, w)
+			-- il primo colpo con un nemico a tiro, poi uno ogni 4
+			w.pixN = (w.pixN or 3) + 1
+			if w.pixN < 4 or G.now() < (w.pixT or 0) then
+				return
+			end
+			if chop(ps, item, w) then
+				w.pixN = 0
+			end
 		end,
 	}
 end
