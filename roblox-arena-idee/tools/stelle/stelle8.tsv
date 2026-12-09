@@ -1,0 +1,201 @@
+tier	id	nome	k	idea
+J	legionario	legionario	shield	-
+J	maggiordomo	maggiordomo	shield	-
+J	domatore	domatore	melee	-
+J	mangiafuoco	mangiafuoco	shoot	-
+J	giullare	giullare	strike	-
+J	ipnotizzatore	ipnotizzatore	beam	-
+J	stuntman	stuntman	mount	-
+J	pizzicotto	pizzicotto	melee	-
+J	schiocco_dita	schiocco di dita	strike	-
+J	sbadiglio	sbadiglio	aura	-
+J	singhiozzo	singhiozzo	move	-
+J	pugno_a_razzo	pugno a razzo	shoot	-
+J	riavvolgere	riavvolgere	buff	-
+J	kusarigama	kusarigama	melee	-
+J	lancia_da_torneo	lancia da torneo	melee	-
+J	archibugio_a_tromba	archibugio a tromba	shoot	-
+J	fucile_tranquillante	fucile tranquillante	shoot	-
+J	sparadardi	sparadardi	shoot	-
+J	brocchiero	brocchiero	shield	-
+J	pavese	pavese	shield	-
+J	montone	montone	summon	-
+J	canocchia	canocchia	melee	-
+J	orrore_abissale	orrore abissale	summon	-
+J	mano_tomba	mano dalla tomba	trap	-
+J	bacchetta_ossa	bacchetta d'osso	shoot	-
+J	bastone_cristallo	bastone di cristallo	beam	-
+J	bastone_natura	bastone del druido	strike	-
+J	sortilegio	sortilegio	strike	-
+J	incantesimo_cura	incantesimo di cura	aura	-
+J	risucchio_anime	risucchio d'anima	beam	-
+J	teletrasporto_magico	incantesimo di teletrasporto	move	-
+J	egida	egida	shield	-
+J	forma_di_fuoco	forma di fiamma	transform	-
+J	ambrosia	ambrosia	buff	-
+J	canile	canile	summon	-
+J	ufficio	ufficio	aura	-
+J	farmacia	farmacia	buff	-
+J	distributore_benzina	distributore di benzina	bomb	-
+J	terme	terme	buff	-
+J	tribunale	tribunale	strike	-
+J	bagno_chimico	bagno chimico	trap	-
+J	torre_guardia	torre di guardia	build	-
+J	serbatoio	serbatoio	uproot	-
+J	traliccio	traliccio	beam	-
+J	reggia	reggia	summon	-
+J	arena	arena	build	-
+J	mausoleo	mausoleo	summon	-
+J	obelisco	obelisco	strike	-
+J	ponte_levatoio	ponte levatoio	strike	-
+J	tunnel	tunnel	move	-
+J	pozzo_petrolio	pozzo di petrolio	strike	-
+J	bilico	altalena a bilico	trap	-
+J	palco	palco	force	-
+J	cassetta_posta	cassetta della posta	shoot	-
+J	parchimetro	parchimetro	shoot	-
+J	cartellone	cartellone	strike	-
+J	edicola	edicola	throw	-
+J	utilitaria	utilitaria	mount	-
+J	macchinina	macchinina	throw	-
+J	cabriolet	cabriolet	mount	-
+J	hot_rod	hot rod	mount	-
+J	furgone_portavalori	furgone portavalori	mount	-
+J	autocisterna	autocisterna	bomb	-
+J	treno_alta_velocita	treno ad alta velocita	mount	-
+J	bmx	bmx	move	-
+J	moto_da_cross	moto da cross	mount	-
+J	passeggino	passeggino	throw	-
+J	carro_coperto	carro coperto	build	-
+J	biga	biga	mount	-
+J	bob	bob	mount	-
+J	gommone	gommone	throw	-
+J	nave_da_crociera	nave da crociera	strike	-
+J	batiscafo	batiscafo	shield	-
+J	peschereccio	peschereccio	trap	-
+J	aliante	aliante	move	-
+J	idrovolante	idrovolante	strike	-
+J	albero_secco	albero secco	build	-
+J	loto	loto	shield	-
+J	rampicante	rampicante	trap	-
+J	rovo	rovo	aura	-
+J	radice	radice	strike	-
+J	seme	seme	trap	-
+J	foglia	foglia	shoot	-
+J	polline	polline	aura	-
+J	muschio	muschio	buff	-
+J	fungo_luminoso	fungo luminoso	build	-
+J	funghetto_ambulante	funghetto ambulante	summon	-
+J	spore	spore	aura	-
+J	ciottolo	ciottolo	shoot	-
+J	granito	granito	transform	-
+J	carbone	carbone	trap	-
+J	zolfo	zolfo	bomb	-
+J	smottamento	smottamento	strike	-
+J	argilla	argilla	summon	-
+J	cratere	cratere	strike	-
+J	rupe	rupe	strike	-
+J	fiume	fiume	force	-
+J	sorgente	sorgente	aura	-
+J	vapore	vapore	beam	-
+J	nuvoletta_vivente	nuvoletta vivente	summon	-
+J	fiammella	fiammella	transform	-
+J	fumo	fumo	bomb	-
+J	luna_rossa	luna rossa	buff	-
+J	costellazione	costellazione	strike	-
+J	giove	giove	force	-
+J	buco_bianco	buco bianco	force	-
+J	tramonto	tramonto	move	-
+J	primavera	primavera	summon	-
+J	estate	estate	aura	-
+J	autunno	autunno	force	-
+J	lime	lime	throw	-
+J	pesca	pesca	buff	-
+J	prugna	prugna	buff	-
+J	noce	noce	throw	-
+J	oliva	oliva	shoot	-
+J	tartufo	tartufo	summon	-
+J	habanero	habanero	bomb	-
+J	porro	porro	melee	-
+J	sedano	sedano	melee	-
+J	spinaci	spinaci	buff	-
+J	fagioli	fagioli	move	-
+J	piselli	piselli	shoot	-
+J	focaccia	focaccia	shield	-
+J	piadina	piadina	throw	-
+J	gorgonzola	gorgonzola	aura	-
+J	prosciutto	prosciutto	melee	-
+J	baccala	baccalà	melee	-
+J	sardine	sardina	summon	-
+J	toast	toast	shoot	-
+J	biscotto_fortuna	biscotto della fortuna	throw	-
+J	cioccolatino	cioccolatino	throw	-
+J	creme_caramel	crème caramel	summon	-
+J	farina	farina	bomb	-
+J	zolletta_zucchero	zolletta di zucchero	mount	-
+J	lievito	lievito	buff	-
+J	burro	burro	move	-
+J	senape	senape	shoot	-
+J	camomilla	camomilla	aura	-
+J	sedia_da_ufficio	sedia da ufficio	mount	-
+J	sdraio	sdraio	trap	-
+J	scrivania	scrivania	build	-
+J	tavolo_da_picnic	tavolo da picnic	build	-
+J	culla	culla	aura	-
+J	divano_letto	divano letto	build	-
+J	poltrona	poltrona	buff	-
+J	armadietto	armadietto	build	-
+J	libreria	libreria	strike	-
+J	zerbino	zerbino	trap	-
+J	gruccia	gruccia	throw	-
+J	cassapanca	cassapanca	trap	-
+J	candelabro	candelabro	shoot	-
+J	orologio_a_pendolo	orologio a pendolo	melee	-
+J	quadro_appeso	quadro	throw	-
+J	tapparella	tapparella	strike	-
+J	sbattitore	sbattitore	melee	-
+J	bollitore	bollitore	strike	-
+J	friggitrice	friggitrice	shoot	-
+J	mestolo	mestolo	shoot	-
+J	macinapepe	macinapepe	shoot	-
+J	presina	presina	melee	-
+J	lavandino	lavandino	shoot	-
+J	scopino	scopino	melee	-
+J	bagnoschiuma	bagnoschiuma	aura	-
+J	piastra_per_capelli	piastra per capelli	melee	-
+J	profumo	profumo	aura	-
+J	lucidatrice	lucidatrice	mount	-
+J	piumino	piumino	aura	-
+J	asciugatrice	asciugatrice	force	-
+J	detersivo	detersivo	shoot	-
+J	pattumiera	pattumiera	summon	-
+J	insetticida	insetticida	aura	-
+J	telefono_fisso	telefono fisso	summon	-
+J	controller	controller	buff	-
+J	radio	radio	buff	-
+J	stampante	stampante	shoot	-
+J	macchina_da_cucire	macchina da cucire	shoot	-
+J	condizionatore	condizionatore	aura	-
+J	termosifone	termosifone	build	-
+J	stufa	stufa	aura	-
+J	decespugliatore	decespugliatore	melee	-
+J	irrigatore	irrigatore	build	-
+J	piscinetta	piscina gonfiabile	trap	-
+J	pinze	pinza	melee	-
+J	fiammifero	fiammifero	throw	-
+J	puntina	puntina	trap	-
+J	astuccio	astuccio	shoot	-
+J	enciclopedia	enciclopedia	strike	-
+J	gessetto	gessetto	throw	-
+J	lavagna	lavagna	aura	-
+J	evidenziatore	evidenziatore	beam	-
+J	tavolo	tavolo	build	-
+J	lampada	lampada	beam	-
+J	vaso	vaso	throw	-
+J	scala	scala	build	-
+J	fornello	fornello	strike	-
+J	cucchiaio	cucchiaio	shoot	-
+J	asciugamano	asciugamano	melee	-
+J	secchio	secchio	strike	-
+J	corda	corda	move	-
+J	sega	sega	melee	-
