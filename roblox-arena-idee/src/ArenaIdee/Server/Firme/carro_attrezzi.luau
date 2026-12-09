@@ -13,8 +13,7 @@ return function(G, S)
 		custom = function(rec, spot, dir)
 			local u = S.owner(rec)
 			local item = rec.item
-			rec.life = 5
-			rec.expires = G.now() + 5
+			rec.life, rec.expires = 5, G.now() + 5
 			if not (u and u.alive and u.root) then
 				return
 			end
@@ -48,7 +47,7 @@ return function(G, S)
 					S.warn(at, 4, 1.1, RED)
 					-- il carro arriva di lato e si ferma
 					truck = S.model(item, { height = 6 })
-					rec.truck = truck
+					S.remove(truck, 4) -- sparisce da solo anche se l'idea finisce prima
 					local park = at - side * 9
 					S.anim(0.6, function(a)
 						if truck.Parent then
@@ -95,15 +94,14 @@ return function(G, S)
 						return
 					end
 					if (S.ground(G.pos(e)) - at).Magnitude > 5 then
-						S.say(truck, "SCAPPATO!", c, 0.8)
-						return
+						return S.say(truck, "SCAPPATO!", c, 0.8)
 					end
 					hooked = true
 					S.show("label", at + UP * 6, { tx = "AGGANCIATO!", c = c })
 					S.hitOne(u, e, 6 * k, { knock = 0, up = 20, stun = 1.2, fx = item.fx, bag = rec })
 				end },
 				{ 1.7, function()
-					if ok() and hooked then
+					if ok() and hooked then -- trascinato verso di te, poi l'avviso dove cadra'
 						G.knock(e, G.flatDir(G.pos(e), G.pos(u)) * 30 + UP * 18)
 						S.warn(S.ground(G.pos(e)), 4, 0.7, fxc)
 					end
@@ -125,11 +123,6 @@ return function(G, S)
 					end
 				end },
 			})
-		end,
-		onEnd = function(rec)
-			if rec.truck and rec.truck.Parent then
-				S.remove(rec.truck)
-			end
 		end,
 	}
 end
