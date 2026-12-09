@@ -36,7 +36,7 @@ return function(G, S)
 		end
 		local cur = here
 		for i = 1, N do
-			G.after(0.1 + (i - 1) * 0.25, function()
+			G.after(0.05 + (i - 1) * 0.24, function()
 				if not (lamb.Parent and u.alive) then
 					return
 				end
@@ -55,13 +55,13 @@ return function(G, S)
 				cur = to
 			end, "agnello saltello")
 		end
-		G.after(1.0, function()
+		G.after(0.85, function()
 			if u.alive then
-				S.warn(P, R, 0.8, c)
-				S.show("ring", P + UP * 0.3, { c = c, r = R, dur = 0.8 })
+				S.warn(P, R, 0.75, c)
+				S.show("ring", P + UP * 0.3, { c = c, r = R, dur = 0.75 })
 			end
 		end, "agnello avviso")
-		G.after(1.8, function()
+		G.after(1.6, function()
 			if not u.alive then
 				return
 			end
@@ -81,16 +81,16 @@ return function(G, S)
 			for i = 1, #list do
 				S.status(list[i].u, "charm", 1.4, 1, u)
 			end
-			S.warn(P, 2.5, 0.55, WHITE)
+			S.warn(P, 3, 0.55, WHITE)
 		end, "agnello fiori")
-		G.after(2.35, function()
+		G.after(2.1, function()
 			if not (u.alive and lamb.Parent) then
 				return
 			end
-			S.fly(lamb, cur, P, 0.25, 3, function()
+			S.fly(lamb, cur, P, 0.22, 3, function()
 				S.show("label", P + UP * 5, { tx = "SMACK!", c = PINK, size = 1.2 })
 				S.show("confetti", P + UP * 2, { c = PINK, c2 = WHITE, n = 12 })
-				S.hit(u, P, 2.5, 4 * k, { knock = 25, up = 12, fx = item.fx, bag = bag })
+				S.hit(u, P, 3, 4 * k, { knock = 25, up = 12, fx = item.fx, bag = bag })
 				S.fade(lamb, 0.6)
 				for i = 1, #flowers do
 					S.fade(flowers[i][1], 0.5)

@@ -47,10 +47,10 @@ return function(G, S)
 				end
 				local e = S.enemy(u, 50)
 				local goal = st.p
-				S.show("meter", pot, { tx = "PRESSIONE", c = c, dur = 1.4 })
+				S.show("meter", pot, { tx = "PRESSIONE", c = c, dur = 1 })
 				-- tre saltelli verso il nemico, uno per sbuffo: ogni salto ricalcola dove sta
 				for n = 1, 3 do
-					G.after((n - 1) * 0.42, function()
+					G.after((n - 1) * 0.3, function()
 						if not (S.alive(rec) and pot.Parent) then
 							return
 						end
@@ -63,22 +63,22 @@ return function(G, S)
 						st.buzz = n * 0.5
 						S.say(pot, "PSST!", STEAM, 0.35)
 						S.show("smoke", st.p + UP * (Hp + 1), { c = STEAM, n = 2 })
-						S.anim(0.3, function(a)
+						S.anim(0.25, function(a)
 							st.p = a0:Lerp(a1, a) + UP * (2.2 * 4 * a * (1 - a))
 						end)
 					end, "pentola")
 				end
 				local R = 6.5 * sz
 				S.seq({
-					{ 1.3, function()
+					{ 0.95, function()
 						if not S.alive(rec) then
 							return
 						end
 						st.buzz = 3
 						S.say(pot, "FIIIIII!", STEAM, 0.8)
-						S.warn(goal, R, 0.8, c)
+						S.warn(goal, R, 0.6, c)
 					end },
-					{ 2.1, function()
+					{ 1.55, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -94,7 +94,7 @@ return function(G, S)
 						S.show("shake", goal, { r = 24, size = 0.8 })
 					end },
 					-- il coperchio ricade sulla testa del nemico
-					{ 2.45, function()
+					{ 1.85, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end

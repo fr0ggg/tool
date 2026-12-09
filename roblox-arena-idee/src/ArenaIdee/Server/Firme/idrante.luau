@@ -62,6 +62,7 @@ return function(G, S)
 			local E = H + dd * len
 			S.part({ size = Vector3.new(2.6, 0.1, len), color = c, neon = true, transp = 0.5, life = t,
 				cf = S.face(H + dd * (len / 2) + UP * 0.1, dd) })
+			S.warn(E, 2.5, t, c)
 			S.anim(t * 0.8, function(a)
 				st.lift = S.ease.out(a)
 				st.E = st.E:Lerp(E, a)

@@ -23,7 +23,7 @@ return function(G, S)
 		local L = 16
 		local a0, a1 = O + d * 2, O + d * (2 + L)
 		S.say(model, "AAAAAH...", c, 0.8)
-		S.pose(model, "Head", CFrame.Angles(math.rad(-35), 0, 0), 0.4)
+		S.pose(model, "Head", CFrame.Angles(math.rad(35), 0, 0), 0.4)
 		S.pose(model, "Jaw", CFrame.Angles(math.rad(65), 0, 0), 0.4)
 		for i = 1, 4 do
 			S.warn(a0 + d * (L * (i - 0.5) / 4), 2.6, 0.85, c)
@@ -35,7 +35,7 @@ return function(G, S)
 				if not (me.alive and S.alive(rec) and model.Parent) then
 					return
 				end
-				S.pose(model, "Head", CFrame.Angles(math.rad(30), 0, 0), 0.08)
+				S.pose(model, "Head", CFrame.Angles(math.rad(-30), 0, 0), 0.08)
 				S.pose(model, "Jaw", CFrame.new(), 0.08)
 				S.show("label", a0 + d * 4 + UP * 6, { tx = "CIAC!", c = c, size = 1.3 })
 				S.fx("quake", { pos = a0 + d * 3, r = 5 })
