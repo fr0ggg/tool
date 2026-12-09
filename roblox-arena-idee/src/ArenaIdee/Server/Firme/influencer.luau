@@ -23,8 +23,8 @@ return function(G, S)
 		for _, me in ipairs(rec.units) do
 			if me.alive and #fans < 6 then
 				fans[#fans + 1] = me
-				S.hold(me, 3.6)
-				phones[#fans] = S.part({ size = Vector3.new(0.5, 0.9, 0.1), color = PHONE, life = 3.6 })
+				S.hold(me, 2.9)
+				phones[#fans] = S.part({ size = Vector3.new(0.5, 0.9, 0.1), color = PHONE, life = 3 })
 			end
 		end
 		S.loop(function(dt, t)
@@ -37,7 +37,7 @@ return function(G, S)
 				phone.CFrame = CFrame.lookAt(u.root.Position + look * 1.4 + UP * 1.6, u.root.Position + UP * 1.6)
 			end
 			if center then
-				if tgt and tgt.alive and t < 3 then
+				if tgt and tgt.alive and t < 2.5 then
 					-- il cerchio di fan insegue piano il bersaglio: scappando si esce
 					local tp = S.ground(G.pos(tgt))
 					local d = tp - center
@@ -57,8 +57,8 @@ return function(G, S)
 					end
 				end
 			end
-			return t < 3.6
-		end, 4)
+			return t < 2.9
+		end, 3.2)
 		S.seq({
 			-- i fan arrivano attorno al bersaglio (cerchio d'avviso)
 			{ 0.3, function()
@@ -90,8 +90,8 @@ return function(G, S)
 			end },
 		})
 		-- chi resta nel cerchio di fan rallenta
-		for n = 1, 4 do
-			G.after(1.4 + n * 0.45, function()
+		for n = 1, 3 do
+			G.after(1.3 + n * 0.35, function()
 				if not (u.alive and center and S.alive(rec)) then
 					return
 				end
@@ -102,12 +102,12 @@ return function(G, S)
 			end, "selfie")
 		end
 		-- gran finale: pioggia di cuori (avviso 0,6 s)
-		G.after(2.6, function()
+		G.after(2, function()
 			if u.alive and center and S.alive(rec) then
 				S.warn(center, 4.5, 0.6, PINK)
 			end
 		end, "cuori")
-		G.after(3.2, function()
+		G.after(2.6, function()
 			if not (u.alive and center and S.alive(rec)) then
 				return
 			end

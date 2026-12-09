@@ -1,8 +1,8 @@
 -- WORMHOLE (stella E, movimento): sotto i tuoi piedi si apre un buco viola che gira e un secondo buco
--- si apre davanti al nemico (si vedono entrambi, col cerchio di risucchio attorno all'uscita). Sprofondi
--- nel primo e risbuchi dal secondo con un risucchio: chi e' vicino all'uscita viene tirato verso il
--- centro... "SLURP!": chi ci finisce dentro fa il viaggio AL CONTRARIO e viene sputato fuori dal primo
--- buco, lontano, a gambe all'aria e confuso ("PLOP!"). Poi i due buchi si richiudono.
+-- si apre sotto il nemico, con due cerchi attorno: il buco d'uscita comincia a risucchiare verso il
+-- centro chi c'e' vicino... "SLURP!": SCAMBIO DI POSTO. Chi era al centro fa il viaggio al contrario e
+-- viene sputato fuori dal tuo buco, lontano, a gambe all'aria e confuso ("PLOP!"), mentre tu sbuchi
+-- dall'uscita; chi era solo vicino viene sbalzato via. Poi i due buchi si richiudono.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local PURPLE = Color3.fromRGB(150, 60, 230)

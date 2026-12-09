@@ -16,7 +16,7 @@ return function(G, S)
 		local k = S.mul(item)
 		local bag = { item = item }
 		local c = G.fxColor(item.fx, GREEN)
-		local R0 = 11 * math.clamp(item.size or 1, 0.8, 1.5)
+		local R0 = 13 * math.clamp(item.size or 1, 1, 1.4)
 		-- lo spicchio davanti alla bocca, morso in tre colpi
 		local clove = S.part({ shape = "Ball", size = Vector3.new(0.9, 1.3, 0.9), color = item.colors[1] or CLOVE, life = 1.2 })
 		S.anim(0.8, function(a)
@@ -35,7 +35,7 @@ return function(G, S)
 			if not (u.alive and u.root) then
 				return
 			end
-			local R = R0 + (i - 1) * 3
+			local R = R0 + (i - 1) * 2
 			local at = S.ground(G.pos(u))
 			S.say(u.model, "HHHH...", c, 0.6)
 			S.warn(at, R, 0.6, c)
@@ -46,7 +46,6 @@ return function(G, S)
 				local p = S.ground(G.pos(u))
 				S.fx("cloud", { c = c, pos = p + UP * 2, r = R, time = 0.9 })
 				S.show("ring", p, { c = c, r = R, n = 2 })
-				local raw = G.targets(u.team, p, 40); print("DBG puff", i, R, #raw, raw[1] and raw[1].d, raw[1] and G.pos(raw[1].u).Y, p.Y)
 				local _, list = S.hit(u, p, R, 4 * k, { knock = 35, fx = item.fx, bag = bag })
 				for j = 1, #list do
 					local o = list[j].u
