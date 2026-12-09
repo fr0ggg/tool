@@ -87,11 +87,14 @@ return function(G, S)
 			if not (u.alive and cape.Parent) then
 				return
 			end
-			-- il mantello resta addosso al nemico: si mira dove si trova adesso
+			-- il mantello resta appiccicato al nemico e si gonfia sopra di lui (l'avviso e' il mantello stesso)
 			local Q = e.alive and S.ground(G.pos(e)) or P
 			local p1 = st.pos
 			S.warn(Q, 4.5, 0.7, c)
 			S.anim(0.7, function(a)
+				if e.alive then
+					Q = S.ground(G.pos(e))
+				end
 				st.bulge = a * 1.6
 				st.pos = p1:Lerp(Q + UP * 4.6, math.min(1, a * 4)) + UP * (math.sin(a * 30) * 0.15)
 			end, function()

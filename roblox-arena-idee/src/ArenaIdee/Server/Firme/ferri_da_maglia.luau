@@ -110,7 +110,9 @@ return function(G, S)
 				end)
 			end },
 			{ 2.4, function()
-				S.show("label", G.pos(u) + UP * 5, { tx = "SCIARPINA PRONTA!", c = c2, size = 0.7 })
+				if u.alive and u.root then
+					S.show("label", u.root.Position + UP * 4, { tx = "SCIARPINA PRONTA!", c = c2, size = 0.7 })
+				end
 				S.fade(n1, 0.3)
 				S.fade(n2, 0.3)
 				S.fade(s1, 0.3)

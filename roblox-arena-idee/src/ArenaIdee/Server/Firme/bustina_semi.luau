@@ -109,7 +109,7 @@ return function(G, S)
 						S.say(P + UP * 5, "TUTTO QUI?", cL, 0.6)
 						S.hit(u, P, 2.6, 3 * k, { knock = 1, slow = 1, fx = item.fx, bag = rec })
 					end },
-					{ 1.3, function()
+					{ 1.3, function() print("DBG1.3", rec.alive, u.alive)
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -117,7 +117,7 @@ return function(G, S)
 						S.shake(P, 0.5)
 						S.show("smoke", P, { c = SEED, n = 6 })
 					end },
-					{ 2.1, function()
+					{ 2.1, function() print("DBG2.1", rec.alive, u.alive, G.now() < rec.expires)
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
