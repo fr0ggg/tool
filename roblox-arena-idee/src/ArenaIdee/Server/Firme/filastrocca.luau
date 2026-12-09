@@ -8,12 +8,10 @@ return function(G, S)
 	local SYL = { "AM", "BA", "RA", "BA'", "CIC", "CI", "COC", "CO'!" }
 
 	local function conta(me, t, rec)
-		G.report("DBG try", tostring(t and t.alive) .. tostring(me.model and me.model.Parent ~= nil) .. tostring(S.alive(rec)))
 		if G.now() < (rec.contaBusy or 0) or not (me.model and me.model.Parent and t and t.alive and S.alive(rec)) then
 			return false
 		end
 		rec.contaBusy = G.now() + 3.2
-		G.report("DBG conta", tostring(G.now()))
 		local item = rec.item
 		local k = S.mul(item)
 		local c = G.fxColor(item.fx, item.colors[2] or CREAM)
@@ -31,10 +29,16 @@ return function(G, S)
 		S.warn(P, R + 1.2, 2.1, c)
 		S.say(me.model, "FACCIAMO LA CONTA!", c, 0.7)
 		local last = spots[1]
+		local F = P
 		for n = 1, #SYL do
 			G.after(0.15 + (n - 1) * 0.25, function()
 				if not (S.alive(rec) and bulb.Parent) then
 					return
+				end
+				-- l'ultima sillaba: la lucina salta dove il nemico e' adesso (e li' resta l'avviso)
+				if n == #SYL and t.alive then
+					F = S.ground(G.pos(t))
+					spots[5] = F
 				end
 				local to = (n == #SYL) and spots[5] or spots[(n % 4) + 1]
 				S.fly(bulb, last + UP, to + UP, 0.2, 1.8)
@@ -51,7 +55,7 @@ return function(G, S)
 					S.say(who.model, SYL[n], c, 0.3)
 				end
 				if n == #SYL then
-					S.warn(P, 3.5, 0.55, c)
+					S.warn(F, 3.8, 0.55, c)
 				end
 			end, "filastrocca")
 		end
@@ -60,19 +64,18 @@ return function(G, S)
 				S.fade(pads[i], 0.3)
 			end
 			S.fade(bulb, 0.3)
-			G.report("DBG fine", tostring(S.alive(rec)) .. tostring(me.alive))
 			if not (S.alive(rec) and me.alive) then
 				return
 			end
-			S.show("label", P + UP * 6, { tx = "TOCCA A TE!", c = c, size = 1.2 })
+			S.show("label", F + UP * 6, { tx = "TOCCA A TE!", c = c, size = 1.2 })
 			for i = 1, #rec.units do
 				local o = rec.units[i]
 				if o.alive and o.root then
-					S.fx("line", { c = c, from = o.root.Position, to = P + UP, w = 0.4 })
+					S.fx("line", { c = c, from = o.root.Position, to = F + UP, w = 0.4 })
 				end
 			end
-			S.show("glyphs", P + UP * 2, { tx = "♪♫♪", c = c, n = 12, mode = "burst", dur = 0.8 })
-			S.hit(me, P, 3.5, 9 * k, { knock = 14, up = 10, fx = item.fx, bag = rec })
+			S.show("glyphs", F + UP * 2, { tx = "♪♫♪", c = c, n = 12, mode = "burst", dur = 0.8 })
+			S.hit(me, F, 3.8, 9 * k, { knock = 14, up = 10, fx = item.fx, bag = rec })
 		end, "filastrocca")
 		return true
 	end
