@@ -72,7 +72,7 @@ return function(G, S)
 				local side = Vector3.new(-d.Z, 0, d.X)
 				for j = 0, 2 do
 					local q = b[first + j]
-					local spot = S.ground(T + side * (j - 1) * 2.4)
+					local spot = S.ground(T + side * (j - 1) * 1.7)
 					if q.p.Parent then
 						q.free = false
 						S.warn(spot, 2.4, 0.6, c)

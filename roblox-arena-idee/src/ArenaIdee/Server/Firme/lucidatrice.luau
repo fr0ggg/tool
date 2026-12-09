@@ -16,7 +16,7 @@ return function(G, S)
 		local k = S.mul(item)
 		local c = G.fxColor(item.fx, item.colors[1] or Color3.fromRGB(220, 50, 50))
 		me.filo = true
-		S.hold(me, 3.3)
+		S.hold(me, 2.8)
 		local P = S.ground(G.pos(t))
 		local O = S.ground(me.pos)
 		local d = G.flatDir(O, P)
@@ -54,7 +54,7 @@ return function(G, S)
 		S.anim(0.4, function(a)
 			st.rate = 6 + a * 30
 		end)
-		S.warn(P, R + 1, 1.9, c)
+		S.warn(P, R + 1, 1.5, c)
 		S.seq({
 			-- il giro attorno al nemico, srotolando il filo
 			{ 0.4, function()
@@ -62,7 +62,7 @@ return function(G, S)
 					return
 				end
 				S.say(model, "GIRA GIRA!", SHINE, 0.6)
-				S.anim(1, function(a)
+				S.anim(0.8, function(a)
 					if not me.alive then
 						return
 					end
@@ -73,7 +73,7 @@ return function(G, S)
 				end)
 			end },
 			-- il cappio si stringe
-			{ 1.9, function()
+			{ 1.5, function()
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
@@ -86,10 +86,10 @@ return function(G, S)
 				for i = 1, #list do
 					S.status(list[i].u, "glue", 1.2, 1, me)
 				end
-				S.warn(P, 3, 0.75, c)
+				S.warn(P, 3, 0.65, c)
 			end },
 			-- scappa via e il filo tira
-			{ 2.65, function()
+			{ 2.15, function()
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
@@ -108,7 +108,7 @@ return function(G, S)
 				end
 				st.n = 0
 			end },
-			{ 3.0, function()
+			{ 2.6, function()
 				S.fade(pad, 0.3)
 				me.filo = nil
 			end },

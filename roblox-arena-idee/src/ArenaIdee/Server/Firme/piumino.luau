@@ -47,7 +47,7 @@ return function(G, S)
 			return t < 1.8
 		end, 1.8)
 		S.say(stick, "SPOLVERO!", item.colors[1] or PINK, 0.9)
-		S.warn(P, 3.8, 0.8, DUST)
+		S.warn(P, 3.8, 0.7, DUST)
 		-- il batuffolo nasce accanto e poi rotola attraverso il nemico
 		local A = P - side * 6
 		local B = P + side * 6
@@ -70,24 +70,24 @@ return function(G, S)
 			return t < 3.4
 		end, 3.4)
 		S.seq({
-			{ 0.8, function()
+			{ 0.7, function()
 				if u.alive then
 					S.hit(u, P, 3.8, 2 * k, { knock = 0, slow = 1.5, fx = item.fx, bag = bag })
 				end
 				S.show("smoke", P + UP * 4, { c = DUST, n = 8 })
 			end },
-			{ 0.9, function()
+			{ 0.75, function()
 				S.anim(0.6, function(a)
 					bs.s = 0.5 + S.ease.back(a) * 3.5 * sz
 				end)
 				S.say(A + UP * 5, "BATUFFOLO!", DUST, 0.7)
 			end },
-			{ 1.6, function()
+			{ 1.3, function()
 				local lane = S.part({ size = Vector3.new(3.5 * sz, 0.1, 12), cf = S.face(P + UP * 0.08, side), color = DUST, neon = true, transp = 0.55, life = 0.9, shadow = false })
 				S.fade(lane, 0.85)
-				S.warn(P, 5 * sz, 1.1, c)
+				S.warn(P, 5 * sz, 1, c)
 			end },
-			{ 2.3, function()
+			{ 1.9, function()
 				local seen, last = {}, A
 				S.anim(0.35, function(a)
 					bs.pos = A:Lerp(B, a)
@@ -97,7 +97,7 @@ return function(G, S)
 					last = bs.pos
 				end)
 			end },
-			{ 2.7, function()
+			{ 2.3, function()
 				S.show("label", B + UP * 5, { tx = "PUF!", c = DUST, size = 1.4 })
 				S.show("smoke", P + UP * 2, { c = c, n = 14 })
 				S.show("flash", P, { c = DARK, r = 9 })

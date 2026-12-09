@@ -19,7 +19,7 @@ return function(G, S)
 		local cB = item.colors[2] or GREEN
 		local c = G.fxColor(item.fx, cB)
 		rec.castigo = true
-		S.hold(me, 3.4)
+		S.hold(me, 2.7)
 		local P = S.ground(G.pos(t))
 		local O = S.ground(me.pos)
 		local d = G.flatDir(O, P)
@@ -73,16 +73,16 @@ return function(G, S)
 				S.show("props", P + UP * 1.5, { mode = "cube", c = PAPER, n = 6, size = 0.4 })
 				S.hit(me, P, 3.5, 4 * k, { knock = 0, slow = 1.5, fx = item.fx, bag = rec })
 			end },
-			{ 0.9, function()
+			{ 0.75, function()
 				S.say(P + UP * 20, "IN CASTIGO!", cB, 0.9)
-				S.warn(P, 4, 0.9, c)
+				S.warn(P, 4, 0.75, c)
 			end },
-			{ 1.8, function()
+			{ 1.3, function()
 				S.anim(0.18, function(a)
 					ts.y = 14 * (1 - a * a)
 				end)
 			end },
-			{ 2.0, function()
+			{ 1.5, function()
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
@@ -90,12 +90,12 @@ return function(G, S)
 				S.show("label", P + UP * 8, { tx = "SBAM!", c = cA, size = 1.3 })
 				S.fx("thud", { pos = P, r = 4 })
 				S.hit(me, P, 4, 7 * k, { knock = 0, stun = 1.2, fx = item.fx, bag = rec })
-				S.warn(P, 4, 0.9, cA)
+				S.warn(P, 4, 0.7, cA)
 			end },
-			{ 2.35, function()
+			{ 1.8, function()
 				S.say(P + UP * 7, "TUM! TUM!", cA, 0.5)
 			end },
-			{ 2.9, function()
+			{ 2.2, function()
 				ts.wob = 0
 				S.anim(0.3, function(a)
 					ts.y = a * 9
@@ -108,7 +108,7 @@ return function(G, S)
 				S.show("label", P + UP * 6, { tx = "FUORI!", c = cB, size = 1.2 })
 				S.hit(me, P, 4, 3 * k, { knock = 15, up = 28, fx = item.fx, bag = rec })
 			end },
-			{ 3.3, function()
+			{ 2.7, function()
 				rec.castigo = nil
 			end },
 		})
