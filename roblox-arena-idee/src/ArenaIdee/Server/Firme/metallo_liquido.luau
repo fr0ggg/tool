@@ -45,7 +45,7 @@ return function(G, S)
 			return true
 		end, 2.6)
 		S.say(u.model, "PLIC! PLIC!", c, 0.6)
-		S.warn(P, 3.6, 1.45, c)
+		S.warn(P, 3.6, 1.8, c)
 		local blob = S.part({ shape = "Ball", size = Vector3.new(0.5, 0.5, 0.5), color = c, mat = "Metal", transp = 1, life = 2.6 })
 		S.seq({
 			{ 0.7, function()

@@ -14,8 +14,8 @@ return function(G, S)
 		custom = function(rec, spot, dir)
 			local u = S.owner(rec)
 			local item = rec.item
-			rec.life = 4.2
-			rec.expires = G.now() + 4.2
+			rec.life = 4.4
+			rec.expires = G.now() + 4.4
 			if not (u and u.alive and u.root) then
 				return
 			end
@@ -33,7 +33,7 @@ return function(G, S)
 					d = dir
 				end
 				local side = Vector3.new(-d.Z, 0, d.X)
-				local L = 3.9
+				local L = 4.1
 				local jet = S.part({ shape = "Cylinder", size = Vector3.new(1, 1.6, 1.6), color = cL, neon = true, transp = 0.1, life = L })
 				local cap = S.part({ shape = "Ball", size = Vector3.new(2.4, 2.4, 2.4), color = cG, neon = true, transp = 0.3, life = L })
 				local pool = S.part({ shape = "Cylinder", size = Vector3.new(0.2, 3.5, 3.5), color = ROCK, mat = "Basalt", life = L })
@@ -64,25 +64,33 @@ return function(G, S)
 					return S.ground(e and e.alive and G.pos(e) or E)
 				end
 				S.seq({
-					{ 0.75, function()
-						if not (S.alive(rec) and u.alive) then
-							return
-						end
-						local T = target()
-						S.warn(T, 3.5, 0.6, cL)
-						local from = st.B
-						S.anim(0.6, function(a)
-							st.B = from:Lerp(T, S.ease.inOut(a))
+					{ 0.4, function()
+						-- il getto insegue il nemico scivolando (si vede bene: e' lui il pericolo)
+						S.anim(0.6, function(a, dt)
+							local T = target()
+							local v = T - st.B
+							local m = Vector3.new(v.X, 0, v.Z)
+							local step = math.min(m.Magnitude, 18 * dt)
+							if step > 0.01 then
+								st.B = S.ground(st.B + m.Unit * step)
+							end
 						end, function()
 							if not (S.alive(rec) and u.alive) then
 								return
 							end
-							print("DBG geyser", (G.pos(e) - T).Magnitude, e.alive, G.pos(e).Y, T.Y)
-							S.show("label", T + UP * 9, { tx = "SCOTTA!", c = cL, size = 1 })
-							S.hit(u, T, 3.5, 5 * k, { knock = 8, up = 8, burn = 1, fx = item.fx, bag = rec })
+							local T = st.B
+							S.warn(T, 4, 0.5, cL)
+							S.say(T + UP * 9, "BLUB BLUB...", cL, 0.5)
+							G.after(0.5, function()
+								if not (S.alive(rec) and u.alive) then
+									return
+								end
+								S.show("label", T + UP * 9, { tx = "SCOTTA!", c = cL, size = 1 })
+								S.hit(u, T, 4, 5 * k, { knock = 8, up = 8, burn = 1, fx = item.fx, bag = rec })
+							end, "geyser scotta")
 						end)
 					end },
-					{ 1.5, function()
+					{ 1.7, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -112,7 +120,7 @@ return function(G, S)
 							end)
 						end, "geyser sasso")
 					end },
-					{ 2.4, function()
+					{ 2.6, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -120,7 +128,7 @@ return function(G, S)
 						S.show("smoke", st.B + UP, { c = cL, n = 6, r = 2.5 })
 						S.say(st.B + UP * 4, "BRRR...", cL, 0.6)
 					end },
-					{ 3.1, function()
+					{ 3.3, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
