@@ -56,7 +56,7 @@ return function(G, S)
 			shaft.CFrame = base * CFrame.new(0, 0, 1.2)
 			for i = 1, 2 do
 				local s = (i == 1) and 1 or -1
-				bows[i].CFrame = base * CFrame.new(1.1 * s, 0, 2.8) * CFrame.Angles(0, math.pi / 2, 0)
+				bows[i].CFrame = base * CFrame.new(0, 1.1 * s, 2.8)
 			end
 			dot.CFrame = base * CFrame.new(0, 0, 2.8)
 			return true

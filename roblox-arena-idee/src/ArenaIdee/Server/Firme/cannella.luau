@@ -64,7 +64,7 @@ return function(G, S)
 			S.say(sticks[(#txt % N) + 1].p, txt, TWINE, 0.5)
 			S.show("ring", C, { c = c, r = 4, n = 1, dur = 0.4 })
 			if dmg > 0 and u.alive then
-				S.show("glyphs", P + UP * 4, { tx = "@", c = c, n = 4, mode = "spin", dur = 0.5 })
+				S.show("glyphs", P + UP * 4, { tx = "@", c = c, n = 4, mode = "swirl", dur = 0.5 })
 				S.hit(u, P, 4.5, dmg, { knock = 0, fx = item.fx, bag = w })
 			end
 		end

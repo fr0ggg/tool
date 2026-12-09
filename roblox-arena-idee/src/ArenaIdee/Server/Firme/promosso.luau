@@ -108,7 +108,7 @@ return function(G, S)
 					return
 				end
 				local medal = S.part({ shape = "Cylinder", size = Vector3.new(0.5, 3.4, 3.4), color = cO, mat = "Metal", life = 1.6 })
-				local star = S.part({ shape = "Ball", size = Vector3.new(1.4, 1.4, 0.6), color = PAPER, neon = true, life = 1.6 })
+				local star = S.part({ shape = "Ball", size = Vector3.new(1.3, 1.3, 1.3), color = PAPER, neon = true, life = 1.6 })
 				local ribbon = S.part({ size = Vector3.new(1, 3, 0.2), color = cG, life = 1.6 })
 				S.warn(P, 3, 0.7, c)
 				S.say(P + UP * 9, "BRAVISSIMI!", cO, 0.9)
