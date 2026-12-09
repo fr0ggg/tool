@@ -84,7 +84,7 @@ return function(G, S)
 				end, function()
 					S.say(cup, "BUONGIORNO!", cO, 0.8)
 				end)
-				S.warn(P, 4, 1.2, c)
+				S.warn(P, 4, 1.4, c)
 				local function toot(at, dmg, big)
 					S.seq({
 						{ at - 0.25, function()
