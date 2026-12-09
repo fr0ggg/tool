@@ -71,39 +71,48 @@ return function(G, S)
 				return t < 3.5
 			end, 3.6)
 			S.seq({
-				-- mira bloccata: la scatola saltella verso il nemico, la manovella suona
-				{ 0.25, function()
-					if not (S.alive(rec) and u.alive and box.Parent) then
-						return
-					end
-					local e = S.enemy(u, 60)
-					local P = S.ground(e and G.pos(e) or (st.pos + dir * 16))
-					local d = G.flatDir(st.pos, P)
-					if d.Magnitude < 0.1 then
-						d = dir
-					end
-					st.d = d
-					st.P = P
-					local far = (P - st.pos).Magnitude
-					local Bx = far > 7 and (P - d * 6) or st.pos
-					S.warn(P, 3.5 * sz, 1.4, c)
-					local len = (P - Bx).Magnitude + 3
-					S.part({ size = Vector3.new(2.4 * sz, 0.1, len), color = c, neon = true, transp = 0.55, life = 1.4,
-						cf = S.face(Bx + d * (len / 2) + UP * 0.08, d) })
-					local from = st.pos
+				-- la scatola saltella verso il nemico (lo insegue), la manovella suona
+				{ 0.2, function()
 					for i = 1, 3 do
-						G.after((i - 1) * 0.3, function()
-							if not box.Parent then
+						G.after((i - 1) * 0.27, function()
+							if not (S.alive(rec) and u.alive and box.Parent) then
 								return
 							end
+							local e = S.enemy(u, 60)
+							local P = S.ground(e and G.pos(e) or (st.pos + st.d * 16))
+							local d = G.flatDir(st.pos, P)
+							if d.Magnitude > 0.1 then
+								st.d = d
+							end
+							local a0 = st.pos
+							local a1 = a0
+							if (P - a0).Magnitude > 8 then
+								a1 = a0:Lerp(P - st.d * 6, 0.5 + 0.25 * (i - 1))
+							end
 							S.show("label", box.Position + UP * 3, { tx = "TIN", c = c2, size = 0.5 + i * 0.15 })
-							local a0, a1 = from:Lerp(Bx, (i - 1) / 3), from:Lerp(Bx, i / 3)
-							S.anim(0.28, function(a)
+							S.anim(0.25, function(a)
 								st.pos = a0:Lerp(a1, a)
 								st.h = 3 * 4 * a * (1 - a)
 							end)
 						end, "pupazzo salto")
 					end
+				end },
+				-- mira bloccata: corsia e cerchio
+				{ 1.0, function()
+					if not (S.alive(rec) and u.alive and box.Parent) then
+						return
+					end
+					local e = S.enemy(u, 60)
+					local P = S.ground(e and G.pos(e) or (st.pos + st.d * 10))
+					local d = G.flatDir(st.pos, P)
+					if d.Magnitude > 0.1 then
+						st.d = d
+					end
+					st.P = P
+					S.warn(P, 3.5 * sz, 0.65, c)
+					local len = (P - st.pos).Magnitude + 3
+					S.part({ size = Vector3.new(2.4 * sz, 0.1, len), color = c, neon = true, transp = 0.55, life = 0.65,
+						cf = S.face(st.pos + st.d * (len / 2) + UP * 0.08, st.d) })
 				end },
 				-- SORPRESA!
 				{ 1.65, function()
