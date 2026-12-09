@@ -85,12 +85,15 @@ return function(G, S)
 				end)
 			end, "lezione fila")
 		end
+		local P3 = P
 		slide(1, 0.85, 0.4, "UNO...", 3)
 		slide(2, 1.45, 0.3, "DUE...", 3)
 		G.after(1.7, function()
 			if u.alive then
-				S.say(P + UP * 7.5, "E FA...", ROWS[3], 0.6)
-				S.warn(P, 3.2, 0.65, c)
+				local e3 = S.enemy(u, 50)
+				P3 = S.ground((e3 and G.pos(e3)) or P)
+				S.say(P3 + UP * 7.5, "E FA...", ROWS[3], 0.6)
+				S.warn(P3, 3.2, 0.65, c)
 			end
 		end, "lezione e fa")
 		G.after(2.3, function()
@@ -100,9 +103,9 @@ return function(G, S)
 			S.anim(0.12, function(a)
 				st.x[3] = (-HALF + 0.8) + (HALF * 2 - 1.6 - 4) * a
 			end)
-			S.show("label", P + UP * 7, { tx = "DIECI!", c = ROWS[3], size = 1.4 })
-			S.show("glyphs", P + UP * 3, { tx = "Z", c = c, n = 4 })
-			local n, list = S.hit(u, P, 3.2, 7 * k, { knock = 6, fx = item.fx, bag = bag })
+			S.show("label", P3 + UP * 7, { tx = "DIECI!", c = ROWS[3], size = 1.4 })
+			S.show("glyphs", P3 + UP * 3, { tx = "Z", c = c, n = 4 })
+			local n, list = S.hit(u, P3, 3.2, 7 * k, { knock = 6, fx = item.fx, bag = bag })
 			for i = 1, n do
 				S.status(list[i].u, "sleep", 1.4)
 			end

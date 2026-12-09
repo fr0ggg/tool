@@ -90,11 +90,9 @@ return function(G, S)
 						st.face = G.flatDir(A, B)
 						st.wob = 1
 						S.show("label", A + UP * 4, { tx = "IIK IIK", c = cG, size = 0.7 })
-						local ee = S.enemy(u, 80)
-						G.report("DBGPASS " .. tostring(G.now()),  ee and tostring(G.hitDist(ee, A, B)) or "noenemy", tostring(A), tostring(B), ee and tostring(G.pos(ee)) or "")
 						S.anim(0.45, function(a)
 							st.pos = A:Lerp(B, a)
-							S.sweep(u, last, st.pos + UP * 2, 2.4, dmg * k, { knock = 10, fx = item.fx, bag = rec }, seen)
+							S.sweep(u, last, st.pos + UP * 2, 2.8, dmg * k, { knock = 10, fx = item.fx, bag = rec }, seen)
 							last = st.pos + UP * 2
 						end, function()
 							st.wob = 0
@@ -105,7 +103,7 @@ return function(G, S)
 				local B1 = S.ground(P + side * 9)
 				st.pos = A1
 				pass(0.1, A1, B1, 3)
-				G.after(1.2, function()
+				G.after(1.0, function()
 					if not (S.alive(rec) and u.alive) then
 						return
 					end
@@ -113,7 +111,7 @@ return function(G, S)
 					local P2 = S.ground((e2 and G.pos(e2)) or P)
 					local B2 = S.ground(P2 + G.flatDir(B1, P2) * 7)
 					pass(0, B1, B2, 3)
-					G.after(1.15, function()
+					G.after(1.05, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -124,7 +122,7 @@ return function(G, S)
 						local names = { "A!", "B!", "C!" }
 						for j = 1, 3 do
 							local bk = parts[#parts - 3 + j]
-							G.after(0.3 + (j - 1) * 0.15, function()
+							G.after(0.1 + (j - 1) * 0.15, function()
 								if not (bk.Parent and S.alive(rec) and u.alive) then
 									return
 								end
@@ -140,7 +138,7 @@ return function(G, S)
 								end, 2)
 							end, "bibliotecario libro")
 						end
-						G.after(1.4, function()
+						G.after(1.2, function()
 							S.say(st.pos + UP * 5, "...SCUSATE IL DISTURBO", cG, 0.8)
 							for i = 1, #parts do
 								if parts[i].Parent then
