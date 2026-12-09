@@ -64,7 +64,7 @@ return function(G, S)
 					end
 					return S.alive(rec)
 				end, L)
-				S.warn(P, 3.2, 1.6, c)
+				S.warn(P, 3.2, 2.0, c)
 				for i = 1, 4 do
 					G.after(0.3 + (i - 1) * 0.35, function()
 						if not (S.alive(rec) and u.alive) then

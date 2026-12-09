@@ -7,6 +7,22 @@ return function(G, S)
 	local GREY = Color3.fromRGB(175, 175, 180)
 	local SHINE = Color3.fromRGB(240, 250, 255)
 
+	-- colpisce chi e' nel cerchio (center, r) ma lo spinge come se il colpo venisse da "from"
+	local function push(u, center, r, from, dmg, opts)
+		local R = (center - from).Magnitude + r
+		local skip = {}
+		local list = S.targets(u.team, from, R)
+		for i = 1, #list do
+			local t = list[i].u
+			local tp = G.pos(t)
+			if Vector3.new(tp.X - center.X, 0, tp.Z - center.Z).Magnitude - (t.radius or 0) > r then
+				skip[t] = true
+			end
+		end
+		opts.skip = skip
+		S.hit(u, from, R, dmg, opts)
+	end
+
 	local function skate(ps, item, w)
 		local u = ps.unit
 		local e = u and u.alive and S.enemy(u, 40)
@@ -53,7 +69,7 @@ return function(G, S)
 			return true
 		end, L)
 		S.say(u.model, "METTI LE PATTINE!", cB, 0.7)
-		S.warn(P, 4, 0.65, c)
+		S.warn(P, 4.5, 0.65, c)
 		local from = st.pos
 		S.anim(0.6, function(a)
 			st.pos = from:Lerp(P + UP * 0.15, a) + UP * 5 * math.sin(a * math.pi)
@@ -74,7 +90,7 @@ return function(G, S)
 				end
 				S.show("label", s[2] + UP * 5, { tx = s[4], c = cB, size = 0.9 })
 				S.show("sparkle", s[2] + UP, { c = SHINE, n = 6 })
-				S.hit(u, s[3], 7, s[5] * k, { knock = 9, slow = 1.5, fx = item.fx, bag = bag })
+				push(u, s[2], 4.5, s[3], s[5] * k, { knock = 9, slow = 1.5, fx = item.fx, bag = bag })
 				S.warn(s[7], s[8], s[6], c)
 				local a0 = st.pos
 				S.anim(0.4, function(a)
@@ -90,8 +106,7 @@ return function(G, S)
 				end
 				S.show("label", P + UP * 7, { tx = "SCIVOLONE!", c = cB, size = 1.3 })
 				S.show("sparkle", P + UP * 2, { c = SHINE, n = 14 })
-				S.fx("swing", { arc = 360, c = c, model = u.model, n = 1, reach = 4 })
-				S.hit(u, P - d * 3, 5.5 + 3, 6 * k, { knock = 24, up = 12, stun = 0.7, slow = 2, fx = item.fx, bag = bag })
+				push(u, P, 5.5, P - d * 4, 6 * k, { knock = 24, up = 12, stun = 0.7, slow = 2, fx = item.fx, bag = bag })
 				st.fly = true
 				for i = 1, 2 do
 					local p = pads[i]

@@ -1,93 +1,152 @@
--- PIGIAMA A REAZIONE (stella M, move): il volo coi razzi del pigiama resta. Ma sei ancora mezzo
--- addormentato e ti metti a contare le pecore: "UNA PECORA..." e dal pigiama salta giu' una pecorella di
--- lana che vola ad arco e atterra sul nemico, "BEEE!" (il cerchio dice dove cade). "DUE PECORE...", ne
--- arriva un'altra. "TRE... ZZZ": la terza e' una pecorona enorme che gli piomba addosso e lo fa
--- addormentare. Tu sbadigli: "UAAAH... CHE SONNO".
+-- PIGIAMA A REAZIONE (stella M, move): il volo coi razzi del pigiama resta. Ma i due razzetti erano cuciti
+-- male: "TIC! TIC!" saltano i punti e si SCUCIONO dalla schiena. Volano dal nemico tirandosi dietro il filo
+-- del pigiama che si disfa e gli girano attorno avvolgendolo come un gomitolo ("GIRA GIRA!", il cerchio e'
+-- l'avviso): resta impacchettato. Poi "RICUCITO!": i razzetti si scontrano su di lui e scoppiano in una
+-- nuvola di lanugine, "PUFF!". Tu, ancora mezzo addormentato: "...CHI HA SPENTO LA LUCE?".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
-	local WOOL = Color3.fromRGB(250, 250, 245)
-	local FACE = Color3.fromRGB(45, 40, 45)
 	local SKY = Color3.fromRGB(150, 200, 255)
-	local PUFF = {
-		Vector3.new(0, 0.55, 0), Vector3.new(0.6, 0.2, 0.3), Vector3.new(-0.6, 0.2, -0.3),
-	}
+	local YEL = Color3.fromRGB(255, 220, 90)
+	local FLAME = Color3.fromRGB(255, 150, 60)
 
-	local function sheep(u, item, bag, i, cW)
-		local e = S.enemy(u, 55)
-		if not (e and u.alive and u.root) then
-			return
-		end
-		local k = S.mul(item)
-		local big = i == 3
-		local z = big and 2.2 or 1
-		local c = G.fxColor(item.fx, item.colors[1] or SKY)
-		local P = S.ground(G.pos(e))
-		local r = big and 5 or 3.5
-		local parts = {}
-		local body = S.part({ shape = "Ball", size = Vector3.new(2.2, 1.8, 2.6) * z, color = cW, mat = "Fabric", life = 2 })
-		for j = 1, #PUFF do
-			parts[j] = { S.part({ shape = "Ball", size = Vector3.new(1.2, 1.2, 1.2) * z, color = cW, mat = "Fabric", life = 2 }), PUFF[j] * z }
-		end
-		parts[#parts + 1] = { S.part({ shape = "Ball", size = Vector3.new(0.9, 1, 1.1) * z, color = FACE, life = 2 }), Vector3.new(0, 0.4, -1.4) * z }
-		for s = -1, 1, 2 do
-			parts[#parts + 1] = { S.part({ size = Vector3.new(0.3, 1, 0.3) * z, color = FACE, life = 2 }), Vector3.new(s * 0.6, -1, -0.5) * z }
-		end
-		local from = u.root.Position + UP * 1.5
-		local names = { "UNA PECORA...", "DUE PECORE...", "TRE... ZZZ" }
-		S.say(u.model, names[i], SKY, 0.7)
-		S.warn(P, r, 0.8, c)
-		local d = G.flatDir(from, P)
-		if d.Magnitude < 0.1 then
-			d = Vector3.new(0, 0, -1)
-		end
-		S.anim(0.8, function(a)
-			if not body.Parent then
-				return
-			end
-			local p = from:Lerp(P + UP * 1.2 * z, a) + UP * 8 * a * (1 - a)
-			local cf = S.face(p, d) * CFrame.Angles(0, 0, math.sin(a * 18) * 0.3)
-			body.CFrame = cf
-			for j = 1, #parts do
-				local kick = (j > #PUFF + 1) and CFrame.Angles(math.sin(a * 30) * 0.6, 0, 0) or CFrame.new()
-				parts[j][1].CFrame = cf * CFrame.new(parts[j][2]) * kick
-			end
-		end, function()
-			if u.alive then
-				S.show("label", P + UP * (4 + z * 2), { tx = big and "BEEEEEE!!" or "BEEE!", c = cW, size = big and 1.4 or 0.9 })
-				S.show("props", P + UP, { c = cW, n = big and 10 or 5, mode = "ball" })
-				local _, list = S.hit(u, P, r, (big and 8 or 4) * k, { knock = big and 14 or 8, up = big and 4 or 0, fx = item.fx, bag = bag })
-				if big then
-					for m = 1, #list do
-						S.status(list[m].u, "sleep", 1)
-						S.show("glyphs", list[m].u.model, { tx = "Z", c = SKY, n = 5 })
-					end
-				end
-			end
-			S.fade(body, 0.35)
-			for j = 1, #parts do
-				S.fade(parts[j][1], 0.35)
-			end
-		end)
-	end
-
-	local function count(ps, item)
+	local function unstitch(ps, item)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
 		end
-		local bag = { item = item }
-		local cW = WOOL
-		S.say(u.model, "ZZZ... MMH?", SKY, 0.5)
-		for i = 1, 3 do
-			G.after(0.2 + (i - 1) * 0.85, function()
-				sheep(u, item, bag, i, cW)
-			end, "pigiama pecora")
+		local e = S.enemy(u, 55)
+		if not e then
+			return
 		end
-		G.after(3.1, function()
-			if u.alive then
-				S.say(u.model, "UAAAH... CHE SONNO", SKY, 0.8)
+		local k = S.mul(item)
+		local bag = { item = item }
+		local cA = item.colors[1] or SKY
+		local cY = item.colors[2] or YEL
+		local c = G.fxColor(item.fx, cY)
+		local L = 3.4
+		local rk = {}
+		for i = 1, 2 do
+			local s = (i == 1) and -1 or 1
+			rk[i] = {
+				s = s,
+				body = S.part({ shape = "Cylinder", size = Vector3.new(2, 0.9, 0.9), color = cA, mat = "Fabric", life = L }),
+				band = S.part({ shape = "Cylinder", size = Vector3.new(0.4, 1, 1), color = cY, mat = "Fabric", life = L }),
+				fire = S.part({ shape = "Ball", size = Vector3.new(0.7, 0.7, 0.7), color = FLAME, neon = true, life = L }),
+				thread = S.part({ size = Vector3.new(0.12, 0.12, 1), color = cY, neon = true, life = L }),
+				pos = nil, free = false,
+			}
+		end
+		local P = S.ground(G.pos(e))
+		local st = { orbit = 0, r = 4, h = 2.5 }
+		S.loop(function(dt, t)
+			if not rk[1].body.Parent then
+				return false
 			end
-		end, "pigiama sbadiglio")
+			for i = 1, 2 do
+				local o = rk[i]
+				local back = (u.alive and u.root) and (u.root.CFrame * CFrame.new(o.s * 0.8, 0.5, 1)).Position or (o.pos or P)
+				local p, look
+				if not o.free then
+					p = back
+					look = p - UP
+				elseif o.pos then
+					p = o.pos
+					look = o.last or (p - UP)
+				else
+					local a = st.orbit + (i - 1) * math.pi
+					p = P + Vector3.new(math.cos(a), 0, math.sin(a)) * st.r + UP * (st.h + math.sin(t * 6 + i) * 0.5)
+					look = o.last or p
+				end
+				local dirv = p - look
+				local cf = (dirv.Magnitude > 0.05) and CFrame.lookAt(p, p + dirv) or CFrame.new(p)
+				o.last = p
+				o.body.CFrame = cf * CFrame.Angles(0, math.pi / 2, 0)
+				o.band.CFrame = cf * CFrame.Angles(0, math.pi / 2, 0)
+				o.fire.CFrame = cf * CFrame.new(0, 0, 1.2)
+				o.fire.Size = Vector3.new(0.7, 0.7, 0.7) * (1 + 0.3 * math.sin(t * 40))
+				-- il filo che si disfa: dalla tua schiena al razzetto
+				local a0 = back
+				o.thread.Transparency = o.free and 0 or 1
+				o.thread.Size = Vector3.new(0.12, 0.12, math.max(0.1, (p - a0).Magnitude))
+				o.thread.CFrame = CFrame.lookAt(a0:Lerp(p, 0.5), p)
+			end
+			return true
+		end, L)
+		S.say(u.model, "TIC! TIC!", cY, 0.5)
+		S.seq({
+			{ 0.4, function()
+				S.say(u.model, "SI SCUCIONO!", cA, 0.6)
+				if e.alive then
+					P = S.ground(G.pos(e))
+				end
+				for i = 1, 2 do
+					local o = rk[i]
+					o.free = true
+					local from = o.body.Position
+					local to = P + Vector3.new(o.s * 4, 2.5, 0)
+					o.pos = from
+					S.anim(0.5, function(a)
+						o.pos = from:Lerp(to, a) + UP * math.sin(a * math.pi) * 4
+					end, function()
+						o.pos = nil
+					end)
+				end
+			end },
+			{ 0.9, function()
+				S.say(P + UP * 6, "GIRA GIRA!", cY, 0.7)
+				S.warn(P, 4, 0.8, c)
+				S.anim(0.8, function(a)
+					st.orbit = a * math.pi * 6
+					st.r = 4 - 2 * a
+				end)
+			end },
+			{ 1.7, function()
+				if not u.alive then
+					return
+				end
+				S.show("label", P + UP * 5, { tx = "IMPACCHETTATO!", c = cY, size = 0.9 })
+				local _, list = S.hit(u, P, 4, 5 * k, { knock = 0, fx = item.fx, bag = bag })
+				for i = 1, #list do
+					S.status(list[i].u, "glue", 1.2)
+				end
+			end },
+			{ 1.9, function()
+				S.say(P + UP * 7, "RICUCITO!", cA, 0.6)
+				S.warn(P, 5, 0.6, c)
+				for i = 1, 2 do
+					local o = rk[i]
+					local from = P + Vector3.new(o.s * 2, 2.5, 0)
+					o.pos = from
+					S.anim(0.25, function(a)
+						o.pos = from + UP * 4 * S.ease.out(a)
+					end, function()
+						S.anim(0.25, function(a)
+							o.pos = (from + UP * 4):Lerp(P + UP * 1.5, a * a)
+						end)
+					end)
+				end
+			end },
+			{ 2.5, function()
+				for i = 1, 2 do
+					local o = rk[i]
+					for _, p in ipairs({ o.body, o.band, o.fire, o.thread }) do
+						S.remove(p)
+					end
+				end
+				if not u.alive then
+					return
+				end
+				S.show("label", P + UP * 7, { tx = "PUFF!", c = Color3.new(1, 1, 1), size = 1.4 })
+				S.show("smoke", P + UP * 2, { c = Color3.fromRGB(245, 245, 250), n = 8 })
+				S.fx("poof", { c = cA, pos = P + UP * 2, r = 4 })
+				S.hit(u, P, 5, 8 * k, { knock = 16, up = 10, fx = item.fx, bag = bag })
+			end },
+			{ 3.0, function()
+				if u.alive then
+					S.say(u.model, "...CHI HA SPENTO LA LUCE?", cA, 0.8)
+				end
+			end },
+		})
 	end
 
 	return {
@@ -97,7 +156,7 @@ return function(G, S)
 				return
 			end
 			G.after(0.2, function()
-				count(ps, item)
+				unstitch(ps, item)
 			end, "pigiama a reazione")
 		end,
 	}
