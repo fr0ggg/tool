@@ -20,7 +20,7 @@ return function(G, S)
 		local cap = S.part({ shape = "Ball", size = Vector3.new(1.9, 1.9, 1.9), color = LIP, life = 3.2 })
 		local st = { len = 2, d = S.dir(u, ps.aim), on = true }
 		local function root()
-			return S.ground(G.pos(u)) + UP * 1.2
+			return (st.center or S.ground(G.pos(u))) + UP * 1.2
 		end
 		S.loop(function(dt, t)
 			if not (lip.Parent and st.on) then
@@ -77,7 +77,8 @@ return function(G, S)
 					return
 				end
 				S.say(u.model, "NON TI PARLO!", grey, 0.8)
-				S.warn(S.ground(G.pos(u)), 9, 0.75, c)
+				st.center = S.ground(G.pos(u))
+				S.warn(st.center, 9, 0.75, c)
 			end },
 			{ 2.2, function()
 				if not u.alive then
@@ -86,7 +87,7 @@ return function(G, S)
 				local spin = {}
 				local d0 = st.d
 				st.len = 6
-				S.show("ring", S.ground(G.pos(u)), { c = LIP, r = 9 })
+				S.show("ring", st.center or S.ground(G.pos(u)), { c = LIP, r = 9 })
 				S.anim(0.5, function(a)
 					local ang = a * math.pi * 2
 					local cs, sn = math.cos(ang), math.sin(ang)

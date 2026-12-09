@@ -68,20 +68,22 @@ return function(G, S)
 				end },
 			})
 		end
-		-- barra piena: la scenata
+		-- barra piena: la scenata (centro fissato quando compare l'avviso)
+		local key3 = {}
 		S.seq({
 			{ 1.85, function()
 				if not u.alive then
 					return
 				end
-				S.warn(S.ground(G.pos(u)), 9, 0.75, red)
+				key3.A = S.ground(G.pos(u))
+				S.warn(key3.A, 9, 0.75, red)
 				S.show("tint", u.model, { c = red, dur = 0.8 })
 			end },
 			{ 2.6, function()
 				if not u.alive then
 					return
 				end
-				local A = S.ground(G.pos(u))
+				local A = key3.A or S.ground(G.pos(u))
 				S.show("label", A + UP * 8, { tx = "LO VOGLIOOO!", c = red, size = 1.4 })
 				S.show("ring", A, { c = orange, r = 9 })
 				S.fx("nova", { c = red, pos = A + UP, r = 9 })
