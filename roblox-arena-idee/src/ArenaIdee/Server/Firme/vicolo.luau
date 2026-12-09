@@ -1,11 +1,11 @@
 -- VICOLO (stella K, buff): sparisci nel vicolo buio e corri piu' veloce, come sempre. In piu' fra te e il
--- nemico si alza una SCORCIATOIA: due muri di mattoni stretti stretti, il selciato di sampietrini e in
--- fondo un lampione che sfarfalla sopra di lui (la corsia accesa e' l'avviso). Poi i sampietrini saltano
--- su uno dopo l'altro come un'onda, "TOC TOC TOC", e l'ultimo lo fa inciampare in aria: "INCIAMPO!".
+-- nemico si alza una SCORCIATOIA: due muri di mattoni e in fondo un lampione che sfarfalla. Proprio dove
+-- sta lui il vicolo si fa sempre piu' stretto, "STRETTO STRETTO...", i muri avanzano tremando (cerchio
+-- d'avviso) e si chiudono: "SQUISH!". Poi rimbalzano indietro come una molla e lo sparano in aria
+-- come un tappo: "PLOP!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local BRICK = Color3.fromRGB(150, 70, 50)
-	local STONE = Color3.fromRGB(95, 95, 100)
 	local LAMP = Color3.fromRGB(255, 220, 140)
 
 	local function alley(ps, item)
@@ -27,94 +27,88 @@ return function(G, S)
 		if d.Magnitude < 0.1 then
 			d = Vector3.new(0, 0, -1)
 		end
-		local L = math.clamp((P - B).Magnitude + 3, 8, 30)
-		local mid = B + d * (L / 2)
-		local face = S.face(mid, d)
-		local T = 3.4
-		local st = { h = 0 }
-		local walls = {}
+		local L = math.max(3, (P - B).Magnitude - 3)
+		local face = S.face(B + d * (L / 2), d)
+		local T = 3.2
+		local st = { h = 0, gap = 3.3, C = P, shake = 0 }
+		local walls, squeeze = {}, {}
 		for i = 1, 2 do
 			walls[i] = S.part({ size = Vector3.new(0.8, 6, L), color = cW, mat = "Brick", life = T })
+			squeeze[i] = S.part({ size = Vector3.new(1.2, 6.5, 5), color = cW:Lerp(Color3.new(0, 0, 0), 0.15), mat = "Brick", life = T })
 		end
 		local post = S.part({ size = Vector3.new(0.35, 7, 0.35), color = Color3.fromRGB(30, 30, 35), mat = "Metal", life = T })
 		local lamp = S.part({ shape = "Ball", size = Vector3.new(1.3, 1.3, 1.3), color = c, neon = true, life = T })
-		local n = math.clamp(math.floor(L / 2.5), 4, 10)
-		local stones, sy = {}, {}
-		for i = 1, n do
-			stones[i] = S.part({ size = Vector3.new(2.2, 0.6, 1.8), color = item.colors[2] or STONE, mat = "Slate", life = T })
-			sy[i] = 0
-		end
 		S.loop(function(dt, t)
 			if not post.Parent then
 				return false
 			end
+			local sq = S.face(st.C, d)
+			local jit = math.sin(t * 50) * st.shake
 			for i = 1, 2 do
 				local s = (i == 1) and -1 or 1
 				walls[i].CFrame = face * CFrame.new(3.3 * s, st.h - 3, 0)
+				squeeze[i].CFrame = sq * CFrame.new((st.gap + 0.6 + jit) * s, st.h * 6.5 / 6 - 3.25, 0)
 			end
-			local ecf = S.face(P, d) * CFrame.new(-2.6, 0, 0)
+			local ecf = S.face(B + d * L, d) * CFrame.new(-2.6, 0, 0)
 			post.CFrame = ecf * CFrame.new(0, st.h * 7 / 6 - 3.5, 0)
 			lamp.CFrame = ecf * CFrame.new(1, st.h * 7 / 6 - 0.2, 0)
-			lamp.Transparency = (t < 1.4 and math.sin(t * 40) > 0.3) and 0.8 or 0
-			for i = 1, n do
-				local z = -L / 2 + (i - 0.5) * L / n
-				stones[i].CFrame = face * CFrame.new(((i % 2) - 0.5) * 0.6, 0.1 + sy[i], z) * CFrame.Angles(sy[i] * 0.6, 0, 0)
-			end
+			lamp.Transparency = (math.sin(t * 40) > 0.4) and 0.8 or 0
 			return true
 		end, T)
 		S.anim(0.35, function(a)
 			st.h = 6 * S.ease.back(a)
 		end)
 		S.say(B + UP * 6, "SCORCIATOIA!", c, 0.9)
-		S.part({ size = Vector3.new(4, 0.1, L), color = c, neon = true, transp = 0.55, life = 1.3, cf = face * CFrame.new(0, 0.12, 0) })
-		S.warn(P, 3.5, 1.1, c)
-		-- l'onda di sampietrini
-		local seen = {}
-		G.after(1.0, function()
-			if not u.alive then
-				return
-			end
-			S.show("label", mid + UP * 6, { tx = "TOC TOC TOC", c = STONE, size = 0.9 })
-			for i = 1, n do
-				G.after((i - 1) * 0.6 / n, function()
-					S.anim(0.3, function(a)
-						sy[i] = 1.6 * math.sin(a * math.pi)
-					end)
-					if u.alive then
-						local z = -L / 2 + (i - 0.5) * L / n
-						local q = (face * CFrame.new(0, 0, z)).Position
-						S.hit(u, q, 2.4, 4 * k, { knock = 2, fx = item.fx, bag = bag, skip = seen })
-						for _, o in ipairs(S.targets(u.team, q, 2.4)) do
-							seen[o.u] = true
-						end
+		S.part({ size = Vector3.new(4, 0.1, L), color = c, neon = true, transp = 0.55, life = 1, cf = face * CFrame.new(0, 0.12, 0) })
+		S.warn(P, 3, 1.2, c)
+		S.seq({
+			-- i muri avanzano tremando; la mira si fissa qui
+			{ 0.55, function()
+				local Q = P
+				if e.alive and (G.pos(e) - P).Magnitude < 8 then
+					Q = S.ground(G.pos(e))
+				end
+				local from = st.C
+				st.shake = 0.15
+				S.say(Q + UP * 8, "STRETTO STRETTO...", c, 0.8)
+				S.warn(Q, 3, 0.8, c)
+				S.anim(0.6, function(a)
+					st.C = from:Lerp(Q, math.min(1, a * 3))
+					st.gap = 3.3 - 0.8 * a
+				end)
+			end },
+			{ 1.2, function()
+				st.shake = 0
+				S.anim(0.12, function(a)
+					st.gap = 2.5 - 1.5 * a * a
+				end, function()
+					if not u.alive then
+						return
 					end
-				end, "vicolo sasso")
-			end
-		end, "vicolo onda")
-		-- l'ultimo sampietrino schizza fino ai suoi piedi: la mira si fissa qui (cerchio nuovo)
-		local Q = P
-		G.after(1.15, function()
-			if e.alive and (G.pos(e) - P).Magnitude < 10 then
-				Q = S.ground(G.pos(e))
-			end
-			S.warn(Q, 3.5, 0.7, c)
-		end, "vicolo mira")
-		G.after(1.85, function()
-			if not u.alive then
-				return
-			end
-			S.show("label", Q + UP * 6, { tx = "INCIAMPO!", c = c, size = 1.2 })
-			S.fx("thud", { pos = Q, r = 3 })
-			S.hit(u, Q, 3.5, 6 * k, { knock = 14, up = 26, stun = 0.5, fx = item.fx, bag = bag })
-		end, "vicolo inciampo")
-		G.after(2.8, function()
-			S.anim(0.4, function(a)
-				st.h = 6 * (1 - a)
-			end)
-			for i = 1, n do
-				S.fade(stones[i], 0.4)
-			end
-		end, "vicolo fine")
+					S.show("label", st.C + UP * 7, { tx = "SQUISH!", c = cW, size = 1.2 })
+					S.shake(st.C, 0.5)
+					S.fx("poof", { c = cW, pos = st.C + UP * 2, r = 2.5 })
+					S.hit(u, st.C, 3, 7 * k, { knock = 0, stun = 0.7, fx = item.fx, bag = bag })
+					S.warn(st.C, 3, 0.75, c)
+				end)
+			end },
+			{ 2.05, function()
+				S.anim(0.25, function(a)
+					st.gap = 1 + 3 * S.ease.elastic(a)
+				end)
+				if not u.alive then
+					return
+				end
+				S.show("label", st.C + UP * 6, { tx = "PLOP!", c = c, size = 1.3 })
+				S.fx("pop", { c = c, pos = st.C + UP * 3, r = 3 })
+				S.hit(u, st.C, 3, 5 * k, { knock = 6, up = 32, fx = item.fx, bag = bag })
+			end },
+			{ 2.7, function()
+				S.anim(0.4, function(a)
+					st.h = 6 * (1 - a)
+				end)
+			end },
+		})
 	end
 
 	return {
