@@ -48,6 +48,9 @@ return function(G, S)
 					strips[i].CFrame = top * CFrame.new((i - 2), 0, 0) * CFrame.Angles(wave, 0, 0) * CFrame.new(0, -1.7, 0)
 				end
 			else
+				if st.tgt and st.tgt.alive then
+					st.pos = S.ground(G.pos(st.tgt))
+				end
 				st.spin = st.spin + (dt or 0.03) * 16 * st.rs
 				local cf = CFrame.new(st.pos + UP * 1.9) * CFrame.Angles(0, st.spin, 0) * CFrame.Angles(0, 0, math.pi / 2)
 				roll.CFrame = cf
@@ -90,7 +93,11 @@ return function(G, S)
 				for i = 1, n do
 					S.status(list[i].u, "stun", 0.9)
 				end
-				S.warn(P, 4.8, 0.8, c2)
+				-- l'involtino segue chi ha avvolto (e' lui l'avvisato); se non ha preso nessuno, cerchio fermo
+				st.tgt = (n > 0) and list[1].u or nil
+				if not st.tgt then
+					S.warn(P, 4.8, 0.8, c2)
+				end
 			end },
 			{ 2.4, function()
 				if not (u.alive and P) then
@@ -100,10 +107,15 @@ return function(G, S)
 				S.show("label", P + UP * 7, { tx = "SROTOLA!", c = c2, size = 1.3 })
 				S.show("smoke", P + UP, { c = c2, n = 5 })
 				S.shake(P, 0.4)
-				local n, list = S.hit(u, P, 4.8, 8 * k, { knock = 20, up = 8, fx = item.fx, bag = bag })
-				for i = 1, n do
-					S.status(list[i].u, "confuse", 1.2)
+				local opts = { knock = 20, up = 8, fx = item.fx, bag = bag }
+				if st.tgt and st.tgt.alive then
+					P = st.pos
+					S.hitOne(u, st.tgt, 8 * k, opts)
+					S.status(st.tgt, "confuse", 1.2)
+				else
+					S.hit(u, P, 4.8, 8 * k, opts)
 				end
+				st.tgt = nil
 				S.anim(0.3, function(a)
 					roll.Size = Vector3.new(3.6, 2.6 * (1 - a) + 0.3, 2.6 * (1 - a) + 0.3)
 				end, function()

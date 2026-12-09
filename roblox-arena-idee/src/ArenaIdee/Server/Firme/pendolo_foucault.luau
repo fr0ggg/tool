@@ -48,6 +48,7 @@ return function(G, S)
 			if not bob.Parent then
 				return false
 			end
+			st.clock = t
 			local phi, psi = AMP, psi0
 			if st.t0 then
 				local s = t - st.t0
@@ -69,7 +70,7 @@ return function(G, S)
 			-- colpi solo mentre oscilla (dopo l'avviso), birilli che cadono al passaggio
 			if st.t0 and st.pass < 3 and prev and u.alive then
 				local last = st.pass == 2
-				S.sweep(u, prev, b, 1.8, (last and 8 or 3) * k, { knock = last and 20 or 4, up = last and 6 or nil, stun = last and nil or 0.3, fx = item.fx, bag = bag }, st.seen)
+				S.sweep(u, prev, b, 1.8, (last and 8 or 3) * k, { knock = last and 20 or 4, up = last and 6 or nil, stun = (not last) and 0.3 or nil, fx = item.fx, bag = bag }, st.seen)
 				for i = 1, NP do
 					local q = pins[i]
 					if not down[i] and (Vector3.new(b.X, q.at.Y, b.Z) - q.at).Magnitude < 1.6 then
@@ -95,15 +96,7 @@ return function(G, S)
 				S.warn(P, 7.2, 2.4, c)
 			end },
 			{ 0.8, function()
-				st.t0 = nil
-				if u.alive then
-					S.loop(function(dt, t)
-						if st.t0 == nil then
-							st.t0 = t
-						end
-						return false
-					end, 0.1)
-				end
+				st.t0 = st.clock or 0
 			end },
 			{ 1.1, function()
 				S.show("label", P + UP * 8, { tx = "LA TERRA GIRA!", c = cG, size = 1 })

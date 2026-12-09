@@ -56,6 +56,7 @@ return function(G, S)
 			end
 			return true
 		end, L)
+		local Q
 		S.say(lemon, "AAASPRO!", cY, 0.7)
 		S.anim(0.4, function(a)
 			st.shiver = 1 - a
@@ -64,6 +65,10 @@ return function(G, S)
 			{ 0.4, function()
 				if not u.alive then
 					return
+				end
+				local e1 = S.enemy(u, 50)
+				if e1 then
+					P = S.ground(G.pos(e1))
 				end
 				S.warn(P, 5, 1.2, c)
 				local from = st.pos
@@ -94,28 +99,33 @@ return function(G, S)
 					return
 				end
 				S.say(lemon, "CI VUOLE UNO ZUCCHERO!", cY, 0.8)
-				S.warn(P, 3.8, 0.85, SUGAR)
+				-- la zolletta cade dove il nemico (piccolino) e' adesso: il cerchio resta fermo li'
+				local e2 = S.enemy(u, 50)
+				Q = S.ground((e2 and e2.alive) and G.pos(e2) or P)
+				S.warn(Q, 3.8, 0.7, SUGAR)
 				cube.Transparency = 0
-				st.cube = P + UP * 18
-				S.anim(0.85, function(a)
-					st.cube = (P + UP * 18):Lerp(P + UP * 1.6, a * a)
+				st.cube = Q + UP * 16
+				local lp = st.pos
+				S.anim(0.7, function(a)
+					st.cube = (Q + UP * 16):Lerp(Q + UP * 1.6, a * a)
+					st.pos = lp:Lerp(Q + UP * 6 + Vector3.new(2.5, 0, 0), S.ease.out(a))
 				end)
 			end },
-			{ 2.65, function()
-				if not u.alive then
+			{ 2.5, function()
+				if not (u.alive and Q) then
 					return
 				end
-				S.show("label", P + UP * 6, { tx = "ZUCCHERINO!", c = SUGAR, size = 1.3 })
-				S.show("props", P + UP * 2, { mode = "cube", c = SUGAR, c2 = cY, n = 10, size = 0.4 })
-				S.fx("thud", { pos = P, r = 4 })
-				S.shake(P, 0.5)
-				S.hit(u, P, 3.8, 9 * k, { knock = 12, up = 6, fx = item.fx, bag = bag })
+				S.show("label", Q + UP * 6, { tx = "ZUCCHERINO!", c = SUGAR, size = 1.3 })
+				S.show("props", Q + UP * 2, { mode = "cube", c = SUGAR, c2 = cY, n = 10, size = 0.4 })
+				S.fx("thud", { pos = Q, r = 4 })
+				S.shake(Q, 0.5)
+				S.hit(u, Q, 3.8, 9 * k, { knock = 12, up = 6, fx = item.fx, bag = bag })
 				S.anim(0.3, function(a)
 					st.smile = a
 				end)
 				S.fade(cube, 0.4)
 			end },
-			{ 2.95, function()
+			{ 2.8, function()
 				S.say(lemon, "AAH, DOLCE!", cY, 0.4)
 			end },
 		})

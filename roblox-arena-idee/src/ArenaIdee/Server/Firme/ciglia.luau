@@ -62,34 +62,34 @@ return function(G, S)
 				S.say(u.model, "ESPRIMI UN DESIDERIO!", cP, 0.8)
 				S.show("sparkle", st.pos, { c = STAR, n = 6 })
 			end },
-			{ 1.0, function()
+			{ 0.8, function()
 				if not u.alive then
 					return
 				end
 				e = S.enemy(u, 50)
-				P = S.ground(e and G.pos(e) or S.front(u, 14))
 				S.show("label", G.pos(u) + UP * 5, { tx = "FFFU!", c = cP, size = 0.9 })
-				S.warn(P, 4.5, 1.3, c)
-				-- vola come una piuma, a zig zag
+				-- vola come una piuma, a zig zag, dietro al nemico
 				local from = st.pos
-				local goal = P + UP * 9
-				local fd = G.flatDir(from, goal)
-				local side = Vector3.new(-fd.Z, 0, fd.X)
-				S.anim(0.8, function(a)
+				S.anim(0.7, function(a)
+					local goal = ((e and e.alive) and G.pos(e) or S.front(u, 14)) + UP * 9
+					local fd = G.flatDir(from, goal)
+					local side = Vector3.new(-fd.Z, 0, fd.X)
 					st.pos = from:Lerp(goal, S.ease.inOut(a)) + side * math.sin(a * 14) * 1.2 * (1 - a) + UP * math.sin(a * math.pi) * 2
 					st.roll = math.sin(a * 14) * 0.8
 					st.spin = 2 + a * 6
 					st.scale = 1 + a * 1.2
 				end)
 			end },
-			{ 1.3, function()
+			{ 1.1, function()
 				S.show("sparkle", st.pos, { c = cP, n = 8 })
 			end },
-			{ 1.8, function()
+			{ 1.5, function()
 				if not u.alive then
 					return
 				end
-				-- diventa una stella cadente
+				-- sopra il nemico: diventa una stella cadente (il cerchio resta fermo)
+				P = S.ground((e and e.alive) and G.pos(e) or (st.pos - UP * 9))
+				S.warn(P, 4.5, 0.75, c)
 				star.Transparency = 0
 				S.anim(0.25, function(a)
 					star.Size = Vector3.new(1, 1, 1) * (0.2 + 2.6 * a)
@@ -101,14 +101,17 @@ return function(G, S)
 				end)
 				S.say(P + UP * 11, "DESIDERIO!", STAR, 0.5)
 			end },
-			{ 2.05, function()
+			{ 1.75, function()
+				if not P then
+					return
+				end
 				local from = st.pos
-				S.anim(0.25, function(a)
+				S.anim(0.5, function(a)
 					st.pos = from:Lerp(P + UP * 1, a * a)
 				end)
 			end },
-			{ 2.3, function()
-				if not u.alive then
+			{ 2.25, function()
+				if not (u.alive and P) then
 					return
 				end
 				S.show("label", P + UP * 7, { tx = "DESIDERIO ESAUDITO!", c = STAR, size = 1.2 })

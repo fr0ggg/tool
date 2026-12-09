@@ -43,7 +43,7 @@ return function(G, S)
 		end
 		local pen = S.part({ shape = "Cylinder", size = Vector3.new(5, 0.8, 0.8), color = cR, life = L })
 		local tip = S.part({ shape = "Ball", size = Vector3.new(0.7, 0.7, 0.7), color = WOOD, life = L })
-		-- pos[i] = dove sta il tassello, flip[i] = capriola, drop = discesa, pen = dove sta la matita
+		-- pos[i] = dove sta il tassello, flip[i] = capriola, shake = tremolio, pen = dove sta la matita
 		local st = { pos = {}, flip = {}, shake = 0, pen = P + UP * (H + 6) - side * 9 }
 		for i = 1, 4 do
 			st.pos[i] = home[i]
@@ -65,7 +65,6 @@ return function(G, S)
 						* CFrame.Angles(0, math.pi / 2 + ((i % 2 == 0) and 0.5 or -0.5), 0)
 				end
 			end
-			local pc = CFrame.lookAt(st.pen, st.pen + UP) * CFrame.Angles(0, 0, 0)
 			pen.CFrame = CFrame.new(st.pen) * CFrame.Angles(0, 0, math.pi / 2 + 0.4)
 			tip.CFrame = pen.CFrame * CFrame.new(-2.6, 0, 0)
 			return u.alive
@@ -102,7 +101,7 @@ return function(G, S)
 						S.anim(0.25, function(a)
 							st.flip[i] = S.ease.out(a)
 						end)
-						S.say(st.pos[i] - UP * 4, NEW[i], cR, 1.2 - 0.12 * i)
+						S.say(st.pos[i] - UP * 4, NEW[i], cR, 1.0 - 0.12 * i)
 						S.fx("pop", { c = cW, pos = st.pos[i], r = 1 })
 					end, "correttore lettera")
 				end
