@@ -61,7 +61,7 @@ return function(G, S)
 				if not (S.alive(rec) and me.alive and t.alive) then
 					return
 				end
-				P = S.ground(G.pos(t))
+				P = S.ground(G.pos(t)) print('DODOLOCK', G.now(), P)
 				S.warn(P, 4.5, 0.85, c)
 			end },
 			-- PTUI!
@@ -81,7 +81,7 @@ return function(G, S)
 						end
 						S.fx("thud", { pos = P + off, r = 1.5 })
 						S.show("label", P + off + UP * 4, { tx = "TOC!", c = STONE, size = 0.6 + i * 0.1 })
-						S.hit(me, P + off, 3.5, 3 * k, { knock = 6 + i * 4, up = i == 3 and 12 or 0, stun = 0.3, fx = item.fx, bag = rec })
+						print('DODODBG', G.now(), P, t.alive and G.pos(t)) S.hit(me, P + off, 3.5, 3 * k, { knock = 6 + i * 4, up = i == 3 and 12 or 0, stun = 0.3, fx = item.fx, bag = rec })
 						S.fade(rock, 0.4)
 					end, 2)
 				end

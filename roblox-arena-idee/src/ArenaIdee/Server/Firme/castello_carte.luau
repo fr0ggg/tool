@@ -46,14 +46,19 @@ return function(G, S)
 					pips[i].CFrame = cf * CFrame.new(0, 0, -0.06) * CFrame.Angles(0, 0, math.rad(45))
 				end
 			end
+			-- la carta i va da dove si trova a "to" in t secondi
+			local function move(i, to, t, done)
+				local from = cards[i].CFrame
+				S.anim(t, function(a)
+					if cards[i].Parent then
+						stick(i, from:Lerp(to, S.ease.out(a)))
+					end
+				end, done)
+			end
 			for i = 1, N do
-				local from = home[i] + UP * 8
+				stick(i, home[i] + UP * 8)
 				G.after(i * 0.04, function()
-					S.anim(0.2, function(a)
-						if cards[i].Parent then
-							stick(i, from:Lerp(home[i], S.ease.out(a)) * CFrame.Angles(0, 0, math.sin(a * 9) * 0.05))
-						end
-					end)
+					move(i, home[i], 0.2)
 				end, "carte")
 			end
 			S.say(A + UP * 6, "NON STARNUTIRE...", c, 0.7)
@@ -72,12 +77,7 @@ return function(G, S)
 					S.show("label", A + UP * 6, { tx = "ETCIU'!", c = PAPER, size = 1 })
 					for i = 1, N do
 						road[i] = S.face(S.ground(A + dd * (len * i / N)) + UP * 0.1, dd) * CFrame.Angles(math.rad(-90), 0, 0)
-						local from = cards[i].CFrame
-						S.anim(0.35, function(a)
-							if cards[i].Parent then
-								stick(i, from:Lerp(road[i], S.ease.out(a)))
-							end
-						end)
+						move(i, road[i], 0.35)
 					end
 					S.part({ size = Vector3.new(2.2 * sz, 0.08, len), color = c, neon = true, transp = 0.6, life = 1.4,
 						cf = S.face(A + dd * (len / 2) + UP * 0.05, dd) })
@@ -111,12 +111,7 @@ return function(G, S)
 					for i = 1, N do
 						local a = i * math.pi * 2 / N
 						local top = CFrame.new(P + UP * 7 + Vector3.new(math.cos(a), 0, math.sin(a)) * 3) * CFrame.Angles(0, -a, 0)
-						local from = cards[i].CFrame
-						S.anim(0.2, function(t)
-							if cards[i].Parent then
-								stick(i, from:Lerp(top, t))
-							end
-						end)
+						move(i, top, 0.2)
 					end
 				end },
 				{ 2.4, function()
@@ -124,13 +119,8 @@ return function(G, S)
 						return
 					end
 					for i = 1, N do
-						local from = cards[i].CFrame
-						local down = CFrame.new(P + UP * 0.8 + (from.Position - P - UP * 7) * 0.3) * CFrame.Angles(0, i, 0)
-						S.anim(0.12, function(t)
-							if cards[i].Parent then
-								stick(i, from:Lerp(down, t))
-							end
-						end, function()
+						local down = CFrame.new(P + UP * 0.8 + (cards[i].Position - P - UP * 7) * 0.3) * CFrame.Angles(0, i, 0)
+						move(i, down, 0.12, function()
 							S.fade(cards[i], 0.5)
 							S.fade(pips[i], 0.5)
 						end)

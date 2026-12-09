@@ -14,165 +14,129 @@ return function(G, S)
 		local k = S.mul(item)
 		local bag = { item = item }
 		local c = G.fxColor(item.fx, item.colors[1] or PINK)
-		local goo = S.part({ shape = "Ball", size = Vector3.new(2, 1.6, 2), cf = CFrame.new(G.pos(u)), color = c, mat = "Glass", transp = 0.15, life = 4.6 })
-		local parts = {}
+		local c2 = item.colors[2] or c
+		local goo = S.part({ shape = "Ball", size = Vector3.new(2, 1.6, 2), cf = CFrame.new(G.pos(u)), color = c, mat = "Glass", transp = 0.15, life = 4.4 })
+		local parts, st = {}, {}
 		local function clear()
 			for i = 1, #parts do
 				S.remove(parts[i])
 			end
 			parts = {}
 		end
-		local st = {}
-		local function enemyAt()
+		local function jelly(spec)
+			spec.color, spec.mat = spec.color or c, "Glass"
+			local p = S.part(spec)
+			parts[#parts + 1] = p
+			return p
+		end
+		local function foe()
 			local e = S.enemy(u, 50)
-			return S.ground(e and G.pos(e) or S.front(u, 14, ps.aim)), e
+			return S.ground(e and G.pos(e) or S.front(u, 14, ps.aim))
+		end
+		-- una forma: fumetto e cerchio subito, colpo dopo "t" secondi nello stesso punto
+		local function form(name, P, r, t, dmg, opts, label)
+			S.say(goo, name, c, 0.6)
+			S.warn(P, r, t, c)
+			G.after(t, function()
+				if u.alive then
+					S.show("label", P + UP * 5, { tx = label, c = c, size = 0.9 })
+					opts.fx, opts.bag = item.fx, bag
+					S.hit(u, P, r, dmg * k, opts)
+				end
+			end, "polimorfismo")
 		end
 		S.say(u.model, "BLOB!", c, 0.6)
 		S.seq({
-			-- la goccia salta accanto al nemico
 			{ 0.2, function()
+				local P = foe()
+				local d = G.flatDir(G.pos(u), P)
+				st.d = (d.Magnitude > 0.5) and d or S.dir(u, ps.aim)
+				st.G = S.ground(P - st.d * 3.5)
+				S.fly(goo, goo.Position, st.G + UP, 0.4, 6)
+			end },
+			-- 1) PUGNO: si carica all'indietro e parte dritto
+			{ 0.65, function()
 				if not (u.alive and goo.Parent) then
 					return
 				end
-				local P = enemyAt()
-				local d = G.flatDir(G.pos(u), P)
-				if d.Magnitude < 0.5 then
-					d = S.dir(u, ps.aim)
-				end
-				st.d = d
-				st.G = S.ground(P - d * 3.5)
-				S.fly(goo, goo.Position, st.G + UP, 0.4, 6)
-			end },
-			-- 1) PUGNO
-			{ 0.7, function()
-				if not (u.alive and goo.Parent and st.G) then
-					return
-				end
-				local P = enemyAt()
-				st.P1 = P
-				S.say(goo, "PUGNO!", c, 0.6)
-				S.warn(P, 3, 0.6, c)
-				local fist = S.part({ size = Vector3.new(2.4, 2.4, 2.4), color = c, mat = "Glass", transp = 0.1 })
-				local arm = S.part({ shape = "Cylinder", size = Vector3.new(1, 1.2, 1.2), color = c, mat = "Glass", transp = 0.2 })
-				parts = { fist, arm }
+				local P = foe()
 				local from = st.G + UP * 1.5
 				local d = G.flatDir(from, P)
-				S.anim(0.6, function(a)
-					if not fist.Parent then
-						return
+				local reach = ((P + UP * 1.5) - from).Magnitude
+				local fist = jelly({ size = Vector3.new(2.4, 2.4, 2.4) })
+				local arm = jelly({ shape = "Cylinder", size = Vector3.new(1, 1.2, 1.2), transp = 0.2 })
+				form("PUGNO!", P, 3, 0.62, 5, { knock = 35 }, "POW!")
+				S.anim(0.62, function(a)
+					local ext = (a < 0.8) and (1.2 - 0.8 * math.sin(a / 0.8 * math.pi)) or (1.2 + reach * (a - 0.8) / 0.2)
+					local tip = from + d * ext
+					if fist.Parent then
+						fist.CFrame = S.face(tip, d)
+						arm.Size = Vector3.new(math.max(1, ext), 1.2, 1.2)
+						arm.CFrame = S.face((from + tip) / 2, d) * CFrame.Angles(0, math.pi / 2, 0)
 					end
-					local back = -0.8 * math.sin(a * math.pi)
-					local tip = from + d * (1.2 + back)
-					fist.CFrame = S.face(tip, d)
-					arm.Size = Vector3.new(1.2, 1.2, 1.2)
-					arm.CFrame = S.face((from + tip) / 2, d) * CFrame.Angles(0, math.pi / 2, 0)
-				end, function()
-					S.anim(0.12, function(a)
-						local tip = from + d * (1.2 + ((P + UP * 1.5) - from).Magnitude * a)
-						if fist.Parent then
-							fist.CFrame = S.face(tip, d)
-							local len = math.max(1, (tip - from).Magnitude)
-							arm.Size = Vector3.new(len, 1.2, 1.2)
-							arm.CFrame = S.face((from + tip) / 2, d) * CFrame.Angles(0, math.pi / 2, 0)
-						end
-					end, function()
-						if not u.alive then
-							return
-						end
-						S.show("label", P + UP * 5, { tx = "POW!", c = c, size = 0.9 })
-						S.hit(u, P, 3, 5 * k, { knock = 35, fx = item.fx, bag = bag })
-					end)
 				end)
 			end },
-			-- 2) RICCIO di spine
-			{ 1.6, function()
+			-- 2) RICCIO: le spine crescono e scattano fuori
+			{ 1.45, function()
 				clear()
-				if not (u.alive and goo.Parent and st.G) then
+				if not (u.alive and goo.Parent) then
 					return
 				end
 				local C = st.G + UP
-				S.say(goo, "RICCIO!", c, 0.6)
-				S.warn(st.G, 5.5, 0.6, c)
 				for i = 1, 8 do
-					local a = i * math.pi / 4
-					parts[i] = S.part({ shape = "Cylinder", size = Vector3.new(0.5, 0.4, 0.4), color = item.colors[2] or c, mat = "Glass" })
-					st[i] = a
+					jelly({ shape = "Cylinder", size = Vector3.new(0.5, 0.4, 0.4), color = c2 })
 				end
+				form("RICCIO!", st.G, 5.5, 0.6, 4, { knock = 20 }, "PIC PIC!")
 				S.anim(0.6, function(a)
+					local len = (a < 0.85) and (0.6 + 0.4 * a) or (0.6 + 4.5 * (a - 0.85) / 0.15)
 					for i = 1, #parts do
-						local p = parts[i]
-						if p.Parent then
-							local ang = st[i]
-							local dd = Vector3.new(math.cos(ang), 0.3, math.sin(ang)).Unit
-							local len = (a < 0.85) and (0.6 + 0.4 * a) or (0.6 + 4.5 * (a - 0.85) / 0.15)
-							p.Size = Vector3.new(len, 0.4, 0.4)
-							p.CFrame = CFrame.lookAt(C + dd * (0.9 + len / 2), C + dd * 3) * CFrame.Angles(0, math.pi / 2, 0)
+						local dd = Vector3.new(math.cos(i * math.pi / 4), 0.3, math.sin(i * math.pi / 4)).Unit
+						if parts[i].Parent then
+							parts[i].Size = Vector3.new(len, 0.4, 0.4)
+							parts[i].CFrame = CFrame.lookAt(C + dd * (0.9 + len / 2), C + dd * 3) * CFrame.Angles(0, math.pi / 2, 0)
 						end
 					end
 				end, function()
-					if not u.alive then
-						return
-					end
 					S.fx("spikes", { c = c, pos = st.G, r = 5 })
-					S.show("label", C + UP * 5, { tx = "PIC PIC!", c = c, size = 0.8 })
-					S.hit(u, st.G, 5.5, 4 * k, { knock = 20, fx = item.fx, bag = bag })
 				end)
 			end },
-			-- 3) INCUDINE dall'alto
-			{ 2.4, function()
+			-- 3) INCUDINE: sale sopra il nemico e piomba giu'
+			{ 2.15, function()
 				clear()
 				if not (u.alive and goo.Parent) then
 					return
 				end
-				local P = enemyAt()
-				st.P3 = P
-				S.say(goo, "INCUDINE!", c, 0.6)
-				S.warn(P, 3.5, 0.75, c)
-				S.fly(goo, goo.Position, P + UP * 11, 0.35, 3, function()
-					if not goo.Parent then
-						return
-					end
+				local P = foe()
+				form("INCUDINE!", P, 3.5, 0.75, 6, { knock = 10, stun = 0.7 }, "TONK!")
+				S.fly(goo, goo.Position, P + UP * 11, 0.3, 3, function()
 					goo.Transparency = 1
-					local top = S.part({ size = Vector3.new(3.4, 1.2, 1.8), color = c, mat = "Glass" })
-					local foot = S.part({ size = Vector3.new(2, 1.4, 1.4), color = item.colors[2] or c, mat = "Glass" })
-					parts = { top, foot }
-					local d = st.d or Vector3.new(0, 0, -1)
-					local function put(y)
-						top.CFrame = S.face(P + UP * (y + 2), d)
-						foot.CFrame = S.face(P + UP * (y + 0.7), d)
-					end
-					put(11)
-					G.after(0.2, function()
-						S.anim(0.18, function(a)
-							if top.Parent then
-								put(11 * (1 - a * a))
-							end
-						end, function()
-							if not u.alive then
-								return
-							end
-							S.fx("thud", { pos = P, r = 4 })
-							S.shake(P, 0.5)
-							S.show("label", P + UP * 6, { tx = "TONK!", c = c, size = 1.1 })
-							S.hit(u, P, 3.5, 6 * k, { knock = 10, stun = 0.7, fx = item.fx, bag = bag })
-						end)
+					local top = jelly({ size = Vector3.new(3.4, 1.2, 1.8) })
+					local foot = jelly({ size = Vector3.new(2, 1.4, 1.4), color = c2 })
+					S.anim(0.45, function(a)
+						local y = (a < 0.6) and 11 or 11 * (1 - ((a - 0.6) / 0.4) ^ 2)
+						if top.Parent then
+							top.CFrame = S.face(P + UP * (y + 2), st.d)
+							foot.CFrame = S.face(P + UP * (y + 0.7), st.d)
+						end
+					end, function()
+						S.fx("thud", { pos = P, r = 4 })
+						S.shake(P, 0.5)
 					end)
 				end)
 			end },
 			-- torna da te
-			{ 3.6, function()
+			{ 3.4, function()
 				clear()
-				if not goo.Parent then
-					return
+				if goo.Parent then
+					goo.Transparency = 0.15
+					S.say(goo, "BLOP!", c, 0.5)
+					S.fly(goo, goo.Position, G.pos(u), 0.5, 5, function()
+						S.remove(goo)
+					end)
 				end
-				goo.Transparency = 0.15
-				S.say(goo, "BLOP!", c, 0.5)
-				S.fly(goo, goo.Position, G.pos(u), 0.5, 5, function()
-					S.remove(goo)
-				end)
 			end },
 		})
-		G.after(4.5, clear)
+		G.after(4.3, clear)
 	end
 
 	return {
