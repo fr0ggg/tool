@@ -84,7 +84,7 @@ return function(G, S)
 			st.hy = -3 * (1 - S.ease.out(a))
 		end)
 		S.say(palm, "TIRA LA CORDICELLA!", cH, 0.8)
-		S.warn(P, 3.5, 0.95, c)
+		S.warn(P, 3.5, 1.1, c)
 		-- una tiratina: la mano indietro, la papera avanza di un passo
 		local function tug(step, word)
 			S.show("label", st.pos + UP * 6, { tx = word, c = cD, size = 0.8 })

@@ -1,0 +1,161 @@
+tier	id	nome	k	idea
+T	ciminiera	ciminiera	strike	-
+T	trullo	trullo	uproot	-
+T	villaggio	villaggio	strike	-
+T	camminatore	camminatore	mount	-
+T	atmosfera	atmosfera	shield	-
+T	bosco	bosco	strike	-
+T	giorno	giorno	buff	-
+T	goccia	goccia	transform	-
+T	ametista	ametista	force	-
+T	alfiere	alfiere	summon	-
+T	cugino	cugino	summon	-
+T	famiglia	famiglia	summon	-
+T	aiuto	aiuto	summon	-
+T	cantare	cantare	shoot	-
+T	colpo_segreto	colpo segreto	melee	-
+T	corpo_di_metallo	corpo di metallo	transform	-
+T	difesa	difesa	shield	-
+T	forza	forza	buff	-
+T	furia_animale	furia animale	transform	-
+T	liquefarsi	liquefarsi	transform	-
+T	musica	musica	aura	-
+T	natura	natura	strike	-
+T	preveggenza	preveggenza	buff	-
+T	raggio_di_luce	raggio di luce	strike	-
+T	respingere	respingere	force	-
+T	scatto	scatto	move	-
+T	soffio	soffio	beam	-
+T	soffio_gelido	soffio gelido	strike	-
+T	spallata	spallata	melee	-
+T	gambe_bioniche	gambe bioniche	move	-
+T	generatore_scudi	generatore di scudi	shield	-
+T	nanotuta	nanotuta	buff	-
+T	biscottini_natale	biscottini di natale	shoot	-
+T	bottino_halloween	sacchetto di dolcetti	buff	-
+T	zuppa_di_zucca	zuppa di zucca	buff	-
+T	doposole	doposole	buff	-
+T	leash	leash	throw	-
+T	paletta	paletta da spiaggia	melee	-
+T	piastra_pressione	piastra a pressione	trap	-
+T	sella_cammello	sella da cammello	mount	-
+T	bancale	bancale	build	-
+T	filo_a_piombo	filo a piombo	strike	-
+T	lamiera	lamiera	shield	-
+T	lima	lima	melee	-
+T	nastro_trasportatore	nastro trasportatore	trap	-
+T	palo	palo	strike	-
+T	sacco_cemento	sacco di cemento	throw	-
+T	tuta_da_lavoro	tuta da lavoro	buff	-
+T	acquedotto	acquedotto	build	-
+T	corona_d_ulivo	corona d'ulivo	buff	-
+T	strada_romana	strada romana	move	-
+T	basta	basta	shield	-
+T	bere	bere	buff	-
+T	caldo	caldo	aura	-
+T	destino	destino	buff	-
+T	dimensione	dimensione	transform	-
+T	evviva	evviva	buff	-
+T	gioco	gioco	throw	-
+T	indebolire	indebolire	beam	-
+T	intelligenza	intelligenza	shoot	-
+T	mangiare	mangiare	buff	-
+T	messaggio	messaggio	shoot	-
+T	mistero	mistero	shoot	-
+T	nulla	nulla	trap	-
+T	ok	ok	buff	-
+T	potere	potere	transform	-
+T	proteggere	proteggere	summon	-
+T	sbrigati	sbrigati	buff	-
+T	scusa	scusa	buff	-
+T	sfida	sfida	buff	-
+T	stamina	stamina	buff	-
+T	start	start	move	-
+T	strano	strano	summon	-
+T	sviluppatore	creatore del gioco	summon	-
+T	trasformazione	trasformazione	transform	-
+T	tutto	tutto	shoot	-
+T	vacanze	vacanze	buff	-
+T	verita	verita	beam	-
+T	vita	vita	buff	-
+T	centralino	centralino	aura	-
+T	raccomandata	raccomandata	throw	-
+T	effetto_serra	effetto serra	aura	-
+T	schiacciamento_gravitazionale	schiacciamento gravitazionale	strike	-
+T	squarcio_nel_vuoto	squarcio nel vuoto	force	-
+T	municipio	municipio	uproot	-
+T	tubo_rotto	tubo rotto	strike	-
+T	vagone_affollato	vagone affollato	aura	-
+T	anatra_laccata	anatra laccata	summon	-
+T	bibimbap	bibimbap	buff	-
+T	calamari_fritti	calamari fritti	summon	-
+T	carovana_delle_spezie	carovana delle spezie	mount	-
+T	carta_di_riso	carta di riso	move	-
+T	cestello_di_bambu	cestello di bambu	shield	-
+T	ceviche	ceviche	strike	-
+T	chai	chai	buff	-
+T	chili_con_carne	chili con carne	strike	-
+T	chiodi_di_garofano	chiodi di garofano	trap	-
+T	couscous	couscous	strike	-
+T	curcuma	curcuma	beam	-
+T	foglia_di_banano	foglia di banano	shield	-
+T	gazpacho	gazpacho	transform	-
+T	germogli_di_soia	germogli di soia	trap	-
+T	gulasch	gulasch	aura	-
+T	harissa	harissa	beam	-
+T	lassi	lassi	buff	-
+T	lokum	lokum	aura	-
+T	maki	maki	throw	-
+T	nero_di_seppia	nero di seppia	buff	-
+T	paellera	paellera	melee	-
+T	palma_da_datteri	palma da datteri	uproot	-
+T	paprika	paprika	strike	-
+T	pepe_di_sichuan	pepe di sichuan	trap	-
+T	pho	pho	aura	-
+T	piastra_teppanyaki	piastra teppanyaki	shield	-
+T	pierogi	pierogi	summon	-
+T	samovar	samovar	build	-
+T	tacchino_ripieno	tacchino ripieno	summon	-
+T	tajine	tajine	shield	-
+T	te_alla_menta	te alla menta	buff	-
+T	tom_yum	tom yum	aura	-
+T	tzatziki	tzatziki	aura	-
+T	vermicelli_di_riso	vermicelli di riso	trap	-
+T	cena_del_capitano	cena del capitano	buff	-
+T	pista_atterraggio	pista di atterraggio	strike	-
+T	scout	scout	summon	-
+T	bigiotteria	bigiotteria	shoot	-
+T	etichetta	etichetta	shoot	-
+T	moda	moda	aura	-
+T	calendula	calendula	buff	-
+T	erbe_aromatiche	erbe aromatiche	buff	-
+T	orto_rialzato	orto rialzato	build	-
+T	pacciamatura	pacciamatura	trap	-
+T	potare	potare	melee	-
+T	timo	timo	aura	-
+T	bottiglia_plastica	bottiglia di plastica	throw	-
+T	deumidificatore	deumidificatore	aura	-
+T	pettine	pettine	throw	-
+T	salviette	salviette umidificate	buff	-
+T	albero_delle_termiti	albero delle termiti	strike	-
+T	corazza_da_insetto	corazza da insetto	transform	-
+T	termitaio	termitaio	build	-
+T	verme_di_velluto	verme di velluto	shoot	-
+T	benna_mordente	benna mordente	trap	-
+T	chip_potenziamento	chip di potenziamento	transform	-
+T	laminatoio	laminatoio	strike	-
+T	pressa_per_auto	pressa per auto	uproot	-
+T	punzonatrice	punzonatrice	trap	-
+T	robot_a_vapore	robot a vapore	summon	-
+T	robot_assemblatore	robot assemblatore	build	-
+T	robot_industriale	robot industriale	build	-
+T	telaio_meccanico	telaio meccanico	trap	-
+T	valvola_vapore	valvola di sfogo	strike	-
+T	faro_da_cantiere	faro da cantiere	build	-
+T	grembiule_da_lavoro	grembiule da lavoro	shield	-
+T	grondaia	grondaia	strike	-
+T	guanti_da_lavoro	guanti da lavoro	melee	-
+T	guarnizione	guarnizione	throw	-
+T	pannello_portautensili	pannello portautensili	shoot	-
+T	scarpe_antinfortunistiche	scarpe antinfortunistiche	aura	-
+T	spazzola_metallica	spazzola metallica	melee	-

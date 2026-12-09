@@ -52,7 +52,7 @@ return function(G, S)
 					st.trail = 0
 					S.show("sparkle", st.pos + UP * 0.5, { c = GRIT, c2 = cP, n = 4, r = 1 })
 				end
-				if u.alive and w.item == item then
+				if st.armed and u.alive and w.item == item then
 					S.sweep(u, st.last + UP, st.pos + UP, 2.2, 4 * k, { knock = 12, up = 6, fx = item.fx, bag = bag }, seen)
 				end
 			end
@@ -68,8 +68,12 @@ return function(G, S)
 					st.pos = A:Lerp(E, a)
 				end)
 			end },
+			{ 0.6, function()
+				st.armed = true
+			end },
 			{ 0.9, function()
 				st.ride = false
+				st.armed = false
 				S.anim(0.4, function(a)
 					local an = a * math.pi
 					st.pos = E + d * math.sin(an) * 2.2 + side * (2.2 - math.cos(an) * 2.2)
