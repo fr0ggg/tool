@@ -20,7 +20,7 @@ return function(G, S)
 		end
 		local n = #pack
 		local P = S.ground(G.pos(t))
-		local d0 = G.flatDir(P, leader.pos)
+		local d0 = G.flatDir(P, G.pos(leader))
 		if d0.Magnitude < 0.1 then
 			d0 = Vector3.new(0, 0, 1)
 		end
@@ -30,7 +30,7 @@ return function(G, S)
 			local r = pack[i]
 			r.busy = true
 			S.hold(r, 2.8)
-			starts[i] = r.pos
+			starts[i] = G.pos(r)
 			local a = a0 + (i - 1) * (math.pi * 2 / math.max(n, 3)) * 0.8
 			spots[i] = S.ground(P + Vector3.new(math.cos(a), 0, math.sin(a)) * 7)
 		end
@@ -95,10 +95,10 @@ return function(G, S)
 				local seen = {}
 				for i = 1, n do
 					local r = pack[i]
-					if r.alive then
+					if r.alive and r.model then
 						r.hover = 0.6
-						local dir = G.flatDir(r.pos, P)
-						S.fx("cone", { c = c, dir = dir, from = r.pos + UP * 1.5, range = 10 })
+						local dir = G.flatDir(G.pos(r), P)
+						S.fx("cone", { c = c, dir = dir, from = G.pos(r) + UP * 1.5, range = 10 })
 						S.say(r.model, "AH AH AH!", c, 0.7)
 						local _, list = S.hit(r, P - dir * 1.2, 4, 4 * k, { knock = 10, fx = item.fx, bag = rec })
 						for j = 1, #(list or {}) do
