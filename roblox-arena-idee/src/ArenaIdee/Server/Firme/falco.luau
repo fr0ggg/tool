@@ -67,10 +67,10 @@ return function(G, S)
 				local a, b = center - d * 13, center + d * 13
 				-- la striscia d'avviso: resta accesa 0,6 s prima della passata
 				S.part({ size = Vector3.new(4.5, 0.2, 26), cf = CFrame.lookAt(center + UP * 0.1, center + UP * 0.1 + d), color = c, neon = true, transp = 0.45, life = 0.85 })
-				S.warn(center, 3, 0.6, c)
+				S.warn(center, 3, 0.5, c)
 				onArm = false
 				flap(45)
-				S.fly(bird, S.cf(bird).Position, a + UP * 2.5, 0.55, 5, function()
+				S.fly(bird, S.cf(bird).Position, a + UP * 2.5, 0.5, 5, function()
 					seen = {}
 					local prev = a + UP * 2.5
 					flap(-20)
@@ -96,10 +96,10 @@ return function(G, S)
 					S.say(bird, "KRII!", c, 0.6)
 					S.show("sparkle", arm(), { c = c, n = 6 })
 				end },
-				{ 0.6, function() pass(1) end },
-				{ 1.5, function() pass(2) end },
-				{ 2.4, function() pass(3) end },
-				{ 3.4, function()
+				{ 0.5, function() pass(1) end },
+				{ 1.3, function() pass(2) end },
+				{ 2.1, function() pass(3) end },
+				{ 3.0, function()
 					if not (bird.Parent and u.alive) then
 						return
 					end
@@ -109,7 +109,7 @@ return function(G, S)
 						S.say(bird, "KIIK!", c, 0.8)
 					end)
 				end },
-				{ 5.2, function()
+				{ 4.8, function()
 					S.fade(bird, 0.6)
 					S.fade(glove, 0.6)
 				end },

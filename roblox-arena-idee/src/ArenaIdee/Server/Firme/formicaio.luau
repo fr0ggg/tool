@@ -51,7 +51,7 @@ return function(G, S)
 					if a.body.Parent then
 						local p, face
 						if phase == "walk" then
-							local f = math.clamp((t - 0.2 - (i - 1) * 0.05) / 0.9, 0, 1)
+							local f = math.clamp((t - 0.2 - (i - 1) * 0.05) / 0.7, 0, 1)
 							p = S.ground(hill:Lerp(eg, f)) + UP * (0.2 + math.abs(math.sin(t * 20 + i)) * 0.2)
 							face = G.flatDir(hill, eg)
 						else
@@ -74,7 +74,7 @@ return function(G, S)
 			end
 			local at
 			S.seq({
-				{ 1.5, function()
+				{ 1.1, function()
 					if not alive() then
 						return
 					end
@@ -83,7 +83,7 @@ return function(G, S)
 					S.warn(at, 3.5, 0.7, c)
 					S.say(at + UP * 5, "BRULICHIO...", c, 0.7)
 				end },
-				{ 2.2, function()
+				{ 1.8, function()
 					if not (alive() and at) then
 						return
 					end
@@ -97,14 +97,14 @@ return function(G, S)
 					local d = G.flatDir(G.pos(e), hill)
 					G.knock(e, d * 35 + UP * 32)
 				end },
-				{ 2.55, function()
+				{ 2.15, function()
 					if alive() and phase == "lift" then
 						S.hitOne(u, e, 2 * k, { knock = 0, fx = item.fx, bag = rec })
 						S.show("glyphs", e, { tx = "*", c = CRUMB, n = 4, mode = "burst" })
 						S.warn(S.ground(G.pos(e)), 3.5, 0.5, c)
 					end
 				end },
-				{ 3.05, function()
+				{ 2.6, function()
 					if alive() and phase == "lift" then
 						S.show("label", G.pos(e) + UP * 3, { tx = "MORSO!", c = c, size = 1.2 })
 						S.hitOne(u, e, 7 * k, { knock = 20, slow = 1.5, fx = item.fx, bag = rec })
@@ -112,7 +112,7 @@ return function(G, S)
 					end
 					phase = "done"
 				end },
-				{ 3.3, function()
+				{ 2.9, function()
 					for i = 1, N do
 						S.fade(ants[i].body, 0.5)
 						S.fade(ants[i].crumb, 0.5)

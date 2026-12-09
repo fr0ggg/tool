@@ -23,7 +23,7 @@ return function(G, S)
 			dir = S.dir(u, ps.aim)
 		end
 		local side = Vector3.new(-dir.Z, 0, dir.X)
-		local base = me + side * 3.5
+		local base = me + side * 2.8
 		local hearth = S.prop("candle", "fireplace", { item.colors[1] or Color3.fromRGB(170, 70, 50), item.colors[2] or FIRE }, 4)
 		S.place(hearth, S.face(base, dir))
 		S.remove(hearth, 4)
@@ -68,12 +68,18 @@ return function(G, S)
 		end
 		-- avviso davanti alla bocca: tre cerchi in fila (0,6 s fermi)
 		local range = 17
-		local warnAt = {}
+		local fdir = dir
 		S.seq({
 			{ 0.9, function()
+				-- la mira si blocca qui: dalla bocca del camino verso il nemico
+				if foe and foe.alive then
+					local d = G.flatDir(mouth, G.pos(foe))
+					if d.Magnitude > 0.5 then
+						fdir = d
+					end
+				end
 				for i = 1, 3 do
-					warnAt[i] = S.ground(mouth + dir * (range * i / 3.4))
-					S.warn(warnAt[i], 2 + i, 0.6, cf)
+					S.warn(S.ground(mouth + fdir * (range * i / 3.4)), 2 + i, 0.6, cf)
 				end
 				S.say(hearth, "SCOTTA...", cf, 0.6)
 			end },
@@ -85,16 +91,15 @@ return function(G, S)
 				S.remove(bot)
 				S.remove(skin)
 				heat = 2.2
-				S.fx("cone", { c = cf, dir = dir, from = mouth, range = range })
-				S.show("label", mouth + dir * 6 + UP * 3, { tx = "FIAMMATA!", c = cf, size = 1.1 })
-				local e2 = S.enemy(u, 60); G.report("CAMINODBG", tostring(foe ~= nil) .. " " .. tostring(G.pos(u)) .. " " .. tostring(mouth) .. " " .. tostring(dir) .. " " .. tostring(e2 and G.pos(e2))) --(foe ~= nil, e2 and (G.pos(e2) - mouth).Magnitude, e2 and G.flatDir(mouth, G.pos(e2)):Dot(dir))
-				S.cone(u, mouth, dir, range, 40, 9 * k, { knock = 20, burn = 2, fx = item.fx, bag = bag })
+				S.fx("cone", { c = cf, dir = fdir, from = mouth, range = range })
+				S.show("label", mouth + fdir * 6 + UP * 3, { tx = "FIAMMATA!", c = cf, size = 1.1 })
+				S.cone(u, mouth, fdir, range, 44, 9 * k, { knock = 20, burn = 2, fx = item.fx, bag = bag })
 			end },
-			{ 2.0, function()
+			{ 1.75, function()
 				heat = 0.6
 				S.show("label", mouth + UP * 2.5, { tx = "CRAC!", c = WOOD, size = 0.7 })
 				-- tre braci sputate sui cerchi accanto al nemico
-				local P = foe and foe.alive and S.ground(G.pos(foe)) or S.ground(mouth + dir * 12)
+				local P = foe and foe.alive and S.ground(G.pos(foe)) or S.ground(mouth + fdir * 12)
 				for i = 1, 3 do
 					local spot = S.ground(P + side * ((i - 2) * 3) + dir * (math.random() - 0.5) * 2)
 					S.warn(spot, 2.2, 0.6, cf)
@@ -123,7 +128,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			print("CAMINODBG onUse"); bellows(ps, item)
+			bellows(ps, item)
 		end,
 	}
 end

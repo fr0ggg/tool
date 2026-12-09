@@ -20,13 +20,13 @@ return function(G, S)
 		local k = S.mul(item)
 		local dir = S.dir(u, ps.aim)
 		local side = Vector3.new(-dir.Z, 0, dir.X)
-		local gap = 2.4 * math.clamp(item.size or 1, 0.8, 1.3)
+		local gap = 2.2 * math.clamp(item.size or 1, 0.8, 1.3)
 		item.ready = math.max(item.ready or 0, G.now() + 2.2)
 		S.say(u.model, "SCALA!", RAINBOW[3], 0.8)
 		-- le barre: una dopo l'altra, sempre piu' corte (come un vero xilofono)
 		local bars, spots = {}, {}
 		for i = 1, 7 do
-			spots[i] = S.ground(G.pos(u) + dir * (4 + i * gap))
+			spots[i] = S.ground(G.pos(u) + dir * (3 + i * gap))
 			local col = RAINBOW[i]
 			bars[i] = S.part({ size = Vector3.new(5.2 - i * 0.35, 0.4, 1.6), cf = S.face(spots[i] + UP * 0.2, dir), color = col, mat = "Wood", life = 2.6 })
 			S.warn(spots[i], 2.4, 0.5 + i * STEP, col)

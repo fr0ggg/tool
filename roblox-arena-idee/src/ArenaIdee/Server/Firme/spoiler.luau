@@ -54,9 +54,10 @@ return function(G, S)
 				if e and e.alive and p1 then
 					local p2 = G.pos(e)
 					local v = Vector3.new(p2.X - p1.X, 0, p2.Z - p1.Z) / 0.2
-					local ahead = v * 0.9
-					if ahead.Magnitude > 9 then
-						ahead = ahead.Unit * 9
+					-- oltre 40 studs/s non e' una corsa ma un teletrasporto: niente previsione
+					local ahead = (v.Magnitude < 40) and v * 0.9 or Vector3.new()
+					if ahead.Magnitude > 8 then
+						ahead = ahead.Unit * 8
 					end
 					at = S.ground(p2 + ahead)
 				end

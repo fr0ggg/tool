@@ -1,6 +1,6 @@
 -- INVULNERABILITA' (stella F, potere): brilli tutto come sempre e i colpi quasi non ti fanno niente.
 -- In piu' ogni proiettile nemico che ti arriva vicino si ferma a mezz'aria e diventa una stella dorata
--- che ti gira attorno ("PRESO!"); altre stelle nascono da sole, una ogni mezzo secondo. Poi le stelle si
+-- che ti gira attorno ("PRESO!"); altre stelle nascono da sole, una ogni quarto di secondo. Poi le stelle si
 -- mettono in fila sopra la tua testa, sul nemico si accende il cerchio e "RESTITUITO!": gli piovono addosso.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
@@ -22,7 +22,7 @@ return function(G, S)
 			if #stars >= MAX then
 				return
 			end
-			local p = S.part({ size = Vector3.new(0.8, 0.8, 0.8), color = c, neon = true, life = 3.6 })
+			local p = S.part({ size = Vector3.new(0.8, 0.8, 0.8), color = c, neon = true, life = 3 })
 			p.CFrame = CFrame.new(from or G.pos(u))
 			stars[#stars + 1] = p
 		end
@@ -38,7 +38,7 @@ return function(G, S)
 			local me = G.pos(u)
 			if mode == "orbit" then
 				if t >= nextAt then
-					nextAt = nextAt + 0.4
+					nextAt = nextAt + 0.25
 					addStar()
 				end
 				local list = S.projectiles(u, me, 10)
@@ -63,11 +63,11 @@ return function(G, S)
 					s.CFrame = CFrame.new(s.Position:Lerp(goal, math.min(1, dt * 10))) * CFrame.Angles(t * 3, t * 4, 0)
 				end
 			end
-			return t < 3.4
-		end, 3.5)
+			return t < 2.9
+		end, 3)
 		local spot
 		S.seq({
-			{ 2.0, function()
+			{ 1.3, function()
 				if not u.alive then
 					return
 				end
@@ -77,13 +77,13 @@ return function(G, S)
 				S.warn(spot, 4, 0.7, c)
 				S.say(spot + UP * 6, "RESTITUITO!", c, 1)
 			end },
-			{ 2.7, function()
+			{ 1.9, function()
 				if not (u.alive and spot) then
 					return
 				end
 				for i = 1, #stars do
 					local s = stars[i]
-					G.after((i - 1) * 0.07, function()
+					G.after((i - 1) * 0.06, function()
 						if not (s.Parent and u.alive) then
 							return
 						end
