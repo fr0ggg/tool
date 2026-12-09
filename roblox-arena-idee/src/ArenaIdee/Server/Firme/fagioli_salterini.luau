@@ -42,7 +42,7 @@ return function(G, S)
 				pos = A + d * ((i - 1) * sp), y = 0,
 			}
 		end
-		local st = { tower = false, tilt = 0, base = nil }
+		local st = { tower = false, tilt = 0, base = nil, d = d }
 		S.loop(function(dt, t)
 			if not beans[1].p.Parent then
 				return false
@@ -51,9 +51,9 @@ return function(G, S)
 				local b = beans[i]
 				local pos = b.pos + UP * (0.85 + b.y)
 				if st.tower and b.lvl then
-					pos = st.base + (UP * math.cos(st.tilt) + d * math.sin(st.tilt)) * (0.85 + 1.6 * b.lvl)
+					pos = st.base + (UP * math.cos(st.tilt) + st.d * math.sin(st.tilt)) * (0.85 + 1.6 * b.lvl)
 				end
-				local F = S.face(pos, d) * CFrame.Angles(0, 0, math.sin(t * 30 + i * 2) * 0.12)
+				local F = S.face(pos, st.d) * CFrame.Angles(0, 0, math.sin(t * 30 + i * 2) * 0.12)
 				b.p.CFrame = F * CFrame.Angles(0, math.pi / 2, 0)
 				b.e1.CFrame = F * CFrame.new(-0.35, 0.55, -0.95)
 				b.e2.CFrame = F * CFrame.new(0.35, 0.55, -0.95)
@@ -70,7 +70,15 @@ return function(G, S)
 				local back = table.remove(order, 1)
 				local b = beans[back]
 				local from = b.pos
-				local to = A + d * ((h + 2) * sp)
+				local front = beans[order[2]].pos
+				local E = e.alive and S.ground(G.pos(e)) or P
+				local dd = G.flatDir(front, E)
+				if dd.Magnitude < 0.1 then
+					dd = st.d
+				end
+				st.d = dd
+				local gap = (Vector3.new(E.X, 0, E.Z) - Vector3.new(front.X, 0, front.Z)).Magnitude - 2.5
+				local to = S.ground(front + dd * math.clamp(gap / (HOPS - h + 1), 0.8, 12))
 				order[#order + 1] = back
 				S.anim(0.26, function(a)
 					b.pos = from:Lerp(to, a)
@@ -82,6 +90,13 @@ return function(G, S)
 		S.seq({
 			{ 1.5, function()
 				st.base = S.ground(beans[order[3]].pos)
+				if e.alive then
+					P = S.ground(G.pos(e))
+				end
+				local dd = G.flatDir(st.base, P)
+				if dd.Magnitude > 0.1 then
+					st.d = dd
+				end
 				beans[order[3]].lvl = 0
 				for j = 2, 1, -1 do
 					local b = beans[order[j]]
