@@ -71,7 +71,7 @@ return function(G, S)
 		-- due ronzii nel buio
 		local words = { "ZZZ...", "BZZZ!" }
 		for i = 1, 2 do
-			G.after(1.1 + (i - 1) * 0.4, function()
+			G.after(1.1 + (i - 1) * 0.5, function()
 				if not (me.alive and S.alive(rec)) then
 					return
 				end

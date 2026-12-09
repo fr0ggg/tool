@@ -49,7 +49,7 @@ return function(G, S)
 			S.anim(0.7, function(a)
 				local C = O + d * (len * S.ease.inOut(a))
 				local bump = h * 0.5 + math.sin(a * math.pi * 6) * 0.25
-				crest.CFrame = CFrame.lookAt(C + UP * bump, C + UP * bump + d) * CFrame.Angles(0, math.pi / 2, 0) * CFrame.Angles(a * 12, 0, 0)
+				crest.CFrame = CFrame.lookAt(C + UP * bump, C + UP * bump + d) * CFrame.Angles(a * 12, 0, 0)
 				local back = C - d * 3
 				veil.Size = Vector3.new(W, 0.25, math.max(1, (C - O).Magnitude * 0.5))
 				veil.CFrame = CFrame.lookAt((back + C) / 2 + UP * 0.3, C + UP * 0.3)
