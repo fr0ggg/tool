@@ -95,7 +95,7 @@ return function(G, S)
 		-- tre saltelli da gallina
 		for n = 1, 3 do
 			S.seq({
-				{ 1.25 + n * 0.35, function()
+				{ 1.25 + n * 0.3, function()
 					if chick and chick.alive and u.alive then
 						S.hitOne(u, chick, 0, { knock = 0, up = 12, bag = w })
 						S.show("glyphs", G.pos(chick), { tx = "~", c = WHITE, n = 4 })
@@ -106,7 +106,7 @@ return function(G, S)
 		-- l'uovo
 		local E
 		S.seq({
-			{ 2.35, function()
+			{ 2.15, function()
 				if not u.alive then
 					return
 				end
@@ -122,7 +122,7 @@ return function(G, S)
 					S.remove(egg)
 				end)
 			end },
-			{ 3.0, function()
+			{ 2.8, function()
 				if not (E and u.alive) then
 					return
 				end

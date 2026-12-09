@@ -66,7 +66,7 @@ return function(G, S)
 					end
 				end)
 				S.warn(P, 4, 1.1, c)
-				S.show("label", D + UP * 2, { tx = "√", c = c, size = 1.4 })
+				S.show("label", D + UP * 2, { tx = "QUANTO FA?", c = c, size = 1.1 })
 				S.seq({
 					{ 1.1, function()
 						if not (S.alive(rec) and u.alive) then

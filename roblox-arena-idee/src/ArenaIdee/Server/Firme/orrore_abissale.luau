@@ -43,7 +43,9 @@ return function(G, S)
 				local p = st.center + Vector3.new(math.cos(ang) * st.r, 3.2 + math.sin(tt * 4 + i) * 0.4, math.sin(ang) * st.r)
 				local s = 1.5 * st.grow
 				local wball, pup = eyes[i][1], eyes[i][2]
-				wball.Size = Vector3.new(math.max(0.1, s), math.max(0.05, s * st.lid), math.max(0.1, s))
+				-- palpebra chiusa: l'occhio diventa del colore del mostro e la pupilla sparisce
+				wball.Size = Vector3.new(math.max(0.1, s), math.max(0.1, s), math.max(0.1, s))
+				wball.Color = (st.lid < 0.5) and c or WHITE
 				wball.CFrame = CFrame.new(p)
 				local toward = look - p
 				if toward.Magnitude > 0.01 then
