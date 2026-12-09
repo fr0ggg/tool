@@ -30,7 +30,6 @@ return function(G, S)
 				end
 				local e = S.enemy(u, 50)
 				local P = S.ground(e and G.pos(e) or spot)
-				G.report("DBG lock", tostring(e and e.label) .. " " .. tostring(e and (G.pos(e) - G.pos(u)).Magnitude) .. " P-e " .. tostring(e and (G.pos(e) - P).Y))
 				local d = G.flatDir(G.pos(u), P)
 				if d.Magnitude < 0.1 then
 					d = dir
@@ -90,7 +89,6 @@ return function(G, S)
 									return
 								end
 								S.fx("thud", { pos = P, r = big and 5 or 3.5 })
-								G.report("DBG hit", tostring(i) .. " " .. tostring(e and e.alive) .. " " .. tostring(e and (G.pos(e) - P).Magnitude) .. " u-P " .. tostring((G.pos(u) - P).Magnitude))
 								if big then
 									S.show("label", P + UP * 6, { tx = "BLOCCATO!", c = cN, size = 1.3 })
 									S.shake(P, 0.4)

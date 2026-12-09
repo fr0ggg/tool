@@ -90,7 +90,7 @@ return function(G, S)
 					local spec = { { 3.4, 0.25, 0, 5.4 }, { 3.4, 0.25, 0, 0.3 }, { 0.25, 5.2, -1.6, 2.85 }, { 0.25, 5.2, 1.6, 2.85 } }
 					for i = 1, 4 do
 						local s = spec[i]
-						bars[i] = S.part({ size = Vector3.new(s[1], s[2], 0.3), color = GOLD, mat = "Metal", life = L, cf = S.face(P + side * s[3] + UP * s[4], -d) * CFrame.Angles(0, math.pi / 2, 0) })
+						bars[i] = S.part({ size = Vector3.new(s[1], s[2], 0.3), color = GOLD, mat = "Metal", life = L, cf = S.face(P + side * s[3] + UP * s[4], -d) })
 					end
 					local _, list = S.hit(u, P, 3.5, 6 * k, { knock = 0, stun = 1, fx = item.fx, bag = rec })
 					for i = 1, #(list or {}) do
