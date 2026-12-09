@@ -39,6 +39,7 @@ return function(G, S)
 		local bolt = S.part({ shape = "Cylinder", size = Vector3.new(4.6, 0.7, 0.7), color = grey, mat = "Metal", life = L })
 		local lock = S.part({ size = Vector3.new(1.2, 1.2, 0.8), color = Color3.fromRGB(200, 40, 40), mat = "Metal", life = L })
 		local st = { gap = 4.5, y = -3, spin = 0 }
+		local caught = {}
 		S.loop(function(dt, t)
 			if not jawA.Parent then
 				return false
@@ -74,6 +75,7 @@ return function(G, S)
 				local _, list = S.hit(u, P, 3.2, 5 * k, { knock = 0, stun = 0.6, fx = item.fx, bag = w })
 				for i = 1, #(list or {}) do
 					S.status(list[i].u, "glue", 1.1)
+					caught[list[i].u] = true
 				end
 			end },
 			{ 1.75, function()
@@ -89,7 +91,14 @@ return function(G, S)
 				S.show("label", P + UP * 6, { tx = "DRIN!", c = c, size = 1.3 })
 				S.fx("coins", { pos = P + UP * 2 })
 				S.show("props", P + UP * 1.5, { c = Color3.fromRGB(255, 200, 60), n = 10, mode = "cyl" })
-				S.hit(u, P, 3.6, 6 * k, { knock = 35, up = 14, fx = item.fx, bag = w })
+				-- chi e' nella ganascia prende il resto in faccia; gli altri solo se sono nel cerchio
+				local opts = { knock = 35, up = 14, fx = item.fx, bag = w }
+				for t in pairs(caught) do
+					if t.alive then
+						S.hitOne(u, t, 6 * k, opts)
+					end
+				end
+				S.hit(u, P, 3.6, 6 * k, { knock = 35, up = 14, fx = item.fx, bag = w, skip = caught })
 				S.anim(0.25, function(a)
 					st.gap = 1.3 + 4 * S.ease.back(a)
 					st.spin = a * 1.2

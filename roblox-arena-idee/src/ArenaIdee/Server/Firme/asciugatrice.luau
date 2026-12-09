@@ -31,6 +31,8 @@ return function(G, S)
 		local face = CFrame.lookAt(D, D - d) * CFrame.Angles(0, math.pi / 2, 0)
 		local ring = S.part({ shape = "Cylinder", size = Vector3.new(0.6, 7, 7), color = item.colors[1] or FRAME, mat = "Metal", cf = face, life = 3.2 })
 		local glass = S.part({ shape = "Cylinder", size = Vector3.new(0.4, 5.6, 5.6), color = Color3.fromRGB(160, 200, 230), transp = 0.5, mat = "Glass", life = 3.2 })
+		local side = Vector3.new(-d.Z, 0, d.X)
+		local hinge = D + side * 2.8
 		local laundry = {}
 		for i = 1, 3 do
 			laundry[i] = S.part({ size = Vector3.new(0.8, 2.2, 0.8), color = SOCKS[i], mat = "Fabric", life = 3.2 })
@@ -44,7 +46,7 @@ return function(G, S)
 			if not ring.Parent then
 				return false
 			end
-			glass.CFrame = CFrame.new(D) * CFrame.fromAxisAngle(UP, st.door * 1.6) * CFrame.new(0, 0, 0) * (face - face.Position)
+			glass.CFrame = CFrame.new(hinge) * CFrame.fromAxisAngle(UP, st.door * 1.6) * CFrame.new(-side * 2.8) * (face - face.Position)
 			st.spin = st.spin + dt * st.rate
 			for i = 1, 4 do
 				local a = st.spin + i * math.pi / 2

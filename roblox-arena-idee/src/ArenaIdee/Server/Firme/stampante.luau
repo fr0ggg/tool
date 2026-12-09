@@ -88,7 +88,7 @@ return function(G, S)
 					S.hit(u, P, 5, 2.5 * k, { knock = 8, fx = item.fx, bag = w, stun = (i == N) and 0.6 or nil })
 					if i == N then
 						S.show("label", P + UP * 6, { tx = "CARTA STRACCIA!", c = cW, size = 1.2 })
-						S.show("props", P + UP * 3, { c = cW, n = 8, mode = "burst", dur = 0.6 })
+						S.show("props", P + UP * 3, { c = cW, n = 8, mode = "cube", dur = 0.6 })
 					end
 				end)
 			end, "stampante")
