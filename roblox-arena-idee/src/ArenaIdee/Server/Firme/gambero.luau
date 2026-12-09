@@ -127,6 +127,7 @@ return function(G, S)
 				every = 6,
 				range = 28,
 				pause = 2.4,
+				next = G.now() + 0.8, -- breve entrata: lo sciame si avvicina prima della prima mossa
 				fn = function(me, t)
 					return reverse(me, t, rec)
 				end,
