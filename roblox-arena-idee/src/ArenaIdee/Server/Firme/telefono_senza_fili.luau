@@ -61,7 +61,7 @@ return function(G, S)
 				if not u.alive then
 					return
 				end
-				print("DBG baccano", G.now(), (G.pos(e) - P).Magnitude); S.say(spots[2] + UP * 1.5, "UN BACCANO?!", cA, 0.8)
+				S.say(spots[2] + UP * 1.5, "UN BACCANO?!", cA, 0.8)
 				S.show("ring", P + UP * 2, { c = cA, r = 4, dur = 0.4 })
 				local _, list = S.hit(u, P, 4, 2.5 * k, { knock = 3, fx = item.fx, bag = bag })
 				for i = 1, #(list or {}) do
@@ -88,7 +88,7 @@ return function(G, S)
 					if not u.alive then
 						return
 					end
-					print("DBG bonk", G.now(), (G.pos(e) - P).Magnitude, e.alive); S.show("label", P + UP * 6, { tx = "BONK!", c = WOOD, size = 1.4 })
+					S.show("label", P + UP * 6, { tx = "BONK!", c = WOOD, size = 1.4 })
 					S.fx("thud", { pos = P, r = 3 })
 					S.hit(u, P, 3.6, 7 * k, { knock = 16, up = 8, stun = 0.8, fx = item.fx, bag = bag })
 					S.show("glyphs", P + UP * 5, { tx = "???", c = cA, dur = 1 })

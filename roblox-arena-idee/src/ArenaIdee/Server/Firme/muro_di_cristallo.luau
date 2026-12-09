@@ -66,7 +66,7 @@ return function(G, S)
 					st.at = a0:Lerp(H0, a)
 					st.step = a * 16
 				end, function()
-					S.warn(P - side * 1.5, 3.8, 0.85, c)
+					S.warn(P - side * 1.5, 4.5, 1.15, c)
 					S.say(pane, "ATTENTO... FRAGILE!", c, 0.9)
 					S.anim(0.75, function(a)
 						st.tilt = 0.12 * math.sin(a * math.pi * 6)
@@ -98,7 +98,7 @@ return function(G, S)
 					end },
 					{ 2.1, function()
 						if S.alive(rec) and u.alive then
-							S.hit(u, P - side * 1.5, 6, 3 * k, { knock = 20, fx = item.fx, bag = rec })
+							S.hit(u, P - side * 1.5, 4.5, 3 * k, { knock = 20, fx = item.fx, bag = rec })
 						end
 					end },
 					-- le gambette scappano
