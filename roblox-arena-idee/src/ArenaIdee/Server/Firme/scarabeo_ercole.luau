@@ -1,21 +1,20 @@
 -- SCARABEO ERCOLE (stella N, mount): cavalchi lo scarabeo grosso come un'auto che scaraventa via tutti come
--- sempre. Ogni tanto pero' fa SOLLEVAMENTO PESI: "PESO MASSIMO!", gli si illumina il corno dorato, corre
--- sotto il nemico (cerchio = avviso) e lo infila sul corno come un bilanciere. Fa tre piegamenti contando
--- "UNO! DUE! TRE!", spuntano tre cartellini dei giudici "10! 10! 10!"... e con "RECORD!" lo lancia lontano
--- tra i coriandoli.
+-- sempre. Ogni tanto pero' fa come gli scarabei veri quando litigano per un ramo: sotto il nemico spunta un
+-- lungo RAMO con le foglie, "QUESTO RAMO E' MIO!", il corno dorato si illumina (cerchio = avviso) e lo
+-- scarabeo ci sale sopra. Spinge il nemico col corno, "SPINGI! SPINGI!!", poi glielo infila sotto e lo
+-- ribalta di sotto con un colpo secco: "GIU' DAL RAMO!", tra una pioggia di foglie.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local GOLD = Color3.fromRGB(255, 200, 60)
 	local WHITE = Color3.fromRGB(250, 250, 250)
 
-	local function lift(me, t, rec)
+	local function branch(me, t, rec)
 		local model = me.model
 		if not (model and model.Parent and t and t.alive and S.alive(rec)) then
 			return false
 		end
 		local item = rec.item
 		local k = S.mul(item)
-		local cO = item.colors[1] or Color3.fromRGB(110, 110, 50)
 		local c = G.fxColor(item.fx, GOLD)
 		S.hold(me, 3.3)
 		local A = me.pos
@@ -40,10 +39,19 @@ return function(G, S)
 			tip.CFrame = base * CFrame.new(0, 0, -h * 0.9)
 			return S.alive(rec)
 		end, L)
-		S.say(model, "PESO MASSIMO!", GOLD, 0.8)
+		-- il ramo: un tronco lungo sotto il nemico, con due ciuffi di foglie
+		local mid = (A + P) / 2 + d * 2
+		local len = (P - A).Magnitude + 8
+		local log = S.part({ shape = "Cylinder", size = Vector3.new(len, 1.2, 1.2), color = Color3.fromRGB(120, 85, 50), mat = "Wood", life = L,
+			cf = CFrame.lookAt(S.ground(mid) + UP * 0.5, S.ground(mid) + UP * 0.5 + d) * CFrame.Angles(0, math.pi / 2, 0) })
+		for j = -1, 1, 2 do
+			S.part({ shape = "Ball", size = Vector3.new(2.2, 1.4, 2.2), color = Color3.fromRGB(80, 160, 60), mat = "Grass", life = L,
+				cf = CFrame.new(S.ground(mid + d * (len * 0.45 * j)) + UP * 1.1) })
+		end
+		S.say(model, "QUESTO RAMO E' MIO!", GOLD, 0.8)
 		S.show("sparkle", tip, { c = GOLD, n = 8 })
 		S.warn(P, 3.8, 0.9, c)
-		-- corre sotto il nemico: si ferma con la punta del corno sopra di lui
+		-- sale sul ramo fino a mettere il corno davanti al nemico
 		local stop = P - d * (h * 1.2)
 		if (stop - A):Dot(d) < 0 then
 			stop = A
@@ -53,53 +61,40 @@ return function(G, S)
 				me.pos = A:Lerp(Vector3.new(stop.X, A.Y, stop.Z), S.ease.inOut(a))
 			end
 		end)
-		S.seq({
-			{ 0.9, function()
+		local function shove(t0, txt, dmg)
+			S.seq({ { t0, function()
 				if not (me.alive and S.alive(rec)) then
 					return
-				end
-				S.show("label", P + UP * 6, { tx = "HOP!", c = GOLD, size = 1.1 })
-				local n = S.hit(me, P, 3.8, 5 * k, { knock = 0, stun = 1.9, fx = item.fx, bag = rec })
-				if n > 0 then
-					S.status(t, "lift", 1.8, 1, me)
 				end
 				S.anim(0.25, function(a)
-					st.tilt = 0.2 + 0.6 * a
+					st.bob = -math.sin(a * math.pi) * h * 0.25
 				end)
-				S.warn(P, 3.8, 1.2, c)
-			end },
-		})
-		local count = { "UNO!", "DUE!", "TRE!" }
-		for i = 1, 3 do
-			S.seq({ { 1.0 + i * 0.35, function()
-				if not (me.alive and S.alive(rec)) then
-					return
-				end
-				S.anim(0.3, function(a)
-					st.bob = math.sin(a * math.pi) * h * 0.2
-				end)
-				S.show("label", P + UP * (6 + i), { tx = count[i], c = WHITE, size = 0.9 + i * 0.1 })
-				S.hit(me, P, 3.8, 2 * k, { knock = 0, fx = item.fx, bag = rec })
+				S.show("label", P + UP * 6, { tx = txt, c = WHITE, size = 1 })
+				S.hit(me, P, 3.8, dmg, { knock = 3, fx = item.fx, bag = rec })
 			end } })
 		end
+		shove(0.9, "SPINGI!", 4 * k)
+		shove(1.4, "SPINGI!!", 4 * k)
 		S.seq({
-			{ 2.3, function()
-				local side = Vector3.new(-d.Z, 0, d.X)
-				for i = 1, 3 do
-					S.show("label", A + side * (i - 2) * 4 + UP * (h + 4), { tx = "10!", c = (i == 2) and GOLD or WHITE, size = 1 })
+			{ 1.45, function()
+				if me.alive and S.alive(rec) then
+					S.warn(P, 4.2, 0.6, c)
 				end
-				S.warn(P, 4.5, 0.6, c)
 			end },
-			{ 2.9, function()
+			{ 2.05, function()
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
+				-- infila il corno sotto e lo ribalta giu' dal ramo
 				S.anim(0.2, function(a)
-					st.tilt = 0.8 + 0.6 * S.ease.back(a)
+					st.tilt = 0.2 + 1.1 * S.ease.back(a)
 				end)
-				S.show("label", P + UP * 10, { tx = "RECORD!", c = GOLD, size = 1.5 })
-				S.show("confetti", P + UP * 5, { c = GOLD, c2 = cO, n = 16 })
-				S.hit(me, P, 4.5, 9 * k, { knock = 30, up = 26, fx = item.fx, bag = rec })
+				S.show("label", P + UP * 9, { tx = "GIU' DAL RAMO!", c = GOLD, size = 1.4 })
+				S.show("props", P + UP * 2, { mode = "wedge", c = Color3.fromRGB(80, 160, 60), n = 10, size = 0.4 })
+				S.hit(me, P, 4.2, 9 * k, { knock = 26, up = 26, fx = item.fx, bag = rec })
+			end },
+			{ 2.7, function()
+				S.fade(log, 0.4)
 			end },
 		})
 		return true
@@ -116,7 +111,7 @@ return function(G, S)
 				pause = 3.3,
 				next = G.now() + 0.4,
 				fn = function(me, t)
-					return lift(me, t, rec)
+					return branch(me, t, rec)
 				end,
 			}
 		end,

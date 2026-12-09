@@ -1,7 +1,7 @@
 -- VASINO (stella F, colpo dal cielo): sopra il nemico compare a mezz'aria una finestrella con le persiane.
 -- Le persiane si spalancano, "ATTENTI SOTTO!", e dal davanzale il vasino scende appeso a una corda e
 -- comincia a DONDOLARE come un pendolo: il primo passaggio gli sfiora i capelli ("FIUU!"), la corda cala,
--- il secondo lo manca per un pelo ("QUASI!"), la corda cala ancora... e al terzo: "DONG!". "OPS, SCUSATE!"
+-- il secondo lo manca per un pelo ("QUASI!"), la corda cala ancora... e al terzo: "DONG!". "TERZO PIANO, CONSEGNATO!"
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WALL = Color3.fromRGB(240, 220, 170)
@@ -119,7 +119,7 @@ return function(G, S)
 						end
 					end },
 					{ 1.9, function()
-						S.say(W + UP * 3, "OPS, SCUSATE!", Color3.new(1, 1, 1), 0.8)
+						S.say(W + UP * 3, "TERZO PIANO, CONSEGNATO!", Color3.new(1, 1, 1), 0.8)
 						local l0, a0 = st.len, st.amp
 						S.anim(0.6, function(a)
 							st.len = l0 + (0.5 - l0) * a

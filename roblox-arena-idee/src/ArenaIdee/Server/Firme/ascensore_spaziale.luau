@@ -83,17 +83,17 @@ return function(G, S)
 				st.blink = true
 			end },
 		})
-		drop(1.25, 3.6, 7, 3, "GIU'!", false)
-		drop(1.95, 3.6, 10, 3, "GIU'!", false)
-		G.after(2.05, function()
+		drop(1.15, 3.6, 7, 3, "GIU'!", false)
+		drop(1.8, 3.6, 10, 3, "GIU'!", false)
+		G.after(1.9, function()
 			if cab.Parent then
 				S.say(cab, "GUASTO!", REDL, 0.6)
 				S.shake(P, 0.5)
 			end
 		end, "ascensore guasto")
-		drop(2.75, 4.6, 0, 8, "SBADABAM!", true)
+		drop(2.5, 4.6, 0, 8, "SBADABAM!", true)
 		S.seq({
-			{ 3.0, function()
+			{ 2.8, function()
 				st.blink = false
 				disp.Color = GREEN
 				S.say(cab, "RIPARATO!", GREEN, 0.5)

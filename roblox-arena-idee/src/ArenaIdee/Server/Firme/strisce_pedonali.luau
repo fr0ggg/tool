@@ -1,19 +1,20 @@
 -- STRISCE PEDONALI (stella Q, trap): le strisce dove chi passa si ferma a guardare restano. In piu' sotto il
--- nemico si stende un passaggio pedonale nuovo e ai lati spuntano due OCCHIONI sui paletti: "GUARDA A
--- SINISTRA...", "...E A DESTRA!", e lui gira la testa di qua e di la' finche' gli gira tutto. "VIA LIBERA!":
--- le strisce si ARROTOLANO come un tappeto dal tuo lato, il rotolo bianco e nero corre lungo la corsia accesa
--- e lo travolge; in fondo scoppia e lo lancia in aria tra le strisce volanti: "SROTOLATO!".
+-- nemico si stende un passaggio pedonale nuovo, con due OCCHIONI sui paletti: "GUARDA A SINISTRA...",
+-- "...E A DESTRA!", e lui resta li' confuso. "PRECEDENZA ALLA TARTARUGA!": da un lato arriva una
+-- testuggine che attraversa lenta lenta, "CON CALMA...", e lui deve aspettare. A meta' pero' si ferma,
+-- "...TURBO!": la striscia si accende e lei sfreccia avanti e indietro sulle strisce, travolgendolo due volte.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WHITE = Color3.fromRGB(245, 245, 245)
 	local ASPHALT = Color3.fromRGB(45, 45, 50)
+	local SHELL = Color3.fromRGB(110, 150, 70)
 	local N = 6
 
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
-			rec.life = 4
-			rec.expires = G.now() + 4
+			rec.life = 4.2
+			rec.expires = G.now() + 4.2
 			local u = S.owner(rec)
 			if not (u and u.alive) then
 				return
@@ -35,57 +36,44 @@ return function(G, S)
 					d = dir
 				end
 				local s = Vector3.new(-d.Z, 0, d.X)
-				local L = 3.4
-				local road = S.part({ size = Vector3.new(7, 0.08, 13), color = cB, mat = "Asphalt", cf = S.face(P + UP * 0.04, d), life = L })
-				local stripes = {}
+				local L = 3.8
+				local road = S.part({ size = Vector3.new(14, 0.08, 7), color = cB, mat = "Asphalt", cf = S.face(P + UP * 0.04, d), life = L })
 				for i = 1, N do
-					stripes[i] = S.part({ size = Vector3.new(6, 0.12, 1.2), color = cW, cf = S.face(P + d * (-5 + (i - 1) * 2) + UP * 0.1, d), life = L })
+					S.part({ size = Vector3.new(1.2, 0.12, 6), color = cW, cf = S.face(P + s * (-5 + (i - 1) * 2) + UP * 0.1, d), life = L })
 				end
-				local roll = S.part({ shape = "Cylinder", size = Vector3.new(6.2, 1, 1), color = cW, transp = 1, life = L })
-				local posts, eyes, pupils = {}, {}, {}
+				local eyes, pupils = {}, {}
 				for j = 1, 2 do
-					local side = (j == 1) and -1 or 1
-					local base = P + s * side * 5.5
-					posts[j] = S.part({ shape = "Cylinder", size = Vector3.new(4, 0.35, 0.35), color = cB, mat = "Metal", cf = CFrame.new(base + UP * 2) * CFrame.Angles(0, 0, math.pi / 2), life = L })
-					eyes[j] = S.part({ shape = "Ball", size = Vector3.new(1.8, 1.8, 1.8), color = WHITE, life = L })
+					local base = P + d * ((j == 1) and -4.5 or 4.5) + s * 7.5
+					S.part({ shape = "Cylinder", size = Vector3.new(4, 0.35, 0.35), color = cB, mat = "Metal", cf = CFrame.new(base + UP * 2) * CFrame.Angles(0, 0, math.pi / 2), life = L })
+					eyes[j] = S.part({ shape = "Ball", size = Vector3.new(1.8, 1.8, 1.8), color = WHITE, cf = CFrame.new(base + UP * 4.6), life = L })
 					pupils[j] = S.part({ shape = "Ball", size = Vector3.new(0.8, 0.8, 0.8), color = Color3.fromRGB(20, 20, 20), life = L })
 				end
-				-- look: -1 sinistra, 1 destra; x: fin dove arriva il rotolo (-6..6 lungo d)
-				local st = { look = 0, x = -7, blink = 0, stop = false }
+				local st = { look = 0, x = -9, spin = 0 }
+				local turtle = S.prop("reptile", "tortoise", { SHELL, Color3.fromRGB(150, 120, 70) }, 2.4)
+				S.remove(turtle, L)
 				S.loop(function(dt, t)
-					if st.stop or not road.Parent then
+					if not road.Parent then
 						return false
 					end
 					for j = 1, 2 do
-						local side = (j == 1) and -1 or 1
-						local ep = P + s * side * 5.5 + UP * 4.6
-						eyes[j].Size = Vector3.new(1.8, math.max(0.2, 1.8 * (1 - st.blink)), 1.8)
-						eyes[j].CFrame = CFrame.new(ep)
-						pupils[j].CFrame = CFrame.new(ep - d * 0.6 + s * st.look * 0.45)
+						local ep = eyes[j].Position
+						pupils[j].CFrame = CFrame.new(ep - s * 0.6 + d * st.look * 0.45)
 					end
-					for i = 1, N do
-						local z = -5 + (i - 1) * 2
-						stripes[i].Transparency = (z < st.x) and 1 or 0
-					end
-					if st.x > -6.5 and st.x < 6.5 then
-						local r = 0.6 + 1.3 * (st.x + 6) / 12
-						local q = P + d * st.x + UP * r
-						roll.Size = Vector3.new(6.2, r * 2, r * 2)
-						roll.CFrame = CFrame.lookAt(q, q + d) * CFrame.Angles(st.x * 2, 0, 0)
-						roll.Transparency = 0
-					else
-						roll.Transparency = 1
+					if turtle.Parent then
+						local q = S.ground(P + s * st.x)
+						local f = (st.spin > 0) and -s or s
+						S.place(turtle, S.face(q, f) * CFrame.Angles(0, 0, math.sin(t * 6) * 0.05))
 					end
 					return S.alive(rec)
 				end, L)
 				S.warn(P, 5, 0.6, c)
-				S.say(eyes[1], "GUARDA A SINISTRA...", cW, 0.7)
-				S.anim(0.4, function(a)
+				S.say(eyes[1], "GUARDA A SINISTRA...", cW, 0.6)
+				S.anim(0.3, function(a)
 					st.look = -S.ease.out(a)
 				end)
 				S.seq({
-					{ 0.6, function()
-						S.say(eyes[2], "...E A DESTRA!", cW, 0.7)
+					{ 0.5, function()
+						S.say(eyes[2], "...E A DESTRA!", cW, 0.6)
 						S.anim(0.25, function(a)
 							st.look = -1 + 2 * S.ease.out(a)
 						end)
@@ -93,62 +81,69 @@ return function(G, S)
 							return
 						end
 						for _, x in ipairs(S.targets(u.team, P, 6)) do
-							S.status(x.u, "confuse", 1.3, 1, u)
+							S.status(x.u, "confuse", 1.2, 1, u)
 						end
 						S.show("glyphs", P + UP * 5, { tx = "?", c = cW, mode = "orbit", n = 4, r = 2 })
 					end },
-					{ 0.9, function()
-						S.anim(0.2, function(a)
-							st.blink = math.sin(a * math.pi)
+					-- la testuggine attraversa piano piano
+					{ 0.85, function()
+						S.say(P - s * 8 + UP * 4, "PRECEDENZA ALLA TARTARUGA!", c, 0.9)
+						S.anim(0.9, function(a)
+							st.x = -9 + 6.5 * a
 						end)
-						-- la corsia del rotolo e il cerchio in fondo: l'avviso
-						S.part({ size = Vector3.new(6.4, 0.1, 13), color = c, neon = true, transp = 0.65, cf = S.face(P + UP * 0.16, d), life = 0.6 })
-						S.warn(P, 3.5, 0.6, c)
-						S.warn(P + d * 6, 4, 1.15, c)
+						S.say(turtle, "CON CALMA...", SHELL, 0.9)
+						if S.alive(rec) and u.alive then
+							for _, x in ipairs(S.targets(u.team, P, 6)) do
+								S.status(x.u, "slow", 1.2, 0.5, u)
+							end
+						end
 					end },
-					{ 1.5, function()
+					-- si ferma: la corsia si accende
+					{ 1.8, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.say(P - d * 7 + UP * 4, "VIA LIBERA!", c, 0.7)
-						local seen = {}
-						local prev = P - d * 6 + UP * 2.5
-						S.anim(0.55, function(a)
-							st.x = -6 + 12 * a
-							local now = P + d * st.x + UP * 2.5
-							S.sweep(u, prev, now, 2.5, 7 * k, { knock = 12, stun = 0.5, fx = item.fx, bag = rec }, seen)
+						S.say(turtle, "...TURBO!", c, 0.6)
+						S.show("glyphs", S.ground(P + s * st.x) + UP * 3, { tx = "!", c = c, n = 3, mode = "burst" })
+						S.part({ size = Vector3.new(16, 0.1, 4.6), color = c, neon = true, transp = 0.6, cf = S.face(P + UP * 0.18, d), life = 1.35 })
+						S.warn(P, 3.5, 0.6, c)
+					end },
+					{ 2.4, function()
+						if not (S.alive(rec) and u.alive) then
+							return
+						end
+						S.show("label", P + UP * 5, { tx = "ZOOOM!", c = c, size = 1.1 })
+						local seen, prev = {}, P + s * st.x + UP * 1.2
+						S.anim(0.25, function(a)
+							st.x = -2.5 + 10 * a
+							local now = P + s * st.x + UP * 1.2
+							S.sweep(u, prev, now, 2.3, 6 * k, { knock = 14, stun = 0.4, fx = item.fx, bag = rec }, seen)
 							prev = now
 						end)
 					end },
-					{ 2.08, function()
-						st.x = 7
+					{ 2.8, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						local Q = P + d * 6
-						S.show("label", Q + UP * 7, { tx = "SROTOLATO!", c = cW, size = 1.3 })
-						S.show("props", Q + UP * 2, { c = cW, c2 = cB, n = 10, size = 0.6 })
-						S.fx("poof", { c = cW, pos = Q, r = 4 })
-						S.hit(u, Q, 4, 6 * k, { knock = 16, up = 22, fx = item.fx, bag = rec })
-					end },
-					{ 2.4, function()
-						-- le strisce tornano al loro posto, tutte in ordine
-						S.anim(0.5, function(a)
-							st.x = 7 - 14 * a
+						st.spin = 1
+						S.show("label", P + UP * 5.5, { tx = "E RITORNO!", c = c, size = 1.2 })
+						local seen, prev = {}, P + s * st.x + UP * 1.2
+						S.anim(0.25, function(a)
+							st.x = 7.5 - 15 * a
+							local now = P + s * st.x + UP * 1.2
+							S.sweep(u, prev, now, 2.3, 5 * k, { knock = 16, up = 10, fx = item.fx, bag = rec }, seen)
+							prev = now
 						end)
-						S.show("sparkle", P + UP, { c = cW, n = 6 })
+						S.show("smoke", P, { c = cW, n = 3 })
 					end },
-					{ 3, function()
-						st.stop = true
-						S.fade(road, 0.35)
-						for i = 1, N do
-							S.fade(stripes[i], 0.35)
+					{ 3.2, function()
+						S.say(turtle, "SCUSA, AVEVO FRETTA!", SHELL, 0.6)
+					end },
+					{ 3.5, function()
+						if road.Parent then
+							S.fade(road, 0.25)
 						end
-						for j = 1, 2 do
-							S.fade(posts[j], 0.35)
-							S.fade(eyes[j], 0.35)
-							S.fade(pupils[j], 0.35)
-						end
+						S.fade(turtle, 0.25)
 					end },
 				})
 			end, "strisce_pedonali")

@@ -1,18 +1,19 @@
 -- PUNTO ESCLAMATIVO (stella P, strike): il "!" gigante che cade dal cielo resta. In piu' accanto al nemico
--- se ne pianta un secondo, la sola stanga... senza il punto sotto: si guarda in giro, "MI MANCA IL PUNTO!".
--- Da lontano arriva rotolando il PUNTO, una pallona che corre lungo la riga accesa e travolge il nemico come
--- un birillo, "TOC-TOC-TOC!". Poi fa un saltello e si incastra al suo posto sotto la stanga: "ORA SI'!", il
--- "!" intero lampeggia e urla un'onda di punti esclamativi che stordisce chi e' nel cerchio.
+-- se ne pianta un secondo, la sola stanga, che cerca il suo punto... e lo trova proprio sotto i piedi del
+-- nemico: un dischetto nero per terra (e' l'avviso). "SEI SUL MIO PUNTO!": la stanga si arrabbia, scivola di
+-- lato e lo spinge via, "SPOSTATI!". Il punto salta su al suo posto, "ORA SI'!", il "!" intero lampeggia e
+-- urla un'onda di punti esclamativi che stordisce chi e' nel cerchio.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
+	local FLAT = CFrame.Angles(0, 0, math.pi / 2)
 
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
 			local u = S.owner(rec)
 			local item = rec.item
-			rec.life = 4.4
-			rec.expires = G.now() + 4.4
+			rec.life = 4
+			rec.expires = G.now() + 4
 			if not (u and u.alive and u.root) then
 				return
 			end
@@ -32,81 +33,76 @@ return function(G, S)
 					d = dir
 				end
 				local side = Vector3.new(-d.Z, 0, d.X)
-				local L = 3.9
-				local Q = P + side * 4.5 + d * 1.5
-				local R = P - side * 15
-				local stop = P + side * 2.4
+				local L = 3.6
+				local Q = P - side * 4.5
 				local bar = S.part({ size = Vector3.new(1.8, 6, 1.8), color = cR, life = L })
-				local dot = S.part({ shape = "Ball", size = Vector3.new(2.2, 2.2, 2.2), color = cK, life = L })
-				local lane = S.part({ size = Vector3.new(2.6, 0.1, (stop - R).Magnitude), color = c, neon = true, transp = 1, cf = S.face((R + stop) / 2 + UP * 0.08, side), life = L })
-				local st = { y = 30, look = 0, lift = 0, dot = R + UP * 1.1, roll = 0, flash = 0 }
+				local spotd = S.part({ shape = "Cylinder", size = Vector3.new(0.1, 3, 3), color = cK, life = L, cf = CFrame.new(P + UP * 0.06) * FLAT })
+				local dot = S.part({ shape = "Ball", size = Vector3.new(2.2, 2.2, 2.2), color = cK, transp = 1, life = L })
+				-- bp: base della stanga; y: caduta; look: si guarda intorno; lift: alzata per far posto al punto
+				local st = { bp = Q, y = 30, look = 0, lift = 0, flash = 0, dy = -1.2 }
 				S.loop(function(dt, t)
 					if not bar.Parent then
 						return false
 					end
-					bar.CFrame = CFrame.new(Q + UP * (4.2 + st.y + st.lift)) * CFrame.Angles(0, math.sin(t * 6) * st.look, 0.12 * math.sin(t * 6) * st.look)
-					dot.CFrame = CFrame.new(st.dot) * CFrame.Angles(0, 0, -st.roll)
+					bar.CFrame = CFrame.new(st.bp + UP * (4.2 + st.y + st.lift)) * CFrame.Angles(0, math.sin(t * 8) * st.look, 0.15 * math.sin(t * 8) * st.look)
+					dot.CFrame = CFrame.new(P + UP * st.dy)
 					if st.flash > 0 then
-						local on = math.floor(t * 12) % 2 == 0
-						bar.Color = on and Color3.new(1, 1, 1) or cR
+						bar.Color = (math.floor(t * 12) % 2 == 0) and Color3.new(1, 1, 1) or cR
 					end
 					return S.alive(rec)
 				end, L)
-				-- la stanga cade e si pianta
 				S.anim(0.3, function(a)
 					st.y = 30 * (1 - a * a)
 				end, function()
 					S.fx("thud", { pos = Q, r = 2.5 })
 					st.look = 0.5
-					S.say(Q + UP * 9, "MI MANCA IL PUNTO!", cR, 0.8)
+					S.say(Q + UP * 9, "DOV'E' IL MIO PUNTO?", cR, 0.6)
 				end)
+				S.warn(P, 3, 1.15, c)
 				local seen = {}
 				S.seq({
-					{ 0.55, function()
-						lane.Transparency = 0.55
-						S.warn(P, 2.6, 0.7, c)
-						S.say(R + UP * 3, "ARRIVO!", cK, 0.5)
+					{ 0.7, function()
+						st.look = 1
+						S.show("bubble", Q + UP * 8, { tx = "SEI SUL MIO PUNTO!", c = cR })
 					end },
-					{ 1.25, function()
-						lane.Transparency = 1
-						local from = st.dot
-						local to = stop + UP * 1.1
-						local prev = from
-						S.anim(0.45, function(a)
-							st.dot = from:Lerp(to, a)
-							st.roll = a * 12
-							if u.alive then
-								S.sweep(u, prev, st.dot, 2, 7 * k, { knock = 16, up = 6, fx = item.fx, bag = rec }, seen)
-							end
-							prev = st.dot
-						end, function()
-							S.show("label", P + UP * 5, { tx = "TOC-TOC-TOC!", c = cK, size = 1 })
-						end)
-					end },
-					{ 1.8, function()
-						st.look = 0
-						local from = st.dot
-						local to = Q + UP * 1.1
-						S.anim(0.35, function(a)
-							st.dot = from:Lerp(to, a) + UP * (3 * 4 * a * (1 - a))
-							st.lift = 2.2 * a
-						end, function()
-							S.say(Q + UP * 10, "ORA SI'!", cR, 0.6)
-							st.flash = 1
-							S.warn(Q, 6, 0.6, c)
-						end)
-					end },
-					{ 2.8, function()
+					{ 1.15, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.show("glyphs", Q + UP * 5, { tx = "!!!", c = cR, mode = "burst", n = 10 })
-						S.show("ring", Q + UP * 1, { c = cR, r = 6 })
-						S.show("label", Q + UP * 11, { tx = "!!!", c = cR, size = 1.5 })
-						S.shake(Q, 0.5)
-						S.hit(u, Q, 6, 5 * k, { stun = 0.9, knock = 14, fx = item.fx, bag = rec })
+						st.look = 0
+						S.say(P + UP * 7, "SPOSTATI!", cR, 0.5)
+						local from = st.bp
+						local prev = from + UP * 2
+						S.anim(0.25, function(a)
+							st.bp = from:Lerp(P, S.ease.out(a))
+							local now = st.bp + UP * 2
+							S.sweep(u, prev, now, 2.2, 7 * k, { knock = 28, fx = item.fx, bag = rec }, seen)
+							prev = now
+						end)
 					end },
-					{ 3.3, function()
+					{ 1.5, function()
+						dot.Transparency = 0
+						S.remove(spotd)
+						S.anim(0.3, function(a)
+							st.lift = 2.4 * S.ease.back(a)
+							st.dy = -1.2 + 2.3 * S.ease.back(a)
+						end, function()
+							S.say(P + UP * 10, "ORA SI'!", cR, 0.6)
+							st.flash = 1
+							S.warn(P, 6, 0.6, c)
+						end)
+					end },
+					{ 2.4, function()
+						if not (S.alive(rec) and u.alive) then
+							return
+						end
+						S.show("glyphs", P + UP * 5, { tx = "!!!", c = cR, mode = "burst", n = 10 })
+						S.show("ring", P + UP * 1, { c = cR, r = 6 })
+						S.show("label", P + UP * 11, { tx = "!!!", c = cR, size = 1.5 })
+						S.shake(P, 0.5)
+						S.hit(u, P, 6, 5 * k, { stun = 0.9, knock = 14, fx = item.fx, bag = rec })
+					end },
+					{ 2.9, function()
 						S.fade(bar, 0.4)
 						S.fade(dot, 0.4)
 					end },

@@ -1,98 +1,120 @@
 -- TATA (stella K, summon): la tata ti segue con merendine e cerotti e ti cura come sempre. Ogni tanto pero'
--- guarda il nemico e si preoccupa: "COPRITI, CHE FA FREDDO!". Una lunga sciarpa di lana a righe gli si
--- avvolge attorno dai piedi in su, giro dopo giro (il cerchio e' l'avviso), e lo impacchetta tutto.
--- Poi lei tira il capo della sciarpa: "E ORA A GIOCARE!", lui gira come una trottola, vola via e resta
--- confuso, mentre la sciarpa si srotola nell'aria.
+-- vede il disordine attorno al nemico e batte le mani: "TUTTI A POSTO!". Accanto a lei si apre la cassetta
+-- dei giocattoli e i giochi sparsi dietro al nemico ci tornano dentro di corsa, uno alla volta, passandogli
+-- attraverso (il cerchio e' l'avviso): la paperella "QUA!", il trenino "CIUF!" e per ultima la palla
+-- grande, "BOING!", che lo fa volare. Il coperchio si chiude: "CLAC! TUTTO IN ORDINE".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local PINK = Color3.fromRGB(240, 130, 170)
-	local CREAM = Color3.fromRGB(250, 245, 235)
-	local N = 8
+	local WOOD = Color3.fromRGB(170, 110, 60)
+	local DUCK = Color3.fromRGB(255, 220, 50)
+	local TRAIN = Color3.fromRGB(220, 50, 50)
+	local BALL = Color3.fromRGB(60, 140, 255)
 
-	local function scarf(me, t, rec)
-		if rec.sciarpa or not (me.model and me.model.Parent and t and t.alive and S.alive(rec)) then
+	local function tidy(me, t, rec)
+		if rec.ordine or not (me.model and me.model.Parent and t and t.alive and S.alive(rec)) then
 			return false
 		end
 		local item = rec.item
 		local k = S.mul(item)
 		local cA = item.colors[1] or PINK
-		local cB = item.colors[2] or CREAM
 		local c = G.fxColor(item.fx, cA)
-		rec.sciarpa = true
-		S.hold(me, 2.4)
+		rec.ordine = true
+		S.hold(me, 3.2)
+		local L = 3.4
+		local O = S.ground(G.pos(me))
 		local P = S.ground(G.pos(t))
-		local segs = {}
-		for i = 1, N do
-			segs[i] = S.part({ size = Vector3.new(0.5, 0.75, 1.7), color = (i % 2 == 0) and cB or cA, mat = "Fabric", transp = 1, life = 2.6 })
+		local d = G.flatDir(O, P)
+		if d.Magnitude < 0.1 then
+			d = Vector3.new(0, 0, -1)
 		end
-		local tail = S.part({ size = Vector3.new(0.35, 0.35, 1), color = cA, mat = "Fabric", transp = 1, life = 2.6 })
-		local st = { n = 0, spin = 0, r = 1.7, lift = 0, fade = 0 }
-		S.loop(function(dt)
-			if not segs[1].Parent then
+		me.facing = d
+		local side = Vector3.new(-d.Z, 0, d.X)
+		local B = O + d * 3
+		local box = S.part({ size = Vector3.new(3, 1.8, 2.2), color = WOOD, mat = "Wood", cf = S.face(B + UP * 0.9, d), life = L })
+		local lid = S.part({ size = Vector3.new(3.1, 0.25, 2.3), color = cA, life = L })
+		local lidAng = { v = 0 }
+		S.loop(function()
+			if not lid.Parent then
 				return false
 			end
-			for i = 1, N do
-				local s = segs[i]
-				if i <= st.n then
-					local a = i * 1.15 + st.spin
-					local p = P + UP * (0.6 + i * 0.5 + st.lift * i * 0.3) + Vector3.new(math.cos(a), 0, math.sin(a)) * (st.r + st.lift * i * 0.6)
-					local tan = Vector3.new(-math.sin(a), 0.15, math.cos(a))
-					s.CFrame = CFrame.lookAt(p, p + tan)
-					s.Transparency = st.fade
-				end
-			end
-			if st.tug and me.model and me.model.Parent then
-				local a = G.pos(me) + UP * 2.5
-				local b = segs[N].Position
-				local len = (b - a).Magnitude
-				tail.Size = Vector3.new(0.35, 0.35, math.max(len, 0.5))
-				tail.CFrame = CFrame.lookAt((a + b) / 2, b)
-				tail.Transparency = st.fade
-			elseif tail.Parent then
-				tail.Transparency = 1
-			end
-			return S.alive(rec)
-		end, 2.6)
-		S.pose(me.model, "ArmR", CFrame.Angles(-1.2, 0, 0), 0.25)
-		S.say(me.model, "COPRITI, CHE FA FREDDO!", cA, 0.9)
-		S.warn(P, 3, 1.6, c)
-		S.anim(1, function(a)
-			st.n = math.floor(a * N + 0.5)
-			st.spin = a * 0.8
+			lid.CFrame = S.face(B + UP * 1.8, d) * CFrame.new(0, 0, -1.15) * CFrame.Angles(lidAng.v, 0, 0) * CFrame.new(0, 0.12, 1.15)
+			return true
+		end, L)
+		S.anim(0.25, function(a)
+			lidAng.v = -1.9 * a
 		end)
-		S.seq({
-			{ 1, function()
-				if not (me.alive and S.alive(rec)) then
+		S.pose(me.model, "ArmR", CFrame.Angles(-1.4, 0, 0.3), 0.15)
+		S.pose(me.model, "ArmL", CFrame.Angles(-1.4, 0, -0.3), 0.15)
+		S.say(me.model, "TUTTI A POSTO!", cA, 0.9)
+		S.show("label", G.pos(me) + UP * 6, { tx = "CLAP CLAP!", c = cA, size = 0.7 })
+		-- i giochi sparsi dietro al nemico
+		local toys = {
+			{ p = S.prop("toy", "duck", { DUCK }, 1.3), tx = "QUA!", dmg = 3, r = 3, c = DUCK, off = -2.5 },
+			{ p = S.part({ size = Vector3.new(1.2, 1.1, 2), color = TRAIN, life = L }), tx = "CIUF!", dmg = 3, r = 3, c = TRAIN, off = 2.5 },
+			{ p = S.part({ shape = "Ball", size = Vector3.new(2.6, 2.6, 2.6), color = BALL, life = L }), tx = "BOING!", dmg = 6, r = 3.6, c = BALL, off = 0 },
+		}
+		S.remove(toys[1].p, L)
+		for i = 1, 3 do
+			local q = S.ground(P + d * 5 + side * toys[i].off) + UP * 0.7
+			toys[i].from = q
+			S.place(toys[i].p, S.face(q, -d))
+			S.show("smoke", q, { c = toys[i].c, n = 1 })
+		end
+		for i = 1, 3 do
+			local ty = toys[i]
+			local T = 0.55 + (i - 1) * 0.65
+			local Q
+			G.after(T, function()
+				if not S.alive(rec) then
 					return
 				end
-				S.show("label", P + UP * 7, { tx = "IMPACCHETTATO!", c = cB, size = 0.9 })
-				S.hit(me, P, 3, 3 * k, { knock = 0, slow = 1.2, fx = item.fx, bag = rec })
-			end },
-			{ 1.2, function()
-				st.tug = true
-				S.say(me.model, "E ORA A GIOCARE!", cA, 0.7)
-				S.pose(me.model, "ArmR", CFrame.Angles(-0.4, 0, 0), 0.2)
-			end },
-			{ 1.6, function()
-				if not (me.alive and S.alive(rec)) then
+				Q = S.ground(t.alive and G.pos(t) or P)
+				S.warn(Q, ty.r, 0.55, c)
+				S.show("label", ty.from + UP * 2.5, { tx = "...", c = ty.c, size = 0.5 })
+			end, "tata avviso")
+			G.after(T + 0.3, function()
+				if not (S.alive(rec) and ty.p.Parent and Q) then
 					return
 				end
-				S.show("label", P + UP * 6, { tx = "GIRA GIRA!", c = cA, size = 1.3 })
-				S.show("glyphs", P + UP * 3, { tx = "*", c = cB, n = 6, mode = "spin" })
-				local _, list = S.hit(me, P, 3.2, 7 * k, { knock = 24, up = 10, fx = item.fx, bag = rec })
-				for i = 1, #(list or {}) do
-					S.status(list[i].u, "confuse", 1.5)
-				end
-				st.tug = false
-				S.anim(0.6, function(a)
-					st.spin = 0.8 + a * 9
-					st.lift = a
-					st.fade = a
+				-- corre in linea dritta: passa dal nemico e finisce nella cassetta
+				local from = ty.from
+				local mid = Q + UP * 0.7
+				S.anim(0.25, function(a)
+					if ty.p.Parent then
+						S.place(ty.p, S.face(from:Lerp(mid, a), -d))
+					end
+				end, function()
+					if not (me.alive and S.alive(rec)) then
+						return
+					end
+					S.show("label", Q + UP * 4, { tx = ty.tx, c = ty.c, size = 0.8 + i * 0.15 })
+					S.hit(me, Q, ty.r, ty.dmg * k, { knock = (i == 3) and 20 or 8, up = (i == 3) and 10 or 0, fx = item.fx, bag = rec })
+					S.fly(ty.p, mid, B + UP * 1.5, 0.3, 3, function()
+						S.remove(ty.p)
+					end)
 				end)
-				S.pose(me.model, "ArmR", CFrame.new(), 0.3)
+			end, "tata gioco")
+		end
+		S.seq({
+			{ 2.7, function()
+				S.anim(0.15, function(a)
+					lidAng.v = -1.9 * (1 - a)
+				end)
+				S.show("label", B + UP * 3, { tx = "CLAC!", c = WOOD, size = 0.9 })
+				if me.model and me.model.Parent then
+					S.say(me.model, "TUTTO IN ORDINE", cA, 0.7)
+					S.pose(me.model, "ArmR", CFrame.new(), 0.2)
+					S.pose(me.model, "ArmL", CFrame.new(), 0.2)
+				end
 			end },
-			{ 2.4, function()
-				rec.sciarpa = nil
+			{ 3.0, function()
+				S.fade(box, 0.3)
+				S.fade(lid, 0.3)
+				S.release(me)
+			end },
+			{ 3.2, function()
+				rec.ordine = nil
 			end },
 		})
 		return true
@@ -103,10 +125,10 @@ return function(G, S)
 			u.special = {
 				every = 8,
 				range = 30,
-				pause = 2.4,
+				pause = 3.2,
 				next = G.now() + 0.8,
 				fn = function(me, t)
-					return scarf(me, t, rec)
+					return tidy(me, t, rec)
 				end,
 			}
 		end,

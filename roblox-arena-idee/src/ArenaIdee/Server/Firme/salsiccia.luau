@@ -1,91 +1,119 @@
--- SALSICCIA (stella F, arma): la catena di salsicce frusta come sempre. Ogni terzo colpo la lanci come un
--- lazo verso il nemico piu' vicino (sotto di lui si accende un cerchio rosa): le salsicce gli si
--- avvolgono attorno in spirale e lo stringono, "LEGATO COME UN SALAME!", e resta incollato li'. Poi la
--- carne sfrigola e le salsicce scoppiano una dopo l'altra come petardi: "POP! POP! POP!".
+-- SALSICCIA (stella F, arma): la catena di salsicce frusta come sempre. Ogni terzo colpo arriva di corsa
+-- un CAGNOLINO goloso: "BAU!", addenta l'ultima salsiccia e scappa via felice. Tu tieni l'altro capo, la
+-- catena si tende rasoterra e il cagnolino corre dietro al nemico e poi taglia di traverso (il cerchio e'
+-- l'avviso): la catena tesa gli spazza le caviglie, "INCIAMPO!", e lui fa una capriola. Il cagnolino
+-- molla la presa e se ne va scodinzolando: "BAU BAU!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local MEAT = Color3.fromRGB(205, 110, 90)
 	local PINK = Color3.fromRGB(255, 160, 170)
+	local FUR = Color3.fromRGB(235, 225, 205)
+	local SPOT = Color3.fromRGB(120, 80, 50)
 	local N = 6
 
-	local function lasso(ps, item, w)
+	local function puppy(ps, item, w)
 		local u = ps.unit
-		local k = S.mul(item)
-		local c1 = item.colors[1] or MEAT
-		local c2 = item.colors[2] or PINK
 		local e = S.enemy(u, 24)
 		if not e then
 			return
 		end
-		local at = S.ground(G.pos(e))
-		S.warn(at, 4.5, 0.6, c2)
-		S.say(u.model, "OPLA'!", c2, 0.7)
-		local links = {}
-		local from = G.pos(u) + UP
-		for i = 1, N do
-			local p = S.part({ shape = "Cylinder", size = Vector3.new(1.4, 0.7, 0.7), color = (i % 2 == 0) and c2 or c1, life = 3.2, cf = CFrame.new(from) })
-			links[i] = p
+		local k = S.mul(item)
+		local bag = { item = item }
+		local c1 = item.colors[1] or MEAT
+		local c2 = item.colors[2] or PINK
+		local c = G.fxColor(item.fx, c2)
+		local A = S.ground(G.pos(u))
+		local P = S.ground(G.pos(e))
+		local d = G.flatDir(A, P)
+		if d.Magnitude < 0.1 then
+			d = Vector3.new(0, 0, -1)
 		end
-		local wrap = 0 -- 0 = in volo, poi si stringe
-		local center = at
-		local caught = false
-		local t0 = G.now()
-		S.loop(function()
-			local t = G.now() - t0
-			if t > 3 or not links[1].Parent then
+		local side = Vector3.new(-d.Z, 0, d.X)
+		local D = (P - A).Magnitude
+		local L = 2.4
+		local links = {}
+		for i = 1, N do
+			links[i] = S.part({ shape = "Cylinder", size = Vector3.new(1.3, 0.6, 0.6), color = (i % 2 == 0) and c2 or c1, life = L })
+		end
+		local dog = {
+			body = S.part({ size = Vector3.new(1, 0.9, 1.8), color = FUR, life = L }),
+			head = S.part({ shape = "Ball", size = Vector3.new(1, 1, 1), color = FUR, life = L }),
+			ear = S.part({ size = Vector3.new(1.2, 0.5, 0.25), color = SPOT, life = L }),
+			tail = S.part({ size = Vector3.new(0.2, 0.2, 0.8), color = SPOT, life = L }),
+			legA = S.part({ size = Vector3.new(0.25, 0.6, 0.25), color = SPOT, life = L }),
+			legB = S.part({ size = Vector3.new(0.25, 0.6, 0.25), color = SPOT, life = L }),
+		}
+		-- pos = cagnolino, look = verso dove corre, held = tiene la catena
+		local st = { pos = A + side * 5 + d * 1, look = -side, held = true, run = 0 }
+		S.loop(function(dt, t)
+			if not dog.body.Parent then
 				return false
 			end
-			if caught and e.alive and t > 0.6 then
-				center = S.ground(G.pos(e))
-			end
+			local lk = (st.look.Magnitude > 0.1) and st.look or d
+			local hop = math.abs(math.sin(t * 18)) * 0.3 * st.run
+			local cf = CFrame.lookAt(st.pos + UP * (0.9 + hop), st.pos + UP * (0.9 + hop) + lk)
+			dog.body.CFrame = cf
+			dog.head.CFrame = cf * CFrame.new(0, 0.5, -1.1)
+			dog.ear.CFrame = cf * CFrame.new(0, 0.9, -1.1) * CFrame.Angles(0, 0, math.sin(t * 14) * 0.3)
+			dog.tail.CFrame = cf * CFrame.new(0, 0.4, 1.1) * CFrame.Angles(0.6, math.sin(t * 30) * 0.8, 0)
+			local s = math.sin(t * 24) * 0.6 * st.run
+			dog.legA.CFrame = cf * CFrame.new(0, -0.6, -0.5) * CFrame.Angles(s, 0, 0)
+			dog.legB.CFrame = cf * CFrame.new(0, -0.6, 0.5) * CFrame.Angles(-s, 0, 0)
+			-- catena: dal tuo pugno alla bocca del cagnolino, rasoterra
+			local hand = (u.alive and S.ground(G.pos(u)) or A) + UP * 0.9
+			local mouth = st.held and (cf * CFrame.new(0, 0.2, -1.6)).Position or (hand + (st.pos - hand) * 0.4)
 			for i = 1, N do
-				local p = links[i]
-				if p.Parent then
-					local fly = math.clamp(t / 0.6 - (i - 1) * 0.05, 0, 1)
-					local ang = i * (math.pi * 2 / N) + t * 6
-					local r = 3.2 - wrap * 1.6
-					local ring = center + UP * (0.6 + i * 0.45) + Vector3.new(math.cos(ang), 0, math.sin(ang)) * r
-					local pos = from:Lerp(ring, fly) + UP * (math.sin(fly * math.pi) * 4)
-					p.CFrame = CFrame.lookAt(pos, pos + Vector3.new(-math.sin(ang), 0, math.cos(ang))) * CFrame.Angles(0, math.pi / 2, 0)
+				local a0 = (i - 1) / N
+				local a1 = i / N
+				local p0 = hand:Lerp(mouth, a0)
+				local p1 = hand:Lerp(mouth, a1)
+				local mid = (p0 + p1) / 2
+				if (p1 - p0).Magnitude > 0.05 then
+					links[i].CFrame = CFrame.lookAt(mid, p1) * CFrame.Angles(0, math.pi / 2, 0)
+				else
+					links[i].CFrame = CFrame.new(mid)
 				end
 			end
-			return true
-		end, 3.2)
-		S.seq({
-			{ 0.6, function()
-				if not u.alive then
-					return
+			return u.alive
+		end, L)
+		S.say(dog.head, "BAU!", SPOT, 0.5)
+		S.warn(P, 3.5, 1.0, c)
+		local seen = {}
+		local B1 = P + d * 5 + side * 4
+		local B2 = P + d * 5 - side * 6
+		local function run(from, to, t, sweep, done)
+			S.anim(t, function(a)
+				local q = from:Lerp(to, a)
+				local dv = q - st.pos
+				if Vector3.new(dv.X, 0, dv.Z).Magnitude > 0.05 then
+					st.look = Vector3.new(dv.X, 0, dv.Z).Unit
 				end
-				S.anim(0.25, function(a)
-					wrap = a
-				end)
-				local _, list = S.hit(u, at, 4.5, 4 * k, { knock = 0, fx = item.fx, bag = w })
-				for i = 1, #(list or {}) do
-					local t = list[i].u
-					if t == e then
-						caught = true
+				st.pos = q
+				if sweep and u.alive and st.held then
+					local hand = S.ground(G.pos(u)) + UP * 0.9
+					local hit = S.sweep(u, hand, q + UP * 0.9, 1.2, 7 * k, { knock = 10, up = 16, stun = 0.6, fx = item.fx, bag = bag }, seen)
+					for i = 1, #hit do
+						S.show("label", G.pos(hit[i]) + UP * 5, { tx = "INCIAMPO!", c = c2, size = 1.2 })
+						S.show("glyphs", G.pos(hit[i]) + UP * 4, { tx = "*", c = Color3.fromRGB(255, 230, 80), mode = "spin", n = 4 })
 					end
-					S.status(t, "glue", 1.6, 1, u)
-					S.show("label", G.pos(t) + UP * 4, { tx = "LEGATO COME UN SALAME!", c = c2, size = 0.9 })
 				end
-				S.show("smoke", at + UP * 2, { c = Color3.fromRGB(230, 230, 230), n = 4 })
-			end },
-		})
-		for i = 1, N do
-			G.after(1.3 + i * 0.22, function()
-				local p = links[i]
-				if not (p and p.Parent and u.alive) then
-					return
-				end
-				local pp = p.Position
-				S.show("label", pp + UP * 1.5, { tx = "POP!", c = c1, size = 0.6 })
-				S.fx("pop", { pos = pp, r = 1.6, c = c1 })
-				if caught and e.alive and (G.pos(e) - pp).Magnitude < 6 then
-					S.hitOne(u, e, 1.2 * k, { knock = (i == N) and 30 or 4, up = (i == N) and 20 or nil, bag = w })
-				end
-				S.remove(p)
-			end, "salsiccia pop")
+			end, done)
 		end
+		st.run = 1
+		run(st.pos, B1, math.max(0.6, 0.7 * D / 14), false, function()
+			S.say(dog.head, "GRRR!", SPOT, 0.3)
+			run(B1, B2, 0.45, true, function()
+				st.held = false
+				S.say(dog.head, "BAU BAU!", SPOT, 0.5)
+				run(B2, B2 + d * 6 - side * 4, 0.5, false)
+				for i = 1, N do
+					S.fade(links[i], 0.4)
+				end
+				for _, p in pairs(dog) do
+					S.fade(p, 0.6)
+				end
+			end)
+		end)
 	end
 
 	return {
@@ -96,7 +124,7 @@ return function(G, S)
 				return
 			end
 			if (w.n or 1) % 3 == 0 then
-				lasso(ps, item, w)
+				puppy(ps, item, w)
 			end
 		end,
 	}

@@ -1,10 +1,11 @@
 -- CABINATO ARCADE (stella I, sradica): strappi il cabinato dal pavimento e lo scagli ad arco sul nemico
--- ("CRASH!"). Atterra in piedi, lo schermo lampeggia "NUOVO RECORD!" e dalla fessura esce un nastro di
--- biglietti premio che gli gira attorno a spirale e lo impacchetta (resta appiccicato). Poi "TILT!": il
--- cabinato traballa e gli crolla addosso a faccia in giu', con una scarica elettrica dallo schermo.
+-- ("CRASH!"). Atterra in piedi e sullo schermo parte un GIOCO DI BALLO: "BALLA!". Attorno al nemico si
+-- accendono quattro mattonelle colorate con le frecce, una alla volta a ritmo di musica (ogni mattonella si
+-- illumina prima di battere: e' l'avviso), "BEN FATTO!"... e l'ultima, quella proprio sotto di lui, fa il
+-- botto finale: "FEVER!", con le note che schizzano dappertutto.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
-	local TICKET = { Color3.fromRGB(255, 225, 120), Color3.fromRGB(255, 160, 190) }
+	local TILE = { Color3.fromRGB(255, 80, 200), Color3.fromRGB(80, 230, 255), Color3.fromRGB(255, 230, 70), Color3.fromRGB(120, 255, 120) }
 	local BTN = Color3.fromRGB(255, 70, 90)
 
 	return {
@@ -45,9 +46,6 @@ return function(G, S)
 					end
 				end
 			end
-			local function tilt(base, a)
-				return base * CFrame.new(0, 0, -1.5 * s) * CFrame.Angles(-a, 0, 0) * CFrame.new(0, 0, 1.5 * s)
-			end
 			local A = S.ground(G.pos(u) + fwd * 5)
 			S.fx("uproot", { pos = A, r = 4 })
 			S.say(u.model, "STRAPPO!", neon, 0.6)
@@ -66,7 +64,7 @@ return function(G, S)
 					if d.Magnitude < 0.5 then
 						d = fwd
 					end
-					local L = S.ground(T + d * 1.5)
+					local L = S.ground(T + d * 4.5)
 					st.T, st.d, st.L = T, d, L
 					S.warn(L, 5.5, 0.8, neon)
 					local from = A
@@ -83,79 +81,54 @@ return function(G, S)
 					put(st.base)
 					S.fx("quake", { pos = st.L, r = 6 })
 					S.show("label", st.L + UP * 9, { tx = "CRASH!", c = neon, size = 1.2 })
-					S.hit(u, st.L, 5.5, 5 * k, { knock = 16, fx = item.fx, bag = rec })
+					S.hit(u, st.L, 5.5, 5 * k, { knock = 5, stun = 0.3, fx = item.fx, bag = rec })
 				end },
-				-- nuovo record: il nastro dei biglietti avvolge il nemico
-				{ 1.3, function()
+				-- il gioco di ballo: mattonelle con le frecce attorno al nemico
+				{ 1.35, function()
 					if not (st.T and S.alive(rec) and u.alive) then
 						return
 					end
-					local T = st.T
-					S.show("label", st.L + UP * 8, { tx = "NUOVO RECORD!", c = TICKET[1], size = 0.9 })
-					S.show("glitch", parts[2], { c = neon, c2 = TICKET[2] })
-					S.warn(T, 4.5, 0.7, TICKET[1])
-					local tk = {}
-					for j = 1, 12 do
-						local ang = j * 0.95
-						local rad = 4.4 - j * 0.24
-						local p = T + Vector3.new(math.cos(ang), 0, math.sin(ang)) * rad + UP * (0.2 + j * 0.22)
-						tk[j] = S.part({ size = Vector3.new(1.1, 0.1, 0.6), color = TICKET[j % 2 + 1], transp = 1, life = 2.4,
-							cf = CFrame.new(p) * CFrame.Angles(0, -ang, 0.3) })
-					end
-					S.anim(0.65, function(a)
-						local n = math.floor(a * 12 + 0.5)
-						for j = 1, n do
-							if tk[j].Parent then
-								tk[j].Transparency = 0
+					local T, d = st.T, st.d
+					local sd = Vector3.new(-d.Z, 0, d.X)
+					S.show("label", st.L + UP * 8, { tx = "BALLA!", c = TILE[1], size = 1 })
+					S.show("glitch", parts[2], { c = neon, c2 = TILE[2] })
+					local spots = { T - sd * 2.6, T + sd * 2.6, T + d * 2.6, T }
+					local words = { "<<", ">>", "^^", "FEVER!" }
+					st.tiles = {}
+					for j = 1, 4 do
+						local big = (j == 4)
+						local tile = S.part({ size = Vector3.new(big and 3.4 or 2.6, 0.15, big and 3.4 or 2.6), color = TILE[(j - 1) % 4 + 1], neon = true, transp = 0.75, life = 2.6, cf = S.face(spots[j] + UP * 0.1, d) })
+						st.tiles[j] = tile
+						local at = 0.1 + (j - 1) * 0.36 + (big and 0.1 or 0)
+						G.after(at, function()
+							if not (S.alive(rec) and u.alive and tile.Parent) then
+								return
 							end
-						end
-					end)
-					st.tk = tk
-				end },
-				{ 2.0, function()
-					if not (st.T and S.alive(rec) and u.alive) then
-						return
+							tile.Transparency = 0.35
+							S.show("label", spots[j] + UP * 3, { tx = words[j], c = tile.Color, size = big and 0.9 or 0.7 })
+							S.warn(spots[j], big and 3.4 or 2.6, 0.6, tile.Color)
+						end, "cabinato luce")
+						G.after(at + 0.62, function()
+							if not (S.alive(rec) and u.alive and tile.Parent) then
+								return
+							end
+							tile.Transparency = 0
+							S.show("ring", spots[j] + UP * 0.3, { c = tile.Color, r = big and 3.4 or 2.6, dur = 0.3 })
+							if big then
+								S.show("label", spots[j] + UP * 6, { tx = "FEVER!", c = neon, size = 1.4 })
+								S.show("glyphs", spots[j] + UP * 2, { tx = "♪♫", c = TILE[2], n = 10, mode = "burst", dur = 0.6 })
+								S.hit(u, spots[j], 3.4, 9 * k, { knock = 20, up = 14, stun = 0.4, fx = item.fx, bag = rec })
+							else
+								S.show("label", spots[j] + UP * 4, { tx = "BEN FATTO!", c = tile.Color, size = 0.6 })
+								S.hit(u, spots[j], 2.6, 2.5 * k, { knock = 4, fx = item.fx, bag = rec })
+							end
+							S.fade(tile, 0.3)
+						end, "cabinato passo")
 					end
-					S.say(st.T + UP * 5, "IMPACCHETTATO!", TICKET[2], 0.7)
-					local _, list = S.hit(u, st.T, 4.5, 3 * k, { knock = 0, slow = 1.2, fx = item.fx, bag = rec })
-					for i = 1, #(list or {}) do
-						S.status(list[i].u, "glue", 0.8, 1, u)
-					end
-				end },
-				-- TILT: traballa e crolla in avanti
-				{ 2.1, function()
-					if not (st.base and S.alive(rec) and u.alive) then
-						return
-					end
-					st.hitP = st.L - st.d * 3.3 * s
-					S.warn(st.hitP, 4.5, 0.75, neon)
-					S.say(parts[3], "TILT!", BTN, 0.7)
-					S.anim(0.7, function(a)
-						put(tilt(st.base, math.sin(a * 30) * 0.08))
-					end)
-				end },
-				{ 2.85, function()
-					if not (st.base and S.alive(rec) and u.alive) then
-						return
-					end
-					S.anim(0.25, function(a)
-						put(tilt(st.base, (math.pi / 2) * a * a))
-					end, function()
-						if not u.alive then
-							return
-						end
-						S.fx("quake", { big = true, pos = st.hitP, r = 7 })
-						S.show("bolt", st.hitP, { c = neon })
-						S.show("label", st.hitP + UP * 6, { tx = "GAME OVER... RIPROVA?", c = neon, size = 0.9 })
-						S.hit(u, st.hitP, 4.5, 8 * k, { knock = 22, up = 12, stun = 0.5, fx = item.fx, bag = rec })
-					end)
 				end },
 				{ 3.6, function()
 					for i = 1, #parts do
 						S.fade(parts[i], 0.5)
-					end
-					for j = 1, #(st.tk or {}) do
-						S.fade(st.tk[j], 0.4)
 					end
 				end },
 			})

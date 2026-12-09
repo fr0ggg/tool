@@ -91,6 +91,10 @@ return function(G, S)
 					end },
 					{ 1.0, function()
 						st.fast = 3
+						-- il punto della caduta si fissa qui: dove sta lui ora (se e' ancora sul nastro) o il gradino
+						if e and e.alive and (S.ground(G.pos(e)) - E).Magnitude < 12 then
+							E = S.ground(G.pos(e)):Lerp(E, 0.5)
+						end
 						S.say(C + UP * 4, "PIU' VELOCE!", c, 0.6)
 						S.warn(E, 5, 0.6, c)
 					end },
@@ -102,7 +106,7 @@ return function(G, S)
 						S.show("label", E + UP * 6, { tx = "INCIAMPATO!", c = cS, size = 1.3 })
 						S.fx("thud", { pos = E, r = 4 })
 						S.shake(E, 0.4)
-						print("DBG marc", e and (G.pos(e)-E).Magnitude, (G.pos(u)-E).Magnitude, #S.targets(u.team, E, 30)); local _, list = S.hit(u, E, 5, 9 * k, { knock = 24, up = 6, stun = 0.9, fx = item.fx, bag = rec })
+						local _, list = S.hit(u, E, 5, 9 * k, { knock = 24, up = 6, stun = 0.9, fx = item.fx, bag = rec })
 						for i = 1, #list do
 							S.show("glyphs", list[i].u, { tx = "*", c = YEL, n = 5, mode = "orbit" })
 						end

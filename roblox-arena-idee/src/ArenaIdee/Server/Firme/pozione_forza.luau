@@ -1,12 +1,12 @@
--- POZIONE DI FORZA (stella H, potere): bevi e colpisci molto piu' forte, come sempre. In piu' lanci un
--- grosso cappio di corda sul nemico (cerchio d'avviso): "PRESO!". Poi tiri alla fune da solo contro di
--- lui: "OH... ISSA!" e "ISSA!!", e a ogni strattone lo trascini verso di te. All'ultimo tiro lo sollevi
--- con la corda e lo sbatti a terra: "SBADABAM!", e la corda si spezza in un nuvolone di polvere.
+-- POZIONE DI FORZA (stella H, potere): bevi e colpisci molto piu' forte, come sempre. In piu' dietro di te
+-- si alza la tua SAGOMA MUSCOLOSA, gigante e luminosa, che fa le pose da campione di culturismo: "BICIPITE!",
+-- "PETTORALI!" e "DOPPIO BICIPITE!". Ogni posa e' cosi' potente che manda un'onda di forza lungo il terreno
+-- fino al nemico (il cerchio avvisa prima di ogni onda): due spintarelle e poi, con la posa finale, un'onda
+-- enorme che lo fa volare: "CHE FORZA!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
-	local ROPE = Color3.fromRGB(190, 150, 90)
 
-	local function tug(ps, item)
+	local function poses(ps, item)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
@@ -14,92 +14,109 @@ return function(G, S)
 		local k = S.mul(item)
 		local bag = { item = item }
 		local c = G.fxColor(item.fx, item.colors[1] or Color3.fromRGB(255, 140, 40))
-		local rope = S.part({ shape = "Cylinder", size = Vector3.new(1, 0.35, 0.35), color = ROPE, mat = "Fabric", transp = 1, life = 3 })
-		local loop = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 3, 3), color = ROPE, mat = "Fabric", cf = CFrame.new(G.pos(u) + UP * 2), life = 3 })
-		local st = {}
-		S.say(u.model, "GLU! ...MUSCOLI!", c, 0.7)
-		-- la corda va sempre dalla tua mano al cappio
+		local e = S.enemy(u, 45)
+		local P = S.ground(e and G.pos(e) or S.front(u, 14, ps.aim))
+		local d = G.flatDir(G.pos(u), P)
+		if d.Magnitude < 0.1 then
+			d = S.dir(u, ps.aim)
+		end
+		local L = 3.1
+		local function glow(size, shape)
+			return S.part({ size = size, shape = shape, color = c, neon = true, transp = 0.55, life = L })
+		end
+		local torso = glow(Vector3.new(4, 4, 1.8))
+		local head = glow(Vector3.new(2, 2, 2), "Ball")
+		local arm = {}
+		for i = 1, 2 do
+			arm[i] = { up = glow(Vector3.new(1, 1, 2.2)), lo = glow(Vector3.new(0.9, 0.9, 2)), fist = glow(Vector3.new(1.3, 1.3, 1.3), "Ball"), bic = glow(Vector3.new(1.3, 1.3, 1.3), "Ball"), sh = 0.3, el = 0.2 }
+		end
+		local st = { grow = 0, chest = 0, flex = 0 }
+		local function bar(p, a, b)
+			p.CFrame = CFrame.lookAt((a + b) / 2, b)
+		end
 		S.loop(function()
-			if not (u.alive and u.root and rope.Parent and loop.Parent) then
+			if not (torso.Parent and u.alive and u.root) then
 				return false
 			end
-			if st.E and st.E.alive then
-				loop.CFrame = CFrame.new(G.pos(st.E) + UP * 0.5) * CFrame.Angles(0, 0, math.pi / 2)
-			end
-			local a = u.root.Position + UP * 0.8
-			local b = loop.Position
-			local len = (b - a).Magnitude
-			if st.tied and len > 0.5 then
-				rope.Transparency = 0
-				rope.Size = Vector3.new(len, 0.35, 0.35)
-				rope.CFrame = CFrame.lookAt((a + b) / 2, b) * CFrame.Angles(0, math.pi / 2, 0)
+			local g = st.grow
+			local base = S.face(S.ground(G.pos(u)) - d * 2, d)
+			torso.Size = Vector3.new(4 + st.chest * 1.5, 4, 1.8) * g
+			torso.CFrame = base * CFrame.new(0, 5 * g, 0)
+			head.CFrame = base * CFrame.new(0, 8 * g, 0)
+			for i = 1, 2 do
+				local a, s = arm[i], (i == 1) and -1 or 1
+				local S0 = base * Vector3.new(s * 2.6 * g, 6.5 * g, 0)
+				local du = base:VectorToWorldSpace(Vector3.new(s * math.sin(a.sh), -math.cos(a.sh), 0))
+				local df = base:VectorToWorldSpace(Vector3.new(s * math.sin(a.sh + a.el), -math.cos(a.sh + a.el), 0))
+				local E = S0 + du * 2.2 * g
+				local F = E + df * 2 * g
+				bar(a.up, S0, E)
+				bar(a.lo, E, F)
+				a.fist.CFrame = CFrame.new(F)
+				local b = (1 + st.flex) * g
+				a.bic.Size = Vector3.new(1.3, 1.3, 1.3) * b
+				a.bic.CFrame = CFrame.new(S0:Lerp(E, 0.6) + UP * 0.4 * st.flex)
 			end
 			return true
-		end, 2.9)
-		local function yank(word, dmg)
-			local E = st.E
-			if not (u.alive and E and E.alive and st.tied) then
+		end, L)
+		S.say(u.model, "UN SORSO... MUSCOLI!", c, 0.7)
+		S.anim(0.3, function(a)
+			st.grow = S.ease.back(a)
+		end)
+		-- una posa: braccia nella posizione (sinistro, destro), poi l'onda di forza fino al nemico
+		local function pose(word, l, r, chest, dmg, opts, big)
+			if not (u.alive and torso.Parent) then
 				return
 			end
-			S.say(u.model, word, c, 0.5)
-			S.show("label", G.pos(E) + UP * 5, { tx = word, c = c, size = 0.8 })
-			local d = G.flatDir(G.pos(E), G.pos(u))
-			S.anim(0.2, function(a, dt)
-				if E.alive then
-					G.pull(E, d * 25 * dt)
-				end
+			local from = { arm[1].sh, arm[1].el, arm[2].sh, arm[2].el, st.chest }
+			S.anim(0.2, function(a)
+				arm[1].sh = from[1] + (l[1] - from[1]) * a
+				arm[1].el = from[2] + (l[2] - from[2]) * a
+				arm[2].sh = from[3] + (r[1] - from[3]) * a
+				arm[2].el = from[4] + (r[2] - from[4]) * a
+				st.chest = from[5] + (chest - from[5]) * a
+				st.flex = math.sin(a * math.pi) * 0.6
 			end)
-			S.hitOne(u, E, dmg * k, { knock = 0, fx = item.fx, bag = bag })
+			S.say(head, word, c, 0.6)
+			local A = S.ground(G.pos(u))
+			local wave = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 3, 3), color = c, neon = true, transp = 0.3, life = 0.8 })
+			S.anim(0.4, function(a)
+				local q = A:Lerp(P, a) + UP * 0.4
+				local w = (big and 3 or 2) + a * (big and 5 or 2)
+				wave.Size = Vector3.new(0.3, w, w)
+				wave.CFrame = CFrame.lookAt(q, q + d) * CFrame.Angles(0, math.pi / 2, 0)
+			end, function()
+				S.fade(wave, 0.15)
+				if not u.alive then
+					return
+				end
+				S.fx(big and "quake" or "pulse", { c = c, pos = P, r = big and 4.5 or 3.5 })
+				S.hit(u, P, big and 4.5 or 3.5, dmg * k, opts)
+			end)
 		end
 		S.seq({
-			-- il cappio vola sul nemico
-			{ 0.15, function()
-				if not (u.alive and loop.Parent) then
-					return
-				end
-				local e = S.enemy(u, 45)
-				local P = S.ground(e and G.pos(e) or S.front(u, 14, ps.aim))
-				st.P = P
-				S.warn(P, 3, 0.6, c)
-				S.fly(loop, loop.Position, P + UP * 0.5, 0.55, 5)
+			{ 0.2, function() S.warn(P, 3.5, 0.7, c) end },
+			{ 0.5, function() pose("BICIPITE!", { math.pi / 2, math.pi / 2 }, { 0.3, 0.2 }, 0, 3, { knock = 6, fx = item.fx, bag = bag }) end },
+			{ 1.0, function() S.warn(P, 3.5, 0.65, c) end },
+			{ 1.25, function() pose("PETTORALI!", { 0.6, 1.9 }, { 0.6, 1.9 }, 1, 3, { knock = 6, fx = item.fx, bag = bag }) end },
+			{ 1.8, function() S.warn(P, 4.5, 0.7, c) end },
+			{ 2.1, function()
+				pose("DOPPIO BICIPITE!", { math.pi / 2, math.pi / 2 }, { math.pi / 2, math.pi / 2 }, 0.4, 8, { knock = 20, up = 14, stun = 0.5, fx = item.fx, bag = bag }, true)
 			end },
-			{ 0.75, function()
-				if not (u.alive and st.P) then
-					return
-				end
-				local n, list = S.hit(u, st.P, 3, 3 * k, { knock = 0, fx = item.fx, bag = bag })
-				if list and list[1] then
-					st.E, st.tied = list[1].u, true
-					S.status(st.E, "glue", 1.6)
-					S.say(loop, "PRESO!", c, 0.6)
-				else
-					S.say(loop, "MANCATO!", ROPE, 0.6)
-					S.fade(loop, 0.5)
+			{ 2.55, function()
+				if u.alive then
+					S.show("label", P + UP * 7, { tx = "CHE FORZA!", c = c, size = 1.3 })
 				end
 			end },
-			{ 1.05, function() if st.tied then S.say(u.model, "OH...", c, 0.3) end end },
-			{ 1.35, function() yank("ISSA!", 3) end },
-			{ 1.6, function()
-				if st.tied and st.E and st.E.alive then
-					S.warn(S.ground(G.pos(st.E)), 3.5, 0.55, c)
+			{ 2.7, function()
+				for _, p in ipairs({ torso, head }) do
+					S.fade(p, 0.35)
 				end
-			end },
-			{ 1.75, function() yank("ISSA!!", 3) end },
-			-- lo sollevi e lo sbatti a terra
-			{ 2.15, function()
-				local E = st.E
-				if not (u.alive and st.tied and E and E.alive) then
-					return
+				for i = 1, 2 do
+					for _, p in ipairs({ arm[i].up, arm[i].lo, arm[i].fist, arm[i].bic }) do
+						S.fade(p, 0.35)
+					end
 				end
-				local P = S.ground(G.pos(E))
-				S.show("label", P + UP * 6, { tx = "SBADABAM!", c = c, size = 1.3 })
-				S.fx("thud", { pos = P, r = 4 })
-				S.show("smoke", P, { c = ROPE, n = 10, r = 3 })
-				S.shake(P, 0.7)
-				S.hit(u, P, 3.5, 8 * k, { knock = 15, up = 28, stun = 0.8, fx = item.fx, bag = bag })
-				st.tied = false
-				S.fade(rope, 0.3)
-				S.fade(loop, 0.3)
 			end },
 		})
 	end
@@ -110,7 +127,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			tug(ps, item)
+			poses(ps, item)
 		end,
 	}
 end

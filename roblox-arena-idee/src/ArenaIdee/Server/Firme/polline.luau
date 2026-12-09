@@ -1,13 +1,18 @@
--- POLLINE (stella J, aura): la nube che fa starnutire resta. In piu' una scia di polline dorato vola
--- dritta sotto il naso del nemico e gli fa il solletico: "AH..." "AAH..." "AAAH..." con il conto alla
--- rovescia sopra la testa (e il cerchio a terra). Lo starnuto e' cosi' forte che lo spara all'indietro
--- come un razzo: "ETCIUUU!" vola via stordito tra i granelli gialli, e tu gli auguri "SALUTE!".
+-- POLLINE (stella J, aura): la nube che fa starnutire resta. In piu' una scia di polline dorato vola fino
+-- a un FIORE gigante spuntato accanto al nemico: "IMPOLLINATO!". I petali cadono uno dopo l'altro, il cuore
+-- del fiore si gonfia e diventa un FRUTTO tondo e maturo, sempre piu' grosso e pesante, e lo stelo si piega
+-- fin sopra il nemico (il cerchio e' l'avviso). Poi "TONF!": il frutto si stacca e gli casca addosso, e
+-- rotola via tutto contento: "MATURO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local GOLD = Color3.fromRGB(255, 215, 60)
 	local PALE = Color3.fromRGB(255, 245, 170)
+	local STEM = Color3.fromRGB(70, 150, 60)
+	local PETAL = Color3.fromRGB(250, 140, 190)
+	local FRUIT = Color3.fromRGB(255, 150, 90)
+	local NP = 6
 
-	local function tickle(ps, item)
+	local function bloom(ps, item)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
@@ -25,55 +30,103 @@ return function(G, S)
 		if d.Magnitude < 0.1 then
 			d = Vector3.new(0, 0, -1)
 		end
-		local nose = P + UP * 4.2 - d * 0.8
-		-- la scia di granelli che vola fino al naso
-		for i = 1, 6 do
-			local g = S.part({ shape = "Ball", size = Vector3.new(0.4, 0.4, 0.4), color = (i % 2 == 0) and c or c2, neon = true, life = 2 })
-			S.fly(g, G.pos(u) + UP * 2, nose + Vector3.new(math.cos(i), 0.3 * (i % 3), math.sin(i)) * 0.6, 0.4 + i * 0.06, 2)
-			G.after(1.7, function()
-				S.fade(g, 0.2)
-			end, "polline")
+		local side = Vector3.new(-d.Z, 0, d.X)
+		local F = P + side * 4
+		local L = 3.2
+		local stem = S.part({ size = Vector3.new(0.5, 1, 0.5), color = STEM, life = L })
+		local heart = S.part({ shape = "Ball", size = Vector3.new(1.4, 1.4, 1.4), color = c, life = L })
+		local petals = {}
+		for i = 1, NP do
+			petals[i] = S.part({ shape = "Ball", size = Vector3.new(1.6, 0.4, 1), color = PETAL, life = L })
 		end
-		-- un fiorellino che fa il solletico sotto il naso
-		local flower = S.part({ shape = "Ball", size = Vector3.new(0.9, 0.9, 0.9), color = c, neon = true, life = 1.9, cf = CFrame.new(nose) })
-		S.anim(1.4, function(a)
-			if flower.Parent then
-				flower.CFrame = CFrame.new(nose + Vector3.new(-d.Z, 0, d.X) * math.sin(a * 40) * 0.4)
+		-- h: altezza dello stelo; top: dove sta il cuore del fiore; sc: grandezza del frutto; fallen: petali caduti
+		local st = { h = 0.5, top = F + UP * 1, sc = 1.4, fallen = 0 }
+		S.loop(function(dt, t)
+			if not stem.Parent then
+				return false
 			end
+			local base = F + UP * 0.1
+			local mid = (base + st.top) / 2
+			stem.Size = Vector3.new(0.5, math.max(0.5, (st.top - base).Magnitude), 0.5)
+			local dv = st.top - base
+			if math.abs(dv.X) + math.abs(dv.Z) < 0.05 then
+				stem.CFrame = CFrame.new(mid)
+			else
+				stem.CFrame = CFrame.lookAt(mid, st.top) * CFrame.Angles(-math.pi / 2, 0, 0)
+			end
+			heart.Size = Vector3.new(st.sc, st.sc, st.sc)
+			heart.CFrame = CFrame.new(st.top + UP * (st.sc * 0.3))
+			for i = 1, NP do
+				if i > st.fallen then
+					local a = i / NP * math.pi * 2 + t * 0.5
+					petals[i].CFrame = CFrame.new(st.top + Vector3.new(math.cos(a), 0, math.sin(a)) * 1.3) * CFrame.Angles(0, -a, 0.3)
+				end
+			end
+			return true
+		end, L)
+		S.anim(0.4, function(a)
+			st.top = F + UP * (1 + 6 * S.ease.back(a))
 		end)
-		S.say(u.model, "UN BEL FIORE PER TE!", c, 0.8)
-		S.warn(P, 3.5, 1.5, c)
-		S.show("count", P + UP * 6, { n = 3, tx = "ETCIUUU!", c = c, dur = 1.5 })
-		local AH = { "AH...", "AAH...", "AAAH..." }
-		for i = 1, 3 do
-			G.after(0.3 + (i - 1) * 0.4, function()
-				if u.alive and e.alive then
-					S.say(e.model or G.pos(e), AH[i], c2, 0.4)
-				end
-			end, "polline ah")
+		-- la scia di polline vola dal giocatore al fiore
+		for i = 1, 6 do
+			local g = S.part({ shape = "Ball", size = Vector3.new(0.4, 0.4, 0.4), color = (i % 2 == 0) and c or c2, neon = true, life = 1.2 })
+			S.fly(g, G.pos(u) + UP * 2, F + UP * 7, 0.4 + i * 0.05, 2, function()
+				S.remove(g)
+			end)
 		end
-		G.after(1.55, function()
-			S.remove(flower)
-			if not u.alive then
-				return
-			end
-			-- lo starnuto: spruzzo verso di te, e lui vola all'indietro
-			S.fx("cone", { c = c, dir = -d, from = nose, range = 7 })
-			S.show("props", nose, { c = c, c2 = c2, n = 14, mode = "ball", size = 0.3 })
-			S.show("label", P + UP * 7, { tx = "ETCIUUU!", c = c, size = 1.4 })
-			S.shake(P, 0.6)
-			local _, list = S.hit(u, P - d * 1.5, 5, 7 * k, { knock = 55, up = 14, stun = 0.7, fx = item.fx, bag = bag })
-			for i = 1, #list do
-				if list[i].u.model then
-					S.fx("dash", { c = c, model = list[i].u.model })
+		S.seq({
+			{ 0.75, function()
+				S.show("label", F + UP * 10, { tx = "IMPOLLINATO!", c = c, size = 1.1 })
+				S.show("sparkle", F + UP * 7, { c = c, c2 = c2, n = 10 })
+				-- i petali cadono uno alla volta
+				for i = 1, NP do
+					G.after(i * 0.07, function()
+						st.fallen = i
+						local p = petals[i]
+						if p.Parent then
+							S.fly(p, p.Position, S.ground(p.Position + side * (i % 3 - 1)) + UP * 0.2, 0.5, 0.5, function()
+								S.fade(p, 0.4)
+							end)
+						end
+					end, "polline")
 				end
-			end
-			G.after(0.4, function()
-				if u.alive then
-					S.say(u.model, "SALUTE!", c2, 0.8)
+			end },
+			-- il cuore diventa un frutto e lo stelo si piega sopra il nemico
+			{ 1.2, function()
+				heart.Color = FRUIT
+				S.warn(P, 3.5, 1.1, c)
+				local t0 = st.top
+				S.anim(0.9, function(a)
+					st.sc = 1.4 + 2.8 * a
+					st.top = t0:Lerp(P + UP * 6, S.ease.inOut(a))
+				end)
+				S.say(F + UP * 9, "CRESCE... CRESCE...", c2, 0.7)
+			end },
+			{ 2.1, function()
+				local t0 = st.top
+				S.anim(0.2, function(a)
+					st.top = t0:Lerp(P + UP * 0.5, a * a)
+				end)
+			end },
+			{ 2.3, function()
+				if not u.alive then
+					return
 				end
-			end, "polline")
-		end, "polline")
+				S.show("label", P + UP * 6, { tx = "TONF!", c = FRUIT, size = 1.3 })
+				S.fx("thud", { pos = P, r = 3.5 })
+				S.show("props", P + UP, { mode = "ball", c = c, c2 = c2, n = 10, size = 0.3 })
+				S.hit(u, P, 3.5, 10 * k, { knock = 14, stun = 0.8, fx = item.fx, bag = bag })
+			end },
+			{ 2.55, function()
+				S.say(P + UP * 4, "MATURO!", FRUIT, 0.6)
+				local t0 = st.top
+				S.anim(0.5, function(a)
+					st.top = t0 + d * 6 * a
+				end)
+				S.fade(heart, 0.6)
+				S.fade(stem, 0.4)
+			end },
+		})
 	end
 
 	return {
@@ -83,7 +136,7 @@ return function(G, S)
 				return
 			end
 			G.after(0.2, function()
-				tickle(ps, item)
+				bloom(ps, item)
 			end, "polline")
 		end,
 	}

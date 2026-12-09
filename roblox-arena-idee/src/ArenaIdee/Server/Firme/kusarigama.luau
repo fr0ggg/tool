@@ -1,17 +1,16 @@
--- KUSARIGAMA (stella J, melee): i colpi di falce a catena restano. Al primo colpo e poi ogni quattro la
--- falce vola oltre il nemico e si pianta da una parte, il peso dall'altra: la catena fra loro diventa una
--- CORDA PER SALTARE che gira da sola attorno a lui. "SALTA!": a ogni giro la catena striscia a terra
--- (il cerchio e' l'avviso), "UNO!", "DUE!"... e al terzo giro "INCIAMPATO!", lo fa ruzzolare in aria.
+-- KUSARIGAMA (stella J, melee): i colpi di falce a catena restano. Al primo colpo e poi ogni quattro lanci il
+-- peso dritto verso il cielo, "SU!", e la catena si srotola anello dopo anello, "CLINK CLINK CLINK...". Poi
+-- niente... sopra il nemico compare un "...?" e a terra cresce un'ombra (l'avviso). "FIUUU... TUNF!": il peso
+-- ricade su di lui e tutta la catena gli piove addosso ammucchiandosi a spire attorno ai piedi, che lo
+-- rallenta. Alla fine dai uno strattone, "TIRA!", e la catena torna da te strisciando via di colpo.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local IRON = Color3.fromRGB(120, 125, 135)
 	local STEEL = Color3.fromRGB(200, 205, 215)
-	local WOOD = Color3.fromRGB(125, 85, 50)
-	local LINKS = 9
-	local TURN = 0.75
-	local WORDS = { "UNO!", "DUE!", "INCIAMPATO!" }
+	local SHADOW = Color3.fromRGB(20, 20, 25)
+	local NL = 8
 
-	local function rope(ps, item, w)
+	local function skyDrop(ps, item, w)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
@@ -24,84 +23,104 @@ return function(G, S)
 		local c1 = item.colors[1] or IRON
 		local c = G.fxColor(item.fx, item.colors[2] or STEEL)
 		local P = S.ground(G.pos(e))
-		local d = G.flatDir(G.pos(u), P)
-		if d.Magnitude < 0.1 then
-			d = S.dir(u, ps.aim)
-		end
-		local side = Vector3.new(-d.Z, 0, d.X)
-		local A, B = P + side * 5.5, P - side * 5.5
-		local hand = G.pos(u) + UP * 1.5
-		local life = 3.4
-		local blade = S.part({ shape = "Wedge", size = Vector3.new(0.3, 2.2, 1.4), color = c, mat = "Metal", life = life })
-		local grip = S.part({ shape = "Cylinder", size = Vector3.new(1.8, 0.35, 0.35), color = item.colors[3] or WOOD, mat = "Wood", life = life })
-		local weight = S.part({ shape = "Ball", size = Vector3.new(1.3, 1.3, 1.3), color = c1, mat = "Metal", life = life })
-		S.fly(blade, hand, A + UP * 1.1, 0.35, 5, nil, 2)
-		S.fly(weight, hand, B + UP * 0.65, 0.35, 5)
-		local links = {}
-		for i = 1, LINKS do
-			links[i] = S.part({ shape = "Ball", size = Vector3.new(0.5, 0.5, 0.5), color = c1, mat = "Metal", transp = 1, life = life })
-		end
-		local st = { th = 0, on = false, amp = 3.2, done = 0 }
-		S.say(u.model, "SALTA!", c, 0.8)
-		G.after(0.35, function()
-			if not (u.alive and blade.Parent) then
-				return
-			end
-			S.fx("spikes", { c = c, pos = A, r = 1 })
-			blade.CFrame = CFrame.lookAt(A + UP * 1.1, A + UP * 1.1 + d) * CFrame.Angles(math.pi, 0, 0)
-			grip.CFrame = CFrame.new(A + UP * 2.6) * CFrame.Angles(0, 0, math.pi / 2)
-			S.warn(P, 3.5, 2.4, c)
-			for i = 1, LINKS do
-				links[i].Transparency = 0
-			end
-			st.on = true
-		end, "kusarigama")
-		local seq = 0
-		S.loop(function(dt, t)
-			if not (links[1].Parent and u.alive) then
+		local L = 3.2
+		local ball = S.part({ shape = "Ball", size = Vector3.new(1.6, 1.6, 1.6), color = c1, mat = "Metal", life = L })
+		local chain = S.part({ size = Vector3.new(0.25, 0.25, 1), color = c, mat = "Metal", life = L })
+		local st = { pos = G.pos(u) + UP * 2, chain = true }
+		S.loop(function()
+			if not (ball.Parent and u.alive) then
+				S.remove(chain)
 				return false
 			end
-			if not st.on then
-				return true
-			end
-			local prev = st.th
-			if t > 0.6 then
-				st.th = st.th + dt * math.pi * 2 / TURN
-			end
-			for i = 1, LINKS do
-				local s = i / (LINKS + 1)
-				local bow = math.sin(math.pi * s) * st.amp
-				local p = A:Lerp(B, s) + UP * 3.4 + (UP * math.cos(st.th) + d * math.sin(st.th)) * bow
-				links[i].CFrame = CFrame.new(p)
-			end
-			-- la catena passa in basso: colpo
-			local nb = math.floor((st.th - math.pi) / (math.pi * 2)) - math.floor((prev - math.pi) / (math.pi * 2))
-			if nb > 0 and st.done < 3 then
-				st.done = st.done + 1
-				seq = st.done
-				local last = seq == 3
-				S.line(u, A + UP * 0.5, B + UP * 0.5, 1.6, (last and 8 or 4) * k, { up = last and 18 or 7, knock = last and 14 or 3, stun = last and 0.5 or nil, fx = item.fx, bag = w })
-				S.show("label", P + UP * (5 + seq), { tx = WORDS[seq], c = c, size = 0.8 + seq * 0.2 })
-				S.fx("thud", { pos = P, r = 3 })
-				if last then
-					st.on = false
-					for i = 1, LINKS do
-						S.fly(links[i], links[i].Position, G.pos(u) + UP * 1.5, 0.35, 2, function()
-							S.remove(links[i])
-						end)
-					end
-					S.fly(blade, blade.Position, G.pos(u) + UP * 1.5, 0.35, 3, function()
-						S.remove(blade)
-					end, 2)
-					S.fly(weight, weight.Position, G.pos(u) + UP * 1.5, 0.35, 3, function()
-						S.remove(weight)
-					end)
-					S.fade(grip, 0.3)
-					return false
-				end
+			ball.CFrame = CFrame.new(st.pos)
+			if st.chain and chain.Parent then
+				local hand = G.pos(u) + UP * 1.5
+				local len = math.max(0.2, (st.pos - hand).Magnitude)
+				chain.Size = Vector3.new(0.25, 0.25, len)
+				chain.CFrame = CFrame.lookAt((hand + st.pos) / 2, st.pos)
 			end
 			return true
-		end, life)
+		end, L)
+		S.say(u.model, "SU!", c, 0.5)
+		S.show("label", G.pos(u) + UP * 6, { tx = "CLINK CLINK CLINK...", c = c, size = 0.7 })
+		local from = st.pos
+		S.anim(0.45, function(a)
+			st.pos = from:Lerp(from + UP * 45, S.ease.out(a))
+		end, function()
+			st.chain = false
+			S.remove(chain)
+		end)
+		-- l'ombra che cresce e il punto di domanda
+		local shadow = S.part({ shape = "Cylinder", size = Vector3.new(0.1, 0.5, 0.5), color = SHADOW, transp = 0.4, life = 2 })
+		local links = {}
+		S.seq({
+			{ 0.6, function()
+				S.say(P + UP * 6, "...?", c, 0.8)
+				S.warn(P, 3, 1.05, c)
+				S.anim(1, function(a)
+					if shadow.Parent then
+						shadow.Size = Vector3.new(0.1, 0.5 + 3.5 * a, 0.5 + 3.5 * a)
+						shadow.CFrame = CFrame.new(P + UP * 0.06) * CFrame.Angles(0, 0, math.pi / 2)
+					end
+				end)
+			end },
+			{ 1.4, function()
+				S.show("label", P + UP * 8, { tx = "FIUUU...", c = c, size = 0.8 })
+				local top = P + UP * 40
+				S.anim(0.25, function(a)
+					st.pos = top:Lerp(P + UP * 0.8, a * a)
+				end, function()
+					S.remove(shadow)
+					if not u.alive then
+						return
+					end
+					S.show("label", P + UP * 5, { tx = "TUNF!", c = c1, size = 1.3 })
+					S.fx("thud", { pos = P, r = 3 })
+					S.shake(P, 0.6)
+					S.hit(u, P, 3, 7 * k, { knock = 6, stun = 0.4, fx = item.fx, bag = w })
+					-- la catena piove a spire attorno ai suoi piedi
+					for i = 1, NL do
+						local ang = i * 1.3
+						local r = 1.2 + (i % 3) * 0.5
+						local at = P + Vector3.new(math.cos(ang) * r, 0.2 + i * 0.12, math.sin(ang) * r)
+						local link = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 0.9, 0.9), color = c, mat = "Metal", life = 1.6 })
+						links[i] = link
+						S.fly(link, at + UP * 12, at, 0.2 + i * 0.03, 0)
+					end
+					S.warn(P, 3, 0.75, c)
+				end)
+			end },
+			{ 1.95, function()
+				if not u.alive then
+					return
+				end
+				S.show("label", P + UP * 5, { tx = "CATENA A MUCCHIO!", c = c, size = 0.9 })
+				S.hit(u, P, 3, 3 * k, { knock = 0, slow = 2, fx = item.fx, bag = w })
+			end },
+			{ 2.45, function()
+				if not u.alive then
+					return
+				end
+				-- lo strattone: tutto torna da te strisciando
+				S.say(u.model, "TIRA!", c, 0.5)
+				S.hit(u, P, 3, 4 * k, { knock = 18, up = 6, fx = item.fx, bag = w })
+				local hand = G.pos(u) + UP * 1.5
+				for i = 1, NL do
+					local link = links[i]
+					if link and link.Parent then
+						S.fly(link, link.Position, hand, 0.3, 1, function()
+							S.remove(link)
+						end)
+					end
+				end
+				local b0 = st.pos
+				S.anim(0.3, function(a)
+					st.pos = b0:Lerp(hand, a) + UP * (1.5 * 4 * a * (1 - a))
+				end, function()
+					S.remove(ball)
+				end)
+			end },
+		})
 	end
 
 	return {
@@ -111,7 +130,7 @@ return function(G, S)
 				return
 			end
 			w.cordaT = G.now()
-			rope(ps, item, w)
+			skyDrop(ps, item, w)
 		end,
 	}
 end

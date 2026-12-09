@@ -1,8 +1,7 @@
 -- SALTO TRA I PALAZZI (stella Q, move): un balzo lunghissimo da un tetto all'altro, come sempre. In piu' fra
--- te e il nemico spuntano dal terreno tre TETTI di palazzo uno dopo l'altro, con l'antenna storta e il
--- comignolo, e una sagoma di eroe col mantello ci corre sopra saltando di tetto in tetto: "HOP! HOP!".
--- L'ultimo tetto e' una terrazza proprio sotto i piedi del nemico (il cerchio e' l'avviso): la sagoma ci
--- piomba sopra a piedi uniti, "SBADABUM!", la terrazza fa da trampolino e lui schizza in aria. Onda finale.
+-- te e il nemico spuntano tre PALAZZI e una sagoma di eroe col mantello ci corre sopra: "HOP! HOP! HOP!".
+-- Dall'ultimo, il piu' alto, sporge l'asta della bandiera: la sagoma ci si appende e fa due giri completi come
+-- un ginnasta alla sbarra, "OOOP!" (il cerchio e' l'avviso), poi si lancia a piedi uniti attraverso il nemico.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WALL = Color3.fromRGB(150, 110, 90)
@@ -31,37 +30,41 @@ return function(G, S)
 		if d.Magnitude < 0.1 then
 			d = S.dir(u, ps.aim)
 		end
-		local L = 3.4
-		local spots = { O:Lerp(P, 0.33), O:Lerp(P, 0.64), P }
-		local hs = { 4.5, 6, 1.4 }
+		local L = 3.7
+		-- tre palazzi: due tetti per i salti e un palazzo alto prima del nemico, con l'asta della bandiera
+		local spots = { O:Lerp(P - d * 4.5, 0.35), O:Lerp(P - d * 4.5, 0.68), P - d * 4.5 }
+		local hs = { 4.5, 6, 7.5 }
 		local roofs = {}
 		for i = 1, 3 do
 			local h = hs[i]
-			local w = (i == 3) and 5.5 or 3.6
+			local w = 3.6
 			roofs[i] = {
 				{ S.part({ size = Vector3.new(w, h, w), color = WALL, mat = "Brick", life = L }), CFrame.new(0, h / 2, 0) },
 				{ S.part({ size = Vector3.new(w + 0.4, 0.4, w + 0.4), color = ROOF, mat = "Slate", life = L }), CFrame.new(0, h + 0.2, 0) },
-				{ S.part({ size = Vector3.new(0.8, 1.4, 0.8), color = ROOF, mat = "Brick", life = L }), CFrame.new(w / 2 - 0.7, h + 1, w / 2 - 0.7) },
-				{ S.part({ size = Vector3.new(0.12, 2.2, 0.12), color = DARK, mat = "Metal", life = L }), CFrame.new(-w / 2 + 0.6, h + 1.3, 0) * CFrame.Angles(0, 0, 0.3) },
 				{ S.part({ size = Vector3.new(w * 0.5, h * 0.4, 0.1), color = WIN, neon = true, life = L }), CFrame.new(0, h * 0.5, -w / 2 - 0.06) },
 			}
 		end
+		-- l'asta orizzontale che sporge dal palazzo alto verso il nemico, con la bandierina
+		local barH = hs[3] - 1.4
+		table.insert(roofs[3], { S.part({ shape = "Cylinder", size = Vector3.new(3.2, 0.25, 0.25), color = DARK, mat = "Metal", life = L }), CFrame.new(0, barH, -3.4) * CFrame.Angles(0, math.pi / 2, 0) })
+		table.insert(roofs[3], { S.part({ size = Vector3.new(0.08, 1, 1.4), color = cCape, mat = "Fabric", life = L }), CFrame.new(0, barH - 0.6, -4.2) })
+		local Bp = spots[3] + d * 4.9 + UP * barH
 		local body = S.part({ size = Vector3.new(0.9, 1.8, 0.6), color = cBody, transp = 1, life = L })
 		local head = S.part({ shape = "Ball", size = Vector3.new(0.9, 0.9, 0.9), color = cBody, transp = 1, life = L })
 		local cape = S.part({ shape = "Wedge", size = Vector3.new(1, 2.2, 1.2), color = cCape, mat = "Fabric", transp = 1, life = L })
-		local st = { y = { -6, -6, -2 }, hero = O + UP * 1, show = false, sink = 0 }
+		local st = { y = { -6, -6, -7.5 }, hero = O + UP * 1, show = false, tilt = 0 }
 		S.loop(function(dt, t)
 			if not body.Parent then
 				return false
 			end
 			for i = 1, 3 do
-				local base = CFrame.lookAt(spots[i], spots[i] + d) * CFrame.new(0, st.y[i] - ((i == 3) and st.sink or 0), 0)
+				local base = CFrame.lookAt(spots[i], spots[i] + d) * CFrame.new(0, st.y[i], 0)
 				for j = 1, #roofs[i] do
 					roofs[i][j][1].CFrame = base * roofs[i][j][2]
 				end
 			end
 			if st.show then
-				local cf = CFrame.lookAt(st.hero, st.hero + d)
+				local cf = CFrame.lookAt(st.hero, st.hero + d) * CFrame.Angles(st.tilt, 0, 0)
 				body.CFrame = cf * CFrame.new(0, 0.9, 0)
 				head.CFrame = cf * CFrame.new(0, 2.25, 0)
 				cape.CFrame = cf * CFrame.new(0, 1, 0.55) * CFrame.Angles(0.35 + math.sin(t * 18) * 0.15, math.pi, 0)
@@ -70,8 +73,9 @@ return function(G, S)
 		end, L)
 		for i = 1, 3 do
 			G.after((i - 1) * 0.12, function()
+				local h0 = st.y[i]
 				S.anim(0.25, function(a)
-					st.y[i] = ((i == 3) and -2 or -6) * (1 - S.ease.back(a))
+					st.y[i] = h0 * (1 - S.ease.back(a))
 				end)
 			end, "salto tetto")
 		end
@@ -100,39 +104,50 @@ return function(G, S)
 		end, "salto via")
 		jump(0.45, O + UP * 1, spots[1] + UP * hs[1], 5, 0.4, "HOP!")
 		jump(0.95, spots[1] + UP * hs[1], spots[2] + UP * hs[2], 4, 0.4, "HOP!")
-		G.after(1.15, function()
-			if u.alive then
-				S.warn(P, 3.8, 0.9, c)
-			end
-		end, "salto avviso")
-		jump(1.45, spots[2] + UP * hs[2], P + UP * hs[3], 7, 0.55, nil, function()
-			if not u.alive then
-				return
-			end
-			S.show("label", P + UP * 7, { tx = "SBADABUM!", c = ROOF, size = 1.4 })
-			S.show("props", P + UP * 2, { c = ROOF, c2 = WALL, n = 10, mode = "cube", size = 0.5 })
-			S.hit(u, P, 3.8, 10 * k, { knock = 6, up = 30, stun = 0.3, fx = item.fx, bag = bag })
-			S.warn(P, 6, 0.6, c)
-			S.anim(0.35, function(a)
-				st.sink = 1.2 * math.sin(a * math.pi)
+		jump(1.45, spots[2] + UP * hs[2], spots[3] + UP * hs[3], 4, 0.4, "HOP!", function()
+			-- si appende all'asta e fa due giri completi, come alla sbarra
+			local R = 2.2
+			S.show("label", Bp + UP * 3, { tx = "OOOP!", c = cCape, size = 1 })
+			S.warn(P + d * 1.5, 4.5, 0.8, c)
+			S.anim(0.7, function(a)
+				local th = a * math.pi * 4
+				st.hero = Bp + (d * math.sin(th) - UP * math.cos(th)) * R - UP * 1
+				st.tilt = -th
+			end, function()
+				st.tilt = 0
+				if not u.alive then
+					return
+				end
+				S.say(Bp + UP * 3, "PIEDI UNITI!", cCape, 0.6)
+				-- si lancia a piedi uniti attraverso il nemico
+				local from = st.hero
+				local land = S.ground(P + d * 3) + UP * 0.2
+				local seen, last = {}, from
+				S.anim(0.4, function(a)
+					st.hero = from:Lerp(land, a) + UP * (2 * 4 * a * (1 - a))
+					if u.alive then
+						S.sweep(u, last, st.hero + UP, 2.6, 11 * k, { knock = 26, up = 10, stun = 0.3, fx = item.fx, bag = bag }, seen)
+					end
+					last = st.hero + UP
+				end, function()
+					if not u.alive then
+						return
+					end
+					S.show("label", land + UP * 5, { tx = "ATTERRAGGIO!", c = ROOF, size = 1.2 })
+					S.show("ring", land + UP, { c = WALL, r = 5, n = 2 })
+					S.hit(u, land, 4, 3 * k, { knock = 14, fx = item.fx, bag = bag })
+				end)
 			end)
 		end)
-		G.after(2.6, function()
-			if not u.alive then
-				return
-			end
-			S.show("ring", P + UP, { c = WALL, r = 6, n = 2 })
-			S.hit(u, P, 6, 3 * k, { knock = 14, fx = item.fx, bag = bag })
-		end, "salto onda")
-		G.after(2.85, function()
+		G.after(3.3, function()
 			for i = 1, 3 do
 				for j = 1, #roofs[i] do
-					S.fade(roofs[i][j][1], 0.4)
+					S.fade(roofs[i][j][1], 0.3)
 				end
 			end
-			S.fade(body, 0.4)
-			S.fade(head, 0.4)
-			S.fade(cape, 0.4)
+			S.fade(body, 0.3)
+			S.fade(head, 0.3)
+			S.fade(cape, 0.3)
 		end, "salto fine")
 	end
 

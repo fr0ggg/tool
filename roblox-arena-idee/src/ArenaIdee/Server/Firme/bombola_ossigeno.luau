@@ -112,15 +112,15 @@ return function(G, S)
 				S.show("label", P + UP * 6, { tx = "BOING!", c = cA, size = 1.1 })
 				S.hit(u, P, 3.6, 4 * k, { knock = 4, up = 6, fx = item.fx, bag = bag })
 			end },
-			{ 2.2, function()
+			{ 2.0, function()
 				S.say(tank, "ANCORA UN PO' D'ARIA...", WHITE, 0.6)
-				S.warn(P, 4.6, 0.7, cA)
+				S.warn(P, 4.6, 0.6, cA)
 				st.wob = 1
-				S.anim(0.65, function(a)
+				S.anim(0.55, function(a)
 					st.scale = 1 + 0.7 * a
 				end)
 			end },
-			{ 2.9, function()
+			{ 2.6, function()
 				for i = 1, #DOG do
 					S.remove(parts[i])
 				end
@@ -133,7 +133,7 @@ return function(G, S)
 				S.hit(u, P, 4.6, 8 * k, { knock = 18, up = 6, stun = 0.4, fx = item.fx, bag = bag })
 				S.show("sparkle", u.model, { c = cA, n = 8 })
 			end },
-			{ 3.0, function()
+			{ 2.8, function()
 				S.fade(tank, 0.3)
 				for i = 1, 4 do
 					S.fade(hose[i], 0.3)

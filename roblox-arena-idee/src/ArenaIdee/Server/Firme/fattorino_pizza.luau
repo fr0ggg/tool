@@ -20,14 +20,14 @@ return function(G, S)
 		local k = S.mul(item)
 		local cR = item.colors[1] or RED
 		local c = G.fxColor(item.fx, Color3.fromRGB(255, 140, 40))
-		S.hold(me, 3.2)
+		S.hold(me, 2.4)
 		local P = S.ground(G.pos(t))
 		local d = G.flatDir(me.pos, P)
 		if d.Magnitude < 0.1 then
 			d = me.facing or Vector3.new(0, 0, -1)
 		end
 		me.facing = d
-		local L = 3.2
+		local L = 2.5
 		local full = math.clamp((P - me.pos).Magnitude + 3, 8, 22)
 		local aim = math.atan2(d.Z, d.X)
 		local trunk = S.part({ size = Vector3.new(1.8, 1.4, 1.8), color = cR, life = L })
@@ -66,28 +66,28 @@ return function(G, S)
 		S.anim(0.25, function(a)
 			st.lid = -1.6 * a
 		end)
-		local words = { { 0.35, "UN METRO..." }, { 0.75, "CINQUE METRI..." }, { 1.15, "DIECI METRI!" } }
+		local words = { { 0.2, "UN METRO..." }, { 0.45, "CINQUE METRI..." }, { 0.7, "DIECI METRI!" } }
 		for i = 1, 3 do
 			G.after(words[i][1], function()
 				if not (S.alive(rec) and me.alive) then
 					return
 				end
 				local from = st.len
-				S.anim(0.35, function(a)
+				S.anim(0.25, function(a)
 					st.len = from + (full * i / 3 - from) * S.ease.out(a)
 				end)
 				S.show("label", me.pos + UP * (5 + i), { tx = words[i][2], c = CRUST, size = 0.7 + i * 0.2 })
 			end, "fattorino metro")
 		end
-		G.after(1.2, function()
+		G.after(0.75, function()
 			if not (S.alive(rec) and me.alive) then
 				return
 			end
-			S.warn(P, 4, 1.0, c)
+			S.warn(P, 4, 0.85, c)
 			st.wob = 0.06
 			S.say(P + UP * 6, "E' TUTTA PER ME?", CHEESE, 0.6)
 		end, "fattorino avviso")
-		G.after(2.2, function()
+		G.after(1.35, function()
 			st.wob = 0
 			if not (S.alive(rec) and me.alive) then
 				return
@@ -99,7 +99,6 @@ return function(G, S)
 				if not hit and a >= 0.77 then
 					hit = true
 					local O = me.pos + UP * 2
-					print('DBG', me.pos, P, t.alive and G.pos(t), full, d)
 					S.show("label", P + UP * 6, { tx = "CONSEGNATA!", c = cR, size = 1.3 })
 					S.shake(P, 0.4)
 					S.line(me, O, O + d * (full + 1), 2.6, 10 * k, { knock = 20, up = 8, stun = 0.5, fx = item.fx, bag = rec })
@@ -107,7 +106,7 @@ return function(G, S)
 				end
 			end)
 		end, "fattorino giro")
-		G.after(2.8, function()
+		G.after(2.0, function()
 			S.anim(0.25, function(a)
 				st.len = math.max(0.3, full * (1 - a))
 			end)
@@ -129,7 +128,7 @@ return function(G, S)
 			u.special = {
 				every = 7,
 				range = 22,
-				pause = 3.2,
+				pause = 2.4,
 				next = G.now() + 0.3,
 				fn = function(me, t)
 					return longPizza(me, t, rec)

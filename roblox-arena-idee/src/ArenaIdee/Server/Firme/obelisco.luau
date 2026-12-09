@@ -1,36 +1,45 @@
 -- OBELISCO (stella J, colpo dal cielo): l'obelisco di pietra con la punta d'oro cade dal cielo e si pianta
--- dritto sul nemico (cerchio d'avviso): "TUNK!". Sopra spunta un piccolo sole e l'obelisco diventa una
--- MERIDIANA gigante: la sua lunga ombra gira per terra come la lancetta di un orologio, "TIC... TAC...",
--- e chi ci finisce sopra viene spinto e rallenta. A "MEZZOGIORNO!" l'ombra sparisce, l'obelisco salta,
--- fa una capriola in aria e ricade a punta in giu' sul nemico (secondo cerchio): "DONG!".
+-- dietro al nemico (cerchio d'avviso): "TUNK!". Poi il terreno sotto il nemico si gonfia come un grande
+-- PALLONE DI TERRA, "GONFIO... GONFIO...", e lo solleva. L'obelisco lo guarda, fa un saltello, si gira a
+-- punta in giu' e ci casca sopra come uno spillo su un palloncino (secondo cerchio): "PAF!". Il pallone di
+-- terra scoppia in una nuvola di polvere e sassolini e il nemico vola via.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
-	local SUN = Color3.fromRGB(255, 220, 80)
-	local SHADOW = Color3.fromRGB(25, 25, 40)
+	local GOLD = Color3.fromRGB(255, 210, 80)
+	local EARTH = Color3.fromRGB(140, 105, 70)
+	local DUST = Color3.fromRGB(210, 190, 150)
 
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
 			local u = S.owner(rec)
 			local item = rec.item
-			rec.life = 5
-			rec.expires = G.now() + 5
+			rec.life = 4.6
+			rec.expires = G.now() + 4.6
 			if not (u and u.alive and u.root) then
 				return
 			end
 			local k = S.mul(item)
 			local sz = math.clamp(item.size or 1, 0.8, 1.4)
-			local c = G.fxColor(item.fx, item.colors[2] or SUN)
+			local c = G.fxColor(item.fx, item.colors[2] or GOLD)
 			local Hh = 10 * sz
-			local R = 4.5 * sz
-			local L = 15
+			local R = 4 * sz
 			local ob = S.model(item, { height = Hh })
-			S.remove(ob, 4.9)
+			S.remove(ob, 4.5)
 			S.place(ob, CFrame.new(G.pos(u) + UP * 200))
-			local P, d, e
-			local st = { ang = 0, on = false }
-			local shadow = S.part({ size = Vector3.new(2.2, 0.12, L), color = SHADOW, transp = 1, life = 4.6, shadow = false })
-			local sun = S.part({ shape = "Ball", size = Vector3.new(2.4, 2.4, 2.4), color = c, neon = true, transp = 1, life = 4.6 })
+			local dome = S.part({ shape = "Ball", size = Vector3.new(0.5, 0.5, 0.5), color = EARTH, mat = "Ground", transp = 1, life = 4.4 })
+			local P, d, e, Lp
+			local st = { g = 0 }
+			S.loop(function(dt, t)
+				if not (dome.Parent and P) then
+					return dome.Parent ~= nil
+				end
+				local g = st.g
+				local wob = 1 + math.sin(t * 14) * 0.04 * g
+				dome.Size = Vector3.new(7 * g * wob, 4 * g / wob, 7 * g * wob) + Vector3.new(0.1, 0.1, 0.1)
+				dome.CFrame = CFrame.new(P + UP * (0.6 * g))
+				return true
+			end, 4.4)
 			S.seq({
 				{ 0.2, function()
 					e = S.enemy(u, 60)
@@ -39,64 +48,48 @@ return function(G, S)
 					if d.Magnitude < 0.1 then
 						d = dir
 					end
-					S.warn(P, R, 0.8, c)
-					S.fly(ob, P + UP * 40, P, 0.8, 0, function()
+					Lp = S.ground(P + d * 6)
+					S.warn(Lp, R, 0.8, c)
+					S.fly(ob, Lp + UP * 40, Lp, 0.8, 0, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.show("label", P + UP * (Hh + 2), { tx = "TUNK!", c = c, size = 1.3 })
-						S.shake(P, 1)
-						S.fx("crater", { pos = P, r = R })
-						S.hit(u, P, R, 9 * k, { knock = 24, fx = item.fx, bag = rec })
+						S.show("label", Lp + UP * (Hh + 2), { tx = "TUNK!", c = c, size = 1.2 })
+						S.shake(Lp, 1)
+						S.fx("crater", { pos = Lp, r = R })
+						S.hit(u, Lp, R, 7 * k, { knock = 18, fx = item.fx, bag = rec })
 					end)
 				end },
-				-- la meridiana: il sole e l'ombra che gira
+				-- il pallone di terra si gonfia sotto il nemico
 				{ 1.1, function()
-					if not (S.alive(rec) and P) then
+					if not (S.alive(rec) and u.alive and P) then
 						return
 					end
-					st.ang = math.atan2(d.X, d.Z)
-					st.on = true
-					S.warn(P, L, 0.7, SHADOW)
-					S.say(P + UP * (Hh + 3), "TIC... TAC...", c, 1.2)
-					local seen = {}
-					local half = 0
-					S.loop(function(dt, t)
-						if not (S.alive(rec) and shadow.Parent and st.on) then
-							return false
-						end
-						if t > 0.7 then
-							st.ang = st.ang + dt * math.pi * 1.3
-							local n = math.floor((t - 0.7) * 1.3)
-							if n ~= half then
-								half = n
-								seen = {}
-							end
-						end
-						local v = Vector3.new(math.sin(st.ang), 0, math.cos(st.ang))
-						shadow.Transparency = 0.35
-						shadow.CFrame = S.face(P + v * (L / 2 + 1) + UP * 0.08, v)
-						sun.Transparency = 0
-						sun.CFrame = CFrame.new(P - v * 12 + UP * 16)
-						if t > 0.7 and u.alive then
-							S.sweep(u, P + v * 1.5, P + v * (L + 1), 1.4, 3 * k, { knock = 10, slow = 1.2, fx = item.fx, bag = rec }, seen)
-						end
-						return t < 2.3
-					end, 2.4)
+					if e and e.alive then
+						P = S.ground(G.pos(e))
+					end
+					dome.Transparency = 0
+					S.warn(P, 3.5, 0.6, EARTH)
+					S.say(P + UP * 6, "GONFIO... GONFIO...", EARTH, 0.9)
+					S.anim(0.8, function(a)
+						st.g = S.ease.out(a)
+					end)
 				end },
-				-- mezzogiorno: l'ombra sparisce e la mira si blocca
-				{ 3.3, function()
-					st.on = false
-					if not (S.alive(rec) and u.alive and P and ob.Parent) then
+				{ 1.7, function()
+					if not (S.alive(rec) and u.alive and P) then
 						return
 					end
-					S.fade(shadow, 0.2)
-					S.fly(sun, sun.Position, P + UP * 22, 0.3, 0)
-					S.say(P + UP * (Hh + 3), "MEZZOGIORNO!", c, 0.8)
-					local T = S.ground(e and e.alive and G.pos(e) or (P + d * 6))
-					S.warn(T, R, 0.75, c)
-					S.anim(0.7, function(a)
-						local p = P:Lerp(T, a) + UP * (12 * 4 * a * (1 - a) + Hh * a)
+					S.hit(u, P, 3.5, 2 * k, { knock = 0, up = 14, fx = item.fx, bag = rec })
+				end },
+				-- l'obelisco salta, si gira a punta in giu' e punge
+				{ 2.0, function()
+					if not (S.alive(rec) and u.alive and ob.Parent and P) then
+						return
+					end
+					S.warn(P, R + 0.5, 0.75, c)
+					S.say(Lp + UP * (Hh + 2), "UNO SPILLO?", c, 0.6)
+					S.anim(0.75, function(a)
+						local p = Lp:Lerp(P, a) + UP * (10 * 4 * a * (1 - a) + (Hh + 3) * a)
 						if ob.Parent then
 							S.place(ob, S.face(p, d) * CFrame.Angles(math.pi * S.ease.inOut(a), 0, 0))
 						end
@@ -104,15 +97,17 @@ return function(G, S)
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.show("label", T + UP * 6, { tx = "DONG!", c = c, size = 1.4 })
-						S.shake(T, 1.3)
-						S.fx("spikes", { c = c, pos = T, r = R })
-						S.hit(u, T, R, 10 * k, { knock = 20, up = 16, stun = 0.5, fx = item.fx, bag = rec })
+						st.g = 0
+						dome.Transparency = 1
+						S.show("label", P + UP * 6, { tx = "PAF!", c = c, size = 1.5 })
+						S.fx("poof", { c = DUST, pos = P + UP, r = 5 })
+						S.show("props", P + UP * 2, { c = EARTH, c2 = DUST, n = 12, size = 0.5 })
+						S.shake(P, 1.2)
+						S.hit(u, P, R + 0.5, 10 * k, { knock = 22, up = 14, stun = 0.4, fx = item.fx, bag = rec })
 					end)
 				end },
-				{ 4.3, function()
+				{ 3.8, function()
 					S.fade(ob, 0.5)
-					S.fade(sun, 0.4)
 				end },
 			})
 		end,

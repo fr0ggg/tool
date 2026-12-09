@@ -1,8 +1,8 @@
 -- NEPENTE (stella N, trap): la brocca vegetale in cui si scivola resta. In piu' sotto il nemico si sente un
--- profumino dolce (cuoricini e cerchio rosa: l'avviso) e di colpo spunta una NEPENTE GIGANTE con gli
--- occhioni che se lo ingoia intero e chiude il coperchio: "GLUP!". Ma qualcosa non va giu': "HIC!...
--- HIC!... HIC!", la brocca salta col singhiozzo. Alla fine apre il coperchio e lo risputa in cielo:
--- "PTUI! NON SEI UN MOSCERINO!".
+-- profumino dolce (cuoricini e cerchio rosa: l'avviso) e accanto a lui spunta una NEPENTE GIGANTE con gli
+-- occhioni, che inclina verso di lui il suo bordo a strisce, lucido e scivolosissimo: "BORDO SCIVOLOSO!".
+-- Il nemico ci scivola sopra e gira tutto attorno alla brocca come su una pista, "WHEEE!", sempre piu'
+-- veloce, finche' viene sparato fuori dalla curva: "FIUUU!". La nepente lo guarda volare: "TROPPO GROSSO...".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local GREEN = Color3.fromRGB(110, 170, 60)
@@ -14,8 +14,8 @@ return function(G, S)
 		custom = function(rec, spot, dir)
 			local u = S.owner(rec)
 			local item = rec.item
-			rec.life = 4.2
-			rec.expires = G.now() + 4.2
+			rec.life = 3.6
+			rec.expires = G.now() + 3.6
 			if not (u and u.alive and u.root) then
 				return
 			end
@@ -25,7 +25,7 @@ return function(G, S)
 			local cW = item.colors[2] or WINE
 			local c = G.fxColor(item.fx, PINK)
 			local sz = math.clamp(item.size or 1, 0.8, 1.3)
-			local R, H = 3.2 * sz, 7.5 * sz
+			local R, H = 2.6 * sz, 6 * sz
 			G.after(0.2, function()
 				if not (S.alive(rec) and u.alive) then
 					return
@@ -36,95 +36,98 @@ return function(G, S)
 				if d.Magnitude < 0.1 then
 					d = dir
 				end
-				local L = 3.8
-				local st = { y = -H - 1, lid = 1.9, hop = 0, squash = 0 }
+				local Q = S.ground(P + Vector3.new(-d.Z, 0, d.X) * (R + 2))
+				local toE = G.flatDir(Q, P)
+				local L = 3.2
+				local st = { y = -H - 1, spin = 0 }
 				local body = S.part({ shape = "Cylinder", size = Vector3.new(H, R * 2, R * 2), color = cG, mat = "Grass", life = L })
-				local rim = S.part({ shape = "Cylinder", size = Vector3.new(0.9, R * 2 + 0.6, R * 2 + 0.6), color = cW, life = L })
-				local lid = S.part({ shape = "Cylinder", size = Vector3.new(0.4, R * 2.1, R * 2.1), color = cG, life = L })
+				local rim = S.part({ shape = "Cylinder", size = Vector3.new(0.5, R * 2 + 1.4, R * 2 + 1.4), color = cW, life = L })
+				local lid = S.part({ shape = "Cylinder", size = Vector3.new(0.3, R * 2, R * 2), color = cG, life = L })
+				local stripes = {}
+				for i = 1, 2 do
+					stripes[i] = S.part({ size = Vector3.new(0.3, 0.12, R * 2 + 1.2), color = PINK, neon = true, transp = 0.3, life = L })
+				end
 				local eyes = {}
 				for i = 1, 2 do
-					eyes[i] = {
-						w = S.part({ shape = "Ball", size = Vector3.new(1.4, 1.4, 1.4), color = Color3.new(1, 1, 1), life = L }),
-						p = S.part({ shape = "Ball", size = Vector3.new(0.6, 0.6, 0.6), color = Color3.fromRGB(20, 20, 20), life = L }),
-					}
+					eyes[i] = S.part({ shape = "Ball", size = Vector3.new(1.2, 1.2, 1.2), color = Color3.new(1, 1, 1), life = L })
 				end
-				S.loop(function()
+				S.loop(function(dt, t)
 					if not body.Parent then
 						return false
 					end
-					local y = st.y + st.hop
-					local h = H * (1 - 0.15 * st.squash)
-					local bot = P + UP * y
-					local cf = CFrame.lookAt(bot, bot - d)
-					body.Size = Vector3.new(h, R * 2 * (1 + 0.1 * st.squash), R * 2 * (1 + 0.1 * st.squash))
-					body.CFrame = cf * CFrame.new(0, h / 2, 0) * CFrame.Angles(0, 0, math.pi / 2)
-					rim.CFrame = cf * CFrame.new(0, h, 0) * CFrame.Angles(0, 0, math.pi / 2)
-					local hinge = cf * CFrame.new(0, h + 0.4, R)
-					lid.CFrame = hinge * CFrame.Angles(st.lid, 0, 0) * CFrame.new(0, 0, -R) * CFrame.Angles(0, 0, math.pi / 2)
+					local cf = CFrame.lookAt(Q + UP * st.y, Q + UP * st.y + toE)
+					body.CFrame = cf * CFrame.new(0, H / 2, 0) * CFrame.Angles(0, 0, math.pi / 2)
+					local top = cf * CFrame.new(0, H + 0.2, 0) * CFrame.Angles(-0.45, 0, 0)
+					rim.CFrame = top * CFrame.Angles(0, 0, math.pi / 2)
+					lid.CFrame = cf * CFrame.new(0, H + 1.4, R + 0.6) * CFrame.Angles(1.1, 0, 0) * CFrame.Angles(0, 0, math.pi / 2)
+					st.spin = st.spin + dt * 3
 					for i = 1, 2 do
-						local sx = (i == 1) and -1 or 1
-						local ep = cf * CFrame.new(sx * 1.1, h * 0.72, -R - 0.2)
-						eyes[i].w.CFrame = ep
-						eyes[i].p.CFrame = ep * CFrame.new(0, -0.2 * st.squash, -0.5)
+						stripes[i].CFrame = top * CFrame.new(0, 0.3, 0) * CFrame.Angles(0, st.spin + i * math.pi / 2, 0)
+					end
+					for i = 1, 2 do
+						eyes[i].CFrame = cf * CFrame.new((i == 1) and -0.9 or 0.9, H * 0.7, -R - 0.1)
 					end
 					return S.alive(rec)
 				end, L)
 				-- il profumino: l'avviso
-				S.warn(P, R + 0.8, 0.8, c)
+				S.warn(P, 3.5, 0.8, c)
 				S.say(P + UP * 6, "MMH... CHE PROFUMINO...", PINK, 0.8)
 				S.show("glyphs", P + UP * 3, { tx = "♥", c = PINK, n = 6, mode = "spin", dur = 0.8 })
-				-- GLUP: spunta e se lo ingoia
-				G.after(0.8, function()
-					if not (S.alive(rec) and u.alive) then
-						return
-					end
-					S.anim(0.22, function(a)
+				G.after(0.55, function()
+					S.anim(0.25, function(a)
 						st.y = (-H - 1) * (1 - S.ease.out(a))
-					end, function()
-						if not S.alive(rec) then
-							return
-						end
-						S.anim(0.2, function(a)
-							st.lid = 1.9 * (1 - a)
-						end)
-						S.say(body, "GLUP!", cW, 0.7)
-						S.fx("uproot", { pos = P, r = R + 1 })
-						S.hit(u, P, R + 0.5, 6 * k, { knock = 0, stun = 1.6, fx = item.fx, bag = rec })
-						S.warn(P, R + 0.8, 1.1, c)
 					end)
-				end, "nepente glup")
-				-- il singhiozzo
-				for i = 1, 3 do
-					G.after(1.45 + i * 0.38, function()
-						if not (S.alive(rec) and u.alive) then
-							return
-						end
-						S.anim(0.3, function(a)
-							st.hop = 1.6 * math.sin(a * math.pi)
-							st.squash = math.sin(a * math.pi)
-						end)
-						S.show("label", P + UP * (H + 3), { tx = "HIC!", c = cW, size = 0.8 + i * 0.15 })
-						S.hit(u, P, R, 2 * k, { knock = 0, stun = 0.5, fx = item.fx, bag = rec })
-					end, "nepente hic")
-				end
-				-- PTUI: lo risputa in cielo
-				G.after(2.95, function()
+					S.fx("uproot", { pos = Q, r = R + 1 })
+				end, "nepente spunta")
+				-- il giro sul bordo scivoloso
+				local orbit = { on = false, E = nil, ang = 0, rad = R + 2 }
+				G.after(0.85, function()
 					if not (S.alive(rec) and u.alive) then
 						return
 					end
-					S.anim(0.15, function(a)
-						st.lid = 2.2 * a
-						st.squash = -a
-					end)
-					S.say(body, "PTUI! NON SEI UN MOSCERINO!", cG, 0.9)
-					S.fx("geyser", { pos = P + UP * H, r = R, c = cG })
-					S.hit(u, P, R + 0.5, 7 * k, { knock = 22, up = 48, fx = item.fx, bag = rec })
-				end, "nepente ptui")
-				G.after(3.3, function()
-					local y0 = st.y
+					S.say(body, "BORDO SCIVOLOSO!", cW, 0.8)
+					local _, list = S.hit(u, P, 3.5, 3 * k, { knock = 0, slow = 1.2, fx = item.fx, bag = rec })
+					if list and list[1] then
+						orbit.E = list[1].u
+						local v = G.pos(orbit.E) - Q
+						orbit.ang = math.atan2(v.Z, v.X)
+						orbit.on = true
+					end
+					S.loop(function(dt, t)
+						local E = orbit.E
+						if not (orbit.on and E and E.alive and S.alive(rec)) then
+							return false
+						end
+						orbit.ang = orbit.ang + dt * (5 + t * 6)
+						local want = Q + Vector3.new(math.cos(orbit.ang), 0, math.sin(orbit.ang)) * orbit.rad
+						local now = G.pos(E)
+						G.pull(E, Vector3.new(want.X - now.X, 0, want.Z - now.Z) * math.min(1, dt * 14))
+						return t < 1.1
+					end, 1.2)
+					S.warn(Q, R + 3.5, 1, c)
+				end, "nepente giro")
+				G.after(1.3, function()
+					if orbit.on and u.alive then
+						S.show("label", Q + UP * (H + 3), { tx = "WHEEE!", c = PINK, size = 0.9 })
+						S.hit(u, Q, R + 3.5, 2 * k, { knock = 0, fx = item.fx, bag = rec })
+					end
+				end, "nepente whee")
+				G.after(1.9, function()
+					orbit.on = false
+					if not (S.alive(rec) and u.alive) then
+						return
+					end
+					local E = orbit.E
+					local at = (E and E.alive) and G.pos(E) or P
+					local tan = Vector3.new(-math.sin(orbit.ang), 0, math.cos(orbit.ang))
+					S.show("label", at + UP * 6, { tx = "FIUUU!", c = cG, size = 1.3 })
+					S.fx("pulse", { c = PINK, pos = S.ground(at), r = 3 })
+					S.hit(u, S.ground(at) - tan * 2, 3.5, 8 * k, { knock = 30, up = 12, fx = item.fx, bag = rec })
+					S.say(body, "TROPPO GROSSO...", cG, 0.8)
+				end, "nepente fiuuu")
+				G.after(2.6, function()
 					S.anim(0.4, function(a)
-						st.y = y0 - (H + 1) * a
-						st.squash = 0
+						st.y = -(H + 1) * a
 					end)
 				end, "nepente giu")
 			end, "nepente")

@@ -24,7 +24,7 @@ return function(G, S)
 			local orange = item.colors[2] or Color3.fromRGB(240, 130, 30)
 			local c = G.fxColor(item.fx, orange)
 			local H = 12
-			local P, d, side, B
+			local P, d, side, B, foe
 			local parts = {}
 			local function ok()
 				return S.alive(rec) and u.alive and P ~= nil
@@ -34,8 +34,8 @@ return function(G, S)
 					if not (S.alive(rec) and u.alive) then
 						return
 					end
-					local e = S.enemy(u, 50)
-					P = S.ground(e and G.pos(e) or (G.pos(u) + dir * 16))
+					foe = S.enemy(u, 50)
+					P = S.ground(foe and G.pos(foe) or (G.pos(u) + dir * 16))
 					d = G.flatDir(G.pos(u), P)
 					if d.Magnitude < 0.5 then
 						d = dir
@@ -130,8 +130,7 @@ return function(G, S)
 				if not ok() then
 					return
 				end
-				local e = S.enemy(u, 50)
-				T = S.ground(e and G.pos(e) or P)
+				T = S.ground((foe and foe.alive) and G.pos(foe) or P)
 				S.warn(T, 3.8, 0.8, c)
 			end, "ponteggio mira")
 			G.after(t0, function()
@@ -150,7 +149,9 @@ return function(G, S)
 					S.show("label", T + UP * 6, { tx = "SABBIA IN CONSEGNA!", c = SAND, size = 1.2 })
 					S.fx("poof", { c = SAND, pos = T + UP, r = 4 })
 					S.part({ shape = "Ball", size = Vector3.new(6, 1.6, 6), color = SAND, mat = "Sand", life = 1.6, cf = CFrame.new(T + UP * 0.3) })
+					print('DBG land', T, foe and foe.alive and G.pos(foe), foe and foe.team, u.team)
 					local _, list = S.hit(u, T, 3.8, 9 * k, { knock = 12, up = 6, slow = 1.5, fx = item.fx, bag = rec })
+					print('DBG hitn', #(list or {}))
 					for j = 1, #(list or {}) do
 						S.status(list[j].u, "sticky", 1, 1, u)
 					end

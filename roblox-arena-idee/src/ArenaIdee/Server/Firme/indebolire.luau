@@ -1,15 +1,15 @@
 -- INDEBOLIRE (stella T, beam): il raggio che rimpicciolisce e rallenta resta. Al primo colpo e poi ogni tre,
--- accanto al nemico si gonfia un BRACCIONE DI GOMMA tutto muscoli, come i gonfiabili delle feste, e fa il
--- bicipite: "GUARDA CHE FORZA!". E' la sua forza... ma ha un buchino. "PFFFFF!": si affloscia, e parte come
--- un palloncino lasciato andare, schizzando a zig zag: gli sbatte addosso, fa il giro della morte e torna a
--- sbattergli addosso (ogni passaggio ha il suo cerchio). Alla fine casca per terra floscio come un calzino
--- spaiato: "...MI SENTO DEBOLUCCIO.".
+-- sopra il nemico compare la sua BARRA DELLA FORZA, con tre tacche lilla tutte piene: "FORZA AL MASSIMO!".
+-- Ma il raggio la svuota: una tacca alla volta si stacca, diventa un blocco pesante e gli cade addosso
+-- ("TUNK!", ogni blocco ha il suo cerchio d'avviso). Quando l'ultima tacca e' caduta la barra lampeggia
+-- vuota, "VUOTA!", e lui resta lento e debole.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local GREY = Color3.fromRGB(165, 165, 175)
 	local LILAC = Color3.fromRGB(190, 150, 230)
+	local FRAME = Color3.fromRGB(40, 40, 50)
 
-	local function go(ps, item, w)
+	local function drain(ps, item, w)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
@@ -22,125 +22,84 @@ return function(G, S)
 		local cA = item.colors[2] or LILAC
 		local cB = item.colors[1] or GREY
 		local c = G.fxColor(item.fx, cA)
-		local P = S.ground(G.pos(e))
-		local d = G.flatDir(G.pos(u), P)
+		local d = G.flatDir(G.pos(u), G.pos(e))
 		if d.Magnitude < 0.1 then
 			d = Vector3.new(0, 0, -1)
 		end
-		local sd = Vector3.new(-d.Z, 0, d.X)
-		local Q = S.ground(P + sd * 4.5)
-		local L = 3.6
-		local upper = S.part({ shape = "Cylinder", size = Vector3.new(3, 1.3, 1.3), color = cA, mat = "SmoothPlastic", life = L })
-		local bicep = S.part({ shape = "Ball", size = Vector3.new(2, 2, 2), color = cA, life = L })
-		local fore = S.part({ shape = "Cylinder", size = Vector3.new(2.6, 1.1, 1.1), color = cA, life = L })
-		local fist = S.part({ shape = "Ball", size = Vector3.new(1.6, 1.6, 1.6), color = cB, life = L })
-		local valve = S.part({ shape = "Cylinder", size = Vector3.new(0.6, 0.5, 0.5), color = cB, life = L })
-		-- sc: quanto e' gonfio; flex: piega del gomito; fly: posizione in volo (nil = piantato per terra); flat: floscio
-		local st = { sc = 0.05, flex = 0.3, fly = nil, flat = 0 }
+		local L = 2.9
+		local back = S.part({ size = Vector3.new(6.4, 1.6, 0.4), color = FRAME, life = L })
+		local notches = {}
+		for i = 1, 3 do
+			notches[i] = { p = S.part({ size = Vector3.new(1.8, 1.1, 0.6), color = cA, neon = true, life = L }), free = false }
+		end
+		-- la barra segue il nemico finche' le tacche non cadono
+		local st = { at = G.pos(e) + UP * 8, flash = false }
 		S.loop(function(dt, t)
-			if not upper.Parent then
+			if not back.Parent then
 				return false
 			end
-			local s = math.max(0.05, st.sc)
-			local AF
-			if st.fly then
-				AF = CFrame.new(st.fly) * CFrame.Angles(t * 9, t * 6, 0)
-			else
-				AF = S.face(Q, -sd) * CFrame.Angles(0, 0, st.flat * 1.45)
+			if e.alive then
+				st.at = G.pos(e) + UP * 8
 			end
-			upper.Size = Vector3.new(3 * s, 1.3 * s, 1.3 * s)
-			upper.CFrame = AF * CFrame.new(0, 1.5 * s, 0) * CFrame.Angles(0, 0, math.pi / 2)
-			bicep.Size = Vector3.new(2, 2, 2) * s * (1 + 0.15 * math.sin(t * 12) * (1 - st.flat))
-			bicep.CFrame = AF * CFrame.new(0, 1.8 * s, -0.5 * s)
-			local elbow = AF * CFrame.new(0, 3 * s, 0) * CFrame.Angles(-st.flex * (1 - st.flat), 0, 0)
-			fore.Size = Vector3.new(2.6 * s, 1.1 * s, 1.1 * s)
-			fore.CFrame = elbow * CFrame.new(0, 0, -1.3 * s) * CFrame.Angles(0, math.pi / 2, 0)
-			fist.Size = Vector3.new(1.6, 1.6, 1.6) * s
-			fist.CFrame = elbow * CFrame.new(0, 0, -2.7 * s)
-			valve.CFrame = AF * CFrame.new(0, 0.1, 0.6 * s) * CFrame.Angles(0, 0, math.pi / 2)
+			local cf = CFrame.lookAt(st.at, st.at - d)
+			back.CFrame = cf
+			back.Color = (st.flash and math.floor(t * 10) % 2 == 0) and Color3.fromRGB(200, 40, 60) or FRAME
+			for i = 1, 3 do
+				local n = notches[i]
+				if not n.free then
+					n.p.CFrame = cf * CFrame.new((i - 2) * 2, 0, -0.1)
+				end
+			end
 			return u.alive
 		end, L)
-		S.anim(0.35, function(a)
-			st.sc = S.ease.back(a)
-		end)
-		S.seq({
-			{ 0.3, function()
-				S.say(bicep, "GUARDA CHE FORZA!", cA, 0.7)
-				S.anim(0.3, function(a)
-					st.flex = 0.3 + 1.2 * math.sin(a * math.pi * 2) ^ 2
-				end)
-			end },
-			{ 0.8, function()
-				S.show("label", valve.Position + UP * 3, { tx = "PFFFFF!", c = cB, size = 1 })
-				S.show("smoke", valve.Position, { c = cB, n = 4 })
-				S.warn(P, 3.5, 0.75, c)
-				S.anim(0.45, function(a)
-					st.sc = 1 - 0.2 * a
-				end)
-			end },
-		})
-		-- volo a zig zag: tratti { inizio, durata, da, a, danno? }
-		local seen1, seen2 = {}, {}
-		local P2 = P
-		local function leg(t0, dur, fromF, toF, dmg, seen, opts)
-			G.after(t0, function()
-				if not u.alive then
-					return
-				end
-				local a0, b0 = fromF(), toF()
-				local prev = a0
-				S.anim(dur, function(a)
-					local p = a0:Lerp(b0, a) + UP * math.sin(a * math.pi * 3) * 0.8
-					st.fly = p
-					if dmg then
-						S.sweep(u, prev, p, 2.2, dmg, opts, seen)
+		S.say(back, "FORZA AL MASSIMO!", cA, 0.6)
+		-- una tacca: avviso a terra sotto di lui, poi il blocco cade (dalla destra alla sinistra)
+		local function drop(i, t0, dmg)
+			local P
+			S.seq({
+				{ t0, function()
+					if not (u.alive and e.alive) then
+						return
 					end
-					prev = p
-				end)
-			end, "indebolire")
+					P = S.ground(G.pos(e))
+					S.warn(P, 2.8, 0.55, c)
+					local n = notches[4 - i]
+					n.free = true
+					n.p.Size = Vector3.new(2.6, 1.6, 1.2)
+					local from = n.p.Position
+					S.anim(0.55, function(a)
+						if n.p.Parent then
+							n.p.CFrame = CFrame.new(from:Lerp(P + UP * 0.8, a * a)) * CFrame.Angles(0, a * 3, a * 2)
+						end
+					end, function()
+						S.fade(n.p, 0.3)
+					end)
+				end },
+				{ t0 + 0.55, function()
+					if not (P and u.alive) then
+						return
+					end
+					S.show("label", P + UP * 5, { tx = "TUNK!", c = cA, size = 0.8 + i * 0.15 })
+					S.fx("thud", { pos = P, r = 2.5 })
+					S.hit(u, P, 2.8, dmg * k, { knock = 4, slow = 1, stun = (i == 3) and 0.6 or nil, fx = item.fx, bag = w })
+				end },
+			})
 		end
-		leg(1.3, 0.3, function()
-			return Q + UP * 3
-		end, function()
-			return P + UP * 2.5
-		end, 4 * k, seen1, { knock = 14, fx = item.fx, bag = w })
-		leg(1.6, 0.4, function()
-			return P + UP * 2.5
-		end, function()
-			return P + d * 6 - sd * 4 + UP * 8
-		end)
-		G.after(1.5, function()
-			if e.alive and (G.pos(e) - P).Magnitude < 12 then
-				P2 = S.ground(G.pos(e))
-			end
-			S.warn(P2, 3.5, 0.7, c)
-			S.show("label", P + d * 6 + UP * 10, { tx = "PFFRRRT!", c = cA, size = 1 })
-		end, "indebolire")
-		leg(2.0, 0.35, function()
-			return P + d * 6 - sd * 4 + UP * 8
-		end, function()
-			return P2 + UP * 2.5
-		end, 6 * k, seen2, { knock = 22, up = 8, fx = item.fx, bag = w })
-		G.after(2.35, function()
-			S.show("label", P2 + UP * 6, { tx = "SBONF!", c = cA, size = 1.2 })
-			local from = P2 + UP * 2.5
-			local land = S.ground(P2 - sd * 3) + UP * 0.3
-			S.anim(0.3, function(a)
-				st.fly = from:Lerp(land, a)
-				st.sc = 0.8 - 0.25 * a
-			end, function()
-				Q = land
-				st.fly = nil
-				st.flat = 1
-			end)
-		end, "indebolire")
+		drop(1, 0.5, 3)
+		drop(2, 1.0, 3)
+		drop(3, 1.5, 5)
 		S.seq({
-			{ 2.8, function()
-				S.say(fist, "...MI SENTO DEBOLUCCIO.", cB, 0.8)
+			{ 2.15, function()
+				st.flash = true
+				S.say(back, "VUOTA!", Color3.fromRGB(200, 40, 60), 0.6)
+				if e.alive then
+					S.status(e, "slow", 1.5, 0.5, u)
+				end
 			end },
-			{ 3.2, function()
-				for _, p in ipairs({ upper, bicep, fore, fist, valve }) do
-					S.fade(p, 0.4)
+			{ 2.5, function()
+				S.fade(back, 0.3)
+				if u.alive then
+					S.say(u.model, "TUTTA LA SUA FORZA... SPARITA!", cB, 0.6)
 				end
 			end },
 		})
@@ -149,11 +108,11 @@ return function(G, S)
 	return {
 		route = "weapon",
 		onUse = function(ps, item, w)
-			if not w or (w.n or 1) % 3 ~= 1 or G.now() - (w.debT or -10) < 3.8 then
+			if not w or (w.n or 1) % 3 ~= 1 or G.now() - (w.debT or -10) < 3 then
 				return
 			end
 			w.debT = G.now()
-			go(ps, item, w)
+			drain(ps, item, w)
 		end,
 	}
 end

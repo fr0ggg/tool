@@ -57,7 +57,7 @@ return function(G, S)
 		-- tutti si tuffano nelle felci
 		for i = 1, n do
 			local d = team[i]
-			S.hold(d, 3.2)
+			S.hold(d, 3.6)
 			local from = S.ground(G.pos(d))
 			S.anim(0.4, function(a)
 				if d.alive then
@@ -153,7 +153,7 @@ return function(G, S)
 			u.special = {
 				every = 9,
 				range = 24,
-				pause = 3.2,
+				pause = 3.6,
 				next = G.now() + 0.3 + (rec.compyN - 1) * 0.1,
 				fn = function(me, t)
 					return ambush(me, t, rec)
