@@ -1,13 +1,12 @@
--- METRO A NASTRO (stella Q, melee): le frustate lunghe restano. Al primo colpo e poi ogni quarto un metro
--- gigante vola accanto al nemico e il nastro giallo sale dritto in piedi per MISURARLO: "1,60... 1,80...
--- 2,00...". Il metro decide: "TROPPO ALTO!" (il cerchio avvisa), poi "CLIC! ACCORCIAMO!" e il nemico si
--- rimpicciolisce in uno sbuffo. Alla fine il nastro si riavvolge di colpo, "ZZZIP!", e il gancetto che
--- scende frusta chi c'e' sotto: "SCHIOCC!". Il metro soddisfatto: "ORA VA BENE!".
+-- METRO A NASTRO (stella Q, melee): le frustate lunghe restano. Al primo colpo e poi ogni quarto il metro tira
+-- fuori il nastro giallo dritto in orizzontale, sopra il nemico e oltre: "ANCORA UN PO'... UN ALTRO PO'...". Piu'
+-- si allunga piu' si incurva e trema (il cerchio e' l'avviso) finche' "CRIC!": il nastro cede, la parte in punta si
+-- piega e gli si abbatte addosso, "FLAP!". Poi si riavvolge di colpo, "ZZZIP!", e il gancetto lo frusta ripassando.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local YEL = Color3.fromRGB(250, 205, 40)
 	local BLK = Color3.fromRGB(35, 35, 40)
-	local MARKS = { "1,60...", "1,80...", "2,00..." }
+	local N = 10
 
 	local function tape(ps, item, w)
 		local u = ps.unit
@@ -15,7 +14,7 @@ return function(G, S)
 		if not (e and u.root) then
 			return
 		end
-		w.nastroT = G.now() + 3
+		w.nastroT = G.now() + 2.8
 		local k = S.mul(item)
 		local bag = { item = item }
 		local cY = item.colors[1] or YEL
@@ -26,91 +25,100 @@ return function(G, S)
 		if d.Magnitude < 0.1 then
 			d = S.dir(u, ps.aim)
 		end
-		local side = Vector3.new(-d.Z, 0, d.X)
-		local C = P + side * 1.8 + UP * 1.3
-		local life = 2.9
-		local case = S.part({ size = Vector3.new(1.6, 2.6, 2.6), color = cY, life = life })
-		local ring = S.part({ shape = "Cylinder", size = Vector3.new(1.7, 1.8, 1.8), color = cB, life = life })
-		local strip = S.part({ size = Vector3.new(0.9, 0.1, 0.12), color = cY, transp = 1, life = life })
-		local hook = S.part({ size = Vector3.new(1, 0.2, 0.7), color = cB, mat = "Metal", life = life })
-		-- pos = dove sta il metro, H = quanto nastro e' fuori (in altezza), wob = traballio
-		local st = { pos = G.pos(u) + UP * 2, H = 0, wob = 0 }
+		local A = S.ground(G.pos(u)) + d * 1.5 + UP * 3.2
+		local dist = math.max(5, (P - A).Magnitude)
+		local full = dist + 4
+		local kinkS = math.clamp((dist - 3) / full, 0.3, 0.85)
+		local life = 2.7
+		local case = S.part({ size = Vector3.new(2.6, 2.6, 1.6), color = cY, life = life, cf = S.face(A - d * 1, d) })
+		local ring = S.part({ shape = "Cylinder", size = Vector3.new(1.7, 1.8, 1.8), color = cB, life = life, cf = S.face(A - d * 1, d) })
+		local segs = {}
+		for i = 1, N do
+			segs[i] = S.part({ size = Vector3.new(0.9, 0.1, 1), color = cY, transp = 1, life = life })
+		end
+		local hook = S.part({ size = Vector3.new(1, 0.7, 0.2), color = cB, mat = "Metal", life = life })
+		-- len: nastro fuori; sag: quanto si incurva; fold: piega della punta (0 dritta, 1 a terra); wob: tremito
+		local st = { len = 0, sag = 0, fold = 0, wob = 0 }
+		local function at(s, t)
+			local kS = math.min(s, kinkS)
+			local p = A + d * (st.len * kS) - UP * (st.sag * kS * kS + math.sin(t * 16) * st.wob * kS)
+			if s > kinkS then
+				local Lf = st.len * (s - kinkS)
+				local h = math.max(0.5, p.Y - P.Y)
+				local th = st.fold * math.asin(math.min(1, h / math.max(0.5, st.len * (1 - kinkS))))
+				p = p + d * (Lf * math.cos(th)) - UP * (Lf * math.sin(th) + st.sag * (s - kinkS) * 0.5)
+			end
+			return p
+		end
 		S.loop(function(dt, t)
 			if not case.Parent then
 				return false
 			end
-			local cf = S.face(st.pos, -side)
-			case.CFrame = cf
-			ring.CFrame = cf * CFrame.Angles(0, math.pi / 2, 0)
-			local top = st.pos + UP * (1.3 + st.H) + d * math.sin(t * 14) * st.wob
-			local bot = st.pos + UP * 1.3
-			local len = (top - bot).Magnitude
-			strip.Transparency = (st.H > 0.1) and 0 or 1
-			strip.Size = Vector3.new(0.9, math.max(0.1, len), 0.12)
-			strip.CFrame = CFrame.lookAt((top + bot) / 2, (top + bot) / 2 + side)
-			hook.CFrame = CFrame.new(top - side * 0.4)
+			local prevP = at(0, t)
+			for i = 1, N do
+				local q = at(i / N, t)
+				local seg = segs[i]
+				seg.Transparency = (st.len > 0.2) and 0 or 1
+				seg.Size = Vector3.new(0.9, 0.1, math.max(0.1, (q - prevP).Magnitude + 0.05))
+				seg.CFrame = CFrame.lookAt((prevP + q) / 2, q)
+				prevP = q
+			end
+			hook.CFrame = S.face(prevP, d)
 			return true
 		end, life)
-		S.say(u.model, "MISURIAMO!", cY, 0.6)
-		local from = st.pos
-		S.anim(0.35, function(a)
-			st.pos = from:Lerp(C, a) + UP * math.sin(a * math.pi) * 3
+		S.say(case, "ANCORA UN PO'...", cB, 0.5)
+		S.warn(P, 3.4, 1.3, c)
+		S.anim(1, function(a)
+			st.len = full * S.ease.out(a)
+			st.sag = 1.6 * a * a
+			st.wob = 0.25 * a
 		end)
-		local shown = 0
 		S.seq({
-			{ 0.4, function()
-				S.warn(P, 3.5, 1.05, c)
-				S.anim(0.7, function(a)
-					st.H = 6.5 * S.ease.out(a)
-					st.wob = 0.3 * a
-					local n = math.floor(a * 3.2)
-					if n > shown and n <= 3 then
-						shown = n
-						S.show("label", C + UP * (2 + st.H), { tx = MARKS[n], c = cB, size = 0.6 })
-					end
-				end)
+			{ 0.55, function()
+				S.say(case, "UN ALTRO PO'...", cB, 0.5)
 			end },
-			{ 1.1, function()
-				S.say(C + UP * 9, "TROPPO ALTO!", cY, 0.6)
-			end },
-			{ 1.45, function()
+			{ 1.3, function()
 				if not (u.alive and case.Parent) then
 					return
 				end
-				S.show("label", P + UP * 6, { tx = "CLIC! ACCORCIAMO!", c = cY, size = 1.1 })
-				S.fx("poof", { c = cY, pos = P + UP * 2, r = 3 })
-				local _, list = S.hit(u, P, 3.5, 6 * k, { knock = 0, stun = 0.6, fx = item.fx, bag = bag })
-				for i = 1, #list do
-					S.status(list[i].u, "shrink", 2.5, 0.6, u)
-				end
-				st.wob = 0.8
+				st.wob = 0
+				S.show("label", at(kinkS, 0) + UP * 2, { tx = "CRIC!", c = cB, size = 1 })
+				S.anim(0.18, function(a)
+					st.fold = a * a
+				end, function()
+					if not u.alive then
+						return
+					end
+					S.show("label", P + UP * 5, { tx = "FLAP!", c = cY, size = 1.3 })
+					S.fx("poof", { c = cY, pos = P + UP, r = 2.5 })
+					S.hit(u, P, 3.4, 6 * k, { knock = 6, stun = 0.6, fx = item.fx, bag = bag })
+				end)
 				S.warn(P, 3, 0.6, c)
 			end },
 			{ 2.05, function()
 				if not (u.alive and case.Parent) then
 					return
 				end
-				st.wob = 0
 				S.say(case, "ZZZIP!", cY, 0.5)
 				local seen = {}
-				local H0 = st.H
-				local prev = C + UP * (1.3 + H0)
-				S.anim(0.2, function(a)
-					st.H = H0 * (1 - a)
-					local now = C + UP * (1.3 + st.H)
-					S.sweep(u, prev, now, 2.6, 6 * k, { knock = 14, up = 4, fx = item.fx, bag = bag }, seen)
+				local L0 = st.len
+				local prev = at(1, 0)
+				S.anim(0.22, function(a)
+					st.len = L0 * (1 - a)
+					local now = at(1, 0)
+					S.sweep(u, prev, now, 2.6, 5 * k, { knock = 14, up = 4, fx = item.fx, bag = bag }, seen)
 					prev = now
 				end, function()
-					S.show("label", C + UP * 4, { tx = "SCHIOCC!", c = cY, size = 1.2 })
-					S.shake(C, 0.3)
-					S.say(case, "ORA VA BENE!", cB, 0.6)
+					S.show("label", A + UP * 2, { tx = "SCHIOCC!", c = cY, size = 1.1 })
 				end)
 			end },
-			{ 2.6, function()
+			{ 2.4, function()
 				S.fade(case, 0.25)
 				S.fade(ring, 0.25)
 				S.fade(hook, 0.25)
-				S.fade(strip, 0.25)
+				for i = 1, N do
+					S.fade(segs[i], 0.25)
+				end
 			end },
 		})
 	end

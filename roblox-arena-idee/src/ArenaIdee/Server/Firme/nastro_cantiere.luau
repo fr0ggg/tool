@@ -1,12 +1,13 @@
--- NASTRO DA CANTIERE (stella Q, trap): le zone col nastro dove si resta impigliati restano. In piu' spuntano
--- due paletti, uno accanto a te e uno dietro al nemico, e il nastro bianco e rosso si stende per terra fra i
--- due passandogli sotto i piedi. Tu scuoti il tuo capo, "SU E GIU'!": una gobba corre lungo il nastro come
--- un'onda nella corda e lo fa saltellare. "PIU' FORTE!": la seconda onda e' enorme e lo lancia per aria.
+-- NASTRO DA CANTIERE (stella Q, trap): le zone col nastro dove si resta impigliati restano. In piu' accanto
+-- al nemico spuntano due paletti col nastro bianco e rosso teso all'altezza della pancia: "ZONA DELIMITATA!".
+-- Poi i paletti avanzano a passetti come un cordone di sicurezza, "INDIETRO! INDIETRO!": il nastro si gonfia
+-- contro di lui e lo spinge via a ogni passo (il cerchio avvisa). Al terzo passo prendono la rincorsa e fanno
+-- un passone: "ZONA SGOMBERATA!", e lui vola fuori dal cantiere.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local RED = Color3.fromRGB(225, 40, 40)
 	local WHITE = Color3.fromRGB(245, 245, 245)
-	local N = 14
+	local N = 10
 
 	return {
 		route = "custom",
@@ -33,76 +34,81 @@ return function(G, S)
 				if d.Magnitude < 0.1 then
 					d = dir
 				end
-				local A = S.ground(G.pos(u) + d * 3)
-				local B = S.ground(P + d * 6)
+				local side = Vector3.new(-d.Z, 0, d.X)
 				local L = 3.6
 				local posts = {}
 				for i = 1, 2 do
-					posts[i] = S.part({ shape = "Cylinder", size = Vector3.new(3, 0.6, 0.6), color = (i == 1) and cA or cB, life = L })
+					posts[i] = S.part({ shape = "Cylinder", size = Vector3.new(3.4, 0.6, 0.6), color = (i == 1) and cA or cB, life = L })
 				end
 				local segs = {}
 				for i = 1, N do
-					segs[i] = S.part({ size = Vector3.new(1.4, 0.12, 1), color = (i % 2 == 0) and cA or cB, neon = (i % 2 == 1), life = L })
+					segs[i] = S.part({ size = Vector3.new(0.12, 0.7, 1), color = (i % 2 == 0) and cA or cB, neon = (i % 2 == 1), life = L })
 				end
-				-- x = dove sta la gobba (0..1 lungo il nastro), h = altezza, w = larghezza, lay = quanto e' steso
-				local st = { x = -1, h = 0, w = 0.1, lay = 0, rise = 0 }
-				local function at(s)
-					local g = (s - st.x) / st.w
-					return A:Lerp(B, s) + UP * (0.15 + st.h * math.exp(-g * g))
+				-- f = quanto sono avanzati i paletti, hop = saltello del passo, bulge = pancia del nastro, rise = spuntano da terra
+				local st = { f = 0, hop = 0, bulge = 0, rise = 0 }
+				local function base(i)
+					local s = (i == 1) and -1 or 1
+					return P - d * 2.5 + side * (4.2 * s) + d * st.f
 				end
-				S.loop(function(dt)
+				S.loop(function(dt, t)
 					if not segs[1].Parent then
 						return false
 					end
-					posts[1].CFrame = CFrame.new(A + UP * (1.5 * st.rise - 1.5) - d) * CFrame.Angles(0, 0, math.pi / 2)
-					posts[2].CFrame = CFrame.new(B + UP * (1.5 * st.rise - 1.5) + d) * CFrame.Angles(0, 0, math.pi / 2)
-					local last = at(0)
+					local A = base(1)
+					local B = base(2)
+					for i = 1, 2 do
+						local b = (i == 1) and A or B
+						posts[i].CFrame = CFrame.new(b + UP * (3.4 * st.rise - 1.7 + st.hop)) * CFrame.Angles(0, 0, math.pi / 2)
+					end
+					local h = UP * (2.6 * st.rise + st.hop)
+					local last = A + h
 					for i = 1, N do
-						local q = at(math.min(i / N, st.lay))
+						local s = i / N
+						local q = A:Lerp(B, s) + h + d * (st.bulge * 4 * s * (1 - s)) + UP * (math.sin(t * 20 + i) * 0.05)
 						local len = (q - last).Magnitude
-						segs[i].Size = Vector3.new(1.4, 0.12, math.max(0.05, len + 0.1))
-						segs[i].CFrame = CFrame.lookAt((q + last) / 2, q + d * 0.001)
+						segs[i].Size = Vector3.new(0.12, 0.7, math.max(0.05, len + 0.05))
+						segs[i].CFrame = CFrame.lookAt((q + last) / 2, q)
 						last = q
 					end
 					return S.alive(rec)
 				end, L)
-				S.anim(0.25, function(a)
+				S.anim(0.3, function(a)
 					st.rise = S.ease.back(a)
 				end)
-				S.anim(0.4, function(a)
-					st.lay = a
-				end)
-				S.say(posts[2], "ZONA DELIMITATA!", cA, 0.6)
-				local function wave(t0, h, w, dmg, up, text)
-					local seen = {}
-					local last
+				S.say(P + UP * 6, "ZONA DELIMITATA!", cA, 0.7)
+				-- un passo del cordone: avviso, poi i paletti avanzano e il nastro si gonfia contro di lui
+				local function step(t0, dist, dmg, knock, up, text, big)
 					S.seq({
 						{ t0, function()
-							S.say(u.model, text, cA, 0.6)
-							S.warn(P, 3.2, 0.9, c)
+							if not (S.alive(rec) and u.alive) then
+								return
+							end
+							S.say(posts[1], text, cA, 0.55)
+							S.warn(P + d * st.f, big and 4 or 3.4, 0.6, c)
 						end },
-						{ t0 + 0.5, function()
-							st.h = h
-							st.w = w
-							S.anim(0.7, function(a)
-								st.x = -0.1 + 1.2 * a
-								local p = A:Lerp(B, math.clamp(st.x, 0, 1)) + UP * 2.5
-								if last and u.alive and S.alive(rec) then
-									S.sweep(u, last, p, 2.6, dmg, { knock = 6, up = up, slow = 1, fx = item.fx, bag = rec }, seen)
-								end
-								last = p
-							end, function()
-								st.h = 0
-								st.x = -1
+						{ t0 + 0.6, function()
+							if not (S.alive(rec) and u.alive) then
+								return
+							end
+							local f0 = st.f
+							S.anim(big and 0.3 or 0.22, function(a)
+								st.f = f0 + dist * S.ease.out(a)
+								st.hop = math.sin(a * math.pi) * (big and 1.6 or 0.7)
+								st.bulge = math.sin(a * math.pi) * (big and 2.2 or 1.2)
 							end)
+							local mid = P - d * 2.5 + d * (f0 + dist)
+							S.fx("thud", { pos = mid, r = 2 })
+							S.hit(u, mid - d * 1.5, big and 5.5 or 5, dmg, { knock = knock, up = up, slow = 1, fx = item.fx, bag = rec })
 						end },
 					})
 				end
-				wave(0.4, 2.2, 0.08, 4 * k, 8, "SU E GIU'!")
-				wave(1.6, 5, 0.12, 8 * k, 26, "PIU' FORTE!")
+				step(0.35, 2, 3 * k, 10, 2, "INDIETRO!", false)
+				step(1.15, 2, 3 * k, 10, 2, "INDIETRO, PREGO!", false)
+				step(1.95, 4.5, 9 * k, 32, 10, "RINCORSAAA...", true)
 				S.seq({
-					{ 2.75, function()
-						S.show("label", P + UP * 7, { tx = "OOOPLA'!", c = cB, size = 1.2 })
+					{ 2.6, function()
+						S.show("label", P + d * 6 + UP * 7, { tx = "ZONA SGOMBERATA!", c = cA, size = 1.2 })
+						S.show("props", P + d * 6 + UP * 2, { mode = "ball", c = cA, c2 = cB, n = 6, size = 0.4 })
 					end },
 					{ 3.1, function()
 						for i = 1, N do

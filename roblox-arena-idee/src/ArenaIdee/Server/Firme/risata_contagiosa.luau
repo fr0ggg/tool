@@ -1,12 +1,12 @@
 -- RISATA CONTAGIOSA (stella M, aura): la nuvola di risate che fa rotolare per terra resta. In piu' la tua
 -- risata prende forma: dalla bocca saltano fuori delle LETTERE "HA" che rimbalzano fino al nemico, prima una
--- e poi due ("HA HA!"), ognuna sul suo cerchio. Poi ti scappa la risata lunga: dalla bocca si srotola una
--- LINGUA DI SUOCERA a strisce, "AHAHAHAH!", lunga fino a lui (la striscia avvisa), che lo colpisce: "BOP!".
+-- e poi due ("HA HA!"), ognuna sul suo cerchio. Poi la risata contagia perfino l'alfabeto: una H GIGANTE con
+-- gli occhietti si mette a camminare sulle sue due gambe, "HA! HA! HA!" a ogni passo, fino a lui, e con
+-- l'ultimo saltello gli pesta il posto (il cerchio avvisa): "HAAA!", e lui resta confuso dal ridere.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local YELLOW = Color3.fromRGB(255, 220, 50)
 	local PINK = Color3.fromRGB(255, 120, 180)
-	local NT = 10
 
 	-- una scritta "HA" fatta di 6 blocchi: { parte, posizione rispetto al piede della scritta }
 	local function makeHA(s, color, life)
@@ -81,75 +81,103 @@ return function(G, S)
 				end
 			end, "risata ondata")
 		end
-		-- la lingua di suocera: NT tubetti a strisce, arrotolati a spirale che si stendono verso il nemico
-		local dist = (Vector3.new(P.X, 0, P.Z) - Vector3.new(mouth.X, 0, mouth.Z)).Magnitude
-		local seg = math.clamp((dist - 0.5) / NT, 0.8, 4)
-		local tube = {}
-		local st = { f = 0, on = false }
-		G.after(1.4, function()
-			if not u.alive then
-				return
-			end
-			for i = 1, NT do
-				tube[i] = S.part({ shape = "Cylinder", size = Vector3.new(seg + 0.1, 0.7, 0.7), color = (i % 2 == 0) and cP or cY, life = 2 })
-			end
-			tube[NT + 1] = S.part({ shape = "Ball", size = Vector3.new(1.3, 1.3, 1.3), color = cP, life = 2 })
-			st.on = true
-			S.say(u.model, "TRUUU...", cP, 0.6)
-			local m = (mouth + P) / 2
-			S.part({ size = Vector3.new(1.6, 0.1, dist), color = c, neon = true, transp = 0.55, life = 0.8, cf = CFrame.lookAt(Vector3.new(m.X, P.Y + 0.15, m.Z), Vector3.new(P.X, P.Y + 0.15, P.Z)) })
-			S.warn(P, 3.5, 0.8, c)
-		end, "risata lingua")
+
+		-- la H gigante: due gambe, la stanghetta in mezzo e due occhietti
+		local cH = cP
+		local legL = S.part({ size = Vector3.new(0.9, 5, 0.9), color = cH, life = 3.4, transp = 1 })
+		local legR = S.part({ size = Vector3.new(0.9, 5, 0.9), color = cH, life = 3.4, transp = 1 })
+		local bar = S.part({ size = Vector3.new(2.4, 0.9, 0.8), color = cH, life = 3.4, transp = 1 })
+		local eyes = {}
+		for j = 1, 2 do
+			eyes[j] = S.part({ shape = "Ball", size = Vector3.new(0.45, 0.45, 0.45), color = Color3.fromRGB(30, 30, 40), life = 3.4, transp = 1 })
+		end
+		local hp = { on = false, pos = G.pos(u) + d * 2, ph = 0, sw = 0, y = 0, tilt = 0 }
 		S.loop(function()
-			if not st.on then
-				return u.alive
-			end
-			if not tube[1].Parent then
+			if not legL.Parent then
 				return false
 			end
-			local p, ang = G.pos(u) + UP * 1.5, 0
-			local curl = (1 - st.f) * 1.25
-			for i = 1, NT do
-				ang = ang + curl
-				local dd = d * math.cos(ang) + UP * math.sin(ang)
-				local q = p + dd * seg
-				tube[i].CFrame = CFrame.lookAt((p + q) / 2, q) * CFrame.Angles(0, math.pi / 2, 0)
-				p = q
+			if not hp.on then
+				return true
 			end
-			tube[NT + 1].CFrame = CFrame.new(p)
+			local base = S.ground(hp.pos) + UP * hp.y
+			local cf = CFrame.lookAt(base, base - d) * CFrame.Angles(0, 0, hp.tilt)
+			local a = math.sin(hp.ph) * hp.sw
+			legL.CFrame = cf * CFrame.new(-1.3, 2.5 + math.max(0, a) * 0.8, a * 1.2)
+			legR.CFrame = cf * CFrame.new(1.3, 2.5 + math.max(0, -a) * 0.8, -a * 1.2)
+			bar.CFrame = cf * CFrame.new(0, 2.8, 0)
+			eyes[1].CFrame = cf * CFrame.new(-0.45, 2.85, -0.45)
+			eyes[2].CFrame = cf * CFrame.new(0.45, 2.85, -0.45)
 			return true
 		end, 3.6)
+		local Hparts = { legL, legR, bar, eyes[1], eyes[2] }
+		local start = G.pos(u) + d * 2
+		local stop = P - d * 3.5
 		S.seq({
-			{ 2.2, function()
+			{ 1.3, function()
 				if not u.alive then
 					return
 				end
-				S.anim(0.18, function(a)
-					st.f = a
+				hp.on = true
+				for j = 1, #Hparts do
+					Hparts[j].Transparency = 0
+				end
+				S.say(u.model, "ANCHE LA H RIDE!", cP, 0.7)
+				hp.sw = 1
+				-- tre passi: la H ondeggia di qua e di la' e a ogni passo ride
+				S.anim(1.2, function(a)
+					hp.pos = start:Lerp(stop, a)
+					hp.ph = a * math.pi * 3
+					hp.tilt = math.sin(hp.ph) * 0.18
 				end)
-				S.show("label", G.pos(u) + d * (dist / 2) + UP * 5, { tx = "AHAHAHAH!", c = cY, size = 1.2 })
+				for s = 1, 3 do
+					G.after((s - 0.5) * 0.4, function()
+						if not u.alive then
+							return
+						end
+						local q = S.ground(start:Lerp(stop, (s - 0.5) / 3))
+						S.show("label", q + UP * 7, { tx = "HA!", c = cY, size = 0.7 + s * 0.1 })
+						S.fx("thud", { pos = q, r = 1.5 })
+					end, "risata passo")
+				end
 			end },
-			{ 2.4, function()
+			{ 2.0, function()
 				if not u.alive then
 					return
 				end
-				S.show("label", P + UP * 6, { tx = "BOP!", c = cP, size = 1.4 })
+				S.warn(P, 3.8, 0.85, c)
+			end },
+			{ 2.5, function()
+				if not u.alive then
+					return
+				end
+				-- l'ultimo saltello: su in alto e giu' sul suo posto
+				hp.sw = 0
+				hp.tilt = 0
+				S.anim(0.35, function(a)
+					hp.pos = stop:Lerp(P, a)
+					hp.y = 6 * 4 * a * (1 - a)
+				end)
+			end },
+			{ 2.85, function()
+				if not u.alive then
+					return
+				end
+				hp.y = 0
+				S.show("label", P + UP * 7, { tx = "HAAA!", c = cP, size = 1.4 })
 				S.show("glyphs", P + UP * 3, { tx = "HA", c = cY, n = 6, mode = "rise" })
-				local _, list = S.hit(u, P, 3.5, 9 * k, { knock = 22, up = 6, fx = item.fx, bag = bag })
+				S.shake(P, 0.5)
+				local _, list = S.hit(u, P, 3.8, 9 * k, { knock = 20, up = 8, fx = item.fx, bag = bag })
 				for n = 1, #(list or {}) do
 					S.status(list[n].u, "confuse", 1.8, 1, u)
 				end
-				S.anim(0.4, function(a)
-					st.f = 1 - a
-				end)
 			end },
-			{ 3, function()
-				for i = 1, #tube do
-					S.fade(tube[i], 0.3)
+			{ 3.1, function()
+				for j = 1, #Hparts do
+					S.fade(Hparts[j], 0.3)
 				end
-				for i = 1, #all do
-					if all[i].Parent then
-						S.fade(all[i], 0.3)
+				for j = 1, #all do
+					if all[j].Parent then
+						S.fade(all[j], 0.3)
 					end
 				end
 			end },

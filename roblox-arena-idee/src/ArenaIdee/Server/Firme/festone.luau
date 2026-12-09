@@ -1,14 +1,20 @@
 -- FESTONE (stella I, trap): i due festoni tesi che impigliano restano. In piu' ai due lati del nemico
--- spuntano due pali e il festone di bandierine si tende in mezzo, all'altezza della pancia, come la CORDA DI
--- UNA CHITARRA. "TIRA... TIRA...": il centro si piega all'indietro (la striscia accesa e' l'avviso), poi
--- viene pizzicato: "DOIIIING!", la corda scatta e lo colpisce, e continua a vibrare a onde sempre piu'
--- piccole, "doing!... doing!", che lo fanno sobbalzare. Alla fine le bandierine volano via: "FESTA!".
+-- spuntano due scalette e sopra due piccoli ADDOBBATORI che devono appendere il festone di bandierine.
+-- Ma non sono d'accordo: "PIU' A DESTRA!", "PIU' A SINISTRA!", e a ogni correzione il festone ciondolante
+-- passa di qua e di la' attraverso il nemico (il cerchio avvisa) e lo impiastriccia. Alla fine: "PERFETTO!",
+-- e per festeggiare gli sparano addosso due cannoncini di coriandoli: "EVVIVA!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WOOD = Color3.fromRGB(150, 100, 60)
 	local ROPE = Color3.fromRGB(245, 240, 225)
+	local SKIN = Color3.fromRGB(255, 225, 190)
 	local NP = 9
-	local H = 2.6
+	local H = 5
+
+	local function legBar(p, a, b)
+		p.Size = Vector3.new(0.25, 0.25, (b - a).Magnitude)
+		p.CFrame = CFrame.lookAt((a + b) / 2, b)
+	end
 
 	return {
 		route = "custom",
@@ -36,24 +42,31 @@ return function(G, S)
 				end
 				local side = Vector3.new(-d.Z, 0, d.X)
 				local A, B = P + side * 6, P - side * 6
-				local L = 3.5
-				local poles = {}
+				local L = 3.6
+				-- scalette a libretto e addobbatori in cima
+				local helpers = {}
 				for i, base in ipairs({ A, B }) do
-					poles[i] = S.part({ shape = "Cylinder", size = Vector3.new(4, 0.6, 0.6), color = WOOD, mat = "Wood", life = L,
-						cf = CFrame.new(base - UP * 2) * CFrame.Angles(0, 0, math.pi / 2) })
-					S.anim(0.3, function(a)
-						if poles[i].Parent then
-							poles[i].CFrame = CFrame.new(base + UP * (4 * a - 2)) * CFrame.Angles(0, 0, math.pi / 2)
-						end
-					end)
+					local top = base + UP * 3.4
+					for j = -1, 1, 2 do
+						local leg = S.part({ size = Vector3.new(0.25, 0.25, 1), color = WOOD, mat = "Wood", life = L })
+						legBar(leg, base + d * j * 1.1, top)
+					end
+					local body = S.part({ shape = "Ball", size = Vector3.new(1.3, 1.3, 1.3), color = cols[i == 1 and 1 or 3], life = L, cf = CFrame.new(top + UP * 0.8) })
+					local head = S.part({ shape = "Ball", size = Vector3.new(0.9, 0.9, 0.9), color = SKIN, life = L, cf = CFrame.new(top + UP * 1.8) })
+					local pop = S.part({ shape = "Cylinder", size = Vector3.new(1, 0.5, 0.5), color = cols[2], life = L })
+					pop.CFrame = CFrame.lookAt(top + UP * 0.8 - side * (i == 1 and 0.8 or -0.8), P + UP * 2) * CFrame.Angles(0, math.pi / 2, 0)
+					pop.Transparency = 1
+					helpers[i] = { top = top, body = body, head = head, pop = pop }
+					S.fx("poof", { c = cols[i], pos = top, r = 1.5 })
 				end
 				local segs, flags = {}, {}
 				for i = 1, NP - 1 do
 					segs[i] = S.part({ size = Vector3.new(0.15, 0.15, 1), color = ROPE, mat = "Fabric", life = L })
 					flags[i] = S.part({ shape = "Wedge", size = Vector3.new(0.1, 1, 0.9), color = cols[(i - 1) % 3 + 1], mat = "Fabric", life = L })
 				end
-				-- st.pull = quanto il centro e' tirato (lungo d), st.amp/st.mode = la vibrazione
-				local st = { pull = 0, amp = 0, mode = 1, t0 = 0, on = true }
+				-- st.off = di quanto il centro del festone pende verso (o via da) te
+				local st = { off = 4, on = true }
+				local hA, hB = helpers[1].top + UP * 0.9, helpers[2].top + UP * 0.9
 				S.loop(function(dt, t)
 					if not (segs[1].Parent and st.on) then
 						return false
@@ -61,8 +74,8 @@ return function(G, S)
 					local pts = {}
 					for i = 1, NP do
 						local s = (i - 1) / (NP - 1)
-						local off = -st.pull * math.sin(math.pi * s) + st.amp * math.sin(math.pi * s * st.mode) * math.cos((t - st.t0) * 40)
-						pts[i] = A:Lerp(B, s) + UP * H + d * off
+						local bow = math.sin(math.pi * s)
+						pts[i] = hA:Lerp(hB, s) - UP * (2.6 * bow) + d * (st.off * bow)
 					end
 					for i = 1, NP - 1 do
 						local a, b = pts[i], pts[i + 1]
@@ -73,56 +86,72 @@ return function(G, S)
 					end
 					return S.alive(rec)
 				end, L)
-				local strip = S.part({ size = Vector3.new(1.8, 0.1, 12), color = c, neon = true, transp = 0.5, life = 2.6,
-					cf = CFrame.lookAt(P + UP * 0.08, B + UP * 0.08) })
-				local function twang(dmg, word, size, knock, up)
-					if not (S.alive(rec) and u.alive) then
-						return
-					end
-					S.show("label", P + UP * 5.5, { tx = word, c = cols[1], size = size })
-					S.show("ring", P + UP * H, { c = c, r = 3, dur = 0.25 })
-					S.hit(u, P, 3, dmg, { knock = knock, up = up, fx = item.fx, bag = rec })
+				local function swing(to, who, word)
+					S.say(helpers[who].head, word, cols[who == 1 and 1 or 3], 0.6)
+					S.warn(P, 3, 0.6, c)
+					G.after(0.6, function()
+						if not (S.alive(rec) and u.alive) then
+							return
+						end
+						local from = st.off
+						S.anim(0.3, function(a)
+							st.off = from + (to - from) * S.ease.inOut(a)
+						end)
+						G.after(0.15, function()
+							if S.alive(rec) and u.alive then
+								S.show("ring", P + UP * 2.4, { c = c, r = 3, dur = 0.25 })
+								S.hit(u, P, 3, 3 * k, { knock = 6, slow = 0.8, fx = item.fx, bag = rec })
+							end
+						end, "festone passata")
+					end, "festone swing")
 				end
 				S.seq({
-					{ 0.35, function()
-						S.say(P + UP * 6, "TIRA... TIRA...", cols[2], 0.8)
-						S.warn(P, 3, 1.1, c)
-						S.anim(0.8, function(a)
-							st.pull = 3.5 * S.ease.out(a)
-						end)
+					{ 0.3, function()
+						swing(-4, 1, "PIU' A DESTRA!")
 					end },
-					{ 1.45, function()
-						st.pull = 0
-						st.amp = 3
-						st.mode = 1
-						st.t0 = G.now()
-						twang(6 * k, "DOIIIING!", 1.3, 14, 10)
-						S.warn(P, 3, 1.15, c)
-						S.anim(1.2, function(a)
-							st.amp = 3 * (1 - a) + 0.4
-							st.mode = (a < 0.5) and 1 or 2
-						end)
+					{ 1.2, function()
+						swing(4, 2, "PIU' A SINISTRA!")
 					end },
 					{ 2.05, function()
-						twang(3 * k, "doing!", 0.9, 6, 8)
+						if not (S.alive(rec) and u.alive) then
+							return
+						end
+						S.anim(0.3, function(a)
+							st.off = 4 * (1 - a)
+						end)
+						S.show("label", P + UP * 7, { tx = "PERFETTO!", c = cols[2], size = 1.1 })
+						S.warn(P, 3.6, 0.7, c)
+						for i = 1, 2 do
+							helpers[i].pop.Transparency = 0
+						end
 					end },
-					{ 2.6, function()
-						twang(3 * k, "doing...", 0.8, 6, 8)
+					{ 2.75, function()
+						if not (S.alive(rec) and u.alive) then
+							return
+						end
+						for i = 1, 2 do
+							local from = helpers[i].pop.Position
+							S.fx("line", { c = cols[i == 1 and 1 or 3], from = from, to = P + UP * 2, w = 0.3 })
+						end
+						S.show("confetti", P + UP * 3, { c = cols[1], c2 = cols[3], n = 18 })
+						S.show("label", P + UP * 6, { tx = "EVVIVA!", c = cols[1], size = 1.4 })
+						S.hit(u, P, 3.6, 7 * k, { knock = 12, up = 10, fx = item.fx, bag = rec })
 					end },
-					{ 2.9, function()
+					{ 3.1, function()
 						st.on = false
-						S.show("label", P + UP * 6, { tx = "FESTA!", c = cols[3], size = 1.1 })
 						for i = 1, NP - 1 do
 							local f = flags[i]
 							local p0 = f.Position
-							S.fly(f, p0, p0 + UP * (4 + i % 3) + d * ((i % 2 == 0) and 3 or -3), 0.5, 2, function()
-								S.fade(f, 0.2)
+							S.fly(f, p0, p0 + UP * (4 + i % 3) + d * ((i % 2 == 0) and 3 or -3), 0.4, 2, function()
+								S.fade(f, 0.15)
 							end, 2)
-							S.fade(segs[i], 0.4)
+							S.fade(segs[i], 0.3)
 						end
-						S.fade(strip, 0.3)
-						S.fade(poles[1], 0.4)
-						S.fade(poles[2], 0.4)
+						for i = 1, 2 do
+							S.fade(helpers[i].body, 0.3)
+							S.fade(helpers[i].head, 0.3)
+							S.fade(helpers[i].pop, 0.3)
+						end
 					end },
 				})
 			end, "festone")

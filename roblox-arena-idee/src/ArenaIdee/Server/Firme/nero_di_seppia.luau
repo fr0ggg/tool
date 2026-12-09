@@ -1,16 +1,13 @@
--- NERO DI SEPPIA (stella T, buff): la forchettata di pasta nera che ti fa sparire nel buio resta. In piu'
--- attorno al nemico piovono sei gocce d'inchiostro, numerate come nel gioco dei puntini: "1", "2", "3"...
--- Un pennino luccicante le unisce in ordine, "UNISCI I PUNTINI!", e la riga d'inchiostro gli chiude un
--- recinto attorno (il cerchio e' l'avviso). Quando il disegno si chiude si riempie tutto di nero: "SPLOT!".
+-- NERO DI SEPPIA (stella T, buff): la forchettata di pasta nera che ti fa sparire nel buio resta. In piu',
+-- come fanno le seppie, lasci una NUVOLA D'INCHIOSTRO che rotola fino al nemico (il cerchio e' l'avviso) e
+-- lo avvolge. Dentro scoppia un gran parapiglia da fumetto: dalla nuvola spuntano spaghetti neri che
+-- sventolano, stelline e scritte "POW!", "BAM!", "SBONK!" a ogni spintone. Alla fine la nuvola si
+-- dissolve di colpo, "PUFF!", e lui resta li' tutto nero e frastornato.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local INK = Color3.fromRGB(15, 15, 25)
 	local SHINE = Color3.fromRGB(150, 160, 230)
-	local N, R = 6, 5
-
-	local function flatDisc(pos, r, col, L)
-		return S.part({ shape = "Cylinder", size = Vector3.new(0.12, r * 2, r * 2), color = col, life = L, cf = CFrame.new(pos + UP * 0.08) * CFrame.Angles(0, 0, math.pi / 2) })
-	end
+	local WORDS = { "POW!", "BAM!", "SBONK!" }
 
 	local function go(ps, item)
 		local u = ps.unit
@@ -26,67 +23,77 @@ return function(G, S)
 		local cI = item.colors[1] or INK
 		local c = G.fxColor(item.fx, SHINE)
 		local P = S.ground(G.pos(e))
-		local L = 3
-		local pts = {}
-		for i = 1, N do
-			local an = (i - 1) * math.pi * 2 / N + 0.3
-			pts[i] = S.ground(P + Vector3.new(math.cos(an), 0, math.sin(an)) * R)
+		local from = S.ground(G.pos(u))
+		local L = 2.6
+		local puffs, noodles = {}, {}
+		for i = 1, 4 do
+			puffs[i] = S.part({ shape = "Ball", size = Vector3.new(3.6, 3.2, 3.6), color = cI, transp = 0.1, life = L })
+			noodles[i] = S.part({ shape = "Cylinder", size = Vector3.new(3, 0.3, 0.3), color = cI, life = L, transp = 1 })
 		end
-		S.say(u.model, "UNISCI I PUNTINI!", c, 0.9)
-		-- le gocce cadono una per una, ognuna col suo numero
-		for i = 1, N do
-			G.after(0.08 * i, function()
+		local st = { C = from + UP * 1.6, fight = 0, on = true }
+		S.loop(function(dt, t)
+			if not (st.on and puffs[1].Parent) then
+				return false
+			end
+			for i = 1, 4 do
+				local an = i * math.pi / 2 + t * (2 + st.fight * 6)
+				local wob = 1.2 + math.sin(t * 17 + i) * 0.4 * st.fight
+				puffs[i].CFrame = CFrame.new(st.C + Vector3.new(math.cos(an) * wob, math.sin(t * 13 + i) * 0.5 * st.fight, math.sin(an) * wob))
+				-- gli spaghetti che sventolano fuori dalla nuvola
+				local na = i * 1.7 + t * 9
+				noodles[i].CFrame = CFrame.new(st.C) * CFrame.Angles(math.sin(na) * 1.2, na, math.cos(na * 0.7)) * CFrame.new(2.6, 0, 0)
+			end
+			return true
+		end, L)
+		S.say(u.model, "UNA NUVOLA E VIA!", c, 0.7)
+		S.warn(P, 3.8, 0.8, c)
+		-- la nuvola rotola fino al nemico
+		S.anim(0.55, function(a)
+			st.C = from:Lerp(P, S.ease.out(a)) + UP * 1.6
+		end, function()
+			st.fight = 1
+			for i = 1, 4 do
+				noodles[i].Transparency = 0
+			end
+		end)
+		for i = 1, 3 do
+			G.after(0.6 + i * 0.28, function()
 				if not u.alive then
 					return
 				end
-				local drop = S.part({ shape = "Ball", size = Vector3.new(0.9, 1.2, 0.9), color = cI, life = 0.5 })
-				S.fly(drop, pts[i] + UP * 10, pts[i] + UP * 0.3, 0.25, 0, function()
-					S.remove(drop, 0)
-					flatDisc(pts[i], 0.7, cI, L - 0.1 * i)
-					S.show("label", pts[i] + UP * 2.5, { tx = tostring(i), c = c, size = 0.7 })
-				end)
-			end, "seppia goccia")
+				local an = i * 2.1
+				local at = P + Vector3.new(math.cos(an), 0, math.sin(an)) * 2.6 + UP * (3 + i * 0.6)
+				S.show("label", at, { tx = WORDS[i], c = c, size = 0.9 + i * 0.1 })
+				S.show("sparkle", at, { c = c, n = 4 })
+				S.hit(u, P, 3.6, 2 * k, { knock = 3, stun = 0.15, fx = item.fx, bag = bag })
+			end, "seppia parapiglia")
 		end
-		local pen = S.part({ shape = "Ball", size = Vector3.new(0.8, 0.8, 0.8), color = c, neon = true, life = 2.2, cf = CFrame.new(pts[1] + UP * 6) })
-		local SEG = 0.17
-		G.after(0.75, function()
+		G.after(1.3, function()
+			S.warn(P, 4, 0.6, c)
+		end, "seppia avviso")
+		G.after(1.95, function()
+			st.on = false
+			for i = 1, 4 do
+				local p0 = puffs[i].Position
+				S.fly(puffs[i], p0, p0 + (p0 - P).Unit * 4 + UP * 2, 0.35, 1)
+				S.fade(puffs[i], 0.35)
+				S.fade(noodles[i], 0.2)
+			end
 			if not u.alive then
 				return
 			end
-			S.warn(P, R, 1.3, c)
-			local seen = {}
-			for i = 1, N do
-				local a0, b0 = pts[i], pts[i % N + 1]
-				G.after((i - 1) * SEG, function()
-					if not (u.alive and pen.Parent) then
-						return
-					end
-					S.anim(SEG, function(a)
-						local q = a0:Lerp(b0, a)
-						pen.CFrame = CFrame.new(q + UP * 0.6)
-					end, function()
-						local mid = (a0 + b0) / 2
-						local len = (b0 - a0).Magnitude
-						S.part({ size = Vector3.new(0.5, 0.1, len), color = cI, life = L - 0.75 - (i - 1) * SEG, cf = CFrame.lookAt(mid + UP * 0.1, b0 + UP * 0.1) })
-						S.sweep(u, a0, b0, 1.2, 2 * k, { knock = 3, fx = item.fx, bag = bag }, seen)
-					end)
-				end, "seppia riga")
-			end
-		end, "seppia pennino")
-		G.after(0.75 + N * SEG + 0.12, function()
-			if not u.alive then
-				return
-			end
-			S.remove(pen, 0)
-			local fill = flatDisc(P, R - 0.3, cI, 1)
-			S.fade(fill, 0.8)
-			S.show("label", P + UP * 6, { tx = "SPLOT!", c = c, size = 1.4 })
-			S.show("smoke", P + UP, { c = cI, n = 6 })
+			S.show("label", P + UP * 6, { tx = "PUFF!", c = c, size = 1.4 })
+			S.show("smoke", P + UP, { c = cI, n = 8 })
 			if e.alive then
 				S.show("tint", e, { c = cI, dur = 0.8 })
 			end
-			S.hit(u, P, R, 8 * k, { knock = 12, up = 8, slow = 1.5, fx = item.fx, bag = bag })
-		end, "seppia splot")
+			S.hit(u, P, 4, 6 * k, { knock = 14, up = 8, slow = 1.5, fx = item.fx, bag = bag })
+			for _, o in ipairs(S.targets(u.team, P, 4)) do
+				if o.u and o.u.alive then
+					S.status(o.u, "confuse", 1.2, 1, u)
+				end
+			end
+		end, "seppia puff")
 	end
 
 	return {

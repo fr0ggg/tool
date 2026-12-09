@@ -1,13 +1,13 @@
--- FUMAROLA (stella K, trappola): i buchi che sbuffano zolfo restano. In piu' attorno al nemico spuntano tre
--- bocche fumanti tra i cristalli gialli, una piccola, una media e una grande: e' un ORGANO A VAPORE! Suonano
--- una alla volta, "FUU!", "FII!", "FOO!", con le note che volano (ogni volta il cerchio avvisa), poi tutte
--- insieme: "ACCORDO!", e una colonna di vapore giallo sbalza il nemico in alto.
+-- FUMAROLA (stella K, trappola): i buchi che sbuffano zolfo restano. In piu' accanto al nemico si apre una
+-- bocca fumante tra i cristalli gialli, e sul suo getto di vapore balla una PIETRA POMICE leggerissima: va su
+-- e giu' come una pallina sul getto della fontanella, "HOP... HOP...". Poi il getto si piega verso il nemico
+-- (il cerchio e' l'avviso) e gliela spara addosso: "POMICE!". E siccome e' leggera, rimbalza e ricade.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local YELLOW = Color3.fromRGB(235, 215, 70)
 	local GREY = Color3.fromRGB(220, 220, 205)
 	local ROCK = Color3.fromRGB(90, 85, 80)
-	local SOUNDS = { "FUU!", "FII!", "FOO!" }
+	local PUMICE = Color3.fromRGB(215, 205, 160)
 
 	return {
 		route = "custom",
@@ -31,86 +31,107 @@ return function(G, S)
 				end
 				local e = S.enemy(u, 55)
 				local P = S.ground(e and G.pos(e) or (G.pos(u) + dir * 14))
-				local vents, steam, pos = {}, {}, {}
-				for i = 1, 3 do
-					local a = i * math.pi * 2 / 3
-					local s = 0.7 + i * 0.3
-					pos[i] = S.ground(P + Vector3.new(math.cos(a), 0, math.sin(a)) * 3)
-					vents[i] = S.part({ shape = "Cylinder", size = Vector3.new(1.2 * s, 1.6 * s, 1.6 * s), color = ROCK, mat = "Slate", life = L,
-						cf = CFrame.new(pos[i] - UP * 1) * CFrame.Angles(0, 0, math.pi / 2) })
-					S.part({ shape = "Wedge", size = Vector3.new(0.5, 1.2 * s, 0.7), color = cY, neon = true, life = L,
-						cf = CFrame.new(pos[i] + Vector3.new(0.9 * s, 0.5, 0.3)) * CFrame.Angles(0, a, 0) })
-					steam[i] = S.part({ shape = "Cylinder", size = Vector3.new(0.1, 1.2 * s, 1.2 * s), color = cG, transp = 1, life = L })
+				local d = G.flatDir(G.pos(u), P)
+				if d.Magnitude < 0.1 then
+					d = dir
 				end
-				S.anim(0.3, function(a)
-					for i = 1, 3 do
-						if vents[i].Parent then
-							vents[i].CFrame = CFrame.new(pos[i] + UP * (0.6 * S.ease.back(a) - 0.6)) * CFrame.Angles(0, 0, math.pi / 2)
-						end
+				local V = S.ground(P + Vector3.new(-d.Z, 0, d.X) * 5.5)
+				local vent = S.part({ shape = "Cylinder", size = Vector3.new(1.4, 2.6, 2.6), color = ROCK, mat = "Slate", life = L,
+					cf = CFrame.new(V - UP * 1) * CFrame.Angles(0, 0, math.pi / 2) })
+				for i = 1, 3 do
+					local a = i * 2.1
+					S.part({ shape = "Wedge", size = Vector3.new(0.5, 1.4, 0.7), color = cY, neon = true, life = L,
+						cf = CFrame.new(V + Vector3.new(math.cos(a) * 1.6, 0.5, math.sin(a) * 1.6)) * CFrame.Angles(0, a, 0) })
+				end
+				local steam = S.part({ shape = "Cylinder", size = Vector3.new(0.1, 1.3, 1.3), color = cG, transp = 0.4, life = L })
+				local stone = S.part({ shape = "Ball", size = Vector3.new(1.8, 1.5, 1.7), color = PUMICE, mat = "Slate", life = L })
+				-- h = altezza del getto, lean = quanto si piega verso il nemico, sp = dove sta la pietra (nil = sul getto)
+				local st = { h = 0, lean = 0, bob = 0, spin = 0 }
+				local toP = G.flatDir(V, P)
+				local function top()
+					return V + (UP * math.cos(st.lean) + toP * math.sin(st.lean)) * st.h
+				end
+				S.loop(function(dt, t)
+					if not stone.Parent then
+						return false
 					end
+					local T = top()
+					local bot = V + UP * 0.3
+					steam.Size = Vector3.new(math.max(0.1, (T - bot).Magnitude), 1.3 + math.sin(t * 20) * 0.1, 1.3)
+					local mid = (T + bot) / 2
+					steam.CFrame = CFrame.lookAt(mid, mid + toP) * CFrame.Angles(-st.lean, 0, 0) * CFrame.Angles(0, 0, math.pi / 2)
+					st.spin = st.spin + dt * 3
+					if not st.sp then
+						stone.CFrame = CFrame.new(T + UP * (0.9 + st.bob)) * CFrame.Angles(st.spin, st.spin * 0.7, 0)
+					end
+					return S.alive(rec)
+				end, L)
+				S.anim(0.3, function(a)
+					vent.CFrame = CFrame.new(V + UP * (0.6 * S.ease.back(a) - 0.6)) * CFrame.Angles(0, 0, math.pi / 2)
+					st.h = 4 * a
 				end)
-				-- un soffio: la colonna di vapore sale e scende, piegata verso il nemico
-				local function puff(i, h, time)
-					local s = steam[i]
-					S.anim(time, function(a)
-						if not s.Parent then
+				S.say(V + UP * 7, "FSSS...", cG, 0.5)
+				-- la pietra balla sul getto
+				S.anim(1.3, function(a)
+					st.bob = math.abs(math.sin(a * math.pi * 3)) * 1.8
+				end)
+				for i = 1, 3 do
+					G.after(0.35 + (i - 1) * 0.43, function()
+						if S.alive(rec) then
+							S.show("label", V + UP * (8 + i * 0.5), { tx = (i < 3) and "HOP..." or "HOP!", c = cY, size = 0.7 + i * 0.1 })
+						end
+					end, "fumarola hop")
+				end
+				S.seq({
+					{ 1.2, function()
+						if not S.alive(rec) then
 							return
 						end
-						local hh = h * math.sin(a * math.pi)
-						local top = pos[i]:Lerp(P, 0.6) + UP * hh
-						local bot = pos[i] + UP * 0.2
-						s.Transparency = 0.35
-						s.Size = Vector3.new((top - bot).Magnitude + 0.1, s.Size.Y, s.Size.Z)
-						s.CFrame = CFrame.lookAt((top + bot) / 2, top) * CFrame.Angles(0, math.pi / 2, 0)
-					end, function()
-						if s.Parent then
-							s.Transparency = 1
+						if e and e.alive then
+							P = S.ground(G.pos(e))
 						end
-					end)
-				end
-				S.say(P + UP * 6, "UN ORGANO A VAPORE!", cY, 0.7)
-				local seq = {}
-				for i = 1, 3 do
-					local t0 = 0.1 + (i - 1) * 0.6
-					seq[#seq + 1] = { t0, function()
-						if S.alive(rec) then
-							S.warn(P, 3.6, 0.55, c)
-						end
-					end }
-					seq[#seq + 1] = { t0 + 0.55, function()
+						toP = G.flatDir(V, P)
+						S.warn(P, 3.6, 0.85, c)
+						S.say(V + UP * 8, "MIRA...", cY, 0.6)
+						S.anim(0.6, function(a)
+							st.lean = 0.7 * S.ease.inOut(a)
+							st.h = 4 + a
+						end)
+					end },
+					{ 2.05, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						puff(i, 3 + i * 1.5, 0.45)
-						S.show("label", pos[i] + UP * (4 + i), { tx = SOUNDS[i], c = cY, size = 0.8 + i * 0.1 })
-						S.show("glyphs", pos[i] + UP * 2, { tx = "♪", c = cY, n = 3, mode = "rise" })
-						S.hit(u, P, 3.6, 3 * k, { knock = 2, up = 4, fx = item.fx, bag = rec })
-					end }
-				end
-				seq[#seq + 1] = { 1.95, function()
-					if S.alive(rec) then
-						S.say(P + UP * 7, "TUTTE INSIEME!", cY, 0.6)
-						S.warn(P, 4.5, 0.8, Color3.fromRGB(255, 150, 40))
-					end
-				end }
-				seq[#seq + 1] = { 2.75, function()
-					if not (S.alive(rec) and u.alive) then
-						return
-					end
-					for i = 1, 3 do
-						puff(i, 9, 0.6)
-					end
-					S.show("label", P + UP * 9, { tx = "ACCORDO!", c = cY, size = 1.4 })
-					S.fx("geyser", { c = cY, pos = P, r = 3 })
-					S.show("glyphs", P + UP * 3, { tx = "♪", c = cY, c2 = cG, n = 8, mode = "burst" })
-					S.hit(u, P, 4.5, 8 * k, { knock = 10, up = 18, fx = item.fx, bag = rec })
-				end }
-				seq[#seq + 1] = { 3.2, function()
-					for i = 1, 3 do
-						S.fade(vents[i], 0.3)
-					end
-				end }
-				S.seq(seq)
+						st.sp = true
+						st.h = 7
+						S.show("smoke", top(), { c = cG, n = 3 })
+						S.fly(stone, stone.Position, P + UP * 0.8, 0.22, 1.5, function()
+							if not (S.alive(rec) and u.alive) then
+								return
+							end
+							S.show("label", P + UP * 6, { tx = "POMICE!", c = cY, size = 1.3 })
+							S.fx("pop", { c = PUMICE, pos = P + UP, r = 3.6 })
+							S.hit(u, P, 3.6, 9 * k, { knock = 14, up = 8, fx = item.fx, bag = rec })
+							local P2 = S.ground(P + toP * 3.5)
+							S.warn(P2, 3, 0.6, c)
+							S.fly(stone, stone.Position, P2 + UP * 0.8, 0.6, 5, function()
+								if not (S.alive(rec) and u.alive) then
+									return
+								end
+								S.show("label", P2 + UP * 5, { tx = "LEGGERA LEGGERA!", c = PUMICE, size = 0.8 })
+								S.hit(u, P2, 3, 4 * k, { knock = 8, up = 4, fx = item.fx, bag = rec })
+								S.fade(stone, 0.4)
+							end)
+						end)
+						S.anim(0.5, function(a)
+							st.h = 7 * (1 - a)
+						end)
+					end },
+					{ 3.1, function()
+						S.fade(vent, 0.3)
+						S.fade(steam, 0.3)
+					end },
+				})
 			end, "fumarola")
 		end,
 	}

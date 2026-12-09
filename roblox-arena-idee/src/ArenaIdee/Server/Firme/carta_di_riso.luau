@@ -1,15 +1,15 @@
--- CARTA DI RISO (stella T, move): il foglio trasparente che ti fa planare leggero resta. In piu' davanti al
--- nemico si apre un PARAVENTO di carta di riso con una lucina dietro, e sulla carta compare un'ombra
--- enorme con gli artigli che trema e cresce: "GRRR!" (il cerchio e' l'avviso) e il nemico si spaventa.
--- Poi il paravento si richiude a fisarmonica... e dietro c'e' solo un GATTINO piccolo piccolo! "MIAO!":
--- prende la rincorsa e gli salta addosso con una zampata che lo manda a gambe all'aria.
+-- CARTA DI RISO (stella T, move): il foglio trasparente che ti fa planare leggero resta. In piu' un foglio di
+-- carta di riso secco plana ondeggiando come una foglia e si posa per terra sotto il nemico (il cerchio avvisa).
+-- Una nuvoletta ci fa sopra due gocce, "SPRUZZ!": il foglio diventa molle e APPICCICOSO e lui resta incollato.
+-- Poi spunta il sole, "SOLE!", il foglio si asciuga in un attimo, si secca tutto storto e i bordi si
+-- arricciano di scatto verso l'alto, "CRRRICK!", e lo fanno schizzare via.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local PAPER = Color3.fromRGB(245, 240, 225)
-	local WOOD = Color3.fromRGB(150, 100, 60)
-	local SHADOW = Color3.fromRGB(30, 30, 40)
-	local KITTY = Color3.fromRGB(250, 200, 140)
-	local LAMP = Color3.fromRGB(255, 230, 150)
+	local CREAM = Color3.fromRGB(240, 225, 185)
+	local CLOUD = Color3.fromRGB(235, 240, 250)
+	local SUN = Color3.fromRGB(255, 210, 60)
+	local DROP = Color3.fromRGB(120, 190, 255)
 
 	local function go(ps, item)
 		local u = ps.unit
@@ -23,133 +23,122 @@ return function(G, S)
 		local k = S.mul(item)
 		local bag = { item = item }
 		local cP = item.colors[1] or PAPER
-		local cW = item.colors[2] or WOOD
-		local c = G.fxColor(item.fx, LAMP)
+		local cC = item.colors[2] or CREAM
+		local c = G.fxColor(item.fx, SUN)
 		local P = S.ground(G.pos(e))
 		local d = G.flatDir(G.pos(u), P)
 		if d.Magnitude < 0.1 then
 			d = S.dir(u, ps.aim)
 		end
-		local side = Vector3.new(-d.Z, 0, d.X)
-		local Sc = P - d * 4
-		local L = 3.2
-		local panels = {}
-		for i = 1, 3 do
-			panels[i] = S.part({ size = Vector3.new(2.3, 4.6, 0.15), color = cP, transp = 0.25, mat = "SmoothPlastic", life = L })
-		end
-		local lamp = S.part({ shape = "Ball", size = Vector3.new(0.8, 0.8, 0.8), color = LAMP, neon = true, life = L, cf = CFrame.new(Sc + d * 1.2 + UP * 1.5) })
-		local claw = {}
-		claw[1] = S.part({ shape = "Ball", size = Vector3.new(1, 1, 0.1), color = SHADOW, transp = 1, life = L })
-		for i = 2, 4 do
-			claw[i] = S.part({ shape = "Wedge", size = Vector3.new(0.1, 1, 0.4), color = SHADOW, transp = 1, life = L })
-		end
-		local kit = {
-			body = S.part({ shape = "Ball", size = Vector3.new(0.9, 0.8, 1.3), color = KITTY, life = L, transp = 1 }),
-			head = S.part({ shape = "Ball", size = Vector3.new(0.8, 0.8, 0.8), color = KITTY, life = L, transp = 1 }),
-			earL = S.part({ shape = "Wedge", size = Vector3.new(0.1, 0.35, 0.3), color = KITTY, life = L, transp = 1 }),
-			earR = S.part({ shape = "Wedge", size = Vector3.new(0.1, 0.35, 0.3), color = KITTY, life = L, transp = 1 }),
-			tail = S.part({ size = Vector3.new(0.15, 0.15, 1), color = KITTY, life = L, transp = 1 }),
-		}
-		-- open = paravento aperto (0..1), sh = misura dell'ombra, kpos = gattino
-		local st = { open = 0, fold = 0, sh = 0, kpos = Sc, kv = 0 }
-		local face = CFrame.lookAt(Sc, Sc - d)
+		local L = 3.4
+		local mid = S.part({ size = Vector3.new(2, 0.1, 5), color = cP, transp = 0.3, life = L })
+		local flapL = S.part({ size = Vector3.new(1.8, 0.1, 5), color = cP, transp = 0.3, life = L })
+		local flapR = S.part({ size = Vector3.new(1.8, 0.1, 5), color = cP, transp = 0.3, life = L })
+		local sheet = { mid, flapL, flapR }
+		-- pos = centro del foglio, sway = ondeggio in volo, ang = bordi arricciati, wob = foglio molle
+		local st = { pos = G.pos(u) + UP * 5, sway = 0, ang = 0.15, wob = 0 }
 		S.loop(function(dt, t)
-			if not lamp.Parent then
+			if not mid.Parent then
 				return false
 			end
-			local H = 4.6 * st.open
-			for i = 1, 3 do
-				local off = (i - 2) * 2.15 * (1 - st.fold * 0.85)
-				local ang = ((i % 2 == 0) and 0.35 or -0.35) * (1 + st.fold * 3)
-				panels[i].Size = Vector3.new(2.3, math.max(0.1, H * (1 - st.fold * 0.7)), 0.15)
-				panels[i].CFrame = face * CFrame.new(off, H / 2, 0) * CFrame.Angles(0, ang, 0)
-			end
-			-- l'ombra sulla carta, dal lato tuo
-			local s = st.sh
-			local j = math.sin(t * 30) * 0.06 * s
-			local sc = face * CFrame.new(j, 2.2 + s * 0.4, -0.12)
-			claw[1].Size = Vector3.new(2 * s + 0.05, 1.6 * s + 0.05, 0.1)
-			claw[1].CFrame = sc
-			for i = 2, 4 do
-				claw[i].Size = Vector3.new(0.1, 1.4 * s + 0.05, 0.5 * s + 0.05)
-				claw[i].CFrame = sc * CFrame.new((i - 3) * 0.7 * s, 1.3 * s, 0) * CFrame.Angles(0, math.pi / 2, (i - 3) * 0.3)
-			end
-			local kcf = CFrame.lookAt(st.kpos + UP * 0.5, st.kpos + UP * 0.5 + d)
-			kit.body.CFrame = kcf
-			kit.head.CFrame = kcf * CFrame.new(0, 0.45, -0.7)
-			kit.earL.CFrame = kcf * CFrame.new(-0.22, 0.95, -0.7)
-			kit.earR.CFrame = kcf * CFrame.new(0.22, 0.95, -0.7)
-			kit.tail.CFrame = kcf * CFrame.new(0, 0.5, 0.9) * CFrame.Angles(0.8 + math.sin(t * 8) * 0.3, 0, 0)
-			for _, p in pairs(kit) do
-				p.Transparency = 1 - st.kv
-			end
+			local w = math.sin(t * 14) * st.wob
+			local cf = CFrame.lookAt(st.pos, st.pos + d) * CFrame.Angles(0, 0, st.sway)
+			mid.CFrame = cf
+			flapL.CFrame = cf * CFrame.new(-1, 0, 0) * CFrame.Angles(0, 0, -(st.ang + w)) * CFrame.new(-0.9, 0, 0)
+			flapR.CFrame = cf * CFrame.new(1, 0, 0) * CFrame.Angles(0, 0, st.ang + w) * CFrame.new(0.9, 0, 0)
 			return u.alive
 		end, L)
-		S.anim(0.3, function(a)
-			st.open = S.ease.back(a)
+		S.say(u.model, "PLANA, FOGLIETTO!", cC, 0.6)
+		-- il volo: scende ondeggiando di qua e di la' come una foglia
+		local from = st.pos
+		local land = P + UP * 0.12
+		local side = Vector3.new(-d.Z, 0, d.X)
+		S.anim(0.75, function(a)
+			st.pos = from:Lerp(land, a) + side * math.sin(a * math.pi * 3) * 1.5 * (1 - a)
+			st.sway = math.sin(a * math.pi * 3) * 0.5 * (1 - a)
+		end, function()
+			st.sway = 0
+			st.ang = 0
 		end)
+		local cloud, drops, sun = {}, {}, nil
 		S.seq({
-			{ 0.4, function()
+			{ 0.3, function()
+				S.warn(P, 3.2, 0.75, cC)
+			end },
+			{ 0.75, function()
 				if not u.alive then
 					return
 				end
-				for i = 1, 4 do
-					claw[i].Transparency = 0.25
-				end
-				S.warn(P, 4.2, 0.7, c)
-				S.anim(0.7, function(a)
-					st.sh = 0.3 + a * 1.4
-				end)
-				S.say(Sc + UP * 6, "GRRR!", SHADOW, 0.7)
-			end },
-			{ 1.1, function()
-				if not u.alive then
-					return
-				end
-				S.show("glyphs", P + UP * 4, { tx = "!", c = Color3.fromRGB(255, 80, 80), n = 3, mode = "burst" })
-				S.hit(u, P, 4.2, 3 * k, { knock = 6, stun = 0.6, fx = item.fx, bag = bag })
-			end },
-			{ 1.3, function()
-				-- il paravento si chiude: dietro c'e' solo un gattino
-				for i = 1, 4 do
-					S.fade(claw[i], 0.2)
-				end
-				S.anim(0.3, function(a)
-					st.fold = a
-					st.kv = a
-				end)
-				S.say(Sc + UP * 2.5, "MIAO!", KITTY, 0.6)
-			end },
-			{ 1.6, function()
-				if not u.alive then
-					return
-				end
-				S.warn(P, 3.6, 0.6, KITTY)
 				for i = 1, 3 do
-					S.fade(panels[i], 0.4)
+					cloud[i] = S.part({ shape = "Ball", size = Vector3.new(2.2, 1.6, 2.2) * (i == 2 and 1.3 or 1), color = CLOUD, life = 1.2, cf = CFrame.new(P + UP * 8 + side * ((i - 2) * 1.6)) })
 				end
-				S.fade(lamp, 0.4)
+				S.say(P + UP * 10, "UN GOCCINO...", CLOUD, 0.5)
+				for i = 1, 4 do
+					drops[i] = S.part({ shape = "Ball", size = Vector3.new(0.4, 0.6, 0.4), color = DROP, life = 0.5 })
+					S.fly(drops[i], P + UP * 7 + side * ((i - 2.5) * 1.2), P + UP * 0.3 + side * ((i - 2.5) * 0.8), 0.3, 0, function()
+						S.remove(drops[i])
+					end)
+				end
 			end },
-			{ 2.0, function()
+			{ 1.05, function()
 				if not u.alive then
 					return
 				end
-				local from = st.kpos
-				S.anim(0.25, function(a)
-					st.kpos = from:Lerp(P - d * 0.5, a) + UP * (4 * 4 * a * (1 - a))
-				end, function()
-					if not u.alive then
-						return
+				-- bagnato: molle, lucido e appiccicoso
+				for i = 1, 3 do
+					sheet[i].Transparency = 0.5
+					sheet[i].Color = Color3.new(1, 1, 1)
+				end
+				st.wob = 0.12
+				S.show("label", P + UP * 5, { tx = "SPRUZZ! APPICCICOSA!", c = DROP, size = 0.9 })
+				local _, list = S.hit(u, P, 3.2, 3 * k, { knock = 0, slow = 1.5, fx = item.fx, bag = bag })
+				for n = 1, #(list or {}) do
+					S.status(list[n].u, "glue", 1.3)
+				end
+				for i = 1, 3 do
+					S.fade(cloud[i], 0.3)
+				end
+			end },
+			{ 1.45, function()
+				if not u.alive then
+					return
+				end
+				sun = S.part({ shape = "Ball", size = Vector3.new(3, 3, 3), color = SUN, neon = true, life = 1.6, cf = CFrame.new(P + UP * 11 - d * 3) })
+				S.show("label", P + UP * 14, { tx = "SOLE!", c = SUN, size = 1.1 })
+				S.warn(P, 3.8, 0.95, c)
+				-- si asciuga: torna opaco e color crema, sempre piu' storto
+				S.anim(0.9, function(a)
+					st.wob = 0.12 * (1 - a)
+					st.ang = 0.25 * a
+					for i = 1, 3 do
+						sheet[i].Transparency = 0.5 - 0.35 * a
 					end
-					S.show("label", P + UP * 5, { tx = "ZAMPATA!", c = KITTY, size = 1.3 })
-					S.show("glyphs", P + UP * 3, { tx = "♥", c = Color3.fromRGB(255, 120, 160), n = 4, mode = "burst" })
-					S.hit(u, P, 3.6, 8 * k, { knock = 18, up = 12, fx = item.fx, bag = bag })
+				end, function()
+					for i = 1, 3 do
+						sheet[i].Color = cC
+					end
 				end)
 			end },
-			{ 2.7, function()
-				S.anim(0.4, function(a)
-					st.kv = 1 - a
+			{ 2.4, function()
+				if not u.alive then
+					return
+				end
+				-- i bordi si arricciano di scatto e lo sbalzano
+				S.anim(0.12, function(a)
+					st.ang = 0.25 + 1.6 * a
 				end)
+				S.show("label", P + UP * 6, { tx = "CRRRICK!", c = cC, size = 1.4 })
+				S.show("sparkle", P + UP * 2, { c = cC, n = 8 })
+				S.shake(P, 0.4)
+				S.hit(u, P, 3.8, 9 * k, { knock = 14, up = 18, fx = item.fx, bag = bag })
+			end },
+			{ 2.9, function()
+				for i = 1, 3 do
+					S.fade(sheet[i], 0.4)
+				end
+				if sun and sun.Parent then
+					S.fade(sun, 0.4)
+				end
 			end },
 		})
 	end

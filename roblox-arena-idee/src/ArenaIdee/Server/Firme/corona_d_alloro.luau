@@ -1,15 +1,16 @@
--- CORONA D'ALLORO (stella S, buff): tu e i compagni colpite piu' forte, come sempre. In piu' una seconda
--- corona d'alloro cresce grande come una ruota e parte per il suo GIRO D'ONORE: rotola tutta attorno al
--- nemico lasciando per terra una scia di foglie accese (l'avviso), "GIRO D'ONORE!", e il pubblico applaude.
--- Poi esce dalla pista, prende la rincorsa e gli passa dritta in mezzo: "TRAGUARDO!", e lo spazza via.
--- Alla fine si ferma in piedi su un podio che spunta da terra e le foglie volano come coriandoli: "VITTORIA!".
+-- CORONA D'ALLORO (stella S, buff): tu e i compagni colpite piu' forte, come sempre. In piu' accanto a te
+-- spunta da terra un piedistallo con un ATLETA DI MARMO bianco, e la tua corona d'alloro gli vola in testa.
+-- La statua si gira a scatti verso il nemico, "CRIIIC...", si carica col DISCO di pietra in mano (la corsia
+-- e il cerchio sono l'avviso), fa un giro su se stessa e lo lancia: "OPLA'!", il disco gli arriva dritto
+-- addosso. Poi la statua torna immobile nella sua posa da campione: "CAPOLAVORO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local LEAF = Color3.fromRGB(60, 140, 60)
 	local DARK = Color3.fromRGB(30, 90, 40)
 	local GOLD = Color3.fromRGB(250, 200, 60)
-	local NL = 10
-	local RW = 2.6
+	local MARBLE = Color3.fromRGB(235, 232, 225)
+	local STONE = Color3.fromRGB(150, 145, 140)
+	local NL = 6
 
 	local function go(ps, item)
 		local u = ps.unit
@@ -23,121 +24,123 @@ return function(G, S)
 		local cD = item.colors[1] or DARK
 		local cG = item.colors[3] or GOLD
 		local c = G.fxColor(item.fx, cG)
-		local P = S.ground(G.pos(e))
 		local U = S.ground(G.pos(u))
-		local d = G.flatDir(U, P)
-		if d.Magnitude < 0.1 then
-			d = S.dir(u, ps.aim)
+		local d0 = G.flatDir(U, S.ground(G.pos(e)))
+		if d0.Magnitude < 0.1 then
+			d0 = S.dir(u, ps.aim)
 		end
-		local L = 3.6
+		local side = Vector3.new(-d0.Z, 0, d0.X)
+		local O = U + side * 3.5 + d0 * 1.5
+		local L = 3.4
+		local ped = S.part({ size = Vector3.new(2.6, 1.6, 2.6), color = STONE, mat = "Marble", life = L })
+		local legA = S.part({ size = Vector3.new(0.6, 2, 0.6), color = MARBLE, mat = "Marble", life = L })
+		local legB = S.part({ size = Vector3.new(0.6, 2, 0.6), color = MARBLE, mat = "Marble", life = L })
+		local torso = S.part({ size = Vector3.new(1.6, 2, 0.9), color = MARBLE, mat = "Marble", life = L })
+		local head = S.part({ shape = "Ball", size = Vector3.new(1.1, 1.1, 1.1), color = MARBLE, mat = "Marble", life = L })
+		local arm = S.part({ size = Vector3.new(0.45, 0.45, 2.2), color = MARBLE, mat = "Marble", life = L })
+		local disc = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 1.5, 1.5), color = STONE, mat = "Slate", life = L })
 		local leaves = {}
 		for i = 1, NL do
-			leaves[i] = S.part({ shape = "Ball", size = Vector3.new(0.5, 0.9, 1.6), color = (i % 2 == 0) and cL or cD, life = L })
+			leaves[i] = S.part({ shape = "Ball", size = Vector3.new(0.35, 0.3, 0.7), color = (i % 2 == 0) and cL or cD, life = L })
 		end
-		local bow = S.part({ size = Vector3.new(0.6, 1.4, 0.9), color = cG, neon = true, life = L })
-		-- pos = punto a terra, dir = verso di rotolamento, roll = angolo della ruota, sc = grandezza
-		local st = { pos = U + d * 2, dir = d, roll = 0, sc = 0.3, prev = nil }
+		-- h = quanto e' uscita da terra, yaw = rotazione, arm = braccio (0 di lato, + indietro), crown = corona in volo
+		local st = { h = 0, yaw = math.pi, arm = 0.2, crown = 0, thrown = false, face = d0 }
+		local crownFrom = G.pos(u) + UP * 3
 		S.loop(function()
-			if not bow.Parent then
+			if not torso.Parent then
 				return false
 			end
-			if st.prev then
-				st.roll = st.roll + (st.pos - st.prev).Magnitude / (RW * st.sc)
+			local base = CFrame.lookAt(O, O + st.face) * CFrame.Angles(0, st.yaw, 0) * CFrame.new(0, -4.6 + 4.6 * st.h, 0)
+			ped.CFrame = base * CFrame.new(0, 0.8, 0)
+			legA.CFrame = base * CFrame.new(-0.45, 2.6, 0)
+			legB.CFrame = base * CFrame.new(0.45, 2.6, 0)
+			torso.CFrame = base * CFrame.new(0, 4.6, 0)
+			local hp = base * CFrame.new(0, 6.15, 0)
+			head.CFrame = hp
+			local sh = base * CFrame.new(0.95, 5.3, 0)
+			local ad = Vector3.new(math.cos(st.arm), -0.15, math.sin(st.arm))
+			arm.CFrame = CFrame.lookAt((sh * CFrame.new(ad * 1.1)).Position, (sh * CFrame.new(ad * 2)).Position)
+			if not st.thrown then
+				disc.CFrame = sh * CFrame.new(ad * 2.4) * CFrame.Angles(0, 0, math.pi / 2)
 			end
-			st.prev = st.pos
-			local r = RW * st.sc
-			local ctr = st.pos + UP * r
+			local top = hp.Position + UP * 0.45
+			local cp = crownFrom:Lerp(top, S.ease.out(st.crown)) + UP * math.sin(st.crown * math.pi) * 3
 			for i = 1, NL do
-				local a = st.roll + (i - 1) * math.pi * 2 / NL
-				local off = st.dir * math.cos(a) + UP * math.sin(a)
-				local tang = -st.dir * math.sin(a) + UP * math.cos(a)
-				leaves[i].Size = Vector3.new(0.5, 0.9, 1.6) * math.max(0.4, st.sc)
-				leaves[i].CFrame = CFrame.lookAt(ctr + off * r, ctr + off * r + tang)
+				local a = (i - 1) / NL * math.pi * 2
+				local off = Vector3.new(math.cos(a), 0, math.sin(a)) * 0.6
+				leaves[i].CFrame = CFrame.lookAt(cp + off, cp + off + Vector3.new(-math.sin(a), 0, math.cos(a)))
 			end
-			bow.CFrame = CFrame.lookAt(ctr - st.dir * math.cos(st.roll) * r - UP * math.sin(st.roll) * r, ctr)
 			return u.alive
 		end, L)
-		S.anim(0.3, function(a)
-			st.sc = 0.3 + 0.7 * S.ease.back(a)
-		end)
-		S.say(G.pos(u) + UP * 4, "GIRO D'ONORE!", cG, 0.8)
-		local R0 = 7
-		local start = st.pos
-		local a0 = math.atan2((start - P).Z, (start - P).X)
-		local trail = 0
-		S.warn(P, 4.5, 1.6, c)
-		S.anim(1.2, function(a)
-			local ang = a0 + a * math.pi * 2
-			local R = R0 - 1 * a
-			local tgt = P + Vector3.new(math.cos(ang), 0, math.sin(ang)) * R
-			if a < 0.2 then
-				tgt = start:Lerp(tgt, a / 0.2)
-			end
-			local dv = G.flatDir(st.pos, tgt)
-			if dv.Magnitude > 0.1 then
-				st.dir = dv
-			end
-			st.pos = tgt
-			if a * 8 > trail and trail < 8 then
-				trail = trail + 1
-				S.part({ shape = "Ball", size = Vector3.new(0.9, 0.2, 1.4), cf = S.face(tgt + UP * 0.1, st.dir), color = cL, neon = true, life = 1.4 })
-			end
+		S.fx("uproot", { pos = O, r = 2 })
+		S.anim(0.4, function(a)
+			st.h = S.ease.out(a)
+			st.crown = a
 		end)
 		S.seq({
-			{ 0.7, function()
-				S.show("confetti", P + UP * 6, { c = cL, c2 = cG, n = 6 })
-			end },
-			{ 1.2, function()
-				local out = G.flatDir(P, st.pos)
-				if out.Magnitude < 0.1 then
-					out = -d
-				end
-				st.out = out
-				S.warn(P, 3.5, 0.7, c)
-				local from = st.pos
-				local back = P + out * 10
+			{ 0.45, function()
+				S.say(head, "CRIIIC...", MARBLE, 0.6)
+				-- si gira a scatti, come una statua che non e' abituata a muoversi
 				S.anim(0.4, function(a)
-					st.pos = from:Lerp(back, S.ease.out(a))
-					st.dir = -out
+					st.yaw = math.pi * (1 - math.floor(a * 4 + 0.5) / 4)
 				end)
 			end },
-			{ 1.65, function()
-				if not u.alive then
+			{ 0.9, function()
+				if not (u.alive and e and e.alive ~= false) then
 					return
 				end
-				local from = st.pos
-				local to = P - st.out * 9
-				local seen = {}
-				local prev = from
-				S.show("label", P + UP * 6, { tx = "TRAGUARDO!", c = cG, size = 1.3 })
-				S.anim(0.4, function(a)
-					local p = from:Lerp(to, a)
-					st.pos = p
-					st.dir = -st.out
-					S.sweep(u, prev + UP * 2, p + UP * 2, 3, 10 * k, { knock = 30, up = 8, fx = item.fx, bag = bag }, seen)
-					prev = p
-				end)
-				st.end_ = to
-			end },
-			{ 2.2, function()
-				local E = st.end_ or st.pos
-				local pod = S.part({ size = Vector3.new(4, 2, 4), cf = CFrame.new(E + UP * -1), color = cG, mat = "Metal", life = 1.4 })
-				S.anim(0.3, function(a)
-					pod.CFrame = CFrame.new(E + UP * (-1 + 2 * S.ease.out(a)))
-					st.pos = E + UP * 2 * S.ease.out(a)
-				end)
-			end },
-			{ 2.6, function()
-				local E = st.end_ or st.pos
-				S.say(E + UP * 8, "VITTORIA!", cG, 0.8)
-				S.show("confetti", E + UP * 6, { c = cL, c2 = cD, n = 12 })
-				S.show("sparkle", E + UP * 4, { c = cG, n = 8 })
-			end },
-			{ 3.1, function()
-				for i = 1, NL do
-					S.fade(leaves[i], 0.3)
+				local P = S.ground(G.pos(e))
+				local f = G.flatDir(O, P)
+				if f.Magnitude > 0.1 then
+					st.face = f
 				end
-				S.fade(bow, 0.3)
+				st.P = P
+				st.yaw = 0
+				local mid = (O + P) / 2 + UP * 0.08
+				local len = (P - O).Magnitude
+				S.part({ size = Vector3.new(1.2, 0.1, len), cf = CFrame.lookAt(mid, P + UP * 0.08), color = c, neon = true, transp = 0.5, life = 1.2 })
+				S.warn(P, 3.4, 0.9, c)
+				S.anim(0.35, function(a)
+					st.arm = 0.2 + 1.3 * S.ease.out(a)
+				end)
+			end },
+			{ 1.25, function()
+				S.anim(0.5, function(a)
+					st.yaw = -a * math.pi * 2
+				end)
+			end },
+			{ 1.8, function()
+				if not (u.alive and st.P) then
+					return
+				end
+				st.thrown = true
+				st.arm = -0.9
+				local P = st.P
+				local from = disc.Position
+				local to = P + st.face * 6 + UP * 1.5
+				local seen, last = {}, from
+				S.say(head, "OPLA'!", cG, 0.5)
+				S.anim(0.35, function(a)
+					local p = from:Lerp(to, a)
+					disc.CFrame = CFrame.new(p) * CFrame.Angles(0, a * 20, math.pi / 2)
+					S.sweep(u, last, p, 2.6, 11 * k, { knock = 28, up = 8, fx = item.fx, bag = bag }, seen)
+					last = p
+				end, function()
+					S.fx("thud", { pos = S.ground(to), r = 2 })
+					S.fade(disc, 0.4)
+				end)
+			end },
+			{ 2.35, function()
+				S.show("label", head.Position + UP * 2.5, { tx = "CAPOLAVORO!", c = cG, size = 1.2 })
+				S.show("confetti", head.Position + UP * 2, { c = cL, c2 = cG, n = 10 })
+			end },
+			{ 2.9, function()
+				S.anim(0.4, function(a)
+					st.h = 1 - a
+				end)
+				for i = 1, NL do
+					S.fade(leaves[i], 0.4)
+				end
 			end },
 		})
 	end

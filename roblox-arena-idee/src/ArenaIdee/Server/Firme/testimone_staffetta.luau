@@ -1,12 +1,11 @@
 -- TESTIMONE DELLA STAFFETTA (stella M, throw): il testimone che vola e ti torna in mano resta. In piu'
 -- attorno al nemico spuntano tre manone coi guanti da corsa: "PRONTI... VIA!". Il testimone se lo
 -- passano di mano in mano a tutta birra, e ogni passaggio taglia proprio in mezzo, dove sta lui ("PASSA!",
--- "PRESO!"). Poi "ULTIMO GIRO!": davanti al nemico si tende il nastro del traguardo, il testimone sale
--- girando e piomba giu' su di lui: "TRAGUARDO!", il nastro si strappa e partono i coriandoli.
+-- "PRESO!"). All'ultimo cambio il guanto che deve ricevere non aspetta: "FALSA PARTENZA!", scatta e frena
+-- proprio addosso al nemico. Quello col testimone gli corre dietro, "ASPETTAAA!", e lo tampona: "BONK!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local GLOVE = Color3.fromRGB(250, 250, 250)
-	local TAPE = Color3.fromRGB(255, 255, 255)
 	local CALLS = { "PASSA!", "PRESO!", "VAI!" }
 
 	return {
@@ -101,36 +100,62 @@ return function(G, S)
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.say(P + UP * 9, "ULTIMO GIRO!", c1, 0.7)
-						S.warn(P, 3.6, 0.75, c)
-						-- il nastro del traguardo davanti al nemico
-						local fp = P - d * 1.2
-						local postA = S.part({ size = Vector3.new(0.4, 4, 0.4), color = c2, life = 1.6, cf = CFrame.new(fp + side * 4 + UP * 2) })
-						local postB = S.part({ size = Vector3.new(0.4, 4, 0.4), color = c2, life = 1.6, cf = CFrame.new(fp - side * 4 + UP * 2) })
-						local tape = S.part({ size = Vector3.new(8, 0.35, 0.1), color = TAPE, neon = true, life = 1.6 })
-						tape.CFrame = CFrame.lookAt(fp + UP * 3, fp + UP * 3 + d)
-						local from = bs.pos
-						S.anim(0.5, function(a)
-							bs.pos = from:Lerp(P + UP * 9, S.ease.out(a))
-						end)
-						G.after(0.75, function()
+						-- ULTIMO CAMBIO: il guanto 2 non aspetta e parte prima del passaggio
+						local giver, taker = hands[1], hands[2]
+						local function place(h, pos, look)
+							if h.g.Parent then
+								h.g.CFrame = CFrame.new(pos)
+								h.cuff.CFrame = CFrame.lookAt(pos, look) * CFrame.new(0, 0, 1) * CFrame.Angles(0, math.pi / 2, 0)
+							end
+						end
+						local stop = P + UP * 3
+						S.say(giver.g, "ULTIMO CAMBIO...", c1, 0.6)
+						S.warn(P, 3.2, 0.85, c)
+						G.after(0.15, function()
+							S.show("label", taker.at + UP * 3, { tx = "FALSA PARTENZA!", c = c2, size = 1 })
+							local back = taker.at - (P + UP * 3.2 - taker.at).Unit * 2
+							S.anim(0.35, function(a)
+								-- un passo indietro di slancio, poi scatta e frena proprio sul nemico
+								local q = (a < 0.3) and taker.at:Lerp(back, a / 0.3) or back:Lerp(stop, S.ease.out((a - 0.3) / 0.7))
+								place(taker, q, q + (stop - taker.at))
+							end, function()
+								if not (S.alive(rec) and u.alive) then
+									return
+								end
+								S.show("label", P + UP * 6, { tx = "SKRRR!", c = c1, size = 0.9 })
+								S.fx("poof", { c = c2, pos = P + UP * 0.5, r = 2 })
+								S.hit(u, P, 3.2, 3 * k, { knock = 4, fx = item.fx, bag = rec })
+							end)
+						end, "staffetta falsa")
+						G.after(0.45, function()
 							if not (S.alive(rec) and u.alive) then
 								return
 							end
-							S.anim(0.15, function(a)
-								bs.pos = (P + UP * 9):Lerp(P + UP * 1, a)
+							S.say(giver.g, "ASPETTAAA!", c1, 0.5)
+							local from = giver.at
+							local behind = stop - (stop - from).Unit * 1.4
+							S.anim(0.4, function(a)
+								local q = from:Lerp(behind, a * a)
+								place(giver, q, stop)
+								bs.pos = q + UP * 0.8
+							end, function()
+								if not (S.alive(rec) and u.alive) then
+									return
+								end
+								-- tamponamento sul nemico
+								S.show("label", P + UP * 7, { tx = "BONK!", c = c1, size = 1.4 })
+								S.show("sparkle", P + UP * 4, { c = c2, n = 8 })
+								S.fx("thud", { pos = P, r = 3.6 })
+								S.hit(u, P, 3.6, 8 * k, { knock = 20, up = 8, stun = 0.4, fx = item.fx, bag = rec })
+								S.fly(taker.g, taker.g.Position, S.ground(P + (stop - from).Unit * 5) + UP, 0.4, 3, nil, 2)
+								local top = P + UP * 9
+								S.anim(0.6, function(a)
+									bs.pos = (P + UP * 3.8):Lerp(top, S.ease.out(a))
+								end)
 							end)
-							S.show("label", P + UP * 8, { tx = "TRAGUARDO!", c = c1, size = 1.4 })
-							S.show("confetti", P + UP * 4, { c = c1, c2 = c2, n = 16 })
-							S.fx("thud", { pos = P, r = 3.6 })
-							S.hit(u, P, 3.6, 8 * k, { knock = 20, up = 8, fx = item.fx, bag = rec })
-							S.fly(tape, tape.Position, fp + d * 3 + side * 3, 0.4, 2, nil, 1)
-							S.fade(tape, 0.5)
-							S.fade(postA, 0.5)
-							S.fade(postB, 0.5)
-						end, "staffetta traguardo")
+						end, "staffetta tamponamento")
 					end },
-					{ 3.1, function()
+					{ 3.3, function()
 						for i = 1, 3 do
 							S.fade(hands[i].g, 0.3)
 							S.fade(hands[i].cuff, 0.3)

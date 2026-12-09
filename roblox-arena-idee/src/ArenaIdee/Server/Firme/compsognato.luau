@@ -1,16 +1,17 @@
--- COMPSOGNATO (stella I, summon): i sei dinosaurini mordicchiano le caviglie come sempre. Ogni tanto uno
--- fischia "PIII!" e attorno al nemico spuntano tre ciuffi di FELCI preistoriche: i compagni ci si tuffano
--- dentro e spariscono. Poi una felce alla volta fruscia, "FRUSC...", e da li' salta fuori un dinosaurino
--- che gli passa sopra di corsa col morso: "BU!". Alla fine frusciano tutte insieme: "SORPRESA!", e
--- saltano fuori tutti, dritti su di lui.
+-- COMPSOGNATO (stella I, summon): i sei dinosaurini mordicchiano le caviglie come sempre. Ogni tanto pero'
+-- passa una LIBELLULA preistorica gigante e si ferma a mezz'aria proprio sopra il nemico: "BZZZ!". I
+-- dinosaurini impazziscono, "CIP! CIP!", le saltellano sotto e provano ad acchiapparla (il cerchio e'
+-- l'avviso)... poi si tuffano tutti insieme: "MUCCHIO!", e finiscono tutti addosso al nemico. La libellula,
+-- intanto, se ne vola via tranquilla: "MANCATA!". Il mucchio scoppia e i dinosaurini rimbalzano via.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
-	local FERN = Color3.fromRGB(60, 140, 60)
-	local FERN2 = Color3.fromRGB(110, 180, 70)
+	local BODY = Color3.fromRGB(40, 150, 170)
+	local WING = Color3.fromRGB(200, 240, 255)
+	local EYE = Color3.fromRGB(60, 200, 90)
 
-	local function ambush(me, t, rec)
+	local function chase(me, t, rec)
 		local model = me.model
-		if rec.felci or not (model and model.Parent and t and t.alive and S.alive(rec)) then
+		if rec.libellula or not (model and model.Parent and t and t.alive and S.alive(rec)) then
 			return false
 		end
 		local item = rec.item
@@ -18,131 +19,153 @@ return function(G, S)
 		local c = G.fxColor(item.fx, item.colors[2] or Color3.fromRGB(240, 220, 60))
 		local team = { me }
 		for _, o in ipairs(rec.units) do
-			if o ~= me and o.alive and o.model and o.model.Parent and #team < 3 then
+			if o ~= me and o.alive and o.model and o.model.Parent and #team < 4 then
 				team[#team + 1] = o
 			end
 		end
-		rec.felci = true
+		rec.libellula = true
 		local n = #team
 		local P = S.ground(G.pos(t))
-		local a0 = math.random() * math.pi * 2
-		local spots, ferns = {}, {}
-		for i = 1, 3 do
-			local a = a0 + (i - 1) * math.pi * 2 / 3
-			spots[i] = S.ground(P + Vector3.new(math.cos(a), 0, math.sin(a)) * 6)
-			ferns[i] = {
-				S.part({ shape = "Ball", size = Vector3.new(0.3, 0.3, 0.3), color = FERN, mat = "Grass", life = 3.6 }),
-				S.part({ size = Vector3.new(0.2, 0.2, 0.2), color = FERN2, mat = "Grass", life = 3.6 }),
-			}
+		local L = 3.4
+		-- la libellula: corpo lungo, testa con gli occhioni, quattro ali che vibrano
+		local body = S.part({ shape = "Cylinder", size = Vector3.new(3.2, 0.45, 0.45), color = BODY, neon = true, life = L })
+		local head = S.part({ shape = "Ball", size = Vector3.new(0.9, 0.8, 0.9), color = EYE, life = L })
+		local wings = {}
+		for i = 1, 4 do
+			wings[i] = S.part({ size = Vector3.new(2.4, 0.06, 0.6), color = WING, transp = 0.45, life = L })
 		end
-		local st = { g = 0, rustle = {} }
+		local st = { pos = G.pos(me) + UP * 6, face = Vector3.new(1, 0, 0) }
 		S.loop(function(dt, tt)
-			if not ferns[1][1].Parent then
+			if not body.Parent then
 				return false
 			end
-			for i = 1, 3 do
-				local r = st.rustle[i] and math.sin(tt * 40) * 0.25 or 0
-				local q = spots[i]
-				ferns[i][1].Size = Vector3.new(3.4, 2.4, 3.4) * math.max(0.1, st.g)
-				ferns[i][1].CFrame = CFrame.new(q + UP * 1.1 * st.g) * CFrame.Angles(r, 0, r)
-				ferns[i][2].Size = Vector3.new(0.4, 3.6, 1.6) * math.max(0.1, st.g)
-				ferns[i][2].CFrame = CFrame.new(q + UP * 1.6 * st.g) * CFrame.Angles(0.3 + r, i, -r)
+			local f = st.face
+			local cf = CFrame.lookAt(st.pos, st.pos + f) * CFrame.new(0, math.sin(tt * 6) * 0.2, 0)
+			body.CFrame = cf * CFrame.new(0, 0, 0.9) * CFrame.Angles(0, math.pi / 2, 0)
+			head.CFrame = cf * CFrame.new(0, 0, -0.9)
+			for i = 1, 4 do
+				local s = (i % 2 == 0) and 1 or -1
+				local zz = (i <= 2) and -0.4 or 0.2
+				local fl = math.sin(tt * 60 + i) * 0.5
+				wings[i].CFrame = cf * CFrame.new(s * 1.1, 0.25, zz) * CFrame.Angles(0, 0, s * fl)
 			end
 			return S.alive(rec)
-		end, 3.6)
-		S.say(model, "PIII!", c, 0.5)
-		S.anim(0.3, function(a)
-			st.g = S.ease.back(a)
+		end, L)
+		-- arriva a zig zag e si ferma sopra il nemico
+		local from = st.pos
+		local hover = P + UP * 5
+		S.anim(0.6, function(a)
+			local p = from:Lerp(hover, a) + Vector3.new(math.sin(a * 18) * 1.5 * (1 - a), 0, 0)
+			local mv = G.flatDir(st.pos, p)
+			if mv.Magnitude > 0.1 then
+				st.face = mv
+			end
+			st.pos = p
 		end)
-		-- tutti si tuffano nelle felci
+		S.show("label", P + UP * 8, { tx = "BZZZ!", c = BODY, size = 0.9 })
+		-- i dinosaurini corrono sotto e saltellano in cerchio
+		local spots = {}
 		for i = 1, n do
 			local d = team[i]
-			S.hold(d, 3.6)
-			local from = S.ground(G.pos(d))
-			S.anim(0.4, function(a)
+			S.hold(d, L)
+			local a = (i - 1) * math.pi * 2 / n
+			spots[i] = S.ground(P + Vector3.new(math.cos(a), 0, math.sin(a)) * 4.5)
+			local p0 = S.ground(G.pos(d))
+			S.anim(0.45, function(x)
 				if d.alive then
-					d.pos = S.ground(from:Lerp(spots[i], a))
-					d.hover = 3 * math.sin(a * math.pi) - 2.5 * a * a
+					d.pos = S.ground(p0:Lerp(spots[i], x))
+					d.facing = G.flatDir(p0, P)
 				end
 			end)
 		end
-		local function leap(d, from, to, dur, done)
-			S.anim(dur, function(a)
-				if d.alive then
-					d.pos = S.ground(from:Lerp(to, a))
-					d.hover = 3.5 * math.sin(a * math.pi)
-					d.facing = G.flatDir(from, to)
-				end
-			end, done)
-		end
-		-- una felce alla volta
-		for i = 1, n do
-			local T = 0.75 + (i - 1) * 0.6
-			G.after(T, function()
-				if not S.alive(rec) then
-					return
-				end
-				st.rustle[i] = true
-				S.show("label", spots[i] + UP * 4, { tx = "FRUSC...", c = FERN2, size = 0.6 })
-				if t.alive then
-					P = S.ground(G.pos(t))
-				end
-				S.warn(P, 3, 0.55, c)
-			end, "compsognato fruscio")
-			G.after(T + 0.55, function()
-				st.rustle[i] = nil
+		S.say(model, "CIP! CIP!", c, 0.6)
+		S.anim(1.0, function(x)
+			for i = 1, n do
 				local d = team[i]
-				if not (d.alive and S.alive(rec)) then
-					return
+				if d.alive then
+					d.hover = math.abs(math.sin(x * math.pi * 3 + i)) * 2.2
+					d.facing = G.flatDir(spots[i], P)
 				end
-				local to = S.ground(P + (P - spots[i]))
-				leap(d, spots[i], to, 0.35)
-				G.after(0.17, function()
-					if d.alive and S.alive(rec) then
-						S.show("label", P + UP * 4, { tx = "BU!", c = c, size = 0.9 })
-						S.hit(d, P, 3, 3 * k, { knock = 10, stun = 0.25, fx = item.fx, bag = rec })
-					end
-				end, "compsognato morso")
-				spots[i] = to
-			end, "compsognato salto")
-		end
-		-- gran finale: tutti insieme
-		local TF = 0.75 + n * 0.6
-		G.after(TF, function()
+			end
+		end)
+		G.after(1.0, function()
 			if not S.alive(rec) then
 				return
 			end
 			if t.alive then
 				P = S.ground(G.pos(t))
 			end
-			S.say(P + UP * 6, "SORPRESA!", c, 0.7)
-			S.warn(P, 3.5, 0.6, c)
-		end, "compsognato sorpresa")
-		G.after(TF + 0.6, function()
+			S.say(P + UP * 7, "PRESA?", c, 0.6)
+			S.warn(P, 3.4, 0.7, c)
+		end, "compsognato mira")
+		G.after(1.7, function()
+			if not S.alive(rec) then
+				return
+			end
+			-- tutti in tuffo sul nemico, la libellula schizza via
 			for i = 1, n do
 				local d = team[i]
-				if d.alive and S.alive(rec) then
-					leap(d, S.ground(G.pos(d)), P, 0.25)
+				if d.alive then
+					local p0 = S.ground(G.pos(d))
+					local to = P + Vector3.new(math.cos(i * 2), 0, math.sin(i * 2)) * 0.8
+					S.anim(0.25, function(x)
+						if d.alive then
+							d.pos = S.ground(p0:Lerp(to, x))
+							d.hover = 3 * math.sin(x * math.pi) + x * (i - 1) * 0.6
+						end
+					end)
 				end
 			end
+			local f0 = st.pos
+			S.anim(0.8, function(x)
+				st.pos = f0 + UP * (x * 10) + st.face * (x * 6)
+			end)
+			S.say(st.pos + UP, "MANCATA!", BODY, 0.6)
 			G.after(0.25, function()
 				if not S.alive(rec) then
 					return
 				end
-				S.show("label", P + UP * 5, { tx = "GNAM GNAM!", c = c, size = 1.2 })
-				S.show("smoke", P, { c = FERN2, n = 3 })
-				S.hit(me.alive and me or team[n], P, 3.5, 5 * k, { knock = 14, up = 10, fx = item.fx, bag = rec })
-				for i = 1, n do
-					S.release(team[i])
-					team[i].hover = 0
+				S.show("label", P + UP * 6, { tx = "MUCCHIO!", c = c, size = 1.3 })
+				S.show("smoke", P, { c = Color3.fromRGB(200, 190, 150), n = 3 })
+				S.hit(me.alive and me or team[n], P, 3.4, 6 * k, { knock = 4, stun = 0.6, fx = item.fx, bag = rec })
+				S.warn(P, 4, 0.55, c)
+			end, "compsognato mucchio")
+		end, "compsognato tuffo")
+		G.after(2.5, function()
+			if not S.alive(rec) then
+				return
+			end
+			S.show("label", P + UP * 5, { tx = "BOING!", c = c, size = 1 })
+			S.hit(me.alive and me or team[n], P, 4, 4 * k, { knock = 16, up = 8, fx = item.fx, bag = rec })
+			for i = 1, n do
+				local d = team[i]
+				if d.alive then
+					local p0 = S.ground(G.pos(d))
+					local a = (i - 1) * math.pi * 2 / n
+					local to = S.ground(P + Vector3.new(math.cos(a), 0, math.sin(a)) * 6)
+					S.anim(0.35, function(x)
+						if d.alive then
+							d.pos = S.ground(p0:Lerp(to, x))
+							d.hover = 3 * math.sin(x * math.pi)
+						end
+					end, function()
+						S.release(d)
+						d.hover = 0
+					end)
 				end
-				S.anim(0.3, function(a)
-					st.g = 1 - a
-				end)
-			end, "compsognato finale")
-		end, "compsognato tutti")
-		G.after(TF + 1.6, function()
-			rec.felci = nil
+			end
+			S.fade(body, 0.4)
+			S.fade(head, 0.4)
+			for i = 1, 4 do
+				S.fade(wings[i], 0.4)
+			end
+		end, "compsognato boing")
+		G.after(3.6, function()
+			rec.libellula = nil
+			for i = 1, n do
+				S.release(team[i])
+				team[i].hover = 0
+			end
 		end, "compsognato fine")
 		return true
 	end
@@ -156,7 +179,7 @@ return function(G, S)
 				pause = 3.6,
 				next = G.now() + 0.3 + (rec.compyN - 1) * 0.1,
 				fn = function(me, t)
-					return ambush(me, t, rec)
+					return chase(me, t, rec)
 				end,
 			}
 		end,

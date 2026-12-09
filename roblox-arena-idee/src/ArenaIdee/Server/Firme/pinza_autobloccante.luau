@@ -1,133 +1,120 @@
 -- PINZA AUTOBLOCCANTE (stella Q, summon): la pinza corre da sola e si aggancia come sempre. Ogni tanto
--- pero' davanti a lei compare un BARATTOLONE di marmellata col coperchio a quadretti che non si apre mai.
--- La pinza ci si blocca sopra e gira: "CRIC... CRIC... NON SI APRE!" (sotto il nemico si accende il cerchio).
--- All'ultimo scatto, "STAP!", il coperchio salta via e vola girando come un disco dritto sul nemico, "TONK!";
--- poi il barattolo si rovescia e gli spedisce addosso una cucchiaiata di marmellata appiccicosa: "SPLOT!".
+-- pero' spunta un RUBINETTO con un tubo da giardino che arriva fino ai piedi del nemico. La pinza ci salta
+-- sopra e lo strozza, "CLAC! CHIUSO!": dietro di lei il tubo si gonfia come un pallone, sempre di piu',
+-- mentre dalla lancia davanti al nemico esce solo un "plic..." e lui la guarda: "?" (il cerchio avvisa).
+-- Poi la pinza fa scattare la levetta, "TLIC!", e tutta l'acqua trattenuta esce in un colpo: "SPLAAASH!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
-	local BLUE = Color3.fromRGB(40, 90, 200)
-	local JAM = Color3.fromRGB(190, 40, 70)
-	local GLASS = Color3.fromRGB(220, 235, 245)
-	local LID = Color3.fromRGB(230, 60, 60)
-	local ROT = CFrame.Angles(0, 0, math.pi / 2)
+	local HOSE = Color3.fromRGB(60, 170, 70)
+	local BRASS = Color3.fromRGB(215, 175, 70)
+	local TAPC = Color3.fromRGB(220, 50, 50)
+	local WATER = Color3.fromRGB(110, 190, 255)
+	local ROT = CFrame.Angles(0, math.pi / 2, 0)
+	local N = 7
 
-	local function jar(me, t, rec)
+	local function tube(a, b, color, th, life)
+		local len = (b - a).Magnitude
+		return S.part({ shape = "Cylinder", size = Vector3.new(len + 0.2, th, th), color = color, life = life, cf = CFrame.lookAt((a + b) / 2, b) * ROT })
+	end
+
+	local function hose(me, t, rec)
 		local model = me.model
 		if not (model and model.Parent and t and t.alive and S.alive(rec)) then
 			return false
 		end
 		local item = rec.item
 		local k = S.mul(item)
-		local cB = item.colors[1] or BLUE
-		local c = G.fxColor(item.fx, cB)
-		S.hold(me, 2.4)
+		local cB = item.colors[1] or Color3.fromRGB(40, 90, 200)
+		local c = G.fxColor(item.fx, WATER)
+		S.hold(me, 2.6)
 		local M = G.pos(me)
-		local d = G.flatDir(M, G.pos(t))
+		local T = S.ground(G.pos(t))
+		local d = G.flatDir(M, T)
 		if d.Magnitude < 0.1 then
 			d = Vector3.new(0, 0, -1)
 		end
-		local J = S.ground(M + d * 3)
-		local L = 3.2
-		local glass = S.part({ shape = "Cylinder", size = Vector3.new(3.2, 2.6, 2.6), color = GLASS, mat = "Glass", transp = 0.45, life = L })
-		local jam = S.part({ shape = "Cylinder", size = Vector3.new(2.4, 2.3, 2.3), color = JAM, life = L })
-		local lid = S.part({ shape = "Cylinder", size = Vector3.new(0.6, 2.9, 2.9), color = LID, life = L })
-		local band = S.part({ shape = "Cylinder", size = Vector3.new(0.65, 1.6, 1.6), color = Color3.new(1, 1, 1), life = L })
-		-- st.tw = giro del coperchio, st.tip = barattolo rovesciato, st.lp = coperchio in volo
-		local st = { tw = 0, tip = 0, lp = nil, spin = 0, y = -3.4 }
-		S.loop(function(dt)
-			if not glass.Parent then
+		local side = Vector3.new(-d.Z, 0, d.X)
+		local L = 2.8
+		local TAP = S.ground(M - d * 2.5 + side * 1.8)
+		local C = S.ground(M + d * 1.2) + UP * 0.35
+		local NZ = S.ground(T - d * 2.4) + UP * 0.35
+		-- il rubinetto: palo e manopola rossa
+		S.part({ size = Vector3.new(0.4, 2.2, 0.4), color = Color3.fromRGB(150, 150, 160), life = L, cf = CFrame.new(TAP + UP * 1.1) })
+		local knob = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 1.2, 1.2), color = TAPC, life = L })
+		-- il tubo: dal rubinetto alla pinza, poi a serpentina fino alla lancia
+		local pts = { TAP + UP * 0.35, C }
+		for i = 1, N - 1 do
+			local f = i / (N - 1)
+			pts[#pts + 1] = C:Lerp(NZ, f) + side * (math.sin(f * math.pi * 2) * 0.8 * (1 - f))
+		end
+		for i = 1, #pts - 1 do
+			tube(pts[i], pts[i + 1], HOSE, 0.6, L)
+		end
+		tube(NZ - d * 0.2, NZ + d * 0.9, BRASS, 0.8, L)
+		local bulge = S.part({ shape = "Ball", size = Vector3.new(0.7, 0.7, 0.7), color = HOSE, life = L })
+		local BP = (TAP + C) / 2 + UP * 0.35
+		local st = { tw = 0, b = 0.7 }
+		S.loop(function(dt, tt)
+			if not bulge.Parent then
 				return false
 			end
-			local base = S.face(J + UP * st.y, d) * CFrame.new(0, 0, 0) * CFrame.Angles(-st.tip, 0, 0)
-			glass.CFrame = base * CFrame.new(0, 1.6, 0) * ROT
-			jam.CFrame = base * CFrame.new(0, 1.3, 0) * ROT
-			local lcf
-			if st.lp then
-				st.spin = st.spin + dt * 25
-				lcf = CFrame.new(st.lp) * CFrame.Angles(0, st.spin, 0) * ROT
-			else
-				lcf = base * CFrame.new(0, 3.4, 0) * CFrame.Angles(0, st.tw, 0) * ROT
-			end
-			lid.CFrame = lcf
-			band.CFrame = lcf
+			knob.CFrame = CFrame.new(TAP + UP * 2.3) * CFrame.Angles(0, st.tw, 0) * CFrame.Angles(0, 0, math.pi / 2)
+			local w = 1 + math.sin(tt * 25) * 0.04 * st.b
+			bulge.Size = Vector3.new(st.b * 1.2 * w, st.b / w, st.b * w)
+			bulge.CFrame = CFrame.lookAt(BP + UP * (st.b * 0.35), BP + UP * (st.b * 0.35) + (C - TAP))
 			return true
 		end, L)
 		S.anim(0.3, function(a)
-			st.y = -3.4 * (1 - S.ease.back(a))
+			st.tw = a * math.pi * 2
 		end)
-		S.say(J + UP * 5, "MARMELLATA!", JAM, 0.5)
-		local clicks = { { 0.35, "CRIC..." }, { 0.65, "CRIC..." }, { 0.95, "NON SI APRE!" } }
-		for i = 1, 3 do
-			S.seq({ { clicks[i][1], function()
-				local t0 = st.tw
-				S.anim(0.15, function(a)
-					st.tw = t0 + 0.5 * a
-				end)
-				S.show("label", J + UP * (5 + i * 0.4), { tx = clicks[i][2], c = cB, size = 0.6 + i * 0.12 })
-			end } })
-		end
-		local P
+		S.say(TAP + UP * 4, "ACQUA!", WATER, 0.5)
 		S.seq({
-			{ 0.85, function()
+			{ 0.35, function()
+				if not (me.alive and S.alive(rec)) then
+					return
+				end
+				-- la pinza strozza il tubo
+				me.facing = side
+				S.show("label", C + UP * 4, { tx = "CLAC! CHIUSO!", c = cB, size = 0.9 })
+				S.fx("thud", { pos = C, r = 1.5 })
+				S.anim(1.25, function(a)
+					st.b = 0.7 + 2.8 * a * a
+				end)
+			end },
+			{ 0.75, function()
+				S.show("label", BP + UP * 4, { tx = "GNNNN...", c = HOSE, size = 0.7 })
+				local drip = S.part({ shape = "Ball", size = Vector3.new(0.35, 0.5, 0.35), color = WATER, life = 0.5 })
+				S.fly(drip, NZ + d * 1, NZ + d * 1.3 - UP * 0.35, 0.35, 0, function()
+					S.remove(drip)
+				end)
+				S.show("label", NZ + UP * 2.5, { tx = "plic...", c = WATER, size = 0.6 })
+			end },
+			{ 1.05, function()
 				if not (t.alive and S.alive(rec)) then
 					return
 				end
-				P = S.ground(G.pos(t))
-				S.warn(P, 3, 0.75, c)
+				S.show("glyphs", T + UP * 5, { tx = "?", c = Color3.new(1, 1, 1), n = 2, mode = "rise" })
+				S.warn(T, 3.6, 0.85, c)
 			end },
-			{ 1.3, function()
-				if not (P and S.alive(rec)) then
+			{ 1.9, function()
+				if not (me.alive and S.alive(rec)) then
 					return
 				end
-				S.say(model, "STAP!", cB, 0.4)
-				local from = J + UP * 3.4
-				st.lp = from
-				S.anim(0.3, function(a)
-					st.lp = from:Lerp(P + UP * 1.6, a) + UP * 1.5 * math.sin(a * math.pi)
+				-- la levetta scatta: tutta l'acqua esce in un colpo
+				S.say(model, "TLIC!", cB, 0.4)
+				local b0 = st.b
+				S.anim(0.15, function(a)
+					st.b = b0 + (0.7 - b0) * a
 				end)
+				local ja, jb = NZ + d * 0.9, T + d * 4 + UP * 0.8
+				local jet = S.part({ shape = "Cylinder", size = Vector3.new((jb - ja).Magnitude, 1.6, 1.6), color = WATER, neon = true, transp = 0.3, life = 0.5, cf = CFrame.lookAt((ja + jb) / 2, jb) * ROT })
+				S.fade(jet, 0.45)
+				S.show("label", T + UP * 6, { tx = "SPLAAASH!", c = WATER, size = 1.4 })
+				S.show("props", T + UP * 1.5, { mode = "ball", c = WATER, c2 = Color3.new(1, 1, 1), n = 10, size = 0.4 })
+				S.hit(me, T, 3.6, 9 * k, { knock = 26, up = 6, fx = item.fx, bag = rec })
 			end },
-			{ 1.6, function()
-				if not (P and S.alive(rec)) then
-					return
-				end
-				S.show("label", P + UP * 5, { tx = "TONK!", c = LID, size = 1.1 })
-				S.hit(me, P, 3, 6 * k, { knock = 14, stun = 0.4, fx = item.fx, bag = rec })
-				local l0 = st.lp
-				S.anim(0.5, function(a)
-					st.lp = l0 + d * 6 * a + UP * 4 * math.sin(a * math.pi)
-				end, function()
-					S.fade(lid, 0.2)
-					S.fade(band, 0.2)
-				end)
-				S.warn(P, 3.5, 0.65, JAM)
-				S.anim(0.3, function(a)
-					st.tip = 1.1 * S.ease.out(a)
-				end)
-			end },
-			{ 1.85, function()
-				if not (P and S.alive(rec)) then
-					return
-				end
-				local blob = S.part({ shape = "Ball", size = Vector3.new(1.8, 1.8, 1.8), color = JAM, life = 0.6 })
-				S.fly(blob, J + UP * 3, P + UP * 1, 0.4, 5, function()
-					S.remove(blob)
-				end)
-			end },
-			{ 2.25, function()
-				if not (P and S.alive(rec)) then
-					return
-				end
-				S.show("label", P + UP * 6, { tx = "SPLOT!", c = JAM, size = 1.3 })
-				local puddle = S.part({ shape = "Cylinder", size = Vector3.new(0.1, 5, 5), cf = CFrame.new(P + UP * 0.08) * ROT, color = JAM, transp = 0.2, life = 1.8 })
-				S.fade(puddle, 1.8)
-				local _, list = S.hit(me, P, 3.5, 5 * k, { knock = 4, slow = 2, fx = item.fx, bag = rec })
-				for i = 1, #(list or {}) do
-					S.status(list[i].u, "glue", 1.2)
-				end
-			end },
-			{ 2.7, function()
-				S.fade(glass, 0.4)
-				S.fade(jam, 0.4)
+			{ 2.35, function()
+				S.fade(bulge, 0.3)
 			end },
 		})
 		return true
@@ -138,9 +125,9 @@ return function(G, S)
 			u.special = {
 				every = 7,
 				range = 26,
-				pause = 2.4,
+				pause = 2.6,
 				fn = function(me, t)
-					return jar(me, t, rec)
+					return hose(me, t, rec)
 				end,
 			}
 		end,

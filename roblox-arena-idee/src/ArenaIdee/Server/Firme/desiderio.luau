@@ -1,8 +1,8 @@
 -- DESIDERIO (stella R, buff): vita piena e un pizzico di forza in piu', come sempre. In piu' attorno alla
 -- tua testa girano TRE STELLINE DEI DESIDERI. La prima scoppia: "UNO: VITA!", la seconda: "DUE: FORZA!".
--- La terza vola dal nemico e per terra si disegna, tratteggiato, un gigantesco SEGNO DI SPUNTA (l'avviso):
--- il desiderio va spuntato dalla lista! La stellina corre sul tratto corto, poi sfreccia su quello lungo,
--- proprio dove sta lui, e lo lancia in aria tra i brillantini: "ESAUDITO!".
+-- E la terza? "TRE: ALTRI CENTO DESIDERI!". La stellina vola sopra il nemico e si divide in tre, "PLIN!",
+-- poi in nove, "PLIN PLIN PLIN!"... sono troppe e non stanno piu' su: "TROPPI!", e gli piovono addosso
+-- tutte insieme (il cerchio dorato avvisa).
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local GOLD = Color3.fromRGB(255, 205, 60)
@@ -18,14 +18,20 @@ return function(G, S)
 		local cG = item.colors[1] or GOLD
 		local cL = item.colors[2] or LIGHT
 		local c = G.fxColor(item.fx, cG)
-		local L = 3.2
+		local L = 3.3
 		local small = {}
 		for i = 1, 3 do
 			small[i] = S.part({ shape = "Ball", size = Vector3.new(0.9, 0.9, 0.9), color = cG, neon = true, life = L })
 		end
-		local st = { gone = 0, free = false }
+		-- le nove stelline figlie (nascoste finche' la terza non si divide)
+		local kids = {}
+		for i = 1, 9 do
+			kids[i] = S.part({ shape = "Ball", size = Vector3.new(0.8, 0.8, 0.8), color = (i % 2 == 0) and cL or cG, neon = true, transp = 1, life = L })
+		end
+		-- gone: quante stelline hanno lasciato la testa; split: 0 una, 1 tre, 2 nove; top: dove galleggiano
+		local st = { gone = 0, split = 0, top = nil, fall = 0, P = nil }
 		S.loop(function(dt, t)
-			if not small[3].Parent then
+			if not kids[1].Parent then
 				return false
 			end
 			local head = G.pos(u) + UP * 4
@@ -33,6 +39,24 @@ return function(G, S)
 				if i > st.gone and small[i].Parent then
 					local a = t * 4 + i * 2.1
 					small[i].CFrame = CFrame.new(head + Vector3.new(math.cos(a) * 2.2, 0.3 * math.sin(t * 3 + i), math.sin(a) * 2.2))
+				end
+			end
+			if st.split > 0 and st.top then
+				for i = 1, 9 do
+					local g = math.floor((i - 1) / 3)
+					local a1 = g * 2.09 + t * 1.5
+					local p
+					if st.split == 1 then
+						p = st.top + Vector3.new(math.cos(a1) * 1.6, 0, math.sin(a1) * 1.6)
+					else
+						local a2 = a1 + ((i - 1) % 3) * 2.09 + t * 3
+						p = st.top + Vector3.new(math.cos(a1) * 2.4 + math.cos(a2) * 1.1, 0.3 * math.sin(t * 6 + i), math.sin(a1) * 2.4 + math.sin(a2) * 1.1)
+					end
+					if st.fall > 0 then
+						local land = st.P + Vector3.new(p.X - st.top.X, 0, p.Z - st.top.Z) * 1.2 + UP * 0.5
+						p = p:Lerp(land, st.fall * st.fall)
+					end
+					kids[i].CFrame = CFrame.new(p)
 				end
 			end
 			return true
@@ -43,13 +67,6 @@ return function(G, S)
 			S.say(u.model, text, cG, 0.7)
 			S.show("sparkle", S.cf(small[i]).Position, { c = cL, n = 5 })
 			S.remove(small[i])
-		end
-		-- il segno di spunta: A in alto a sinistra, V in basso, B in alto a destra (il tratto lungo passa su di lui)
-		local tick = {}
-		local function stroke(p, a, b, solid)
-			local m = (a + b) / 2 + UP * 0.12
-			p.Size = Vector3.new(solid and 1.2 or 0.8, 0.15, math.max(0.2, (b - a).Magnitude))
-			p.CFrame = CFrame.lookAt(m, b + UP * 0.12)
 		end
 		S.seq({
 			{ 0.3, function()
@@ -64,60 +81,56 @@ return function(G, S)
 					return
 				end
 				st.gone = 3
-				S.say(u.model, "TRE: E ADESSO... SPUNTA!", cL, 0.9)
+				S.say(u.model, "TRE: ALTRI CENTO DESIDERI!", cL, 0.9)
 				local e = S.enemy(u, 55)
-				local P = S.ground(e and G.pos(e) or (G.pos(u) + S.dir(u, ps.aim) * 16))
-				local d = G.flatDir(G.pos(u), P)
-				if d.Magnitude < 0.1 then
-					d = S.dir(u, ps.aim)
-				end
-				local side = Vector3.new(-d.Z, 0, d.X)
-				local long = (d * 6 + side * 4).Unit
-				tick.V = S.ground(P - long * 2.5)
-				tick.A = S.ground(tick.V + d * 2.6 - side * 2.6)
-				tick.B = S.ground(P + long * 5)
-				tick.P = P
-				tick.s1 = S.part({ size = Vector3.new(0.8, 0.15, 1), color = cL, neon = true, transp = 0.6, life = 2.2 })
-				tick.s2 = S.part({ size = Vector3.new(0.8, 0.15, 1), color = cL, neon = true, transp = 0.6, life = 2.2 })
-				stroke(tick.s1, tick.A, tick.V)
-				stroke(tick.s2, tick.V, tick.B)
-				S.warn(P, 3, 1.1, c)
-				S.fly(small[3], S.cf(small[3]).Position, tick.A + UP * 0.8, 0.5, 4)
+				st.P = S.ground(e and G.pos(e) or (G.pos(u) + S.dir(u, ps.aim) * 16))
+				st.top = st.P + UP * 8
+				S.fly(small[3], S.cf(small[3]).Position, st.top, 0.45, 3)
 			end },
-			{ 1.95, function()
-				if not (tick.P and u.alive) then
+			{ 1.3, function()
+				if not (st.P and u.alive) then
 					return
 				end
-				local seen = {}
-				local prev = tick.A
-				S.anim(0.4, function(a)
-					local p
-					if a < 0.3 then
-						p = tick.A:Lerp(tick.V, a / 0.3)
-						stroke(tick.s1, tick.A, p, true)
-					else
-						p = tick.V:Lerp(tick.B, (a - 0.3) / 0.7)
-						stroke(tick.s2, tick.V, p, true)
-						S.sweep(u, prev, p, 1.6, 9 * k, { knock = 8, up = 26, fx = item.fx, bag = bag }, seen)
+				S.remove(small[3])
+				st.split = 1
+				for i = 1, 9 do
+					if i % 3 == 1 then
+						kids[i].Transparency = 0
 					end
-					tick.s1.Transparency = 0
-					if a >= 0.3 then
-						tick.s2.Transparency = 0
-					end
-					prev = p
-					if small[3].Parent then
-						small[3].CFrame = CFrame.new(p + UP * 0.8)
-					end
-				end, function()
-					S.show("label", tick.P + UP * 7, { tx = "ESAUDITO!", c = cG, size = 1.4 })
-					S.show("sparkle", tick.P + UP * 3, { c = cL, n = 12 })
-					S.remove(small[3])
+				end
+				S.show("label", st.top + UP * 2, { tx = "PLIN!", c = cG, size = 0.9 })
+				S.warn(st.P, 3.8, 1.25, c)
+			end },
+			{ 1.75, function()
+				if not st.P then
+					return
+				end
+				st.split = 2
+				for i = 1, 9 do
+					kids[i].Transparency = 0
+				end
+				S.show("label", st.top + UP * 2.5, { tx = "PLIN PLIN PLIN!", c = cL, size = 1 })
+				S.show("sparkle", st.top, { c = cL, n = 8 })
+			end },
+			{ 2.2, function()
+				if not (st.P and u.alive) then
+					return
+				end
+				S.say(st.top + UP * 1.5, "TROPPI!", cG, 0.6)
+				S.anim(0.35, function(a)
+					st.fall = a
 				end)
 			end },
-			{ 2.7, function()
-				if tick.s1 then
-					S.fade(tick.s1, 0.35)
-					S.fade(tick.s2, 0.35)
+			{ 2.55, function()
+				if not (st.P and u.alive) then
+					return
+				end
+				S.show("label", st.P + UP * 6, { tx = "PIOGGIA DI DESIDERI!", c = cG, size = 1.3 })
+				S.show("sparkle", st.P + UP * 2, { c = cL, n = 14 })
+				S.shake(st.P, 0.5)
+				S.hit(u, st.P, 3.8, 9 * k, { knock = 10, up = 16, fx = item.fx, bag = bag })
+				for i = 1, 9 do
+					S.fade(kids[i], 0.3)
 				end
 			end },
 		})

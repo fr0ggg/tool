@@ -1,13 +1,12 @@
--- TRAMONTO (stella J, movimento): sparisci nella luce del crepuscolo e ricompari piu' in la' come sempre.
--- In piu' il sole tramonta proprio alle TUE spalle: "CHE BEL TRAMONTO...". Piu' scende, piu' la tua ombra
--- si allunga per terra fino al nemico, e chi ci sta dentro rallenta: "CHE OMBRA LUNGA...". Nell'ultimo
--- istante, quando il sole sparisce, lungo l'ombra corre il lampo verde del tramonto (la striscia si
--- illumina prima): "RAGGIO VERDE!", e il nemico viene spinto via mentre spuntano le prime stelle.
+-- TRAMONTO (stella J, movimento): sparisci nella luce del crepuscolo e ricompari piu' in la' come sempre. In piu'
+-- il sole va a tramontare proprio DIETRO al nemico, in un cielo arancio e viola: "CHE BEL TRAMONTO...". Quando tocca
+-- l'orizzonte si schiaccia come una gelatina, "SQUISH!", e la sua luce morbida si spalma per terra fino sotto il
+-- nemico (il cerchio e' l'avviso). Poi affonda, "BLUB...", e l'ultimo bagliore fa un anello verde: "RAGGIO VERDE!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local SUN = Color3.fromRGB(255, 130, 40)
 	local DUSK = Color3.fromRGB(150, 80, 200)
-	local SHADOW = Color3.fromRGB(35, 25, 55)
+	local PINK = Color3.fromRGB(255, 120, 150)
 	local GREEN = Color3.fromRGB(90, 255, 140)
 
 	local function sera(ps, item)
@@ -24,62 +23,81 @@ return function(G, S)
 		local cS = item.colors[1] or SUN
 		local violet = item.colors[2] or DUSK
 		local cG = G.fxColor(item.fx, GREEN)
-		local R = 3.5 * math.clamp(item.size or 1, 0.8, 1.4)
-		local O = S.ground(G.pos(u))
+		local R = 3.2 * math.clamp(item.size or 1, 0.8, 1.4)
 		local P = S.ground(G.pos(e))
-		local d = G.flatDir(O, P)
+		local d = G.flatDir(G.pos(u), P)
 		if d.Magnitude < 0.1 then
 			d = S.dir(u)
 		end
-		local LEN = math.min(40, (P - O).Magnitude + 5)
-		local sun = S.part({ shape = "Ball", size = Vector3.new(R * 2, R * 2, R * 2), color = cS, neon = true, life = 2.4 })
-		local shade = S.part({ size = Vector3.new(2.6, 0.1, 0.1), color = SHADOW, transp = 0.25, life = 2.8 })
-		local st = { len = 0.1 }
-		S.say(u.model, "CHE BEL TRAMONTO...", cS, 0.9)
-		S.loop(function()
-			if not shade.Parent then
+		local B = P + d * 8
+		local reach = (B - P).Magnitude + 3
+		-- il cielo dietro: due fasce (rosa in basso, viola in alto)
+		local sky1 = S.part({ size = Vector3.new(28, 6, 0.2), color = PINK, transp = 0.55, life = 2.7, cf = S.face(B + d * 3 + UP * 3, -d) })
+		local sky2 = S.part({ size = Vector3.new(28, 7, 0.2), color = violet, transp = 0.55, life = 2.7, cf = S.face(B + d * 3 + UP * 9.5, -d) })
+		local sun = S.part({ shape = "Ball", size = Vector3.new(R * 2, R * 2, R * 2), color = cS, neon = true, life = 2.7 })
+		local blob = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 1, 1), color = cS, neon = true, transp = 1, life = 2.7 })
+		-- st.y: altezza del sole; st.w: larghezza della pozza di luce; st.sink: quanto e' affondato
+		local st = { y = 18, w = 0, sink = 0 }
+		S.loop(function(dt, t)
+			if not sun.Parent then
 				return false
 			end
-			shade.Size = Vector3.new(2.6, 0.1, st.len)
-			shade.CFrame = S.face(O + d * (st.len / 2) + UP * 0.06, d)
-			return true
-		end, 2.8)
-		-- il sole scende dietro di te, l'ombra si allunga verso il nemico
-		local top = O - d * 16 + UP * 18
-		S.anim(1.8, function(a)
-			if sun.Parent then
-				sun.CFrame = CFrame.new(top:Lerp(O - d * 16 + UP * (R * 0.2), S.ease.inOut(a)))
+			local s = R * 2 * (1 - st.sink)
+			sun.Size = Vector3.new(s, s, s)
+			sun.CFrame = CFrame.new(B + UP * (st.y - st.sink * R))
+			if st.w > 0 then
+				blob.Transparency = 0.15 + 0.6 * st.sink
+				blob.Size = Vector3.new(0.3, st.w, st.w)
+				blob.CFrame = CFrame.new(B + UP * 0.15) * CFrame.Angles(0, 0, math.pi / 2)
 			end
-			st.len = 0.1 + LEN * math.min(1, a * 1.6)
+			return true
+		end, 2.7)
+		S.say(u.model, "CHE BEL TRAMONTO...", cS, 0.9)
+		S.anim(0.9, function(a)
+			st.y = 18 + (R - 18) * S.ease.inOut(a)
 		end)
-		S.warn(P, 3, 0.7, violet)
+		S.warn(P, 3.5, 1, violet)
 		S.seq({
-			{ 0.75, function()
+			-- tocca l'orizzonte e si spalma fino al nemico
+			{ 0.95, function()
 				if not u.alive then
 					return
 				end
-				S.say(P + UP * 6, "CHE OMBRA LUNGA...", violet, 0.8)
-				S.line(u, O + UP, O + d * LEN + UP, 2.6, 2 * k, { knock = 0, slow = 1.8, fx = item.fx, bag = bag })
+				S.show("label", B + UP * (R * 2 + 2), { tx = "SQUISH!", c = cS, size = 1.2 })
+				S.anim(0.4, function(a)
+					st.w = R * 2 + (reach * 2 - R * 2) * S.ease.out(a)
+					st.sink = 0.45 * a
+				end)
 			end },
 			{ 1.3, function()
 				if not u.alive then
 					return
 				end
-				S.say(sun, "ULTIMO RAGGIO...", cS, 0.6)
-				S.warn(P, 4, 0.6, cG)
-				shade.Color = Color3.fromRGB(40, 110, 70)
+				S.hit(u, P, 3.5, 5 * k, { knock = 10, slow = 1.8, fx = item.fx, bag = bag })
+				S.say(P + UP * 5, "SPALMATO!", cS, 0.6)
+				S.warn(P, 4, 0.75, cG)
 			end },
-			{ 1.9, function()
+			-- affonda: BLUB... e l'ultimo bagliore verde
+			{ 1.5, function()
+				S.say(B + UP * 4, "BLUB...", violet, 0.5)
+				S.anim(0.5, function(a)
+					st.sink = 0.45 + 0.55 * a
+					st.w = reach * 2 * (1 - 0.8 * a)
+				end)
+			end },
+			{ 2.05, function()
 				if not u.alive then
 					return
 				end
 				S.remove(sun)
-				S.fx("line", { big = true, c = cG, from = O + UP * 1.5, to = O + d * LEN + UP * 1.5, w = 1.5 })
-				S.flash(P + UP * 2, cG, 6)
-				S.show("label", P + UP * 7, { tx = "RAGGIO VERDE!", c = cG, size = 1.4 })
-				S.line(u, O + UP, O + d * LEN + UP, 3.5, 9 * k, { knock = 22, up = 6, stun = 0.4, fx = item.fx, bag = bag })
+				S.flash(B + UP, cG, 6)
+				S.show("ring", B + UP * 0.5, { r = reach + 2, c = cG })
+				S.show("label", P + UP * 7, { tx = "RAGGIO VERDE!", c = cG, size = 1.3 })
+				S.hit(u, P, 4, 6 * k, { knock = 22, up = 6, stun = 0.4, fx = item.fx, bag = bag })
 				S.show("sparkle", P + UP * 8, { c = Color3.fromRGB(255, 250, 200), c2 = violet, n = 8 })
-				S.fade(shade, 0.6)
+				S.fade(blob, 0.3)
+				S.fade(sky1, 0.6)
+				S.fade(sky2, 0.6)
 			end },
 		})
 	end

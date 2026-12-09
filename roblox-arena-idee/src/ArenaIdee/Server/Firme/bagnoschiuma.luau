@@ -1,14 +1,13 @@
--- BAGNOSCHIUMA (stella J, aura): la nuvola di schiuma che rallenta resta. In piu' sul nemico cade una
--- spruzzata di bagnoschiuma ("SPLOT!") e arriva una SPAZZOLA DA SCHIENA gigante col manico lungo: lo
--- strofina avanti e indietro, "STROFINA! STROFINA!", e la schiuma cresce e lo rallenta. Poi la spazzola si
--- alza, prende la rincorsa di lato e... "SPAZZOLATA!": lo spazza via in una nuvola di bolle.
+-- BAGNOSCHIUMA (stella J, aura): la nuvola di schiuma che rallenta resta. In piu' attorno al nemico la schiuma fa
+-- "BLUB BLUB" e sale una bolla di sapone... QUADRATA! "UNA BOLLA QUADRATA?!" (il cerchio e' l'avviso). La bolla
+-- cubica trema e fa iridescenze, gli spigoli fanno "PLIN! PLIN! PLIN!" mentre cerca di arrotondarsi, poi di colpo
+-- ci riesce, "BLOOP!", diventa tonda e lo spara in alto chiuso dentro, finche' "POP!": scoppia in una pioggia di bolle.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local FOAM = Color3.fromRGB(235, 248, 255)
 	local BLUE = Color3.fromRGB(120, 200, 255)
-	local WOOD = Color3.fromRGB(205, 160, 105)
 
-	local function scrub(ps, item)
+	local function cube(ps, item)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
@@ -23,98 +22,88 @@ return function(G, S)
 		local c = G.fxColor(item.fx, item.colors[1] or BLUE)
 		local cF = item.colors[2] or FOAM
 		local P = S.ground(G.pos(e))
-		local d = G.flatDir(G.pos(u), P)
-		if d.Magnitude < 0.1 then
-			d = Vector3.new(0, 0, -1)
+		local W = 6 * sz
+		local L = 2.6
+		local box = S.part({ size = Vector3.new(W, 0.2, W), color = c, mat = "Glass", transp = 0.6, life = L })
+		local corners = {}
+		for i = 1, 8 do
+			corners[i] = S.part({ shape = "Ball", size = Vector3.new(0.6, 0.6, 0.6), color = cF, neon = true, life = L })
 		end
-		local side = Vector3.new(-d.Z, 0, d.X)
-		local L = 2.9
-		local handle = S.part({ size = Vector3.new(0.5, 0.5, 8 * sz), color = WOOD, mat = "Wood", life = L })
-		local head = S.part({ size = Vector3.new(1.8 * sz, 0.9, 3.4 * sz), color = c, mat = "Wood", life = L })
-		local bristle = S.part({ size = Vector3.new(1.6 * sz, 0.6, 3.2 * sz), color = cF, mat = "Fabric", life = L })
-		local foam = S.part({ shape = "Ball", size = Vector3.new(1, 1, 1), color = cF, mat = "Glass", transp = 0.25, life = L })
-		-- st.x = strofinata (avanti/indietro), st.h = quota della spazzola, st.foam = schiuma accumulata
-		local st = { x = 0, h = 8, foam = 0, at = nil }
-		local axis = (UP * 0.85 + d * 0.5).Unit
+		local ball = S.part({ shape = "Ball", size = Vector3.new(W, W, W), color = c, mat = "Glass", transp = 1, life = L })
+		-- h: altezza del cubo; wob: tremito; round: diventata tonda; rise: quanto e' salita
+		local st = { h = 0.2, wob = 0, round = false, rise = 0 }
 		S.loop(function(dt, t)
-			if not head.Parent then
+			if not box.Parent then
 				return false
 			end
-			local hp = st.at or (P + UP * (2.4 + st.h) + side * st.x)
-			local hcf = CFrame.lookAt(hp, hp + side) * CFrame.Angles(0, 0, 0)
-			head.CFrame = hcf
-			bristle.CFrame = hcf * CFrame.new(0, -0.7, 0)
-			local hc = hp + axis * (4 * sz)
-			handle.CFrame = CFrame.lookAt(hc, hc + axis)
-			local s = 0.5 + st.foam * 4 * sz
-			foam.Size = Vector3.new(s, s * 0.7, s)
-			foam.CFrame = CFrame.new(P + UP * (s * 0.3))
+			local hue = (t * 0.6) % 1
+			local tint = Color3.fromHSV(hue, 0.35, 1):Lerp(c, 0.4)
+			if not st.round then
+				local q = 1 + math.sin(t * 30) * 0.06 * st.wob
+				box.Size = Vector3.new(W * q, st.h, W / q)
+				box.CFrame = CFrame.new(P + UP * (st.h / 2)) * CFrame.Angles(0, math.sin(t * 4) * 0.1 * st.wob, 0)
+				box.Color = tint
+				for i = 1, 8 do
+					local x = (i % 2 == 1) and -1 or 1
+					local z = (((i - 1) % 4) < 2) and -1 or 1
+					local y = (i <= 4) and 0 or 1
+					corners[i].CFrame = box.CFrame * CFrame.new(x * W * q / 2, (y - 0.5) * st.h, z * W / q / 2)
+				end
+			else
+				ball.Color = tint
+				ball.CFrame = CFrame.new(P + UP * (W / 2 + st.rise))
+			end
 			return true
 		end, L)
-		local bottle = S.part({ shape = "Cylinder", size = Vector3.new(2.6, 1.3, 1.3), color = c, life = 0.9,
-			cf = CFrame.new(P + UP * 10) * CFrame.Angles(0, 0, -math.pi / 2) })
-		S.say(bottle, "SPLOT!", c, 0.5)
-		S.fade(bottle, 0.8)
-		S.warn(P, 3.6, 0.7, c)
-		S.anim(0.5, function(a)
-			st.h = 8 * (1 - S.ease.out(a))
+		S.show("props", P + UP, { mode = "ball", c = cF, c2 = c, n = 5, size = 0.5 })
+		S.say(P + UP * 3, "BLUB BLUB...", cF, 0.4)
+		S.warn(P, 3.6, 1.35, c)
+		S.anim(0.4, function(a)
+			st.h = 0.2 + (W - 0.2) * S.ease.out(a)
+		end, function()
+			S.show("label", P + UP * (W + 2), { tx = "UNA BOLLA QUADRATA?!", c = c, size = 1 })
 		end)
-		-- tre strofinate
+		-- tre PLIN degli spigoli
 		for i = 1, 3 do
-			G.after(0.4 + (i - 1) * 0.3, function()
-				if not (u.alive and head.Parent) then
+			G.after(0.6 + (i - 1) * 0.22, function()
+				if not (u.alive and box.Parent and not st.round) then
 					return
 				end
-				local x0 = st.x
-				local x1 = (i % 2 == 1) and 2.2 or -2.2
-				S.anim(0.25, function(a)
-					st.x = x0 + (x1 - x0) * S.ease.inOut(a)
-				end)
-			end, "bagnoschiuma strofina")
+				st.wob = i
+				local cp = corners[(i * 3) % 8 + 1].Position
+				S.show("label", cp + UP, { tx = "PLIN!", c = cF, size = 0.7 })
+				S.hit(u, P, 3.6, 1.5 * k, { knock = 0, slow = 1.2, fx = item.fx, bag = bag })
+			end, "bagnoschiuma plin")
 		end
-		for i = 1, 3 do
-			G.after(0.7 + (i - 1) * 0.3, function()
+		S.seq({
+			-- BLOOP! diventa tonda e lo spara su
+			{ 1.35, function()
+				if not (u.alive and box.Parent) then
+					return
+				end
+				st.round = true
+				box.Transparency = 1
+				for i = 1, 8 do
+					S.remove(corners[i])
+				end
+				ball.Transparency = 0.55
+				S.show("label", P + UP * (W + 2), { tx = "BLOOP!", c = c, size = 1.3 })
+				S.hit(u, P, 3.6, 5 * k, { knock = 4, up = 16, slow = 1.5, fx = item.fx, bag = bag })
+				S.anim(0.5, function(a)
+					st.rise = 5 * S.ease.out(a)
+				end)
+				S.warn(P, 3.6, 0.6, c)
+			end },
+			{ 1.95, function()
 				if not u.alive then
 					return
 				end
-				st.foam = i / 3
-				S.say(P + UP * (6 + i * 0.4), "STROFINA!", cF, 0.25)
-				S.show("props", P + UP * 2, { mode = "ball", c = cF, c2 = c, n = 4, size = 0.5 })
-				S.hit(u, P, 3.6, 2 * k, { knock = 0, slow = 1.5, fx = item.fx, bag = bag })
-			end, "bagnoschiuma colpo")
-		end
-		local W = P + side * 7 * sz + UP * 3
-		S.seq({
-			{ 1.45, function()
-				if not (u.alive and head.Parent) then
-					return
-				end
-				S.say(P + UP * 9, "E ORA... LA SCHIENA!", c, 0.6)
-				S.warn(P, 4.5 * sz, 0.7, c)
-				local from = P + UP * 2.4 + side * st.x
-				S.anim(0.45, function(a)
-					st.at = from:Lerp(W, S.ease.out(a))
-				end)
-			end },
-			{ 2.15, function()
-				if not (u.alive and head.Parent) then
-					return
-				end
-				local seen = {}
-				local to = P - side * 6 * sz + UP * 2
-				S.anim(0.18, function(a)
-					local p = W:Lerp(to, a)
-					S.sweep(u, st.at, p, 3 * sz, 8 * k, { knock = 22, up = 8, slow = 2, fx = item.fx, bag = bag }, seen)
-					st.at = p
-				end)
-				S.show("label", P + UP * 6, { tx = "SPAZZOLATA!", c = cF, size = 1.4 })
-				S.show("props", P + UP * 2, { mode = "ball", c = cF, c2 = c, n = 12, size = 0.8 })
-				S.show("smoke", P + UP * 1, { c = cF, n = 8 })
-			end },
-			{ 2.5, function()
-				for _, p in ipairs({ handle, head, bristle, foam }) do
-					S.fade(p, 0.3)
-				end
+				S.show("label", P + UP * (W + 6), { tx = "POP!", c = cF, size = 1.3 })
+				S.show("props", P + UP * (W / 2 + 5), { mode = "ball", c = cF, c2 = c, n = 12, size = 0.7 })
+				S.fx("pop", { c = cF, pos = P + UP * (W / 2 + 5), r = W / 2 })
+				S.hit(u, P, 3.6, 3 * k, { knock = 16, fx = item.fx, bag = bag })
+				S.remove(ball)
+				S.remove(box)
 			end },
 		})
 	end
@@ -125,7 +114,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			scrub(ps, item)
+			cube(ps, item)
 		end,
 	}
 end

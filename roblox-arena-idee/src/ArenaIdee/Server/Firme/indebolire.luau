@@ -1,15 +1,16 @@
 -- INDEBOLIRE (stella T, beam): il raggio che rimpicciolisce e rallenta resta. Al primo colpo e poi ogni tre,
--- sopra il nemico compare la sua BARRA DELLA FORZA, con tre tacche lilla tutte piene: "FORZA AL MASSIMO!".
--- Ma il raggio la svuota: una tacca alla volta si stacca, diventa un blocco pesante e gli cade addosso
--- ("TUNK!", ogni blocco ha il suo cerchio d'avviso). Quando l'ultima tacca e' caduta la barra lampeggia
--- vuota, "VUOTA!", e lui resta lento e debole.
+-- dal petto del nemico salta fuori la sua FORZA in persona: un omino lilla tutto muscoli con la valigia.
+-- "BASTA, VADO IN FERIE!": balza fuori dandogli una spinta, "BOING!". Poi si gira e gli rilancia il suo
+-- manubrio, "TIENI, NON MI SERVE!" (il cerchio avvisa dove cade): "TUNK!". E se ne va a passo di marcia
+-- verso di te: "ARRIVO, CAPO!". Lui resta lento e mogio.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local GREY = Color3.fromRGB(165, 165, 175)
 	local LILAC = Color3.fromRGB(190, 150, 230)
-	local FRAME = Color3.fromRGB(40, 40, 50)
+	local IRON = Color3.fromRGB(55, 55, 65)
+	local CASE = Color3.fromRGB(170, 110, 60)
 
-	local function drain(ps, item, w)
+	local function leave(ps, item, w)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
@@ -22,85 +23,107 @@ return function(G, S)
 		local cA = item.colors[2] or LILAC
 		local cB = item.colors[1] or GREY
 		local c = G.fxColor(item.fx, cA)
-		local d = G.flatDir(G.pos(u), G.pos(e))
+		local P = S.ground(G.pos(e))
+		local d = G.flatDir(G.pos(u), P)
 		if d.Magnitude < 0.1 then
 			d = Vector3.new(0, 0, -1)
 		end
-		local L = 2.9
-		local back = S.part({ size = Vector3.new(6.4, 1.6, 0.4), color = FRAME, life = L })
-		local notches = {}
-		for i = 1, 3 do
-			notches[i] = { p = S.part({ size = Vector3.new(1.8, 1.1, 0.6), color = cA, neon = true, life = L }), free = false }
-		end
-		-- la barra segue il nemico finche' le tacche non cadono
-		local st = { at = G.pos(e) + UP * 8, flash = false }
+		local L = 3
+		local body = S.part({ size = Vector3.new(1.4, 1.2, 0.7), color = cA, neon = true, life = L })
+		local head = S.part({ shape = "Ball", size = Vector3.new(0.75, 0.75, 0.75), color = cA, life = L })
+		local armL = S.part({ shape = "Ball", size = Vector3.new(0.7, 0.7, 0.7), color = cA, life = L })
+		local armR = S.part({ shape = "Ball", size = Vector3.new(0.7, 0.7, 0.7), color = cA, life = L })
+		local case = S.part({ size = Vector3.new(0.9, 0.7, 0.3), color = CASE, mat = "Fabric", life = L })
+		local bar = S.part({ shape = "Cylinder", size = Vector3.new(1.6, 0.18, 0.18), color = IRON, mat = "Metal", life = L })
+		local w1 = S.part({ shape = "Ball", size = Vector3.new(0.6, 0.6, 0.6), color = IRON, mat = "Metal", life = L })
+		local w2 = S.part({ shape = "Ball", size = Vector3.new(0.6, 0.6, 0.6), color = IRON, mat = "Metal", life = L })
+		-- pos: piedi dell'omino; face: dove guarda; bell: dove sta il manubrio (nil = in mano)
+		local st = { pos = G.pos(e), face = -d, bell = nil, hop = 0 }
 		S.loop(function(dt, t)
-			if not back.Parent then
+			if not body.Parent then
 				return false
 			end
-			if e.alive then
-				st.at = G.pos(e) + UP * 8
-			end
-			local cf = CFrame.lookAt(st.at, st.at - d)
-			back.CFrame = cf
-			back.Color = (st.flash and math.floor(t * 10) % 2 == 0) and Color3.fromRGB(200, 40, 60) or FRAME
-			for i = 1, 3 do
-				local n = notches[i]
-				if not n.free then
-					n.p.CFrame = cf * CFrame.new((i - 2) * 2, 0, -0.1)
-				end
-			end
-			return u.alive
+			local bob = st.hop * math.abs(math.sin(t * 12)) * 0.5
+			local cf = CFrame.lookAt(st.pos + UP * (0.9 + bob), st.pos + UP * (0.9 + bob) + st.face)
+			body.CFrame = cf
+			head.CFrame = cf * CFrame.new(0, 1, 0)
+			armL.CFrame = cf * CFrame.new(-0.95, 0.35, 0)
+			armR.CFrame = cf * CFrame.new(0.95, 0.35, 0)
+			case.CFrame = cf * CFrame.new(-1.1, -0.4, 0)
+			local bc = st.bell or (cf * CFrame.new(1.1, 0.9, 0))
+			bar.CFrame = bc
+			w1.CFrame = bc * CFrame.new(-0.8, 0, 0)
+			w2.CFrame = bc * CFrame.new(0.8, 0, 0)
+			return true
 		end, L)
-		S.say(back, "FORZA AL MASSIMO!", cA, 0.6)
-		-- una tacca: avviso a terra sotto di lui, poi il blocco cade (dalla destra alla sinistra)
-		local function drop(i, t0, dmg)
-			local P
-			S.seq({
-				{ t0, function()
-					if not (u.alive and e.alive) then
-						return
-					end
-					P = S.ground(G.pos(e))
-					S.warn(P, 2.8, 0.55, c)
-					local n = notches[4 - i]
-					n.free = true
-					n.p.Size = Vector3.new(2.6, 1.6, 1.2)
-					local from = n.p.Position
-					S.anim(0.55, function(a)
-						if n.p.Parent then
-							n.p.CFrame = CFrame.new(from:Lerp(P + UP * 0.8, a * a)) * CFrame.Angles(0, a * 3, a * 2)
-						end
-					end, function()
-						S.fade(n.p, 0.3)
-					end)
-				end },
-				{ t0 + 0.55, function()
-					if not (P and u.alive) then
-						return
-					end
-					S.show("label", P + UP * 5, { tx = "TUNK!", c = cA, size = 0.8 + i * 0.15 })
-					S.fx("thud", { pos = P, r = 2.5 })
-					S.hit(u, P, 2.8, dmg * k, { knock = 4, slow = 1, stun = (i == 3) and 0.6 or nil, fx = item.fx, bag = w })
-				end },
-			})
-		end
-		drop(1, 0.5, 3)
-		drop(2, 1.0, 3)
-		drop(3, 1.5, 5)
+		local out = S.ground(P - d * 2.5)
+		S.warn(P, 3, 0.6, c)
+		S.say(body, "BASTA, VADO IN FERIE!", cA, 0.8)
+		local p0 = st.pos
+		S.anim(0.6, function(a)
+			st.pos = p0:Lerp(out, a) + UP * 3 * 4 * a * (1 - a)
+		end)
+		local T
 		S.seq({
-			{ 2.15, function()
-				st.flash = true
-				S.say(back, "VUOTA!", Color3.fromRGB(200, 40, 60), 0.6)
-				if e.alive then
-					S.status(e, "slow", 1.5, 0.5, u)
+			{ 0.6, function()
+				if not u.alive then
+					return
 				end
+				S.show("label", P + UP * 6, { tx = "BOING!", c = cA, size = 1 })
+				S.hit(u, P, 3, 3 * k, { knock = 10, slow = 1.5, fx = item.fx, bag = w })
+				st.face = d
 			end },
-			{ 2.5, function()
-				S.fade(back, 0.3)
-				if u.alive then
-					S.say(u.model, "TUTTA LA SUA FORZA... SPARITA!", cB, 0.6)
+			{ 1.0, function()
+				if not u.alive then
+					return
 				end
+				T = S.ground(e.alive and G.pos(e) or P)
+				S.say(body, "TIENI, NON MI SERVE!", cB, 0.7)
+				S.warn(T, 2.8, 0.6, c)
+				local from = (CFrame.lookAt(st.pos, st.pos + st.face) * CFrame.new(1.1, 1.8, 0)).Position
+				S.anim(0.6, function(a)
+					st.bell = CFrame.new(from:Lerp(T + UP * 0.4, a) + UP * 4 * 4 * a * (1 - a)) * CFrame.Angles(0, a * 3, a * 5)
+				end)
+			end },
+			{ 1.6, function()
+				if not (T and u.alive) then
+					return
+				end
+				S.show("label", T + UP * 5, { tx = "TUNK!", c = cA, size = 1.2 })
+				S.fx("thud", { pos = T, r = 2.5 })
+				S.hit(u, T, 2.8, 6 * k, { knock = 6, stun = 0.5, slow = 1.5, fx = item.fx, bag = w })
+				if e.alive then
+					S.status(e, "slow", 2, 0.5, u)
+				end
+				S.fade(bar, 0.5)
+				S.fade(w1, 0.5)
+				S.fade(w2, 0.5)
+			end },
+			{ 1.75, function()
+				-- a passo di marcia verso di te
+				st.hop = 1
+				local a0 = st.pos
+				S.anim(0.9, function(a)
+					local home = u.alive and S.ground(G.pos(u) + d * 1.5) or a0
+					local dv = Vector3.new(home.X - a0.X, 0, home.Z - a0.Z)
+					if dv.Magnitude > 0.1 then
+						st.face = dv.Unit
+					end
+					st.pos = a0:Lerp(home, a)
+				end, function()
+					st.hop = 0
+					if u.alive then
+						S.say(body, "ARRIVO, CAPO!", cA, 0.6)
+						S.show("sparkle", G.pos(u), { c = cA, n = 8 })
+					end
+				end)
+			end },
+			{ 2.75, function()
+				S.fade(body, 0.25)
+				S.fade(head, 0.25)
+				S.fade(armL, 0.25)
+				S.fade(armR, 0.25)
+				S.fade(case, 0.25)
 			end },
 		})
 	end
@@ -112,7 +135,7 @@ return function(G, S)
 				return
 			end
 			w.debT = G.now()
-			drain(ps, item, w)
+			leave(ps, item, w)
 		end,
 	}
 end

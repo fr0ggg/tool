@@ -1,17 +1,24 @@
--- PANNI STESI (stella Q, trap): le trappole dove i nemici si impigliano nel bucato restano. In piu' ai lati
--- del nemico spuntano due pali con il FILO DEL BUCATO: magliette, calzini e un asciugamano a righe che,
--- appena arriva il vento, "FIUUU!", si mettono a ballare in fila lungo il filo: "BUCATO IN FESTA!". Il filo
--- si abbassa fino al nemico e lo impiglia (il cerchio e' l'avviso), poi si tende come una fionda,
--- "TEEENDI...", e "TOING!": lo spara in alto tra mollette e calzini volanti. "ASCIUTTO!".
+-- PANNI STESI (stella Q, trap): le trappole dove i nemici si impigliano nel bucato restano. In piu' accanto
+-- al nemico spuntano due pali con il FILO DEL BUCATO: maglietta, maniche, pantaloni e due calzini ballano al
+-- vento, "FIUUU!", poi saltano giu' uno alla volta e si montano da soli in un OMINO DI BUCATO senza nessuno
+-- dentro. Lui si sgranchisce, prende la rincorsa (la striscia accesa e' l'avviso) e fa due belle RUOTE da
+-- ginnasta proprio attraverso il nemico: "UNA... RUOTA!". All'arrivo gli gira la testa e si smonta: ogni
+-- panno torna di volo sul filo.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WOOD = Color3.fromRGB(150, 110, 70)
 	local ROPE = Color3.fromRGB(235, 235, 225)
-	local CLOTHES = {
-		{ size = Vector3.new(1.8, 1.9, 0.12), arm = true },
-		{ size = Vector3.new(0.6, 1.7, 0.12), foot = true },
-		{ size = Vector3.new(2, 2.6, 0.12), stripe = true },
-		{ size = Vector3.new(1.6, 1.8, 0.12), arm = true },
+	local JEANS = Color3.fromRGB(70, 100, 170)
+	local SOCK = Color3.fromRGB(255, 160, 60)
+	-- i pezzi dell'omino: misura, posto nel corpo (x, y) e inclinazione
+	local PCS = {
+		{ size = Vector3.new(1.8, 2, 0.15), x = 0, y = 1, z = 0, col = 1 },
+		{ size = Vector3.new(0.5, 1.8, 0.15), x = -1.25, y = 2.3, z = 0.5, col = 1 },
+		{ size = Vector3.new(0.5, 1.8, 0.15), x = 1.25, y = 2.3, z = -0.5, col = 1 },
+		{ size = Vector3.new(0.75, 2.1, 0.15), x = -0.55, y = -0.95, z = -0.25, col = 2 },
+		{ size = Vector3.new(0.75, 2.1, 0.15), x = 0.55, y = -0.95, z = 0.25, col = 2 },
+		{ size = Vector3.new(0.7, 0.6, 0.2), x = -0.95, y = -2.15, z = 0, col = 3 },
+		{ size = Vector3.new(0.7, 0.6, 0.2), x = 0.95, y = -2.15, z = 0, col = 3 },
 	}
 
 	local function bar(p, a, b)
@@ -26,8 +33,8 @@ return function(G, S)
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
-			rec.life = 4.2
-			rec.expires = G.now() + 4.2
+			rec.life = 4.4
+			rec.expires = G.now() + 4.4
 			local u = S.owner(rec)
 			if not (u and u.alive) then
 				return
@@ -37,7 +44,7 @@ return function(G, S)
 			local k = S.mul(item)
 			local c1 = item.colors[1] or Color3.fromRGB(245, 245, 245)
 			local c2 = item.colors[2] or Color3.fromRGB(120, 190, 240)
-			local cols = { c1, Color3.fromRGB(255, 170, 60), c2, Color3.fromRGB(240, 120, 170) }
+			local cols = { c2, JEANS, SOCK }
 			local c = G.fxColor(item.fx, c2)
 			G.after(0.2, function()
 				if not (S.alive(rec) and u.alive) then
@@ -50,120 +57,125 @@ return function(G, S)
 					d = dir
 				end
 				local s = Vector3.new(-d.Z, 0, d.X)
-				local L = 3.6
-				local poles, ropes, cloth, extra = {}, {}, {}, {}
+				local Q = P + s * 7
+				local E = P - s * 6
+				local L = 4
+				local poles, ropes, pcs = {}, {}, {}
 				for j = 1, 2 do
 					poles[j] = S.part({ size = Vector3.new(0.5, 7, 0.5), color = WOOD, mat = "Wood", life = L })
 					ropes[j] = S.part({ size = Vector3.new(0.15, 0.15, 1), color = ROPE, life = L })
 				end
-				for i = 1, 4 do
-					local cl = CLOTHES[i]
-					cloth[i] = S.part({ size = cl.size, color = cols[i], mat = "Fabric", life = L })
-					if cl.arm then
-						extra[i] = S.part({ size = Vector3.new(cl.size.X + 1, 0.6, 0.12), color = cols[i], mat = "Fabric", life = L })
-					elseif cl.foot then
-						extra[i] = S.part({ size = Vector3.new(0.9, 0.5, 0.12), color = cols[i], mat = "Fabric", life = L })
-					else
-						extra[i] = S.part({ size = Vector3.new(cl.size.X + 0.02, 0.4, 0.14), color = c1, mat = "Fabric", life = L })
-					end
+				for i = 1, #PCS do
+					pcs[i] = S.part({ size = PCS[i].size, color = cols[PCS[i].col], mat = "Fabric", life = L })
 				end
-				-- y: pali che escono; sag: quanto pende il filo al centro; wind: svolazzo; dance: passo di ballo
-				local st = { y = -7, sag = 0.8, wind = 0.2, dance = 0, stop = false }
+				-- bl[i]: 0 = appeso al filo, 1 = al suo posto nell'omino
+				local bl = {}
+				for i = 1, #PCS do
+					bl[i] = 0
+				end
+				local st = { y = -7, wind = 0.3, C = Q + UP * 2.5, rot = 0, wob = 0, stop = false }
 				S.loop(function(dt, t)
 					if st.stop or not poles[1].Parent then
 						return false
 					end
-					local A = P - s * 6 + UP * (6.6 + st.y)
-					local B = P + s * 6 + UP * (6.6 + st.y)
-					for j = 1, 2 do
-						local side = (j == 1) and -1 or 1
-						poles[j].CFrame = S.face(P + s * side * 6 + UP * (3.5 + st.y), d)
-					end
-					local M = (A + B) / 2 - UP * st.sag
+					local A = Q - d * 5 + UP * (6.6 + st.y)
+					local B = Q + d * 5 + UP * (6.6 + st.y)
+					poles[1].CFrame = S.face(Q - d * 5 + UP * (3.5 + st.y), s)
+					poles[2].CFrame = S.face(Q + d * 5 + UP * (3.5 + st.y), s)
+					local M = (A + B) / 2 - UP * 0.8
 					bar(ropes[1], A, M)
 					bar(ropes[2], M, B)
-					for i = 1, 4 do
-						local f = math.clamp(0.2 * i + math.sin(t * 6 + i) * 0.05 * st.dance, 0.08, 0.92)
-						local q
-						if f < 0.5 then
-							q = A:Lerp(M, f * 2)
-						else
-							q = M:Lerp(B, (f - 0.5) * 2)
-						end
-						local h = CLOTHES[i].size.Y
+					local body = CFrame.lookAt(st.C, st.C - d) * CFrame.Angles(0, 0, st.rot + math.sin(t * 9) * st.wob)
+					for i = 1, #PCS do
+						local pc = PCS[i]
+						local f = 0.1 + (i - 1) * 0.13
+						local q = (f < 0.5) and A:Lerp(M, f * 2) or M:Lerp(B, (f - 0.5) * 2)
 						local sw = math.sin(t * 9 + i * 1.7) * st.wind
-						local cf = CFrame.lookAt(q, q + d) * CFrame.Angles(sw, 0, math.sin(t * 6 + i) * 0.3 * st.dance) * CFrame.new(0, -h / 2, 0)
-						cloth[i].CFrame = cf
-						if CLOTHES[i].arm then
-							extra[i].CFrame = cf * CFrame.new(0, h / 2 - 0.3, 0)
-						elseif CLOTHES[i].foot then
-							extra[i].CFrame = cf * CFrame.new(0.3, -h / 2 + 0.25, 0)
-						else
-							extra[i].CFrame = cf * CFrame.new(0, -0.5, 0)
-						end
+						local hang = CFrame.lookAt(q, q + s) * CFrame.Angles(sw, 0, 0) * CFrame.new(0, -pc.size.Y / 2, 0)
+						local man = body * CFrame.new(pc.x, pc.y, 0) * CFrame.Angles(0, 0, pc.z)
+						pcs[i].CFrame = (bl[i] <= 0) and hang or hang:Lerp(man, bl[i])
 					end
 					return S.alive(rec)
 				end, L)
 				S.anim(0.35, function(a)
 					st.y = -7 * (1 - S.ease.back(a))
 				end)
-				S.say(P + UP * 9, "FIUUU!", ROPE, 0.6)
+				S.say(Q + UP * 9, "FIUUU!", ROPE, 0.6)
+				-- i panni saltano giu' uno alla volta e si montano
+				for i = 1, #PCS do
+					G.after(0.45 + (i - 1) * 0.08, function()
+						S.anim(0.3, function(a)
+							bl[i] = S.ease.out(a)
+						end)
+					end, "panni salto")
+				end
 				S.seq({
 					{ 0.35, function()
-						st.wind = 0.9
-						st.dance = 1
-						S.show("label", P + UP * 10, { tx = "BUCATO IN FESTA!", c = c2, size = 0.9 })
-						S.warn(P, 3.5, 0.7, c)
+						st.wind = 1
 					end },
-					{ 0.55, function()
-						S.anim(0.5, function(a)
-							st.sag = 0.8 + 4.4 * S.ease.inOut(a)
+					{ 1.1, function()
+						st.wind = 0
+						S.say(Q + UP * 6.5, "OMINO DI BUCATO!", c2, 0.8)
+						S.anim(0.25, function(a)
+							st.C = Q + UP * (2.5 + math.sin(a * math.pi) * 1.2)
 						end)
 					end },
-					{ 1.05, function()
+					{ 1.4, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.show("label", P + UP * 5, { tx = "IMPIGLIATO!", c = c1, size = 0.9 })
-						local n, list = S.hit(u, P, 3.5, 3 * k, { knock = 0, slow = 1.2, fx = item.fx, bag = rec })
-						for i = 1, #list do
-							S.status(list[i].u, "confuse", 1, 1, u)
-						end
+						-- l'avviso: la corsia della ruota, da lui fino oltre il nemico
+						local mid = (Q + E) / 2
+						S.part({ size = Vector3.new(3, 0.1, (E - Q).Magnitude), color = c, neon = true, transp = 0.5, life = 0.75,
+							cf = CFrame.lookAt(mid + UP * 0.08, E + UP * 0.08) })
+						S.warn(P, 3, 0.7, c)
+						S.say(Q + UP * 6.5, "UNA...", c1, 0.6)
 					end },
-					{ 1.25, function()
-						st.dance = 0
-						S.say(P + UP * 7, "TEEENDI...", c2, 0.8)
-						S.warn(P, 4, 0.75, c)
-						S.anim(0.7, function(a)
-							st.sag = 5.2 + 1.3 * a
-						end)
-					end },
-					{ 2, function()
+					{ 2.1, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						-- il filo scatta in su oltre i pali e poi oscilla fino a tornare a posto
-						S.anim(0.6, function(a)
-							st.sag = -3 + 3.8 * S.ease.elastic(a)
+						S.show("label", P + UP * 7, { tx = "RUOTA!", c = c2, size = 1.4 })
+						local seen = {}
+						local last = st.C
+						S.anim(0.8, function(a)
+							st.C = Q:Lerp(E, a) + UP * (2.5 + math.abs(math.sin(a * math.pi * 2)) * 0.6)
+							st.rot = -a * math.pi * 4
+							if S.alive(rec) and u.alive then
+								local got = S.sweep(u, last, st.C, 2.6, 8 * k, { knock = 10, up = 10, fx = item.fx, bag = rec }, seen)
+								for i = 1, #got do
+									if got[i].alive then
+										S.status(got[i], "confuse", 1.2, 1, u)
+									end
+								end
+							end
+							last = st.C
+						end, function()
+							st.rot = 0
+							st.wob = 0.25
+							S.say(E + UP * 6, "GIRA TUTTO...", c1, 0.7)
 						end)
-						S.show("label", P + UP * 8, { tx = "TOING!", c = c, size = 1.4 })
-						S.show("props", P + UP * 3, { c = cols[2], c2 = cols[4], n = 10, size = 0.5 })
-						S.hit(u, P, 4, 8 * k, { knock = 6, up = 32, fx = item.fx, bag = rec })
 					end },
-					{ 2.6, function()
-						st.wind = 0.3
-						S.show("label", P + UP * 9, { tx = "ASCIUTTO!", c = c1, size = 1 })
-						S.show("sparkle", P + UP * 5, { c = c1, n = 6 })
+					{ 3.3, function()
+						-- si smonta: ogni panno torna sul filo
+						st.wob = 0
+						for i = 1, #PCS do
+							G.after((i - 1) * 0.05, function()
+								S.anim(0.35, function(a)
+									bl[i] = 1 - a
+								end)
+							end, "panni ritorno")
+						end
+						S.show("sparkle", Q + UP * 5, { c = c1, n = 6 })
 					end },
-					{ 3.1, function()
+					{ 3.75, function()
 						st.stop = true
 						for j = 1, 2 do
-							S.fade(poles[j], 0.35)
-							S.fade(ropes[j], 0.35)
+							S.fade(poles[j], 0.25)
+							S.fade(ropes[j], 0.25)
 						end
-						for i = 1, 4 do
-							S.fade(cloth[i], 0.35)
-							S.fade(extra[i], 0.35)
+						for i = 1, #PCS do
+							S.fade(pcs[i], 0.25)
 						end
 					end },
 				})

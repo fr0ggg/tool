@@ -1,115 +1,114 @@
 -- MAIS CANDITO (stella R, shoot): le raffiche di caramelle a punta che incollano i piedi restano. Al primo
--- colpo e poi ogni sei, tra te e il nemico piovono quattro MAIS CANDITI giganti che si piantano dritti per
--- terra come i paletti di una gara di sci: "SLALOM!". Poi parte un mais candito ancora piu' grande, sdraiato
--- come un razzetto, che fa lo slalom tra i paletti a zig-zag (il cerchio sotto il nemico e' l'avviso) e lo
--- centra appiccicandolo: "TRAGUARDO!". I paletti si piegano tutti verso di lui e scoppiano in briciole.
+-- colpo e poi ogni sei, attorno al nemico piovono tre MAIS CANDITI giganti che si piantano di punta per
+-- terra, "TUC! TUC! TUC!". Poi si piegano verso di lui uno alla volta, "TOC!", finche' le teste appiccicose
+-- si toccano sopra di lui come una TENDA DI CARAMELLA (il cerchio e' l'avviso): "INCOLLATO!", e lui resta
+-- coi piedi attaccati. Alla fine la tenda si stacca di scatto e i tre mais schizzano via in briciole dolci.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local YELLOW = Color3.fromRGB(255, 205, 40)
 	local ORANGE = Color3.fromRGB(255, 130, 30)
 	local WHITE = Color3.fromRGB(252, 250, 240)
-	local NP = 4
+	local R = 3
+	-- strati del mais dalla punta (bianca, stretta) alla base (gialla, larga): colore, diametro, centro, lunghezza
+	local LAYERS = { { 3, 0.8, 0.6, 1.2 }, { 2, 1.6, 2.0, 1.6 }, { 1, 2.3, 3.6, 1.7 } }
 
-	local function slalom(ps, item, w)
+	local function tent(ps, item, w)
 		local u = ps.unit
 		local e = u and u.alive and u.root and S.enemy(u, 50)
 		if not e then
 			return
 		end
-		w.slalomT = G.now() + 3
+		w.tendaT = G.now() + 3
 		local k = S.mul(item)
 		local bag = { item = item }
 		local cols = { item.colors[1] or YELLOW, item.colors[2] or ORANGE, item.colors[3] or WHITE }
 		local c = G.fxColor(item.fx, ORANGE)
 		local P = S.ground(G.pos(e))
-		local A = S.ground(G.pos(u))
-		local d = G.flatDir(A, P)
-		if d.Magnitude < 0.1 then
-			d = S.dir(u, ps.aim)
-		end
-		local side = Vector3.new(-d.Z, 0, d.X)
-		local D = math.max(8, (P - A).Magnitude)
-		local L = 2.8
-		-- i paletti: tre strati (giallo in basso, bianco in punta)
-		local poles, spots = {}, {}
-		for i = 1, NP do
-			spots[i] = S.ground(A + d * (D * i / (NP + 1)))
-			poles[i] = {}
+		local a0 = math.random() * math.pi * 2
+		local L = 2.6
+		local corns = {}
+		for i = 1, 3 do
+			local a = a0 + (i - 1) * math.pi * 2 / 3
+			local out = Vector3.new(math.cos(a), 0, math.sin(a))
+			local cn = { spot = S.ground(P + out * R), inw = -out, lean = 0, drop = 14, parts = {} }
 			for j = 1, 3 do
-				poles[i][j] = S.part({ shape = "Cylinder", size = Vector3.new(0.9, 1.5 - j * 0.35, 1.5 - j * 0.35), color = cols[j], life = L })
+				local ly = LAYERS[j]
+				cn.parts[j] = S.part({ shape = "Cylinder", size = Vector3.new(ly[4], ly[2], ly[2]), color = cols[ly[1]], life = L })
 			end
+			corns[i] = cn
 		end
-		local dart = {}
-		for j = 1, 3 do
-			dart[j] = S.part({ shape = "Cylinder", size = Vector3.new(1.4, 2.6 - j * 0.7, 2.6 - j * 0.7), color = cols[j], life = L })
-		end
-		local st = { drop = 12, lean = 0, dp = A + UP * 1.5, df = d }
-		S.loop(function(dt, t)
-			if not (dart[1].Parent and u.alive) then
+		-- lean: 0 = dritto, 1 = piegato fin sopra il nemico (le basi si toccano al centro)
+		local full = math.asin(math.min(1, R / 4.4))
+		S.loop(function()
+			if not (corns[1].parts[1].Parent and u.alive) then
 				return false
 			end
-			for i = 1, NP do
-				local base = spots[i] + UP * st.drop
-				local cf = CFrame.lookAt(base, base + d) * CFrame.Angles(-st.lean, 0, 0)
+			for i = 1, 3 do
+				local cn = corns[i]
+				local phi = full * cn.lean
+				local ax = UP * math.cos(phi) + cn.inw * math.sin(phi)
+				local tip = cn.spot + UP * cn.drop
 				for j = 1, 3 do
-					poles[i][j].CFrame = cf * CFrame.new(0, 0.45 + (j - 1) * 0.9, 0) * CFrame.Angles(0, 0, math.pi / 2)
+					local ly = LAYERS[j]
+					local p = tip + ax * ly[3]
+					cn.parts[j].CFrame = CFrame.lookAt(p, p + cn.inw) * CFrame.Angles(-phi, 0, 0) * CFrame.Angles(0, 0, math.pi / 2)
 				end
-			end
-			local f = CFrame.lookAt(st.dp, st.dp + st.df)
-			for j = 1, 3 do
-				dart[j].CFrame = f * CFrame.new(0, 0, -(j - 1) * 1.3) * CFrame.Angles(0, math.pi / 2, 0)
 			end
 			return true
 		end, L)
-		S.anim(0.3, function(a)
-			st.drop = 12 * (1 - a) * (1 - a)
-		end, function()
-			S.show("label", spots[2] + UP * 4, { tx = "SLALOM!", c = cols[2], size = 1 })
-		end)
-		S.warn(P, 3.4, 1.4, c)
-		S.seq({
-			{ 0.55, function()
-				local p0 = A + UP * 1.5
-				local prev = p0
-				S.anim(0.85, function(a)
-					local x = a * (D - 1)
-					-- zig-zag attorno ai paletti: un lato e poi l'altro
-					local off = math.sin(a * math.pi * (NP + 1)) * 1.8
-					local p = A + d * x + side * off + UP * 1.5
-					local mv = p - prev
-					if mv.Magnitude > 0.05 then
-						st.df = mv.Unit
-					end
-					prev = p
-					st.dp = p
+		-- piovono di punta
+		for i = 1, 3 do
+			G.after((i - 1) * 0.1, function()
+				local cn = corns[i]
+				S.anim(0.25, function(a)
+					cn.drop = 14 * (1 - a) * (1 - a)
+				end, function()
+					S.show("label", cn.spot + UP * 6, { tx = "TUC!", c = cols[2], size = 0.7 })
+					S.fx("pop", { c = cols[1], pos = cn.spot, r = 1.2 })
 				end)
-			end },
-			{ 1.45, function()
+			end, "mais pianta")
+		end
+		S.warn(P, R + 0.3, 1.2, c)
+		-- si piegano uno alla volta
+		for i = 1, 3 do
+			G.after(0.45 + (i - 1) * 0.25, function()
+				local cn = corns[i]
+				S.anim(0.22, function(a)
+					cn.lean = S.ease.back(a)
+				end)
+				S.show("label", P + UP * (6 + i * 0.6), { tx = "TOC!", c = cols[i], size = 0.8 })
+			end, "mais piega")
+		end
+		S.seq({
+			{ 1.2, function()
 				if not u.alive then
 					return
 				end
-				S.show("label", P + UP * 6, { tx = "TRAGUARDO!", c = cols[1], size = 1.3 })
-				S.show("confetti", P + UP * 3, { c = cols[1], c2 = cols[2], n = 12 })
-				local _, list = S.hit(u, P, 3.4, 7 * k, { knock = 8, fx = item.fx, bag = bag })
+				S.show("label", P + UP * 9, { tx = "INCOLLATO!", c = cols[2], size = 1.2 })
+				S.show("sparkle", P + UP * 5, { c = cols[1], n = 8 })
+				local _, list = S.hit(u, P, R + 0.3, 5 * k, { knock = 2, fx = item.fx, bag = bag })
 				for j = 1, #list do
-					S.status(list[j].u, "glue", 1, 1, u)
+					S.status(list[j].u, "glue", 1.2, 1, u)
 				end
-				S.warn(P, 4, 0.6, c)
-				S.anim(0.5, function(a)
-					st.lean = 0.9 * a
-				end)
-				for j = 1, 3 do
-					S.fade(dart[j], 0.3)
-				end
+				S.warn(P, R + 1.5, 0.6, c)
 			end },
-			{ 2.1, function()
-				S.show("props", P + UP * 1.5, { c = cols[1], c2 = cols[2], n = 10, mode = "wedge" })
-				if u.alive then
-					S.hit(u, P, 4, 3 * k, { knock = 10, fx = item.fx, bag = bag })
+			{ 1.8, function()
+				if not u.alive then
+					return
 				end
-				for i = 1, NP do
+				S.show("label", P + UP * 6, { tx = "STACCA!", c = cols[1], size = 1.3 })
+				S.show("props", P + UP * 3, { c = cols[1], c2 = cols[2], n = 12, mode = "wedge" })
+				S.hit(u, P, R + 1.5, 6 * k, { knock = 16, up = 7, fx = item.fx, bag = bag })
+				for i = 1, 3 do
+					local cn = corns[i]
+					local from = cn.spot
+					S.anim(0.4, function(a)
+						cn.spot = from - cn.inw * (6 * a)
+						cn.drop = 4 * math.sin(a * math.pi)
+						cn.lean = 1 - 2 * a
+					end)
 					for j = 1, 3 do
-						S.fade(poles[i][j], 0.3)
+						S.fade(cn.parts[j], 0.45)
 					end
 				end
 			end },
@@ -119,10 +118,10 @@ return function(G, S)
 	return {
 		route = "weapon",
 		onUse = function(ps, item, w)
-			if not w or (w.n or 1) % 6 ~= 1 or G.now() < (w.slalomT or 0) then
+			if not w or (w.n or 1) % 6 ~= 1 or G.now() < (w.tendaT or 0) then
 				return
 			end
-			slalom(ps, item, w)
+			tent(ps, item, w)
 		end,
 	}
 end

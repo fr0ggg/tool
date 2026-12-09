@@ -1,16 +1,20 @@
 -- CONTORSIONISTA (stella I, transform): ti pieghi come un elastico e i colpi ti passano attraverso, come
--- sempre. In piu' ai due lati del nemico spuntano due paletti e le tue BRACCIA DI GOMMA ci arrivano e si
--- tendono tra l'uno e l'altro, proprio davanti a lui, come la corda gigante di una chitarra: "ACCORDO...".
--- Tiri indietro la corda (il cerchio e' l'avviso) e la lasci: "TWANG!", vibra avanti e indietro e gli
--- passa addosso piu' volte. L'ultima pizzicata e' la piu' forte: "DOOOING!", e lui vola via.
+-- sempre. In piu' fra te e il nemico spunta una PORTA chiusa: "E' CHIUSA!"... nessun problema! Il tuo
+-- doppio di gomma rosa si stende piatto come un foglio, scivola sotto la porta, "STRIZZ...", e dall'altra
+-- parte si tira su accanto al nemico allargando braccia e gambe a stella: "STRETCH!". Poi si apre in una
+-- SPACCATA lunghissima che lo spazza via (il cerchio avvisa ogni volta) e torna piatto sotto la porta.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local PINK = Color3.fromRGB(255, 120, 190)
 	local VIOLET = Color3.fromRGB(150, 80, 220)
-	local N = 7
-	local NS = 9
+	local WOOD = Color3.fromRGB(150, 100, 60)
 
-	local function guitar(ps, item)
+	local function limb(p, from, dir, len)
+		p.Size = Vector3.new(0.45, 0.45, len)
+		p.CFrame = CFrame.lookAt(from + dir * (len / 2), from + dir * len)
+	end
+
+	local function act(ps, item)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
@@ -21,117 +25,130 @@ return function(G, S)
 		end
 		local k = S.mul(item)
 		local bag = { item = item }
-		local cols = { item.colors[1] or PINK, item.colors[2] or VIOLET }
-		local c = G.fxColor(item.fx, cols[1])
+		local cA = item.colors[1] or PINK
+		local cB = item.colors[2] or VIOLET
+		local c = G.fxColor(item.fx, cA)
+		local U = S.ground(G.pos(u))
 		local P = S.ground(G.pos(e))
-		local d = G.flatDir(G.pos(u), P)
+		local d = G.flatDir(U, P)
 		if d.Magnitude < 0.1 then
 			d = S.dir(u, ps.aim)
 		end
-		local side = Vector3.new(-d.Z, 0, d.X)
-		local T = 2.8
-		local posts = {}
-		for s = 1, 2 do
-			local sg = (s == 1) and 1 or -1
-			posts[s] = S.part({ size = Vector3.new(0.6, 4, 0.6), color = cols[2], life = T, cf = CFrame.new(P + side * sg * 5.5 + UP * 2) })
-			S.fx("spawn", { c = cols[2], pos = P + side * sg * 5.5, r = 1.5 })
+		local sd = Vector3.new(-d.Z, 0, d.X)
+		local D = U:Lerp(P, 0.5)
+		local F = P - d * 1.6
+		local T = 3.2
+		local door = S.part({ size = Vector3.new(3.4, 5.4, 0.4), color = WOOD, mat = "Wood", life = T })
+		local knob = S.part({ shape = "Ball", size = Vector3.new(0.4, 0.4, 0.4), color = Color3.fromRGB(240, 200, 70), mat = "Metal", life = T })
+		local postA = S.part({ size = Vector3.new(0.5, 6.4, 0.6), color = cB, life = T })
+		local postB = S.part({ size = Vector3.new(0.5, 6.4, 0.6), color = cB, life = T })
+		local flat = S.part({ size = Vector3.new(1.6, 0.15, 3.2), color = cA, life = T })
+		local torso = S.part({ size = Vector3.new(1.2, 1.8, 0.6), color = cA, transp = 1, life = T })
+		local head = S.part({ shape = "Ball", size = Vector3.new(1.1, 1.1, 1.1), color = cA, transp = 1, life = T })
+		local lims = {}
+		for i = 1, 4 do
+			lims[i] = S.part({ size = Vector3.new(0.45, 0.45, 2), color = (i <= 2) and cA or cB, transp = 1, life = T })
 		end
-		local arms, str = {}, {}
-		for s = 1, 2 do
-			arms[s] = {}
-			for i = 1, N do
-				arms[s][i] = S.part({ shape = "Ball", size = Vector3.new(0.7, 0.7, 0.7), color = cols[(i + s) % 2 + 1], life = T })
-			end
-		end
-		for i = 1, NS do
-			str[i] = S.part({ shape = "Ball", size = Vector3.new(0.6, 0.6, 0.6), color = cols[1], neon = true, transp = 1, life = T })
-		end
-		-- reach: braccia tese (0..1); amp: spostamento della corda verso di te (+) o via (-); vib: vibrazione
-		local st = { reach = 0, amp = 0, vib = 0, on = false }
-		S.loop(function(dt, t)
-			if not (str[1].Parent and u.alive and u.root) then
+		-- door = porta fuori da terra, f = posizione del foglio piatto, stand = in piedi, star = stella, split = spaccata
+		local st = { door = 0, f = U + d * 1.5, thin = 1, stand = false, star = 0, split = 0 }
+		S.loop(function()
+			if not door.Parent then
 				return false
 			end
-			for s = 1, 2 do
-				local sg = (s == 1) and 1 or -1
-				local sh = u.root.Position + UP * 1.3 + side * sg * 0.9
-				local tip = P + side * sg * 5.5 + UP * 2.6
-				for i = 1, N do
-					local f = i / N * st.reach
-					arms[s][i].Position = sh:Lerp(tip, f) + UP * math.sin(f * math.pi) * 1.2
+			local dc = CFrame.lookAt(D, D + d) * CFrame.new(0, -6.4 + 6.4 * st.door, 0)
+			door.CFrame = dc * CFrame.new(0, 3.5, 0)
+			knob.CFrame = dc * CFrame.new(1.2, 3.2, -0.35)
+			postA.CFrame = dc * CFrame.new(-1.95, 3.2, 0)
+			postB.CFrame = dc * CFrame.new(1.95, 3.2, 0)
+			flat.Size = Vector3.new(1.6, 0.05 + 0.1 * st.thin, 3.2)
+			flat.CFrame = CFrame.lookAt(st.f + UP * 0.1, st.f + UP * 0.1 + d)
+			if st.stand then
+				local base = CFrame.lookAt(F, F - d)
+				local drop = 1.4 * st.split
+				local tc = base * CFrame.new(0, 3.1 - drop, 0)
+				torso.CFrame = tc
+				head.CFrame = tc * CFrame.new(0, 1.5, 0)
+				for i = 1, 2 do
+					local sg = (i == 1) and -1 or 1
+					local sh = (tc * CFrame.new(sg * 0.75, 0.7, 0)).Position
+					local ang = 0.3 + 2.0 * st.star
+					local ad = (base:VectorToWorldSpace(Vector3.new(sg * math.sin(ang), -math.cos(ang), 0)))
+					limb(lims[i], sh, ad, 2 + 1.6 * st.star)
+					local hip = (tc * CFrame.new(sg * 0.35, -0.9, 0)).Position
+					local la = 0.1 + 0.45 * st.star + 1.4 * st.split
+					local ld = base:VectorToWorldSpace(Vector3.new(sg * math.sin(la), -math.cos(la), 0))
+					limb(lims[i + 2], hip, ld, 2.2 + 3.2 * st.split)
 				end
 			end
-			local wave = st.amp + st.vib * math.sin(t * 28)
-			for i = 1, NS do
-				local f = (i - 1) / (NS - 1)
-				local bow = math.sin(f * math.pi)
-				str[i].Position = (P + side * 5.5):Lerp(P - side * 5.5, f) + UP * 2.6 - d * wave * bow
-				str[i].Transparency = st.on and 0 or 1
-			end
-			return t < T - 0.1
+			return u.alive
 		end, T)
-		S.say(u.model, "ACCORDO...", cols[1], 0.8)
-		S.anim(0.4, function(a)
-			st.reach = S.ease.out(a)
-		end, function()
-			st.on = true
+		S.anim(0.3, function(a)
+			st.door = S.ease.back(a)
 		end)
-		S.warn(P, 3.6, 1.45, c)
+		S.say(D + UP * 7, "E' CHIUSA!", cB, 0.6)
 		S.seq({
-			{ 0.4, function()
-				S.anim(0.45, function(a)
-					st.amp = 3.5 * S.ease.out(a)
-				end)
-			end },
-			{ 0.9, function()
-				if not u.alive then
-					return
-				end
-				st.amp = 0
-				st.vib = 2.6
-				S.show("label", P + UP * 6, { tx = "TWANG!", c = cols[1], size = 1.2 })
-				S.show("glyphs", P + UP * 4, { tx = "~", c = cols[1], n = 4 })
-				S.hit(u, P, 3.6, 5 * k, { knock = 6, fx = item.fx, bag = bag })
-				S.anim(0.45, function(a)
-					st.vib = 2.6 * (1 - a * 0.7)
-				end)
-			end },
-			{ 1.2, function()
-				if u.alive then
-					S.hit(u, P, 3.6, 2 * k, { knock = 3, slow = 1, fx = item.fx, bag = bag })
-				end
-			end },
-			{ 1.35, function()
-				st.vib = 0
-				S.warn(P, 4, 0.6, c)
+			{ 0.3, function()
+				S.say(u.model, "NESSUN PROBLEMA!", cA, 0.6)
+				local from = st.f
 				S.anim(0.4, function(a)
-					st.amp = 4.5 * S.ease.out(a)
+					st.f = from:Lerp(D - d * 1.6, a)
 				end)
 			end },
-			{ 1.95, function()
+			{ 0.45, function()
+				S.warn(P, 4, 1.15, c)
+			end },
+			{ 0.72, function()
+				S.say(D + UP * 3, "STRIZZ...", cA, 0.5)
+				local from = st.f
+				S.anim(0.5, function(a)
+					st.f = from:Lerp(F, a)
+					st.thin = math.abs(a - 0.4) < 0.3 and 0 or 1
+				end)
+			end },
+			{ 1.25, function()
+				st.stand = true
+				flat.Transparency = 1
+				torso.Transparency = 0
+				head.Transparency = 0
+				for i = 1, 4 do
+					lims[i].Transparency = 0
+				end
+				S.anim(0.25, function(a)
+					st.star = S.ease.back(a)
+				end)
+			end },
+			{ 1.5, function()
 				if not u.alive then
 					return
 				end
-				st.amp = -3
-				st.vib = 1.5
-				S.show("label", P + UP * 7, { tx = "DOOOING!", c = c, size = 1.4 })
-				S.show("ring", P + UP, { c = cols[2], r = 5, n = 2 })
-				S.shake(P, 0.5)
-				S.hit(u, P - d * 1.5, 4, 8 * k, { knock = 26, up = 12, fx = item.fx, bag = bag })
+				S.show("label", F + UP * 7, { tx = "STRETCH!", c = cA, size = 1.2 })
+				S.hit(u, P, 4, 6 * k, { knock = 10, fx = item.fx, bag = bag })
+				S.warn(P, 4.5, 0.65, c)
 			end },
-			{ 2.3, function()
-				if u.alive and u.model then
-					S.say(u.model, "SDENG!", cols[2], 0.5)
+			{ 1.9, function()
+				S.anim(0.25, function(a)
+					st.star = 1 - a
+					st.split = S.ease.out(a)
+				end)
+			end },
+			{ 2.15, function()
+				if not u.alive then
+					return
 				end
-				for i = 1, NS do
-					S.fade(str[i], 0.3)
+				S.show("label", F + UP * 5, { tx = "SPACCATA!", c = cB, size = 1.3 })
+				S.shake(P, 0.4)
+				S.hit(u, P, 4.5, 8 * k, { knock = 24, up = 8, fx = item.fx, bag = bag })
+			end },
+			{ 2.55, function()
+				S.say(F + UP * 4, "TA-DAAN!", cA, 0.5)
+				S.fade(torso, 0.3)
+				S.fade(head, 0.3)
+				for i = 1, 4 do
+					S.fade(lims[i], 0.3)
 				end
-				for s = 1, 2 do
-					S.fade(posts[s], 0.3)
-					for i = 1, N do
-						S.fade(arms[s][i], 0.3)
-					end
-				end
+				S.anim(0.3, function(a)
+					st.door = 1 - a
+				end)
 			end },
 		})
 	end
@@ -142,7 +159,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			guitar(ps, item)
+			act(ps, item)
 		end,
 	}
 end
