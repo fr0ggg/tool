@@ -106,8 +106,15 @@ return function(G, S)
 			end)
 			local strip = S.part({ size = Vector3.new(1.4, 5, 0.1), color = PAPER, life = 1 })
 			local slot = S.face(P + UP * 3, -d) * CFrame.new(BW / 2 + 0.3, 0, -BW / 2 - 0.2)
+			local pics = {}
+			for i = 1, 4 do
+				pics[i] = S.part({ size = Vector3.new(1, 0.95, 0.05), color = (i % 2 == 0) and cR or cB, life = 1 })
+			end
 			S.anim(0.4, function(a)
 				strip.CFrame = slot * CFrame.new(0, 2.5 * a, 0)
+				for i = 1, 4 do
+					pics[i].CFrame = strip.CFrame * CFrame.new(0, 2.5 - i * 1.15 + 0.3, -0.08)
+				end
 			end)
 			S.say(strip, "CHE RICORDO!", cR, 0.8)
 			S.show("confetti", P + UP * 5, { c = cR, c2 = PAPER, n = 14 })
