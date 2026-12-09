@@ -79,11 +79,11 @@ return function(G, S)
 			end
 			S.show("glyphs", O + UP * 2, { tx = "o", c = cM, n = 6, mode = "burst" })
 		end, "palude divisi")
-		G.after(0.7, function()
+		G.after(0.55, function()
 			if t.alive then
 				P = S.ground(G.pos(t))
 			end
-			S.warn(P, 3, 1.1, c)
+			S.warn(P, 3, 1.25, c)
 		end, "palude avviso")
 		for i = 1, 3 do
 			G.after(0.8 + (i - 1) * 0.3, function()
