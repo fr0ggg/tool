@@ -11,7 +11,6 @@ return function(G, S)
 	local HOPS = 4
 
 	local function play(ps, item)
-		S.fx("coins", { pos = Vector3.new() })
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
@@ -21,14 +20,6 @@ return function(G, S)
 			return
 		end
 		local k = S.mul(item)
-		for q = 1, 12 do
-			G.after(q * 0.25, function()
-				local hh = G.pos(e).Y - S.ground(G.pos(e)).Y
-				local dd2 = (G.pos(e) - P).Magnitude
-				if hh > 6 then S.fx("drop", { pos = Vector3.new() }) end
-				if dd2 > 5 then S.fx("heal", { pos = Vector3.new() }) end
-			end, "dbg")
-		end
 		local bag = { item = item }
 		local c1 = item.colors[1] or BROWN
 		local c2 = item.colors[2] or BEIGE
@@ -41,7 +32,7 @@ return function(G, S)
 		local A = S.ground(G.pos(u) + d * 2)
 		local dist = math.min(40, math.max(6, (P - A).Magnitude - 2.5))
 		local sp = dist / (HOPS + 2)
-		local L = 3.5
+		local L = 3
 		local beans = {}
 		for i = 1, 3 do
 			beans[i] = {
@@ -72,7 +63,7 @@ return function(G, S)
 		S.say(A + UP * 4, "PRONTI?", c1, 0.4)
 		local order = { 1, 2, 3 }
 		for h = 1, HOPS do
-			S.seq({ { 0.3 + (h - 1) * 0.3, function()
+			S.seq({ { 0.2 + (h - 1) * 0.25, function()
 				if not u.alive then
 					return
 				end
@@ -89,7 +80,7 @@ return function(G, S)
 				local gap = (Vector3.new(E.X, 0, E.Z) - Vector3.new(front.X, 0, front.Z)).Magnitude - 2.5
 				local to = S.ground(front + dd * math.clamp(gap / (HOPS - h + 1), 0.8, 12))
 				order[#order + 1] = back
-				S.anim(0.26, function(a)
+				S.anim(0.22, function(a)
 					b.pos = from:Lerp(to, a)
 					b.y = (2.5 + sp * 0.3) * math.sin(a * math.pi)
 				end)
@@ -97,7 +88,7 @@ return function(G, S)
 			end } })
 		end
 		S.seq({
-			{ 1.5, function()
+			{ 1.2, function()
 				st.base = S.ground(beans[order[3]].pos)
 				if e.alive then
 					P = S.ground(G.pos(e))
@@ -114,19 +105,19 @@ return function(G, S)
 				st.tower = true
 				S.fx("jump", { c = c2, pos = st.base })
 				S.say(st.base + UP * 6.5, "TORRE!", c1, 0.6)
-				S.warn(P, 3.6, 0.85, c)
+				S.warn(P, 3.6, 0.8, c)
 			end },
-			{ 1.9, function()
-				S.anim(0.45, function(a)
+			{ 1.45, function()
+				S.anim(0.3, function(a)
 					st.tilt = math.sin(a * math.pi * 3) * 0.25
 				end)
 			end },
-			{ 2.35, function()
+			{ 1.75, function()
 				S.anim(0.22, function(a)
 					st.tilt = 1.45 * a * a
 				end)
 			end },
-			{ 2.57, function()
+			{ 1.97, function()
 				if not u.alive then
 					return
 				end
@@ -134,7 +125,7 @@ return function(G, S)
 				S.fx("thud", { pos = P, r = 3.6 })
 				S.hit(u, P, 3.6, 10 * k, { knock = 12, up = 8, stun = 0.5, fx = item.fx, bag = bag })
 			end },
-			{ 2.75, function()
+			{ 2.15, function()
 				st.tower = false
 				for i = 1, 3 do
 					local b = beans[i]
@@ -148,7 +139,7 @@ return function(G, S)
 				end
 				S.say(P + UP * 4, "ANCORA! ANCORA!", c2, 0.6)
 			end },
-			{ 3.15, function()
+			{ 2.6, function()
 				for i = 1, 3 do
 					S.fade(beans[i].p, 0.3)
 					S.fade(beans[i].e1, 0.3)
@@ -164,7 +155,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			G.after(0.1, function()
+			G.after(0.05, function()
 				play(ps, item)
 			end, "fagioli_salterini")
 		end,
