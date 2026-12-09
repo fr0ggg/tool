@@ -72,7 +72,7 @@ return function(G, S)
 				end
 			end, "swipe anteprima")
 		end
-		S.warn(P, 4.5, 1.5, c)
+		S.warn(P, 4.5, 2.0, c)
 		-- la scia ripassa la sequenza (ogni tratto 0,22 s, colpisce chi ci sta sopra una volta)
 		local function segment(i)
 			if not (u.alive and head.Parent) then

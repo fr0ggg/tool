@@ -69,7 +69,7 @@ return function(G, S)
 			st.wob = 0.06
 			S.say(B + UP * 7, "RIPRISTINO 3 ELEMENTI...", c, 0.9)
 		end)
-		S.warn(P, 3.5, 0.9, c)
+		S.warn(P, 3.5, 1.0, c)
 		-- un file torna indietro: vola ad arco dal bordo del cestino alla testa del nemico
 		local function throw(i, big)
 			if not (u.alive and body.Parent) then

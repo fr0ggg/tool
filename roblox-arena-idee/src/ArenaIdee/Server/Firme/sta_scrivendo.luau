@@ -61,7 +61,7 @@ return function(G, S)
 			return true
 		end, L)
 		S.say(B + UP * 2, "STA SCRIVENDO...", DOT, 0.8)
-		S.warn(P, 3.5, 1.7, c)
+		S.warn(P, 3.5, 1.8, c)
 		S.anim(1.3, function(a)
 			-- si allunga a scatti, come chi scrive e cancella
 			st.w = 0.4 + 7 * (a + math.sin(a * 18) * 0.04)

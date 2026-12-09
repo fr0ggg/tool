@@ -57,7 +57,7 @@ return function(G, S)
 		end, L)
 		S.say(u.model, "CANC!", c, 0.6)
 		S.say(C + UP * 6, "SELEZIONE: TU", INK, 0.8)
-		S.warn(P, 3, 0.9, c)
+		S.warn(P, 3, 1.1, c)
 		-- cancella il tassello numero i (1..4): la riga scivola di un posto verso il cursore
 		local function del(i)
 			if not (u.alive and tiles[i].Parent) then
@@ -76,7 +76,7 @@ return function(G, S)
 				local here = tilePos(5)
 				S.hit(u, here + s * 1.2, 3.4, 1.5 * k, { knock = 7, fx = item.fx, bag = bag })
 				if i < 4 then
-					S.warn(here - s * GAP, 3, 0.55, c)
+					S.warn(here - s * GAP, 3, 0.6, c)
 				end
 			end)
 		end

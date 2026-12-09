@@ -54,7 +54,7 @@ return function(G, S)
 			return true
 		end, L)
 		S.say(cap, "CAPS LOCK: ON", LED, 0.9)
-		S.warn(P, 3.5, 0.8, c)
+		S.warn(P, 3.5, 0.95, c)
 		-- la punta fa capolino
 		S.anim(0.3, function(a)
 			st.y = -9 + 1.6 * a
@@ -80,9 +80,9 @@ return function(G, S)
 			{ 1.0, function()
 				S.say(P + UP * 9, "BLOCCATO!", LED, 0.6)
 			end },
-			{ 1.0, function() S.warn(P, 3.5, 0.6, c) end },
+			{ 1.0, function() S.warn(P, 3.5, 0.75, c) end },
 			{ 1.6, function() pop(2) end },
-			{ 1.8, function() S.warn(P, 3.8, 0.6, c) end },
+			{ 1.8, function() S.warn(P, 3.8, 0.75, c) end },
 			{ 2.4, function() pop(3) end },
 			{ 3.0, function()
 				st.on = false

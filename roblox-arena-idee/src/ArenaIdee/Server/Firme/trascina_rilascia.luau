@@ -78,7 +78,7 @@ return function(G, S)
 				end, L)
 				S.say(u.model, "TRASCINA...", c, 0.8)
 				S.show("label", P + UP * 14, { tx = "RILASCIA QUI", c = c, size = 1 })
-				S.warn(P, 4.3, 1.3, c)
+				S.warn(P, 4.3, 2.0, c)
 				-- le icone volano in fila ondeggiando fino a sopra la zona
 				for i = 1, 3 do
 					local hover = P + UP * (7 + i * 0.4) + d:Cross(UP) * ((i - 2) * 1.6)

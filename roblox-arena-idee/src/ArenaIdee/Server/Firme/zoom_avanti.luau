@@ -70,7 +70,7 @@ return function(G, S)
 			{ 0.7, function() step(2) end },
 			{ 1.1, function()
 				step(3)
-				S.warn(P, 3.6, 0.9, c)
+				S.warn(P, 3.6, 1.06, c)
 			end },
 			{ 1.4, function()
 				st.shake = 0.25
