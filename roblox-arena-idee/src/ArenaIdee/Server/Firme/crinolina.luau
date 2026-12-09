@@ -49,7 +49,7 @@ return function(G, S)
 		local rings = {}
 		local parts = {}
 		for i = 1, 3 do
-			local q = { e1 = d, vUp = UP, tilt = 0, spin = 0, r = (2.9 - 0.2 * i) * sz, C = O + UP * 50, segs = {} }
+			local q = { e1 = d, vUp = UP, tilt = 0, spin = 0, r = (2.9 - 0.2 * i) * sz, C = O - UP * 4, segs = {} }
 			for j = 1, NS do
 				q.segs[j] = S.part({ size = Vector3.new(0.5, 0.5, 1), color = (i == 2) and c2 or c1, mat = "Metal", life = 3.6 })
 				parts[#parts + 1] = q.segs[j]

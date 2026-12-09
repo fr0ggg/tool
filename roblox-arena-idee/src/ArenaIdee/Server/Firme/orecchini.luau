@@ -88,6 +88,9 @@ return function(G, S)
 						S.show("ring", P + UP * 0.5, { c = cG, r = R + 2 * i })
 						S.hit(u, P, R + 0.6, 3 * k, { knock = 10 + 8 * i, up = 4 * i, fx = item.fx, bag = rec })
 						st.buzz = 1 - 0.5 * i
+						if i == 1 then
+							S.warn(P, R + 0.8, 0.5, c)
+						end
 					end, "orecchini trillo")
 				end
 				G.after(2.8, function()
