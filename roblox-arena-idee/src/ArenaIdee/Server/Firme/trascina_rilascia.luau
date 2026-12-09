@@ -119,7 +119,7 @@ return function(G, S)
 					{ 1.45, function() drop(1) end },
 					{ 1.8, function() drop(2) end },
 					{ 2.15, function()
-						S.warn(P, 4.5, 0.55, GREEN)
+						S.warn(P, 4.5, 0.65, GREEN)
 					end },
 					{ 2.6, function() drop(3) end },
 					{ 3.0, function()

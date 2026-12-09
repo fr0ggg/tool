@@ -122,7 +122,7 @@ return function(G, S)
 					end },
 					{ 2.3, function()
 						S.say(T0 + UP * 3, "VIVA LA GRAVITA'!", cV, 0.6)
-						S.show("glyphs", P + UP * 4, { tx = "9,8", c = c, mode = "rise", n = 4 })
+						S.show("label", P + UP * 5, { tx = "g = 9,8", c = c, size = 0.7 })
 					end },
 					{ 2.8, function()
 						S.fade(trunk, 0.4)
