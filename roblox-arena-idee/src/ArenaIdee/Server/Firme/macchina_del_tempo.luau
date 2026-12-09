@@ -1,7 +1,7 @@
 -- MACCHINA DEL TEMPO (stella D, potere): l'aura che rallenta resta. In piu' attorno a te si accende un
 -- quadrante blu tra le scintille ("TIC... TAC...") e sopra ogni nemico vicino parte un conto alla
 -- rovescia: il tempo lo sta registrando. Dopo tre secondi "INDIETRO TUTTA!": i nemici sfarfallano e
--- ripercorrono al contrario la strada fatta, fino al punto di tre secondi prima (cerchio blu), e li'
+-- ripercorrono al contrario la strada fatta verso il punto di tre secondi prima (cerchio blu), e
 -- ricevono di nuovo una parte dei colpi presi nel frattempo: "DI NUOVO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
@@ -97,13 +97,14 @@ return function(G, S)
 				end
 				for i = 1, #tracks do
 					local tr = tracks[i]
-					if tr.home then
-						S.fx("blink", { c = c, from = tr.home + UP * 8, to = tr.home })
+					local o = tr.o
+					-- l'eco dei colpi arriva a chi e' stato riavvolto ed e' ancora nel campo del tempo
+					if tr.home and o.alive and (G.pos(o) - G.pos(u)).Magnitude <= R + 6 then
+						local at = G.pos(o)
+						S.fx("blink", { c = c, from = at + UP * 8, to = at })
 						local dmg = (5 + math.min(tr.lost or 0, 24) * 0.4) * k
-						local n = S.hit(u, tr.home, 4.5, dmg, { knock = 15, slow = 1.5, fx = item.fx, bag = bag })
-						if n > 0 then
-							S.show("label", tr.home + UP * 4, { tx = "DI NUOVO!", c = c })
-						end
+						S.hitOne(u, o, dmg, { knock = 15, slow = 1.5, fx = item.fx, bag = bag })
+						S.show("label", at + UP * 4, { tx = "DI NUOVO!", c = c })
 					end
 				end
 			end },

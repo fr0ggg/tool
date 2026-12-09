@@ -11,6 +11,7 @@ return function(G, S)
 
 	local function vault(rec, unit)
 		local u = S.owner(rec)
+		print("DBG0", u and u.alive, unit and unit.alive, S.alive(rec))
 		if not (u and u.alive and unit and unit.alive and S.alive(rec)) then
 			return
 		end
@@ -65,7 +66,7 @@ return function(G, S)
 					return
 				end
 				S.show("glyphs", zone + UP * 2, { tx = "$", c = cg, n = 10, mode = "burst" })
-				S.hit(u, zone, 6, 7 * k, { knock = 35, fx = item.fx, bag = rec })
+				local e = S.enemy(u, 80); print("DBG1", zone, e and G.pos(e), bp, unit.radius, S.hit(u, zone, 6, 7 * k, { knock = 35, fx = item.fx, bag = rec }))
 				S.show("sparkle", zone, { c = cg, n = 12 })
 			end },
 			-- la trappola: avviso rosso, porta che sbatte, gabbia che cade
