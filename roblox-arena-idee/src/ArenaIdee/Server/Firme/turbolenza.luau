@@ -50,7 +50,9 @@ return function(G, S)
 				sign.Size = Vector3.new(3.4, 1.8, 0.4) * st.g
 				sign.CFrame = scf
 				lamp.CFrame = scf * CFrame.new(0, 0, -0.22)
-				lamp.Transparency = (st.blink and math.floor(t * 4) % 2 == 0) and 0.7 or 0
+				if not st.off then
+					lamp.Transparency = (st.blink and math.floor(t * 4) % 2 == 0) and 0.7 or 0
+				end
 				icon.CFrame = scf * CFrame.new(0, 0, -0.3) * CFrame.Angles(0, 0, 0.3)
 				local fy = 0.2 + st.bump * 1.6
 				floor.CFrame = CFrame.new(P + UP * fy) * CFrame.Angles(0, 0, math.pi / 2)
@@ -122,6 +124,7 @@ return function(G, S)
 					S.hit(u, P, 5.5, 5 * k, { knock = 26, up = 18, fx = item.fx, bag = bag })
 				end },
 				{ 3.1, function()
+					st.off = true
 					S.fade(sign, 0.25)
 					S.fade(lamp, 0.25)
 					S.fade(icon, 0.25)

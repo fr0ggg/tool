@@ -87,7 +87,7 @@ return function(G, S)
 					return
 				end
 				S.show("ring", P, { c = SUN, r = 4 })
-				S.hit(me, P, 4, 3 * k, { knock = 4, fx = item.fx, bag = rec })
+				S.hit(me, P, 4, 4 * k, { knock = 4, fx = item.fx, bag = rec })
 				lock()
 				S.warn(P, 3.5, 0.9, MOON)
 			end },
@@ -128,7 +128,7 @@ return function(G, S)
 				end
 				S.fx("bolt", { big = true, c = Color3.fromRGB(255, 250, 160), from = P + UP * 8, to = P })
 				S.show("flash", P, { c = Color3.fromRGB(255, 250, 200), r = 5 })
-				S.hit(me, P, 4, 7 * k, { knock = 10, up = 16, stun = 0.5, fx = item.fx, bag = rec })
+				S.hit(me, P, 4, 8 * k, { knock = 10, up = 16, stun = 0.5, fx = item.fx, bag = rec })
 			end },
 			{ 2.65, function()
 				S.say(B + UP * 6, "...FINE!", cC, 0.8)
@@ -156,7 +156,7 @@ return function(G, S)
 	return {
 		onUnit = function(u, rec)
 			u.special = {
-				every = 9,
+				every = 7,
 				range = 34,
 				pause = 2.8,
 				next = G.now() + 1,
