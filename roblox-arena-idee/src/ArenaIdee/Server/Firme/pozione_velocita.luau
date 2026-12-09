@@ -72,7 +72,7 @@ return function(G, S)
 			{ tx = "DAL BOSCO!", hit = "TONF!", size = Vector3.new(2.2, 3, 2.2), color = CONE, mat = "Wood", mode = "wedge", c2 = Color3.fromRGB(60, 120, 50), r = 4, dmg = 7, knock = 12, up = 22, arc = 8, big = true },
 		}
 		S.seq({
-			{ 0.2, function()
+			{ 0.1, function()
 				local e = u.alive and S.enemy(u, 50)
 				st.P = S.ground(e and G.pos(e) or S.front(u, 14, ps.aim))
 				st.d = G.flatDir(G.pos(u), st.P)
@@ -81,19 +81,19 @@ return function(G, S)
 				end
 				trip(u, ps, item, st, 1)
 			end },
-			{ 0.5, function()
+			{ 0.4, function()
 				souvenir(u, item, st, goods[1])
 			end },
-			{ 0.95, function()
+			{ 0.75, function()
 				trip(u, ps, item, st, 2)
 			end },
-			{ 1.25, function()
+			{ 1.05, function()
 				souvenir(u, item, st, goods[2])
 			end },
-			{ 1.7, function()
+			{ 1.4, function()
 				trip(u, ps, item, st, 3)
 			end },
-			{ 2.0, function()
+			{ 1.7, function()
 				souvenir(u, item, st, goods[3])
 			end },
 		})

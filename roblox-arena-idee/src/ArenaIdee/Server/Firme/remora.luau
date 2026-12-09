@@ -1,8 +1,8 @@
 -- REMORA (stella I, summon): i pesci ventosa si attaccano come sempre, ma ogni tanto uno alza la pinna come
 -- un pollice, "PASSAGGIO?". Nessuno si ferma... e allora salta lui sulla schiena del nemico: "SCHLUP!".
 -- Ma l'autostop e' contagioso: arrivano le remore piccole e si attaccano una sotto l'altra, "ANCH'IO!",
--- "E IO!", "C'E' POSTO?", una coda penzolante che lo appesantisce sempre di piu'. Alla fine "SI SCENDE!"
--- (il cerchio avvisa) e si staccano tutte insieme, "PLOP PLOP PLOP!", con uno strattone che lo sbalza.
+-- "E IO!", "C'E' POSTO?", una coda penzolante che lo appesantisce finche' resta inchiodato: "TROPPO PESO!".
+-- Poi "SI SCENDE!" (il cerchio avvisa) e si staccano tutte insieme, "PLOP PLOP PLOP!", e lui viene sbalzato.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local GREY = Color3.fromRGB(80, 85, 95)
@@ -20,7 +20,6 @@ return function(G, S)
 		local c = G.fxColor(item.fx, SEA)
 		local cB = item.colors[1] or GREY
 		local cP = item.colors[2] or PAD
-		print("DBGSTART", G.now())
 		me.autostop = true
 		S.hold(me, 2.6)
 		local A = S.ground(me.pos)
@@ -130,9 +129,13 @@ return function(G, S)
 				Q = S.ground(st.pos)
 				S.say(model, "SI SCENDE!", c, 0.6)
 				S.warn(Q, 3.2, 0.6, c)
+				-- tutto quel peso lo inchioda li' mentre si preparano a staccarsi
+				if t.alive then
+					S.show("label", Q + UP * 5, { tx = "TROPPO PESO!", c = cP, size = 0.8 })
+					S.status(t, "stun", 0.6, 1, me)
+				end
 			end },
 			{ 2.2, function()
-				print("DBGEND", G.now(), st.stuck, Q, me.alive, t.alive and G.pos(t))
 				local wasStuck = st.stuck
 				st.stuck = false
 				st.done = true

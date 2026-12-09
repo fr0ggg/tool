@@ -33,7 +33,7 @@ return function(G, S)
 		end
 		local side = Vector3.new(-d.Z, 0, d.X)
 		local F = P - d * 3.2 + side * 1.5
-		local L = 3.6
+		local L = 3.2
 		-- la raganella: corpo, gola, due occhioni con la pupilla
 		local body = S.part({ shape = "Ball", size = Vector3.new(1.6, 1, 1.9), color = cF, life = L })
 		local throat = S.part({ shape = "Ball", size = Vector3.new(0.8, 0.8, 0.8), color = THROAT, life = L })
@@ -92,17 +92,17 @@ return function(G, S)
 		local H3 = F + UP * 0.5
 		S.seq({
 			{ 0, function()
-				hop(H1, 0.28, 3)
+				hop(H1, 0.24, 3)
 			end },
-			{ 0.3, function()
-				hop(H2, 0.28, 3)
+			{ 0.25, function()
+				hop(H2, 0.24, 3)
 			end },
-			{ 0.6, function()
-				hop(H3, 0.28, 3)
-				S.warn(P, 4, 1.15, c)
+			{ 0.5, function()
+				hop(H3, 0.24, 3)
+				S.warn(P, 4, 0.85, c)
 			end },
 			-- la previsione: gola gonfia e nuvola che si raduna
-			{ 0.9, function()
+			{ 0.75, function()
 				if not body.Parent then
 					return
 				end
@@ -113,16 +113,16 @@ return function(G, S)
 					st.cloud = S.ease.back(a)
 				end)
 			end },
-			{ 1.4, function()
+			{ 1.1, function()
 				st.rain = true
 			end },
-			{ 1.75, function()
+			{ 1.35, function()
 				if u.alive then
 					S.show("label", P + UP * 5, { tx = "PLIC PLIC!", c = RAIN, size = 0.8 })
 					S.hit(u, P, 4, 2 * k, { knock = 2, slow = 1.5, fx = item.fx, bag = bag })
 				end
 			end },
-			{ 2.05, function()
+			{ 1.65, function()
 				if u.alive then
 					S.hit(u, P, 4, 2 * k, { knock = 2, slow = 1.5, fx = item.fx, bag = bag })
 					S.warn(P, 4.5, 0.7, c)
@@ -134,7 +134,7 @@ return function(G, S)
 				end)
 			end },
 			-- la nuvola si strizza: colonna d'acqua
-			{ 2.75, function()
+			{ 2.25, function()
 				st.rain = false
 				if not u.alive then
 					return
@@ -150,12 +150,12 @@ return function(G, S)
 					st.cloud = 1 - a
 				end)
 			end },
-			{ 3.0, function()
+			{ 2.5, function()
 				if body.Parent then
 					S.say(body, "PREVISIONE ESATTA!", cF, 0.6)
 				end
 			end },
-			{ 3.25, function()
+			{ 2.8, function()
 				for _, p in ipairs({ body, throat, eyes[1], eyes[2], pups[1], pups[2] }) do
 					S.fade(p, 0.3)
 				end
