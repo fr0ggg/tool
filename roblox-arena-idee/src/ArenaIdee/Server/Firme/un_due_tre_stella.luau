@@ -104,7 +104,7 @@ return function(G, S)
 				if not (u.alive and st.P2) then
 					return
 				end
-				local P2 = st.P2
+				local P2 = st.P2; print("DBG push", e.alive, (G.pos(e) - P2).Magnitude, (G.pos(e)-(P2+d*2)).Magnitude, bag.sceneDmg)
 				S.show("label", P2 + UP * 7, { tx = "FIUUU!", c = cW, size = 1.1 })
 				S.fx("cone", { c = cW, dir = -d, from = home - d * 3 + UP * 3, range = 10 })
 				-- il centro del colpo sta fra lui e la stella: la spinta lo manda verso la partenza

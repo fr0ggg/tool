@@ -1,8 +1,8 @@
 -- CUOPPO (stella R, strike): i cartocci che piovono dal cielo restano (ma la frittura e' gia' tiepida). In
 -- piu' accanto al nemico si pianta a terra un CUOPPO di carta gigante, "CRICCHE CROCCHE!": trema, e a uno a
 -- uno ne saltano fuori una crocchetta, un arancino e una zeppolina che gli ricadono addosso rimbalzando
--- ("POP!", "PLOP!", "PAF!", ognuno col suo cerchio). Alla fine il cuoppo vuoto fa una capriola e gli cade in
--- testa come un cappello di carta: "CHE CAPPELLO!".
+-- ("POP!", "PLOP!", "PAF!", ognuno col suo cerchio). Alla fine il cuoppo vuoto si gira di lato e diventa
+-- un MEGAFONO puntato su di lui: "BUON APPETITO!", e l'onda dell'urlo lo spinge via.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local PAPER = Color3.fromRGB(240, 230, 205)
@@ -110,7 +110,7 @@ return function(G, S)
 						end, "cuoppo salto")
 					end, "cuoppo fritto")
 				end
-				-- la capriola finale: il cono vuoto cade in testa come un cappello
+				-- il finale: il cono vuoto si gira di lato e diventa un megafono
 				S.seq({
 					{ 2.1, function()
 						if not (S.alive(rec) and u.alive) then
@@ -120,19 +120,32 @@ return function(G, S)
 						if e and e.alive then
 							T = S.ground(G.pos(e))
 						end
-						S.warn(T, 3, 0.7, cP)
-						S.say(Q + UP * 6, "E ORA... IL CAPPELLO!", cP, 0.6)
-						S.anim(0.65, function(a)
-							local p = Q:Lerp(T + UP * 7.3, a) + UP * math.sin(a * math.pi) * 7
-							st.cf = CFrame.new(p) * CFrame.fromAxisAngle(d, math.pi * a)
-						end, function()
+						local dT = G.flatDir(Q, T)
+						if dT.Magnitude < 0.1 then
+							dT = -side
+						end
+						S.warn(T, 3.5, 0.7, cP)
+						S.part({ size = Vector3.new(3, 0.1, 6), cf = CFrame.lookAt(Q + dT * 3 + UP * 0.12, Q + dT * 4 + UP * 0.12), color = cP, neon = true, transp = 0.55, life = 0.7 })
+						S.say(Q + UP * 6, "EHM EHM...", cP, 0.6)
+						S.anim(0.4, function(a)
+							local p = Q + UP * 2.5 * a - dT * 2 * a
+							st.cf = CFrame.lookAt(p, p + dT) * CFrame.Angles(-math.pi / 2 * S.ease.out(a), 0, 0)
+						end)
+						G.after(0.7, function()
 							if not (S.alive(rec) and u.alive) then
 								return
 							end
-							S.show("label", T + UP * 8, { tx = "CHE CAPPELLO!", c = cP, size = 1.2 })
-							S.show("confetti", T + UP * 4, { c = cP, c2 = cF, n = 10 })
-							S.hit(u, T, 3, 6 * k, { stun = 0.8, fx = item.fx, bag = rec })
-						end)
+							local mouth = Q + UP * 2.5 + dT * 2.5
+							st.wob = 0.08
+							S.fx("cone", { c = cP, dir = dT, from = mouth, range = 9 })
+							S.show("ring", T + UP, { c = cF, n = 3 })
+							S.show("label", Q + UP * 7, { tx = "BUON APPETITO!", c = cF, size = 1.3 })
+							S.shake(T, 0.4)
+							S.hit(u, T, 3.5, 6 * k, { knock = 20, up = 6, fx = item.fx, bag = rec })
+							G.after(0.4, function()
+								st.wob = 0
+							end, "cuoppo zitto")
+						end, "cuoppo megafono")
 					end },
 					{ 3.4, function()
 						for i = 1, 4 do

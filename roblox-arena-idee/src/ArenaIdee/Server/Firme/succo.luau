@@ -67,21 +67,27 @@ return function(G, S)
 				end)
 			end },
 			{ 1.15, function()
-				local e2 = S.enemy(u, 55)
-				P = S.ground(e2 and G.pos(e2) or G.pos(e))
-				S.warn(P, 3.8, 0.85, c)
+				-- vola dietro al nemico, poi si ferma sopra di lui e lo segna
+				local e2 = S.enemy(u, 55) or e
 				local from = st.at
-				S.anim(0.55, function(a)
-					st.at = from:Lerp(P + UP * 9, a) + UP * 5 * math.sin(a * math.pi)
+				S.anim(0.4, function(a)
+					local q = e2.alive and G.pos(e2) or G.pos(e)
+					st.at = from:Lerp(S.ground(q) + UP * 9, a) + UP * 4 * math.sin(a * math.pi)
+				end, function()
+					P = S.ground(st.at)
+					S.warn(P, 3.8, 0.6, c)
 				end)
 			end },
-			{ 1.75, function()
+			{ 1.85, function()
+				if not P then
+					return
+				end
 				local from = st.at
-				S.anim(0.2, function(a)
+				S.anim(0.15, function(a)
 					st.at = from:Lerp(P + UP * 2, a * a)
 				end)
 			end },
-			{ 2.0, function()
+			{ 2.05, function()
 				if not P then
 					return
 				end

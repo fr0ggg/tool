@@ -1,5 +1,5 @@
 -- NDUJA (stella R, throw): il salame spalmabile lanciato resta. In piu' sotto il nemico spunta una fetta di
--- pane gigante e un coltello da burro ci spalma sopra la nduja rossa, "SPALMA SPALMA!" (la fetta e'
+-- pane gigante e un cucchiaio di legno ci spalma sopra la nduja rossa, "SPALMA SPALMA!" (la fetta e'
 -- l'avviso). Chi ci sta sopra assaggia: "PICCANTE!", diventa tutto rosso, gli escono sbuffi di vapore dalle
 -- orecchie e saltella confuso. Poi la fetta scatta su come una catapulta e lo lancia in aria: "PIZZICA!".
 return function(G, S)
@@ -82,7 +82,9 @@ return function(G, S)
 				local L = 3.6
 				local bread = S.part({ size = Vector3.new(7, 0.6, 5), color = BREAD, life = L })
 				local spread = S.part({ size = Vector3.new(0.4, 0.15, 4.2), color = cR, life = L })
-				local knife = S.part({ size = Vector3.new(0.8, 0.12, 2.6), color = Color3.fromRGB(210, 210, 215), mat = "Metal", life = 1.2 })
+				-- il cucchiaio di legno: manico e conca
+				local spoon = S.part({ size = Vector3.new(0.35, 0.25, 3), color = Color3.fromRGB(180, 130, 75), mat = "Wood", life = 1.2 })
+				local bowl = S.part({ shape = "Ball", size = Vector3.new(1.2, 1.2, 1.2), color = Color3.fromRGB(180, 130, 75), mat = "Wood", life = 1.2 })
 				-- st.tilt: la fetta che fa la catapulta (cardine sul lato vicino a te)
 				local st = { y = -1, tilt = 0, w = 0.4, wig = 0 }
 				local hinge = P - d * 3.5
@@ -95,8 +97,10 @@ return function(G, S)
 					bread.CFrame = b
 					spread.Size = Vector3.new(st.w, 0.15, 4.2)
 					spread.CFrame = b * CFrame.new(-3.3 + st.w / 2, 0.36, 0)
-					if knife.Parent then
-						knife.CFrame = b * CFrame.new(-3.3 + st.w, 0.9, st.wig) * CFrame.Angles(0, 0, 0.5)
+					if spoon.Parent then
+						local sp = b * CFrame.new(-3.3 + st.w, 0.8, st.wig)
+						bowl.CFrame = sp
+						spoon.CFrame = sp * CFrame.Angles(-0.6, 0, 0) * CFrame.new(0, 0, 1.8)
 					end
 					return S.alive(rec)
 				end, L)
@@ -109,7 +113,8 @@ return function(G, S)
 					st.w = 0.4 + 6.2 * a
 					st.wig = math.sin(a * math.pi * 6) * 1.6
 				end, function()
-					S.fade(knife, 0.2)
+					S.fade(spoon, 0.2)
+					S.fade(bowl, 0.2)
 				end)
 				S.seq({
 					{ 1.0, function()

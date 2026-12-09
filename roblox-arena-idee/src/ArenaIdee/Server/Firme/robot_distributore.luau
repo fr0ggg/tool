@@ -37,7 +37,7 @@ return function(G, S)
 			local base = S.face(me.pos, me.facing or Vector3.new(0, 0, -1))
 			base = base * CFrame.new(math.sin(tt * 50) * 0.2 * st.shake, st.jump, 0)
 			coil.CFrame = base * CFrame.new(0, h * 0.62, -rad - 0.3) * CFrame.Angles(0, 0, st.spin)
-			if big.Parent and big.Transparency < 1 then
+			if big.Parent and not st.free then
 				big.CFrame = base * CFrame.new(0, h * 0.62 + 0.9, -rad - 0.4 - st.push) * CFrame.Angles(st.tilt, 0, 0.1 * math.sin(tt * 6))
 			end
 			return true
@@ -117,8 +117,7 @@ return function(G, S)
 					return
 				end
 				local from = big.Position
-				st.push = 0
-				big.Transparency = 0.01
+				st.free = true
 				S.fly(big, from, P + UP * 1.2, 0.45, 7, function()
 					if S.alive(rec) then
 						S.show("label", P + UP * 6, { tx = "SBONK! MAXI MERENDA!", c = Color3.fromRGB(255, 190, 60), size = 1.2 })
