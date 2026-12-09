@@ -29,12 +29,12 @@ return function(G, S)
 				local P = S.ground(e and G.pos(e) or S.front(u, 14, ps.aim))
 				st.P = P
 				S.fly(spark, spark.Position, P + Vector3.new(4, 1.5, 0), 0.4, 4)
-				S.warn(P, 5, 1.5, c)
+				S.warn(P, 5, 1.2, c)
 				S.show("ring", P, { c = c2, r = 5 })
-				S.show("count", P + UP * 4, { n = 3, tx = "VIA!", c = c, c2 = c2, dur = 1 })
+				S.show("count", P + UP * 4, { n = 3, tx = "VIA!", c = c, c2 = c2, dur = 0.8 })
 			end },
 			-- tre giri di pista
-			{ 1.2, function()
+			{ 1.0, function()
 				if not (u.alive and spark.Parent and st.P) then
 					return
 				end
@@ -44,14 +44,14 @@ return function(G, S)
 					if not (u.alive and spark.Parent) then
 						return false
 					end
-					local ang = t * math.pi * 4
+					local ang = t * math.pi * 6
 					spark.CFrame = CFrame.new(P + Vector3.new(math.cos(ang) * 4, 1.5, math.sin(ang) * 4))
 					if t > trail then
 						trail = t + 0.1
 						local s = S.part({ shape = "Ball", size = Vector3.new(0.7, 0.7, 0.7), cf = spark.CFrame, color = c2, neon = true, life = 0.5 })
 						S.fade(s, 0.45)
 					end
-					local n = math.floor(t * 2)
+					local n = math.floor(t * 3)
 					if n > lap and n <= 3 then
 						lap = n
 						S.show("label", P + UP * 5, { tx = (n == 3) and "ULTIMO GIRO!" or "ZIP!", c = c, size = 0.8 })
@@ -60,11 +60,11 @@ return function(G, S)
 							S.warn(P, 5, 0.75, c)
 						end
 					end
-					return t < 1.6
-				end, 1.7)
+					return t < 1.1
+				end, 1.2)
 			end },
 			-- traguardo
-			{ 2.95, function()
+			{ 2.25, function()
 				if not (u.alive and st.P) then
 					return
 				end

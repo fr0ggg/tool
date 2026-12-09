@@ -60,6 +60,7 @@ return function(G, S)
 						local a0 = st.p
 						local a1 = a0:Lerp(T - d * 1.5, 1 / (4 - n))
 						goal = a1
+						G.report('DBG hop', tostring(G.now()) .. ' ' .. tostring(T) .. ' / ' .. tostring(G.pos(u)) .. ' ' .. tostring(e))
 						st.buzz = n * 0.5
 						S.say(pot, "PSST!", STEAM, 0.35)
 						S.show("smoke", st.p + UP * (Hp + 1), { c = STEAM, n = 2 })
@@ -88,6 +89,7 @@ return function(G, S)
 							st.lp = l0 + UP * 26 * S.ease.out(a)
 						end)
 						S.remove(pot)
+						G.report('DBG boom', tostring(G.now()) .. ' ' .. tostring(goal) .. ' / ' .. tostring(e and G.pos(e)) .. ' / ' .. tostring(G.pos(u)))
 						S.boom(u, goal, R, 12 * k, { knock = 35, up = 12, burn = 1.2, fx = item.fx, bag = rec, c = c })
 						S.show("ring", goal + UP, { c = STEAM, r = R })
 						S.show("smoke", goal + UP * 2, { c = STEAM, n = 6 })

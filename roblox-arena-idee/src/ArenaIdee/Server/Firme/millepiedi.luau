@@ -26,9 +26,19 @@ return function(G, S)
 			d = me.facing or Vector3.new(0, 0, -1)
 		end
 		me.facing = d
-		local B = S.ground(me.pos + d * 2)
-		local dist = (Vector3.new(P.X - B.X, 0, P.Z - B.Z)).Magnitude
-		local sp = math.clamp(dist / N, 1.2, 1.9) * sz
+		local B, sp
+		-- la fila punta il nemico: ricalcolata al momento dell'avviso, poi resta ferma
+		local function aimAt(Q)
+			local nd = G.flatDir(me.pos, Q)
+			if nd.Magnitude > 0.1 then
+				d = nd
+			end
+			me.facing = d
+			B = S.ground(me.pos + d * 2)
+			local dist = (Vector3.new(Q.X - B.X, 0, Q.Z - B.Z)).Magnitude
+			sp = math.clamp(dist / N, 0.9, 2.6)
+		end
+		aimAt(P)
 		local segs, legs = {}, {}
 		for i = 1, N do
 			segs[i] = S.part({ shape = "Ball", size = Vector3.new(1.7, 1.5, 1.7) * sz, color = (i % 2 == 0) and BLACK or c1, life = 3.1 })
@@ -69,11 +79,14 @@ return function(G, S)
 			if not (S.alive(rec) and me.alive) then
 				return
 			end
+			if t.alive then
+				aimAt(S.ground(G.pos(t)))
+			end
 			for j = 1, 4 do
 				S.warn(B + d * (N * sp * j / 4), 2.2, 0.9, c)
 			end
 			S.fx("line", { c = c, from = B + UP * 0.2, to = B + d * N * sp + UP * 0.2, w = 1.2 })
-		end }, { 1.25, function()
+		end }, { 1.2, function()
 			if not (S.alive(rec) and me.alive) then
 				return
 			end
@@ -104,7 +117,7 @@ return function(G, S)
 				local q = S.ground(segs[N].Position)
 				S.show("label", q + UP * 5, { tx = "TUM!", c = c, size = 1.3 })
 				S.fx("quake", { pos = q, r = 4 })
-				S.hit(me, q, 3, 6 * k, { knock = 25, up = 20, stun = 0.5, fx = item.fx, bag = rec })
+				S.hit(me, q, 3.5, 6 * k, { knock = 25, up = 20, stun = 0.5, fx = item.fx, bag = rec })
 			end)
 		end }, { 2.4, function()
 			for i = 1, N do
@@ -122,7 +135,7 @@ return function(G, S)
 		onUnit = function(u, rec)
 			u.special = {
 				every = 8,
-				range = 22,
+				range = 20,
 				pause = 2.6,
 				next = G.now() + 0.5,
 				fn = function(me, t)

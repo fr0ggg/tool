@@ -55,14 +55,14 @@ return function(G, S)
 				st.door = S.lid(anchor, { size = Vector3.new(2.4, 4.1, 0.25), pos = Vector3.new(0, 0, 0), hinge = Vector3.new(-1.2, 0, 0), axis = "y", color = WOOD, mat = "WoodPlanks" })
 			end },
 			-- il portone cigola e si spalanca: risucchio
-			{ 0.7, function()
+			{ 0.5, function()
 				if not (u.alive and st.door) then
 					return
 				end
 				st.door:open(0.4, 110)
 				S.say(st.anchor, "ENTRA... ENTRA...", c, 1)
-				S.warn(st.Dp, 6, 1.1, c)
-				S.show("glyphs", st.Dp + UP * 2, { tx = "~", mode = "orbit", r = 3, n = 6, c = c, dur = 1.1 })
+				S.warn(st.Dp, 6, 0.9, c)
+				S.show("glyphs", st.Dp + UP * 2, { tx = "~", mode = "orbit", r = 3, n = 6, c = c, dur = 0.9 })
 				S.loop(function(dt, t)
 					if not u.alive then
 						return false
@@ -75,11 +75,11 @@ return function(G, S)
 							G.pull(o, to * 6 * dt)
 						end
 					end
-					return t < 1.05
-				end, 1.1)
+					return t < 0.85
+				end, 0.9)
 			end },
 			-- SBAM! il portone sbatte
-			{ 1.8, function()
+			{ 1.4, function()
 				if not (u.alive and st.door) then
 					return
 				end
@@ -87,7 +87,7 @@ return function(G, S)
 				S.show("label", st.Dp + UP * 6, { tx = "SBAM!", c = c, size = 1.2 })
 				S.shake(st.Dp, 0.6)
 				S.hit(u, st.Dp, 6, 6 * k, { knock = 0, stun = 0.8, fx = item.fx, bag = bag })
-				S.warn(st.Dp, 6, 0.75, c)
+				S.warn(st.Dp, 6, 0.6, c)
 				local house = st.house
 				S.anim(0.7, function(a)
 					if house and house.Parent then
@@ -96,7 +96,7 @@ return function(G, S)
 				end)
 			end },
 			-- sparato fuori dal camino
-			{ 2.55, function()
+			{ 2.0, function()
 				if not u.alive then
 					return
 				end
@@ -109,7 +109,7 @@ return function(G, S)
 				end
 				S.show("glyphs", top, { tx = "?", mode = "burst", n = 6, c = c })
 			end },
-			{ 3, function()
+			{ 2.6, function()
 				if st.house and st.house.Parent then
 					S.fade(st.house, 0.5)
 				end
