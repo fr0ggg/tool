@@ -59,11 +59,15 @@ return function(G, S)
 			end
 			return true
 		end, 3.1)
-		S.warn(G.pos(e), 3, 0.6, c)
 		S.say(bottle, "CHE BELLA PIANTINA!", cB, 0.8)
 		for i = 1, 3 do
-			G.after(0.6 + (i - 1) * 0.4, function()
-				if not (u.alive and w.item == item) then
+			local L
+			G.after(0.1 + (i - 1) * 0.4, function()
+				L = S.ground(st.P)
+				S.warn(L, 2.8, 0.55, c)
+			end, "spruzzino mira")
+			G.after(0.65 + (i - 1) * 0.4, function()
+				if not (u.alive and w.item == item and L) then
 					return
 				end
 				S.anim(0.1, function(a)
@@ -71,11 +75,13 @@ return function(G, S)
 				end, function()
 					trigger.Size = Vector3.new(0.4, 1, 1.2)
 				end)
-				S.fx("cone", { c = c, dir = G.flatDir(bottle.Position, st.P), from = bottle.Position, range = 4 })
-				S.show("label", st.P + UP * 5, { tx = "PSS!", c = c, size = 0.8 })
+				S.fx("cone", { c = c, dir = G.flatDir(bottle.Position, L), from = bottle.Position, range = 4 })
+				S.show("label", L + UP * 5, { tx = "PSS!", c = c, size = 0.8 })
 				st.leaves = i
-				S.hit(u, st.P, 2.8, 2 * k, { knock = 0, fx = item.fx, bag = w })
-				S.status(e, "confuse", 1)
+				local _, list = S.hit(u, L, 2.8, 2 * k, { knock = 0, fx = item.fx, bag = w })
+				for j = 1, #list do
+					S.status(list[j].u, "confuse", 1)
+				end
 			end, "spruzzino pss")
 		end
 		-- il bocciolo si gonfia (avviso) e sboccia
@@ -83,7 +89,8 @@ return function(G, S)
 			if not (u.alive and w.item == item) then
 				return
 			end
-			S.warn(st.P, 3.4, 0.6, PETAL)
+			st.lock = S.ground(st.P)
+			S.warn(st.lock, 3.4, 0.6, PETAL)
 			S.show("glyphs", st.P + UP * 4, { tx = "*", c = PETAL, mode = "rise", n = 4 })
 			S.anim(0.6, function(a)
 				st.bloom = 0.15 * a
@@ -93,7 +100,7 @@ return function(G, S)
 			if not (u.alive and w.item == item) then
 				return
 			end
-			local P = st.P
+			local P = st.lock or S.ground(st.P)
 			S.anim(0.2, function(a)
 				st.bloom = 0.15 + 0.85 * S.ease.back(a)
 			end)

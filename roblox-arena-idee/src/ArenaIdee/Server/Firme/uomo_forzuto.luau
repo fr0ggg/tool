@@ -112,8 +112,10 @@ return function(G, S)
 						end, "forzuto kg")
 					end, "forzuto disco")
 				end
-				S.warn(P, 4.5, 1.15, c)
 				S.seq({
+					{ 0.9, function()
+						S.warn(P, 4.5, 1.05, c)
+					end },
 					{ 1.35, function()
 						st.wob = 1
 						S.say(P + UP * (H + 2), "SCRICCH...", STEEL, 0.6)

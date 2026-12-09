@@ -1,5 +1,5 @@
 -- ORSONE DI PELUCHE (stella M, summon): il premio piu' grande del luna park para i colpi come sempre, con la
--- sua coccarda "1° PREMIO" sul pancione. Ogni tanto alza le braccia, "PREMIO SPECIALE!", fa un salto enorme
+-- sua coccarda "PRIMO PREMIO" sul pancione. Ogni tanto alza le braccia, "PREMIO SPECIALE!", fa un salto enorme
 -- e ricade di pancia sul nemico: "PANCIATA!" (il cerchio rosa e' l'avviso), tra sbuffi di imbottitura.
 -- Poi ci resta seduto sopra un momento, "COMODO!", e ogni volta che si aggiusta lo schiaccia: "SCHIAC!".
 -- Infine rotola giu' e fa l'inchino: "GRAZIE, GRAZIE!".
