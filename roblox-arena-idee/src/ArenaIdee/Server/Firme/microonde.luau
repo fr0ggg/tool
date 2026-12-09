@@ -18,6 +18,7 @@ return function(G, S)
 		local mw = S.model(item, { height = 1.6 * sz })
 		rec.model = mw
 		rec.bits = {}
+		rec.inside = {}
 		S.place(mw, S.face(start, dir))
 		S.fx("spawn", { pos = start, r = 2, c = c })
 		S.say(mw, "BIP BIP!", c, 0.9)
@@ -63,6 +64,7 @@ return function(G, S)
 					local _, got = S.hit(u, land + UP, 4, 4 * k, { fx = item.fx, knock = 0, bag = rec })
 					for i = 1, #got do
 						S.status(got[i].u, "grab", 1.8, 1, u)
+						rec.inside[got[i].u] = true
 					end
 					-- piatto che gira e luce accesa dentro
 					local W = Hm * 1.6
@@ -85,6 +87,14 @@ return function(G, S)
 							plate.CFrame = base * CFrame.new(-Hm * 0.2, Hm * 0.15, 0) * CFrame.Angles(0, a * 14, math.pi / 2)
 							glow.CFrame = base * CFrame.new(-Hm * 0.2, Hm * 0.5, 0)
 							glow.Transparency = 0.5 + math.sin(a * 40) * 0.15
+							-- chi e' dentro resta dentro (tirato verso il centro)
+							for t, _ in pairs(rec.inside) do
+								local d = land - G.pos(t)
+								d = Vector3.new(d.X, 0, d.Z)
+								if t.alive and d.Magnitude > 1 and d.Magnitude < 9 then
+									G.pull(t, d * 0.15)
+								end
+							end
 						end
 					end)
 					S.show("count", mw, { n = 3, tx = "DING!", c = c, c2 = CORN, dur = 1.6 })
@@ -107,7 +117,6 @@ return function(G, S)
 			end },
 			-- DING!
 			{ 3.6, function()
-				print("DBG step", S.alive(rec), mw.Parent ~= nil, G.now() - rec.born)
 				if not (S.alive(rec) and mw.Parent) then
 					return
 				end
@@ -115,8 +124,18 @@ return function(G, S)
 					rec.door:open(0.15, 120)
 				end
 				S.say(mw, "DING!", CORN, 1)
-				do local e2 = S.enemy(u, 80) print("DBG ding", e2 and (G.pos(e2) - land).Magnitude, rec.sceneDmg) end
-				S.boom(u, land + UP, 6, 10 * k, { fx = item.fx, knock = 50, up = 40, c = c, bag = rec })
+				local _, got = S.boom(u, land + UP, 6, 10 * k, { fx = item.fx, knock = 50, up = 40, c = c, bag = rec })
+				local done = {}
+				for i = 1, #(got or {}) do
+					done[got[i].u] = true
+				end
+				-- chi era chiuso dentro e non e' scappato lontano prende il DING lo stesso
+				for t, _ in pairs(rec.inside) do
+					if t.alive and not done[t] and (G.pos(t) - land).Magnitude < 10 then
+						S.hitOne(u, t, 10 * k, { fx = item.fx, knock = 50, up = 40, bag = rec })
+					end
+				end
+				rec.inside = {}
 				S.show("sparkle", land + UP * 2, { c = c, n = 14 })
 				for i = 1, 4 do
 					local a = (i / 4) * math.pi * 2

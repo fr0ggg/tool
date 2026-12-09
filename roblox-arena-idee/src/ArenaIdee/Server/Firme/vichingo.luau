@@ -81,7 +81,7 @@ return function(G, S)
 		end, 3.2)
 
 		-- tre punti di rimbalzo in fila verso il nemico, avvisati tutti subito (0,6 / 0,85 / 1,1 s)
-		local dist = math.clamp((G.pos(t) - me.pos).Magnitude, 8, 24)
+		local dist = math.clamp((G.pos(t) - me.pos).Magnitude, 3, 24)
 		local hops = {
 			S.ground(me.pos + dir * dist * 0.5),
 			S.ground(me.pos + dir * dist),

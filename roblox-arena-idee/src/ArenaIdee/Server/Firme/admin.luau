@@ -55,7 +55,7 @@ return function(G, S)
 				if not (S.alive(rec) and u.alive and t) then
 					return
 				end
-				type_("> /lag " .. "nemico")
+				type_("> /lag")
 				local tp = S.ground(G.pos(t))
 				S.warn(tp, 4, 0.6, CODE)
 				S.show("glitch", t, { c = CODE, dur = 0.8 })
@@ -75,44 +75,60 @@ return function(G, S)
 					return
 				end
 				type_("> /ban", RED)
-				local tp = S.ground(t and G.pos(t) or (G.pos(u) + dir * 14))
-				local d = G.flatDir(G.pos(u), tp)
-				if d.Magnitude < 0.1 then
-					d = dir
-				end
-				local sd = Vector3.new(-d.Z, 0, d.X)
 				local L = 9 * size
 				local R = 6 * size
-				local pivot = tp - d * L + UP * 1.5
-				S.warn(tp, R, 1.1, RED)
-				local handle = S.part({ size = Vector3.new(0.9, L, 0.9) * 1, color = cHandle, mat = "Wood", life = 3 })
-				local head = S.part({ size = Vector3.new(3.2, 3.2, 6) * size, color = cHead, mat = "Metal", life = 3 })
-				local band = S.part({ size = Vector3.new(3.4, 3.4, 1) * size, color = cHandle, neon = true, life = 3 })
+				local tp, d, sd, pivot
+				local function aimAt()
+					if t and t.alive then
+						tp = S.ground(G.pos(t))
+					elseif not tp then
+						tp = S.ground(G.pos(u) + dir * 14)
+					end
+					d = G.flatDir(G.pos(u), tp)
+					if d.Magnitude < 0.1 then
+						d = dir
+					end
+					sd = Vector3.new(-d.Z, 0, d.X)
+					pivot = tp - d * L + UP * 1.5
+				end
+				aimAt()
+				local handle = S.part({ size = Vector3.new(0.9, L, 0.9), color = cHandle, mat = "Wood", life = 3.5 })
+				local head = S.part({ size = Vector3.new(3.2, 3.2, 6) * size, color = cHead, mat = "Metal", life = 3.5 })
+				local band = S.part({ size = Vector3.new(3.4, 3.4, 1) * size, color = cHandle, neon = true, life = 3.5 })
 				local function placeAt(p, th)
 					local axis = UP * math.cos(th) + d * math.sin(th)
 					local zz = sd:Cross(axis)
-					local hp = p + axis * L
 					handle.CFrame = CFrame.fromMatrix(p + axis * (L / 2), sd, axis, zz)
-					head.CFrame = CFrame.fromMatrix(hp, sd, axis, zz)
+					head.CFrame = CFrame.fromMatrix(p + axis * L, sd, axis, zz)
 					band.CFrame = head.CFrame
 				end
 				placeAt(pivot + UP * 40, 0)
-				S.say(head, "BAN", RED, 1.2)
-				-- cala dal cielo (0,6 s), poi si abbatte (0,45 s)
+				S.say(head, "BAN", RED, 1.6)
+				-- cala dal cielo seguendo il nemico (0,6 s); poi si ferma: cerchio (0,6 s) e si abbatte
 				S.anim(0.6, function(a)
 					if head.Parent then
+						aimAt()
 						placeAt(pivot + UP * 40 * (1 - S.ease.out(a)), 0)
 					end
 				end, function()
-					S.anim(0.45, function(a)
+					if not (S.alive(rec) and u.alive and head.Parent) then
+						return
+					end
+					S.warn(tp, R, 0.6, RED)
+					S.warn(S.ground((pivot + tp) / 2), L / 2, 0.6, cHandle)
+					S.anim(0.6, function(a)
 						if head.Parent then
-							placeAt(pivot, a * a * math.pi / 2)
+							local b = math.max(0, (a - 0.25) / 0.75)
+							placeAt(pivot, b * b * math.pi / 2)
 						end
 					end, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.hit(u, tp, R, 14 * k, { knock = 70, stun = 1, fx = item.fx, bag = rec })
+						local hit = S.hit(u, tp, R, 14 * k, { knock = 70, stun = 1, fx = item.fx, bag = rec })
+						if hit == 0 then
+							S.line(u, pivot, tp, 1.5, 8 * k, { knock = 50, fx = item.fx, bag = rec })
+						end
 						S.fx("crater", { pos = tp, r = R })
 						S.fx("blast", { pos = tp + UP, r = R, c = fxc })
 						S.shake(tp, 2)

@@ -14,8 +14,8 @@ return function(G, S)
 			return false
 		end
 		local k = S.mul(item)
+		print("DBGCF start", G.now())
 		local green = item.colors[2] or Color3.fromRGB(80, 255, 120)
-		local ice = G.fxColor(item.fx == "fire" and "ice" or nil, BLUE)
 		local r = 11 * math.clamp(item.size or 1, 0.8, 1.5)
 		item.ready = math.max(item.ready or 0, G.now() + 3.6)
 		local dir = S.dir(u, ps.aim)
@@ -41,7 +41,7 @@ return function(G, S)
 		end
 
 		S.seq({
-			{ 0.35, function()
+			{ 0.4, function()
 				if pc.Parent then
 					S.place(pc, S.face(at, face))
 				end
@@ -53,7 +53,7 @@ return function(G, S)
 				blueScreen()
 				S.show("screen", pc, { tx = "SISTEMA_IN_TILT_ERRORE", c = Color3.new(1, 1, 1), dur = 2.2 })
 				S.show("ring", at, { c = BLUE, r = r, n = 2 })
-				S.fx("pulse", { pos = at, r = r, c = ice })
+				S.fx("pulse", { pos = at, r = r, c = BLUE })
 				local list = G.targets(u.team, at, r)
 				for i = 1, math.min(#list, 5) do
 					local o = list[i].u
@@ -82,6 +82,7 @@ return function(G, S)
 				end, "pc fumo")
 			end },
 			{ 2.9, function()
+				print("DBGCF", pc.Parent, u.alive, G.now())
 				if not pc.Parent then
 					return
 				end
@@ -89,7 +90,7 @@ return function(G, S)
 				if not u.alive then
 					return
 				end
-				S.boom(u, at + UP, r * 0.8, 11 * k, { knock = 70, fx = item.fx, bag = w, c = green })
+				S.boom(u, at + UP, r * 0.8, 11 * k, { knock = 70, fx = item.fx, bag = w, c = G.fxColor(item.fx, green) })
 				S.show("props", at + UP * 2, { mode = "cube", c = Color3.fromRGB(235, 235, 240), c2 = green, n = 16, size = 0.4 })
 				S.show("label", at + UP * 5, { tx = "RIAVVIATO!", c = green })
 				S.shake(at, 1.2)

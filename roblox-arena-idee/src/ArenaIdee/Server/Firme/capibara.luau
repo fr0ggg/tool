@@ -11,7 +11,6 @@ return function(G, S)
 	local MANDARINO = Color3.fromRGB(255, 150, 30)
 
 	local function zen(me, t, rec)
-		print("CAPI start", t.isFighter, t.name)
 		local model = me.model
 		if not (model and model.Parent and t and t.alive and S.alive(rec)) then
 			return false
@@ -58,7 +57,6 @@ return function(G, S)
 				local rim = S.part({ shape = "Cylinder", size = Vector3.new(0.2, poolR * 2 + 1, poolR * 2 + 1), cf = CFrame.new(pool + UP * 0.05) * CFrame.Angles(0, 0, math.rad(90)), color = Color3.fromRGB(150, 140, 130), mat = "Slate", life = 3.4 })
 				S.show("smoke", pool, { c = Color3.new(1, 1, 1), n = 6, dur = 2.4 })
 				S.warn(pool, poolR, 1.6, ACQUA)
-				S.warn(tp, 3, 1.3, c)
 				G.after(2.6, function()
 					if water.Parent then
 						S.fade(water, 0.6)
@@ -68,20 +66,32 @@ return function(G, S)
 					end
 				end, "pozza evapora")
 			end },
-			-- 3) ci va con calma
+			-- 3) ci va con calma, seguendo il nemico assopito
 			{ 1.3, function()
 				if not me.alive then
 					return
 				end
-				local from = me.pos
-				local to = S.ground(tp - fwd * 2.5)
-				S.anim(0.8, function(a)
-					if me.alive then
-						me.pos = S.ground(from:Lerp(to, a))
+				S.anim(0.8, function(a, dt)
+					if me.alive and t.alive then
+						local goal = S.ground(G.pos(t) - G.flatDir(me.pos, G.pos(t)) * 2.5)
+						local step = goal - me.pos
+						local maxStep = 14 * (dt or 0.03)
+						if step.Magnitude > maxStep then
+							step = step.Unit * maxStep
+						end
+						me.pos = S.ground(me.pos + step)
+						me.facing = G.flatDir(me.pos, G.pos(t))
 					end
 				end)
 				S.pose(model, "LegFL", CFrame.Angles(math.rad(-25), 0, 0), 0.4)
 				S.pose(model, "LegFR", CFrame.Angles(math.rad(25), 0, 0), 0.4)
+			end },
+			-- avviso della spinta: fumetto e cerchio dove si trova il nemico
+			{ 1.6, function()
+				if me.alive and t.alive then
+					S.say(model, "PERMESSO...", c, 0.6)
+					S.warn(S.ground(G.pos(t)), 3.5, 0.6, c)
+				end
 			end },
 			-- 4) SPINTARELLA verso la pozza
 			{ 2.2, function()
@@ -91,7 +101,8 @@ return function(G, S)
 				S.pose(model, "LegFL", CFrame.Angles(math.rad(-50), 0, 0), 0.1)
 				S.pose(model, "LegFR", CFrame.Angles(math.rad(-50), 0, 0), 0.1)
 				S.say(model, "SPINTARELLA.", c, 0.8)
-				print("CAPI push", (G.pos(t) - tp).Magnitude, (me.pos - tp).Magnitude, t.alive, t.isFighter); local n, list = S.hit(me, tp, 3, 6 * k, { knock = 4, fx = item.fx, bag = rec })
+				local front = me.pos + (me.facing or fwd) * 2.5
+				local n, list = S.hit(me, front, 3.5, 6 * k, { knock = 4, fx = item.fx, bag = rec })
 				for i = 1, #list do
 					local o = list[i].u
 					local d = pool - G.pos(o)

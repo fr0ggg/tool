@@ -1,6 +1,6 @@
 -- GOMMA DA MASTICARE (stella C): mastichi ("CIAF CIAF") e davanti alla tua faccia si gonfia una bolla
 -- rosa enorme, attaccata alla bocca da un filo di gomma. Con un "PFFT!" la bolla si stacca e galleggia
--- piano verso il nemico, dondolando; sotto di lei si allarga il cerchio d'avviso. Poi "POP!": la bolla
+-- piano dietro al nemico, dondolando; a meta' strada si ferma e a terra si accende il cerchio d'avviso. Poi "POP!": la bolla
 -- scoppia e a ogni nemico sotto resta attaccato un ELASTICO di gomma rosa che lo tiene incollato al punto
 -- dello scoppio (si vede il filo tirarsi). Finita la colla gli elastici fanno "STAC!" e tornano indietro.
 return function(G, S)
@@ -61,17 +61,27 @@ return function(G, S)
 					-- 2) PFFT: la bolla si stacca e galleggia verso il cerchio
 					S.say(u.model, "PFFT!", c, 0.6)
 					S.remove(thread)
-					if foe and foe.alive then
-						gnd = S.ground(G.pos(foe))
+					if not (foe and foe.alive) then
+						foe = S.enemy(u, 45)
 					end
-					S.warn(gnd, R, 1.6, c)
 					S.show("bubble", bubble, { tx = "blub... blub...", c = c, dur = 1.4 })
+					-- per meta' volo insegue il nemico, poi si ferma e segna a terra dove scoppiera' (0,8 s)
 					local from = pos
-					local to = gnd + UP * (R * 0.5 + 1)
+					local locked = false
 					S.anim(1.6, function(a)
 						if not bubble.Parent then
 							return
 						end
+						if not locked then
+							if foe and foe.alive then
+								gnd = S.ground(G.pos(foe))
+							end
+							if a >= 0.5 then
+								locked = true
+								S.warn(gnd, R, 0.8, c)
+							end
+						end
+						local to = gnd + UP * (R * 0.5 + 1)
 						local s = R * (0.9 + 0.1 * a)
 						local wob = 1 + math.sin(a * 18) * 0.08
 						bubble.Size = Vector3.new(s * wob, s / wob, s)

@@ -27,6 +27,7 @@ return function(G, S)
 		S.hold(me, 3.2)
 		me.facing = G.flatDir(me.pos, G.pos(t))
 		local land = S.ground(G.pos(t))
+		print("DBG glad", (G.pos(t) - me.pos).Magnitude, tostring(t.isFighter), tostring(t.player))
 
 		-- la rete: quattro bordi + due corde in croce (6 parti)
 		local bars = {}
@@ -153,6 +154,7 @@ return function(G, S)
 				S.pose(model, "ArmR", CFrame.Angles(math.rad(20), 0, 0), 0.1)
 				S.fx("spikes", { pos = land, r = 3, c = BRONZE })
 				S.shake(land, 1.2)
+				print("DBG strike", (G.pos(t) - land).Magnitude, (me.pos - land).Magnitude)
 				local n = S.hit(me, land, 3.5, 11 * k, { knock = 35, up = 20, fx = item.fx, bag = rec })
 				S.show("label", land + UP * 4, { tx = n > 0 and "AFFONDO!" or "MANCATO!", c = GOLD })
 				if n > 0 then

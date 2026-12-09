@@ -2,7 +2,8 @@
 -- ("PREMI START!") e un joypad ti vola in mano, collegato con il filo. Un raggio "aggancia" il
 -- nemico piu' vicino come GIOCATORE 2: sopra la testa gli compare l'ologramma "P2" e cammina a
 -- caso, come se lo guidassi tu. Poi premi i tasti: SALTA! (lo fai saltare in aria), PUGNO! (un
--- pugno di pixel esce dalla console) e COMBO! (tre blocchi di pixel cadono su di lui).
+-- pugno di pixel esce dalla console) e COMBO! (tre blocchi di pixel cadono uno
+-- dopo l'altro dove si trova, inseguendolo).
 -- Ogni comando ha il suo cerchio d'avviso. Alla fine "GAME OVER" e la console si spegne.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
@@ -106,26 +107,32 @@ return function(G, S)
 					end)
 				end },
 				{ 4.6, function()
-					command("COMBO!", 6, 0.9, function(p)
-						for i = 1, 3 do
-							G.after((i - 1) * 0.22, function()
+					-- COMBO: tre blocchi di pixel inseguono il giocatore 2, ognuno con il suo cerchio
+					command("COMBO!", 5, 0.6, function() end)
+					for i = 1, 3 do
+						G.after((i - 1) * 0.4, function()
+							if not (S.alive(rec) and u.alive and target and target.alive) then
+								return
+							end
+							local p = S.ground(G.pos(target))
+							local col = (i == 2) and Color3.fromRGB(255, 80, 80) or c
+							S.warn(p, 4, 0.6, col)
+							local blk = S.part({ size = Vector3.new(3, 3, 3), cf = CFrame.new(p + UP * 30), color = col, neon = true, transp = 0.2, life = 1.2 })
+							S.fly(blk, p + UP * 30, p + UP * 1.5, 0.6, 0, function()
+								S.remove(blk)
 								if not (S.alive(rec) and u.alive) then
 									return
 								end
-								local off = Vector3.new(math.random(-15, 15) / 10, 0, math.random(-15, 15) / 10)
-								local blk = S.part({ size = Vector3.new(3, 3, 3), color = (i == 2) and Color3.fromRGB(255, 80, 80) or c, neon = true, life = 1 })
-								S.fly(blk, p + off + UP * 24, p + off + UP * 1.5, 0.3, 0, function()
-									S.remove(blk)
-									S.fx("pop", { pos = p + off, r = 5, c = c })
-									S.hit(u, p + off, 5, 4 * k, { fx = item.fx, knock = 25, bag = rec })
-									if i == 3 then
-										S.shake(p, 1)
-										S.show("glitch", p, { c = c, dur = 0.8 })
-									end
-								end)
+								S.fx("pop", { pos = p, r = 4, c = col })
+								S.hit(u, p + UP, 4, (i == 3 and 6 or 4) * k, { fx = item.fx, knock = 25, bag = rec })
+								if i == 3 then
+									S.shake(p, 1)
+									S.show("glitch", p, { c = c, dur = 0.8 })
+									S.show("label", p + UP * 4, { tx = "COMBO x3!", c = c })
+								end
 							end)
-						end
-					end)
+						end)
+					end
 				end },
 				{ 6.2, function()
 					if box.Parent then
