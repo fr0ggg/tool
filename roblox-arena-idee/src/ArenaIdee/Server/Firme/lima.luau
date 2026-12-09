@@ -17,7 +17,6 @@ return function(G, S)
 			return
 		end
 		w.limaT = G.now() + 3
-		print("DBG go")
 		local k = S.mul(item)
 		local bag = { item = item }
 		local cS = item.colors[1] or STEEL
@@ -71,7 +70,6 @@ return function(G, S)
 				S.warn(P, 3.2, 0.85, c)
 			end },
 			{ 1.45, function()
-				print("DBG t145", u.alive, w.item == item)
 				if not (u.alive and w.item == item) then
 					return
 				end
@@ -84,7 +82,6 @@ return function(G, S)
 				end
 				S.show("label", P + UP * 5, { tx = "CLIC!", c = cS, size = 1 })
 				local _, list = S.hit(u, P, 3.2, 5 * k, { knock = 0, slow = 1.5, bag = bag })
-				print("DBG clic", _, k)
 				for i = 1, #(list or {}) do
 					S.status(list[i].u, "glue", 1, 1, u)
 				end
@@ -104,7 +101,7 @@ return function(G, S)
 				end)
 				S.show("label", P + UP * 6, { tx = "SPOLVERATA!", c = cG, size = 1.2 })
 				S.show("smoke", P + UP, { c = DUST, c2 = cS, n = 8, r = 3 })
-				print("DBG spol", S.hit(u, P, 3.6, 6 * k, { knock = 22, fx = item.fx, bag = bag }))
+				S.hit(u, P, 3.6, 6 * k, { knock = 22, fx = item.fx, bag = bag })
 			end },
 			{ 2.55, function()
 				S.fade(file, 0.25)

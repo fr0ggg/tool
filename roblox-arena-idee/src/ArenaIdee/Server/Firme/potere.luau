@@ -29,8 +29,8 @@ return function(G, S)
 		-- freccia disegnata a terra (asta + punta a rombo)
 		local g1 = S.part({ size = Vector3.new(1.2, 0.15, 4), color = cS, neon = true, transp = 0.3, life = L })
 		local g2 = S.part({ size = Vector3.new(2.6, 0.15, 2.6), color = cS, neon = true, transp = 0.3, life = L })
-		g1.CFrame = CFrame.lookAt(P + UP * 0.1 + d * 0.8, P + UP * 0.1 + d * 2)
-		g2.CFrame = CFrame.lookAt(P + UP * 0.1 - d * 1.2, P + UP * 0.1 - d * 3) * CFrame.Angles(0, math.pi / 4, 0)
+		g1.CFrame = CFrame.lookAt(P + UP * 0.1 - d * 0.8, P + UP * 0.1 + d * 2)
+		g2.CFrame = CFrame.lookAt(P + UP * 0.1 + d * 1.2, P + UP * 0.1 + d * 3) * CFrame.Angles(0, math.pi / 4, 0)
 		-- le tre frecce che escono da terra, sempre piu' grandi, di faccia verso di te
 		local ar = {}
 		for i = 1, 3 do
