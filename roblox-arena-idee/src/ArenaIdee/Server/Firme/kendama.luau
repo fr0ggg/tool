@@ -43,7 +43,7 @@ return function(G, S)
 		local function draw()
 			local base = K + UP * st.rise
 			handle.CFrame = CFrame.new(base + UP * 3)
-			cross.CFrame = S.face(base + UP * 6.3, side) * CFrame.Angles(0, math.pi / 2, 0)
+			cross.CFrame = S.face(base + UP * 6.3, side)
 			big.CFrame = CFrame.new(base + UP * 6.3 - d * 2.4) * CFrame.Angles(0, 0, math.pi / 2)
 			small.CFrame = CFrame.new(base + UP * 6.3 + d * 2.4) * CFrame.Angles(0, 0, math.pi / 2)
 			spike.CFrame = CFrame.new(base + UP * 8)
