@@ -48,6 +48,7 @@ return function(G, S)
 			return tt < 2.9
 		end, 3)
 		local over = P + UP * 9
+		local aim = { d = d, T = P, range = 26 }
 		local from = st.pos
 		S.seq({
 			{ 0.35, function()
@@ -80,7 +81,8 @@ return function(G, S)
 						return
 					end
 					S.show("label", P + UP * 7, { tx = "NON VEDO!", c = STRAW, size = 1.1 })
-					S.hit(me, P, 3, 4 * k, { knock = 0, stun = 0.9, fx = item.fx, bag = rec })
+					local _, list = S.hit(me, P, 3, 4 * k, { knock = 0, stun = 0.9, fx = item.fx, bag = rec })
+					aim.caught = list and list[1] and list[1].u
 				end)
 			end },
 			-- clacson e folata dal cofano
@@ -88,20 +90,31 @@ return function(G, S)
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
+				-- la folata punta chi ha il cappello in testa (o il nemico piu' vicino)
+				local tg = (aim.caught and aim.caught.alive) and aim.caught or S.enemy(me, 32)
+				if tg then
+					aim.T = S.ground(G.pos(tg))
+					local dd = G.flatDir(me.pos, aim.T)
+					if dd.Magnitude > 0.1 then
+						aim.d = dd
+					end
+				end
+				aim.range = math.clamp((aim.T - me.pos).Magnitude + 5, 14, 34)
+				me.facing = aim.d
 				S.say(model, "PEEEP!", c, 0.6)
-				S.fx("cone", { c = c, dir = d, from = me.pos + UP * 1.5, range = 22 })
-				S.warn(P, 3.6, 0.65, c)
+				S.fx("cone", { c = c, dir = aim.d, from = me.pos + UP * 1.5, range = aim.range })
+				S.warn(aim.T, 3.6, 0.65, c)
 			end },
 			{ 2.25, function()
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
-				S.show("label", P + UP * 6, { tx = "VUUUSH!", c = c, size = 1.3 })
-				S.show("smoke", P + UP, { c = WIND, n = 5, r = 3 })
-				S.cone(me, me.pos, d, 26, 50, 7 * k, { knock = 55, up = 12, fx = item.fx, bag = rec })
+				S.show("label", aim.T + UP * 6, { tx = "VUUUSH!", c = c, size = 1.3 })
+				S.show("smoke", aim.T + UP, { c = WIND, n = 5, r = 3 })
+				S.cone(me, me.pos, aim.d, aim.range, 50, 7 * k, { knock = 55, up = 12, fx = item.fx, bag = rec })
 				local p0 = st.pos
 				S.anim(0.6, function(a)
-					st.pos = p0 + d * 14 * a + UP * (6 * a)
+					st.pos = p0 + aim.d * 14 * a + UP * (6 * a)
 					st.tilt = a * 1.2
 				end, function()
 					S.fade(brim, 0.3)
