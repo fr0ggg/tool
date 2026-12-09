@@ -51,7 +51,12 @@ return function(G, S)
 					sun.CFrame = cf * CFrame.new(0.5, 0.6, -0.15)
 					return true
 				end, L)
-				S.say(me + UP * 6, "RACCOMANDATA!", cY, 0.7)
+				local side = Vector3.new(-d.Z, 0, d.X)
+				local bot = S.prop("biped", "robot", { cY, cW, INK }, 3.6)
+				S.place(bot, S.face(S.ground(me + side * 3.5) + UP * 1.8, d))
+				S.remove(bot, L)
+				S.pose(bot, "ArmR", CFrame.Angles(math.rad(-120), 0, 0), 0.2)
+				S.say(bot, "RACCOMANDATA!", cY, 0.7)
 				S.warn(P, 3, 0.6, c)
 				local p0 = st.pos
 				S.anim(0.55, function(a)
@@ -107,6 +112,7 @@ return function(G, S)
 					end },
 					{ 2.4, function()
 						S.show("label", P + UP * 12, { tx = "SPEDITO!", c = cY, size = 1.2 })
+						S.say(bot, "FIRMI QUI... ah, e' partito.", cW, 0.8)
 						S.anim(0.6, function(a)
 							tube0.y = 60 * a * a
 						end)

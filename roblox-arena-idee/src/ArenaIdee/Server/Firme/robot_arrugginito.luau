@@ -54,7 +54,7 @@ return function(G, S)
 				if real and real:IsA("BasePart") then
 					local old = real.Transparency
 					real.Transparency = 1
-					G.after(2.1, function()
+					G.after(1.85, function()
 						if real.Parent then
 							real.Transparency = old
 						end

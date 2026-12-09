@@ -66,7 +66,7 @@ return function(G, S)
 						return true
 					end, 3.6)
 					S.fx("spawn", { c = FRAME, pos = E + d * 2.4, r = 2 })
-					S.warn(E, 3.4, 1.55, c)
+					S.warn(E, 3.4, 1.95, c)
 				end },
 				-- TOC! TOC! TOC! contro il vetro
 				{ 0.45, function()
