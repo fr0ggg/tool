@@ -12,7 +12,6 @@ return function(G, S)
 	local function concert(ps, item, w)
 		local u = ps.unit
 		local e = u and u.alive and u.root and S.enemy(u, 60)
-		print("DBGPP", u and u.alive, u and u.root, e)
 		if not e then
 			return
 		end
@@ -128,7 +127,6 @@ return function(G, S)
 				if not u.alive then
 					return
 				end
-				print("DBGPP hit", (G.pos(e) - P).Magnitude, e.alive, G.pos(e), P)
 				S.show("label", P + UP * 6, { tx = "PLINNN!", c = cols[4], size = 1.3 })
 				S.show("confetti", P + UP * 3, { c = cols[2], c2 = cols[3], n = 14 })
 				S.fx("pop", { c = c, pos = P + UP * 2, r = 4.5 })
@@ -148,7 +146,6 @@ return function(G, S)
 	return {
 		route = "weapon",
 		onUse = function(ps, item, w)
-			print("DBGPP use", w and w.n)
 			if not w or G.now() < (w.tubeT or 0) then
 				return
 			end

@@ -26,7 +26,7 @@ return function(G, S)
 		local c = G.fxColor(item.fx, item.colors[2] or BLUE)
 		local th = THOUGHTS[math.random(1, #THOUGHTS)]
 		local L = 3
-		local dome = S.part({ shape = "Ball", size = Vector3.new(2.4, 1.6, 2.4), color = cS, mat = "Metal", life = L })
+		local dome = S.part({ shape = "Ball", size = Vector3.new(2.4, 1.6, 2.4), color = cS, mat = "Metal", life = L, cf = CFrame.new(G.pos(u) + UP * 4) })
 		local ant = {}
 		for i = 1, 2 do
 			ant[i] = {
