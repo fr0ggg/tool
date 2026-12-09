@@ -355,3 +355,38 @@ ordinato per popolarità prevista. Questa pagina è la stessa lista, da leggere.
 | 298 | `axolotl` | axolotl | aura | L'axolotl sorride e rigenera te e sé stesso, poi spara bolle rosa che stordiscono chi viene colpito. |
 | 299 | `canguro` | canguro | move | Il canguro rimbalza sulla coda come su una molla e sferra un doppio calcio; dal marsupio esce un cucciolo con i guantoni. |
 | 300 | `capibara` | capibara | aura | Il capibara è così tranquillo che i nemici vicini si calmano e smettono di attaccare; poi li spinge in una pozza. |
+
+## Lista 2 (301-500)
+
+Le 200 parole che ci aspettiamo subito dopo le prime 300. Stanno in `tools/stelle/stelle2.tsv`
+(stesse colonne, ordinate per popolarità prevista) e sono tutte di **fascia D**: mossa firma
+corta, con parti animate, fumetti e un finale a sorpresa, ma **senza scena** (niente inquadratura).
+
+- **Stesse regole della prima lista**: solo id che esistono nell'archivio (controllati con uno
+  script su `Archivio/Oggetti/*.luau`), nessun id già in `stelle.tsv`, e per ogni parola l'id che
+  sceglie il parser ("uccello" → `passero`, "tigre dai denti a sciabola" → `smilodonte`,
+  "telecomando" → `telecomando_tv`, "elfo" → `elfo_di_natale`, "rizz" → `carisma`).
+- **Niente marchi né personaggi famosi**: restano fuori anche le voci di `46_Meme` legate a un
+  personaggio o a una persona reale (Slender Man, Herobrine, Skibidi Toilet, Siren Head,
+  Tung Tung Tung Sahur, Fanum), le voci "alla Mario" o "alla Minecraft" di `30_Giochi`
+  e quelle poco adatte ai bambini (molotov, C4, tirapugni, energy drink, slot machine).
+- **Internet**: 17 parole da internet e dai giochi online con una voce generica: sigma, 6 7,
+  brainrot, mewing, ohio, obby, backrooms, rizz (`carisma`), lag, glitch, gg, afk, impostore,
+  npc, game over, cringe e rage quit.
+- **Varietà**: 29 file dell'archivio su 37 e tutti i 17 comportamenti.
+
+| Gruppo | Quante |
+| --- | --- |
+| Animali, dinosauri, mare e insetti | 32 |
+| Internet, giochi online, parole e cose buffe | 20 |
+| Fantasy, horror, feste e fiabe | 19 |
+| Oggetti, giocattoli, scuola e moda | 17 |
+| Cibo | 16 |
+| Persone e mestieri | 14 |
+| Armi | 13 |
+| Poteri ed elementi | 13 |
+| Natura e spazio | 13 |
+| Veicoli | 12 |
+| Sport, musica, tecnologia e scienza | 12 |
+| Casa | 11 |
+| Edifici e luoghi | 8 |

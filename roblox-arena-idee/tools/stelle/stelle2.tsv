@@ -90,7 +90,7 @@ D	soldato	soldato	summon	Il soldato marcia "UNO, DUE! UNO, DUE!" e si mette a te
 D	game_over	game over	strike	La scritta "GAME OVER" cade dal cielo lettera per lettera: ogni lettera schiaccia un nemico; poi appare "CONTINUA? 10... 9..." e chi non preme niente resta bloccato.
 D	slitta	slitta	move	Una slitta parte a tutta velocità su una pista di neve che si crea davanti; tu ci sei sopra, i nemici vengono raccolti sul davanti e alla fine la slitta frena e li lancia avanti.
 D	pancake	pancake	build	Lanci in aria una pila di pancake e li riprendi con la padella: ogni pancake vola come un disco e si appiccica in faccia a un nemico; l'ultimo porta lo sciroppo che li incolla al terreno.
-D	palla_bowling	palla da bowling	throw	La palla da bowling rotola fra i nemici, che diventano birilli bianchi e rossi; se li prende tutti compare la scritta "STRIKE!" e i birilli volano in aria facendo un giro di danza.
+D	squalo_balena	squalo balena	summon	Lo squalo balena, enorme e gentile, nuota piano a bocca spalancata e aspira tutti i proiettili nemici come fossero plancton; poi fa un rutto e li risputa insieme in un getto di bolle.
 D	forbici	forbici	melee	Le forbici tagliano l'aria "CIC CIC" e ritagliano il nemico come una figurina di carta: diventa piatto, il vento lo fa volare in giro come un foglio finché non si rigonfia.
 D	super_salto	super salto	move	Ti accucci, le gambe si caricano come molle e fai un salto altissimo fino alle nuvole; ricadi sul nemico come un sasso "BOOM!" e l'atterraggio lascia un cratere a forma di stella.
 D	leprecauno	leprecauno	summon	Il leprecauno fa comparire un arcobaleno con una pentola d'oro in fondo: i nemici corrono a prenderla, ma il coperchio si chiude di scatto e la pentola li rimbalza via. "MIO!"
@@ -124,7 +124,7 @@ D	mimo	mimo	build	Il mimo costruisce muri invisibili con le mani e i nemici ci s
 D	uovo_marcio	uovo marcio	bomb	L'uovo marcio si schiude e ne esce un pulcino verdognolo che barcolla "PIO... PIO..." verso i nemici; quando li tocca scoppia in una nuvoletta gialla che li fa tossire e scappare.
 D	megafono	megafono	force	Gridi nel megafono "ATTENZIONE ATTENZIONE!" e le lettere escono vere, giganti e pesanti: rotolano verso i nemici e li travolgono; il punto esclamativo si pianta a terra come un palo.
 D	kitsune	kitsune	summon	La volpe dalle molte code accende fuochi azzurri su ogni coda (Tail) e li lancia come lanterne; poi si trasforma in una copia del nemico più forte e lo fa attaccare dagli amici.
-D	ventilatore	ventilatore	force	Il ventilatore gira sempre più veloce: i nemici vengono spinti indietro con le guance che sbattono e la voce tremolante "AAAAH"; al massimo si stacca la griglia e vola come un disco.
+D	insetto	insetto	summon	Dal terreno esce un insetto qualunque che cresce, cresce e diventa enorme: zampe che scattano (LegL/LegR) e antenne che vibrano "BZZZT"; travolge i nemici, poi torna minuscolo e scappa.
 D	gavettone	gavettone	bomb	Il palloncino d'acqua tremola, lo lanci e scoppia in testa al nemico "SPLASH!": resta fradicio, gocciolante e lento; se colpisce due nemici in fila fanno uno scivolone insieme.
 D	dentista	dentista	melee	Il dentista si avvicina col trapano che ronza "VVVZZZ": i nemici scappano terrorizzati; chi si fa prendere riceve un apparecchio d'acciaio che gli blocca la bocca e lo rende lento.
 D	estintore	estintore	beam	L'estintore spara una nuvola di schiuma bianca: i nemici diventano pupazzi di schiuma lenti e appiccicosi; poi l'estintore ti spinge all'indietro come un razzo e travolgi chi è dietro.
@@ -147,7 +147,7 @@ D	amore	amore	aura	Un cuore gigante batte sopra di te "TU-TUM": a ogni battito u
 D	girasole	girasole	shoot	Il girasole gira la testa verso il nemico più vicino e spara semi a raffica come una mitragliatrice "TAC TAC TAC"; quando finisce i semi si piega e dorme fino al sole successivo.
 D	prigione	prigione	build	Una prigione cade dal cielo sui nemici e li chiude dietro le sbarre: si aggrappano alle sbarre e gridano "FATECI USCIRE!"; poi le sbarre si allargano e li lanciano via come una fionda.
 D	sciabola	sciabola	melee	Fai tre affondi rapidi gridando "EN GARDE!": la punta lascia scie argentate a zig-zag; poi un fendente largo fa saltare i cappelli a tutti i nemici, che restano immobili per lo spavento.
-D	carrello_spesa	carrello della spesa	throw	Spingi il carrello della spesa a tutta velocità: i nemici che colpisce cadono dentro, e quando è pieno lo rovesci con un "CRASH" e loro rotolano via tra uova e banane.
+D	robot_ninja	robot ninja	summon	Il robot ninja corre sui muri a scatti metallici "ZZT ZZT" e lancia una nuvola di bulloni che fa da fumo; quando si dirada è già dietro i nemici e li solleva con le braccia allungabili.
 D	npc	npc	summon	I nemici diventano personaggi non giocanti: camminano avanti e indietro in linea retta ripetendo "CIAO, AVVENTURIERO!" e non attaccano più; poi uno alla volta si risvegliano confusi.
 D	paperella	paperella	throw	La paperella di gomma galleggia su una pozza e fa "QUIIK!": ogni squittio fa saltare i nemici; poi spunta un esercito di paperelle che rimbalza in fila sulle loro teste.
 D	drago_scheletro	drago di ossa	summon	Il drago di ossa si ricompone pezzo per pezzo in aria con un "CLACK CLACK" e sputa fiamme verdi spettrali; poi si smonta di nuovo e le ossa cadono come pioggia sui nemici.
@@ -176,19 +176,19 @@ D	pavimento_lava	pavimento di lava	trap	Gridi "IL PAVIMENTO È LAVA!" e il terre
 D	palla_energia	palla di energia	shoot	Strofini le mani e crescono scintille finché hai in mano una sfera di luce che ronza; la palleggi una volta e la calci: scoppia in un lampo azzurro e lascia i nemici coi capelli dritti.
 D	cane_robot	cane robot	summon	Il cane robot abbaia con una voce metallica "BAU. BAU." e la coda gira come un'elica; corre a riportare le armi dei nemici e gli occhi sparano due raggi rossi.
 D	frisbee	frisbee	throw	Il frisbee vola curvando in aria e torna da solo: colpisce i nemici di taglio come un boomerang luminoso; alla fine un cane appare e lo acchiappa al volo con un salto.
-D	torre_pendente	torre pendente	strike	La torre pendente cresce dal terreno sempre più inclinata, tutti trattengono il respiro... "OH NO!"; poi cade sui nemici come un albero tagliato e si rialza dritta.
+D	mosasauro	mosasauro	summon	Il mosasauro nuota sotto il terreno diventato vetro: i nemici vedono la sua ombra enorme passare sotto i piedi e camminano in punta di piedi; chi si ferma sente "CRAC" e vola in aria.
 D	aura_assurda	ohio	force	L'arena diventa stranissima: il cielo cambia colore, gli alberi camminano, una mucca vola; i nemici si guardano intorno confusi "MA DOVE SIAMO?" e girano in un vortice.
 D	ipnosi	ipnosi	beam	Fai oscillare un pendolo davanti al nemico: gli occhi diventano spirali e lui ti segue a braccia tese; quando schiocchi le dita attacca i suoi compagni senza capire perché.
 D	montagne_russe	montagne russe	mount	Binari colorati si costruiscono in aria e il vagoncino parte con te sopra "WHEEE!": salita lenta, "tic tic tic", poi discesa a picco sui nemici che vengono sbalzati via.
 D	obby_rossa	obby	trap	Sotto i nemici spuntano blocchi rossi e piattaforme che saltano; chi tocca il rosso torna di colpo all'inizio dell'arena con un "RIPROVA!"; dopo poco i blocchi spariscono.
 D	rallentatore	rallentatore	aura	Il tempo rallenta per tutti tranne te: i nemici si muovono lentissimi con voci profonde "NOOOOO"; tu corri intorno a loro, li colpisci e poi il tempo riparte di colpo.
-D	limousine	limousine	mount	Una limousine lunghissima entra nell'arena e si allunga sempre di più, travolgendo i nemici; la portiera si apre e un tappeto rosso li fa scivolare via; tu scendi in posa.
-D	mazza_golf	mazza da golf	melee	Prendi la mira, con la lingua di fuori, e tiri una pallina che vola altissima: cade dritta in testa al nemico più lontano "BUCA IN UNO!", con una bandierina che spunta.
+D	pigiama	pigiama	aura	Ti infili il pigiama col berretto a punta e fai uno sbadiglio contagioso "UAAAH": i nemici si stendono a dormire su cuscini che spuntano dal nulla e tu disegni loro i baffi col pennarello.
+D	rage_quit	rage quit	aura	Sbatti il controller a terra gridando "BASTA, ME NE VADO!": l'urlo spinge via tutti, i tasti schizzano come proiettili sui nemici e tu sparisci per un attimo, per tornare ancora più arrabbiato.
 D	biscotto	biscotto	buff	Il biscotto si spezza in tante briciole che diventano piccoli omini che corrono verso i nemici e li fanno inciampare; poi l'ultimo pezzo si inzuppa nel latte e ti cura.
 D	wifi	wifi	strike	Ti spunta un'antenna in testa e lanci onde a ventaglio "BIP BIP": chi le prende si ritrova la faccia coperta da mille notifiche; quando le tacche sopra di te sono piene, scatti via velocissimo.
-D	uovo_di_drago	uovo di drago	bomb	L'uovo trema, si crepa e ne esce un piccolo drago che starnutisce fiamme; poi l'uovo rotto diventa un elmo per te che ti protegge dal primo colpo.
+D	lupo_di_ghiaccio	lupo di ghiaccio	summon	Il lupo di ghiaccio soffia una nebbia gelata e dove cammina lascia impronte di ghiaccio su cui i nemici scivolano; poi balza sul più vicino e lo chiude in un blocco di ghiaccio a forma di cuccia.
 D	orsetto_gommoso	orsetto gommoso	summon	Un esercito di orsetti gommosi colorati marcia verso i nemici, rimbalzando e mordicchiando le caviglie; alla fine si fondono in un unico orsetto gigante che salta sul gruppo "BOING!".
-D	castello_sabbia	castello di sabbia	throw	Costruisci col secchiello un castello di sabbia che cresce in fretta, con torri e fossato; i nemici ci inciampano dentro, poi arriva un'onda e lo spazza via insieme a loro.
+D	lupo_cattivo	lupo cattivo	summon	Il lupo bussa "TOC TOC, POSSO ENTRARE?" e, se nessuno apre, soffia e soffia: i nemici volano via con cappelli e foglie; chi resta se lo ritrova travestito da nonnina che gli fa "BU!".
 D	carisma	carisma	force	Fai l'occhiolino e una scintilla parte dai denti "TING!": i nemici vicini restano a bocca aperta e ti seguono come fan; poi fai un passo indietro e loro cadono in una pozza.
 D	linguaccia	linguaccia	shoot	Fai una linguaccia lunghissima che si srotola come quella di una rana: colpisce il nemico in faccia con uno "SPLAT" appiccicoso e lui resta con la faccia bagnata e offesa.
 D	bolla	bolla	shoot	Una bolla iridescente ti avvolge come scudo e i colpi la fanno ondeggiare "BOING"; quando scoppia nascono dieci bollicine che inseguono i nemici e scoppiano in schizzi di sapone scivolosi.
@@ -196,6 +196,6 @@ D	petardo	petardo	bomb	Accendi la miccia di una fila di petardi che salta come u
 D	miele	miele	trap	Il barattolo di miele si rovescia e i nemici scivolano su un'onda dorata; poi arriva un orso goloso che li annusa, li lecca e li spinge via a musate per arrivare al miele. "GNAM!"
 D	stanze_gialle	backrooms	build	I nemici finiscono in un corridoio di muri gialli che ronzano: girano a vuoto cercando l'uscita, con la scritta "DOVE SONO?"; dopo qualche secondo i muri crollano e li fanno cadere.
 D	sturalavandini	sturalavandini	throw	Lanci lo sturalavandini che si attacca in faccia al nemico con un "PLOP": lui gira alla cieca e sbatte contro gli altri; poi lo tiri e lui ti viene incontro trascinato.
-D	forchetta	forchetta	melee	Pianti la forchetta a terra e spuntano quattro punte giganti dal terreno sotto i nemici che li lanciano in aria; poi la forchetta li infilza come spaghetti e li fa girare.
+D	culata	culata	move	Prendi la rincorsa, salti all'indietro e atterri col sedere sul nemico con un "PUMF!" che fa tremare il terreno; chi è vicino rimbalza in aria e tu ti rialzi spolverandoti i pantaloni.
 D	phon	phon	beam	Il phon soffia aria calda a tutta potenza: i capelli dei nemici diventano gonfi come nuvole e loro vengono spinti indietro; al massimo il phon si surriscalda ed esplode in uno sbuffo di vapore.
-D	cubo_magico	cubo magico	throw	Il cubo colorato gira le sue facce sempre più velocemente: quando si risolve, ogni colore spara un raggio diverso verso i nemici; se si mescola di nuovo, ricomincia.
+D	dentifricio_elefanti	dentifricio degli elefanti	aura	Versi due liquidi in una bottiglia, "3, 2, 1..." e una schiuma colorata esplode verso l'alto come un serpente gigante; ricade sui nemici e li seppellisce sotto montagne di schiuma scivolosa.
