@@ -95,14 +95,13 @@ return function(G, S)
 					end
 					for _, p in ipairs({ eyeL, eyeR }) do
 						p.Color = DARK
-						p.Material = Enum.Material.SmoothPlastic
 					end
 					beak.Transparency = 0
 					S.say(S0 + UP * 3, "PIO?", YEL, 0.6)
 				end)
 			end },
 			{ 2.0, function()
-				S.warn(P, 3, 0.6, YEL)
+				S.warn(P, 3, 1.1, YEL)
 				local from = st.pos
 				S.anim(0.4, function(a)
 					st.pos = from:Lerp(P + d * 1, a)

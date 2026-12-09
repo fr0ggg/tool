@@ -81,7 +81,7 @@ return function(G, S)
 				S.seq({
 					{ 1.2, function()
 						if S.alive(rec) then
-							S.show("glyphs", P + UP * 5, { tx = "2+3x(4-1):7", c = cB, n = 10 })
+							S.show("glyphs", P + UP * 5, { tx = "2+3x(4-1):7", c = cB, n = 10, mode = "orbit" })
 						end
 					end },
 					{ 1.4, function()
