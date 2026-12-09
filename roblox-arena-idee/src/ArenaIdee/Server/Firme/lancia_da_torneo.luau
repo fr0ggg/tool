@@ -42,7 +42,7 @@ return function(G, S)
 			return base, (base * CFrame.new(0, 0, ARM)).Position, (base * CFrame.new(0, -1.2, -ARM)).Position
 		end
 		-- la quintana guarda verso di te: lo scudo dalla tua parte, il sacco dall'altra
-		st.ang = math.atan2(d.X, d.Z)
+		st.ang = math.atan2(-d.X, -d.Z)
 		S.loop(function()
 			if not pole.Parent then
 				return false
@@ -64,10 +64,9 @@ return function(G, S)
 		local _, sh0 = ends()
 		local shaft = S.part({ shape = "Cylinder", size = Vector3.new(7, 0.7, 0.7), color = c1, life = 1.6 })
 		local guard = S.part({ shape = "Cylinder", size = Vector3.new(0.4, 2.2, 2.2), color = c2, mat = "Metal", life = 1.6 })
-		local from = G.pos(u) + d * 2 + UP * 0.6
+		local from = G.pos(u) + d * 2 + UP * 1.5
 		S.anim(0.95, function(a)
-			local hit = (sh0 - from) * S.ease.inOut(a)
-			local tip = from + Vector3.new(hit.X, 0, hit.Z) + UP * 4.3
+			local tip = from:Lerp(sh0, S.ease.inOut(a))
 			local dir = G.flatDir(from, sh0)
 			if dir.Magnitude < 0.1 then
 				dir = d
