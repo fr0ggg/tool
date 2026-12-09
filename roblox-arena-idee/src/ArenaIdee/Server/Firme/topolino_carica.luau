@@ -1,5 +1,5 @@
--- TOPOLINO A CARICA (stella O, summon): i quattro topolini di latta corrono e fanno pop come sempre. Ogni
--- tanto uno si ferma e si gira la chiavetta da solo, "CRIC CRIC CRIC!", tanto che la chiavetta diventa
+-- TOPOLINO A CARICA (stella O, summon): i quattro topolini di latta corrono e fanno pop come sempre. Appena
+-- escono, pero', il primo si ferma e si gira la chiavetta da solo, "CRIC CRIC CRIC!", tanto che la chiavetta diventa
 -- un'ELICA: dalla schiena decolla un topino di latta appeso alla chiavetta che gira, "VOLO!", e va a
 -- fermarsi sopra il nemico (il cerchio a terra e' l'avviso). Poi l'elica si scarica, "...tic", e il
 -- topino gli casca in testa: "PLONK!", e scoppia in una pioggia di rotelline.
@@ -8,17 +8,24 @@ return function(G, S)
 	local BRASS = Color3.fromRGB(230, 190, 70)
 	local TIN = Color3.fromRGB(190, 195, 205)
 
-	local function fly(me, t, rec)
-		if rec.mouseBusy or not (me.model and me.model.Parent and t and t.alive and S.alive(rec)) then
-			return false
+	local function fly(rec)
+		local owner = S.owner(rec)
+		local me = rec.units and rec.units[1]
+		if not (me and me.alive and me.model and me.model.Parent) then
+			me = owner
 		end
-		rec.mouseBusy = true
+		local t = me and me.alive and S.enemy(me, 55)
+		if not (t and owner and owner.alive and me.model) then
+			return
+		end
 		local item = rec.item
 		local k = S.mul(item)
 		local cT = item.colors[1] or TIN
 		local c = G.fxColor(item.fx, BRASS)
 		local L = 3
-		S.hold(me, 0.7)
+		if me ~= owner then
+			S.hold(me, 0.5)
+		end
 		S.say(me.model, "CRIC CRIC CRIC!", BRASS, 0.6)
 		local ok, mini = pcall(S.model, item, { height = 1.1 })
 		if not ok or not mini then
@@ -38,9 +45,9 @@ return function(G, S)
 			blade.CFrame = cf * CFrame.new(0, 1.4, 0) * CFrame.Angles(0, tt * st.spin, 0)
 			return true
 		end, L)
-		local P
-		G.after(0.55, function()
-			if not (S.alive(rec) and blade.Parent) then
+		local P = S.ground(G.pos(t))
+		G.after(0.35, function()
+			if not (owner.alive and blade.Parent) then
 				return
 			end
 			st.spin = 40
@@ -48,7 +55,11 @@ return function(G, S)
 			S.say(blade, "VOLO!", BRASS, 0.5)
 			S.show("smoke", st.pos, { c = TIN, n = 4 })
 			local from = st.pos
-			S.anim(0.7, function(a)
+			S.anim(0.5, function(a)
+				-- se il bersaglio e' gia' caduto, l'elica cerca il nemico piu' vicino
+				if not t.alive then
+					t = S.enemy(owner, 60) or t
+				end
 				if t.alive then
 					P = S.ground(G.pos(t))
 				end
@@ -56,26 +67,24 @@ return function(G, S)
 					st.pos = from:Lerp(P + UP * 9, S.ease.inOut(a)) + UP * math.sin(a * math.pi) * 3
 				end
 			end, function()
-				if not (P and S.alive(rec)) then
+				if not (P and owner.alive) then
 					return
 				end
 				-- da qui il cerchio resta fermo: l'elica rallenta e il topino trema
-				S.warn(P, 3.2, 0.7, c)
+				S.warn(P, 3.2, 0.6, c)
 				S.say(P + UP * 12, "...tic... tic...", TIN, 0.6)
-				S.anim(0.7, function(a)
+				S.anim(0.6, function(a)
 					st.spin = 40 * (1 - a) + 4
 					st.wob = 0.15 + a * 0.3
 				end)
 			end)
 		end, "topolino decolla")
-		G.after(1.95, function()
-			if not (P and S.alive(rec) and blade.Parent) then
+		G.after(1.45, function()
+			if not (P and owner.alive and blade.Parent) then
 				return
 			end
-			local src = (me.alive and me) or S.owner(rec)
-			if not src then
-				return
-			end
+			-- se i topolini sono gia' scoppiati tutti, il colpo e' del padrone
+			local src = (me.alive and me) or owner
 			st.wob = 0
 			local from = st.pos
 			S.anim(0.15, function(a)
@@ -91,23 +100,13 @@ return function(G, S)
 				S.fade(blade, 0.9)
 			end)
 		end, "topolino plonk")
-		G.after(3.5, function()
-			rec.mouseBusy = nil
-		end, "topolino fine")
-		return true
 	end
 
 	return {
-		onUnit = function(me, rec)
-			me.special = {
-				every = 7,
-				range = 35,
-				pause = 0.5,
-				next = G.now() + 0.3,
-				fn = function(m, t)
-					return fly(m, t, rec)
-				end,
-			}
+		onSpawn = function(rec)
+			G.after(0.1, function()
+				fly(rec)
+			end, "topolino elica")
 		end,
 	}
 end

@@ -29,6 +29,8 @@ return function(G, S)
 				end
 				local e = S.enemy(u, 60)
 				local P = S.ground(e and G.pos(e) or spot)
+				-- i colpi seguono l'altezza vera del nemico (puo' stare su un rialzo)
+				local H = e and G.pos(e) or P
 				local O = G.pos(u) + UP * 1
 				local L = 3.9
 				local buoys = {}
@@ -87,7 +89,7 @@ return function(G, S)
 							return
 						end
 						S.show("label", P + UP * 6, { tx = "STRIZZ!", c = cW, size = 1.1 })
-						S.hit(u, P, 3.5, 6 * k, { knock = 0, stun = 0.8, fx = item.fx, bag = rec })
+						S.hit(u, H, 3.5, 6 * k, { knock = 0, stun = 0.8, fx = item.fx, bag = rec })
 						S.warn(P, 3.5, 0.7, c)
 					end },
 					{ 2.05, function()
@@ -100,7 +102,7 @@ return function(G, S)
 						end)
 						S.show("label", P + UP * 8, { tx = "BOING!", c = cR, size = 1.4 })
 						S.show("confetti", P + UP * 2, { c = cR, c2 = cW, n = 12 })
-						S.hit(u, P, 4, 8 * k, { knock = 12, up = 24, fx = item.fx, bag = rec })
+						S.hit(u, H, 4, 8 * k, { knock = 12, up = 24, fx = item.fx, bag = rec })
 					end },
 					{ 3.3, function()
 						for i = 1, N do

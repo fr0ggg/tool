@@ -86,7 +86,7 @@ return function(G, S)
 			S.anim(0.3, function(a)
 				st.pool = S.ease.back(a)
 			end)
-			S.warn(Q, 5, 0.85, POOL)
+			S.warn(Q, 5.5, 0.85, POOL)
 		end, "papera piscina")
 		G.after(1.75, function()
 			if not (S.alive(rec) and me.alive) then
