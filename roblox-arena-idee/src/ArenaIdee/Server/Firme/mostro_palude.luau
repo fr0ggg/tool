@@ -19,7 +19,7 @@ return function(G, S)
 		local cM = item.colors[2] or MUD
 		local c = G.fxColor(item.fx, item.colors[3] or SLIME)
 		me.palude = true
-		S.hold(me, 3.8)
+		S.hold(me, 3.3)
 		local P = S.ground(G.pos(t))
 		local O = S.ground(me.pos)
 		local h0 = me.hover or 0
@@ -79,14 +79,14 @@ return function(G, S)
 			end
 			S.show("glyphs", O + UP * 2, { tx = "o", c = cM, n = 6, mode = "burst" })
 		end, "palude divisi")
-		G.after(0.9, function()
+		G.after(0.85, function()
 			if t.alive then
 				P = S.ground(G.pos(t))
 			end
-			S.warn(P, 3, 1.55, c)
+			S.warn(P, 3, 1.25, c)
 		end, "palude avviso")
 		for i = 1, 3 do
-			G.after(1.05 + (i - 1) * 0.45, function()
+			G.after(0.95 + (i - 1) * 0.35, function()
 				local b = blobs[i]
 				if not (me.alive and S.alive(rec)) then
 					return
@@ -97,12 +97,12 @@ return function(G, S)
 					end
 					S.show("label", P + UP * 4, { tx = WORDS[i], c = c, size = 0.8 })
 					S.hit(me, P, 3, 2.5 * k, { knock = 4, slow = 0.8, fx = item.fx, bag = rec })
-					hop(b, spots[i], 0.3, 2)
+					hop(b, spots[i], 0.25, 2)
 				end)
 			end, "palude salto")
 		end
 		S.seq({
-			{ 2.55, function()
+			{ 2.05, function()
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
@@ -120,12 +120,12 @@ return function(G, S)
 					end
 				end)
 			end },
-			{ 2.9, function()
+			{ 2.4, function()
 				for i = 1, 3 do
 					hop(blobs[i], P, 0.3, 3)
 				end
 			end },
-			{ 3.2, function()
+			{ 2.7, function()
 				for i = 1, 3 do
 					S.remove(blobs[i].body)
 					S.remove(blobs[i].eye)
@@ -150,7 +150,7 @@ return function(G, S)
 					st.pr = 6 * (1 - a)
 				end)
 			end },
-			{ 3.7, function()
+			{ 3.2, function()
 				S.remove(puddle)
 				me.palude = nil
 			end },
@@ -160,7 +160,7 @@ return function(G, S)
 
 	return {
 		onUnit = function(u, rec)
-			u.special = { every = 8, range = 28, pause = 3.6, next = G.now() + 0.4, fn = function(me, t)
+			u.special = { every = 8, range = 28, pause = 3.2, next = G.now() + 0.4, fn = function(me, t)
 				return split(me, t, rec)
 			end }
 		end,
