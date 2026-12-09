@@ -68,8 +68,8 @@ return function(G, S)
 					return true
 				end, L)
 				S.say(A + UP * 3, "SROTOLA!", cY, 0.6)
-				S.part({ size = Vector3.new(3, 0.1, (E - base).Magnitude), color = c, neon = true, transp = 0.6, life = 0.8, cf = CFrame.lookAt((base + E) / 2 + UP * 0.05, E + UP * 0.05) })
-				S.warn(P, 3, 0.8, c)
+				S.part({ size = Vector3.new(3, 0.1, (E - base).Magnitude), color = c, neon = true, transp = 0.6, life = 1.2, cf = CFrame.lookAt((base + E) / 2 + UP * 0.05, E + UP * 0.05) })
+				S.warn(P, 3, 1.2, c)
 				local seen = {}
 				G.after(0.6, function()
 					if not (S.alive(rec) and u.alive) then

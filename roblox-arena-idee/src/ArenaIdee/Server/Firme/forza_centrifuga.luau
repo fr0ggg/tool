@@ -36,6 +36,7 @@ return function(G, S)
 		local rim = S.part({ shape = "Cylinder", size = Vector3.new(0.2, 2.4, 2.4), color = cY, mat = "Metal", life = L })
 		local water = S.part({ shape = "Cylinder", size = Vector3.new(0.1, 1.9, 1.9), color = WATER, neon = true, life = L })
 		local st = { ang = math.pi, spd = 4, mode = "spin", pos = nil, oa = 0, ospd = 0 }
+		local P
 		local function put(pos, toward, ax)
 			local cf = CFrame.fromMatrix(pos, toward, ax or side)
 			body.CFrame = cf
@@ -69,7 +70,6 @@ return function(G, S)
 			return true
 		end, L)
 		S.say(u.model, "GIRA GIRA...", cY, 0.6)
-		local P
 		S.seq({
 			{ 0.3, function()
 				if not (u.alive and e.alive) then

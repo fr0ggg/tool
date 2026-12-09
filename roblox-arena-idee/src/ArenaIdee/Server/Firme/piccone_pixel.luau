@@ -64,8 +64,10 @@ return function(G, S)
 						s[4].CFrame = CFrame.fromMatrix(hd, p, h)
 						s[5].CFrame = CFrame.fromMatrix(hd + p * 2.2 - h * 0.6, p, h)
 						s[6].CFrame = CFrame.fromMatrix(hd - p * 2.2 - h * 0.6, p, h)
-						for j = 1, 6 do
-							s[j].Transparency = tr
+						if not st.gone then
+							for j = 1, 6 do
+								s[j].Transparency = tr
+							end
 						end
 					end
 					return S.alive(rec)
@@ -105,9 +107,11 @@ return function(G, S)
 					end },
 					{ 2.4, function()
 						st.flick = false
+						st.gone = true
 						S.show("confetti", P + UP * 4, { c = MAG, c2 = YEL, n = 16 })
 						for i = 1, N do
 							for j = 1, 6 do
+								sp[i][j].Transparency = 0
 								S.fade(sp[i][j], 0.3)
 							end
 						end
