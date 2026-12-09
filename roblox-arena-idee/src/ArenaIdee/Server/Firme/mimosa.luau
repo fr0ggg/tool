@@ -93,7 +93,7 @@ return function(G, S)
 				local _, list = S.hit(u, P, 3.2, 8 * k, { knock = 14, up = 8, fx = item.fx, bag = w })
 				for j = 1, #list do
 					S.status(list[j].u, "confuse", 1.5)
-					S.show("label", list[j].u, { tx = "ETCIU'!", c = cY, size = 0.8 })
+					S.show("label", list[j].u, { tx = "CHE TIMIDA!", c = cY, size = 0.8 })
 				end
 			end },
 			{ 2.3, function()

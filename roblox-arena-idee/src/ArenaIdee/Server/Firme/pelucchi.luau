@@ -1,7 +1,7 @@
 -- PELUCCHI (stella R, aura): la nuvola di lanugine che rallenta e confonde resta. In piu' accanto al nemico
 -- sale dal pavimento il FILTRO DELL'ASCIUGATRICE gigante, tutto ricoperto da uno strato di pelucchi:
 -- "TROPPI PELUCCHI!". Lo strato si stacca come una coperta (il cerchio avvisa) e lo avvolge stretto stretto:
--- "INFAGOTTATO!". Lui fa "ETCIU!" tra i fiocchetti, poi la coperta si srotola di colpo e lo fa girare come una
+-- "INFAGOTTATO!". Lui fa "CHE CALDINO..." tra i fiocchetti, poi la coperta si srotola di colpo e lo fa girare come una
 -- trottola fuori dal rotolo: "SROTOLA!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
@@ -85,7 +85,7 @@ return function(G, S)
 				end
 			end },
 			{ 1.3, function()
-				S.say(P + UP * 6, "ETCIU!", cV, 0.6)
+				S.say(P + UP * 6, "CHE CALDINO...", cV, 0.6)
 				S.show("smoke", P + UP * 4.5, { c = cL, n = 6 })
 				st.spd = 3
 				if u.alive then
