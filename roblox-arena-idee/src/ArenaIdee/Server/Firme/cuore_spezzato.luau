@@ -1,7 +1,7 @@
 -- CUORE SPEZZATO (stella S, strike): l'onda di tristezza che rallenta resta. In piu' accanto al nemico
 -- arriva camminando un CUORE con le gambette, tutto grigio e triste: "SOB...". CRAC! gli si apre una crepa
 -- a zig zag e sopra il nemico si forma una nuvoletta che piove (il cerchio e' l'avviso: lo rallenta). Ma
--- ecco un CEROTTO gigante che vola e si incolla sulla crepa: "TUTTO AGGIUSTATO!". Il cuore torna rosso e
+-- ecco un NASTRO ADESIVO a croce gigante che vola e si incolla sulla crepa: "TUTTO AGGIUSTATO!". Il cuore torna rosso e
 -- felicissimo, corre ad abbracciare il nemico, "ABBRACCIONE!", e lo lancia in aria tra i cuoricini.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
@@ -94,7 +94,7 @@ return function(G, S)
 						if not heart.Parent then
 							return
 						end
-						-- il cerotto a croce vola dal cielo e si attacca sulla crepa
+						-- il nastro adesivo a croce vola dal cielo e si attacca sulla crepa
 						local hc = S.cf(heart).Position - side * 1.15
 						for i = 1, 2 do
 							local tp = S.part({ size = Vector3.new(0.2, 0.7, 2.4), color = TAPE, life = 2.2 })
