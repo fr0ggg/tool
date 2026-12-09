@@ -74,7 +74,6 @@ return function(G, S)
 						return
 					end
 					st.tilt = 0
-					print("DBG BRUM", st.P, G.pos(u))
 					S.show("label", st.P + UP * 6, { tx = "BRUUUM!", c = PEN[1], size = 1.2 })
 					S.shake(st.P, 0.3)
 					S.hit(u, st.P, 3.4, 6 * k, { knock = 20, up = 6, fx = item.fx, bag = rec })
@@ -100,8 +99,6 @@ return function(G, S)
 					if not (S.alive(rec) and u.alive) then
 						return
 					end
-					local ee = S.enemy(u, 60)
-					print("DBG PUM", st.Q, ee and G.pos(ee), G.pos(u))
 					S.show("label", st.Q + UP * 5, { tx = "PUM!", c = PEN[4], size = 1.3 })
 					S.show("confetti", st.Q + UP * 2, { c = PEN[3], c2 = PEN[4], n = 8 })
 					S.hit(u, st.Q, 3, 7 * k, { knock = 16, up = 10, fx = item.fx, bag = rec })
