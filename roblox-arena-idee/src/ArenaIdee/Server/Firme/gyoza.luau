@@ -50,7 +50,7 @@ return function(G, S)
 		S.anim(0.3, function(a)
 			st.s = 0.1 + 0.9 * S.ease.back(a)
 		end)
-		S.warn(P, R, 1.3, c)
+		S.warn(P, R, 1.5, c)
 		local function lift(i, to, time)
 			local q = pl[i]
 			local from = q.th
