@@ -54,13 +54,13 @@ return function(G, S)
 						return false
 					end
 					local top = P + UP * H + side * (16 * (1 - st.slide))
-					jib.CFrame = CFrame.lookAt(top - side * 8, top - side * 9)
+					jib.CFrame = CFrame.lookAt(top + side * 8, top + side * 9)
 					local hp
 					if st.held and e and e.alive then
 						hp = G.pos(e) + UP * 3.2 + side * (math.sin(t * 30) * 0.4 * st.shake)
 					else
 						local v = (-UP * math.cos(st.sw) - side * math.sin(st.sw)).Unit
-						hp = top + v * (7 + st.drop)
+						hp = top + v * (9 + st.drop)
 					end
 					bar(cable, top, hp + UP * 1.6, 0.2)
 					block.CFrame = CFrame.new(hp + UP * 1.1)
@@ -117,7 +117,7 @@ return function(G, S)
 						S.say(block, "E ORA IL MONTANTE!", cY, 0.8)
 						S.warn(P, 3.2, 0.65, c)
 						S.anim(0.5, function(a)
-							st.drop = 6.5 * S.ease.out(a)
+							st.drop = 5 * S.ease.out(a)
 						end)
 					end },
 					{ 2.55, function()

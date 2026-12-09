@@ -60,7 +60,7 @@ return function(G, S)
 					end, i + 1)
 				end
 				hop(1, P, 0.9, 14)
-				local function next(i, t, arc)
+				local function again(i, t, arc)
 					if not (S.alive(rec) and u.alive) then
 						return
 					end
@@ -72,10 +72,10 @@ return function(G, S)
 					hop(i, Q, t, arc)
 				end
 				G.after(0.95, function()
-					next(2, 0.6, 6)
+					again(2, 0.6, 6)
 				end, "scarpa_lanciata 2")
 				G.after(1.6, function()
-					next(3, 0.7, 8)
+					again(3, 0.7, 8)
 				end, "scarpa_lanciata 3")
 				G.after(3, function()
 					if boot.Parent then
