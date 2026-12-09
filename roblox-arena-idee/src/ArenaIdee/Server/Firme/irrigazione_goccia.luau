@@ -32,7 +32,7 @@ return function(G, S)
 		end
 		local side = Vector3.new(-d.Z, 0, d.X)
 		local B = P + side * 2.4
-		local L = 3.2
+		local L = 2.8
 		local hose = S.part({ size = Vector3.new(0.35, 0.35, 0.2), color = cH, mat = "Fabric", life = L })
 		local stake = S.part({ size = Vector3.new(0.35, NZ, 0.35), color = STAKE, mat = "Wood", life = L })
 		local arm = S.part({ size = Vector3.new(0.3, 0.3, 2.6), color = cH, mat = "Fabric", life = L })
@@ -87,29 +87,29 @@ return function(G, S)
 			end)
 		end)
 		S.seq({
-			{ 0.95, function()
-				S.anim(0.4, function(a)
+			{ 0.7, function()
+				S.anim(0.3, function(a)
 					st.stretch = 1.6 * S.ease.out(a)
 				end)
 			end },
-			{ 1.2, function()
+			{ 0.9, function()
 				S.say(arm, "DAI, SALTA!", cH, 0.6)
 				st.jig = 1
-				S.anim(0.4, function(a)
+				S.anim(0.3, function(a)
 					st.stretch = 1.6 - 0.8 * math.sin(a * math.pi * 3) * (1 - a)
 				end, function()
 					st.jig = 0
 				end)
 			end },
-			{ 1.55, function()
+			{ 1.2, function()
 				S.say(drop, "NO NO NO!", cW, 0.5)
 				st.locked = true
 				if not u.alive then
 					return
 				end
-				S.warn(P, 4.5, 0.85, c)
+				S.warn(P, 4.5, 0.7, c)
 			end },
-			{ 2.05, function()
+			{ 1.55, function()
 				S.say(drop, "AAAAH!", cW, 0.5)
 				st.stretch = 0
 				local topY = NZ - 0.25
@@ -117,7 +117,7 @@ return function(G, S)
 					st.fall = (topY - 0.6) * a * a
 				end)
 			end },
-			{ 2.4, function()
+			{ 1.9, function()
 				st.show = false
 				drop.Transparency = 1
 				eyes[1].Transparency = 1
@@ -131,7 +131,7 @@ return function(G, S)
 				S.show("props", P + UP * 2, { c = cW, c2 = Color3.fromRGB(220, 245, 255), n = 12, mode = "ball", size = 0.4 })
 				S.hit(u, P, 4.5, 10 * k, { knock = 18, up = 18, slow = 1.5, fx = item.fx, bag = bag })
 			end },
-			{ 2.8, function()
+			{ 2.3, function()
 				for _, p in ipairs({ hose, stake, arm }) do
 					S.fade(p, 0.3)
 				end
@@ -145,7 +145,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			G.after(0.2, function()
+			G.after(0.1, function()
 				drip(ps, item)
 			end, "irrigazione_goccia")
 		end,
