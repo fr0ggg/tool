@@ -84,7 +84,7 @@ return function(G, S)
 				st.mode = "tasta"
 			end },
 			{ 0.9, function()
-				S.warn(P, 3.2, 1, c)
+				S.warn(P, 3.2, 1.3, c)
 			end },
 			{ 1.9, function()
 				st.mode = "spirale"
