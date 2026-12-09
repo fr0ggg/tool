@@ -121,7 +121,7 @@ return function(G, S)
 					return
 				end
 				S.show("label", P + UP * 5, { tx = "FORMICOLIO!", c = c, size = 1.1 })
-				S.show("glyphs", P + UP * 2, { tx = "hi hi", c = c, n = 4 })
+				S.show("glyphs", P + UP * 2, { tx = "HI", c = c, n = 4 })
 				S.hit(u, P, 4, 4 * k, { knock = 4, slow = 1.5, fx = item.fx, bag = rec })
 			end },
 			{ 3.1, function()

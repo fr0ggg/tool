@@ -1,14 +1,14 @@
 -- SPAZZOLA PER CAPELLI (stella S, melee): le spazzolate che lasciano i capelli dritti restano. Al primo colpo e
--- poi ogni quattro la spazzola ti scappa di mano e vola a pettinare il nemico... ma si incastra: "UN NODO!".
--- Allora tira di qua, "TIRA!", e tira di la', "TIRA!", trascinandolo avanti e indietro (ogni strattone ha il
--- suo cerchio), finche' "STRAPPO!": il nodo si scioglie, lui vola in alto coi capelli dritti come un riccio e
--- la spazzola torna da te tutta soddisfatta: "LISCI COME LA SETA!".
+-- poi ogni quattro la spazzola ti salta giu' di mano, le spuntano due occhietti e un nasino a bottone: "SONO UN
+-- RICCIO!". Si appallottola in una palla di setole morbide e parte a rimbalzi verso il nemico, "TOING!"
+-- "TOING!" (ogni atterraggio ha il suo cerchio), e all'ultimo fa il salto piu' alto di tutti: "BOING!", che
+-- lo sbalza via. Poi torna rotolando da te, si srotola e ridiventa spazzola: "TUTTO IN ORDINE!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local PINK = Color3.fromRGB(240, 130, 180)
 	local DARK = Color3.fromRGB(40, 35, 45)
 
-	local function knot(ps, item)
+	local function hedgehog(ps, item)
 		local u = ps.unit
 		local e = u and u.alive and u.root and S.enemy(u, 40)
 		if not e then
@@ -20,100 +20,127 @@ return function(G, S)
 		local cB = item.colors[2] or DARK
 		local c = G.fxColor(item.fx, cP)
 		local L = 3.3
-		local handle = S.part({ size = Vector3.new(0.5, 0.35, 2.6), color = cP, life = L })
-		local head = S.part({ shape = "Cylinder", size = Vector3.new(0.45, 2.1, 2.1), color = cP, life = L })
-		local pad = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 1.8, 1.8), color = cB, mat = "Fabric", life = L })
-		-- pos = dove sta la testa della spazzola, tilt = dondolio, yaw = verso del manico
-		local st = { pos = G.pos(u) + UP * 3, tilt = 0, yaw = 0, wob = 0 }
+		local d0 = S.dir(u)
+		local O = S.ground(G.pos(u) + d0 * 2.5)
+		local ball = S.part({ shape = "Ball", size = Vector3.new(2.2, 2.2, 2.2), color = cP, life = L })
+		local tufts = {}
+		for i = 1, 6 do
+			tufts[i] = S.part({ shape = "Wedge", size = Vector3.new(0.5, 0.9, 0.6), color = cB, mat = "Fabric", life = L })
+		end
+		local eyes = {}
+		for i = 1, 2 do
+			eyes[i] = S.part({ shape = "Ball", size = Vector3.new(0.35, 0.35, 0.35), color = Color3.new(0, 0, 0), life = L })
+		end
+		local nose = S.part({ shape = "Ball", size = Vector3.new(0.4, 0.4, 0.4), color = cB, life = L })
+		local handle = S.part({ size = Vector3.new(0.5, 0.35, 2.4), color = cP, life = L })
+		-- pos = centro della palla, face = verso, roll = rotolamento, curl = 0 spazzola aperta .. 1 palla, hand = manico fuori
+		local st = { pos = O + UP * 1.1, face = d0, roll = 0, curl = 0, hand = 1 }
 		S.loop(function(dt, t)
-			if not handle.Parent then
+			if not ball.Parent then
 				return false
 			end
-			local cf = CFrame.new(st.pos) * CFrame.Angles(0, st.yaw, 0) * CFrame.Angles(st.tilt + math.sin(t * 30) * st.wob, 0, 0)
-			head.CFrame = cf * CFrame.Angles(0, 0, math.pi / 2)
-			pad.CFrame = cf * CFrame.new(0, -0.3, 0) * CFrame.Angles(0, 0, math.pi / 2)
-			handle.CFrame = cf * CFrame.new(0, 0.1, 2.2)
+			local cf = S.face(st.pos, st.face)
+			local spin = cf * CFrame.Angles(-st.roll, 0, 0)
+			ball.CFrame = spin
+			ball.Size = Vector3.new(2.2, 2.2 - (1 - st.curl) * 1.4, 2.2)
+			for i = 1, 6 do
+				local an = (i - 1) * math.pi / 3
+				local open = CFrame.new(math.cos(an) * 0.6, 0.55, math.sin(an) * 0.6)
+				local shut = CFrame.Angles(an, 0, 0) * CFrame.new(0, 1.15, 0)
+				tufts[i].CFrame = spin * open:Lerp(shut, st.curl)
+			end
+			local look = 1 - st.curl
+			for i = 1, 2 do
+				eyes[i].Transparency = st.curl
+				eyes[i].CFrame = cf * CFrame.new((i == 1) and 0.35 or -0.35, 0.35 * look, -1.05)
+			end
+			nose.Transparency = st.curl
+			nose.CFrame = cf * CFrame.new(0, 0.1, -1.2)
+			handle.Transparency = 1 - st.hand
+			handle.CFrame = cf * CFrame.new(0, -0.1, 1.1 + 1.2 * st.hand)
 			return true
 		end, L)
-		S.say(u.model, "TI PETTINO IO!", cP, 0.7)
-		local from = st.pos
-		S.anim(0.45, function(a)
-			if e.alive then
-				st.pos = from:Lerp(G.pos(e) + UP * 3.3, S.ease.out(a))
-			end
-			st.yaw = a * math.pi * 3
+		S.say(ball, "SONO UN RICCIO!", cP, 0.7)
+		S.anim(0.35, function(a)
+			st.hand = 1 - a
+			st.curl = S.ease.out(a)
 		end)
-		local function tug(t0, sgn, word)
-			local P, side
+		local last = st.pos
+		local function bounce(t0, i, big)
+			local P
 			G.after(t0, function()
 				if not (u.alive and e.alive) then
 					return
 				end
 				P = S.ground(G.pos(e))
-				local d = G.flatDir(G.pos(u), P)
-				side = Vector3.new(-d.Z, 0, d.X) * sgn
-				S.warn(P, 3.5, 0.55, c)
-				st.wob = 0.25
-			end, "spazzola tira")
+				S.warn(P, big and 4.5 or 3, 0.55, c)
+				local from = last
+				local to = P + UP * 1.1
+				local fd = G.flatDir(from, to)
+				if fd.Magnitude > 0.1 then
+					st.face = fd
+				end
+				local r0 = st.roll
+				S.anim(0.55, function(a)
+					st.pos = from:Lerp(to, a) + UP * ((big and 9 or 5) * 4 * a * (1 - a))
+					st.roll = r0 + a * math.pi * 2
+				end)
+				last = to
+			end, "riccio salta")
 			G.after(t0 + 0.55, function()
 				if not (u.alive and P) then
 					return
 				end
-				st.wob = 0
-				local to = P + side * 3 + UP * 3.3
-				local a0 = st.pos
-				S.anim(0.2, function(a)
-					st.pos = a0:Lerp(to, a)
-					st.tilt = sgn * 0.6 * a
-				end)
-				S.show("label", P + UP * 6, { tx = word, c = cP, size = 0.9 })
-				S.hit(u, P - side * 2, 4.5, 3 * k, { knock = 16, fx = item.fx, bag = bag })
-			end, "spazzola strattone")
+				S.fx("thud", { pos = P, r = 2 })
+				if big then
+					S.show("label", P + UP * 7, { tx = "BOING!", c = c, size = 1.4 })
+					S.show("ring", P + UP, { c = cP, r = 5 })
+					S.show("props", P + UP, { c = cB, c2 = cP, n = 10, mode = "wedge" })
+					S.hit(u, P, 4.5, 6 * k, { knock = 30, up = 20, stun = 0.5, fx = item.fx, bag = bag })
+				else
+					S.show("label", P + UP * (4 + i), { tx = "TOING!", c = cP, size = 0.7 + i * 0.1 })
+					S.hit(u, P, 3, 3 * k, { knock = 10, up = 8, fx = item.fx, bag = bag })
+				end
+			end, "riccio atterra")
 		end
-		G.after(0.5, function()
-			if u.alive and e.alive then
-				S.say(G.pos(e) + UP * 5, "OH NO, UN NODO!", cB, 0.8)
-				S.show("glyphs", e, { tx = "?!", c = cP, n = 4, mode = "burst" })
-			end
-		end, "spazzola nodo")
-		tug(0.5, 1, "TIRA!")
-		tug(1.15, -1, "TIRA!")
-		local lock
-		G.after(1.8, function()
-			if not (u.alive and e.alive) then
-				return
-			end
-			lock = S.ground(G.pos(e))
-			st.pos = lock + UP * 3.3
-			st.tilt = 0
-			st.wob = 0.45
-			S.warn(lock, 4, 0.6, c)
-			S.say(lock + UP * 7, "UN ULTIMO STRATTONE...", cP, 0.6)
-		end, "spazzola carica")
-		G.after(2.4, function()
-			if not (u.alive and lock) then
-				return
-			end
-			st.wob = 0
-			S.show("label", lock + UP * 7, { tx = "STRAPPO!", c = c, size = 1.4 })
-			S.show("props", lock + UP * 4, { c = cB, c2 = cP, n = 10, mode = "wedge" })
-			S.show("glyphs", lock + UP * 3, { tx = "|||", c = cB, n = 5, mode = "rise" })
-			S.hit(u, lock, 4, 7 * k, { knock = 8, up = 24, stun = 0.6, fx = item.fx, bag = bag })
-			local a0 = st.pos
-			S.anim(0.5, function(a)
-				if u.alive then
-					st.pos = a0:Lerp(G.pos(u) + UP * 3, S.ease.inOut(a)) + UP * (4 * a * (1 - a) * 6)
+		bounce(0.4, 1, false)
+		bounce(0.95, 2, false)
+		bounce(1.5, 3, true)
+		G.after(2.15, function()
+			local from = last
+			S.anim(0.55, function(a)
+				if not u.alive then
+					return
 				end
-				st.yaw = st.yaw + 0.3
+				local to = S.ground(G.pos(u) + S.dir(u) * 2.5) + UP * 1.1
+				local fd = G.flatDir(from, to)
+				if fd.Magnitude > 0.1 then
+					st.face = fd
+				end
+				st.pos = from:Lerp(to, a)
+				st.roll = st.roll + 0.35
 			end, function()
-				if u.alive then
-					S.say(u.model, "LISCI COME LA SETA!", cP, 0.7)
-				end
-				S.fade(handle, 0.2)
-				S.fade(head, 0.2)
-				S.fade(pad, 0.2)
+				S.anim(0.25, function(a)
+					st.curl = 1 - a
+					st.hand = a
+				end, function()
+					if ball.Parent then
+						S.say(ball, "TUTTO IN ORDINE!", cP, 0.6)
+					end
+				end)
 			end)
-		end, "spazzola strappo")
+		end, "riccio torna")
+		G.after(3.05, function()
+			S.fade(ball, 0.2)
+			S.fade(nose, 0.2)
+			S.fade(handle, 0.2)
+			for i = 1, 6 do
+				S.fade(tufts[i], 0.2)
+			end
+			for i = 1, 2 do
+				S.fade(eyes[i], 0.2)
+			end
+		end, "riccio fine")
 	end
 
 	return {
@@ -123,7 +150,7 @@ return function(G, S)
 				return
 			end
 			G.after(0.1, function()
-				knot(ps, item)
+				hedgehog(ps, item)
 			end, "spazzola_capelli")
 		end,
 	}

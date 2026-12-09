@@ -51,7 +51,6 @@ return function(G, S)
 		S.anim(0.8, function(a)
 			st.sy = 13 - 9 * a
 		end)
-		local held = false
 		S.seq({
 			{ 0.85, function()
 				if not (S.alive(rec) and u.alive) then
@@ -62,8 +61,7 @@ return function(G, S)
 				ball.Transparency = 0
 				st.bp = P + UP * 2.8
 				S.show("label", P + UP * 6, { tx = "CRUNCH!", c = PAPER, size = 1 })
-				local n = S.hit(u, P, 3.8, 4 * k, { knock = 0, stun = 0.9, fx = item.fx, bag = rec })
-				held = n > 0
+				S.hit(u, P, 3.8, 4 * k, { knock = 0, stun = 0.9, fx = item.fx, bag = rec })
 				for _, p in ipairs({ bin, rim, inner }) do
 					p.Transparency = 0
 				end
@@ -127,9 +125,6 @@ return function(G, S)
 				end
 			end },
 		})
-		if held then
-			return
-		end
 	end
 
 	return {
