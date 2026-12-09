@@ -2,7 +2,7 @@
 -- nemico si monta una TORRE DI CANNUCCE colorate e in cima c'e' un uovo con gli occhietti e il suo
 -- paracadute di tovagliolo: "SONO PRONTO!". Conto alla rovescia, "VIA!": l'uovo scende dondolando,
 -- "VOLO SICURO...", ma i fili si staccano, "OPS!", e precipita sulla testa del nemico (il cerchio e'
--- l'avviso): "SPLAT!". Il tuorlo lo appiccica a terra, e spunta il cartello della giuria: "VOTO: 2".
+-- l'avviso): "SPLAT!". Il tuorlo lo appiccica a terra, e spunta il cartello della giuria: "SI RIPROVA!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local SHELL = Color3.fromRGB(255, 252, 240)
@@ -119,7 +119,7 @@ return function(G, S)
 						S.hit(u, P, 3.4, 10 * k, { knock = 4, slow = 2, fx = item.fx, bag = rec })
 					end },
 					{ 2.2, function()
-						S.show("label", P + UP * 8, { tx = "VOTO: 2", c = Color3.fromRGB(255, 80, 80), size = 1.1 })
+						S.show("label", P + UP * 8, { tx = "SI RIPROVA!", c = Color3.fromRGB(255, 80, 80), size = 1.1 })
 						for i = 1, 4 do
 							S.fade(legs[i].p, 0.5)
 						end

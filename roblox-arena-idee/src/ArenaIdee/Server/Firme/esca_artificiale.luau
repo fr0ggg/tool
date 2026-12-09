@@ -36,7 +36,7 @@ return function(G, S)
 				return false
 			end
 			local cp = (t.alive and G.pos(t)) or (P + UP * 3)
-			local top = model:GetPivot().Position
+			local top = S.cf(model).Position
 			for i = 1, NB do
 				local b = beads[i]
 				if i <= st.n then
@@ -47,7 +47,7 @@ return function(G, S)
 					top = b.Position
 				end
 			end
-			local a = model:GetPivot().Position
+			local a = S.cf(model).Position
 			thread.Size = Vector3.new(0.08, 0.08, math.max(0.1, (top - a).Magnitude))
 			thread.CFrame = CFrame.lookAt((a + top) / 2, top)
 			return true
@@ -85,7 +85,7 @@ return function(G, S)
 				S.show("sparkle", P + UP * 2, { c = cA, n = 8, r = 2 })
 				local _, list = S.hit(me, P, 3.6, 8 * k, { knock = 22, up = 8, fx = item.fx, bag = rec })
 				for i = 1, #(list or {}) do
-					S.status(list[i].u, "confuse", 1.2, 1, me.owner)
+					S.status(list[i].u, "confuse", 1.2, 1, me)
 				end
 				if model.Parent then
 					S.say(model, "ERA FINTO, EH!", cB, 0.7)

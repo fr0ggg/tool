@@ -19,7 +19,7 @@ return function(G, S)
 			local cA = item.colors[1] or Color3.fromRGB(220, 50, 50)
 			local cB = item.colors[2] or Color3.fromRGB(50, 110, 220)
 			local c = G.fxColor(item.fx, Color3.fromRGB(255, 210, 60))
-			local L = 3.2
+			local L = 3.5
 			local seg = {}
 			for i = 1, N do
 				seg[i] = S.part({ shape = "Cylinder", size = Vector3.new(2, 4.2, 4.2), color = (i % 2 == 0) and cB or cA, mat = "Fabric", transp = 0.25, life = L })
