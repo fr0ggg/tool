@@ -73,8 +73,8 @@ return function(G, S)
 		end
 		-- terzo PUF: ricompare in cielo e ricade nel cerchio
 		local P3
+		local lifted = false
 		G.after(1.55, function()
-			G.report("DBG", "final " .. tostring(e.alive) .. tostring(u.alive))
 			if not (e.alive and u.alive) then
 				return
 			end
@@ -88,11 +88,11 @@ return function(G, S)
 				return
 			end
 			local ep = G.pos(e)
-			G.report("DBG", tostring( up", P3, ep)
 			if Vector3.new(ep.X - P3.X, 0, ep.Z - P3.Z).Magnitude > 6 then
 				S.say(ep + UP * 4, "SCAMPATO!", SMOKE, 0.6)
 				return
 			end
+			lifted = true
 			local top = P3 + UP * 11
 			S.fx("poof", { c = SMOKE, pos = G.pos(e), r = 3 })
 			S.fx("poof", { c = SMOKE, pos = top, r = 3.5 })
@@ -103,10 +103,9 @@ return function(G, S)
 			end
 		end, "teletrasporto in alto")
 		G.after(2.35, function()
-			if not (u.alive and P3) then
+			if not (u.alive and P3 and lifted) then
 				return
 			end
-			G.report("DBG", tostring( splat", P3, G.pos(u), S.enemy(u, 80) and G.pos(S.enemy(u, 80)))
 			S.show("label", P3 + UP * 4, { tx = "SPLAT!", c = c, size = 1.4 })
 			S.fx("quake", { pos = P3, r = 5 })
 			S.show("ring", P3 + UP * 0.5, { c = c, r = 5, n = 2 })

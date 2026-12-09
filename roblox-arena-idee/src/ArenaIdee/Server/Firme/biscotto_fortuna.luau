@@ -147,7 +147,7 @@ return function(G, S)
 					S.show("label", C + UP * 5.5, { tx = PROFEZIE[n], c = c, size = 0.8, dur = 1.8 })
 					S.say(strip, "SI AVVERA!", c, 0.8)
 					local T = S.ground(P)
-					S.warn(T, 3.5, 0.8, c)
+					S.warn(T, 3.5, (n == 3) and 1.2 or 0.8, c)
 					G.after(0.8, function()
 						if S.alive(rec) and u.alive then
 							fx(n, T)

@@ -24,7 +24,7 @@ return function(G, S)
 		local P = S.ground(G.pos(e))
 		local from = (G.muzzle and G.muzzle(u)) or (u.root.Position + UP * 2)
 		S.say(u.model, "STAMPA IN CORSO...", cW, 0.7)
-		S.warn(P, 5, 0.9, c)
+		S.warn(P, 5, 1.4, c)
 		local sh = {}
 		for i = 1, N do
 			local a = (i - 1) * math.pi * 2 / N
