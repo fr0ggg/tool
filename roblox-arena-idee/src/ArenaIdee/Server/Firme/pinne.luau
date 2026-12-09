@@ -96,7 +96,7 @@ return function(G, S)
 					local to = S.ground(P + side * 1.4 * sgn * sz)
 					S.anim(0.65, function(a)
 						f.pos = from:Lerp(to, a)
-						f.lift = 7 * math.sin(a * math.pi) + (1 - a) * 0
+						f.lift = 7 * math.sin(a * math.pi)
 						put(i)
 					end)
 				end

@@ -30,7 +30,8 @@ return function(G, S)
 			local side = Vector3.new(-d.Z, 0, d.X)
 			local R = 3.8 * math.clamp(item.size or 1, 0.8, 1.4)
 			local up = CFrame.Angles(0, 0, math.pi / 2)
-			local bowl = S.part({ shape = "Ball", size = Vector3.new(2, 2, 2) * R, color = cu, mat = "Metal", life = 3.6 })
+			local bowl = S.part({ shape = "Ball", size = Vector3.new(1.8, 1.8, 1.8) * R, color = cu, mat = "Metal", life = 3.6 })
+			local rim = S.part({ shape = "Cylinder", size = Vector3.new(1.2, R * 2, R * 2), color = cu, mat = "Metal", life = 3.6 })
 			local skin = S.part({ shape = "Cylinder", size = Vector3.new(0.3, R * 1.9, R * 1.9), color = item.colors[2] or SKIN, mat = "Fabric", life = 3.6 })
 			local pedal = S.part({ size = Vector3.new(1.4, 0.3, 2.4), color = Color3.fromRGB(60, 60, 70), mat = "Metal", life = 3.6 })
 			local mallets = {}
@@ -43,9 +44,10 @@ return function(G, S)
 				if not bowl.Parent then
 					return false
 				end
-				local y = -R * 1.6 + st.rise * R * 1.25
-				bowl.CFrame = CFrame.new(P + UP * y)
-				skin.CFrame = CFrame.new(P + UP * (y + R * 0.95 + st.tune * 0.25)) * up
+				local y = -2.6 + st.rise * 2.6
+				bowl.CFrame = CFrame.new(P + UP * (y - R * 0.6))
+				rim.CFrame = CFrame.new(P + UP * (y + 0.6)) * up
+				skin.CFrame = CFrame.new(P + UP * (y + 1.25 + st.tune * 0.2)) * up
 				pedal.CFrame = PED * CFrame.new(0, 0, 1.2) * CFrame.Angles(math.rad(25 - 30 * st.pedal), 0, 0) * CFrame.new(0, 0, -1.2)
 				for i = 1, 2 do
 					local s = (i == 1) and -1 or 1
@@ -105,6 +107,9 @@ return function(G, S)
 					S.fade(mallets[1], 0.3)
 					S.fade(mallets[2], 0.3)
 					S.fade(pedal, 0.3)
+					S.remove(rim, 0.5)
+					S.remove(skin, 0.5)
+					S.remove(bowl, 0.5)
 				end },
 			})
 		end,

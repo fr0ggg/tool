@@ -45,15 +45,16 @@ return function(G, S)
 				for i = 1, N do
 					local f = i / N
 					local p
-					if f <= st.reach * 0.5 + 0.0001 or st.wrap <= 0 then
-						-- tratto teso: dalla spalla verso il nemico, con un'onda da molla
-						local g = math.min(1, f / math.max(0.5, 0.0001)) * st.reach
-						local tgt = P + UP * 2.5
-						p = sh:Lerp(tgt, g) + UP * math.sin(f * 12 + t * 10) * 0.35 * (1 - st.tight)
+					if f <= 0.5 or st.wrap <= 0.01 then
+						-- tratto teso: dalla spalla al bordo del cerchio, con un'onda da molla
+						local g = math.min(1, f / 0.5) * st.reach
+						local edge = P + G.flatDir(P, sh) * R * 0.8 + UP * 1
+						p = sh:Lerp(edge, g) + UP * math.sin(f * 12 + t * 10) * 0.35 * (1 - st.tight)
 					else
 						-- tratto avvolto: spirale attorno al nemico
 						local w = (f - 0.5) / 0.5
-						local a = sg * (w * math.pi * 2 * st.wrap) + st.spin * sg + (s - 1) * math.pi
+						local ed = G.flatDir(P, sh)
+						local a = math.atan2(ed.Z, ed.X) + sg * (w * math.pi * 2 * st.wrap + st.spin)
 						local r = (R - st.tight * 2.4) * (0.8 + 0.2 * w)
 						p = P + Vector3.new(math.cos(a) * r, 1 + w * 2.6 + (s - 1) * 0.5, math.sin(a) * r)
 					end
