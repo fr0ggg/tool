@@ -121,7 +121,7 @@ return function(G, S)
 			local _, list = S.hit(u, P, 4.5, 7 * k, { knock = 8, stun = 0.7, fx = item.fx, bag = bag })
 			for j = 1, #list do
 				S.status(list[j].u, "confuse", 1.4, 1, u)
-				S.show("glyphs", list[j].u, { tx = "CLAP", c = c2, n = 3, mode = "spin" })
+				S.show("glyphs", list[j].u, { tx = "!*", c = c2, n = 5, mode = "orbit" })
 			end
 		end, "ragno pavone inchino")
 		G.after(2.5, function()

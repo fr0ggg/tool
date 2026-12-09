@@ -105,7 +105,7 @@ return function(G, S)
 						local _, list = S.hit(u, P, 3.5, 8 * k, { knock = 12, stun = 0.5, fx = item.fx, bag = rec })
 						for j = 1, #list do
 							S.status(list[j].u, "confuse", 1.5, 1, u)
-							S.show("glyphs", list[j].u, { tx = "Z", c = cY, n = 5, mode = "spin" })
+							S.show("glyphs", list[j].u, { tx = "Z", c = cY, n = 5, mode = "orbit" })
 						end
 					end)
 				end, "ronzio tonk")

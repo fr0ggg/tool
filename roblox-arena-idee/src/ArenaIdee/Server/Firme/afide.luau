@@ -28,6 +28,7 @@ return function(G, S)
 			kids[i] = S.part({ shape = "Ball", size = Vector3.new(0.7, 0.6, 0.8), color = i % 2 == 0 and cA or cB, transp = 1, life = 3 })
 		end
 		local onHead = false
+		S.warn(S.ground(G.pos(t)), 2.6, 0.7, c)
 		S.fly(mama, mama.Position, G.pos(t) + UP * ((t.height or 5) * 0.5 + 0.8), 0.45, 4, function()
 			onHead = true
 		end)
