@@ -52,7 +52,9 @@ return function(G, S)
 				local o = Vector3.new(math.cos(a), 0, math.sin(a))
 				local p = P + UP * (0.5 + i * 0.32) + o * (RR + st.out * 6)
 				seg[i].CFrame = CFrame.lookAt(p, p + Vector3.new(-o.Z, 0.25, o.X))
-				seg[i].Transparency = i <= st.n and 0 or 1
+				if not st.gone then
+					seg[i].Transparency = i <= st.n and 0 or 1
+				end
 			end
 			local top = P + UP * (1.2 + NS * 0.32 + st.out * 4)
 			bow[1].CFrame = CFrame.new(top + side * 0.8) * CFrame.Angles(0, 0, 0.4)
@@ -96,12 +98,13 @@ return function(G, S)
 				end
 				S.say(P + UP * 8, "SCUSA DI CUORE!", RIB, 0.9)
 				S.show("confetti", P + UP * 4, { c = cP, c2 = RIB, n = 14 })
-				local n, list = S.hit(u, P, 3.4, 9 * k, { knock = 6, up = 26, fx = item.fx, bag = bag })
+				local _, list = S.hit(u, P, 3.4, 9 * k, { knock = 6, up = 26, fx = item.fx, bag = bag })
 				for i = 1, #(list or {}) do
 					S.status(list[i].u, "confuse", 1.2)
 				end
 			end },
 			{ 3.2, function()
+				st.gone = true
 				S.fade(box, 0.3)
 				S.fade(lid, 0.3)
 				S.fade(bow[1], 0.3)
