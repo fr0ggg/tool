@@ -55,7 +55,7 @@ return function(G, S)
 				S.pose(model, "WingR", CFrame.new(), 0.15)
 				S.pose(model, "Head", CFrame.Angles(math.rad(35), 0, 0), 0.8)
 				S.grow(model, sc, sc * 1.45, 0.9)
-				S.warn(S.ground(G.pos(o)), 9, 1, c)
+				S.warn(S.ground(G.pos(o)), 15, 1, c)
 				S.say(model, "HHHMMM...", GOLD, 0.9)
 			end },
 			{ 1.5, function()
@@ -66,8 +66,8 @@ return function(G, S)
 				S.pose(model, "Jaw", CFrame.Angles(math.rad(30), 0, 0), 0.08)
 				local at = S.ground(G.pos(o))
 				S.show("label", at + UP * 9, { tx = "CHICCHIRICHI'!", c = GOLD })
-				S.show("ring", at + UP * 6, { c = c, r = 9, n = 3 })
-				S.show("shake", at, { r = 14, size = 0.6 })
+				S.show("ring", at + UP * 6, { c = c, r = 15, n = 3 })
+				S.show("shake", at, { r = 20, size = 0.6 })
 				local cleaned = 0
 				for i = 1, #BAD do
 					if o.status and o.status[BAD[i]] then
@@ -78,8 +78,8 @@ return function(G, S)
 				if cleaned > 0 then
 					S.show("sparkle", o, { c = GOLD, n = 10 })
 				end
-				S.hit(o, at, 9, 6 * k, { knock = 30, up = 45, fx = item.fx, bag = rec })
-				local list = S.targets(o.team, at, 9)
+				S.hit(o, at, 15, 6 * k, { knock = 30, up = 45, fx = item.fx, bag = rec })
+				local list = S.targets(o.team, at, 15)
 				for i = 1, #list do
 					S.say(G.pos(list[i].u) + UP * 3, "AAAH!", Color3.new(1, 1, 1), 0.6)
 				end

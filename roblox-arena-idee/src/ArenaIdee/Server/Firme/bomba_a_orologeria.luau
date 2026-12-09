@@ -107,9 +107,7 @@ return function(G, S)
 				S.show("label", p + UP * 6, { tx = "BOOM!", c = rc, size = 1.6 })
 				S.show("props", p + UP * 2, { mode = "cyl", c = Color3.fromRGB(200, 170, 60), c2 = Color3.fromRGB(150, 150, 160), n = 12, size = 0.5 })
 				S.shake(p, 2)
-				local ee = S.enemy(u, 80) local h0 = ee and G.getHp(ee) print("HPDBG", h0, rec.sceneDmg, item.fx and next(item.fx))
 				S.boom(u, p, R, 15 * k, { knock = 75, up = 20, fx = item.fx, bag = rec, c = rc })
-				print("HPDBG2", ee and G.getHp(ee), rec.sceneDmg)
 			end, "bomba")
 		end,
 	}

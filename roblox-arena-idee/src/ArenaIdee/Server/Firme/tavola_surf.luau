@@ -62,9 +62,9 @@ return function(G, S)
 				local ang = a0 + a * math.pi * 2
 				local rr = r0 + (R - r0) * math.min(1, a * 3)
 				pos = S.ground(c + Vector3.new(math.cos(ang), 0, math.sin(ang)) * rr)
-				local d = pos - last
+				local d = Vector3.new(pos.X - last.X, 0, pos.Z - last.Z)
 				if d.Magnitude > 0.05 then
-					face = Vector3.new(d.X, 0, d.Z).Unit
+					face = d.Unit
 				end
 				last = pos
 				lift = 0.4 * math.sin(a * 20)
