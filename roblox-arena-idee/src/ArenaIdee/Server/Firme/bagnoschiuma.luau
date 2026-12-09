@@ -17,6 +17,7 @@ return function(G, S)
 			return
 		end
 		local k = S.mul(item)
+		print('DBG start', G.now())
 		local bag = { item = item }
 		local sz = math.clamp(item.size or 1, 0.8, 1.4)
 		local c = G.fxColor(item.fx, item.colors[1] or BLUE)
@@ -36,7 +37,7 @@ return function(G, S)
 			if st.done then
 				return false
 			end
-			local rot = CFrame.fromAxisAngle(side, -(st.fall * 1.45 + math.sin(t * 7) * st.wob))
+			local rot = CFrame.fromAxisAngle(side, -(st.fall * 1.2 + math.sin(t * 7) * st.wob))
 			for i = 1, #balls do
 				local b = balls[i]
 				if b and b.Parent then
@@ -68,9 +69,9 @@ return function(G, S)
 				end
 			end },
 			{ 1.3, function()
-				st.wob = 0.18
+				print('DBG 1.3'); st.wob = 0.18
 				S.say(base + UP * 10, "TRABALLA...", c, 0.8)
-				S.warn(P + d * 4 * sz, 5 * sz, 1.2, c)
+				S.warn(P + d * 1.5, 5.5 * sz, 1.2, c)
 			end },
 			{ 2.2, function()
 				st.wob = 0
@@ -79,12 +80,13 @@ return function(G, S)
 				end)
 			end },
 			{ 2.5, function()
-				local L = P + d * 4 * sz
+				local L = P + d * 1.5
+				print('DBG 2.5', u.alive, (G.pos(e) - L).Magnitude, e.alive)
 				S.show("label", L + UP * 6, { tx = "SPLOF!", c = cF, size = 1.4 })
 				S.show("props", L + UP * 2, { mode = "ball", c = cF, c2 = c, n = 12, size = 0.8 })
 				S.show("smoke", L + UP * 1, { c = cF, n = 10 })
 				if u.alive then
-					S.hit(u, L, 5 * sz, 7 * k, { knock = 16, slow = 3, fx = item.fx, bag = bag })
+					S.hit(u, L, 5.5 * sz, 7 * k, { knock = 16, slow = 3, fx = item.fx, bag = bag })
 				end
 				for i = 1, #balls do
 					if balls[i] and balls[i].Parent then

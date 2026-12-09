@@ -14,6 +14,7 @@ return function(G, S)
 		if not (u and u.alive and u.root) then
 			return
 		end
+		print("DBG0", G.pos(u))
 		local e = S.enemy(u, 60)
 		if not e then
 			return
@@ -40,6 +41,7 @@ return function(G, S)
 				if not u.alive then
 					return
 				end
+				print("DBG", P, G.pos(e), G.pos(u))
 				S.show("label", P + UP * 7, { tx = "SFRIIII!", c = c, size = 1.2 })
 				S.show("smoke", P + UP * 1, { c = Color3.fromRGB(240, 240, 240), n = 8 })
 				local n, list = S.hit(u, P, 4.5, 6 * k, { knock = 6, up = 4, burn = 1.5, fx = item.fx, bag = bag })
@@ -102,7 +104,10 @@ return function(G, S)
 			if w then
 				return
 			end
-			sera(ps, item)
+			-- il teletrasporto deve prima finire: il nemico si sceglie dopo un attimo
+			G.after(0.3, function()
+				sera(ps, item)
+			end, "tramonto")
 		end,
 	}
 end

@@ -18,7 +18,6 @@ return function(G, S)
 		local c = G.fxColor(item.fx, WIND)
 		local h = math.clamp(S.height(model), 2, 8)
 		me.windy = true
-		print("DBG start", G.now())
 		me.dash = nil
 		S.hold(me, 3.3)
 		local P = S.ground(G.pos(t))
@@ -84,7 +83,6 @@ return function(G, S)
 					S.show("label", P + UP * 7, { tx = "NON VEDO!", c = STRAW, size = 1.1 })
 					local _, list = S.hit(me, P, 3, 4 * k, { knock = 0, stun = 0.9, fx = item.fx, bag = rec })
 					aim.caught = list and list[1] and list[1].u
-					print("DBG hat", G.now(), list and #list)
 				end)
 			end },
 			-- clacson e folata dal cofano
@@ -101,8 +99,20 @@ return function(G, S)
 						aim.d = dd
 					end
 				end
-				aim.range = math.clamp((aim.T - me.pos).Magnitude + 5, 14, 34)
 				me.facing = aim.d
+				-- se e' lontana, la cabriolet accosta un po' prima di suonare
+				local A0 = me.pos
+				local gap = Vector3.new(aim.T.X - A0.X, 0, aim.T.Z - A0.Z).Magnitude
+				if gap > 16 then
+					local A1 = S.ground(A0 + aim.d * (gap - 16))
+					S.anim(0.4, function(a)
+						if me.alive then
+							me.pos = S.ground(A0:Lerp(A1, S.ease.out(a)))
+							me.facing = aim.d
+						end
+					end)
+				end
+				aim.range = math.min(gap, 16) + 5
 				S.say(model, "PEEEP!", c, 0.6)
 				S.fx("cone", { c = c, dir = aim.d, from = me.pos + UP * 1.5, range = aim.range })
 				S.warn(aim.T, 3.6, 0.65, c)
@@ -113,7 +123,6 @@ return function(G, S)
 				end
 				S.show("label", aim.T + UP * 6, { tx = "VUUUSH!", c = c, size = 1.3 })
 				S.show("smoke", aim.T + UP, { c = WIND, n = 5, r = 3 })
-				print("DBG cone", G.now(), aim.range, (aim.T - me.pos).Magnitude, aim.caught ~= nil, S.enemy(me, 60) and (G.pos(S.enemy(me, 60)) - me.pos).Magnitude)
 				S.cone(me, me.pos, aim.d, aim.range, 50, 7 * k, { knock = 55, up = 12, fx = item.fx, bag = rec })
 				local p0 = st.pos
 				S.anim(0.6, function(a)

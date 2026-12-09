@@ -71,13 +71,13 @@ return function(G, S)
 				end
 				S.show("spot", P, { c = NIGHT, r = 3 })
 			end },
-			{ 1.9, function()
-				S.warn(P, r0 + L, 0.7, YELLOW)
+			{ 1.7, function()
+				S.warn(P, r0 + L, 0.6, YELLOW)
 				S.anim(0.6, function(a)
 					st.close = 1 - 0.08 * math.sin(a * 30) * a
 				end)
 			end },
-			{ 2.6, function()
+			{ 2.3, function()
 				S.anim(0.2, function(a)
 					st.close = 1 - S.ease.back(a) * 1.05
 				end)
@@ -89,7 +89,7 @@ return function(G, S)
 				S.show("sparkle", P + UP * 2, { c = YELLOW, n = 10 })
 				S.hit(u, P, r0 + L, 5 * k, { knock = 26, up = 14, slow = 1.5, fx = item.fx, bag = bag })
 			end },
-			{ 3.0, function()
+			{ 2.8, function()
 				if center.Parent then
 					S.fade(center, 0.5)
 					for i = 1, NP do
