@@ -32,7 +32,7 @@ return function(G, S)
 		end
 		local side = Vector3.new(-d.Z, 0, d.X)
 		local F = P + side * 4
-		local L = 3.2
+		local L = 2.6
 		local stem = S.part({ size = Vector3.new(0.5, 1, 0.5), color = STEM, life = L })
 		local heart = S.part({ shape = "Ball", size = Vector3.new(1.4, 1.4, 1.4), color = c, life = L })
 		local petals = {}
@@ -64,23 +64,23 @@ return function(G, S)
 			end
 			return true
 		end, L)
-		S.anim(0.4, function(a)
+		S.anim(0.3, function(a)
 			st.top = F + UP * (1 + 6 * S.ease.back(a))
 		end)
 		-- la scia di polline vola dal giocatore al fiore
 		for i = 1, 6 do
 			local g = S.part({ shape = "Ball", size = Vector3.new(0.4, 0.4, 0.4), color = (i % 2 == 0) and c or c2, neon = true, life = 1.2 })
-			S.fly(g, G.pos(u) + UP * 2, F + UP * 7, 0.4 + i * 0.05, 2, function()
+			S.fly(g, G.pos(u) + UP * 2, F + UP * 7, 0.3 + i * 0.03, 2, function()
 				S.remove(g)
 			end)
 		end
 		S.seq({
-			{ 0.75, function()
+			{ 0.5, function()
 				S.show("label", F + UP * 10, { tx = "IMPOLLINATO!", c = c, size = 1.1 })
 				S.show("sparkle", F + UP * 7, { c = c, c2 = c2, n = 10 })
 				-- i petali cadono uno alla volta
 				for i = 1, NP do
-					G.after(i * 0.07, function()
+					G.after(i * 0.05, function()
 						st.fallen = i
 						local p = petals[i]
 						if p.Parent then
@@ -92,23 +92,23 @@ return function(G, S)
 				end
 			end },
 			-- il cuore diventa un frutto e lo stelo si piega sopra il nemico
-			{ 1.2, function()
+			{ 0.75, function()
 				heart.Color = FRUIT
-				S.warn(P, 3.5, 1.1, c)
+				S.warn(P, 3.5, 0.9, c)
 				local t0 = st.top
-				S.anim(0.9, function(a)
+				S.anim(0.65, function(a)
 					st.sc = 1.4 + 2.8 * a
 					st.top = t0:Lerp(P + UP * 6, S.ease.inOut(a))
 				end)
 				S.say(F + UP * 9, "CRESCE... CRESCE...", c2, 0.7)
 			end },
-			{ 2.1, function()
+			{ 1.45, function()
 				local t0 = st.top
 				S.anim(0.2, function(a)
 					st.top = t0:Lerp(P + UP * 0.5, a * a)
 				end)
 			end },
-			{ 2.3, function()
+			{ 1.65, function()
 				if not u.alive then
 					return
 				end
@@ -117,7 +117,7 @@ return function(G, S)
 				S.show("props", P + UP, { mode = "ball", c = c, c2 = c2, n = 10, size = 0.3 })
 				S.hit(u, P, 3.5, 10 * k, { knock = 14, stun = 0.8, fx = item.fx, bag = bag })
 			end },
-			{ 2.55, function()
+			{ 1.9, function()
 				S.say(P + UP * 4, "MATURO!", FRUIT, 0.6)
 				local t0 = st.top
 				S.anim(0.5, function(a)
