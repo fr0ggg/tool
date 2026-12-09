@@ -20,6 +20,7 @@ return function(G, S)
 		local c = G.fxColor(item.fx, SEA)
 		local cB = item.colors[1] or GREY
 		local cP = item.colors[2] or PAD
+		print("DBGSTART", G.now())
 		me.autostop = true
 		S.hold(me, 2.6)
 		local A = S.ground(me.pos)
@@ -131,6 +132,7 @@ return function(G, S)
 				S.warn(Q, 3.2, 0.6, c)
 			end },
 			{ 2.2, function()
+				print("DBGEND", G.now(), st.stuck, Q, me.alive, t.alive and G.pos(t))
 				local wasStuck = st.stuck
 				st.stuck = false
 				st.done = true

@@ -1,7 +1,7 @@
 -- SEMAFORO (stella F, arma): le mazzate normali restano. Al primo colpo e poi ogni quarto accanto al nemico
 -- spunta un semaforo pedonale col ROSSO acceso e la scatoletta gialla del PULSANTE: "ATTENDERE VERDE".
 -- Un guantino bianco non ha pazienza e preme, preme, preme: "BIP! BIP! BIP! BIP!" (il cerchio e' l'avviso),
--- e ogni bip da' una scossetta al nemico. Il semaforo si spazientisce, passa al giallo, "UFFA!"... e "VERDE!
+-- e ogni bip fa sobbalzare il nemico. Il semaforo si spazientisce, passa al giallo, "UFFA!"... e "VERDE!
 -- VAI!": la luce verde esplode in una folata che lo spazza via. Il guantino, soddisfatto: "...BIP?".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
