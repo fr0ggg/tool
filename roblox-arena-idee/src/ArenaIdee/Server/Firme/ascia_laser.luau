@@ -94,7 +94,7 @@ return function(G, S)
 						end
 						S.fx("thud", { pos = P, r = 3 })
 						S.shake(P, 0.4)
-						S.show("label", P + UP * 5, { tx = (i == 3) and "TIMBRO!" or "TONF!", c = GREEN, size = 0.9 })
+						S.show("label", P + UP * 5, { tx = (i == 3) and "LEGNATA!" or "TONF!", c = GREEN, size = 0.9 })
 						S.hit(u, P, 3.5, dmg[i] * k, { knock = (i == 3) and 20 or 2, up = (i == 3) and 18 or 0, fx = item.fx, bag = w })
 						if i < 3 then
 							S.warn(P, 3.5, 0.55, c)
@@ -113,8 +113,11 @@ return function(G, S)
 					S.fade(t.strip, 0.3)
 				end
 				local from = ax.pos
-				S.fly(axe, from, G.pos(u) + UP * 3, 0.4, 3)
-				S.fade(blade, 0.3)
+				S.anim(0.4, function(a)
+					ax.pos = from:Lerp(G.pos(u) + UP * 3, a) + UP * 3 * math.sin(a * math.pi)
+				end)
+				S.fade(axe, 0.4)
+				S.fade(blade, 0.4)
 			end },
 		})
 	end

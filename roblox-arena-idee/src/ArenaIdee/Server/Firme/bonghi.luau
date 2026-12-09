@@ -90,7 +90,7 @@ return function(G, S)
 			end, "bonghi")
 		end
 		local T2 = T + n * 0.5
-		local Q = S.ground(spot(n)):Lerp(S.ground(spot(n - 1)), 0.5)
+		local Q = S.ground(spot(n)):Lerp(S.ground(spot(n - 1)), 0.3)
 		S.seq({
 			{ T2, function()
 				S.warn(Q, 4.8, 0.7, c)

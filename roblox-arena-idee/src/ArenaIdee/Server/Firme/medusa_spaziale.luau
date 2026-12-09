@@ -96,9 +96,9 @@ return function(G, S)
 				S.show("label", P + UP * 6, { tx = WORDS[n], c = (n == 3) and cR or c, size = (n == 3) and 1.4 or 1 })
 				S.fx("bolt", { c = c, from = A + UP * 0.3, to = B + UP * 0.3 })
 				if n < 3 then
-					S.line(u, A, B, 1.6, 4 * k, { knock = 4, stun = 0.25, fx = item.fx, bag = rec })
+					S.line(u, A + UP, B + UP, 1.6, 4 * k, { knock = 4, stun = 0.25, fx = item.fx, bag = rec })
 				else
-					S.line(u, A, B, 1.8, 7 * k, { knock = 6, up = 30, stun = 0.5, fx = item.fx, bag = rec })
+					S.line(u, A + UP, B + UP, 1.8, 7 * k, { knock = 6, up = 30, stun = 0.5, fx = item.fx, bag = rec })
 					st.w = st.w * 0.4
 				end
 				st.w = st.w * 1.4
