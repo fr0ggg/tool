@@ -29,7 +29,7 @@ return function(G, S)
 		end
 		local side = Vector3.new(-d.Z, 0, d.X)
 		local C = P + side * 3 * sz
-		local L = 3.3
+		local L = 3.1
 		local parts = {}
 		local function mk(size, color)
 			local p = S.part({ size = size * sz, color = color, mat = "Fabric", life = L })
@@ -65,7 +65,7 @@ return function(G, S)
 			end
 			return true
 		end, L)
-		S.warn(C, 5, 1.1, c)
+		S.warn(C, 5, 1.0, c)
 		S.anim(0.5, function(a)
 			st.y = 18 * (1 - a * a)
 		end, function()
@@ -91,12 +91,12 @@ return function(G, S)
 				end)
 			end, "tuta saltello")
 		end
-		jack(0.65, "UNO!", 3)
-		G.after(1.1, function()
+		jack(0.55, "UNO!", 3)
+		G.after(1.0, function()
 			S.warn(C, 5, 0.55, c)
 		end, "tuta avviso")
-		jack(1.2, "DUE!", 3)
-		G.after(1.7, function()
+		jack(1.1, "DUE!", 3)
+		G.after(1.5, function()
 			if not (u.alive and jacket.Parent) then
 				return
 			end

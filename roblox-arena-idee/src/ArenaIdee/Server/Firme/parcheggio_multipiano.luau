@@ -34,6 +34,7 @@ return function(G, S)
 				end
 				local e = S.enemy(u, 60)
 				local P = S.ground(e and G.pos(e) or spot)
+				print("DBGPM", e and G.pos(e), P, G.pos(u))
 				local d = G.flatDir(G.pos(u), P)
 				if d.Magnitude < 0.1 then
 					d = dir
