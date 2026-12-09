@@ -1,14 +1,17 @@
 -- FORZA CENTRIFUGA (stella O, force): il vortice che fa girare impazziti resta. In piu' parte l'esperimento
 -- del secchio: accanto a te un secchio pieno d'acqua appeso a una corda fa il giro della morte, sempre piu'
--- veloce, e l'acqua non cade: "NON CADE NEMMENO UNA GOCCIA!". Poi "SNAP!": la corda si stacca in cima e il
--- secchio vola via dritto sul nemico (il cerchio e' l'avviso), gli si infila in testa al contrario: "CLONK!
--- SPLASH!". Lui resta un attimo col secchio in testa, tutto bagnato e confuso, a girare a vuoto.
+-- veloce, e l'acqua non cade: "NON CADE NEMMENO UNA GOCCIA!". Poi "SNAP!": la corda si stacca e il secchio
+-- vola a girare in tondo attorno al nemico, sempre piu' veloce, "GIRO GIRO TONDO!", trascinandolo a girare
+-- (il cerchio e' l'avviso). Di colpo "STOP!": il secchio si ferma ma l'acqua no, e schizza fuori in un grande
+-- anello a spirale che spazza tutto attorno: "SPLASH CIRCOLARE!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local TIN = Color3.fromRGB(170, 175, 185)
 	local WATER = Color3.fromRGB(70, 160, 255)
 	local ROPE = Color3.fromRGB(200, 170, 120)
 	local R = 3.6
+	local OR = 4.5 -- raggio dell'orbita attorno al nemico
+	local NDROP = 8
 
 	local function bucket(ps, item, w)
 		local u = ps.unit
@@ -32,9 +35,9 @@ return function(G, S)
 		local body = S.part({ shape = "Cylinder", size = Vector3.new(2, 2, 2), color = cT, mat = "Metal", life = L })
 		local rim = S.part({ shape = "Cylinder", size = Vector3.new(0.2, 2.4, 2.4), color = cY, mat = "Metal", life = L })
 		local water = S.part({ shape = "Cylinder", size = Vector3.new(0.1, 1.9, 1.9), color = WATER, neon = true, life = L })
-		local st = { ang = math.pi, spd = 4, mode = "spin", pos = nil, axis = UP, head = nil }
-		local function put(pos, toward)
-			local cf = CFrame.fromMatrix(pos, toward, side)
+		local st = { ang = math.pi, spd = 4, mode = "spin", pos = nil, oa = 0, ospd = 0 }
+		local function put(pos, toward, ax)
+			local cf = CFrame.fromMatrix(pos, toward, ax or side)
 			body.CFrame = cf
 			rim.CFrame = cf * CFrame.new(1, 0, 0)
 			water.CFrame = cf * CFrame.new(0.95, 0, 0)
@@ -55,11 +58,13 @@ return function(G, S)
 				put(st.pos, -out)
 				local hand = C + out * (R - 1)
 				rope.CFrame = CFrame.lookAt((C + hand) / 2, hand)
-			elseif st.mode == "head" then
-				if st.head and st.head.alive then
-					st.pos = G.pos(st.head) + UP * (2.4 + math.abs(math.sin(t * 12)) * 0.2)
-				end
-				put(st.pos, (d * math.sin(t * 9) * 0.15 - UP).Unit)
+			elseif st.mode == "orbit" then
+				-- in orbita attorno al nemico, sempre piu' veloce, con la bocca verso il centro
+				st.ospd = math.min(18, st.ospd + dt * 16)
+				st.oa = st.oa + st.ospd * dt
+				local out = Vector3.new(math.cos(st.oa), 0, math.sin(st.oa))
+				st.pos = P + out * OR + UP * 2.5
+				put(st.pos, -out, UP)
 			end
 			return true
 		end, L)
@@ -71,7 +76,7 @@ return function(G, S)
 					return
 				end
 				P = S.ground(G.pos(e))
-				S.warn(P, 3.5, 1.35, c)
+				S.warn(P, OR, 1.5, c)
 			end },
 			{ 0.6, function()
 				if body.Parent then
@@ -86,37 +91,55 @@ return function(G, S)
 				S.fade(rope, 0.1)
 				S.show("label", st.pos + UP * 2, { tx = "SNAP!", c = ROPE, size = 0.8 })
 				local from = st.pos
-				local to = P + UP * 5.9
-				S.anim(0.45, function(a)
-					local p = from:Lerp(to, a) + UP * (3 * 4 * a * (1 - a))
-					local up = (UP * (1 - a) - UP * a * 1.0 + d * 0.3)
-					put(p, up.Magnitude > 0.05 and up.Unit or -UP)
+				local to = P + side * OR + UP * 2.5
+				S.anim(0.35, function(a)
+					local p = from:Lerp(to, a) + UP * (2 * 4 * a * (1 - a))
+					local tw = P + UP * 2.5 - p
+				tw = Vector3.new(tw.X, 0, tw.Z)
+				put(p, tw.Magnitude > 0.05 and tw.Unit or -side, UP)
 					st.pos = p
 				end, function()
-					if not u.alive then
-						return
-					end
-					S.show("label", P + UP * 8, { tx = "CLONK! SPLASH!", c = WATER, size = 1.2 })
-					S.show("props", P + UP * 3, { mode = "ball", c = WATER, c2 = Color3.new(1, 1, 1), n = 12, size = 0.4 })
-					S.fx("geyser", { c = WATER, pos = P, r = 3 })
-					local _, list = S.hit(u, P, 3.5, 10 * k, { knock = 5, stun = 0.5, slow = 1.5, fx = item.fx, bag = bag })
-					for i = 1, #list do
-						S.status(list[i].u, "confuse", 1.4)
-						st.head = st.head or list[i].u
-					end
-					water.Transparency = 1
-					st.mode = "head"
-					if not st.head then
-						st.pos = P + UP * 1
-					end
+					st.oa = math.atan2(side.Z, side.X)
+					st.ospd = 6
+					st.mode = "orbit"
+					S.say(P + UP * 7, "GIRO GIRO TONDO!", cY, 0.6)
 				end)
 			end },
-			{ 2.2, function()
-				if st.head and st.head.alive then
-					S.say(st.head.model, "CHI HA SPENTO LA LUCE?", cT, 0.6)
+			{ 1.85, function()
+				if not (u.alive and P) then
+					return
 				end
+				-- il nemico viene trascinato a girare con il secchio
+				local _, list = S.hit(u, P, OR, 3 * k, { knock = 0, fx = item.fx, bag = bag })
+				for i = 1, #list do
+					S.status(list[i].u, "confuse", 1.6)
+				end
+				S.warn(P, 5.5, 0.6, c)
 			end },
-			{ 2.6, function()
+			{ 2.45, function()
+				if not (u.alive and P and body.Parent) then
+					return
+				end
+				-- il secchio si ferma di colpo, l'acqua no: anello a spirale che spazza tutto attorno
+				st.mode = "stop"
+				water.Transparency = 1
+				S.show("label", st.pos + UP * 2.5, { tx = "STOP!", c = cY, size = 0.8 })
+				S.show("label", P + UP * 8, { tx = "SPLASH CIRCOLARE!", c = WATER, size = 1.3 })
+				S.show("ring", P + UP * 1, { c = WATER, r = 7, n = 2 })
+				for i = 1, NDROP do
+					local drop = S.part({ shape = "Ball", size = Vector3.new(0.9, 0.9, 0.9), color = WATER, neon = true, transp = 0.2, life = 0.6 })
+					local a0 = st.oa + i * 2 * math.pi / NDROP
+					S.anim(0.45, function(a)
+						if drop.Parent then
+							local ang = a0 + a * 2.5
+							local rr = 1 + 7 * a
+							drop.CFrame = CFrame.new(P + Vector3.new(math.cos(ang), 0, math.sin(ang)) * rr + UP * (2.5 - a))
+						end
+					end)
+				end
+				S.hit(u, P, 5.5, 8 * k, { knock = 16, slow = 1.5, fx = item.fx, bag = bag })
+			end },
+			{ 2.65, function()
 				S.fade(body, 0.3)
 				S.fade(rim, 0.3)
 				S.fade(water, 0.3)
