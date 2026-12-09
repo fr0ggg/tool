@@ -14,8 +14,8 @@ return function(G, S)
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
-			rec.life = 4.2
-			rec.expires = G.now() + 4.2
+			rec.life = 4.4
+			rec.expires = G.now() + 4.4
 			local u = S.owner(rec)
 			if not (u and u.alive and u.root) then
 				return
@@ -37,7 +37,7 @@ return function(G, S)
 					d = dir
 				end
 				local A = S.ground(G.pos(u) + d * 5)
-				local L = 3.8
+				local L = 4.1
 				local flat = CFrame.Angles(0, 0, math.pi / 2)
 				local pud1 = S.part({ shape = "Cylinder", size = Vector3.new(0.12, 3, 3), color = cA, transp = 0.2, mat = "Glass", cf = CFrame.new(A + UP * 0.06) * flat, life = L })
 				local pud2 = S.part({ shape = "Cylinder", size = Vector3.new(0.12, 0.3, 0.3), color = cA, transp = 0.2, mat = "Glass", cf = CFrame.new(P + UP * 0.06) * flat, life = L })
@@ -91,28 +91,36 @@ return function(G, S)
 						end, function()
 							vanish(true)
 						end)
-						-- la seconda pozzanghera si apre dove il nemico e' adesso (da qui la mira resta ferma)
-						if e and e.alive then
-							P = S.ground(G.pos(e))
-							pud2.CFrame = CFrame.new(P + UP * 0.06) * flat
-						end
-						S.warn(P, 4, 0.7, c)
-						S.anim(0.3, function(a)
-							pud2.Size = Vector3.new(0.12, 0.3 + 3.7 * a, 0.3 + 3.7 * a)
-						end)
+						-- le bollicine cercano il nemico sottoterra ("BLUB BLUB...")
 						for i = 1, 5 do
-							bub[i] = S.part({ shape = "Ball", size = Vector3.new(0.6, 0.6, 0.6), color = cW, transp = 0.3, mat = "Glass", life = 1 })
+							bub[i] = S.part({ shape = "Ball", size = Vector3.new(0.6, 0.6, 0.6), color = cW, transp = 0.3, mat = "Glass", life = 1.4 })
 						end
-						S.anim(0.55, function(a)
+						S.say(A + UP * 2, "BLUB BLUB...", cW, 0.8)
+						S.anim(1, function(a)
+							local T = (e and e.alive) and S.ground(G.pos(e)) or P
 							for i = 1, 5 do
-								local f = math.clamp(a * 1.3 - i * 0.06, 0, 1)
+								local f = math.clamp(a * 1.25 - i * 0.05, 0, 1)
 								if bub[i].Parent then
-									bub[i].CFrame = CFrame.new(A:Lerp(P, f) + UP * (0.4 + math.abs(math.sin(f * 12 + i)) * 0.6))
+									bub[i].CFrame = CFrame.new(A:Lerp(T, f) + UP * (0.4 + math.abs(math.sin(f * 12 + i)) * 0.6))
 								end
 							end
 						end)
 					end },
-					{ 1.5, function()
+					{ 1.8, function()
+						if not S.alive(rec) then
+							return
+						end
+						-- la seconda pozzanghera si apre sotto il nemico: da qui la mira resta ferma
+						if e and e.alive then
+							P = S.ground(G.pos(e))
+						end
+						pud2.CFrame = CFrame.new(P + UP * 0.06) * flat
+						S.warn(P, 4, 0.65, c)
+						S.anim(0.3, function(a)
+							pud2.Size = Vector3.new(0.12, 0.3 + 3.7 * a, 0.3 + 3.7 * a)
+						end)
+					end },
+					{ 2.45, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -136,11 +144,11 @@ return function(G, S)
 							st.pos = P + UP * (-2 + 10 * S.ease.out(a))
 						end)
 					end },
-					{ 1.95, function()
+					{ 2.9, function()
 						S.say(body, "SORPRESA!", cW, 0.7)
 						S.show("confetti", body.Position, { c = cA, c2 = cW, n = 8 })
 					end },
-					{ 2.4, function()
+					{ 3.3, function()
 						local from = st.pos
 						S.anim(0.4, function(a)
 							st.pos = from:Lerp(P - UP * 3, a * a)
@@ -150,7 +158,7 @@ return function(G, S)
 							S.show("label", P + UP * 3, { tx = "PLOF!", c = cA, size = 0.9 })
 						end)
 					end },
-					{ 2.9, function()
+					{ 3.75, function()
 						S.fade(pud1, 0.4)
 						S.fade(pud2, 0.4)
 					end },

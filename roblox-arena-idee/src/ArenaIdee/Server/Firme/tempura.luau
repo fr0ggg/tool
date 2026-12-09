@@ -1,8 +1,8 @@
 -- TEMPURA (stella S, shoot): i gamberoni croccanti a coppie restano. Al primo tiro e poi ogni cinque, sopra
--- il nemico compare un GAMBERONE gigante ancora nudo e rosa. Una nuvola di pastella lo avvolge, "PASTELLA!",
+-- il nemico compare un GAMBERONE gigante ancora senza crosta, tutto rosa. Una nuvola di pastella lo avvolge, "PASTELLA!",
 -- e la crosta si gonfia, dorata e bitorzoluta, sempre piu' grossa (il cerchio e' l'avviso). Poi si tuffa di
 -- testa: "CRUNCH!", la crosta va in mille briciole croccanti che schizzano tutto attorno, e il gamberone,
--- di nuovo nudo e rosa, scappa via imbarazzato: "LA MIA PANATURA!".
+-- di nuovo senza crosta, scappa via imbarazzato: "LA MIA PANATURA!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local PINK = Color3.fromRGB(250, 150, 130)

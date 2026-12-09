@@ -171,11 +171,13 @@ return function(G, S)
 						local seen = {}
 						local last = D
 						S.anim(0.6, function(a)
-							st.pos = D:Lerp(E, a) + UP * math.abs(math.sin(a * math.pi * 3)) * 0.8
+							local g = D:Lerp(E, a)
+							st.pos = g + UP * math.abs(math.sin(a * math.pi * 3)) * 0.8
 							if S.alive(rec) and u.alive then
-								S.sweep(u, last, st.pos, 2.6, 8 * k, { knock = 14, up = 6, fx = item.fx, bag = rec }, seen)
+								-- il tratto all'altezza del corpo (il centro del bersaglio e' ~3 sopra il suolo)
+								S.sweep(u, last + UP * 3, g + UP * 3, 2.6, 8 * k, { knock = 14, up = 6, fx = item.fx, bag = rec }, seen)
 							end
-							last = st.pos
+							last = g
 						end, function()
 							st.walk = 0
 							st.pos = E

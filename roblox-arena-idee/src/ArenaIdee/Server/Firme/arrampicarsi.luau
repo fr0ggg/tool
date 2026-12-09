@@ -33,7 +33,7 @@ return function(G, S)
 		local fd = Vector3.new(-d.Z, 0, d.X)
 		local Q = S.ground(P - fd * 6)
 		local axis = UP:Cross(fd).Unit
-		local L = 3.3
+		local L = 2.9
 		local pole = S.part({ shape = "Cylinder", size = Vector3.new(PL, 0.9, 0.9), color = cP, mat = "Glass", life = L })
 		local bands = {}
 		for i = 1, 3 do
@@ -76,8 +76,7 @@ return function(G, S)
 			return u.alive
 		end, L)
 		S.fx("uproot", { pos = Q, r = 2 })
-		S.loop(function(dt, t) print("DBG", G.now(), G.pos(u), e and G.pos(e), Q, fd) return t < 2.2 end, 3)
-		S.anim(0.3, function(a)
+		S.anim(0.25, function(a)
 			st.y = -PL * (1 - S.ease.out(a))
 		end)
 		local function goUp(h0, h1, t)
@@ -87,20 +86,20 @@ return function(G, S)
 			end)
 		end
 		S.seq({
-			{ 0.3, function()
+			{ 0.25, function()
 				S.say(body, "SU... SU...", GUY, 0.6)
-				goUp(1.2, 6.5, 0.4)
+				goUp(1.2, 6.5, 0.35)
 			end },
-			{ 0.7, function()
+			{ 0.6, function()
 				S.show("label", body.Position + UP * 2, { tx = "UNTO!", c = cP, size = 0.8 })
-				S.anim(0.15, function(a)
+				S.anim(0.12, function(a)
 					st.h = 6.5 - 2.5 * a
 				end)
 			end },
-			{ 0.9, function()
-				goUp(4, PL - 1, 0.35)
+			{ 0.75, function()
+				goUp(4, PL - 1, 0.3)
 			end },
-			{ 1.25, function()
+			{ 1.05, function()
 				if not u.alive then
 					return
 				end
@@ -116,20 +115,20 @@ return function(G, S)
 					end
 				end
 				for i = 1, 3 do
-					S.warn(Q + fd * (i * 3.5 - 0.5), 3, 0.75, c)
+					S.warn(Q + fd * (i * 3.5 - 0.5), 3, 0.6, c)
 				end
-				S.anim(0.4, function(a)
+				S.anim(0.35, function(a)
 					st.tilt = math.sin(a * math.pi * 3) * 0.12 * (1 + a)
 				end)
 			end },
-			{ 1.65, function()
+			{ 1.4, function()
 				S.show("label", Q + fd * 6 + UP * 8, { tx = "ATTENZIONEEE!", c = c, size = 1 })
 				local t0 = st.tilt
-				S.anim(0.35, function(a)
+				S.anim(0.25, function(a)
 					st.tilt = t0 + (math.pi / 2 - 0.05 - t0) * a * a
 				end)
 			end },
-			{ 2.0, function()
+			{ 1.65, function()
 				if not u.alive then
 					return
 				end
@@ -137,7 +136,6 @@ return function(G, S)
 				S.show("label", M + UP * 5, { tx = "TUNF!", c = cP, size = 1.4 })
 				S.fx("thud", { pos = M, r = 5 })
 				S.shake(M, 0.8)
-				print("DBG HIT", #S.sweep(u, Q + UP, Q + fd * PL + UP, 2.3, 0, { bag = bag }, {}))
 				S.sweep(u, Q + UP, Q + fd * PL + UP, 2.3, 12 * k, { knock = 10, stun = 1, fx = item.fx, bag = bag }, {})
 				local from = body.Position
 				local to = S.ground(Q + fd * (PL + 2.5)) + UP * 0.9
@@ -148,11 +146,11 @@ return function(G, S)
 					st.free = from:Lerp(to, a) + UP * (2 * 4 * a * (1 - a))
 				end)
 			end },
-			{ 2.4, function()
+			{ 2.05, function()
 				S.say(body, "CE L'HO FATTA... QUASI!", GUY, 0.8)
 				S.show("glyphs", body.Position + UP * 1.5, { tx = "*", c = GOLD, mode = "spin", n = 4 })
 			end },
-			{ 2.8, function()
+			{ 2.45, function()
 				S.fade(pole, 0.4)
 				S.fade(bell, 0.4)
 				S.fade(flag, 0.4)
@@ -171,7 +169,7 @@ return function(G, S)
 				return
 			end
 			-- dopo lo slancio della corda (0,45 s): il palo si pianta accanto al nemico da dove sei arrivato
-			G.after(0.5, function()
+			G.after(0.45, function()
 				climb(ps, item)
 			end, "arrampicarsi")
 		end,
