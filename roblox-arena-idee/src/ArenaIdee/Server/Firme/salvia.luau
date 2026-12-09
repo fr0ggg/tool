@@ -22,7 +22,6 @@ return function(G, S)
 		local cV = item.colors[2] or VEIN
 		local c = G.fxColor(item.fx, cV)
 		local P = S.ground(G.pos(e))
-		print("DBG start", G.now(), P, G.pos(u))
 		local L = 3.5
 		local leaves, veins, frames = {}, {}, {}
 		for i = 1, NL do
@@ -53,14 +52,14 @@ return function(G, S)
 			S.say(P + UP * 8, "MORBIDISSIME...", cS, 0.8)
 			S.show("sparkle", P + UP * 3, { c = cV, n = 8 })
 		end)
-		S.warn(P, 3.5, 1.0, c)
+		S.warn(P, 3.5, 0.9, c)
 		S.seq({
-			{ 0.7, function()
+			{ 0.6, function()
 				S.anim(0.3, function(a)
 					st.lean = 0.9 - 1.25 * S.ease.inOut(a)
 				end)
 			end },
-			{ 1.0, function()
+			{ 0.9, function()
 				if not u.alive then
 					return
 				end
@@ -72,15 +71,15 @@ return function(G, S)
 				st.rock = 1
 				S.show("glyphs", P + UP * 6, { tx = "ZZZ", c = cV, n = 5, mode = "rise" })
 			end },
-			{ 1.75, function()
+			{ 1.3, function()
 				st.rock = 0
-				S.warn(P, 4.5, 0.65, SUN)
+				S.warn(P, 4.5, 0.6, SUN)
 				S.say(P + UP * 8, "SVEGLIA!", SUN, 0.7)
-				S.anim(0.55, function(a)
+				S.anim(0.5, function(a)
 					st.lean = -0.35 + 0.2 * math.sin(a * math.pi * 6) * a
 				end)
 			end },
-			{ 2.4, function()
+			{ 1.9, function()
 				S.anim(0.15, function(a)
 					st.lean = -0.35 + 1.95 * a
 				end)
@@ -88,11 +87,9 @@ return function(G, S)
 					return
 				end
 				S.show("ring", P + UP, { c = cS, r = 6 })
-				local ee = S.enemy(u, 60)
-				print("DBG salvia", G.now(), P, ee and G.pos(ee), u.alive)
 				S.hit(u, P, 4.5, 8 * k, { knock = 22, up = 16, fx = item.fx, bag = bag })
 			end },
-			{ 3.05, function()
+			{ 2.6, function()
 				for i = 1, NL do
 					S.fade(leaves[i], 0.35)
 					S.fade(veins[i], 0.35)

@@ -34,7 +34,7 @@ return function(G, S)
 		local F = CFrame.lookAt(B, B + d)
 		local front = B + d * 1.8
 		local len = math.max(4, (P - front).Magnitude + 2)
-		local L = 4.2
+		local L = 3.7
 		local box = S.part({ size = Vector3.new(3.6, 3.8, 3.6), color = cS, mat = "Metal", life = L })
 		local door = S.part({ size = Vector3.new(3.4, 3.2, 0.3), color = cW, life = L })
 		local disp = S.part({ size = Vector3.new(2.4, 0.35, 0.1), color = c, neon = true, life = L })
@@ -96,55 +96,55 @@ return function(G, S)
 		end
 		local far = (P - B).Magnitude + 1.5
 		S.seq({
-			{ 0.3, function()
+			{ 0.15, function()
 				S.say(box, "CARICO COMPLETO!", c, 0.6)
 				S.anim(0.35, function(a)
 					st.door = S.ease.bounce(a)
 				end)
 			end },
-			{ 0.7, function()
-				S.anim(0.4, function(a)
+			{ 0.4, function()
+				S.anim(0.3, function(a)
 					st.rl = S.ease.out(a)
 				end)
-				S.warn(P, 3.5, 0.9, c)
-				S.warn((front + P) / 2, 2.5, 0.9, c)
+				S.warn(P, 3.5, 0.6, c)
+				S.warn((front + P) / 2, 2.5, 0.6, c)
 			end },
-			{ 1.0, function()
+			{ 0.6, function()
 				S.say(rack, "CESTELLO IN FUGA!", cW, 0.6)
 			end },
-			{ 1.6, function()
+			{ 1.0, function()
 				if u.alive then
 					corsa(0.4, far, 5, 16, 0)
 					S.show("label", P + UP * 5, { tx = "TLINC TLINC!", c = cW, size = 0.9 })
 				end
 			end },
-			{ 2.05, function()
+			{ 1.4, function()
 				rientra(0.4)
 				S.warn(P, 3.8, 0.7, c)
 			end },
-			{ 2.5, function()
+			{ 1.75, function()
 				S.say(rack, "ANCORA UN GIRO!", c, 0.5)
 			end },
-			{ 2.75, function()
+			{ 2.1, function()
 				if u.alive then
 					corsa(0.28, far + 1, 7, 24, 10)
 					S.show("label", P + UP * 6, { tx = "TLANG!", c = c, size = 1.2 })
 				end
 			end },
-			{ 3.1, function()
+			{ 2.45, function()
 				rientra(0.3)
 				S.anim(0.3, function(a)
 					st.rl = 1 - a
 				end)
 			end },
-			{ 3.45, function()
+			{ 2.8, function()
 				S.anim(0.25, function(a)
 					st.door = 1 - a
 				end)
 				S.show("holo", disp, { tx = "ECO 3:00", c = c, dur = 0.6 })
 				S.say(box, "CI VEDIAMO TRA 3 ORE...", cW, 0.6)
 			end },
-			{ 3.75, function()
+			{ 3.15, function()
 				for _, p in ipairs({ box, door, disp, rack, rails[1], rails[2], plates[1], plates[2], plates[3] }) do
 					S.fade(p, 0.35)
 				end
@@ -158,7 +158,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			G.after(0.2, function()
+			G.after(0.1, function()
 				lavaggio(ps, item)
 			end, "lavastoviglie")
 		end,

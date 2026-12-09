@@ -90,12 +90,12 @@ return function(G, S)
 					return lp
 				end
 				S.seq({
-					{ 0.5, function()
+					{ 0.45, function()
 						st.shake = 0.6
 						S.say(pot, "MI AVETE SPOSTATO?!", c, 0.7)
-						S.warn(P, 4, 0.8, c)
+						S.warn(P, 4, 0.7, c)
 					end },
-					{ 0.85, function()
+					{ 0.75, function()
 						st.shake = 0
 						S.say(top + UP, "OFFESO!", c, 0.5)
 						for i = 1, N do
@@ -108,7 +108,7 @@ return function(G, S)
 						for i = 1, N do
 							p0[i] = top + Vector3.new(math.cos(i) * 1.2, math.sin(i * 2) * 0.6, math.sin(i) * 1.2)
 						end
-						S.anim(1.3, function(a)
+						S.anim(1.15, function(a)
 							if a < 0.25 then
 								local tgt = vortice(0)
 								local lp = {}
@@ -121,21 +121,21 @@ return function(G, S)
 							end
 						end)
 					end },
-					{ 1.35, function()
+					{ 1.2, function()
 						if u.alive then
 							S.hit(u, P, 4, 3 * k, { knock = 3, slow = 1, fx = item.fx, bag = rec })
 						end
 					end },
-					{ 1.85, function()
+					{ 1.6, function()
 						if u.alive then
 							S.hit(u, P, 4, 3 * k, { knock = 3, fx = item.fx, bag = rec })
 						end
 					end },
-					{ 2.25, function()
+					{ 1.95, function()
 						S.say(pot, "...VA BENE, MI ABITUO", cL, 0.8)
 						S.warn(T, 5.2, 0.7, c)
 					end },
-					{ 2.95, function()
+					{ 2.6, function()
 						if not u.alive then
 							return
 						end
@@ -162,7 +162,7 @@ return function(G, S)
 						S.show("ring", T + UP, { c = cL, r = 5 })
 						S.hit(u, T, 5.2, 7 * k, { knock = 20, up = 8, fx = item.fx, bag = rec })
 					end },
-					{ 3.5, function()
+					{ 3.1, function()
 						for _, p in ipairs({ pot, trunk, crowns[1], crowns[2], crowns[3] }) do
 							S.fade(p, 0.4)
 						end

@@ -70,7 +70,7 @@ return function(G, S)
 		end)
 		for j = 1, 3 do
 			S.seq({
-				{ 0.4 + j * 0.25, function()
+				{ 0.4 + j * 0.2, function()
 					S.say(bell, "SLURP!", cN, 0.3)
 					S.anim(0.2, function(a)
 						st.bob = 0.6 * math.sin(a * math.pi)
@@ -80,25 +80,25 @@ return function(G, S)
 				end },
 			})
 		end
-		S.warn(P, 4, 1.8, c)
+		S.warn(P, 4, 1.45, c)
 		S.seq({
-			{ 1.15, function()
+			{ 1.0, function()
 				S.say(body, "ZUCCHERO A MILLE!", cG, 0.8)
 				S.show("sparkle", st.pos, { c = cN, n = 8 })
 				local from = st.pos
-				S.anim(0.4, function(a)
+				S.anim(0.3, function(a)
 					st.pos = from:Lerp(P + UP * 3.5, S.ease.inOut(a))
 					st.look = G.flatDir(from, P)
 				end)
 			end },
-			{ 1.75, function()
-				S.warn(P, 4, 1.1, c)
+			{ 1.4, function()
+				S.warn(P, 4, 0.9, c)
 			end },
-			{ 1.6, function()
+			{ 1.3, function()
 				-- otto orizzontale (lemniscata): passa dal centro a ogni mezzo giro
 				local seen, prev, last = {}, 0, st.pos
-				S.anim(1.2, function(a)
-					local w = a * 1.2 * math.pi * 2 / 0.6
+				S.anim(0.9, function(a)
+					local w = a * 0.9 * math.pi * 2 / 0.45
 					local s = math.sin(w)
 					local p = P + UP * 3.5 + d * (6 * s) + side * (6 * s * math.cos(w))
 					if (s >= 0) ~= (prev >= 0) then
@@ -116,7 +116,7 @@ return function(G, S)
 					last = p
 				end)
 			end },
-			{ 2.85, function()
+			{ 2.3, function()
 				S.say(body, "ZIIIP!", cG, 0.6)
 				local from = st.pos
 				local home = G.pos(u) + UP * 4
@@ -128,7 +128,7 @@ return function(G, S)
 				S.fade(stem, 0.3)
 				S.fade(drop, 0.3)
 			end },
-			{ 3.25, function()
+			{ 2.75, function()
 				for _, p in ipairs({ body, head, beak, eye, wings[1], wings[2] }) do
 					S.fade(p, 0.2)
 				end

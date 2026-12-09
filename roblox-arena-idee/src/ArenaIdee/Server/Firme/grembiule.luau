@@ -106,7 +106,7 @@ return function(G, S)
 					local dmg = tl.dmg
 					if i == 3 and st.caught > 0 then
 						dmg = dmg + math.min(6, st.caught * 2)
-						S.say(Pi + UP * 8, "CON GLI INTERESSI!", cR, 0.7)
+						S.say(Pi + UP * 8, "TE LI RENDO TUTTI!", cR, 0.7)
 					end
 					S.show("label", Pi + UP * 6, { tx = tl.tx, c = tl.ac, size = 0.8 + i * 0.15 })
 					S.hit(u, Pi, r, dmg * k, { knock = 6 + i * 3, stun = 0.3, slow = (i == 3) and 1.5 or nil, up = (i == 3) and 14 or nil, fx = item.fx, bag = bag })

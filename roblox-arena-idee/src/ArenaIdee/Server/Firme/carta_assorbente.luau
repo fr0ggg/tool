@@ -35,7 +35,7 @@ return function(G, S)
 		local dist = math.max(6, (P - A).Magnitude)
 		local start = A + d * 2
 		local sl = (dist - 2) / N
-		local L = 4
+		local L = 3.3
 		local glass = S.part({ shape = "Cylinder", size = Vector3.new(3.2, 2, 2), color = GLASS, mat = "Glass", transp = 0.4, life = L })
 		local puddle = S.part({ shape = "Cylinder", size = Vector3.new(0.15, 1, 1), color = cJ, life = L })
 		local roll = S.part({ shape = "Cylinder", size = Vector3.new(3.6, 1.8, 1.8), color = cP, life = L })
@@ -73,12 +73,12 @@ return function(G, S)
 		S.seq({
 			{ 0, function()
 				S.say(glass, "OPS!", cJ, 0.5)
-				S.warn(P, 3.6, 0.65, c)
+				S.warn(P, 3.6, 0.6, c)
 				S.anim(0.35, function(a)
 					st.tip = S.ease.out(a)
 				end)
 			end },
-			{ 0.65, function()
+			{ 0.6, function()
 				if not u.alive then
 					return
 				end
@@ -88,17 +88,17 @@ return function(G, S)
 				S.show("label", P + UP * 5, { tx = "SPLASH!", c = cJ, size = 1 })
 				S.hit(u, P, 3.6, 3 * k, { knock = 4, slow = 1.5, fx = item.fx, bag = bag })
 			end },
-			{ 0.9, function()
+			{ 0.75, function()
 				S.say(roll, "SROTOLA!", cP, 0.5)
-				S.anim(0.6, function(a)
+				S.anim(0.45, function(a)
 					st.out = a
 				end)
 			end },
-			{ 1.6, function()
+			{ 1.25, function()
 				S.say(P + UP * 7, "ASSORBE TUTTO!", cJ, 0.8)
 				for j = 0, N - 1 do
 					local i = N - j
-					G.after(0.13 * j, function()
+					G.after(0.1 * j, function()
 						if not sheets[i].Parent then
 							return
 						end
@@ -109,18 +109,18 @@ return function(G, S)
 						end
 					end, "carta beve")
 				end
-				S.anim(0.65, function(a)
+				S.anim(0.5, function(a)
 					st.pr = 4.2 * (1 - a)
 				end)
 			end },
-			{ 2.2, function()
-				S.warn(P, 3.8, 0.7, c)
+			{ 1.6, function()
+				S.warn(P, 3.8, 0.6, c)
 				S.say(sheets[N], "ZUPPO...", bk, 0.5)
 			end },
-			{ 2.65, function()
+			{ 1.95, function()
 				S.show("label", P + UP * 5, { tx = "STRAP!", c = cP, size = 0.9 })
 			end },
-			{ 2.9, function()
+			{ 2.2, function()
 				if not u.alive then
 					return
 				end
@@ -131,7 +131,7 @@ return function(G, S)
 				S.fx("pop", { c = cJ, pos = P + UP, r = 3.5 })
 				S.hit(u, P, 3.8, 8 * k, { knock = 12, up = 10, slow = 1.5, fx = item.fx, bag = bag })
 			end },
-			{ 3.45, function()
+			{ 2.75, function()
 				st.stop = true
 				for _, p in ipairs({ glass, puddle, roll, sheets[1], sheets[2], sheets[3], sheets[4], sheets[5] }) do
 					S.fade(p, 0.4)
@@ -146,7 +146,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			G.after(0.2, function()
+			G.after(0.1, function()
 				asciuga(ps, item)
 			end, "carta assorbente")
 		end,

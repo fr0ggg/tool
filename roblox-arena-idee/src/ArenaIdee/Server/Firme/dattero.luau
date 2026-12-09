@@ -84,31 +84,30 @@ return function(G, S)
 		end, function()
 			S.say(fronds[1], "TUTTI LASSU'!", cD, 0.8)
 		end)
-		S.warn(P, 3.5, 1.35, c)
+		S.warn(P, 3.5, 1.2, c)
 		S.seq({
-			{ 0.45, function()
+			{ 0.4, function()
 				S.say(trunk, "INCHINO!", cB, 0.6)
-				S.anim(0.45, function(a)
+				S.anim(0.4, function(a)
 					st.bow = S.ease.out(a)
 					st.phi = -0.9 * a
 				end)
 			end },
-			{ 1.0, function()
+			{ 0.8, function()
 				S.say(P + UP * 7, "DONDOLO!", cD, 0.8)
 				st.swing = true
-				S.anim(1.25, function(a)
-					local w = a * 1.25
-					local ph = -0.9 * math.cos(w * math.pi * 2 / 1.0)
+				S.anim(1.0, function(a)
+					local ph = -0.9 * math.cos(a * math.pi * 2 / 0.8)
 					if (ph > 0) ~= (st.phi > 0) then
 						st.seen = {}
 					end
 					st.phi = ph
 				end)
 			end },
-			{ 1.6, function()
-				S.warn(P, 4, 0.65, c)
+			{ 1.2, function()
+				S.warn(P, 4, 0.6, c)
 			end },
-			{ 2.25, function()
+			{ 1.8, function()
 				st.swing = false
 				st.drop = bottom
 				S.anim(0.25, function(a)
@@ -122,7 +121,7 @@ return function(G, S)
 				S.show("props", P + UP * 2, { mode = "ball", c = cD, n = 8, size = 0.6 })
 				S.hit(u, P, 4, 6 * k, { knock = 10, up = 14, fx = item.fx, bag = bag })
 			end },
-			{ 3.0, function()
+			{ 2.6, function()
 				S.fade(trunk, 0.3)
 				S.fade(stem, 0.3)
 				for i = 1, 3 do

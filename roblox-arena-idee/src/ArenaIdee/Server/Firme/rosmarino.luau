@@ -91,14 +91,14 @@ return function(G, S)
 					S.status(list[i].u, "glue", 1.2)
 				end
 			end },
-			{ 1.6, function()
+			{ 1.3, function()
 				S.say(trunk, "TIRA!", cG, 0.8)
-				S.warn(P, 4, 0.7, c)
-				S.anim(0.7, function(a)
+				S.warn(P, 4.5, 0.6, c)
+				S.anim(0.6, function(a)
 					st.spin = a
 				end)
 			end },
-			{ 2.3, function()
+			{ 1.9, function()
 				S.anim(0.35, function(a)
 					st.w = 1 - a
 				end)
@@ -112,11 +112,11 @@ return function(G, S)
 				end
 				S.show("glyphs", P + UP * 4, { tx = "@", c = cL, n = 6, mode = "spin" })
 			end },
-			{ 2.75, function()
+			{ 2.3, function()
 				S.say(star, "DING!", STAR, 0.6)
 				S.show("sparkle", T + UP * 6, { c = STAR, n = 10 })
 			end },
-			{ 3.2, function()
+			{ 2.8, function()
 				S.fade(trunk, 0.3)
 				S.fade(star, 0.3)
 				for i = 1, 4 do

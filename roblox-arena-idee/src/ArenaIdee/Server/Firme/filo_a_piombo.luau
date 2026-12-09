@@ -59,7 +59,7 @@ return function(G, S)
 				S.anim(0.4, function(a)
 					st.pos = A:Lerp(start, S.ease.out(a))
 				end)
-				S.warn(P, 3, 1.3, c)
+				S.warn(P, 3, 1.6, c)
 				local coils = {}
 				S.seq({
 					{ 0.4, function()

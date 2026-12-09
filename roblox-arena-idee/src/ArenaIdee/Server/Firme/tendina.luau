@@ -30,7 +30,7 @@ return function(G, S)
 			d = S.dir(u, ps.aim)
 		end
 		local sd = Vector3.new(-d.Z, 0, d.X)
-		local L = 3.8
+		local L = 3.2
 		local rod = S.part({ shape = "Cylinder", size = Vector3.new(HALF * 2, 0.3, 0.3), color = cG, mat = "Metal", life = L })
 		local knobs = {}
 		for i = 1, 2 do
@@ -83,33 +83,33 @@ return function(G, S)
 			end)
 		end
 		S.seq({
-			{ 0.4, function()
+			{ 0.3, function()
 				st.wig = 0.4
 				S.say(folds[2], "SSST... NON SONO QUI!", cC, 0.8)
 			end },
-			{ 0.9, function()
-				S.warn(P, 3.5, 0.75, c)
+			{ 0.55, function()
+				S.warn(P, 3.5, 0.6, c)
 			end },
-			{ 1.65, function()
+			{ 1.15, function()
 				if not u.alive then
 					return
 				end
 				S.show("label", P + UP * 8, { tx = "SCIAAAC!", c = cC, size = 1.1 })
 				sciac(-4, 5, 18)
 			end },
-			{ 1.95, function()
+			{ 1.45, function()
 				st.wig = 1
 				S.show("label", P + sd * 4.5 + UP * 3, { tx = "BU!", c = SLIP, size = 0.9 })
 				S.warn(P, 3.5, 0.6, c)
 			end },
-			{ 2.6, function()
+			{ 2.0, function()
 				if not u.alive then
 					return
 				end
 				S.show("label", P + UP * 8, { tx = "SCIAC!", c = cC, size = 1 })
 				sciac(4.5, 7, 22)
 			end },
-			{ 2.95, function()
+			{ 2.35, function()
 				st.wig = 0.6
 				local from = P + sd * 4.5
 				local to = u.alive and G.pos(u) or from
@@ -118,7 +118,7 @@ return function(G, S)
 				end)
 				S.say(from + UP * 2, "NON C'ERO!", SLIP, 0.6)
 			end },
-			{ 3.35, function()
+			{ 2.75, function()
 				for _, p in ipairs({ rod, knobs[1], knobs[2], folds[1], folds[2], folds[3], slips[1], slips[2] }) do
 					S.fade(p, 0.35)
 				end
@@ -132,7 +132,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			G.after(0.2, function()
+			G.after(0.1, function()
 				esca(ps, item)
 			end, "tendina")
 		end,

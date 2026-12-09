@@ -64,9 +64,9 @@ return function(G, S)
 			st.rise = S.ease.out(a)
 		end)
 		S.seq({
-			{ 0.3, function()
+			{ 0.2, function()
 				S.say(glass, "VETRO APPENA LAVATO...", c, 0.7)
-				S.anim(0.6, function(a)
+				S.anim(0.45, function(a)
 					local row = math.floor(a * 3)
 					local x = (row % 2 == 0) and (-2 + 4 * (a * 3 - row)) or (2 - 4 * (a * 3 - row))
 					st.sq = Vector2.new(x, 2 - row * 1.8)
@@ -77,12 +77,12 @@ return function(G, S)
 				end)
 				S.show("label", P + UP * 8, { tx = "SQUIIIK!", c = cG, size = 0.8 })
 			end },
-			{ 0.7, function()
-				S.warn(P, 3.5, 0.7, c)
+			{ 0.45, function()
+				S.warn(P, 3.5, 0.55, c)
 				S.show("sparkle", glass, { c = WHITE, n = 8 })
 				S.say(P + UP * 9, "PULITISSIMA!", WHITE, 0.6)
 			end },
-			{ 1.4, function()
+			{ 1.0, function()
 				if not u.alive then
 					return
 				end
@@ -100,11 +100,11 @@ return function(G, S)
 					end)
 				end)
 			end },
-			{ 1.95, function()
+			{ 1.3, function()
 				S.say(glass, "A BILICO!", cF, 0.6)
-				S.warn(P, 4, 0.65, c)
+				S.warn(P, 4, 0.6, c)
 			end },
-			{ 2.6, function()
+			{ 1.9, function()
 				if not u.alive then
 					return
 				end
@@ -114,7 +114,7 @@ return function(G, S)
 				end)
 				S.hit(u, P, 4, 8 * k, { knock = 14, up = 26, fx = item.fx, bag = bag })
 			end },
-			{ 3.05, function()
+			{ 2.4, function()
 				S.say(glass, "...E ADESSO CHI LA RIPULISCE?", cF, 0.6)
 				for i = 1, 4 do
 					S.fade(bars[i], 0.4)
@@ -131,7 +131,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			G.after(0.25, function()
+			G.after(0.15, function()
 				vetro(ps, item)
 			end, "finestra")
 		end,
