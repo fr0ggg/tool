@@ -59,17 +59,17 @@ return function(G, S)
 		S.fx("build", { c = cY, pos = Bc, r = 4 })
 		S.show("label", Bc + UP * 14, { tx = "CLAC-CLAC-CLAC!", c = cY, size = 0.8 })
 		for i = 1, 4 do
-			G.after(0.25 + (i - 1) * 0.35, function()
+			G.after(0.2 + (i - 1) * 0.3, function()
 				if frame.Parent then
 					S.say(Bc + UP * 12.5, DEST[i] .. "...", cY, 0.4)
 				end
 			end, "tabellone meta")
 		end
-		G.after(0.8, function()
-			S.warn(P, 4.5, 1.7, c)
+		G.after(0.55, function()
+			S.warn(P, 4.5, 1.5, c)
 			S.say(P + UP * 6, "???", Color3.fromRGB(230, 120, 255), 0.8)
 		end, "tabellone avviso")
-		G.after(1.6, function()
+		G.after(1.2, function()
 			if not (u.alive and frame.Parent) then
 				return
 			end
@@ -77,7 +77,7 @@ return function(G, S)
 			S.say(Bc + UP * 12.5, DEST[5], Color3.fromRGB(255, 70, 50), 1)
 			S.show("label", Bc + UP * 15, { tx = "DIN!", c = cY, size = 0.9 })
 		end, "tabellone partito")
-		G.after(1.9, function()
+		G.after(1.45, function()
 			if not (u.alive and frame.Parent) then
 				return
 			end
@@ -89,7 +89,7 @@ return function(G, S)
 				S.fly(tl.p, from, to, 0.4 + (i % 4) * 0.04, 3, nil, 2)
 			end
 		end, "tabellone palette")
-		G.after(2.4, function()
+		G.after(1.9, function()
 			if not u.alive then
 				return
 			end
@@ -97,7 +97,7 @@ return function(G, S)
 			S.show("props", P + UP * 2, { mode = "wedge", c = cY, n = 6, size = 0.5 })
 			S.hit(u, P, 4.5, 9 * k, { knock = 14, stun = 0.6, fx = item.fx, bag = bag })
 		end, "tabellone colpo")
-		G.after(2.9, function()
+		G.after(2.4, function()
 			S.fade(frame, 0.4)
 			S.fade(legL, 0.4)
 			S.fade(legR, 0.4)

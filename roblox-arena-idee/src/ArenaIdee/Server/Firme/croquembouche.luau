@@ -72,7 +72,7 @@ return function(G, S)
 					return
 				end
 				local e = S.enemy(u, 55)
-				local P = S.ground(e and G.pos(e) or (G.pos(u) + dir * 14))
+				local P = S.ground(e and G.pos(e) or (G.pos(u) + dir * 14)); print("CROQ", e and "e" or "none", P, G.pos(u))
 				-- quattro bigne' dalla cima: 3 attorno al nemico, l'ultimo dritto su di lui
 				local spots = { P + side * 3, P - side * 3, P + dir * 3, P }
 				for n = 1, 4 do
@@ -121,7 +121,7 @@ return function(G, S)
 						S.show("label", P + UP * 7, { tx = "CROC!", c = cK, size = 1.5 })
 						S.show("sparkle", P + UP * 3, { c = cK, n = 14 })
 						S.show("props", P + UP * 3, { mode = "wedge", c = cK, n = 10, size = 0.4 })
-						S.hit(u, P, 4.5, 8 * k, { knock = 16, up = 8, fx = item.fx, bag = rec })
+						print("CROQFIN", G.pos(e or u)); S.hit(u, P, 4.5, 8 * k, { knock = 16, up = 8, fx = item.fx, bag = rec })
 						for i = 1, 3 do
 							S.fade(rings[i], 0.2)
 						end

@@ -66,10 +66,10 @@ return function(G, S)
 		S.say(P + UP * 5, "SI ACCOMODI...", SEAT, 0.7)
 		S.say(P + UP * 13, "RITARDO", cR, 2)
 		S.warn(P, 4, 0.65, c)
-		S.anim(2, function(a)
+		S.anim(1.6, function(a)
 			st.hand = a * a * math.pi * 2
 		end)
-		local hours = { { 0.5, "+1 ORA..." }, { 1.0, "+3 ORE..." }, { 1.5, "+6 ORE!" } }
+		local hours = { { 0.4, "+1 ORA..." }, { 0.8, "+3 ORE..." }, { 1.15, "+6 ORE!" } }
 		for i = 1, #hours do
 			G.after(hours[i][1], function()
 				if beam.Parent then
@@ -85,15 +85,15 @@ return function(G, S)
 			S.show("smoke", P + UP * 2, { c = Color3.fromRGB(200, 200, 210), n = 4 })
 			S.hit(u, P, 4, 3 * k, { knock = 6, slow = 1.5, fx = item.fx, bag = bag })
 		end, "ritardo uffa")
-		G.after(1.55, function()
+		G.after(1.15, function()
 			if not u.alive then
 				return
 			end
 			S.say(P + UP * 13, "VOLO CANCELLATO!", cR, 0.9)
-			S.warn(P, 4.5, 0.85, Color3.fromRGB(255, 60, 50))
+			S.warn(P, 4.5, 0.8, Color3.fromRGB(255, 60, 50))
 			S.show("glyphs", P + UP * 10, { tx = "!", c = cR, mode = "burst", n = 4 })
 		end, "ritardo cancellato")
-		G.after(2.4, function()
+		G.after(1.95, function()
 			if not u.alive then
 				return
 			end
@@ -104,7 +104,7 @@ return function(G, S)
 			S.fx("jump", { c = SEAT, pos = P })
 			S.hit(u, P, 4.5, 10 * k, { knock = 10, up = 28, stun = 0.5, fx = item.fx, bag = bag })
 		end, "ritardo molla")
-		G.after(3, function()
+		G.after(2.6, function()
 			for _, p in ipairs({ beam, face, rim, hLong, hShort }) do
 				S.fade(p, 0.4)
 			end

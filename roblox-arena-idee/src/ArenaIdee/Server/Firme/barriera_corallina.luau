@@ -77,10 +77,10 @@ return function(G, S)
 					end, "barriera_corallina")
 				end
 				S.say(P + UP * 8, "CORALLO IN CONCERTO!", cols[1], 0.8)
-				S.warn(P, 3, 1.4, c)
+				S.warn(P, 3, 1.3, c)
 				local texts = { "TU!", "TU!", "TU!", "TUU!" }
 				for i = 1, 4 do
-					G.after(0.55 + (i - 1) * 0.25, function()
+					G.after(0.55 + (i - 1) * 0.18, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -95,22 +95,22 @@ return function(G, S)
 							S.fx("pop", { c = BUBBLE, pos = P + UP * 2, r = 1.5 })
 							S.remove(b)
 							if S.alive(rec) and u.alive then
-								print("BCbub", S.hit(u, P, 3, 2 * k, { knock = 3, fx = item.fx, bag = rec }), G.now())
+								S.hit(u, P, 3, 2 * k, { knock = 3, fx = item.fx, bag = rec })
 							end
 						end)
 					end, "barriera_corallina")
 				end
 				S.seq({
 					-- la canna grossa mira dove si trova adesso il nemico (fermo da qui in poi)
-					{ 1.35, function()
-						local e2 = S.enemy(u, 50) print("BCe2", e2 and (G.pos(e2)-P).Magnitude, G.now())
+					{ 1.0, function()
+						local e2 = S.enemy(u, 50)
 						if e2 then
 							Q = S.ground(G.pos(e2))
 						end
-						S.warn(Q, 4, 0.7, c)
+						S.warn(Q, 4, 0.65, c)
 						S.show("props", Q, { mode = "ball", c = BUBBLE, n = 4, size = 0.3 })
 					end },
-					{ 2.05, function()
+					{ 1.65, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -120,9 +120,9 @@ return function(G, S)
 						S.fx("geyser", { c = BUBBLE, pos = Q, r = 3 })
 						S.show("label", Q + UP * 11, { tx = "TUUUUUM!", c = cols[2], size = 1.4 })
 						S.show("props", Q + UP * 8, { mode = "ball", c = BUBBLE, n = 10, size = 0.4 })
-						print("BCbig", S.hit(u, Q, 4, 8 * k, { knock = 6, up = 50, fx = item.fx, bag = rec }), (Q-P).Magnitude, G.now())
+						S.hit(u, Q, 4, 8 * k, { knock = 6, up = 50, fx = item.fx, bag = rec })
 					end },
-					{ 2.8, function()
+					{ 2.5, function()
 						S.anim(0.5, function(a)
 							for i = 1, 4 do
 								st.h[i] = st.h[i] * (1 - a)

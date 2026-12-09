@@ -1,14 +1,15 @@
 -- STATUA VIVENTE (stella P, transform): diventi duro come pietra, come sempre. In piu' davanti al nemico sale
--- su una cassetta l'artista di strada tutto d'argento, immobile, col cappello per le offerte ai suoi piedi.
--- Resta fermo... finche' nel cappello non cade una monetina: "DLIN!" e scatta di colpo come un robot, col
--- braccio teso che lo colpisce (il cerchio avvisa a ogni moneta). "DLIN!": giravolta col braccio. Alla terza
--- moneta, d'oro, salta giu' dalla cassetta e gli atterra addosso: "TONF!". Poi torna immobile: "...GRAZIE!".
+-- su una cassetta l'artista di strada tutto d'argento, immobile. Resta fermo... finche' il pubblico non gli
+-- lancia un fiore ai piedi: "BRAVO!", applausi, e lui scatta di colpo come un robot, col braccio teso che
+-- colpisce il nemico (il cerchio avvisa ogni volta). Secondo fiore: giravolta col braccio. Poi gli attaccano
+-- sul petto una STELLINA D'ORO: salta giu' dalla cassetta e gli atterra addosso, "TONF!". Poi: "...GRAZIE!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local SILVER = Color3.fromRGB(195, 200, 210)
 	local GREY = Color3.fromRGB(120, 125, 135)
 	local GOLD = Color3.fromRGB(255, 205, 60)
-	local HAT = Color3.fromRGB(35, 35, 40)
+	local PETAL = Color3.fromRGB(255, 120, 170)
+	local STEM = Color3.fromRGB(70, 160, 70)
 
 	local function act(ps, item)
 		local u = ps.unit
@@ -37,10 +38,8 @@ return function(G, S)
 		local head = S.part({ shape = "Ball", size = Vector3.new(1.1, 1.1, 1.1), color = cS, mat = "Metal", life = L })
 		local armL = S.part({ size = Vector3.new(0.45, 1.7, 0.45), color = cS, mat = "Metal", life = L })
 		local armR = S.part({ size = Vector3.new(0.45, 1.9, 0.45), color = cS, mat = "Metal", life = L })
-		local brim = S.part({ shape = "Cylinder", size = Vector3.new(0.12, 1.8, 1.8), color = HAT, life = L })
-		local crown = S.part({ shape = "Cylinder", size = Vector3.new(0.8, 1.1, 1.1), color = HAT, life = L })
-		local coin = S.part({ shape = "Cylinder", size = Vector3.new(0.1, 0.6, 0.6), color = GOLD, mat = "Metal", neon = false, transp = 1, life = L })
-		local hatPos = B + d * 1.7 + UP * 0.1
+		local star = S.part({ shape = "Cylinder", size = Vector3.new(0.12, 0.8, 0.8), color = GOLD, neon = true, transp = 1, life = L })
+		local feet = B + d * 1.6 + UP * 0.15
 		local st = { rise = -6, yaw = 0, arm = 0, pos = B + UP * 1.4, bow = 0 }
 		S.loop(function()
 			if not torso.Parent then
@@ -56,8 +55,8 @@ return function(G, S)
 			armL.CFrame = T * CFrame.new(-1.05, 0.9, 0)
 			-- braccio destro: perno sulla spalla, ruota in avanti
 			armR.CFrame = T * CFrame.new(1.05, 1.7, 0) * CFrame.Angles(st.arm, 0, 0) * CFrame.new(0, -0.9, 0)
-			brim.CFrame = CFrame.new(hatPos + y) * CFrame.Angles(0, 0, math.pi / 2)
-			crown.CFrame = CFrame.new(hatPos + UP * 0.45 + y) * CFrame.Angles(0, 0, math.pi / 2)
+			-- la stellina d'oro attaccata sul petto
+			star.CFrame = T * CFrame.new(0, 1.2, -0.5) * CFrame.Angles(0, math.pi / 2, 0)
 			return u.alive
 		end, L)
 		S.anim(0.4, function(a)
@@ -65,22 +64,41 @@ return function(G, S)
 		end)
 		S.say(head, "...", cS, 0.6)
 		S.show("label", B + UP * 8, { tx = "STATUA VIVENTE", c = cS, size = 0.8 })
-		local function drop(at, big)
+		-- il pubblico lancia un fiore ai piedi della statua (applausi)
+		local function flower(at, n)
 			G.after(at, function()
-				if not (u.alive and coin.Parent) then
+				if not u.alive then
 					return
 				end
-				coin.Transparency = 0
-				coin.Color = big and GOLD or Color3.fromRGB(215, 175, 90)
-				S.fly(coin, hatPos + UP * 7 - d * 2, hatPos + UP * 0.4, 0.3, 1, function()
-					coin.Transparency = 1
-					S.show("label", hatPos + UP * 3, { tx = big and "DLIN DLIN!" or "DLIN!", c = GOLD, size = big and 1 or 0.8 })
-					S.show("sparkle", hatPos + UP * 0.6, { c = GOLD, n = 6 })
-				end, 3)
-			end, "statua moneta")
+				local spot = feet + (S.face(feet, d) * CFrame.new((n - 1.5) * 0.9, 0, 0)).Position - feet
+				local stem = S.part({ size = Vector3.new(0.15, 0.15, 1.4), color = STEM, life = L - at })
+				local bloom = S.part({ shape = "Ball", size = Vector3.new(0.7, 0.7, 0.7), color = PETAL, life = L - at })
+				S.loop(function()
+					if not (stem.Parent and bloom.Parent) then
+						return false
+					end
+					bloom.CFrame = stem.CFrame * CFrame.new(0, 0, -0.75)
+					return true
+				end, L - at)
+				S.fly(stem, spot + UP * 7 - d * 3, spot, 0.3, 1, function()
+					S.show("label", spot + UP * 3, { tx = "BRAVO!", c = PETAL, size = 0.8 })
+					S.show("glyphs", feet + UP * 2, { tx = "CLAP", c = Color3.fromRGB(255, 255, 255), n = 4, mode = "up" })
+				end, 1)
+			end, "statua fiore")
 		end
-		-- 1: moneta, braccio teso
-		drop(0.3, false)
+		-- la stellina d'oro: si attacca sul petto
+		local function sticker(at)
+			G.after(at, function()
+				if not (u.alive and star.Parent) then
+					return
+				end
+				star.Transparency = 0
+				S.show("label", st.pos + UP * 6, { tx = "STELLINA D'ORO!", c = GOLD, size = 1 })
+				S.show("sparkle", st.pos + UP * 3, { c = GOLD, n = 8 })
+			end, "statua stellina")
+		end
+		-- 1: fiore, braccio teso
+		flower(0.3, 1)
 		G.after(0.6, function()
 			if not u.alive then
 				return
@@ -100,8 +118,8 @@ return function(G, S)
 			S.show("label", P + UP * 6, { tx = "ZAC!", c = cS, size = 1 })
 			S.hit(u, P, 3.2, 4 * k, { knock = 10, fx = item.fx, bag = bag })
 		end, "statua zac")
-		-- 2: moneta, giravolta
-		drop(1.35, false)
+		-- 2: fiore, giravolta
+		flower(1.35, 2)
 		G.after(1.65, function()
 			if not u.alive then
 				return
@@ -119,8 +137,8 @@ return function(G, S)
 			S.show("label", P + UP * 6.5, { tx = "GIRAVOLTA!", c = cS, size = 1.1 })
 			S.hit(u, P, 3.8, 4 * k, { knock = 16, fx = item.fx, bag = bag })
 		end, "statua giro")
-		-- 3: moneta d'oro, salto giu' dalla cassetta
-		drop(2.45, true)
+		-- 3: stellina d'oro, salto giu' dalla cassetta
+		sticker(2.45)
 		local Q
 		G.after(2.75, function()
 			if not u.alive then
@@ -153,8 +171,7 @@ return function(G, S)
 			S.fade(head, 0.3)
 			S.fade(armL, 0.3)
 			S.fade(armR, 0.3)
-			S.fade(brim, 0.3)
-			S.fade(crown, 0.3)
+			S.fade(star, 0.3)
 		end, "statua fine")
 	end
 

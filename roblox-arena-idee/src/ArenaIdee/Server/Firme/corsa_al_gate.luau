@@ -23,7 +23,7 @@ return function(G, S)
 			local cB = item.colors[2] or Color3.fromRGB(30, 30, 35)
 			local c = G.fxColor(item.fx, Color3.fromRGB(255, 60, 50))
 			local L = 3.6
-			G.after(0.3, function()
+			G.after(0.2, function()
 				if not (u.alive and u.root) then
 					return
 				end
@@ -95,15 +95,15 @@ return function(G, S)
 				S.fx("build", { c = YEL, pos = P, r = 4 })
 				S.say(P + UP * 7, "TAPIS ROULANT!", YEL, 0.7)
 				S.seq({
-					{ 0.4, function()
+					{ 0.3, function()
 						S.anim(0.8, function(a)
 							st.speed = 6 + 10 * a
 						end)
 					end },
-					{ 0.8, function()
+					{ 0.5, function()
 						if bags[3].Parent then
 							S.say(bags[3], "TROPPI BAGAGLI!", cA, 0.8)
-							S.anim(0.8, function(a)
+							S.anim(0.85, function(a)
 								local wob = math.sin(a * 30) * 0.15 * a
 								for i = 1, 3 do
 									bags[i].CFrame = S.face(B + d * 2 + UP * (1 + (i - 1) * 2), d) * CFrame.Angles(wob * i, 0, 0)
@@ -111,23 +111,23 @@ return function(G, S)
 							end)
 						end
 					end },
-					{ 1.0, function()
+					{ 0.55, function()
 						st.red = true
-						S.warn(A:Lerp(B, 0.3), 3.5, 0.95, c)
-						S.warn(A:Lerp(B, 0.65), 3.5, 0.95, c)
+						S.warn(A:Lerp(B, 0.3), 3.5, 0.9, c)
+						S.warn(A:Lerp(B, 0.65), 3.5, 0.9, c)
 						S.say(A + UP * 7, "ATTENZIONE, FINE DEL TAPIS ROULANT", Color3.fromRGB(240, 240, 240), 1.2)
 					end },
-					{ 1.95, function()
+					{ 1.4, function()
 						if not u.alive then
 							return
 						end
 						local seen = {}
 						for i = 1, 3 do
 							local from = bags[i].Position
-							S.fly(bags[i], from, A + UP * 1 + d * (i - 1) * 1.5, 0.45, 1.5, nil, 1)
+							S.fly(bags[i], from, A + UP * 1 + d * (i - 1) * 1.5, 0.35, 1.5, nil, 1)
 						end
 						local prev = B + UP * 1
-						S.anim(0.45, function(a)
+						S.anim(0.35, function(a)
 							local cur = B:Lerp(A, a) + UP * 1
 							S.sweep(u, prev, cur, 3.2, 10 * k, { knock = 22, up = 8, stun = 0.4, fx = item.fx, bag = bag }, seen)
 							prev = cur
@@ -135,7 +135,7 @@ return function(G, S)
 						S.show("label", P + UP * 6, { tx = "SBADABAM!", c = cA, size = 1.3 })
 						S.shake(P, 0.6)
 					end },
-					{ 2.9, function()
+					{ 2.3, function()
 						for _, p in ipairs({ plate, railL, railR, comb }) do
 							S.fade(p, 0.4)
 						end

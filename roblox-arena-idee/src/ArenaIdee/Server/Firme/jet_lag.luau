@@ -68,13 +68,13 @@ return function(G, S)
 			S.say(P + side * ((i - 2) * 3.6) + UP * 11, ZONES[i], cG, 1.2)
 		end
 		S.say(P + UP * 6, "CHE ORE SONO?!", cG, 0.8)
-		S.warn(P, 3.2, 0.9, c)
-		G.after(0.35, function()
-			S.anim(0.55, function(a)
+		S.warn(P, 3.2, 0.7, c)
+		G.after(0.25, function()
+			S.anim(0.45, function(a)
 				st.y = 16 - 12.6 * a * a
 			end)
 		end, "jetlag cuscino")
-		G.after(0.9, function()
+		G.after(0.7, function()
 			if not u.alive then
 				return
 			end
@@ -84,13 +84,13 @@ return function(G, S)
 			for i = 1, #(list or {}) do
 				S.status(list[i].u, "sleep", 1.6)
 			end
-			S.warn(P, 4.5, 1.25, Color3.fromRGB(255, 70, 50))
+			S.warn(P, 4.5, 1.1, Color3.fromRGB(255, 70, 50))
 			S.say(beads[4], "PFFFF...", cN, 0.9)
-			S.anim(1.2, function(a)
+			S.anim(1.05, function(a)
 				st.puff = 1 + 1.3 * a + math.sin(a * 25) * 0.05 * a
 			end)
 		end, "jetlag nanna")
-		G.after(2.2, function()
+		G.after(1.8, function()
 			if not u.alive then
 				return
 			end
@@ -108,7 +108,7 @@ return function(G, S)
 				S.show("label", clocks[i].face.Position + UP * 2, { tx = "DRIN!", c = cG, size = 0.7 })
 			end
 		end, "jetlag pop")
-		G.after(2.8, function()
+		G.after(2.4, function()
 			for i = 1, 3 do
 				S.fade(clocks[i].face, 0.4)
 				S.fade(clocks[i].rim, 0.4)

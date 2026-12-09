@@ -83,7 +83,7 @@ return function(G, S)
 							return
 						end
 						S.show("props", P + UP * 3, { mode = "ball", c = paint, n = 6, size = 0.3 })
-						S.hit(u, P, 3.5, 3 * k, { knock = 0, slow = 1, fx = item.fx, bag = rec })
+						print("DBG0", P, e and G.pos(e), G.now()); S.hit(u, P, 3.5, 3 * k, { knock = 0, slow = 1, fx = item.fx, bag = rec })
 						S.warn(P, 3.5, 0.7, paint)
 					end },
 					{ 1.6, function()
@@ -97,6 +97,7 @@ return function(G, S)
 						S.show("label", P + UP * (H + 3), { tx = "TAPP!", c = cR, size = 1 })
 						S.show("props", P + UP * (H - 1), { mode = "ball", c = paint, n = 16, size = 0.5 })
 						S.fx("geyser", { c = paint, pos = P, r = 3 })
+						local ee = S.enemy(u, 80); print("DBG", P, ee and G.pos(ee), G.pos(u), G.now())
 						local n, list = S.hit(u, P, 3.5, 8 * k, { knock = 4, slow = 2.5, fx = item.fx, bag = rec })
 						for i = 1, #list do
 							S.status(list[i].u, "glue", 1)
