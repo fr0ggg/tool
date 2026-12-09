@@ -59,13 +59,13 @@ return function(G, S)
 						S.anim(0.25, function(a)
 							if wheel.Parent then
 								local p = a0:Lerp(b0, a)
-								wheel.CFrame = CFrame.lookAt(p, p + ln.v) * CFrame.Angles(0, math.pi / 2, 0) * CFrame.Angles(a * 12, 0, 0)
+								wheel.CFrame = CFrame.lookAt(p, p + ln.v) * CFrame.Angles(a * 12, 0, 0)
 							end
 						end)
 					end
 					S.sweep(u, a0, b0, 1.5, dmg * k, { knock = 6, fx = item.fx, bag = bag }, seen)
 				end
-				S.fx("swing", { c = c, model = nil, arc = 360, n = 1, reach = RAD })
+				S.fx("beamhit", { c = c, pos = P + UP })
 			end, "divisione taglio")
 		end
 		local q = math.pi / 4

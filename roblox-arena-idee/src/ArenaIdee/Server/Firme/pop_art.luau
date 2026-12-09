@@ -7,6 +7,8 @@ return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local BLACK = Color3.fromRGB(20, 20, 25)
 	local RINGS = { { 10, 5.5 }, { 6, 3 } }
+	-- la punta: il triangolo del cuneo ritto verso chi guarda, la punta verso fuori
+	local ROT = CFrame.fromMatrix(Vector3.new(), Vector3.new(0, 0, -1), Vector3.new(1, 0, 0), Vector3.new(0, -1, 0))
 
 	return {
 		route = "custom",
@@ -75,7 +77,7 @@ return function(G, S)
 					for i = 1, 8 do
 						local a = i * math.pi / 4 + math.sin(t * 20) * 0.03
 						spikes[i].Size = Vector3.new(0.3, 1.4 * st.star + 0.05, len)
-						spikes[i].CFrame = face * CFrame.Angles(0, 0, a) * CFrame.new(0, 1 + len / 2, 0) * CFrame.Angles(-math.pi / 2, 0, 0)
+						spikes[i].CFrame = face * CFrame.Angles(0, 0, a) * CFrame.new(0, 1 + len / 2, 0) * ROT
 					end
 					local bs = 3.4 * st.star + 0.05
 					back.Size = Vector3.new(0.2, bs, bs)

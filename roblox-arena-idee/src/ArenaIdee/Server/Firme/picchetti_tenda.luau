@@ -30,7 +30,7 @@ return function(G, S)
 			local eyeR = S.part({ shape = "Ball", size = Vector3.new(0.35, 0.35, 0.35), color = Color3.new(1, 1, 1), life = L })
 			local handle = S.part({ size = Vector3.new(0.4, 5, 0.4), color = WOOD, mat = "Wood", life = L })
 			local head = S.part({ shape = "Cylinder", size = Vector3.new(3, 2, 2), color = RUBBER, life = L })
-			local st = { P = S.ground(spot), y = -3, swing = -1.2, d = dir }
+			local st = { P = S.ground(spot), y = -3, swing = 1.2, d = dir }
 			S.loop(function(dt, t)
 				if not peg.Parent then
 					return false
@@ -41,7 +41,7 @@ return function(G, S)
 				hook.CFrame = cf * CFrame.new(0, 1.6, 0)
 				eyeL.CFrame = cf * CFrame.new(-0.15, 0.9, -0.32)
 				eyeR.CFrame = cf * CFrame.new(0.15, 0.9, -0.32)
-				-- il mazzuolo e' incernierato dietro al picchetto e cala su di lui
+				-- il mazzuolo e' incernierato dietro al picchetto e cala in avanti su di lui (angolo negativo)
 				local piv = S.face(st.P - st.d * 4 + UP * 2, st.d) * CFrame.Angles(st.swing, 0, 0)
 				handle.CFrame = piv * CFrame.new(0, 2.5, 0)
 				head.CFrame = piv * CFrame.new(0, 5, 0) * CFrame.Angles(0, math.pi / 2, 0)
@@ -65,7 +65,7 @@ return function(G, S)
 					S.say(st.P + UP * 4, last and "OH NO..." or "NON MI PIANTI!", cH, 0.6)
 					S.warn(st.P, last and 5.5 or 3.8, 0.65, c)
 					S.anim(0.6, function(a)
-						st.swing = -1.2 + 0.9 * S.ease.out(a)
+						st.swing = 1.2 + 0.5 * S.ease.out(a)
 					end)
 				end, "picchetti alza")
 				G.after(t0 + 0.7, function()
@@ -73,7 +73,7 @@ return function(G, S)
 						return
 					end
 					S.anim(0.08, function(a)
-						st.swing = -0.3 + 1.85 * a
+						st.swing = 1.7 - 2.65 * a
 					end)
 					S.fx("thud", { pos = st.P, r = 3 })
 					if last then
@@ -89,13 +89,11 @@ return function(G, S)
 						st.y = -3
 					end
 					S.anim(0.4, function(a)
-						st.swing = 0.55 - 1.75 * a
+						st.swing = -0.95 + 2.15 * a
 					end)
 				end, "picchetti colpo")
 			end
-			G.after(0.2, function()
-				whack(0, false)
-			end, "picchetti via")
+			whack(0.2, false)
 			whack(1.35, false)
 			whack(2.5, true)
 			G.after(3.6, function()
