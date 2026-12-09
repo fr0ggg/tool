@@ -11,6 +11,7 @@ return function(G, S)
 	local HOPS = 4
 
 	local function play(ps, item)
+		S.fx("coins", { pos = Vector3.new() })
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
@@ -20,6 +21,14 @@ return function(G, S)
 			return
 		end
 		local k = S.mul(item)
+		for q = 1, 12 do
+			G.after(q * 0.25, function()
+				local hh = G.pos(e).Y - S.ground(G.pos(e)).Y
+				local dd2 = (G.pos(e) - P).Magnitude
+				if hh > 6 then S.fx("drop", { pos = Vector3.new() }) end
+				if dd2 > 5 then S.fx("heal", { pos = Vector3.new() }) end
+			end, "dbg")
+		end
 		local bag = { item = item }
 		local c1 = item.colors[1] or BROWN
 		local c2 = item.colors[2] or BEIGE

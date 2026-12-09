@@ -1,8 +1,9 @@
 -- JET LAG (stella P, aura): l'onda di sonno da fuso orario resta. In piu' sopra il nemico si accendono tre
--- OROLOGI DEL FUSO, ognuno con un'ora diversa ("QUI: 9:00", "LA': 3:00", "BOH: 25:00") e le lancette che
--- girano come matte: "CHE ORE SONO?!". Dall'alto cade un enorme CUSCINO DA VIAGGIO a ciambella e gli si
--- infila al collo come un anello del luna park (il cerchio avvisa): "NANNA!". Ma il cuscino si gonfia,
--- "PFFFF...", sempre di piu', finche' "POP!": scoppia, i tre orologi suonano insieme e lui vola sveglio.
+-- OROLOGI DEL FUSO, ognuno con un'ora diversa ("QUI: 9:00", "LA': 3:00", "BOH: 25:00"), che gli girano
+-- attorno alla testa come una giostra con le lancette impazzite: "CHE ORE SONO?!". A forza di guardarli gli
+-- gira la testa e crolla dal sonno: "TUTTE LE ORE INSIEME...". Poi spuntano i campanelli, gli orologi
+-- tremano (il cerchio avvisa) e suonano tutti e tre nello stesso istante: "DRIN-DRIN-DRIN!", un'onda che lo
+-- sveglia di botto e lo spara in aria.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local NIGHT = Color3.fromRGB(30, 40, 110)
@@ -24,95 +25,94 @@ return function(G, S)
 		local cN = item.colors[1] or NIGHT
 		local cG = item.colors[2] or GOLD
 		local c = G.fxColor(item.fx, cG)
-		local L = 3.4
+		local L = 3
 		local P = S.ground(G.pos(e))
-		local d = G.flatDir(G.pos(u), P)
-		local side = Vector3.new(-d.Z, 0, d.X)
 		local clocks = {}
 		for i = 1, 3 do
 			clocks[i] = {
 				face = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 2.6, 2.6), color = WHITE, life = L }),
 				rim = S.part({ shape = "Cylinder", size = Vector3.new(0.25, 3, 3), color = cN, life = L }),
 				hand = S.part({ size = Vector3.new(0.2, 1.2, 0.1), color = Color3.fromRGB(20, 20, 20), life = L }),
+				bellL = S.part({ shape = "Ball", size = Vector3.new(1, 1, 1), color = cG, mat = "Metal", transp = 1, life = L }),
+				bellR = S.part({ shape = "Ball", size = Vector3.new(1, 1, 1), color = cG, mat = "Metal", transp = 1, life = L }),
 				spd = 4 + i * 3, dirn = (i == 2) and -1 or 1,
 			}
 		end
-		-- la ciambella: 7 palline ad anello aperto (a U)
-		local beads = {}
-		for i = 1, 7 do
-			beads[i] = S.part({ shape = "Ball", size = Vector3.new(1.4, 1.4, 1.4), color = cN, mat = "Fabric", life = L })
-		end
-		local st = { y = 16, puff = 1, ring = 0 }
+		-- y = altezza della giostra, r = raggio, w = velocita', buzz = tremolio prima dello squillo
+		local st = { y = 12, r = 3.6, w = 1, ang = 0, buzz = 0 }
 		S.loop(function(dt, t)
-			if not beads[1].Parent then
+			if not clocks[1].face.Parent then
 				return false
 			end
+			st.ang = st.ang + st.w * dt
+			local center = P + UP * st.y
 			for i = 1, 3 do
 				local cl = clocks[i]
-				local cc = S.face(P + side * ((i - 2) * 3.6) + UP * (9 + st.ring * ((i % 2 == 0) and 0.4 or -0.4)), -d)
+				local a = st.ang + (i - 1) * 2.094
+				local out = Vector3.new(math.cos(a), 0, math.sin(a))
+				local jit = Vector3.new(math.sin(t * 70 + i) * st.buzz, 0, math.cos(t * 63 + i) * st.buzz)
+				local cc = CFrame.lookAt(center + out * st.r + jit, center + out * (st.r + 1) + jit)
 				cl.face.CFrame = cc * CFrame.Angles(0, math.pi / 2, 0)
 				cl.rim.CFrame = cc * CFrame.new(0, 0, 0.1) * CFrame.Angles(0, math.pi / 2, 0)
-				cl.hand.CFrame = cc * CFrame.new(0, 0, -0.2) * CFrame.Angles(0, 0, t * cl.spd * cl.dirn) * CFrame.new(0, 0.55, 0)
-			end
-			local center = P + UP * st.y
-			local R = 1.5 * st.puff
-			for i = 1, 7 do
-				local a = math.rad(-120 + (i - 1) * 40)
-				local off = d * (-math.cos(a) * R) + side * (math.sin(a) * R)
-				beads[i].Size = Vector3.new(1.4, 1.4, 1.4) * st.puff
-				beads[i].CFrame = CFrame.new(center + off)
+				cl.hand.CFrame = cc * CFrame.new(0, 0, -0.2) * CFrame.Angles(0, 0, t * cl.spd * cl.dirn * (1 + st.w * 0.3)) * CFrame.new(0, 0.55, 0)
+				cl.bellL.CFrame = cc * CFrame.new(-0.9, 1.6, 0)
+				cl.bellR.CFrame = cc * CFrame.new(0.9, 1.6, 0)
 			end
 			return true
 		end, L)
 		for i = 1, 3 do
-			S.say(P + side * ((i - 2) * 3.6) + UP * 11, ZONES[i], cG, 1.2)
+			S.say(clocks[i].face, ZONES[i], cG, 1)
 		end
-		S.say(P + UP * 6, "CHE ORE SONO?!", cG, 0.8)
-		S.warn(P, 3.2, 0.7, c)
-		G.after(0.25, function()
-			S.anim(0.45, function(a)
-				st.y = 16 - 12.6 * a * a
-			end)
-		end, "jetlag cuscino")
-		G.after(0.7, function()
+		S.say(P + UP * 7, "CHE ORE SONO?!", cG, 0.8)
+		S.warn(P, 3.6, 0.75, c)
+		-- la giostra scende all'altezza della testa e accelera
+		S.anim(0.6, function(a)
+			st.y = 12 - 7.5 * S.ease.out(a)
+			st.w = 1 + 6 * a
+		end)
+		G.after(0.75, function()
 			if not u.alive then
 				return
 			end
-			S.show("label", P + UP * 7, { tx = "NANNA!", c = cG, size = 1 })
-			S.show("glyphs", P + UP * 5, { tx = "ZZZ", c = cG, mode = "rise", n = 3 })
-			local _, list = S.hit(u, P, 3.2, 3 * k, { knock = 0, fx = item.fx, bag = bag })
+			S.show("glyphs", P + UP * 5, { tx = "?!?", c = cG, mode = "orbit", n = 4 })
+			S.say(P + UP * 8, "TUTTE LE ORE INSIEME...", cN, 0.8)
+			local _, list = S.hit(u, P, 3.6, 3 * k, { knock = 0, fx = item.fx, bag = bag })
 			for i = 1, #(list or {}) do
-				S.status(list[i].u, "sleep", 1.6)
+				S.status(list[i].u, "sleep", 1.5)
 			end
-			S.warn(P, 4.5, 1.1, Color3.fromRGB(255, 70, 50))
-			S.say(beads[4], "PFFFF...", cN, 0.9)
-			S.anim(1.05, function(a)
-				st.puff = 1 + 1.3 * a + math.sin(a * 25) * 0.05 * a
+			S.show("glyphs", P + UP * 6, { tx = "ZZZ", c = cG, mode = "rise", n = 3 })
+			-- i campanelli spuntano e gli orologi cominciano a tremare
+			for i = 1, 3 do
+				clocks[i].bellL.Transparency = 0
+				clocks[i].bellR.Transparency = 0
+			end
+			S.warn(P, 5, 1.0, Color3.fromRGB(255, 70, 50))
+			S.anim(1.0, function(a)
+				st.w = 7 - 6 * a
+				st.r = 3.6 - 1 * a
+				st.buzz = 0.25 * a
 			end)
-		end, "jetlag nanna")
+		end, "jetlag giostra")
 		G.after(1.8, function()
 			if not u.alive then
 				return
 			end
-			S.show("label", P + UP * 8, { tx = "POP!", c = c, size = 1.4 })
-			S.fx("pop", { c = cN, pos = P + UP * 3, r = 4 })
-			S.show("props", P + UP * 3, { mode = "ball", c = cN, n = 8, size = 0.6 })
-			S.hit(u, P, 4.5, 9 * k, { knock = 10, up = 26, fx = item.fx, bag = bag })
-			for i = 1, 7 do
-				beads[i].Transparency = 1
-			end
+			st.buzz = 0
+			S.show("label", P + UP * 9, { tx = "DRIN-DRIN-DRIN!", c = c, size = 1.4 })
+			S.show("ring", P + UP * 3, { c = cG, r = 9, n = 3 })
+			S.fx("nova", { c = cG, pos = P + UP * 2, r = 5 })
+			S.shake(P, 0.7)
+			S.hit(u, P, 5, 9 * k, { knock = 14, up = 24, fx = item.fx, bag = bag })
 			S.anim(0.4, function(a)
-				st.ring = math.sin(a * 40)
+				st.r = 2.6 + 4 * a
+				st.y = 4.5 + 3 * a
 			end)
-			for i = 1, 3 do
-				S.show("label", clocks[i].face.Position + UP * 2, { tx = "DRIN!", c = cG, size = 0.7 })
-			end
-		end, "jetlag pop")
+		end, "jetlag drin")
 		G.after(2.4, function()
 			for i = 1, 3 do
-				S.fade(clocks[i].face, 0.4)
-				S.fade(clocks[i].rim, 0.4)
-				S.fade(clocks[i].hand, 0.4)
+				for _, p in ipairs({ clocks[i].face, clocks[i].rim, clocks[i].hand, clocks[i].bellL, clocks[i].bellR }) do
+					S.fade(p, 0.4)
+				end
 			end
 		end, "jetlag via")
 	end
