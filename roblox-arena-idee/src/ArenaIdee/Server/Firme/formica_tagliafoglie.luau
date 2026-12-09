@@ -11,9 +11,10 @@ return function(G, S)
 
 	local function snip(me, t, rec)
 		local model = me.model
-		if not (model and model.Parent and t and t.alive and S.alive(rec)) then
+		if rec.leafBusy or not (model and model.Parent and t and t.alive and S.alive(rec)) then
 			return false
 		end
+		rec.leafBusy = true
 		local item = rec.item
 		local k = S.mul(item)
 		local cL = item.colors[2] or LEAF
@@ -96,6 +97,7 @@ return function(G, S)
 				end)
 			end },
 			{ 3.2, function()
+				rec.leafBusy = nil
 				S.fade(disc, 0.2)
 				S.fade(vein, 0.2)
 			end },
