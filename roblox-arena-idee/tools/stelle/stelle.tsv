@@ -29,7 +29,7 @@ A	alieno	alieno	summon	Cine: un disco atterra fra luci e nebbia, l'alieno scende
 A	dinosauro	dinosauro	summon	Cine: un uovo gigante cade, si crepa e ne esce un cucciolo che cresce a scatti fino a diventare enorme. Fa una codata rotante che spazza i nemici e un verso che li fa fuggire.
 A	pistola	pistola	shoot	Cine: fai girare la pistola sul dito, poi colpo al rallentatore con la camera che segue il proiettile. Il proiettile rimbalza su 3 nemici con un "PING!" ciascuno e il caricatore vola via.
 A	buco_nero_oggetto	buco nero	bomb	Cine: tutto si fa buio, la luce si piega in un vortice viola. Il buco nero risucchia nemici, sassi e oggetti a spirale rimpicciolendoli; dopo 3 secondi li risputa in un'esplosione di stelle.
-A	mostro	mostro	summon	Cine: un armadio trema e le ante si spalancano. Esce un mostro peloso pieno di denti che ingoia il primo nemico in un boccone, fa un rutto che spinge via gli altri e rimbalza qua e là.
+A	mostro	mostro	summon	un armadio spunta davanti a te, trema ("TOC TOC..."), le ante si spalancano e ne salta fuori il mostro pieno di denti (cinematica). Ma il mostrone ha un segreto: ai piedi del nemico spunta un TOPOLINO, "SQUIT!", e lui va nel panico: "AIUTO! UN TOPOLINO!". Saltella di qua e di la' attorno al nemico pestando i piedi (ogni salto ha il suo cerchio), e l'ultimo balzo, a occhi chiusi, gli piomba proprio addosso. Il topolino scappa via tranquillo: "...ERA COSI' PICCOLO."
 A	cacca	cacca	trap	Cine: musichetta ridicola, la cacca compare con occhioni e sorriso, mosche intorno. La lanci e dove atterra si alza una puzza verde: i nemici barcollano e scappano tappandosi il naso.
 A	spada_laser	spada laser	melee	Cine: la lama si accende con un ronzio crescente che illumina il viso. Respingi i proiettili nemici, poi lanci la spada come un disco di luce rotante che taglia una fila e torna in mano.
 A	pallone	pallone	throw	Cine: telecronaca "PALLA AL CENTRO...". Palleggi tre volte e tiri al volo: il pallone infuocato rimbalza fra i nemici come in un flipper, poi spunta una porta e parte la scritta "GOOOL!".
@@ -122,7 +122,7 @@ B	nuvola	nuvola	mount	Salti su una nuvola soffice e voli; quando passi sopra i n
 B	onda	onda	strike	Un'onda gigante si alza dietro di te, compare una tavola e ci surfi sopra travolgendo tutto; i nemici restano fradici e rallentati.
 B	arcobaleno	arcobaleno	move	Crei un ponte arcobaleno su cui scivoli in alto, poi ti tuffi giù con una scia di colori; chi la tocca cambia colore a caso e gira stordito.
 B	hamburger	hamburger	buff	L'hamburger si apre come una bocca e i suoi strati (pane, carne, insalata) volano come dischi sui nemici; poi addenti quello che resta e ti curi.
-B	torta	torta	throw	Spiaccichi una torta in faccia al nemico che resta accecato dalla crema; poi la torta si moltiplica in una pila altissima che crolla sugli altri.
+B	torta	torta	throw	lanci una torta alla panna in faccia al nemico: "SPLAT!", tutto bianco, non sa piu' dove andare (confuso). Poi sotto i suoi piedi si sforna una CROSTATA GIGANTE: la pasta frolla si allarga (il cerchio avvisa), la marmellata la riempie e lo incolla, "SPLOF!", e dall'alto arrivano le strisce di pasta una alla volta a fare la grata, "TAC! TAC! TAC! TAC!". Alla fine una nuvola di zucchero a velo: "CROSTATA PRONTA!", e lui vola via tutto infarinato.
 B	cono_gelato	cono gelato	throw	Il gelato si scioglie in una pozza scivolosa che gela i piedi dei nemici; poi lanci il cono a punta in giù che si pianta come una trivella.
 B	uovo	uovo	throw	L'uovo rotola, si crepa e ne esce un pulcino gigante arrabbiato che becca i nemici; i gusci restano a terra come trappole scivolose.
 B	anguria	anguria	throw	Spacchi l'anguria e spari i semi a raffica come una mitragliatrice; la buccia diventa una slitta su cui scivoli travolgendo i nemici.
@@ -157,7 +157,7 @@ C	invisibilita	invisibilita	buff	Diventi invisibile e si vedono solo le impronte
 C	goblin	goblin	summon	Una banda di goblin ridacchia, sfila le monete ai nemici e lancia bombette fatte in casa che scoppiano in fumo verde.
 C	sirena	sirena	summon	La sirena canta: note musicali fluttuano verso i nemici che camminano incantati verso di lei, poi la coda gigante li spazza via.
 C	mazza_da_baseball	mazza da baseball	melee	Fai un fuoricampo: il nemico vola in cielo e diventa una stellina che brilla con un "DING".
-C	fionda	fionda	shoot	Tendi l'elastico fino a farlo diventare lunghissimo; il sasso parte e rimbalza su più nemici.
+C	fionda	fionda	shoot	i tiri normali restano. Ogni terzo tiro "TIRA... TIRA...": l'elastico si allunga dietro di te (barra "TENSIONE") e al posto del sasso carichi una NOCE GIGANTE. "SFIUUU!": la noce vola ad arco sopra il nemico (a terra tre cerchi: l'avviso) e lassu' si spacca, "CRAC!". I due mezzi gusci picchiano a destra e a sinistra di lui, "TOC! TOC!", e subito dopo il gheriglio gli piomba proprio in mezzo: "GHERIGLIO-BUM!", con un colpo che lo spinge lontano.
 C	idra	idra	summon	L'idra sputa fuoco, ghiaccio e veleno dalle tre teste insieme; se una testa viene colpita ne spuntano due.
 C	cerbero	cerbero	summon	Le tre teste abbaiano fiamme in tre direzioni diverse, poi corre e ogni testa morde un nemico diverso.
 C	orca	orca	mount	L'orca salta fuori dal terreno, una codata lancia i nemici in aria e lei li rimanda lontano di testa come palloni.
@@ -235,14 +235,14 @@ C	cola_e_mentine	cola e mentine	strike	Metti le mentine nella bottiglia: un geys
 C	padella	padella	melee	Un colpo di padella con un "DONG!": il nemico vede uccellini girargli intorno alla testa.
 C	sedia	sedia	melee	Spacchi la sedia sulla schiena del nemico con schegge di legno, poi la usi come trampolino.
 C	letto	letto	buff	Salti sul letto e rimbalzi altissimo; i cuscini volano come proiettili e il materasso schiaccia.
-C	divano	divano	build	Il divano corre su quattro zampette e inghiotte i nemici fra i cuscini, poi li sputa con le molle.
+C	divano	divano	build	un divano cade davanti a te, gli spuntano quattro zampette e trotterella verso il nemico. Si ferma, alza il cuscino e fruga: "COSA C'E' QUI SOTTO?". E gli tira addosso tutto quello che si era perso tra i cuscini, uno alla volta (cerchio d'avviso dove cade): una macchinina, un calzino spaiato, un pezzo del puzzle... e per finire "IL BISCOTTO DI IERI!". Lo fa due volte, poi si siede soddisfatto.
 C	aspirapolvere	aspirapolvere	force	L'aspirapolvere risucchia i nemici che diventano minuscoli e finiscono nel sacchetto, che poi scoppia.
 C	lavatrice	lavatrice	force	La lavatrice centrifuga: i nemici vengono risucchiati, girano dentro e escono storditi e profumati.
 C	microonde	microonde	bomb	Il nemico finisce nel microonde: gira, si gonfia come un popcorn e salta fuori con un "DING".
 C	ombrello	ombrello	shield	Apri l'ombrello come scudo che respinge i colpi, poi lo usi per planare lentamente come un paracadute.
 C	specchio	specchio	shield	Lo specchio rimanda indietro i colpi dei nemici e mostra loro un riflesso così brutto che scappano.
 C	ciabatta	ciabatta	throw	La ciabatta volante insegue i nemici che scappano e colpisce sempre: "TAC!".
-C	mutande	mutande	throw	Le mutande partono come una fionda e si infilano sulla testa dei nemici accecandoli.
+C	mutande	mutande	throw	davanti a te spuntano due paletti con l'elastico delle mutande teso in mezzo: una fionda di biancheria! "TIRA...", e le mutande volano ad arco e si spiaccicano per terra sul nemico ("CIAF!"), che non capisce piu' niente. All'ultimo tiro arrivano i MUTANDONI a pois: atterrano in piedi, si gonfiano tremando e "POIS IN LIBERTA'!": tutti i pallini saltano via e rimbalzano addosso al nemico.
 C	computer_fisso	computer	shoot	Il computer mostra una schermata blu che congela tutti i nemici, poi si riavvia con un'esplosione.
 C	console	console	transform	Prendi il controller e comandi un nemico come un personaggio, facendolo combattere per te.
 C	trampolino	trampolino	move	Il trampolino lancia te e i nemici in aria; tu atterri sopra di loro con un pestone.
