@@ -16,7 +16,6 @@ return function(G, S)
 		local c2 = item.colors[2] or Color3.fromRGB(220, 40, 40)
 		local c = G.fxColor(item.fx, c2)
 		me.sBusy = true
-		G.report("DBG start", tostring((G.pos(t) - me.pos).Magnitude) .. " " .. tostring(me.atk))
 		S.hold(me, 2.8)
 		local P = S.ground(G.pos(t))
 		local R = 5
@@ -29,10 +28,14 @@ return function(G, S)
 				on = false,
 			}
 		end
-		local st = { n = 0, grow = 1, spin = 0, jump = 0 }
+		local st = { n = 0, grow = 1, spin = 0, jump = 0, locked = false }
 		S.loop(function(dt, tt)
 			if not figs[1].body.Parent then
 				return false
+			end
+			-- il cerchio segue il nemico finche' non compare l'avviso
+			if not st.locked and t.alive then
+				P = S.ground(G.pos(t))
 			end
 			st.spin = st.spin + dt * 2.2
 			for i = 1, 6 do
@@ -79,10 +82,11 @@ return function(G, S)
 				if not S.alive(rec) then
 					return
 				end
-				S.warn(P, R - 1, 0.9, c)
+				st.locked = true
+				S.warn(P, R - 1, 0.65, c)
 				S.show("bubble", P + UP * 5, { tx = "QUALE SONO IO?", c = c })
 			end },
-			{ 1.6, function()
+			{ 1.35, function()
 				if not S.alive(rec) then
 					return
 				end
@@ -90,17 +94,16 @@ return function(G, S)
 					st.jump = a
 				end)
 			end },
-			{ 1.85, function()
+			{ 1.6, function()
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
-				G.report("DBG sdopp", tostring(t.alive) .. " " .. tostring((G.pos(t) - P).Magnitude))
 				S.show("label", P + UP * 7, { tx = "MUCCHIO!", c = c, size = 1.3 })
 				S.shake(P, 0.8)
 				S.hit(me, P, R - 1, 9 * k, { knock = 12, up = 14, stun = 0.5, fx = item.fx, bag = rec })
 				S.show("props", P + UP * 2, { mode = "cube", c = c1, c2 = c2, n = 8, size = 0.6 })
 			end },
-			{ 2.3, function()
+			{ 2.05, function()
 				for i = 1, 6 do
 					local f = figs[i]
 					if f.on and f.body.Parent then
@@ -110,7 +113,7 @@ return function(G, S)
 					S.remove(f.head)
 				end
 			end },
-			{ 2.8, function()
+			{ 2.6, function()
 				me.sBusy = nil
 			end },
 		})

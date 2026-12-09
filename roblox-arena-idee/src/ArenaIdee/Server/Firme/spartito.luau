@@ -40,9 +40,9 @@ return function(G, S)
 			end
 			o.bits[#o.bits + 1] = { p = S.part({ shape = "Ball", size = Vector3.new(0.9, 0.5, 0.9), color = cI, life = life }), off = CFrame.new(-2 + i * 1.1, 0.2, -1.2 + i * 0.6) }
 			if i == 3 then
-				-- doppia stanghetta: la fine del brano
-				o.bits[#o.bits + 1] = { p = S.part({ size = Vector3.new(0.2, 0.08, L * 0.6), color = cI, life = life }), off = CFrame.new(W / 2 - 1.2, 0.14, 0) }
-				o.bits[#o.bits + 1] = { p = S.part({ size = Vector3.new(0.5, 0.08, L * 0.6), color = cI, life = life }), off = CFrame.new(W / 2 - 0.6, 0.14, 0) }
+				-- doppia stanghetta sul retro: si vede quando l'ultima pagina e' voltata
+				o.bits[#o.bits + 1] = { p = S.part({ size = Vector3.new(0.2, 0.08, L * 0.6), color = cI, life = life }), off = CFrame.new(W / 2 - 1.2, -0.14, 0) }
+				o.bits[#o.bits + 1] = { p = S.part({ size = Vector3.new(0.5, 0.08, L * 0.6), color = cI, life = life }), off = CFrame.new(W / 2 - 0.6, -0.14, 0) }
 			end
 			pg[i] = o
 		end
@@ -64,11 +64,12 @@ return function(G, S)
 		S.warn(P, 4.6, 2.3, c)
 		local function flip(i, t, dmg, opts, tx, size)
 			local o = pg[i]
+			local y0, y1 = o.y, 0.15 + (i - 1) * 0.22
 			S.anim(t, function(a)
 				o.ang = math.pi * S.ease.inOut(a)
-				o.y = 0.15 + (i - 1) * 0.22 + 2.5 * math.sin(a * math.pi)
+				o.y = y0 + (y1 - y0) * a + 2.5 * math.sin(a * math.pi)
 			end, function()
-				o.y = 0.15 + (i - 1) * 0.22
+				o.y = y1
 				if not u.alive then
 					return
 				end
