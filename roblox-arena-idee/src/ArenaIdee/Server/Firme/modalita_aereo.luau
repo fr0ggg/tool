@@ -108,7 +108,7 @@ return function(G, S)
 					last = v.Unit
 				end
 				local roll = (tt > 0.75 and tt < 1.65) and 0.5 or 0
-				local cf = CFrame.lookAt(p, p + last) * CFrame.Angles(0, 0, roll) * CFrame.Angles(0, math.pi, 0)
+				local cf = CFrame.lookAt(p, p + last) * CFrame.Angles(0, 0, roll)
 				for i = 1, #PLANE do
 					parts[i].CFrame = cf * CFrame.new(PLANE[i][2])
 				end
