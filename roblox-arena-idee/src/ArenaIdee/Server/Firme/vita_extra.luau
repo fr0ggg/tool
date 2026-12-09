@@ -1,7 +1,7 @@
 -- VITA EXTRA (stella E, potere): oltre alla cura normale, un cuoricino con le ali ti gira attorno per 9 s
--- e tutti lo vedono. Batte "BA-DUM!" tre volte: a ogni battito un anello d'avviso si accende attorno a te e
--- poi l'onda del cuore spinge via chi e' troppo vicino. Se intanto scendi sotto un quarto di vita il cuore
--- si spezza con un "TING!", ti rimette in piedi con meta' vita e i cocci esplodono attorno a te.
+-- e tutti lo vedono. Batte "BA-DUM!" tre volte: a ogni battito un cerchio d'avviso si accende sotto il nemico
+-- vicino e il cuore ci vola addosso con un colpetto, poi torna a girarti attorno.
+-- Se intanto scendi sotto un quarto di vita il cuore si spezza con un "TING!", ti rimette in piedi con meta' vita e i cocci esplodono attorno a te.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local GREEN = Color3.fromRGB(90, 230, 120)
@@ -44,6 +44,9 @@ return function(G, S)
 			end
 			local ang = t * 2.4
 			local p = G.pos(u) + Vector3.new(math.cos(ang) * 3.2, 2.2 + math.sin(t * 5) * 0.4, math.sin(ang) * 3.2)
+			if st.swoop then
+				p = st.swoop
+			end
 			local cf = CFrame.lookAt(p, p + Vector3.new(-math.sin(ang), 0, math.cos(ang)))
 			S.place(heart, cf)
 			local flap = math.sin(t * 22) * 0.6
@@ -74,24 +77,41 @@ return function(G, S)
 			end
 			return true
 		end, 10)
-		-- i battiti: anello d'avviso 0,6 s, poi l'onda
+		-- i battiti: il cuore punta il nemico vicino (cerchio d'avviso 0,6 s), ci vola addosso "DUM!" e torna
 		for b = 1, 3 do
 			G.after(0.4 + (b - 1) * 2.2, function()
 				if st.used or not (u.alive and heart.Parent) then
 					return
 				end
-				local at = S.ground(G.pos(u))
-				S.warn(at, 7, 0.6, c)
+				local e = S.enemy(u, 22)
+				local at = e and S.ground(G.pos(e)) or S.ground(G.pos(u))
+				local r = e and 3.5 or 7
+				S.warn(at, r, 0.6, c)
 				S.say(heart, "BA-", c, 0.4)
+				local from = heart.PrimaryPart and heart.PrimaryPart.Position or G.pos(u)
+				if e then
+					st.swoop = from
+					S.anim(0.6, function(a)
+						st.swoop = from:Lerp(at + UP * 1.5, S.ease.inOut(a))
+					end)
+				end
 				G.after(0.6, function()
 					if st.used or not (u.alive and heart.Parent) then
+						st.swoop = nil
 						return
 					end
-					local at2 = S.ground(G.pos(u))
 					S.say(heart, "DUM!", c, 0.5)
 					S.grow(heart, 1.6, 1, 0.3)
-					S.show("ring", at2, { c = c, r = 7, n = 1 })
-					S.hit(u, at2, 7, 3 * k, { knock = 35, fx = item.fx, bag = bag })
+					S.show("ring", at, { c = c, r = r, n = 1 })
+					S.hit(u, at, r, 4 * k, { knock = 35, fx = item.fx, bag = bag })
+					local back = at + UP * 1.5
+					S.anim(0.35, function(a)
+						if st.swoop then
+							st.swoop = back:Lerp(G.pos(u) + UP * 2.2, a)
+						end
+					end, function()
+						st.swoop = nil
+					end)
 				end, "firma")
 			end, "firma")
 		end

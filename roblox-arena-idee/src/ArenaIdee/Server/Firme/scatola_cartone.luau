@@ -25,7 +25,7 @@ return function(G, S)
 			sh.part:Destroy()
 			sh.part = nil
 		end
-		sh.t = G.now() + 2.4
+		sh.t = G.now() + 1.9
 		local walls, tilt = {}, {}
 		local sz = { Vector3.new(4, 4.6, 0.2), Vector3.new(4, 4.6, 0.2), Vector3.new(0.2, 4.6, 4), Vector3.new(0.2, 4.6, 4), Vector3.new(4.2, 0.2, 4.2) }
 		local off = { Vector3.new(0, 0, -2), Vector3.new(0, 0, 2), Vector3.new(-2, 0, 0), Vector3.new(2, 0, 0), Vector3.new(0, 2.3, 0) }
@@ -72,6 +72,8 @@ return function(G, S)
 			local dir = S.dir(u, ps.aim)
 			local from = G.pos(u)
 			S.warn(S.ground(from + dir * 4), 4, 0.6, c)
+			S.warn(S.ground(from + dir * 11), 3, 0.6, c)
+			S.fx("line", { from = S.ground(from) + UP * 0.2, to = S.ground(from + dir * 16) + UP * 0.2, c = c, w = 2.5 })
 			S.show("label", from + UP * 5, { tx = "!", c = Color3.fromRGB(255, 60, 40), size = 1.3 })
 			G.after(0.6, function()
 				done = true
@@ -82,18 +84,35 @@ return function(G, S)
 					return
 				end
 				local p = u.root.Position
-				for i = 1, 5 do
+				for i = 2, 5 do
 					local w = walls[i]
 					if w.Parent then
-						local out = (i == 5) and UP or (w.Position - p)
-						out = Vector3.new(out.X, 0, out.Z).Magnitude > 0.1 and Vector3.new(out.X, 0, out.Z).Unit or UP
+						local out = Vector3.new(w.Position.X - p.X, 0, w.Position.Z - p.Z)
+						out = out.Magnitude > 0.1 and out.Unit or -dir
 						S.fly(w, w.Position, S.ground(p + out * 7), 0.6, 4, nil, 2)
 						S.fade(w, 0.8)
 					end
 				end
+				-- la parete davanti parte come uno slittino lungo la corsia
+				local sled = walls[1]
+				if sled.Parent then
+					local A, B = S.ground(from) + UP, S.ground(from + dir * 16) + UP
+					S.anim(0.35, function(a)
+						if sled.Parent then
+							sled.CFrame = S.face(A:Lerp(B, a), dir) * CFrame.Angles(math.rad(-80), 0, 0)
+						end
+					end, function()
+						S.fade(sled, 0.5)
+					end)
+				end
 				S.remove(tape)
 				S.say(u.model, "SORPRESA!", TAPE, 0.9)
-				S.cone(u, from, dir, 8, 100, 8 * k, { knock = 50, up = 20, fx = item.fx, bag = bag })
+				local skip = {}
+				local _, near = S.hit(u, from + dir * 3, 3.5, 6 * k, { knock = 40, up = 20, fx = item.fx, bag = bag })
+				for i = 1, #near do
+					skip[near[i].u] = true
+				end
+				S.sweep(u, from, from + dir * 16, 2.5, 6 * k, { knock = 50, up = 15, fx = item.fx, bag = bag }, skip)
 				S.show("props", p + UP * 2, { mode = "cube", c = c, c2 = TAPE, n = 8, r = 5, size = 0.5 })
 				S.fx("poof", { pos = p + UP, r = 4, c = c })
 			end, "scatola")

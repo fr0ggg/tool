@@ -45,8 +45,8 @@ return function(G, S)
 				end, "castoro tronco")
 			end
 			local damU
-			local pond = S.part({ shape = "Cylinder", size = Vector3.new(0.2, 0.1, 0.1), color = cW, transp = 0.4, life = 9 })
 			local pc = S.ground(dam - dir * 4.5)
+			local pond = S.part({ shape = "Cylinder", size = Vector3.new(0.2, 0.1, 0.1), color = cW, transp = 0.4, life = 9, cf = CFrame.new(pc + UP * 0.12) * FLAT })
 			local waved = false
 			local function wave(power)
 				local from = dam + dir * 1

@@ -103,10 +103,12 @@ return function(G, S)
 			end
 			-- piu' magra a ogni abbraccio
 			rec.paper = (rec.paper or 2) - 1
-			local s0 = 1
-			pcall(function()
-				s0 = model:GetScale()
+			local okS, s0 = pcall(function()
+				return model:GetScale()
 			end)
+			if not (okS and type(s0) == "number") then
+				s0 = 1
+			end
 			S.grow(model, s0, s0 * 0.78, 0.4)
 			G.after(0.5, function()
 				if model.Parent then

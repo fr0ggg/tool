@@ -33,8 +33,8 @@ return function(G, S)
 		custom = function(rec, spot, dir)
 			local u = S.owner(rec)
 			local item = rec.item
-			rec.life = 3.4
-			rec.expires = G.now() + 3.4
+			rec.life = 2.8
+			rec.expires = G.now() + 2.8
 			if not (u and u.alive and u.root) then
 				return
 			end
@@ -60,41 +60,31 @@ return function(G, S)
 			S.say(u.model, "CI VEDIAMO DI LA'!", c2, 0.9)
 			S.show("glitch", u, { c = c, dur = 0.8 })
 			S.seq({
-				-- l'uscita: davanti al nemico, scelta dopo un attimo e segnata
+				-- l'uscita si apre sotto il nemico (scelta dopo un attimo e bloccata) e comincia a risucchiare
 				{ 0.25, function()
 					if not (S.alive(rec) and u.alive) then
 						return
 					end
 					local e = S.enemy(u, 60)
-					local exit = e and S.ground(G.pos(e) + G.flatDir(G.pos(e), start) * 4) or S.ground(start + dir * 35)
+					local exit = e and S.ground(G.pos(e)) or S.ground(start + dir * 35)
 					b = hole(exit, c)
-					S.warn(exit, 8, 1.45, c)
+					S.warn(exit, 8, 0.8, c)
+					S.warn(exit, 3.5, 0.8, c2)
 					S.fx("line", { from = start + UP * 0.3, to = exit + UP * 0.3, c = c2, w = 0.3 })
-				end },
-				-- sprofondi e risbuchi
-				{ 0.9, function()
-					if not (b and S.alive(rec) and u.alive and u.root) then
-						return
-					end
-					S.fx("blink", { c = c, from = G.pos(u), to = b.pos + UP * 3 })
-					u.root.CFrame = CFrame.lookAt(b.pos + UP * 3.5, b.pos + UP * 3.5 + G.flatDir(start, b.pos))
-					S.flash(b.pos + UP * 2, c2, 6)
-					S.fx("vortex", { pos = b.pos, r = 8, c = c, time = 0.9 })
-					S.warn(b.pos, 3.5, 0.8, c)
-					-- risucchio verso il centro dell'uscita
-					S.anim(0.8, function(x, dt)
-						local list = S.targets(u.team, b.pos, 9)
+					S.fx("vortex", { pos = exit, r = 8, c = c, time = 0.8 })
+					S.anim(0.75, function(x, dt)
+						local list = S.targets(u.team, exit, 9)
 						for i = 1, #list do
 							local o = list[i].u
-							local d = Vector3.new(b.pos.X - G.pos(o).X, 0, b.pos.Z - G.pos(o).Z)
+							local d = Vector3.new(exit.X - G.pos(o).X, 0, exit.Z - G.pos(o).Z)
 							if d.Magnitude > 0.6 then
-								G.pull(o, d.Unit * math.min(d.Magnitude, 12 * (dt or 0.03)) + d.Unit:Cross(UP) * 4 * (dt or 0.03))
+								G.pull(o, d.Unit * math.min(d.Magnitude, 10 * (dt or 0.03)) + d.Unit:Cross(UP) * 4 * (dt or 0.03))
 							end
 						end
 					end)
 				end },
-				-- SLURP: chi e' al centro torna indietro dal primo buco
-				{ 1.7, function()
+				-- SLURP: scambio di posto. Chi e' al centro fa il viaggio al contrario, tu sbuchi dall'uscita
+				{ 1.05, function()
 					if not (b and S.alive(rec) and u.alive) then
 						return
 					end
@@ -116,9 +106,16 @@ return function(G, S)
 							S.fx("poof", { pos = start + UP, r = 3, c = c })
 						end
 					end
+					if u.root then
+						local out = S.ground(b.pos + G.flatDir(start, b.pos) * 2)
+						S.fx("blink", { c = c, from = G.pos(u), to = out + UP * 3 })
+						u.root.CFrame = CFrame.lookAt(out + UP * 3.5, out + UP * 3.5 + G.flatDir(b.pos, start))
+						S.flash(out + UP * 2, c2, 6)
+						S.say(u.model, "SCAMBIO!", c2, 0.8)
+					end
 				end },
 				-- i buchi si richiudono
-				{ 2.4, function()
+				{ 1.8, function()
 					S.anim(0.6, function(x)
 						size = 1 - x
 					end)

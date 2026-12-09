@@ -1,4 +1,4 @@
--- SQUALO MARTELLO (stella E, arma): le martellate normali restano. Al 3o colpo (e poi ogni 3) alzi lo
+-- SQUALO MARTELLO (stella E, arma): le martellate normali restano. Al 2o colpo (e poi ogni 3) alzi lo
 -- squalo sopra la testa ("SU... E GIU'!"): davanti a te si segna la corsia con quattro cerchi blu.
 -- La testa a T affonda nel terreno ("TUNF!", piccolo cratere) e dal punto d'impatto si alza un'onda
 -- d'acqua che corre in avanti con una pinna di squalo sulla cresta: chi la incontra viene travolto
@@ -81,7 +81,7 @@ return function(G, S)
 	return {
 		route = "weapon",
 		replaceUse = function(ps, item, w)
-			if not w or (w.n or 1) % 3 ~= 0 then
+			if not w or (w.n or 1) % 3 ~= 2 then
 				return false
 			end
 			return slam(ps, item, w)

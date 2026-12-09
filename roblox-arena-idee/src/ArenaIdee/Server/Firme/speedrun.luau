@@ -16,7 +16,7 @@ return function(G, S)
 		local k = S.mul(item)
 		local bag = { item = item }
 		local c = G.fxColor(item.fx, item.colors[1] or YEL)
-		local DUR = 2.8
+		local DUR = 2
 		-- il cronometro sopra la testa: quadrante, bordo, lancetta e pulsante
 		local face = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 3, 3), color = WHITE, life = DUR + 0.4 })
 		local rim = S.part({ shape = "Cylinder", size = Vector3.new(0.25, 3.5, 3.5), color = c, neon = true, life = DUR + 0.4 })
@@ -72,7 +72,7 @@ return function(G, S)
 					pads[i] = { a = a, b = b, pos = p }
 				end
 			end },
-			{ 1.2, function()
+			{ 0.5, function()
 				if not (u.alive and u.root) then
 					return
 				end
@@ -80,13 +80,13 @@ return function(G, S)
 				finish = foe and S.ground(G.pos(foe)) or S.ground(G.pos(u) + dir * 14)
 				local side = Vector3.new(-dir.Z, 0, dir.X)
 				for i = 1, 4 do
-					S.part({ size = Vector3.new(1.6, 0.12, 1.2), color = (i % 2 == 0) and BLACK or WHITE, life = 1.8,
+					S.part({ size = Vector3.new(1.6, 0.12, 1.2), color = (i % 2 == 0) and BLACK or WHITE, life = 1.2,
 						cf = S.face(finish + side * (i - 2.5) * 1.6 + UP * 0.08, dir) })
 				end
-				S.warn(finish, 7, 1.4, c)
+				S.warn(finish, 7, 1, c)
 				S.say(finish + UP * 3, "TRAGUARDO", WHITE, 1)
 			end },
-			{ 2.6, function()
+			{ 1.5, function()
 				if not (finish and u.alive) then
 					return
 				end

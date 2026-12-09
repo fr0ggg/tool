@@ -46,6 +46,7 @@ return function(G, S)
 				local p = S.ground(G.pos(u))
 				S.fx("cloud", { c = c, pos = p + UP * 2, r = R, time = 0.9 })
 				S.show("ring", p, { c = c, r = R, n = 2 })
+				local raw = G.targets(u.team, p, 40); print("DBG puff", i, R, #raw, raw[1] and raw[1].d, raw[1] and G.pos(raw[1].u).Y, p.Y)
 				local _, list = S.hit(u, p, R, 4 * k, { knock = 35, fx = item.fx, bag = bag })
 				for j = 1, #list do
 					local o = list[j].u

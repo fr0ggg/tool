@@ -16,7 +16,7 @@ return function(G, S)
 		local bag = { item = item }
 		local c = item.colors[1] or WHITE
 		local c2 = G.fxColor(item.fx, item.colors[2] or SKY)
-		local DUR = 2.2
+		local DUR = 1.6
 		local R = 2.6 * math.clamp(item.size or 1, 0.8, 1.3)
 		local ball = S.part({ shape = "Ball", size = Vector3.new(R * 2, R * 1.8, R * 2), color = c, mat = "Fabric", life = DUR + 1 })
 		local stripe = S.part({ shape = "Cylinder", size = Vector3.new(0.5, R * 1.9, R * 1.9), color = c2, mat = "Fabric", life = DUR + 1 })
@@ -43,7 +43,7 @@ return function(G, S)
 		end, DUR + 0.2)
 		local dir, front
 		S.seq({
-			{ 1.4, function()
+			{ 0.8, function()
 				if not (u.alive and u.root) then
 					return
 				end

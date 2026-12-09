@@ -76,6 +76,7 @@ return function(G, S)
 				if not e then
 					return true
 				end
+				print("KICKDBG", G.now()-t0)
 				st.kicks = st.kicks + 1
 				st.nextKick = G.now() + 0.6
 				st.flying = true
@@ -100,6 +101,7 @@ return function(G, S)
 					return
 				end
 				local p = st.pos
+				local ee = S.enemy(u, 80) print("BOOMDBG", ee and (G.pos(ee)-p).Magnitude, (G.pos(u)-p).Magnitude)
 				S.remove(clock)
 				for i = 1, 3 do
 					S.remove(sticks[i])

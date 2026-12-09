@@ -20,13 +20,13 @@ return function(G, S)
 		local bag = { item = item }
 		local c = G.fxColor(item.fx, item.colors[1] or BROWN)
 		local R = 2.2 * math.clamp(item.size or 1, 0.8, 1.4)
-		local ball = S.part({ shape = "Ball", size = Vector3.new(R * 2, R * 2, R * 2), color = c, mat = "Fabric", life = 3.4 })
+		local ball = S.part({ shape = "Ball", size = Vector3.new(R * 2, R * 2, R * 2), color = c, mat = "Fabric", life = 2.8 })
 		local spikes, len = {}, {}
 		for i = 1, #DIRS do
-			spikes[i] = S.part({ shape = "Cylinder", size = Vector3.new(0.2, 0.35, 0.35), color = CREAM, life = 3.4 })
+			spikes[i] = S.part({ shape = "Cylinder", size = Vector3.new(0.2, 0.35, 0.35), color = CREAM, life = 2.8 })
 			len[i] = 0.2
 			-- si drizzano uno alla volta
-			G.after(0.1 * i, function()
+			G.after(0.08 * i, function()
 				if spikes[i].Parent then
 					len[i] = 1.8
 					S.fx("pop", { pos = spikes[i].Position, r = 0.6, c = CREAM })
@@ -38,7 +38,7 @@ return function(G, S)
 		local hitAt = {}
 		local flying = {}
 		S.loop(function(dt, t)
-			if not (u.alive and u.root and ball.Parent) or t > 3.2 then
+			if not (u.alive and u.root and ball.Parent) or t > 2.6 then
 				S.remove(ball)
 				for i = 1, #spikes do
 					if not flying[i] then
@@ -60,7 +60,7 @@ return function(G, S)
 				end
 			end
 			-- aculei dritti: chi ti tocca rimbalza via
-			if t > 0.9 and t < 2.4 then
+			if t > 0.7 and t < 1.9 then
 				local list = S.targets(u.team, p, R + 2)
 				for i = 1, #list do
 					local e = list[i].u
@@ -72,11 +72,11 @@ return function(G, S)
 				end
 			end
 			return true
-		end, 3.4)
+		end, 2.8)
 		-- srotolamento: tre aculei volano sui nemici attorno
 		local spots = {}
 		S.seq({
-			{ 2.2, function()
+			{ 1.2, function()
 				if not (u.alive and u.root) then
 					return
 				end
@@ -89,7 +89,7 @@ return function(G, S)
 				end
 				S.say(u.model, "SROTOLATO!", CREAM, 0.8)
 			end },
-			{ 2.4, function()
+			{ 1.4, function()
 				for i = 1, 3 do
 					local s = spikes[i]
 					if spots[i] and s and s.Parent then

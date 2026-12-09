@@ -16,7 +16,7 @@ return function(G, S)
 		local k = S.mul(item)
 		local bag = { item = item }
 		local c = G.fxColor(item.fx, item.colors[2] or VIOLET)
-		local r = ((item.p and item.p.radius) or 12) * math.max(1, math.sqrt(item.size or 1))
+		local r = ((item.p and item.p.radius) or 12) * 1.3 * math.max(1, math.sqrt(item.size or 1))
 		local dir = S.dir(u, ps.aim)
 		-- le luci si abbassano
 		S.show("smoke", u, { c = DARK, n = 10 })
