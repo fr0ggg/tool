@@ -73,18 +73,22 @@ return function(G, S)
 				end)
 			end
 		end, "cristallo volo")
-		G.after(0.65, function()
+		G.after(0.55, function()
+			halves[1].shake = 1
+			halves[2].shake = 1
+		end, "cristallo brivido")
+		G.after(0.9, function()
 			if not S.alive(rec) then
 				return
 			end
-			G.report("DBG", "lock " .. tostring(G.pos(target)) .. tostring(target.alive))
+			-- mira bloccata qui: da ora il cerchio resta fermo
 			P = S.ground(target.alive and G.pos(target) or P)
-			S.warn(P, 3.6, 0.85, c)
+			S.warn(P, 4, 0.6, c)
 			for i = 1, 2 do
 				local h = halves[i]
 				local from = h.pos
 				local to = P + side * (6 * h.sg) + UP * 2.5
-				S.anim(0.2, function(a)
+				S.anim(0.15, function(a)
 					h.pos = from:Lerp(to, a)
 				end)
 			end
@@ -94,7 +98,7 @@ return function(G, S)
 			S.show("glyphs", P + UP * 4, { tx = "!", c = c, n = 3 })
 		end, "cristallo trema")
 		-- DIIIN!
-		G.after(1.4, function()
+		G.after(1.38, function()
 			if not (S.alive(rec) and u.alive) then
 				return
 			end
@@ -117,8 +121,7 @@ return function(G, S)
 				S.show("ring", P + UP * 2.5, { c = c, r = 7, n = 4 })
 				S.show("glyphs", P + UP * 5, { tx = "~", c = c2, n = 5 })
 				S.flash(P + UP * 2.5, c, 6)
-				G.report("DBG", "hit " .. tostring(P) .. " " .. tostring(G.pos(target)))
-				local _, list = S.hit(u, P, 3.6, 10 * k, { knock = 6, up = 8, stun = 0.9, fx = item.fx, bag = rec })
+				local _, list = S.hit(u, P, 4, 10 * k, { knock = 6, up = 8, stun = 0.9, fx = item.fx, bag = rec })
 				for i = 1, #list do
 					S.show("glyphs", list[i].u, { tx = "@", c = c, n = 3 })
 				end
