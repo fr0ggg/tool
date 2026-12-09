@@ -1,8 +1,8 @@
--- TASTO INVIO (stella O, strike): il tastone che cade sul nemico resta. In piu' sopra di lui compare il
--- vero tasto INVIO gigante, quello a forma di L, e qualcuno che ha fretta comincia a pigiarlo sempre piu'
--- forte e veloce: "INVIO.", "INVIO..", "INVIOOO!!!" (ogni pigiata ha il suo cerchio). All'ultima il tasto
--- resta giu' incastrato, trema ("SI E' INCASTRATO!") e poi salta via come un tappo: "PLOP!", lanciando
--- in aria il nemico tra una pioggia di letterine.
+-- TASTO INVIO (stella O, strike): il tastone che cade sul nemico resta. In piu' dietro di lui atterra il
+-- tasto INVIO gigante, quello a forma di L, messo in piedi: sembra proprio una GAMBA con lo scarpone! Prima
+-- un colpetto, "PALLEGGIO!", che lo fa saltellare. Poi la gamba-tasto si carica all'indietro ("CARICA...",
+-- il cerchio avvisa) e tira il "CALCIO D'INVIO!": il nemico parte lontano come un pallone. Il tasto fa
+-- l'inchino e sparisce: "PALLA AL CENTRO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local CAP = Color3.fromRGB(225, 225, 230)
@@ -10,8 +10,8 @@ return function(G, S)
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
-			rec.life = 3.8
-			rec.expires = G.now() + 3.8
+			rec.life = 3.6
+			rec.expires = G.now() + 3.6
 			local u = S.owner(rec)
 			if not (u and u.alive and u.root) then
 				return
@@ -32,80 +32,81 @@ return function(G, S)
 				if d.Magnitude < 0.1 then
 					d = dir or Vector3.new(0, 0, -1)
 				end
-				local T = 3.4
-				-- la L: un pezzo alto e stretto e un piede largo in basso
-				local tall = S.part({ size = Vector3.new(3.4, 1.6, 6.4), color = cK, life = T })
-				local foot = S.part({ size = Vector3.new(6.6, 1.6, 3.2), color = cK, life = T })
-				local arrow = S.part({ size = Vector3.new(0.5, 0.3, 2.6), color = cT, life = T })
-				local st = { h = 14, shake = 0, spin = 0, done = false }
-				S.loop(function(dt, t)
-					if st.done or not (tall.Parent and S.alive(rec)) then
+				local T = 3.2
+				-- la L in piedi: gamba alta e piede che punta verso il nemico
+				local leg = S.part({ size = Vector3.new(2.6, 7, 2.6), color = cK, life = T })
+				local foot = S.part({ size = Vector3.new(2.6, 2, 4.6), color = cK, life = T })
+				local arrow = S.part({ size = Vector3.new(0.3, 0.5, 2.4), color = cT, life = T })
+				local H = P - d * 1.2 + UP * 8.6
+				local st = { ang = 0, drop = 20, bow = 0, done = false }
+				S.loop(function()
+					if st.done or not (leg.Parent and S.alive(rec)) then
 						return false
 					end
-					local jig = Vector3.new(math.sin(t * 60), 0, math.cos(t * 55)) * st.shake
-					local base = S.face(P + UP * st.h + jig, d) * CFrame.Angles(st.spin, 0, st.spin * 0.5)
-					tall.CFrame = base * CFrame.new(1.6, 0, -1.6)
-					foot.CFrame = base * CFrame.new(0, 0, 1.6)
-					arrow.CFrame = base * CFrame.new(0, 0.95, 1.6) * CFrame.Angles(0, math.pi / 2, 0)
+					local hip = S.face(H + UP * st.drop, d) * CFrame.Angles(st.ang, 0, 0) * CFrame.Angles(0, 0, st.bow)
+					leg.CFrame = hip * CFrame.new(0, -3.5, 0)
+					foot.CFrame = hip * CFrame.new(0, -7, -1)
+					arrow.CFrame = hip * CFrame.new(1.35, -3.5, 0) * CFrame.Angles(0, math.pi / 2, 0)
 					return true
 				end, T)
 				S.anim(0.3, function(a)
-					st.h = 14 - 8 * S.ease.out(a)
+					st.drop = 20 * (1 - a * a)
+				end, function()
+					S.fx("thud", { pos = P - d * 1.2, r = 3 })
 				end)
-				S.say(P + UP * 9, "INVIO.", cK, 0.6)
-				local presses = { { 0.7, 0.6, "INVIO.", 3, 0.9 }, { 1.25, 0.55, "INVIO..", 3, 1.1 }, { 1.8, 0.55, "INVIOOO!!!", 4, 1.4 } }
-				for i = 1, #presses do
-					local pr = presses[i]
-					S.seq({
-						{ pr[1] - pr[2], function()
-							if S.alive(rec) then
-								S.warn(P, 4, pr[2], c)
-							end
-						end },
-						{ pr[1], function()
-							if not (S.alive(rec) and u.alive) then
-								return
-							end
-							S.anim(0.08, function(a)
-								st.h = 6 - 5 * a
-							end, function()
-								if i < #presses then
-									S.anim(0.25, function(a)
-										st.h = 1 + 5 * S.ease.out(a)
-									end)
-								end
-							end)
-							S.show("label", P + UP * (6 + i), { tx = pr[3], c = cK, size = pr[5] })
-							S.fx("thud", { pos = P, r = 4 })
-							S.hit(u, P, 4, pr[4] * k, { knock = 4, fx = item.fx, bag = rec })
-						end },
-					})
-				end
+				S.say(H + UP * 2, "PALLEGGIO?", cK, 0.6)
+				S.warn(P, 3.5, 0.65, c)
+				-- colpetto: palleggio
 				S.seq({
-					{ 2.0, function()
-						if not S.alive(rec) then
-							return
-						end
-						st.shake = 0.25
-						S.say(P + UP * 5, "SI E' INCASTRATO!", cK, 0.7)
-						S.warn(P, 4.5, 0.65, c)
-					end },
-					{ 2.65, function()
+					{ 0.65, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						st.shake = 0
-						S.show("label", P + UP * 7, { tx = "PLOP!", c = cK, size = 1.3 })
-						S.show("glyphs", P + UP * 2, { tx = "ABCXYZ", c = cT, n = 12 })
-						S.hit(u, P, 4.5, 6 * k, { knock = 6, up = 22, fx = item.fx, bag = rec })
-						S.anim(0.6, function(a)
-							st.h = 1 + 18 * a - 6 * a * a
-							st.spin = a * 8
+						S.anim(0.1, function(a)
+							st.ang = -0.4 + 0.7 * a
+						end, function()
+							S.anim(0.2, function(a)
+								st.ang = 0.3 * (1 - a)
+							end)
+						end)
+						S.show("label", P + UP * 5, { tx = "PALLEGGIO!", c = cK, size = 0.9 })
+						S.hit(u, P - d * 2.5, 4.5, 3 * k, { knock = 3, up = 12, fx = item.fx, bag = rec })
+					end },
+					{ 0.95, function()
+						if not S.alive(rec) then
+							return
+						end
+						S.warn(P, 4, 0.7, c)
+						S.say(H + UP * 2, "CARICA...", cK, 0.6)
+						S.anim(0.55, function(a)
+							st.ang = -1.3 * S.ease.out(a)
+						end)
+					end },
+					{ 1.65, function()
+						if not (S.alive(rec) and u.alive) then
+							return
+						end
+						S.anim(0.12, function(a)
+							st.ang = -1.3 + 2.4 * a
+						end)
+						S.show("label", P + UP * 6, { tx = "CALCIO D'INVIO!", c = cK, size = 1.3 })
+						S.fx("blast", { c = c, pos = P + UP, r = 3 })
+						S.shake(P, 0.6)
+						S.hit(u, P - d * 2.5, 4.8, 8 * k, { knock = 42, up = 14, fx = item.fx, bag = rec })
+					end },
+					{ 2.1, function()
+						if not S.alive(rec) then
+							return
+						end
+						S.say(H + UP * 2, "PALLA AL CENTRO!", cK, 0.6)
+						S.anim(0.4, function(a)
+							st.ang = 1.1 * (1 - a)
+							st.bow = 0.5 * math.sin(a * math.pi)
 						end, function()
 							st.done = true
-							S.fade(tall, 0.2)
-							S.fade(foot, 0.2)
-							S.fade(arrow, 0.2)
+							S.fade(leg, 0.3)
+							S.fade(foot, 0.3)
+							S.fade(arrow, 0.3)
 						end)
 					end },
 				})

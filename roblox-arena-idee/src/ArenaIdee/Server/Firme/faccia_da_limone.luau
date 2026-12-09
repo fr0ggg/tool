@@ -137,7 +137,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			G.after(0.2, function()
+			G.after(0.1, function()
 				sour(ps, item)
 			end, "faccia_da_limone")
 		end,

@@ -46,7 +46,7 @@ return function(G, S)
 		S.say(u.model, "OPS! UNA CIGLIA!", cP, 0.7)
 		-- scende piano sul dito
 		local p0 = st.pos
-		S.anim(0.5, function(a)
+		S.anim(0.4, function(a)
 			if u.alive and u.root then
 				local hand = (u.root.CFrame * CFrame.new(1.2, 0.6, -1.6)).Position
 				st.pos = p0:Lerp(hand, S.ease.inOut(a)) + Vector3.new(math.sin(a * 9) * 0.3, 0, 0)
@@ -55,14 +55,14 @@ return function(G, S)
 		end)
 		local e, P
 		S.seq({
-			{ 0.55, function()
+			{ 0.45, function()
 				if not u.alive then
 					return
 				end
 				S.say(u.model, "ESPRIMI UN DESIDERIO!", cP, 0.8)
 				S.show("sparkle", st.pos, { c = STAR, n = 6 })
 			end },
-			{ 0.8, function()
+			{ 0.65, function()
 				if not u.alive then
 					return
 				end
@@ -70,7 +70,7 @@ return function(G, S)
 				S.show("label", G.pos(u) + UP * 5, { tx = "FFFU!", c = cP, size = 0.9 })
 				-- vola come una piuma, a zig zag, dietro al nemico
 				local from = st.pos
-				S.anim(0.7, function(a)
+				S.anim(0.6, function(a)
 					local goal = ((e and e.alive) and G.pos(e) or S.front(u, 14)) + UP * 9
 					local fd = G.flatDir(from, goal)
 					local side = Vector3.new(-fd.Z, 0, fd.X)
@@ -80,16 +80,16 @@ return function(G, S)
 					st.scale = 1 + a * 1.2
 				end)
 			end },
-			{ 1.1, function()
+			{ 0.95, function()
 				S.show("sparkle", st.pos, { c = cP, n = 8 })
 			end },
-			{ 1.5, function()
+			{ 1.25, function()
 				if not u.alive then
 					return
 				end
 				-- sopra il nemico: diventa una stella cadente (il cerchio resta fermo)
 				P = S.ground((e and e.alive) and G.pos(e) or (st.pos - UP * 9))
-				S.warn(P, 4.5, 0.75, c)
+				S.warn(P, 4.5, 0.7, c)
 				star.Transparency = 0
 				S.anim(0.25, function(a)
 					star.Size = Vector3.new(1, 1, 1) * (0.2 + 2.6 * a)
@@ -101,16 +101,16 @@ return function(G, S)
 				end)
 				S.say(P + UP * 11, "DESIDERIO!", STAR, 0.5)
 			end },
-			{ 1.75, function()
+			{ 1.5, function()
 				if not P then
 					return
 				end
 				local from = st.pos
-				S.anim(0.5, function(a)
+				S.anim(0.45, function(a)
 					st.pos = from:Lerp(P + UP * 1, a * a)
 				end)
 			end },
-			{ 2.25, function()
+			{ 1.95, function()
 				if not (u.alive and P) then
 					return
 				end
@@ -134,7 +134,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			G.after(0.2, function()
+			G.after(0.05, function()
 				wish(ps, item)
 			end, "ciglia")
 		end,
