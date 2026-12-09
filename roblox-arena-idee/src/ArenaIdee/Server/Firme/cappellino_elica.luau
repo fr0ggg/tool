@@ -72,11 +72,11 @@ return function(G, S)
 				S.hit(u, P, 3.4, 4 * k, { knock = 0, up = 34, fx = item.fx, bag = bag })
 				S.status(e, "lift", 1.4)
 				S.say(bladeA, "FRRRRR!", c2, 1)
-				S.anim(0.8, function(a)
+				S.anim(0.55, function(a)
 					st.rate = 4 + 40 * a
 				end)
 			end },
-			{ 1.6, function()
+			{ 1.25, function()
 				S.say(bladeA, "PUT... PUT...", Color3.fromRGB(240, 240, 240), 0.6)
 				S.show("smoke", st.pos + UP * 2, { c = Color3.fromRGB(200, 200, 200), n = 4 })
 				S.anim(0.5, function(a)
@@ -84,7 +84,7 @@ return function(G, S)
 				end)
 				S.warn(P, 3.8, 0.9, c)
 			end },
-			{ 2.1, function()
+			{ 1.6, function()
 				S.show("label", st.pos + UP * 4, { tx = "PUF!", c = c2, size = 1 })
 				local f0 = st.pos + UP * 2
 				st.free = f0
@@ -93,14 +93,14 @@ return function(G, S)
 					st.free = f0 + UP * 12 * a + Vector3.new(math.sin(a * 9) * 3, 0, a * 6)
 				end)
 			end },
-			{ 2.5, function()
+			{ 1.85, function()
 				st.on = false
 				local p0 = st.pos
-				S.anim(0.3, function(a)
+				S.anim(0.28, function(a)
 					st.pos = p0:Lerp(P + UP * 3, a * a)
 				end)
 			end },
-			{ 2.8, function()
+			{ 2.15, function()
 				if not u.alive then
 					return
 				end
@@ -108,7 +108,7 @@ return function(G, S)
 				S.fx("thud", { pos = P, r = 3.8 })
 				S.hit(u, P, 3.8, 8 * k, { knock = 10, stun = 0.8, fx = item.fx, bag = bag })
 			end },
-			{ 3.2, function()
+			{ 2.7, function()
 				for i = 1, 4 do
 					S.fade(slices[i], 0.5)
 				end
