@@ -41,9 +41,9 @@ return function(G, S)
 					local sgn = (i == 1) and -1 or 1
 					local tree = S.prop("tree", (i == 1) and "oak" or "pine", { Color3.fromRGB(110, 75, 45), c2 }, 5)
 					S.remove(tree, 4.8)
-					S.place(tree, S.face(S.ground(center + side * sgn * 12), -side * sgn))
+					S.place(tree, S.face(S.ground(center + side * sgn * 18), -side * sgn))
 					local w = S.legs(tree, { n = 2, len = 1.8, color = Color3.fromRGB(110, 75, 45) })
-					w:go(center + side * sgn * (R + 2), 6)
+					w:go(center + side * sgn * (R + 2), 5)
 					walkers[i] = w
 				end
 				-- la mucca che vola
