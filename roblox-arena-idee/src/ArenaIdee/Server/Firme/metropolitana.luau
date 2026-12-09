@@ -24,7 +24,7 @@ return function(G, S)
 		local gap = 4.5
 		local rise = 0
 		S.seq({
-			{ 0.2, function()
+			{ 0.4, function()
 				if not u.alive then
 					return
 				end
@@ -64,7 +64,7 @@ return function(G, S)
 				S.show("label", P + UP * 8, { tx = "DIN DON!", c = AMBER, size = 0.8 })
 				S.say(P + UP * 9.5, "PORTE IN CHIUSURA", c, 0.9)
 			end },
-			{ 1.2, function()
+			{ 1.4, function()
 				if not (u.alive and P) then
 					return
 				end
@@ -72,7 +72,7 @@ return function(G, S)
 					gap = 4.5 * (1 - a) + 0.05
 				end)
 			end },
-			{ 1.32, function()
+			{ 1.52, function()
 				if not (u.alive and P) then
 					return
 				end
@@ -86,10 +86,10 @@ return function(G, S)
 				S.warn(P + d * 2.5, 3.5, 0.65, c)
 				S.show("label", P + d * 2.5 + UP * 4, { tx = "ALLONTANARSI!", c = AMBER, size = 0.6 })
 			end },
-			{ 1.6, function()
+			{ 1.8, function()
 				gap = 4.5
 			end },
-			{ 1.97, function()
+			{ 2.17, function()
 				if not (u.alive and P) then
 					return
 				end
@@ -112,7 +112,7 @@ return function(G, S)
 					prev = p
 				end)
 			end },
-			{ 2.3, function()
+			{ 2.5, function()
 				for i = 1, #doors do
 					S.fade(doors[i], 0.3)
 					S.fade(lamps[i], 0.3)

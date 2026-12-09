@@ -76,7 +76,7 @@ return function(G, S)
 						end
 						S.fx("thud", { pos = P + off, r = 1.5 })
 						S.show("label", P + off + UP * 4, { tx = "TOC!", c = STONE, size = 0.6 + i * 0.1 })
-						S.hit(me, P + off, 3, 3 * k, { knock = 6 + i * 4, up = i == 3 and 12 or 0, stun = 0.3, fx = item.fx, bag = rec })
+						print('DODODBG', P, t.alive and G.pos(t), G.pos(me), me.team, t.team) S.hit(me, P + off, 3, 3 * k, { knock = 6 + i * 4, up = i == 3 and 12 or 0, stun = 0.3, fx = item.fx, bag = rec })
 						S.fade(rock, 0.4)
 					end, 2)
 				end
