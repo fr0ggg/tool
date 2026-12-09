@@ -70,6 +70,7 @@ return function(G, S)
 				local function drop(i, at, time, dmg, r, opts)
 					G.after(at, function()
 						if not (S.alive(rec) and u.alive) then
+							print('DBG dead', i, S.alive(rec), u.alive)
 							return
 						end
 						local sr = stars[i]
@@ -87,6 +88,7 @@ return function(G, S)
 							opts.bag = rec
 							opts.fx = item.fx
 							local _, list = S.hit(u, to, r, dmg, opts)
+							print('DBG notte', i, #list, dmg, rec.sceneDmg, e and (G.pos(e) - to).Magnitude)
 							if i == 5 then
 								S.show("label", P + UP * 6, { tx = "SCOLLATA!", c = cG, size = 1.4 })
 								for j = 1, #list do

@@ -10,7 +10,7 @@ return function(G, S)
 	local RED = Color3.fromRGB(230, 40, 40)
 	local WHITE = Color3.fromRGB(245, 245, 245)
 
-	local function wait(ps, item)
+	local function attesa(ps, item)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
@@ -91,7 +91,7 @@ return function(G, S)
 			end
 			S.say(P + UP * 13, "VOLO CANCELLATO!", cR, 0.9)
 			S.warn(P, 4.5, 0.85, Color3.fromRGB(255, 60, 50))
-			S.show("tint", P + UP * 10, { c = cR, dur = 0.8 })
+			S.show("glyphs", P + UP * 10, { tx = "!", c = cR, mode = "burst", n = 4 })
 		end, "ritardo cancellato")
 		G.after(2.4, function()
 			if not u.alive then
@@ -122,7 +122,7 @@ return function(G, S)
 				return
 			end
 			G.after(0.15, function()
-				wait(ps, item)
+				attesa(ps, item)
 			end, "volo_in_ritardo")
 		end,
 	}

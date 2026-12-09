@@ -94,7 +94,7 @@ return function(G, S)
 							S.fx("pop", { c = BUBBLE, pos = P + UP * 2, r = 1.5 })
 							S.remove(b)
 							if S.alive(rec) and u.alive then
-								S.hit(u, P, 3, 2 * k, { knock = 3, fx = item.fx, bag = rec })
+								print("BCbub", S.hit(u, P, 3, 2 * k, { knock = 3, fx = item.fx, bag = rec }), k, rec.sceneDmg)
 							end
 						end)
 					end, "barriera_corallina")
@@ -114,7 +114,7 @@ return function(G, S)
 						S.fx("geyser", { c = BUBBLE, pos = P, r = 3 })
 						S.show("label", P + UP * 11, { tx = "TUUUUUM!", c = cols[2], size = 1.4 })
 						S.show("props", P + UP * 8, { mode = "ball", c = BUBBLE, n = 10, size = 0.4 })
-						S.hit(u, P, 4, 8 * k, { knock = 6, up = 50, fx = item.fx, bag = rec })
+						print("BCbig", S.hit(u, P, 4, 8 * k, { knock = 6, up = 50, fx = item.fx, bag = rec }), rec.sceneDmg)
 					end },
 					{ 2.8, function()
 						S.anim(0.5, function(a)

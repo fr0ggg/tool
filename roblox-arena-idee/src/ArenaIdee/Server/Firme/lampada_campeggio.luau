@@ -82,7 +82,7 @@ return function(G, S)
 					end, "lampada pompa")
 				end
 				S.seq({
-					{ 1.0, function()
+					{ 0.85, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end

@@ -24,7 +24,7 @@ return function(G, S)
 		local cN = item.colors[2] or NIGHT
 		local c = G.fxColor(item.fx, cS)
 		local P = S.ground(G.pos(e))
-		local L = 3.2
+		local L = 2.6
 		local quilt = S.part({ size = Vector3.new(6, 0.4, 6), color = cN, mat = "Fabric", life = L })
 		local puff = S.part({ shape = "Ball", size = Vector3.new(5, 2, 5), color = cN, mat = "Fabric", transp = 1, life = L })
 		local stars = {}
@@ -56,8 +56,8 @@ return function(G, S)
 		end, L)
 		S.say(u.model, "FAI LA NANNA...", cS, 0.8)
 		S.show("glyphs", P + UP * 8, { tx = "♪", c = cS, n = 6, mode = "rain" })
-		S.warn(P, 4, 0.8, c)
-		S.anim(0.8, function(a)
+		S.warn(P, 4, 0.6, c)
+		S.anim(0.6, function(a)
 			st.y = 14 * (1 - S.ease.out(a))
 		end, function()
 			st.y = 0
@@ -71,12 +71,12 @@ return function(G, S)
 			end)
 		end)
 		S.seq({
-			{ 1.3, function()
+			{ 0.95, function()
 				st.breath = 0.6
 				S.show("label", P + UP * 6, { tx = "RONF...", c = cS, size = 0.8 })
 				S.show("glyphs", P + UP * 4, { tx = "Z", c = cS, n = 4, mode = "rise" })
 			end },
-			{ 1.7, function()
+			{ 1.2, function()
 				st.breath = 1.1
 				S.show("label", P + UP * 7, { tx = "RONF... RONF...", c = cS, size = 0.9 })
 				if u.alive then
@@ -84,16 +84,16 @@ return function(G, S)
 					if e.alive then
 						P = S.ground(G.pos(e))
 					end
-					S.warn(P, 4.5, 0.8, c)
+					S.warn(P, 4.5, 0.7, c)
 				end
 			end },
-			{ 2.2, function()
+			{ 1.6, function()
 				st.breath = 0
 				S.anim(0.3, function(a)
 					st.big = 2.5 * a
 				end)
 			end },
-			{ 2.5, function()
+			{ 1.9, function()
 				if not u.alive then
 					return
 				end

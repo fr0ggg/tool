@@ -122,8 +122,13 @@ return function(G, S)
 				return
 			end
 			local model = u.model
-			local ext = model:GetExtentsSize()
 			local h = S.height(model)
+			local okE, ext = pcall(function()
+				return model:GetExtentsSize()
+			end)
+			if not (okE and typeof(ext) == "Vector3") then
+				ext = Vector3.new(h * 0.7, h, h * 1.6)
+			end
 			local side = ext.X * 0.5 + 0.1
 			local hatch = S.lid(model, {
 				size = Vector3.new(0.2, math.max(1, h * 0.3), math.max(1.5, ext.Z * 0.3)),
