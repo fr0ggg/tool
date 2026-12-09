@@ -34,52 +34,55 @@ return function(G, S)
 			if not handle.Parent then
 				return false
 			end
-			local base = CFrame.lookAt(st.pos + UP * st.lift, st.pos + UP * st.lift - side)
-			handle.CFrame = CFrame.lookAt(st.pos + UP * (st.lift + 3.4) + d * 3.6, st.pos + UP * st.lift) * CFrame.new(0, 0, -0.5) * CFrame.Angles(0, math.pi / 2, 0)
-			bar.CFrame = base
+			local h = st.pos + UP * st.lift
+			local top = h - d * 3.6 + UP * 3.4
+			handle.CFrame = CFrame.lookAt((h + top) / 2, top) * CFrame.Angles(0, math.pi / 2, 0)
+			bar.CFrame = CFrame.lookAt(h, h + side)
 			for i = 1, 7 do
 				local f = (i - 4) / 3
-				tines[i].CFrame = base * CFrame.new(0, -0.2, f * 2.1) * CFrame.Angles(0, -f * 0.5, 0) * CFrame.new(0, 0, 0) * CFrame.Angles(math.rad(70), 0, 0) * CFrame.new(0, 0, -1.2)
+				local td = (-UP * 0.9 - d * 0.4 + side * f * 0.4).Unit
+				local root = h + side * f * 2.1
+				tines[i].CFrame = CFrame.lookAt(root + td * 1.3, root + td * 2.6)
 			end
 			return true
 		end, 3.2)
-		S.anim(0.3, function(a)
-			st.lift = 3 * (1 - a)
-		end)
 		S.say(P + UP * 7, "GRAT GRAT...", cT, 0.8)
 		-- due passate: ogni passata tira il nemico di qualche passo verso di te
-		local function stroke(t0, from, to)
+		local function stroke(t0, n)
+			local from
 			G.after(t0, function()
 				if not (u.alive and w.item == item) then
 					return
 				end
-				S.warn(from - d * 3.5, 4, 0.55, c)
+				local E = S.ground(e.alive and G.pos(e) or P)
+				from = E + d * 3.5
+				st.pos = from
+				st.lift = 0
+				S.warn(E, 4, 0.55, c)
 			end, "rastrello avviso")
 			G.after(t0 + 0.55, function()
-				if not (u.alive and w.item == item) then
+				if not (u.alive and w.item == item and from) then
 					return
 				end
+				local to = from - d * 4.5
 				S.anim(0.3, function(a)
 					st.pos = from:Lerp(to, S.ease.out(a))
 				end)
 				S.show("label", from + UP * 5, { tx = "GRAT!", c = cT })
 				S.show("props", from, { mode = "wedge", c = LEAVES[1], c2 = LEAVES[3], n = 8, size = 0.5 })
-				S.hit(u, from, 4.8, 3 * k, { knock = 28, fx = item.fx, bag = w })
+				S.hit(u, from, 4.8, 3 * k, { knock = 28 + n * 6, fx = item.fx, bag = w })
 			end, "rastrello passata")
 		end
-		stroke(0.05, P + d * 3.5, P - d * 1)
-		G.after(0.95, function()
-			st.lift = 0
-			st.pos = P + d * 0.5
-		end, "rastrello")
-		stroke(1.0, P + d * 0.5, P - d * 4)
+		stroke(0.3, 1)
+		stroke(1.0, 2)
 		-- il mucchio di foglie e il riccio che dormiva dentro
-		local Q = P - d * 5
+		local Q = P
 		local pile
 		G.after(1.75, function()
 			if not (u.alive and w.item == item) then
 				return
 			end
+			Q = S.ground(e.alive and G.pos(e) or (P - d * 5))
 			S.fade(handle, 0.3)
 			S.fade(bar, 0.3)
 			for i = 1, 7 do
