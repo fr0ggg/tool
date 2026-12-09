@@ -74,7 +74,7 @@ return function(G, S)
 		S.fly(disc, u.root.Position + UP * 1.5, p0, 0.4, 2, function()
 			st.follow = true
 		end, 3)
-		S.warn(S.ground(G.pos(e)), 3, 0.7, c)
+		S.warn(S.ground(G.pos(e)), 3, 1.1, c)
 		local function slap(i)
 			if not (u.alive and e.alive and disc.Parent) then
 				return

@@ -47,7 +47,7 @@ return function(G, S)
 			for i = 1, 2 do
 				local q = doors[i]
 				local hinge = g + side * (1.3 * q.s) + UP * (H * 0.45)
-				q.p.CFrame = S.face(hinge, side * q.s) * CFrame.Angles(0, -q.s * st.open * 1.9 + math.pi / 2, 0) * CFrame.new(-0.65 * q.s, 0, 0)
+				q.p.CFrame = S.face(hinge, d) * CFrame.Angles(0, -q.s * st.open * 1.9, 0) * CFrame.new(-0.65 * q.s, 0, 0)
 			end
 			return true
 		end, 2.9)

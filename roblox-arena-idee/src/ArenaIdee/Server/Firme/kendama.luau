@@ -1,8 +1,8 @@
 -- KENDAMA (stella I, melee): i colpi normali con la pallina sul filo restano. Al primo colpo e poi ogni
 -- terzo spunta da terra, accanto al nemico, una KENDAMA GIGANTE che gioca da sola: la pallina salta dalla
 -- coppa grande alla piccola e torna, "TOC! TOC!". Poi vola altissima sopra il nemico (cerchio per terra),
--- cade dritta sulla sua testa "TOC!" lasciandolo con le stelline, rimbalza e si infilza sulla punta:
--- "CLAC! PERFETTO!".
+-- cade dritta sulla sua testa e ci rimbalza due volte "TOC! TOC!" lasciandolo con le stelline, poi salta
+-- sulla punta e ci si infilza: "CLAC! PERFETTO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WOOD = Color3.fromRGB(205, 165, 110)
@@ -30,7 +30,7 @@ return function(G, S)
 		end
 		local side = Vector3.new(-d.Z, 0, d.X)
 		local K = P + side * 5
-		local L = 3.4
+		local L = 3.8
 		local handle = S.part({ size = Vector3.new(1.2, 6, 1.2), color = wood, mat = "Wood", life = L })
 		local cross = S.part({ shape = "Cylinder", size = Vector3.new(4.4, 1.3, 1.3), color = wood, mat = "Wood", life = L })
 		local big = S.part({ shape = "Cylinder", size = Vector3.new(0.5, 2.6, 2.6), color = wood, mat = "Wood", life = L })
@@ -86,7 +86,7 @@ return function(G, S)
 						P = S.ground(G.pos(e2))
 						HIGH = P + UP * 18
 					end
-					S.warn(P, 3.5, 0.95, c)
+					S.warn(P, 3.5, 1.25, c)
 					hop(bigTop, HIGH, 0.5, 4, nil)
 				end
 			end },
@@ -100,14 +100,25 @@ return function(G, S)
 					end
 					S.show("label", P + UP * 7, { tx = "TOC!", c = red, size = 1.3 })
 					S.fx("pop", { c = red, pos = P + UP * 4, r = 2 })
-					local _, list = S.hit(u, P, 3.5, 9 * k, { knock = 0, stun = 1, fx = item.fx, bag = bag }); local ee = S.enemy(u, 80); warn("[ArenaIdee] DBG", #list, P, ee and G.pos(ee), G.pos(u), bag.sceneDmg)
+					local _, list = S.hit(u, P, 3.5, 7 * k, { knock = 0, stun = 0.6, fx = item.fx, bag = bag })
 					for i = 1, #list do
-						S.show("glyphs", list[i].u, { tx = "★", c = c, n = 5, mode = "orbit", dur = 1.2 })
+						S.show("glyphs", list[i].u, { tx = "★", c = c, n = 5, mode = "orbit", dur = 1.4 })
 					end
-					hop(P + UP * 4.5, spikeTop, 0.5, 6, nil)
+					-- rimbalza una volta sulla testa e ribatte: TOC! TOC!
+					S.anim(0.3, function(a)
+						st.ball = P + UP * (4.5 + 3 * math.sin(a * math.pi))
+						draw()
+					end, function()
+						if not u.alive then
+							return
+						end
+						S.show("label", P + UP * 7.5, { tx = "TOC!", c = red, size = 1 })
+						S.hit(u, P, 3.5, 5 * k, { knock = 0, stun = 0.8, fx = item.fx, bag = bag })
+						hop(P + UP * 4.5, spikeTop, 0.5, 6, nil)
+					end)
 				end)
 			end },
-			{ 2.6, function()
+			{ 2.9, function()
 				if u.alive then
 					S.show("label", K + UP * 12, { tx = "CLAC! PERFETTO!", c = c, size = 1.1 })
 					S.show("confetti", K + UP * 10, { c = red, c2 = c, n = 10 })
