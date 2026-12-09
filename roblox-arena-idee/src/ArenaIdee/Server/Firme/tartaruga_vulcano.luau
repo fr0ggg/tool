@@ -81,7 +81,7 @@ return function(G, S)
 				st.cake = P
 				S.show("label", P + UP * 6, { tx = "PLOF!", c = CHOCO, size = 1.1 })
 				S.fx("thud", { pos = P, r = 3 })
-				S.hit(me, P, 3.5, 4 * k, { knock = 8, stun = 0.3, fx = item.fx, bag = rec })
+				S.hit(me, P, 3.5, 4 * k, { knock = 2, stun = 0.6, fx = item.fx, bag = rec })
 				S.warn(P, 5, 0.7, c)
 			end },
 			{ 1.2, function()

@@ -36,7 +36,7 @@ return function(G, S)
 				local B = Q - d * 6 -- il tubo sta sul bordo vicino, l'acqua cade da Q-d*3 a Q+d*4
 				local st = { x = -3, shake = 0 }
 				local tube = S.part({ shape = "Cylinder", size = Vector3.new(6, 0.6, 0.6), color = cT, life = 3.5 })
-				local foot = S.part({ size = Vector3.new(6.4, 0.4, 1.2), color = Color3.fromRGB(70, 160, 80), life = 3.5, cf = CFrame.lookAt(B + UP * 0.2, B + UP * 0.2 + d) * CFrame.Angles(0, math.pi / 2, 0) })
+				local foot = S.part({ size = Vector3.new(6.4, 0.4, 1.2), color = Color3.fromRGB(70, 160, 80), life = 3.5, cf = CFrame.lookAt(B + UP * 0.2, B + UP * 0.2 + d) })
 				local drops = {}
 				for i = 1, N * 2 do
 					drops[i] = S.part({ shape = "Ball", size = Vector3.new(0.7, 0.7, 0.7), color = c, neon = true, transp = 0.2, life = 3.5 })

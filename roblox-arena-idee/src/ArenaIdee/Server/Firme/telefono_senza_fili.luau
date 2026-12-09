@@ -68,7 +68,13 @@ return function(G, S)
 					S.status(list[i].u, "confuse", 1.5)
 				end
 				send(2, 0.5)
-				S.warn(P, 3.6, 1.0, c)
+			end },
+			{ 1.35, function()
+				-- il bastone mira dove sta il nemico adesso
+				if e.alive then
+					P = S.ground(G.pos(e))
+				end
+				S.warn(P, 3.6, 0.7, c)
 			end },
 			{ 1.5, function()
 				S.say(spots[3] + UP * 1.5, "UN BASTONE!", cY, 0.8)

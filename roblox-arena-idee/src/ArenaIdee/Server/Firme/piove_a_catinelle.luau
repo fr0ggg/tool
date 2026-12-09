@@ -34,7 +34,6 @@ return function(G, S)
 				for i = 1, 4 do
 					local off = Vector3.new(math.cos(i * 1.6) * 2.6, (i % 2) * 0.8, math.sin(i * 1.6) * 2.6)
 					puffs[i] = S.part({ shape = "Ball", size = Vector3.new(1, 1, 1), color = GREY, mat = "SmoothPlastic", life = L, cf = CFrame.new(C + off) })
-					puffs[i].Name = tostring(i)
 				end
 				S.anim(0.35, function(a)
 					for i = 1, 4 do

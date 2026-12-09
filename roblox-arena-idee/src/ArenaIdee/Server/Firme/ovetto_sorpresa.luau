@@ -12,8 +12,8 @@ return function(G, S)
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
-			rec.life = 4.2
-			rec.expires = G.now() + 4.2
+			rec.life = 3.6
+			rec.expires = G.now() + 3.6
 			local u = S.owner(rec)
 			if not (u and u.alive) then
 				return
@@ -24,7 +24,7 @@ return function(G, S)
 			local cTop = item.colors[1] or Color3.fromRGB(250, 250, 250)
 			local cBot = item.colors[2] or Color3.fromRGB(255, 150, 40)
 			local c = G.fxColor(item.fx, cBot)
-			local L = 3.8
+			local L = 3.4
 			local bot = S.part({ shape = "Ball", size = Vector3.new(2.4, 2.4, 2.4) * sz, color = cBot, life = L })
 			local top = S.part({ shape = "Ball", size = Vector3.new(2.3, 2.3, 2.3) * sz, color = cTop, life = L })
 			local body = S.part({ shape = "Ball", size = Vector3.new(1.5, 1.5, 1.5) * sz, color = CHICK, life = L })
@@ -48,7 +48,7 @@ return function(G, S)
 				key.CFrame = ccf * CFrame.new(0, 0.2, 0.9 * sz) * CFrame.Angles(0, 0, st.key)
 				return true
 			end, L)
-			G.after(0.2, function()
+			G.after(0.15, function()
 				if not (S.alive(rec) and u.alive) then
 					return
 				end
@@ -61,7 +61,7 @@ return function(G, S)
 				st.look = d
 				local Q = P - d * 5 + UP * 1.2 * sz
 				local from = st.egg
-				S.anim(0.5, function(a)
+				S.anim(0.45, function(a)
 					st.egg = from:Lerp(Q, a) + UP * 6 * math.sin(a * math.pi)
 				end, function()
 					S.fx("thud", { pos = Q, r = 1.5 })
@@ -81,7 +81,7 @@ return function(G, S)
 					end)
 				end
 				S.seq({
-					{ 0.9, function()
+					{ 0.65, function()
 						st.wob = 0
 						st.lid = 1
 						S.show("label", Q + UP * 3, { tx = "POP!", c = cTop, size = 0.9 })
@@ -91,22 +91,22 @@ return function(G, S)
 						st.chick = Q + UP * 0.6
 						S.say(body, "PIO PIO!", CHICK, 0.5)
 					end },
-					{ 1.2, function()
-						bump(0, 0.6, 3, 1)
+					{ 0.85, function()
+						bump(0, 0.55, 3, 1)
 					end },
-					{ 1.85, function()
-						S.anim(0.25, function(a)
+					{ 1.45, function()
+						S.anim(0.2, function(a)
 							st.chick = (P - d * 1.2):Lerp(Q - d * 0.3, a) + UP * 0.8 * sz
 						end, function()
 							bump(0, 0.55, 3, 2)
 						end)
 					end },
-					{ 2.7, function()
+					{ 2.2, function()
 						st.keySpd = 40
 						S.say(body, "TRRRRR...", KEY, 0.7)
-						S.warn(P, 6 * sz, 0.8, c)
+						S.warn(P, 6 * sz, 0.6, c)
 					end },
-					{ 3.5, function()
+					{ 2.8, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end

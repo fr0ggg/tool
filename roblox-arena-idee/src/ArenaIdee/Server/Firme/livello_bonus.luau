@@ -50,10 +50,10 @@ return function(G, S)
 			return true
 		end, T)
 		S.show("label", P + UP * 7, { tx = "STANZA BONUS!", c = cG, size = 1.1 })
-		S.show("count", P + UP * 4, { n = 3, tx = "TEMPO SCADUTO!", c = cP })
+		S.show("count", P + UP * 4, { n = 3, tx = "TEMPO SCADUTO!", c = cP, dur = 2.7 })
 		-- pioggia di monete: chi cade vicino a te diventa cura
 		for i = 1, 4 do
-			G.after(0.2 + i * 0.3, function()
+			G.after(0.15 + i * 0.25, function()
 				if not u.alive then
 					return
 				end
@@ -73,11 +73,11 @@ return function(G, S)
 			end, "livello_bonus moneta")
 		end
 		S.seq({
-			{ 1.7, function()
+			{ 1.3, function()
 				S.warn(P, 5, 0.75, c)
-				S.say(P + UP * 6, "TEMPO SCADUTO!", Color3.fromRGB(255, 80, 80), 0.8)
+				S.say(P + UP * 6, "ULTIMI SECONDI!", Color3.fromRGB(255, 80, 80), 0.7)
 			end },
-			{ 2.45, function()
+			{ 2.05, function()
 				if not u.alive then
 					return
 				end
@@ -88,7 +88,7 @@ return function(G, S)
 				S.show("confetti", P + UP * 2, { c = cG, c2 = cP, n = 20 })
 				S.hit(u, P, 5, 13 * k, { knock = 14, up = 24, fx = item.fx, bag = bag })
 			end },
-			{ 2.8, function()
+			{ 2.5, function()
 				for i = 1, #tiles do
 					S.fade(tiles[i].p, 0.35)
 				end
@@ -102,7 +102,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			G.after(0.15, function()
+			G.after(0.05, function()
 				room(ps, item)
 			end, "livello_bonus")
 		end,

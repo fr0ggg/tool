@@ -78,11 +78,13 @@ return function(G, S)
 				end
 				-- il palo crolla verso dove sta il nemico adesso (mira bloccata qui)
 				local now = e and e.alive and S.ground(G.pos(e)) or (P + d * 5)
-				if (now - P).Magnitude > 8 or (now - P).Magnitude < 1 then
+				local dist = (now - P).Magnitude
+				if dist > 8 then
 					now = P + d * 5
+					dist = 5
 				end
-				st.fd = G.flatDir(P, now)
-				st.Q = P + st.fd * 5
+				st.fd = (dist < 1) and d or G.flatDir(P, now)
+				st.Q = P + st.fd * math.clamp(dist, 2.5, 6)
 				S.say(glove, "EHI!", GLOVE, 0.7)
 				S.warn(st.Q, 3.5, 0.65, Color3.fromRGB(255, 110, 80))
 				S.anim(0.65, function(a)

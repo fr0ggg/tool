@@ -9,7 +9,7 @@ return function(G, S)
 	local RED = Color3.fromRGB(255, 60, 60)
 	local W = 10
 
-	local function load(ps, item, w)
+	local function charge(ps, item, w)
 		local u = ps.unit
 		local e = u and u.alive and S.enemy(u, 55)
 		if not e then
@@ -109,7 +109,7 @@ return function(G, S)
 			if not w or (w.n or 1) % 3 ~= 1 or G.now() < (w.barraT or 0) then
 				return
 			end
-			load(ps, item, w)
+			charge(ps, item, w)
 		end,
 	}
 end
