@@ -11,7 +11,7 @@ return function(G, S)
 	local PINK = Color3.fromRGB(255, 130, 180)
 
 	-- cuore visto dall'alto: due dischi e un rombo (offset locali)
-	local function heart(cf, th, s, col, parts)
+	local function heart(cf, th, s, parts)
 		parts[1].Size = Vector3.new(th, 2.4 * s, 2.4 * s)
 		parts[1].CFrame = cf * CFrame.new(-0.95 * s, 0, -0.5 * s) * CFrame.Angles(0, 0, math.pi / 2)
 		parts[2].Size = Vector3.new(th, 2.4 * s, 2.4 * s)
@@ -50,14 +50,14 @@ return function(G, S)
 			end
 			local at = G.pos(u) + UP * 6
 			local cf = CFrame.lookAt(at, at - d)
-			heart(cf, 0.9, 1, cG, base)
+			heart(cf, 0.9, 1, base)
 			local lcf
 			if st.lidAt then
 				lcf = CFrame.new(st.lidAt) * CFrame.Angles(0, st.lidSpin, 0)
 			else
 				lcf = cf * CFrame.new(0, 0.6, -1.6) * CFrame.Angles(st.open, 0, 0) * CFrame.new(0, 0, 1.6)
 			end
-			heart(lcf, 0.35, st.lidAt and 1.6 or 1.05, cR, lid)
+			heart(lcf, 0.35, st.lidAt and 1.6 or 1.05, lid)
 			return u.alive
 		end, L)
 		S.say(u.model, "SI DIVIDE!", cR, 0.6)

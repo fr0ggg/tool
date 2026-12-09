@@ -21,7 +21,7 @@ return function(G, S)
 		local cB = item.colors[2] or SKY
 		local c = G.fxColor(item.fx, cB)
 		local P = S.ground(G.pos(e))
-		local L = 3
+		local L = 2.7
 		local pil, y, yaw = {}, {}, {}
 		for i = 1, N + 1 do
 			local big = i == N + 1
@@ -42,12 +42,12 @@ return function(G, S)
 			return true
 		end, L)
 		S.say(P + UP * 9, "TORRE DI CUSCINI!", cB, 0.8)
-		S.warn(P, 3.5, 1.0, c)
+		S.warn(P, 3.5, 0.9, c)
 		for i = 1, N do
-			G.after(0.15 + (i - 1) * 0.2, function()
+			G.after(0.15 + (i - 1) * 0.17, function()
 				pil[i].Transparency = 0
 				local land = (i - 1) * 1
-				S.anim(0.4, function(a)
+				S.anim(0.35, function(a)
 					y[i] = 16 + (land - 16) * a * a
 				end, function()
 					if not u.alive then
@@ -59,15 +59,15 @@ return function(G, S)
 			end, "cuscino cade")
 		end
 		S.seq({
-			{ 1.2, function()
+			{ 1.0, function()
 				pil[N + 1].Transparency = 0
 				S.say(P + UP * 12, "E ORA... IL CUSCINONE!", cW, 0.8)
-				S.warn(P, 4.5, 0.8, c)
-				S.anim(0.8, function(a)
+				S.warn(P, 4.5, 0.7, c)
+				S.anim(0.6, function(a)
 					y[N + 1] = 18 + (N - 18) * a
 				end)
 			end },
-			{ 2.0, function()
+			{ 1.6, function()
 				S.anim(0.12, function(a)
 					st.squash = 1 - 0.5 * a
 				end, function()
@@ -82,7 +82,7 @@ return function(G, S)
 					S.hit(u, P, 4.5, 8 * k, { knock = 6, up = 22, fx = item.fx, bag = bag })
 				end)
 			end },
-			{ 2.35, function()
+			{ 1.95, function()
 				st.on = false
 				for i = 1, N + 1 do
 					local a = i * math.pi * 2 / (N + 1)

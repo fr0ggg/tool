@@ -47,7 +47,7 @@ return function(G, S)
 					return
 				end
 				S.anim(0.12, function(a)
-					st.tilt = -0.5 + (i / 3) * a + (i - 1) / 3
+					st.tilt = -0.5 + ((i - 1) + a) / 3
 				end)
 				S.show("label", knob.Position + UP * 2, { tx = gears[i], c = cB, size = 0.8 + i * 0.1 })
 				S.show("smoke", me.pos + d * (h * 0.8) + UP * (h * 0.6), { c = STEAM, n = 2 + i })
