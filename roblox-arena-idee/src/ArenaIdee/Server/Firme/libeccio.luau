@@ -97,7 +97,7 @@ return function(G, S)
 				S.say(segs[3], "FFFFF...", cS, 0.7)
 				S.show("smoke", P + UP * 3, { c = SPRAY, n = 8, r = 3 })
 				if u.alive then
-					S.warn(S.ground(P + WIND * 1.5), 5, 0.75, cS)
+					S.warn(S.ground(P - WIND * 2.5), 6, 0.75, cS)
 				end
 			end },
 			{ 2.25, function()
