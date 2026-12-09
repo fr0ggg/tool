@@ -61,7 +61,7 @@ return function(G, S)
 				end
 				S.fx("thud", { pos = P, r = 1.5 })
 				S.show("label", P + UP * 4, { tx = "TOC!", c = STONE, size = 0.6 + i * 0.1 })
-				S.hit(me, P, 3.5, 3 * k, { knock = 6 + i * 4, up = i == 3 and 12 or 0, stun = 0.3, fx = item.fx, bag = rec })
+				S.hit(me, P, 3.5, 4 * k, { knock = 6 + i * 4, up = i == 3 and 12 or 0, stun = 0.3, fx = item.fx, bag = rec })
 				S.fade(rock, 0.4)
 			end, 2)
 		end
