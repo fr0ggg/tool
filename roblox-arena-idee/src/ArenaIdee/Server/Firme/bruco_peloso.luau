@@ -30,6 +30,7 @@ return function(G, S)
 					return
 				end
 				local e = S.enemy(u, 55)
+				print("DBG start", e and G.pos(e), G.pos(u))
 				local O = S.ground(G.pos(u))
 				local P = S.ground(e and G.pos(e) or (O + dir * 14))
 				local d = G.flatDir(O, P)
@@ -117,6 +118,7 @@ return function(G, S)
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
+						print("DBG hit", P, e and G.pos(e), G.pos(u), S.enemy(u,55) and G.pos(S.enemy(u,55)))
 						local n, list = S.hit(u, P, 3.8, 8 * k, { knock = 0, slow = 1.6, fx = item.fx, bag = rec })
 						if n > 0 then
 							st.wrap = list[1].u

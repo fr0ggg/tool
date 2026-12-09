@@ -28,8 +28,8 @@ return function(G, S)
 			kids[i] = S.part({ shape = "Ball", size = Vector3.new(0.7, 0.6, 0.8), color = i % 2 == 0 and cA or cB, transp = 1, life = 3 })
 		end
 		local onHead = false
-		S.warn(S.ground(G.pos(t)), 2.6, 0.7, c)
-		S.fly(mama, mama.Position, G.pos(t) + UP * ((t.height or 5) * 0.5 + 0.8), 0.45, 4, function()
+		S.warn(S.ground(G.pos(t)), 2.6, 0.6, c)
+		S.fly(mama, mama.Position, G.pos(t) + UP * ((t.height or 5) * 0.5 + 0.8), 0.4, 4, function()
 			onHead = true
 		end)
 		S.loop(function(dt, tt)
@@ -50,7 +50,7 @@ return function(G, S)
 			end
 			return true
 		end, 3)
-		local counts = { { 0.75, 2, "x2!" }, { 1.15, 4, "x4!" }, { 1.55, 8, "x8!" } }
+		local counts = { { 0.6, 2, "x2!" }, { 0.85, 4, "x4!" }, { 1.1, 8, "x8!" } }
 		for i = 1, 3 do
 			local cnt = counts[i]
 			G.after(cnt[1], function()
@@ -64,7 +64,7 @@ return function(G, S)
 		end
 		local lock
 		S.seq({
-			{ 1.6, function()
+			{ 1.1, function()
 				if t.alive and S.alive(rec) then
 					lock = S.ground(G.pos(t))
 					S.warn(lock, 3.4, 0.6, c)
@@ -72,7 +72,7 @@ return function(G, S)
 				end
 			end },
 			-- tutti insieme: bollicine dolci
-			{ 2.2, function()
+			{ 1.7, function()
 				if not (lock and S.alive(rec)) then
 					return
 				end

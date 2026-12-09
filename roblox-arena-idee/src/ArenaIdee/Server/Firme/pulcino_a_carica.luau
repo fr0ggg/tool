@@ -12,7 +12,7 @@ return function(G, S)
 		if rec.eggBusy or not (me.model and me.model.Parent and t and t.alive and S.alive(rec)) then
 			return false
 		end
-		rec.eggBusy = true
+		rec.eggBusy = true; print("DBG egg", G.now())
 		local item = rec.item
 		local k = S.mul(item)
 		local cY = item.colors[1] or YELLOW
@@ -64,7 +64,7 @@ return function(G, S)
 			if not (S.alive(rec) and me.alive and shell.Parent) then
 				return
 			end
-			st.wob = 0
+			st.wob = 0; print("DBG boing", G.now(), P, G.pos(t), t.alive)
 			S.show("label", P + UP * 5, { tx = "BOING!", c = cY, size = 1.2 })
 			S.hit(me, P, 3, 6 * k, { knock = 6, up = 14, fx = item.fx, bag = rec })
 			S.anim(0.3, function(a)

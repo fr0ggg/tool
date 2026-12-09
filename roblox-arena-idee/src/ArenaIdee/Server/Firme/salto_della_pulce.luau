@@ -50,9 +50,9 @@ return function(G, S)
 			st.pos = (O + UP * 3):Lerp(F, a) + UP * (3 * a * (1 - a))
 		end)
 		S.say(head, "TIENIMI IL TEMPO!", STAR, 0.6)
-		S.show("meter", F + UP * 4, { tx = "SCATTO", c = c, dur = 0.7 })
+		S.show("meter", F + UP * 4, { tx = "SCATTO", c = c, dur = 0.55 })
 		for i = 1, 3 do
-			G.after(0.3 + i * 0.2, function()
+			G.after(0.35 + i * 0.15, function()
 				st.squash = i / 3
 				S.show("label", F + UP * (2.5 + i * 0.5), { tx = i < 3 and "CLIC..." or "CLIC!", c = cL, size = 0.6 })
 			end, "pulce carica")
@@ -93,11 +93,11 @@ return function(G, S)
 				end)
 			end, "pulce salto")
 		end
-		bounce(1.3, 1, 0.3, 4)
-		bounce(1.9, 2, 0.45, 6)
-		bounce(2.5, 3, 0.45, 7)
+		bounce(1.1, 1, 0.25, 4)
+		bounce(1.65, 2, 0.4, 6)
+		bounce(2.2, 3, 0.4, 7)
 		-- RECORD! schizza in cielo
-		G.after(2.6, function()
+		G.after(2.3, function()
 			local A = st.pos
 			S.anim(0.5, function(a)
 				st.pos = A + UP * (30 * a)

@@ -62,15 +62,21 @@ return function(G, S)
 					d = dir
 				end
 				local side = Vector3.new(-d.Z, 0, d.X)
-				local spots = { P + side * 3.2, P - side * 3.2, P }
+				local offs = { 3, -3, 0 }
 				local words = { "OPS!", "QUASI!", "CENTRO!" }
-				S.warn(P, 4.5, 2.4, c)
 				for i = 1, 3 do
 					G.after((i - 1) * 0.75, function()
 						if not (S.alive(rec) and u.alive and bell.Parent) then
 							return
 						end
-						local T = spots[i]
+						-- ogni anello prende la mira al lancio: il cerchio resta fermo finche' cade
+						local e2 = (e and e.alive) and e or S.enemy(u, 55)
+						if e2 then
+							P = S.ground(G.pos(e2))
+						end
+						local T = P + side * offs[i]
+						local Pi = P
+						S.warn(T, (i == 3) and 3.5 or 2.6, 0.65, c)
 						local from = bell.Position
 						ring.on = true
 						ring.r = 2.2
@@ -88,19 +94,19 @@ return function(G, S)
 							S.show("label", T + UP * 5, { tx = words[i], c = (i == 3) and cR or c, size = (i == 3) and 1.3 or 0.8 })
 							if i < 3 then
 								S.fx("poof", { c = c, pos = T, r = 2.5 })
-								S.hit(u, T, 2.2, 2 * k, { knock = 6, fx = item.fx, bag = rec })
+								S.hit(u, T, 2.6, 2 * k, { knock = 4, fx = item.fx, bag = rec })
 								return
 							end
 							-- il terzo anello si stringe attorno al nemico
+							S.hit(u, Pi, 3.5, 8 * k, { knock = 0, stun = 1.1, fx = item.fx, bag = rec })
 							S.anim(0.3, function(a)
 								ring.r = 2.2 - 1.4 * a
 							end, function()
-								S.hit(u, P, 3, 8 * k, { knock = 0, stun = 1.1, fx = item.fx, bag = rec })
-								S.show("ring", P + UP * 1, { c = c, r = 4 })
+								S.show("ring", Pi + UP * 1, { c = c, r = 4 })
 								S.show("sparkle", u.model, { c = Color3.fromRGB(120, 255, 140), n = 10 })
 								G.after(0.4, function()
 									ring.on = false
-									S.fx("poof", { c = c, pos = P + UP, r = 3 })
+									S.fx("poof", { c = c, pos = Pi + UP, r = 3 })
 								end, "organo sbuffo")
 							end)
 						end)

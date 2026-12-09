@@ -37,8 +37,9 @@ return function(G, S)
 		local lens = S.part({ shape = "Ball", size = Vector3.new(0.4, 0.4, 0.4), color = RED, neon = true, life = L,
 			cf = CFrame.new(dev + d * 0.6) })
 		-- la riga laser passa sopra la testa del nemico, alla stessa altezza della livella
-		local far = P + side * 2.2 + UP * H + d * 10
-		local dist = (far - dev).Magnitude
+		local toP = P + UP * H - dev
+		local dist = toP.Magnitude + 10
+		local far = dev + toP.Unit * dist
 		local beam = S.part({ size = Vector3.new(0.08, 0.08, 0.1), color = RED, neon = true, life = L })
 		S.anim(0.3, function(a)
 			local len = math.max(0.1, dist * a)
@@ -65,7 +66,7 @@ return function(G, S)
 				for i = 1, st.n do
 					local s = stuff[i]
 					local up = (i == 1) and CFrame.Angles(0, 0, math.pi / 2) or CFrame.new()
-					s[1].CFrame = cf * CFrame.new(cf:VectorToObjectSpace(s[2])) * CFrame.new(0, 0.2 + s[3] * 0.6, 0) * up
+					s[1].CFrame = CFrame.new(st.pp + s[2] + UP * (0.2 + s[3] * 0.6)) * up
 				end
 			end
 			return true

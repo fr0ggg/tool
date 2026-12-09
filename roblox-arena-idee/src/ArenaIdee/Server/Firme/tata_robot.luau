@@ -113,8 +113,12 @@ return function(G, S)
 			end },
 			{ 2.9, function()
 				S.say(bot, "OPS... TROPPO?", cP, 0.5)
-				S.fade(cap, 0.4)
-				S.fade(stem, 0.4)
+				S.anim(0.4, function(a)
+					st.glow = 1 - a
+					st.lamp = -2.5 * a
+				end)
+				S.remove(cap, 0.45)
+				S.remove(stem, 0.45)
 				S.fade(switch, 0.4)
 			end },
 		})
