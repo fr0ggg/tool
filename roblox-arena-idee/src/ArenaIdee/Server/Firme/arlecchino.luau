@@ -29,7 +29,7 @@ return function(G, S)
 			local a = base + (i - 1) * math.pi * 2 / 3
 			spots[i] = P + Vector3.new(math.cos(a), 0, math.sin(a)) * R
 		end
-		S.say(me.model, "ECCOMI, PADRONE!", cols[3], 0.8)
+		S.say(me.model, "ECCOMI QUA!", cols[3], 0.8)
 		for i = 1, 3 do
 			S.seq({ { 0.1 + (i - 1) * 0.6, function()
 				if not (me.alive and S.alive(rec)) then

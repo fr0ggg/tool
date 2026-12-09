@@ -53,13 +53,13 @@ return function(G, S)
 					return
 				end
 				P = S.ground(G.pos(t))
-				S.warn(P, 3.4, 1.0, goo)
+				S.warn(P, 3.4, 0.7, goo)
 				S.show("glyphs", t.model, { tx = "@", c = cB, n = 4, mode = "swirl" })
 				S.say(t.model, "...CHE BEI COLORI", cB, 0.8)
 				S.status(t, "slow", 1)
 			end },
 			-- lo sputo ad arco
-			{ 1.0, function()
+			{ 0.55, function()
 				if not (P and me.alive and S.alive(rec) and model.Parent) then
 					return
 				end
@@ -88,7 +88,7 @@ return function(G, S)
 				end)
 			end },
 			-- chi resta nella pozza pizzica ancora
-			{ 2.4, function()
+			{ 1.9, function()
 				if P and me.alive and S.alive(rec) then
 					S.hit(me, P, 3.4, 3 * k, { knock = 10, fx = item.fx, bag = rec })
 				end

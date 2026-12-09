@@ -70,11 +70,13 @@ return function(G, S)
 		S.seq({
 			-- quello in cima urla e la fila di cerchi si accende
 			{ 0.95, function()
-				if not (S.alive(rec) and me.alive and t.alive) then
+				if not (S.alive(rec) and t.alive) then
 					return
 				end
 				local topU = helpers[n] or me
-				S.say(topU.model, "SONO ALTISSIMO!", c, 0.8)
+				if topU.model and topU.model.Parent then
+					S.say(topU.model, "SONO ALTISSIMO!", c, 0.8)
+				end
 				P = S.ground(G.pos(t))
 				d = G.flatDir(O, P)
 				local dist = math.max((Vector3.new(P.X, 0, P.Z) - Vector3.new(O.X, 0, O.Z)).Magnitude, 3)
@@ -88,8 +90,8 @@ return function(G, S)
 				if not (P and S.alive(rec)) then
 					return
 				end
-				S.say(model, "CADOOO!", c, 0.6)
-				if n == 0 then
+				S.say(O + UP * 5, "CADOOO!", c, 0.6)
+				if n == 0 and me.alive then
 					-- da solo: un balzo e un morso
 					S.anim(0.3, function(a)
 						if me.alive then
@@ -140,9 +142,9 @@ return function(G, S)
 			rec.compyN = (rec.compyN or 0) + 1
 			u.special = {
 				every = 9,
-				range = 12,
+				range = 24,
 				pause = 2.6,
-				next = G.now() + 0.6 + (rec.compyN - 1) * 0.1,
+				next = G.now() + 0.3 + (rec.compyN - 1) * 0.1,
 				fn = function(me, t)
 					return tower(me, t, rec)
 				end,

@@ -30,27 +30,27 @@ return function(G, S)
 			local P = S.ground(e and G.pos(e) or (G.pos(u) + d0 * 14))
 			local R = 5 * sz
 			st.P = P
-			S.warn(P, R, 1.1, c)
+			S.warn(P, R, 0.9, c)
 			S.say(P + UP * 6, "LAGUNA BLU!", sea, 1)
 			-- l'anello di dune che sale dal mare
 			local dunes = {}
 			for i = 1, 8 do
 				local a = (i / 8) * math.pi * 2
 				local q = P + Vector3.new(math.cos(a), 0, math.sin(a)) * R
-				dunes[i] = { p = S.part({ shape = "Ball", size = Vector3.new(3, 1.6, 3) * sz, color = sand, mat = "Sand", life = 3.2 }), q = q }
+				dunes[i] = { p = S.part({ shape = "Ball", size = Vector3.new(3, 1.6, 3) * sz, color = sand, mat = "Sand", life = 2.7 }), q = q }
 				parts[#parts + 1] = dunes[i].p
 			end
-			local lagoon = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 2 * R, 2 * R), color = sea, transp = 0.35, mat = "Glass", life = 3.2 })
+			local lagoon = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 2 * R, 2 * R), color = sea, transp = 0.35, mat = "Glass", life = 2.7 })
 			parts[#parts + 1] = lagoon
 			local base = dunes[1].q
-			local trunk = S.part({ size = Vector3.new(0.6, 5 * sz, 0.6), color = TRUNK, mat = "Wood", life = 3.2 })
+			local trunk = S.part({ size = Vector3.new(0.6, 5 * sz, 0.6), color = TRUNK, mat = "Wood", life = 2.7 })
 			local leaves = {}
 			for i = 1, 3 do
-				leaves[i] = S.part({ shape = "Wedge", size = Vector3.new(0.3, 0.8, 3.2 * sz), color = LEAF, mat = "Grass", life = 3.2 })
+				leaves[i] = S.part({ shape = "Wedge", size = Vector3.new(0.3, 0.8, 3.2 * sz), color = LEAF, mat = "Grass", life = 2.7 })
 				parts[#parts + 1] = leaves[i]
 			end
 			parts[#parts + 1] = trunk
-			local nut = S.part({ shape = "Ball", size = Vector3.new(1.1, 1.1, 1.1) * sz, color = NUT, life = 3.2 })
+			local nut = S.part({ shape = "Ball", size = Vector3.new(1.1, 1.1, 1.1) * sz, color = NUT, life = 2.7 })
 			st.lv = 0
 			st.sink = 0
 			S.loop(function(dt, t)
@@ -71,10 +71,10 @@ return function(G, S)
 				if not st.drop and nut.Parent then
 					nut.CFrame = CFrame.new(top + UP * -0.6)
 				end
-				return t < 3.1
-			end, 3.2)
+				return t < 2.6
+			end, 2.7)
 			-- la noce di cocco cade al centro
-			G.after(0.75, function()
+			G.after(0.5, function()
 				if not (u.alive and nut.Parent) then
 					return
 				end
@@ -90,21 +90,21 @@ return function(G, S)
 				end, 3)
 			end, "atollo cocco")
 			-- la laguna si svuota in un gorgo...
-			G.after(1.5, function()
+			G.after(1.05, function()
 				if not (u.alive and lagoon.Parent) then
 					return
 				end
-				S.warn(P, R, 0.8, Color3.fromRGB(240, 255, 255))
+				S.warn(P, R, 0.7, Color3.fromRGB(240, 255, 255))
 				S.say(P + UP * 4, "GLU GLU...", c, 0.8)
-				S.fx("vortex", { c = c, pos = P, r = R, time = 0.8 })
-				S.anim(0.8, function(a)
+				S.fx("vortex", { c = c, pos = P, r = R, time = 0.7 })
+				S.anim(0.7, function(a)
 					if lagoon.Parent then
 						lagoon.Size = Vector3.new(0.3, 2 * R * (1 - a * 0.8), 2 * R * (1 - a * 0.8))
 					end
 				end)
 			end, "atollo gorgo")
 			-- ...e risputa tutto fuori
-			G.after(2.35, function()
+			G.after(1.75, function()
 				if not u.alive then
 					return
 				end
