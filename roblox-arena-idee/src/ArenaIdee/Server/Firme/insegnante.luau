@@ -55,6 +55,7 @@ return function(G, S)
 					return
 				end
 				local e = S.enemy(u, 40)
+				print("DBGASK", n, e ~= nil)
 				if not e then
 					return
 				end
@@ -74,6 +75,8 @@ return function(G, S)
 							return
 						end
 						S.show("props", land + UP * 3, { mode = "cube", c = CHALK, n = 5, r = 2, size = 0.2 })
+						local ee = S.enemy(u, 60)
+						print("DBGINS", tostring(land), ee and tostring(G.pos(ee)), tostring(G.pos(u)))
 						local hit = S.hit(u, land, 3.5, 8 * k, { knock = 12, stun = 0.6, fx = item.fx, bag = rec })
 						if hit > 0 then
 							S.show("label", land + UP * 4, { tx = "SBAGLIATO!", c = red })
