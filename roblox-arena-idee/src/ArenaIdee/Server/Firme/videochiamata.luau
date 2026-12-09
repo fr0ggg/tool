@@ -89,6 +89,8 @@ return function(G, S)
 									return
 								end
 								S.fx("thud", { pos = P, r = big and 5 or 3.5 })
+								local ee = S.enemy(u, 80)
+								G.report("DBG", tostring(i) .. " " .. tostring(ee and (G.pos(ee) - P).Magnitude) .. " " .. tostring(ee and (G.pos(ee) - P).Y) .. " hp " .. tostring(ee and ee.hp))
 								if big then
 									S.show("label", P + UP * 6, { tx = "BLOCCATO!", c = cN, size = 1.3 })
 									S.shake(P, 0.4)

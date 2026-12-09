@@ -97,21 +97,21 @@ return function(G, S)
 						S.hit(u, P, 4, 2 * k, { knock = 0, stun = 0.8, fx = item.fx, bag = bag })
 					end
 				end },
-				{ 1.0, function()
+				{ 0.9, function()
 					st.blink = true
 					S.say(sign, "VUOTO D'ARIA!", LAMP, 0.6)
-					S.warn(P, 4.2, 0.6, c)
+					S.warn(P, 4.2, 0.5, c)
 				end },
-				{ 1.6, function()
+				{ 1.4, function()
 					bump(2 * k, 10)
-					S.warn(P, 4.2, 0.55, c)
+					S.warn(P, 4.2, 0.5, c)
 				end },
-				{ 2.15, function()
+				{ 1.9, function()
 					bump(2 * k, 12)
-					S.warn(P, 5.5, 0.6, LAMP)
+					S.warn(P, 5.5, 0.55, LAMP)
 					S.say(sign, "SI PREGA DI RESTARE SEDUTI!", LAMP, 0.7)
 				end },
-				{ 2.75, function()
+				{ 2.45, function()
 					S.anim(0.3, function(a)
 						st.burst = S.ease.out(a)
 						st.bump = math.sin(a * math.pi)
@@ -123,7 +123,7 @@ return function(G, S)
 					S.fx("pop", { c = METAL, pos = P + UP * 2, r = 4 })
 					S.hit(u, P, 5.5, 5 * k, { knock = 26, up = 18, fx = item.fx, bag = bag })
 				end },
-				{ 3.1, function()
+				{ 2.8, function()
 					st.off = true
 					S.fade(sign, 0.25)
 					S.fade(lamp, 0.25)

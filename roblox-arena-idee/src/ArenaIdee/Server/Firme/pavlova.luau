@@ -64,25 +64,25 @@ return function(G, S)
 			S.say(P + UP * 13, "LEGGERA LEGGERA...", cW, 0.9)
 			S.warn(P, 5, 1.2, c)
 			S.seq({
-				{ 0.55, function()
+				{ 0.45, function()
 					S.say(base, "OPS!", cS, 0.4)
 					S.anim(0.25, function(a)
 						st.tilt = 0.35 * a
 					end)
 					for i = 1, 5 do
 						local f = fruit[i]
-						G.after(0.1 + i * 0.1, function()
+						G.after(0.1 + i * 0.07, function()
 							if not f.p.Parent then
 								return
 							end
 							f.free = true
 							local from = f.p.Position
 							local to = P + Vector3.new(math.cos(f.a * 1.7), 0, math.sin(f.a * 1.7)) * (1 + i * 0.6) + UP * 0.6
-							S.fly(f.p, from, to, 0.35, 1.5)
+							S.fly(f.p, from, to, 0.3, 1.5)
 						end, "pavlova frutta")
 					end
 				end },
-				{ 1.2, function()
+				{ 1.05, function()
 					if u.alive then
 						S.show("label", P + UP * 6, { tx = "PLIC PLOC!", c = cS, size = 1.1 })
 						S.hit(u, P, 5, 3 * k, { knock = 6, fx = item.fx, bag = bag })
@@ -91,14 +91,14 @@ return function(G, S)
 						st.tilt = 0.35 * (1 - a)
 					end)
 				end },
-				{ 1.35, function()
+				{ 1.1, function()
 					S.warn(P, 4, 0.75, cW)
 					S.say(base, "SCENDO...", cW, 0.5)
-					S.anim(0.6, function(a)
+					S.anim(0.5, function(a)
 						st.y = 10 - 7.5 * S.ease.inOut(a)
 					end)
 				end },
-				{ 2.1, function()
+				{ 1.65, function()
 					if u.alive then
 						S.show("label", P + UP * 6, { tx = "PUF!", c = cW, size = 1.1 })
 						local _, list = S.hit(u, P, 4, 2 * k, { knock = 0, fx = item.fx, bag = bag })
@@ -111,7 +111,7 @@ return function(G, S)
 					end)
 					S.warn(P, 5, 0.75, cS)
 				end },
-				{ 2.85, function()
+				{ 2.25, function()
 					S.anim(0.3, function(a)
 						st.crumb = a
 					end)
@@ -122,7 +122,7 @@ return function(G, S)
 					S.show("props", P + UP * 6, { c = cW, n = 10, mode = "cube", dur = 0.7 })
 					S.hit(u, P + UP * 2, 5, 5 * k, { knock = 16, fx = item.fx, bag = bag })
 				end },
-				{ 3.15, function()
+				{ 2.55, function()
 					S.fade(base, 0.25)
 					for i = 1, #BLOBS do
 						S.fade(blobs[i], 0.25)

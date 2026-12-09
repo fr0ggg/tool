@@ -79,12 +79,12 @@ return function(G, S)
 					S.show("sparkle", P + UP * 6, { c = cG, n = 10 })
 					S.hit(u, P, 4, 6 * k, { knock = 4, up = 24, fx = item.fx, bag = bag })
 				end },
-				{ 1.9, function()
+				{ 1.8, function()
 					S.say(cap, "oh no...", cT, 0.6)
-					S.warn(P, 6.5, 0.7, cG)
+					S.warn(P, 6.5, 0.6, cG)
 					st.wob = 0.4
 				end },
-				{ 2.6, function()
+				{ 2.35, function()
 					S.anim(0.3, function(a)
 						st.rise = 1 - 0.9 * S.ease.out(a)
 						st.wob = 0
@@ -97,7 +97,7 @@ return function(G, S)
 					S.fx("poof", { c = WHITE, pos = P + UP * 2, r = 5 })
 					S.hit(u, P, 6.5, 4 * k, { knock = 26, slow = 1, fx = item.fx, bag = bag })
 				end },
-				{ 3.0, function()
+				{ 2.75, function()
 					S.fade(cup, 0.3)
 					S.fade(rim, 0.3)
 					S.fade(body, 0.3)

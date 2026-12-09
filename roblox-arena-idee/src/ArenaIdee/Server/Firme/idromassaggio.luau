@@ -71,7 +71,7 @@ return function(G, S)
 			end)
 			S.say(P + UP * 5, "CHE BOLLE!", cW, 0.8)
 			S.show("glyphs", P + UP * 1.5, { tx = "o", c = FOAM, n = 10, mode = "rise", dur = 2.2 })
-			S.warn(P, 5, 1.75, c)
+			S.warn(P, 5, 1.55, c)
 			-- una bocchetta: si accende (gonfia e brilla) e dopo 0,5 s spara il getto verso il centro
 			local function jet(i, dmg)
 				local j = jets[i]
@@ -91,23 +91,23 @@ return function(G, S)
 				end)
 			end
 			S.seq({
-				{ 0.5, function()
+				{ 0.4, function()
 					jet(1, 2 * k)
 				end },
-				{ 0.85, function()
+				{ 0.7, function()
 					jet(2, 2 * k)
 				end },
-				{ 1.2, function()
+				{ 1.0, function()
 					jet(3, 2 * k)
 				end },
-				{ 1.8, function()
+				{ 1.5, function()
 					S.say(P + UP * 7, "MASSAGGIO TOTALE!", cW, 0.7)
-					S.warn(P, 3.8, 0.75, FOAM)
+					S.warn(P, 3.8, 0.6, FOAM)
 					for i = 1, 3 do
 						jets[i].on = true
 					end
 				end },
-				{ 2.55, function()
+				{ 2.1, function()
 					for i = 1, 3 do
 						jets[i].on = false
 						jets[i].jet.Transparency = 1
@@ -122,7 +122,7 @@ return function(G, S)
 					S.fx("geyser", { c = FOAM, pos = P, r = 3.8 })
 					S.hit(u, P, 3.8, 6 * k, { knock = 6, up = 30, fx = item.fx, bag = bag })
 				end },
-				{ 3.0, function()
+				{ 2.6, function()
 					st.gy = 0
 					S.fade(rim, 0.35)
 					S.fade(water, 0.35)

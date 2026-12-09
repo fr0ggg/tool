@@ -81,12 +81,12 @@ return function(G, S)
 					return M - UP * (i * 1.3) + side * 1.5 - d * 0.4
 				end
 				local from = st.tip
-				S.anim(0.35, function(a)
+				S.anim(0.3, function(a)
 					st.tip = from:Lerp(rowPos(1), S.ease.out(a)) + UP * 3 * math.sin(a * math.pi)
 				end)
 				S.say(P + side * 4 + UP * 9, "CLIC DESTRO!", cW, 0.6)
 				S.seq({
-					{ 0.35, function()
+					{ 0.25, function()
 						S.anim(0.2, function(a)
 							back.Size = Vector3.new(0.2, 4.4 * a + 0.1, 4.4 * a + 0.1)
 							back.CFrame = CFrame.fromMatrix(M - UP * 2.6 + d * 0.2, d, UP)
@@ -97,7 +97,7 @@ return function(G, S)
 					end },
 				})
 				for i = 1, 3 do
-					G.after(0.55 + (i - 1) * 0.35, function()
+					G.after(0.4 + (i - 1) * 0.28, function()
 						if not (S.alive(rec) and fill.a.Parent) then
 							return
 						end
@@ -111,19 +111,23 @@ return function(G, S)
 						end)
 						S.say(fill.t, WORDS[i], (i == 3) and c or HOVER, 0.4)
 						if i == 3 then
+							-- la mira si blocca qui: da adesso il punto non cambia piu'
+							if e and e.alive then
+								P = S.ground(G.pos(e))
+							end
 							S.warn(P, 3.2, 0.75, c)
 						end
 					end, "cursore")
 				end
 				S.seq({
-					{ 1.9, function()
+					{ 1.55, function()
 						local a0 = st.tip
 						S.anim(0.12, function(a)
 							st.tip = a0:Lerp(P + UP * 0.3, a * a)
 							st.tilt = 0.5 * (1 - a)
 						end)
 					end },
-					{ 2.02, function()
+					{ 1.67, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -132,7 +136,7 @@ return function(G, S)
 						S.fx("pop", { c = c, pos = P + UP, r = 3 })
 						S.hit(u, P, 3.2, 11 * k, { knock = 20, up = 22, stun = 0.5, fx = item.fx, bag = rec })
 					end },
-					{ 2.4, function()
+					{ 2.05, function()
 						for i = 1, 3 do
 							S.fade(rows[i], 0.3)
 						end

@@ -71,24 +71,24 @@ return function(G, S)
 				st.h = 0.2 + 3.3 * S.ease.back(a)
 			end)
 			S.fx("uproot", { pos = Q, r = 3 })
-			S.warn(Q, 7, 1.15, c)
+			S.warn(Q, 7, 1.3, c)
 			S.seq({
-				{ 0.35, function()
+				{ 0.3, function()
 					S.say(segs[1], "VENTO IN POPPA!", cR, 0.7)
 					S.anim(0.3, function(a)
 						st.inf = S.ease.out(a)
 					end)
 				end },
-				{ 0.6, function()
+				{ 0.5, function()
 					st.spd = 13
 				end },
-				{ 1.05, function()
+				{ 0.85, function()
 					if u.alive then
 						S.say(segs[3], "FLAP!", cW, 0.3)
 						S.hit(u, Q, 7, 2 * k, { knock = 8, fx = item.fx, bag = bag })
 					end
 				end },
-				{ 1.5, function()
+				{ 1.25, function()
 					if u.alive then
 						S.say(segs[3], "FLAP!", cW, 0.3)
 						S.hit(u, Q, 7, 3 * k, { knock = 8, fx = item.fx, bag = bag })
@@ -105,7 +105,7 @@ return function(G, S)
 					S.warn(P, 3.8, 0.75, c)
 					S.say(segs[NSEG], "MIRA...", cR, 0.5)
 				end },
-				{ 2.25, function()
+				{ 1.95, function()
 					S.anim(0.3, function(a)
 						st.inf = 1 - 0.8 * a
 					end)
@@ -117,7 +117,7 @@ return function(G, S)
 					S.show("smoke", P + UP, { c = cW, n = 6 })
 					S.hit(u, P, 3.8, 6 * k, { knock = 14, up = 28, fx = item.fx, bag = bag })
 				end },
-				{ 2.75, function()
+				{ 2.45, function()
 					S.fade(pole, 0.3)
 					for i = 1, NSEG do
 						S.fade(segs[i], 0.3)

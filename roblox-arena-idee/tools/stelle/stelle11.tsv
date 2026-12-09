@@ -1,0 +1,201 @@
+tier	id	nome	k	idea
+M	nebbia_fitta	nebbia fitta	aura	-
+M	tromba_marina	tromba marina	force	-
+M	rombo_di_tuono	rombo di tuono	aura	-
+M	fulmine_a_ciel_sereno	fulmine a ciel sereno	strike	-
+M	polvere_di_diamante	polvere di diamante	aura	-
+M	parelio	parelio	summon	-
+M	cielo_a_pecorelle	cielo a pecorelle	summon	-
+M	alta_pressione	alta pressione	force	-
+M	bassa_pressione	bassa pressione	force	-
+M	fronte_freddo	fronte freddo	strike	-
+M	previsioni_meteo	previsioni del tempo	strike	-
+M	piove_a_catinelle	piove a catinelle	strike	-
+M	tempesta_in_un_bicchiere	tempesta in un bicchiere	throw	-
+M	colata_di_fango	colata di fango	strike	-
+M	bomba_vulcanica	bomba vulcanica	bomb	-
+M	lago_di_lava	lago di lava	trap	-
+M	geyser_di_lava	geyser di lava	strike	-
+M	anello_di_fuoco	anello di fuoco	aura	-
+M	colonna_di_fuoco	colonna di fuoco	strike	-
+M	fuoco_blu	fuoco blu	shoot	-
+M	scudo_di_fiamme	scudo di fiamme	buff	-
+M	destriero_di_fuoco	destriero di fuoco	mount	-
+M	folletto_di_fuoco	folletto di fuoco	summon	-
+M	frusta_d_acqua	frusta d acqua	melee	-
+M	muro_d_acqua	muro d acqua	shield	-
+M	lama_d_acqua	lama d acqua	shoot	-
+M	prigione_d_acqua	prigione d acqua	trap	-
+M	drago_d_acqua	drago d acqua	summon	-
+M	lancia_di_ghiaccio	lancia di ghiaccio	shoot	-
+M	candelotto_di_ghiaccio	candelotto di ghiaccio	throw	-
+M	prigione_di_ghiaccio	prigione di ghiaccio	trap	-
+M	scivolo_di_ghiaccio	scivolo di ghiaccio	move	-
+M	fenice_di_ghiaccio	fenice di ghiaccio	mount	-
+M	pilastro_di_roccia	pilastro di roccia	strike	-
+M	armatura_di_roccia	armatura di roccia	buff	-
+M	denti_della_terra	denti della terra	trap	-
+M	golem_di_fango	golem di fango	summon	-
+M	muro_di_sabbia	muro di sabbia	build	-
+M	tomba_di_sabbia	tomba di sabbia	strike	-
+M	golem_di_sabbia	golem di sabbia	summon	-
+M	scudo_di_vento	scudo di vento	shield	-
+M	cannone_d_aria	cannone d aria	shoot	-
+M	ali_di_vento	ali di vento	buff	-
+M	gravita_inversa	gravita inversa	force	-
+M	lancia_del_fulmine	lancia del fulmine	throw	-
+M	gabbia_di_fulmini	gabbia di fulmini	build	-
+M	drago_delle_tempeste	drago delle tempeste	summon	-
+M	lancia_di_luce	lancia di luce	throw	-
+M	scudo_di_luce	scudo di luce	shield	-
+M	raggio_di_luna	raggio di luna	beam	-
+M	lama_lunare	lama lunare	throw	-
+M	artiglio_d_ombra	artiglio d ombra	melee	-
+M	mano_d_ombra	mano d ombra	trap	-
+M	prigione_di_cristallo	prigione di cristallo	trap	-
+M	muro_di_cristallo	muro di cristallo	build	-
+M	schegge_di_cristallo	schegge di cristallo	shoot	-
+M	limatura_di_ferro	limatura di ferro	shoot	-
+M	metallo_liquido	metallo liquido	transform	-
+M	albero_improvviso	albero improvviso	build	-
+M	scudo_di_corteccia	scudo di corteccia	shield	-
+M	danza_delle_foglie	danza delle foglie	shoot	-
+M	scoppio_di_vapore	scoppio di vapore	bomb	-
+M	sfera_del_vuoto	sfera del vuoto	shoot	-
+M	palla_di_neve_rotolante	palla di neve rotolante	throw	-
+M	grandine_gigante	grandine a palle da tennis	strike	-
+M	orso_delle_nevi	orso delle nevi	summon	-
+M	tartaruga_vulcano	tartaruga vulcano	summon	-
+M	corvo_della_tempesta	corvo della tempesta	summon	-
+M	serpente_di_lava	serpente di lava	summon	-
+M	spiritello_della_nebbia	spiritello della nebbia	summon	-
+M	scimmia_piatti	scimmia coi piatti	build	-
+M	pallina_rimbalzina	pallina rimbalzina	throw	-
+M	girandola_carta	girandola di carta	force	-
+M	piccolo_chimico	piccolo chimico	aura	-
+M	casa_bambole	casa delle bambole	build	-
+M	fortino_cuscini	fortino di cuscini	shield	-
+M	baule_giocattoli	baule dei giocattoli	summon	-
+M	dinosauro_gomma	dinosauro di gomma	summon	-
+M	aereo_radiocomandato	aereo radiocomandato	summon	-
+M	spada_gonfiabile	spada gonfiabile	melee	-
+M	martello_squittio	martello che squittisce	melee	-
+M	bastone_molla	bastone a molla	move	-
+M	palla_responsi	palla delle risposte	buff	-
+M	telefono_senza_fili	telefono senza fili	aura	-
+M	ovetto_sorpresa	ovetto con sorpresa	bomb	-
+M	orsone_premio	orsone di peluche	summon	-
+M	unicorno_peluche	unicorno di peluche	summon	-
+M	pista_macchinine	pista delle macchinine	strike	-
+M	aquilone_drago	aquilone a drago	summon	-
+M	bastoncino_luminoso	bastoncino luminoso	throw	-
+M	dondolo_molla	dondolo a molla	mount	-
+M	piscina_palline	piscina di palline	trap	-
+M	gioco_campana	gioco della campana	buff	-
+M	ruba_bandiera	ruba bandiera	move	-
+M	guardie_ladri	guardie e ladri	summon	-
+M	percorso_ostacoli	percorso a ostacoli	trap	-
+M	tazze_rotanti	tazze rotanti	melee	-
+M	torre_caduta	torre di caduta	strike	-
+M	nave_oscillante	nave oscillante	melee	-
+M	seggiolini_volanti	seggiolini volanti	aura	-
+M	cavallo_giostra	cavallo della giostra	mount	-
+M	treno_fantasma	treno fantasma	mount	-
+M	discesa_tronchi	discesa dei tronchi	mount	-
+M	tiro_a_segno	tiro a segno	build	-
+M	pesca_paperelle	pesca delle paperelle	summon	-
+M	gru_peluche	macchina dei peluche	trap	-
+M	martellone_forza	gioco del martello	melee	-
+M	specchio_deformante	specchio deformante	shield	-
+M	cabina_foto	cabina delle foto	aura	-
+M	casa_storta	casa storta	force	-
+M	cuore_pixel	cuore pixel	buff	-
+M	spada_pixel	spada pixel	melee	-
+M	livello_bonus	livello bonus	aura	-
+M	modalita_difficile	modalita difficile	buff	-
+M	pedana_salto	pedana di salto	trap	-
+M	piattaforma_mobile	piattaforma mobile	build	-
+M	gettone_arcade	gettone della sala giochi	shoot	-
+M	obiettivo_sbloccato	obiettivo sbloccato	aura	-
+M	bandiera_traguardo	bandiera del traguardo	build	-
+M	barra_caricamento	barra di caricamento	beam	-
+M	partita_salvata	partita salvata	shield	-
+M	palline_giocoliere	palline da giocoliere	shoot	-
+M	bastone_majorette	bastone da majorette	throw	-
+M	uomo_forzuto	uomo forzuto	throw	-
+M	uomo_orchestra	uomo orchestra	aura	-
+M	macchinina_clown	macchinina dei clown	summon	-
+M	palla_equilibrista	palla da equilibrista	mount	-
+M	ruota_della_morte	ruota della morte	mount	-
+M	circo_pulci	circo delle pulci	summon	-
+M	organetto_barberia	organetto di barberia	summon	-
+M	bolla_di_sapone	bollona di sapone	shield	-
+M	tornio_vasaio	tornio del vasaio	throw	-
+M	busto_marmo	busto di marmo	throw	-
+M	pellicola	pellicola	throw	-
+M	green_screen	green screen	buff	-
+M	titoli_di_coda	titoli di coda	strike	-
+M	film_muto	film muto	aura	-
+M	maschere_teatro	maschere del teatro	aura	-
+M	teatrino_burattini	teatrino dei burattini	build	-
+M	statuetta_premio	statuetta del premio	buff	-
+M	luci_strobo	luci stroboscopiche	aura	-
+M	macchina_fumo	macchina del fumo	aura	-
+M	botola_palco	botola del palco	trap	-
+M	catena_graffette	catena di graffette	melee	-
+M	elastico_ufficio	elastichino	shoot	-
+M	risma_fogli	risma di fogli	throw	-
+M	registro_classe	registro di classe	melee	-
+M	dieci_e_lode	dieci e lode	buff	-
+M	appello	appello	force	-
+M	cimosa	cancellino della lavagna	throw	-
+M	lavagna_interattiva	lavagna interattiva	beam	-
+M	pi_greco	pi greco	throw	-
+M	radice_quadrata	radice quadrata	trap	-
+M	ipotenusa	triangolo rettangolo	strike	-
+M	vulcano_bicarbonato	vulcano di bicarbonato	strike	-
+M	tavola_periodica	tavola periodica	build	-
+M	circuito_elettrico	circuito elettrico	trap	-
+M	fagiolo_cotone	fagiolo nel cotone	build	-
+M	linea_del_tempo	linea del tempo	move	-
+M	penna_rossa	penna rossa	strike	-
+M	patata_elettrica	patata elettrica	throw	-
+M	testimone_staffetta	testimone della staffetta	throw	-
+M	vassoio_mensa	vassoio della mensa	throw	-
+M	sparapunti	sparapunti	shoot	-
+M	macchina_da_scrivere	macchina da scrivere	shoot	-
+M	scala_mobile	scala mobile	build	-
+M	porte_automatiche	porte automatiche	trap	-
+M	piramide_lattine	piramide di lattine	strike	-
+M	omino_gonfiabile	omino gonfiabile	summon	-
+M	carta_regalo	carta regalo	beam	-
+M	eliminacode	eliminacode	trap	-
+M	cartolina	cartolina	throw	-
+M	pacco_fragile	pacco fragile	bomb	-
+M	piccione_viaggiatore	piccione viaggiatore	summon	-
+M	libro_pop_up	libro pop up	summon	-
+M	pila_libri	pila di libri	build	-
+M	piuma_del_solletico	piuma del solletico	melee	-
+M	barattolo_a_molla	barattolo a molla	trap	-
+M	secchio_sulla_porta	secchio sulla porta	strike	-
+M	scatola_delle_risate	scatola delle risate	build	-
+M	casco_pensatore	casco pensatore	beam	-
+M	scarpe_a_molla	scarpe a molla	buff	-
+M	guanti_ventosa	guanti ventosa	move	-
+M	macchina_del_solletico	macchina del solletico	beam	-
+M	braccio_allungabile	braccio allungabile	melee	-
+M	sveglia_che_scappa	sveglia che scappa	summon	-
+M	cucchiaio_catapulta	cucchiaio catapulta	throw	-
+M	forchetta_motorizzata	forchetta motorizzata	melee	-
+M	macchina_degli_abbracci	macchina degli abbracci	summon	-
+M	pigiama_a_reazione	pigiama a reazione	move	-
+M	pantofole_a_razzo	pantofole a razzo	move	-
+M	inchiostro_simpatico	inchiostro simpatico	bomb	-
+M	trenino_conga	trenino della festa	summon	-
+M	camminata_buffa	camminata buffa	move	-
+M	risata_contagiosa	risata contagiosa	aura	-
+M	fumo_dalle_orecchie	fumo dalle orecchie	aura	-
+M	buca_stradale	buca stradale	trap	-
+M	food_truck	food truck	mount	-
+M	camion_traslochi	camion dei traslochi	strike	-
+M	fontanella_pubblica	fontanella pubblica	buff	-
