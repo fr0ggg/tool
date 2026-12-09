@@ -31,8 +31,13 @@ return function(G, S)
 		end
 		local side = Vector3.new(-d.Z, 0, d.X)
 		local A = U + side * 2 + d * 2
-		local B = P + side * 2
-		local full = math.max(4, (P - A):Dot(d) + 1)
+		local flat = P - A
+		flat = Vector3.new(flat.X, 0, flat.Z)
+		if flat.Magnitude < 1 then
+			flat = d
+		end
+		local full = math.max(4, flat.Magnitude + 0.5)
+		local dirZ = flat.Unit
 		local L = 3.4
 		local leafA = S.part({ size = Vector3.new(2.4, 0.1, 1.8), color = LEAF, mat = "Grass", life = L })
 		local leafB = S.part({ size = Vector3.new(2.4, 0.1, 1.8), color = LEAF, mat = "Grass", life = L })
@@ -42,12 +47,10 @@ return function(G, S)
 		local tip = S.part({ shape = "Ball", size = Vector3.new(1.3, 1.3, 1.3), color = cZ, life = L })
 		local petals = {}
 		for i = 1, 4 do
-			petals[i] = S.part({ size = Vector3.new(0.2, 0.3, 0.3), color = cF, neon = false, life = L })
+			petals[i] = S.part({ size = Vector3.new(0.2, 0.3, 0.3), color = cF, life = L })
 		end
 		-- len = lunghezza dello zucchino, bloom = fiore aperto (0..1)
 		local st = { len = 0.5, bloom = 0.15 }
-		local dirZ = (P + d * 1 - A)
-		dirZ = Vector3.new(dirZ.X, 0, dirZ.Z).Unit
 		S.loop(function(dt, t)
 			if not zuc.Parent then
 				return false
@@ -70,7 +73,7 @@ return function(G, S)
 			local s = full * marks[i][1]
 			local q = S.ground(A + dirZ * s - side * 1.5)
 			S.part({ size = Vector3.new(0.2, 1.8, 0.2), cf = CFrame.new(q + UP * 0.9), color = POST, mat = "Wood", life = L - 0.4 })
-			S.part({ size = Vector3.new(1.1, 0.5, 0.1), cf = S.face(q + UP * 1.9, side) , color = POST, life = L - 0.4 })
+			S.part({ size = Vector3.new(1.1, 0.5, 0.1), cf = S.face(q + UP * 1.9, side), color = POST, life = L - 0.4 })
 			G.after(0.45 + 1.2 * marks[i][1], function()
 				S.show("label", q + UP * 3, { tx = marks[i][2], c = cF, size = 0.7 + i * 0.1 })
 			end, "raccolto metro")
