@@ -1,14 +1,15 @@
 -- MACARON (stella K, shoot): le raffiche di dolcetti pastello che fanno girare la testa restano. Al primo
--- colpo e poi ogni quattro, attorno al nemico tre MACARON giganti si mettono in piedi come ruote e fanno un
--- girotondo sempre piu' veloce (il cerchio pastello avvisa): "GIRA LA TESTA!". Poi saltano su uno alla volta
--- e gli si impilano in testa, "PLIC! PLOC! PLAC!", finche' la torre traballa e crolla: "CRUNCH!".
+-- colpo e poi ogni quattro, accanto a te tre MACARON giganti mettono fuori i PIEDINI con la gonnellina di
+-- crosta ("I PIEDINI!") e trotterellano in fila indiana come anatroccoli fino al nemico (il cerchio pastello
+-- avvisa). Li' fanno un bell'inchino e poi uno alla volta gli saltano addosso: "PUF! PAF! POF!", nuvole di zucchero.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local CREAM = Color3.fromRGB(255, 245, 225)
+	local LEG = Color3.fromRGB(240, 200, 170)
 	local FLAT = CFrame.Angles(0, 0, math.pi / 2)
-	local WORDS = { "PLIC!", "PLOC!", "PLAC!" }
+	local WORDS = { "PUF!", "PAF!", "POF!" }
 
-	local function waltz(ps, item, w)
+	local function parade(ps, item, w)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
@@ -25,114 +26,107 @@ return function(G, S)
 		}
 		local c = G.fxColor(item.fx, cols[1])
 		local P = S.ground(G.pos(e))
-		local L = 3.1
+		local O = S.ground(G.pos(u))
+		local d = G.flatDir(O, P)
+		if d.Magnitude < 0.1 then
+			d = S.dir(u, ps.aim)
+		end
+		local side = Vector3.new(-d.Z, 0, d.X)
+		local L = 2.9
 		local ms = {}
 		for i = 1, 3 do
 			ms[i] = {
-				a = S.part({ shape = "Cylinder", size = Vector3.new(0.7, 3, 3), color = cols[i], life = L }),
-				b = S.part({ shape = "Cylinder", size = Vector3.new(0.7, 3, 3), color = cols[i], life = L }),
-				f = S.part({ shape = "Cylinder", size = Vector3.new(0.5, 2.6, 2.6), color = CREAM, life = L }),
+				a = S.part({ shape = "Cylinder", size = Vector3.new(0.7, 2.6, 2.6), color = cols[i], life = L }),
+				b = S.part({ shape = "Cylinder", size = Vector3.new(0.7, 2.6, 2.6), color = cols[i], life = L }),
+				f = S.part({ shape = "Cylinder", size = Vector3.new(0.5, 2.3, 2.3), color = CREAM, life = L }),
+				l1 = S.part({ size = Vector3.new(0.25, 1, 0.25), color = LEG, life = L }),
+				l2 = S.part({ size = Vector3.new(0.25, 1, 0.25), color = LEG, life = L }),
+				pos = O + side * 2 - d * (i - 1) * 2.4, hop = 0, bow = 0, walk = true,
 			}
 		end
-		-- ang = giro del girotondo, spd = velocita', R = raggio; m.cf (se c'e') = posto fisso del macaron
-		local st = { ang = 0, spd = 1.5, R = 5 }
-		local function put(m, cf)
-			m.a.CFrame = cf * CFrame.new(-0.45, 0, 0)
-			m.b.CFrame = cf * CFrame.new(0.45, 0, 0)
-			m.f.CFrame = cf
-		end
-		local function ringCF(i)
-			local a = st.ang + i * math.pi * 2 / 3
-			local pos = P + Vector3.new(math.cos(a), 0, math.sin(a)) * st.R + UP * 1.6
-			local tan = Vector3.new(-math.sin(a), 0, math.cos(a))
-			return CFrame.lookAt(pos, pos + tan) * CFrame.Angles(st.ang * st.R / 1.5, 0, 0)
+		-- la fila parte accanto a te e arriva davanti al nemico
+		local goal = {}
+		for i = 1, 3 do
+			goal[i] = P - d * 3.2 + side * ((i - 2) * 2.6)
 		end
 		S.loop(function(dt, t)
 			if not ms[1].f.Parent then
 				return false
 			end
-			st.ang = st.ang + dt * st.spd
 			for i = 1, 3 do
 				local m = ms[i]
-				put(m, m.cf or ringCF(i))
+				if m.f.Parent then
+					local y = (m.walk and math.abs(math.sin(t * 14 + i)) * 0.6 or 0) + m.hop
+					local cf = CFrame.lookAt(m.pos + UP * (1.4 + y), m.pos + UP * (1.4 + y) + d) * CFrame.Angles(-m.bow, 0, 0)
+					m.a.CFrame = cf * CFrame.new(0, 0.45, 0) * FLAT
+					m.b.CFrame = cf * CFrame.new(0, -0.45, 0) * FLAT
+					m.f.CFrame = cf * FLAT
+					local sw = m.walk and math.sin(t * 14 + i) * 0.6 or 0
+					m.l1.CFrame = cf * CFrame.new(-0.5, -1.1, 0) * CFrame.Angles(sw, 0, 0)
+					m.l2.CFrame = cf * CFrame.new(0.5, -1.1, 0) * CFrame.Angles(-sw, 0, 0)
+				end
 			end
 			return t < L - 0.05
 		end, L)
-		S.say(P + UP * 6, "GIRA LA TESTA!", cols[2], 0.9)
-		S.warn(P, 5.5, 1.1, c)
-		S.anim(1.1, function(a)
-			st.spd = 1.5 + 6 * a
-			st.R = 5 - 1.5 * a
-		end)
-		-- un macaron salta dal girotondo al suo posto nella pila sopra il nemico
-		local function hop(i)
-			local m = ms[i]
-			local from = ringCF(i)
-			local to = CFrame.new(P + UP * (4.2 + (i - 1) * 1.3)) * FLAT
-			m.cf = from
-			S.anim(0.22, function(a)
-				m.cf = from:Lerp(to, a) + UP * math.sin(a * math.pi) * 3
-			end, function()
-				m.cf = to
-				S.say(m.f, WORDS[i], cols[i], 0.4)
-			end)
+		S.say(ms[1].f, "I PIEDINI!", cols[2], 0.7)
+		S.warn(P, 4, 1.1, c)
+		local starts = {}
+		for i = 1, 3 do
+			starts[i] = ms[i].pos
 		end
-		S.seq({
-			{ 0.9, function()
-				if u.alive then
-					S.show("glyphs", P + UP * 4, { tx = "@", c = cols[3], n = 5, mode = "swirl", dur = 0.6 })
-					S.hit(u, P, 5.5, 2 * k, { knock = 0, fx = item.fx, bag = w })
-				end
-			end },
-			{ 1.15, function()
-				S.warn(P, 3.5, 0.6, cols[1])
-				hop(1)
-			end },
-			{ 1.35, function()
-				hop(2)
-			end },
-			{ 1.55, function()
-				hop(3)
-			end },
-			{ 1.8, function()
-				if u.alive then
-					S.hit(u, P, 3.5, 5 * k, { knock = 0, stun = 0.6, fx = item.fx, bag = w })
-				end
-				S.warn(P, 5.5, 0.7, c)
-				S.say(ms[3].f, "TRABALLA...", cols[3], 0.5)
-			end },
-			{ 2.0, function()
+		S.anim(0.85, function(a)
+			for i = 1, 3 do
+				ms[i].pos = S.ground(starts[i]:Lerp(goal[i], S.ease.inOut(a)))
+			end
+		end, function()
+			for i = 1, 3 do
+				ms[i].walk = false
+			end
+			S.say(ms[2].f, "INCHINO!", cols[3], 0.5)
+			S.anim(0.25, function(a)
 				for i = 1, 3 do
-					local m = ms[i]
-					local base = m.cf
-					S.anim(0.4, function(a)
-						m.cf = base * CFrame.Angles(0, 0, math.sin(a * math.pi * 3) * 0.25 * i)
-					end)
+					ms[i].bow = math.sin(a * math.pi) * 0.6
 				end
-			end },
-			{ 2.5, function()
-				for i = 1, 3 do
-					local m = ms[i]
-					local a0 = i * math.pi * 2 / 3
-					local from = m.cf
-					local to = CFrame.new(P + Vector3.new(math.cos(a0), 0, math.sin(a0)) * 4 + UP * 0.4) * FLAT
-					S.anim(0.25, function(a)
-						m.cf = from:Lerp(to, a)
-					end)
+			end)
+		end)
+		local function jump(i)
+			local m = ms[i]
+			local from = m.pos
+			S.anim(0.2, function(a)
+				m.pos = from:Lerp(P, a)
+				m.hop = math.sin(a * math.pi) * 3
+			end, function()
+				S.fx("pop", { c = cols[i], pos = P + UP * 1.5, r = 3 })
+				S.show("label", P + UP * (5 + i * 0.6), { tx = WORDS[i], c = cols[i], size = 0.9 + i * 0.15 })
+				S.show("smoke", P + UP * 1.5, { c = cols[i], c2 = CREAM, n = 6 })
+				for _, p in ipairs({ m.a, m.b, m.f, m.l1, m.l2 }) do
+					S.remove(p)
 				end
 				if not u.alive then
 					return
 				end
-				S.show("label", P + UP * 6, { tx = "CRUNCH!", c = cols[2], size = 1.3 })
-				S.show("confetti", P + UP * 3, { c = cols[1], c2 = cols[3], n = 14 })
-				S.hit(u, P, 5.5, 4 * k, { knock = 20, up = 8, fx = item.fx, bag = w })
-			end },
-			{ 2.75, function()
-				for i = 1, 3 do
-					S.fade(ms[i].a, 0.3)
-					S.fade(ms[i].b, 0.3)
-					S.fade(ms[i].f, 0.3)
+				local last = i == 3
+				local _, list = S.hit(u, P, 3.5, (last and 5 or 3) * k, { knock = last and 18 or 4, up = last and 6 or 0, fx = item.fx, bag = w })
+				if last then
+					for j = 1, #list do
+						S.status(list[j].u, "confuse", 1.6, 1, u)
+						S.show("glyphs", list[j].u, { tx = "@", c = cols[3], n = 5, mode = "swirl", dur = 1.2 })
+					end
 				end
+			end)
+		end
+		S.seq({
+			{ 1.0, function()
+				S.warn(P, 3.5, 0.75, cols[2])
+			end },
+			{ 1.2, function()
+				jump(1)
+			end },
+			{ 1.45, function()
+				jump(2)
+			end },
+			{ 1.7, function()
+				jump(3)
 			end },
 		})
 	end
@@ -144,7 +138,7 @@ return function(G, S)
 				return
 			end
 			G.after(0.15, function()
-				waltz(ps, item, w)
+				parade(ps, item, w)
 			end, "macaron")
 		end,
 	}

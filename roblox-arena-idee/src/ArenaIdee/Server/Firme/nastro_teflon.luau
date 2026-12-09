@@ -1,19 +1,19 @@
--- NASTRO DI TEFLON (stella Q, trap): il nastro scivoloso che fa pattinare resta. In piu' un rotolo gigante
--- di nastro bianco comincia a girare attorno al nemico per avvolgerlo come un tubo... ma dalla parte sbagliata:
--- "SENSO ORARIO..." "SBAGLIATO!". Si ferma, torna indietro e lo avvolge giro dopo giro, "1, 2, 3, 4, 5!" (il
--- cerchio e' l'avviso): "IMPACCHETTATO!". Peccato che il teflon non tenga niente: "...NON TIENE!", i giri
--- scivolano giu' in una pozza lucida e il nemico ci pattina sopra e vola via girando: "SFIUUU!".
+-- NASTRO DI TEFLON (stella Q, trap): il nastro scivoloso che fa pattinare resta. In piu' accanto al nemico
+-- spunta da terra un BULLONE gigante e il rotolo di nastro bianco gli gira attorno per fasciare la filettatura,
+-- prima dalla parte sbagliata ("SENSO ORARIO..." "SBAGLIATO!"), poi giusta, giro dopo giro. Dall'alto cala un
+-- DADO enorme che si avvita giu' a tutta velocita', "ZZZIIIP!"... ma il teflon e' troppo scivoloso: in fondo
+-- il dado schizza via di piatto rasoterra lungo la striscia accesa e travolge il nemico: "TROPPO SCIVOLOSO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WHITE = Color3.fromRGB(245, 245, 250)
-	local CORE = Color3.fromRGB(170, 175, 185)
+	local STEEL = Color3.fromRGB(165, 170, 180)
 	local ROT = CFrame.Angles(0, 0, math.pi / 2)
 
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
-			rec.life = 4.3
-			rec.expires = G.now() + 4.3
+			rec.life = 3.4
+			rec.expires = G.now() + 3.4
 			local u = S.owner(rec)
 			if not (u and u.alive and u.root) then
 				return
@@ -26,101 +26,104 @@ return function(G, S)
 				end
 				local k = S.mul(item)
 				local cW = item.colors[1] or WHITE
+				local cS = item.colors[2] or STEEL
 				local c = G.fxColor(item.fx, Color3.fromRGB(150, 210, 255))
 				local e = S.enemy(u, 55)
 				local P = S.ground(e and G.pos(e) or spot)
-				local L = 3.9
-				local roll = S.part({ shape = "Cylinder", size = Vector3.new(0.9, 2.4, 2.4), color = cW, life = L })
-				local core = S.part({ shape = "Cylinder", size = Vector3.new(1, 1.1, 1.1), color = CORE, life = L })
-				local rings = {}
-				for i = 1, 5 do
-					rings[i] = S.part({ shape = "Cylinder", size = Vector3.new(0.35, 3.6, 3.6), color = cW, mat = "Glass", transp = 1, life = L })
+				local d = G.flatDir(G.pos(u), P)
+				if d.Magnitude < 0.1 then
+					d = Vector3.new(0, 0, -1)
 				end
-				-- st.ang: posizione del rotolo attorno al nemico; st.vel: verso (- sbagliato, + giusto)
-				local st = { ang = 0, vel = -6, h = 1.2, r = 3, drop = 0, slide = 0, free = nil }
+				local side = Vector3.new(-d.Z, 0, d.X)
+				local B = P + side * 5
+				local L = 3
+				local shaft = S.part({ shape = "Cylinder", size = Vector3.new(6, 1.4, 1.4), color = cS, mat = "Metal", life = L })
+				local head = S.part({ shape = "Cylinder", size = Vector3.new(0.8, 2.6, 2.6), color = cS, mat = "Metal", life = L })
+				local roll = S.part({ shape = "Cylinder", size = Vector3.new(0.7, 1.8, 1.8), color = cW, life = L })
+				local nut = S.part({ size = Vector3.new(2.6, 1, 2.6), color = cS, mat = "Metal", transp = 1, life = L })
+				local rings = {}
+				for i = 1, 4 do
+					rings[i] = S.part({ shape = "Cylinder", size = Vector3.new(0.4, 1.7, 1.7), color = cW, transp = 1, life = L })
+				end
+				-- rise: quanto e' uscito il bullone; ang/vel: giro del rotolo; ny: altezza del dado; skid: dado in fuga
+				local st = { rise = 0, ang = 0, vel = -7, ny = 8.5, spin = 0, skid = nil, roll = true }
 				S.loop(function(dt, t)
-					if not roll.Parent then
+					if not shaft.Parent then
 						return false
 					end
+					local base = B + UP * (-6 + 6 * st.rise)
+					shaft.CFrame = CFrame.new(base + UP * 3) * ROT
+					head.CFrame = CFrame.new(base - UP * 0.2) * ROT
+					for i = 1, 4 do
+						rings[i].CFrame = CFrame.new(base + UP * (0.8 + i * 1.1)) * ROT
+					end
 					st.ang = st.ang + st.vel * dt
-					local pos = P + Vector3.new(math.cos(st.ang), 0, math.sin(st.ang)) * st.r + UP * st.h
-					local tang = Vector3.new(-math.sin(st.ang), 0, math.cos(st.ang))
-					local cf = CFrame.lookAt(pos, pos + tang) * CFrame.Angles(0, math.pi / 2, 0) * CFrame.Angles(t * st.vel * 2, 0, 0)
-					if st.free then
-						cf = CFrame.new(st.free) * CFrame.Angles(0, 0, t * 14)
+					if st.roll then
+						local rp = base + UP * (1 + (math.sin(t * 3) + 1) * 2) + Vector3.new(math.cos(st.ang), 0, math.sin(st.ang)) * 1.9
+						roll.CFrame = CFrame.new(rp) * CFrame.Angles(0, -st.ang, 0) * CFrame.Angles(t * 8, 0, 0)
 					end
-					roll.CFrame = cf
-					core.CFrame = cf
-					for i = 1, 5 do
-						local y = (0.6 + i * 0.9) * (1 - st.drop) + 0.12
-						local r = 3.6 + st.drop * (2.5 + i * 0.6)
-						rings[i].Size = Vector3.new(0.35 - 0.2 * st.drop, r, r)
-						rings[i].CFrame = CFrame.new(P + UP * y) * CFrame.Angles(0, t * 4 * st.slide, 0) * ROT
-					end
+					st.spin = st.spin + dt * (st.skid and 25 or 4 + 30 * (8.5 - st.ny) / 7)
+					local np = st.skid or (B + UP * st.ny)
+					nut.CFrame = CFrame.new(np) * CFrame.Angles(0, st.spin, 0)
 					return S.alive(rec)
 				end, L)
-				S.fx("spawn", { c = cW, pos = P, r = 3 })
-				S.say(roll, "SENSO ORARIO...", c, 0.6)
-				S.warn(P, 3.2, 1.0, c)
+				S.anim(0.3, function(a)
+					st.rise = S.ease.back(a)
+				end)
+				S.say(B + UP * 7, "SENSO ORARIO...", c, 0.5)
 				S.seq({
-					{ 0.6, function()
+					{ 0.45, function()
 						st.vel = 0
-						S.show("label", P + UP * 6, { tx = "SBAGLIATO!", c = Color3.fromRGB(255, 90, 70), size = 1 })
+						S.show("label", B + UP * 7, { tx = "SBAGLIATO!", c = Color3.fromRGB(255, 90, 70), size = 0.9 })
 					end },
-					{ 0.8, function()
-						st.vel = 11
-						S.anim(0.8, function(a)
-							st.h = 1.2 + 3.8 * a
-						end)
+					{ 0.65, function()
+						st.vel = 12
 					end },
 				})
-				for i = 1, 5 do
-					S.seq({
-						{ 0.8 + i * 0.15, function()
-							rings[i].Transparency = 0.25
-							S.show("label", P + UP * (2 + i * 0.9) + Vector3.new(0, 0, 2.5), { tx = tostring(i), c = c, size = 0.5 })
-						end },
-					})
+				for i = 1, 4 do
+					S.seq({ { 0.65 + i * 0.12, function()
+						rings[i].Transparency = 0.2
+					end } })
 				end
 				S.seq({
-					{ 1.6, function()
-						if not (S.alive(rec) and u.alive) then
-							return
-						end
-						st.vel = 4
-						S.show("label", P + UP * 7, { tx = "IMPACCHETTATO!", c = cW, size = 1 })
-						S.hit(u, P, 3.2, 4 * k, { knock = 0, stun = 0.8, fx = item.fx, bag = rec })
+					{ 1.15, function()
+						st.roll = false
+						S.fade(roll, 0.2)
+						nut.Transparency = 0
+						S.warn(P, 3.5, 1.0, c)
+						local tip = P - side * 4
+						S.part({ size = Vector3.new(2.6, 0.12, (tip - B).Magnitude), cf = CFrame.lookAt((B + tip) / 2 + UP * 0.1, tip + UP * 0.1), color = c, neon = true, transp = 0.5, life = 1.1 })
 					end },
-					{ 2.0, function()
-						S.say(P + UP * 7, "...NON TIENE!", c, 0.6)
-						S.warn(P, 5, 0.7, c)
+					{ 1.35, function()
+						S.show("label", B + UP * 9, { tx = "ZZZIIIP!", c = cS, size = 1.1 })
 						S.anim(0.5, function(a)
-							st.drop = S.ease.bounce(a)
-							st.h = 5 - 4.5 * a
+							st.ny = 8.5 - 7.9 * a * a
 						end)
 					end },
-					{ 2.7, function()
+					{ 1.9, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						st.slide = 1
-						S.show("label", P + UP * 6, { tx = "SFIUUU!", c = c, size = 1.4 })
-						S.show("sparkle", P + UP, { c = cW, n = 12 })
-						local n, list = S.hit(u, P, 5, 7 * k, { knock = 26, up = 3, fx = item.fx, bag = rec })
-						for i = 1, #list do
-							S.status(list[i].u, "confuse", 1.5)
-						end
-						st.vel = 0
-						local from = roll.Position
-						local out = Vector3.new(from.X - P.X, 0, from.Z - P.Z)
-						local to = S.ground(P + out * 4) + UP * 1.2
-						S.anim(0.6, function(a)
-							st.free = from:Lerp(to, a)
+						S.show("label", P + UP * 6, { tx = "TROPPO SCIVOLOSO!", c = cW, size = 1.1 })
+						S.show("sparkle", B + UP, { c = cW, n = 10 })
+						local A = B + UP * 0.6
+						local Z = P - side * 6 + UP * 0.6
+						local last = A
+						local seen = {}
+						S.anim(0.35, function(a)
+							local p = A:Lerp(Z, a)
+							st.skid = p
+							local got = S.sweep(u, last, p, 1.8, 10 * k, { knock = 24, up = 4, stun = 0.4, fx = item.fx, bag = rec }, seen)
+							for i = 1, #got do
+								S.status(got[i], "confuse", 1.4, 1, u)
+								S.show("label", G.pos(got[i]) + UP * 4, { tx = "SFIUUU!", c = c, size = 1 })
+							end
+							last = p
 						end)
 					end },
-					{ 3.4, function()
-						for _, p in ipairs({ roll, core, rings[1], rings[2], rings[3], rings[4], rings[5] }) do
-							S.fade(p, 0.4)
+					{ 2.5, function()
+						for _, p in ipairs({ shaft, head, nut, rings[1], rings[2], rings[3], rings[4] }) do
+							S.fade(p, 0.35)
 						end
 					end },
 				})

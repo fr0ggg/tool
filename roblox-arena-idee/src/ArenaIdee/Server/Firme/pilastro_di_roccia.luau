@@ -1,12 +1,14 @@
 -- PILASTRO DI ROCCIA (stella M, strike): accanto al nemico spunta da terra una colonna di pietra altissima,
--- "BRRRUM!", solida e immobile. Arriva svolazzando una FARFALLINA, si posa in cima... "PLIN.". La colonna
--- scricchiola "CRIIIC...", barcolla (per terra si accende la corsia della caduta) e crolla dritta sul
--- nemico: "PATAPUM!". La farfallina vola via tranquilla: "OPS!".
+-- "BRRRUM!", con una scanalatura che le gira attorno a spirale come una pista per biglie. In cima compare
+-- una grossa PALLA DI PIETRA: "PLOP." Scende rotolando lungo la spirale, "RRRRRR...", sempre piu' veloce,
+-- giro dopo giro; in fondo c'e' il trampolino di sasso: la palla salta (cerchio = avviso) e piomba sul
+-- nemico: "TOC!". La colonna, soddisfatta, torna sottoterra.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local STONE = Color3.fromRGB(140, 135, 125)
 	local DARK = Color3.fromRGB(95, 90, 85)
-	local WING = Color3.fromRGB(255, 120, 200)
+	local TURNS = 3
+	local GROOVES = 9
 
 	local function pillar(rec, u, spot)
 		local item = rec.item
@@ -21,34 +23,40 @@ return function(G, S)
 			d = S.dir(u)
 		end
 		local side = Vector3.new(-d.Z, 0, d.X)
-		local H = 13 * math.clamp(item.size or 1, 0.8, 1.5)
-		local B = P - side * 7
-		local axis = UP:Cross(side)
-		local L = 3.9
-		local col = S.part({ size = Vector3.new(3, 1, 3), color = cS, mat = "Slate", life = L })
-		local cap = S.part({ size = Vector3.new(4, 0.9, 4), color = cD, mat = "Slate", life = L })
-		local plinth = S.part({ size = Vector3.new(4.2, 1, 4.2), cf = CFrame.new(B + UP * 0.5), color = cD, mat = "Slate", life = L })
-		local body = S.part({ size = Vector3.new(0.25, 0.25, 0.9), color = Color3.fromRGB(40, 30, 30), life = L })
-		local wl = S.part({ size = Vector3.new(1, 0.08, 0.9), color = WING, neon = true, life = L })
-		local wr = S.part({ size = Vector3.new(1, 0.08, 0.9), color = WING, neon = true, life = L })
-		local st = { ang = 0, grow = 0, bpos = G.pos(u) + UP * 5, flap = 1 }
-		local function top()
-			return B + (CFrame.fromAxisAngle(axis, st.ang) * Vector3.new(0, H * st.grow + 1.2, 0))
+		local H = 12 * math.clamp(item.size or 1, 0.8, 1.4)
+		local B = S.ground(P - side * 7)
+		local R = 2.5
+		local L = 3.8
+		local col = S.part({ shape = "Cylinder", size = Vector3.new(1, 3.4, 3.4), color = cS, mat = "Slate", life = L })
+		local cap = S.part({ shape = "Cylinder", size = Vector3.new(0.8, 4.2, 4.2), color = cD, mat = "Slate", life = L })
+		local grooves = {}
+		for i = 1, GROOVES do
+			grooves[i] = S.part({ size = Vector3.new(1.6, 0.35, 0.6), color = cD, mat = "Slate", life = L })
 		end
+		local ball = S.part({ shape = "Ball", size = Vector3.new(2, 2, 2), color = cS, mat = "Slate", life = L, cf = CFrame.new(B - UP * 5) })
+		-- giro della spirale (s = 0 in cima, 1 in fondo)
+		local function spiral(s, h)
+			local th = s * TURNS * 2 * math.pi
+			return B + UP * (1 + (h - 1.5) * (1 - s)) + (side * math.cos(th) + d * math.sin(th)) * R
+		end
+		local st = { grow = 0, bp = nil }
 		S.loop(function(dt, t)
 			if not col.Parent then
 				return false
 			end
-			local rot = CFrame.new(B + UP * 1) * CFrame.fromAxisAngle(axis, st.ang)
-			local h = math.max(0.2, H * st.grow)
-			col.Size = Vector3.new(3, h, 3)
-			col.CFrame = rot * CFrame.new(0, h / 2, 0)
-			cap.CFrame = rot * CFrame.new(0, h + 0.45, 0)
-			local bcf = CFrame.lookAt(st.bpos, st.bpos + d)
-			local f = math.sin(t * 30) * 0.9 * st.flap
-			body.CFrame = bcf
-			wl.CFrame = bcf * CFrame.Angles(0, 0, f) * CFrame.new(-0.55, 0, 0)
-			wr.CFrame = bcf * CFrame.Angles(0, 0, -f) * CFrame.new(0.55, 0, 0)
+			local h = math.max(0.3, H * st.grow)
+			col.Size = Vector3.new(h, 3.4, 3.4)
+			col.CFrame = CFrame.new(B + UP * (h / 2)) * CFrame.Angles(0, 0, math.pi / 2)
+			cap.CFrame = CFrame.new(B + UP * (h + 0.4)) * CFrame.Angles(0, 0, math.pi / 2)
+			for i = 1, GROOVES do
+				local s = (i - 0.5) / GROOVES
+				local p = spiral(s, h) - UP * 1
+				local q = spiral(s + 0.02, h) - UP * 1
+				grooves[i].CFrame = CFrame.lookAt(p, q) * CFrame.Angles(0, math.pi / 2, 0)
+			end
+			if st.bp then
+				ball.CFrame = CFrame.new(st.bp) * CFrame.Angles(t * 9, 0, t * 5)
+			end
 			return true
 		end, L)
 		S.fx("uproot", { pos = B, r = 3 })
@@ -56,62 +64,65 @@ return function(G, S)
 		S.anim(0.45, function(a)
 			st.grow = S.ease.back(a)
 		end)
+		local exit
 		S.seq({
-			{ 0.4, function()
-				local from = st.bpos
-				S.anim(0.9, function(a)
-					local to = top() + UP * 0.4
-					st.bpos = from:Lerp(to, a) + UP * math.sin(a * math.pi * 3) * 1.2
-				end)
+			{ 0.5, function()
+				st.bp = B + UP * (H + 1.8)
+				S.say(st.bp + UP * 1.5, "PLOP.", cS, 0.4)
 			end },
-			{ 1.35, function()
+			{ 0.7, function()
 				if not (S.alive(rec) and u.alive) then
 					return
 				end
-				st.flap = 0.15
-				S.say(body, "PLIN.", WING, 0.5)
-				S.say(cap, "CRIIIC...", cS, 0.8)
-				-- corsia della caduta
-				local tip = B + side * (H + 1.5)
-				local mid = (B + tip) / 2 + UP * 0.08
-				S.part({ size = Vector3.new(3.4, 0.08, H), cf = CFrame.lookAt(mid, mid + side), color = c, neon = true, transp = 0.5, life = 0.95 })
-				S.warn(P, 3.5, 0.95, c)
-				S.anim(0.55, function(a)
-					st.ang = math.sin(a * math.pi * 3) * 0.06
-					st.bpos = top() + UP * 0.4
+				S.say(B + UP * (H * 0.6), "RRRRRR...", cS, 0.9)
+				S.warn(P, 3.5, 1.3, c)
+				local from = st.bp
+				S.anim(1.0, function(a)
+					local s = a * a
+					local p = spiral(s, H)
+					if a < 0.12 then
+						p = from:Lerp(p, a / 0.12)
+					end
+					st.bp = p
+				end, function()
+					exit = st.bp
 				end)
 			end },
-			{ 1.9, function()
+			{ 1.7, function()
 				if not (S.alive(rec) and u.alive) then
 					return
 				end
-				st.flap = 1
-				local from = st.bpos
-				S.anim(0.6, function(a)
-					st.bpos = from + UP * (a * 6) - side * (a * 5)
-				end)
-				S.anim(0.4, function(a)
-					st.ang = (math.pi / 2 - 0.06) * a * a
+				S.show("label", B + UP * 3, { tx = "HOP!", c = cD, size = 0.9 })
+				local a0 = exit or st.bp
+				S.anim(0.3, function(a)
+					st.bp = a0:Lerp(P + UP * 1, a) + UP * 5 * 4 * a * (1 - a)
 				end)
 			end },
-			{ 2.3, function()
+			{ 2.0, function()
 				if not (S.alive(rec) and u.alive) then
 					return
 				end
-				local tip = B + side * (H + 1.5)
-				S.show("label", P + UP * 6, { tx = "PATAPUM!", c = cS, size = 1.4 })
-				S.fx("quake", { pos = P, r = 6 })
+				S.show("label", P + UP * 6, { tx = "TOC!", c = cS, size = 1.4 })
+				S.fx("quake", { pos = P, r = 5 })
 				S.shake(P, 0.6)
-				S.line(u, B + side * 2, tip, 3.5, 11 * k, { knock = 22, up = 8, stun = 0.8, fx = item.fx, bag = rec })
-				S.say(body, "OPS!", WING, 0.6)
+				S.hit(u, P, 3.8, 11 * k, { knock = 20, up = 10, stun = 0.8, fx = item.fx, bag = rec })
+				local a0 = st.bp
+				S.anim(0.5, function(a)
+					st.bp = a0 + d * 6 * a + UP * 3 * math.sin(a * math.pi)
+				end, function()
+					S.fade(ball, 0.3)
+				end)
 			end },
-			{ 3.2, function()
-				S.fade(col, 0.5)
-				S.fade(cap, 0.5)
-				S.fade(plinth, 0.5)
-				S.fade(body, 0.4)
-				S.fade(wl, 0.4)
-				S.fade(wr, 0.4)
+			{ 2.7, function()
+				S.anim(0.6, function(a)
+					st.grow = 1 - a
+				end, function()
+					S.fade(col, 0.2)
+					S.fade(cap, 0.2)
+					for i = 1, GROOVES do
+						S.fade(grooves[i], 0.2)
+					end
+				end)
 			end },
 		})
 	end
@@ -119,8 +130,8 @@ return function(G, S)
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
-			rec.life = 4.2
-			rec.expires = G.now() + 4.2
+			rec.life = 4
+			rec.expires = G.now() + 4
 			local u = S.owner(rec)
 			if not (u and u.alive) then
 				return

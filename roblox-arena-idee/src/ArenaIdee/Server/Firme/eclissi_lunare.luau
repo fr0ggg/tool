@@ -26,7 +26,6 @@ return function(G, S)
 		if d.Magnitude < 0.1 then
 			d = S.dir(u, ps.aim)
 		end
-		local side = Vector3.new(-d.Z, 0, d.X)
 		local R = 3.2 * math.clamp(item.size or 1, 0.8, 1.3)
 		local L = 3.4
 		local moons, shades, at, rr = {}, {}, {}, {}
@@ -45,20 +44,17 @@ return function(G, S)
 			end
 			for i = 1, NM do
 				local r = rr[i] * st.grow
-				local base = CFrame.new(at[i] + UP * 0.12)
-				if i == NM then
-					base = CFrame.lookAt(at[i] + UP * (0.12 + R * st.rise), at[i] + UP * (0.12 + R * st.rise) + d) * CFrame.Angles(math.pi / 2 * st.rise, 0, 0)
-						* CFrame.lookAt(Vector3.new(), d):Inverse() * CFrame.new()
-					base = CFrame.new(at[i] + UP * (0.12 + R * st.rise)) * CFrame.fromEulerAnglesYXZ(0, 0, 0)
-				end
+				local lift = (i == NM) and (R * st.rise) or 0
+				local tilt = (i == NM) and (math.pi / 2 * st.rise) or 0
+				local p = at[i] + UP * (0.12 + lift)
+				-- disco steso a terra; la luna finale ruota attorno all'asse "side" e si mette in piedi verso di te
+				local M = CFrame.lookAt(p, p + d) * CFrame.Angles(-tilt, 0, 0)
 				moons[i].Size = Vector3.new(0.2, r * 2 + 0.05, r * 2 + 0.05)
 				moons[i].Color = WHITE:Lerp(cR, (i == NM) and st.red or 0)
-				local tilt = (i == NM) and (math.pi / 2 * st.rise) or 0
-				local M = CFrame.lookAt(base.Position, base.Position + side) * CFrame.Angles(tilt, 0, 0)
 				moons[i].CFrame = M * CFrame.Angles(0, 0, math.pi / 2)
 				local cv = st.cover[i]
 				shades[i].Transparency = (cv > 0.01 and st.red < 0.05) and 0.1 or 1
-				shades[i].CFrame = M * CFrame.new(0, 0.05, -(1 - cv) * rr[i] * 2) * CFrame.Angles(0, 0, math.pi / 2)
+				shades[i].CFrame = M * CFrame.new(0, 0.06, (1 - cv) * rr[i] * 2) * CFrame.Angles(0, 0, math.pi / 2)
 			end
 			return u.alive
 		end, L)
@@ -84,7 +80,7 @@ return function(G, S)
 				end
 				S.show("label", P + UP * 6, { tx = "TOTALE!", c = cD, size = 1.3 })
 				S.show("tint", P, { c = cD, dur = 0.5 })
-				local _, list = S.hit(u, P, R + 0.5, 5 * k, { knock = 0, slow = 1.5, stun = 0.4, fx = item.fx, bag = bag })
+				S.hit(u, P, R + 0.5, 5 * k, { knock = 0, slow = 1.5, stun = 0.4, fx = item.fx, bag = bag })
 				S.warn(P, R + 0.8, 0.75, c)
 			end },
 			{ 1.8, function()
