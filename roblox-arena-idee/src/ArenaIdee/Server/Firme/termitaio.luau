@@ -20,6 +20,10 @@ return function(G, S)
 		local c = G.fxColor(item.fx, cO)
 		local e = S.enemy(u, 55)
 		local P = S.ground(e and G.pos(e) or spot)
+		-- se il nemico sta in piedi sopra qualcosa (anche sulla torre stessa), lavoriamo alla sua altezza
+		if e and G.pos(e).Y - P.Y > 6 then
+			P = G.pos(e) - UP * 3.5
+		end
 		local A = S.ground(spot)
 		local d = G.flatDir(A, P)
 		if (P - A).Magnitude < 4 or d.Magnitude < 0.1 then
@@ -111,7 +115,6 @@ return function(G, S)
 				if not (S.alive(rec) and u.alive) then
 					return
 				end
-				local ee = S.enemy(u, 80) print("DBG", P, ee and G.pos(ee), G.pos(u), A)
 				S.show("label", P + UP * 6, { tx = "PLOP!", c = cO, size = 1.4 })
 				S.show("props", P + UP * 2, { c = cM, c2 = cO, mode = "ball", n = 10, r = 4 })
 				S.fx("poof", { c = cM, pos = P, r = 4 })

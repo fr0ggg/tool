@@ -32,7 +32,7 @@ return function(G, S)
 		local side = Vector3.new(-d.Z, 0, d.X)
 		local B = S.ground(P - d * 3.5 + side * 3.5)
 		local RK = S.ground(B - d * 2.5 + side * 2)
-		local L = 4.1
+		local L = 3.8
 		local base = S.part({ shape = "Cylinder", size = Vector3.new(1, 2.6, 2.6), color = cD, mat = "Metal", life = L, cf = CFrame.new(B + UP * 0.5) * CFrame.Angles(0, 0, math.pi / 2) })
 		local up1 = S.part({ size = Vector3.new(1, 1, 1), color = cO, mat = "Metal", life = L })
 		local up2 = S.part({ size = Vector3.new(1, 1, 1), color = cO, mat = "Metal", life = L })
@@ -102,25 +102,25 @@ return function(G, S)
 					S.status(list[i].u, "confuse", 1.4, 1, u)
 				end
 			end },
-			{ 1.7, function()
+			{ 1.6, function()
 				st.wig = 0
 				S.say(base, "CAMBIO UTENSILE!", cO, 0.5)
-				move(slotF + side * 0.6, 0.3, function()
+				move(slotF + side * 0.6, 0.22, function()
 					st.tool = nil
 					S.show("label", slotF + UP * 1.5, { tx = "CLIC!", c = cD, size = 0.6 })
-					move(slotP + side * 0.6, 0.25, function()
+					move(slotP + side * 0.6, 0.18, function()
 						st.tool = "paddle"
 					end)
 				end)
 			end },
-			{ 2.3, function()
-				S.warn(P, 3.6, 0.85, c)
+			{ 2.05, function()
+				S.warn(P, 3.6, 0.75, c)
 				move(SH + UP * 3.5 - d * 1.5 - side * 0.5, 0.35)
 				S.anim(0.35, function(a)
 					st.swing = -0.8 * a
 				end)
 			end },
-			{ 3.1, function()
+			{ 2.7, function()
 				if not (S.alive(rec) and u.alive) then
 					return
 				end
@@ -129,7 +129,7 @@ return function(G, S)
 					st.swing = -0.8 + 1.6 * a
 				end)
 			end },
-			{ 3.2, function()
+			{ 2.8, function()
 				if not (S.alive(rec) and u.alive) then
 					return
 				end
@@ -137,13 +137,13 @@ return function(G, S)
 				S.fx("pop", { c = FOAM, pos = P + UP * 2, r = 3 })
 				S.hit(u, P, 3.6, 9 * k, { knock = 24, up = 30, fx = item.fx, bag = rec })
 			end },
-			{ 3.35, function()
+			{ 2.95, function()
 				st.swing = 0
 				move(SH + UP * 3, 0.3, function()
 					S.say(base, "CICLO COMPLETATO.", cO, 0.6)
 				end)
 			end },
-			{ 3.85, function()
+			{ 3.5, function()
 				st.dead = true
 				S.fade(base, 0.2)
 				S.fade(up1, 0.2)
@@ -159,8 +159,8 @@ return function(G, S)
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
-			rec.life = 4.3
-			rec.expires = G.now() + 4.3
+			rec.life = 4
+			rec.expires = G.now() + 4
 			local u = S.owner(rec)
 			if not (u and u.alive) then
 				return
