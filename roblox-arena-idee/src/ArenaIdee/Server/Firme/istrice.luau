@@ -60,9 +60,10 @@ return function(G, S)
 			if t > 2.5 and not back then
 				back = true
 				S.say(model, "RICRESCONO!", c, 0.8)
+				local backSeen = {} -- al ritorno ogni nemico viene punto una volta sola
 				for i = 1, #quills do
 					local q = quills[i]
-					q.from, q.to, q.a, q.prev, q.out, q.seen = q.to, center + UP * 1.5, 0, q.to, false, {}
+					q.from, q.to, q.a, q.prev, q.out, q.seen = q.to, center + UP * 1.5, 0, q.to, false, backSeen
 				end
 			end
 			for i = 1, #quills do

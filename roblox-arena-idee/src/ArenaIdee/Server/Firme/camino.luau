@@ -87,6 +87,7 @@ return function(G, S)
 				heat = 2.2
 				S.fx("cone", { c = cf, dir = dir, from = mouth, range = range })
 				S.show("label", mouth + dir * 6 + UP * 3, { tx = "FIAMMATA!", c = cf, size = 1.1 })
+				local e2 = S.enemy(u, 60); G.report("CAMINODBG", tostring(foe ~= nil) .. " " .. tostring(G.pos(u)) .. " " .. tostring(mouth) .. " " .. tostring(dir) .. " " .. tostring(e2 and G.pos(e2))) --(foe ~= nil, e2 and (G.pos(e2) - mouth).Magnitude, e2 and G.flatDir(mouth, G.pos(e2)):Dot(dir))
 				S.cone(u, mouth, dir, range, 40, 9 * k, { knock = 20, burn = 2, fx = item.fx, bag = bag })
 			end },
 			{ 2.0, function()
@@ -122,7 +123,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			bellows(ps, item)
+			print("CAMINODBG onUse"); bellows(ps, item)
 		end,
 	}
 end

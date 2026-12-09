@@ -1,5 +1,5 @@
 -- AMULETO (stella F, potere): l'armatura normale resta. In piu' la gemma ti si appende al collo e per
--- due secondi fa da SALVADANAIO DEI COLPI: ogni danno che prendi la fa brillare e compare il numero.
+-- un secondo e mezzo fa da SALVADANAIO DEI COLPI: ogni danno che prendi la fa brillare e compare il numero.
 -- Poi la gemma vola sopra il nemico piu' vicino, sotto di lui si accende un cerchio viola (l'avviso) e
 -- gli scarica addosso tutto in un raggio: "RESTITUITO!" (un colpo base, piu' forte se ti hanno colpito).
 return function(G, S)
@@ -47,7 +47,7 @@ return function(G, S)
 			return t < 3.5
 		end, 4)
 		S.seq({
-			{ 2.0, function()
+			{ 1.4, function()
 				S.remove(chain)
 				if not (u.alive and gem.Parent) then
 					return
@@ -59,10 +59,10 @@ return function(G, S)
 				end
 				mode = "fly"
 				local spot = S.ground(G.pos(e))
-				S.warn(spot, 4, 0.7, fxc)
+				S.warn(spot, 4, 0.6, fxc)
 				S.say(spot + UP * 9, "RESTITUITO...", c, 0.7)
 				S.fly(gem, gem.Position, spot + UP * 9, 0.35, 2, nil, 2)
-				G.after(0.7, function()
+				G.after(0.6, function()
 					if not (u.alive and gem.Parent) then
 						return
 					end

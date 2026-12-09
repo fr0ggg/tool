@@ -1,7 +1,7 @@
 -- ALTALENA (stella F, movimento): dietro di te spunta un'altalena e ti ci ritrovi seduto sopra. Due belle
--- spinte avanti e indietro, sempre piu' in alto ("UNO!" "DUE!"), mentre sotto il nemico si accende il
--- cerchio dove atterrerai. Al "TRE!" molli le catene e voli ad arco "WHEEE!" fino a piombargli addosso:
--- "TONF!". L'altalena vuota resta a dondolare all'impazzata e il seggiolino colpisce chi le passa davanti.
+-- spinte, sempre piu' in alto ("UNO!" "DUE!"), mentre sotto il nemico si accende il cerchio d'arrivo.
+-- Al "TRE!" molli le catene e voli ad arco "WHEEE!" fino a piombargli addosso: "TONF!", con un'onda d'urto
+-- fino al cerchio grande. L'altalena vuota dondola all'impazzata e il seggiolino colpisce chi passa.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local RED = Color3.fromRGB(220, 50, 50)
@@ -29,6 +29,7 @@ return function(G, S)
 			local c2 = item.colors[2] or STEEL
 			local cfx = G.fxColor(item.fx, c1)
 			local R = 5 * math.clamp(item.size or 1, 0.8, 1.5)
+			local R2 = 15
 			local e0 = S.enemy(u, 55)
 			local f = e0 and G.flatDir(G.pos(u), G.pos(e0)) or (dir or S.dir(u))
 			local side = Vector3.new(-f.Z, 0, f.X)
@@ -95,6 +96,7 @@ return function(G, S)
 					local t = S.enemy(u, 55)
 					land = t and S.ground(G.pos(t)) or S.ground(base + f * 18)
 					S.warn(land, R, 1.25, cfx)
+					S.warn(land, R2, 1.25, c2)
 					S.show("spot", land, { c = cfx, dur = 1.2 })
 				end },
 				{ 1.55, function()
@@ -113,7 +115,14 @@ return function(G, S)
 					S.show("label", land + UP * 5, { tx = "TONF!", c = c1, size = 1.3 })
 					S.fx("thud", { pos = land, r = R })
 					S.shake(land, 1.2)
-					S.hit(u, land, R, 14 * k, { knock = 45, up = 25, stun = 0.5, fx = item.fx, bag = rec })
+					local _, inner = S.hit(u, land, R, 12 * k, { knock = 45, up = 25, stun = 0.5, fx = item.fx, bag = rec })
+					-- l'onda d'urto dell'atterraggio arriva fino al cerchio grande
+					local skip = {}
+					for i = 1, #(inner or {}) do
+						skip[inner[i].u] = true
+					end
+					S.show("ring", land, { c = c2, r = R2, n = 2 })
+					S.hit(u, land, R2, 5 * k, { knock = 35, skip = skip, fx = item.fx, bag = rec })
 				end },
 			})
 			-- l'altalena vuota dondola all'impazzata: il seggiolino colpisce chi passa (cerchio sempre acceso)
