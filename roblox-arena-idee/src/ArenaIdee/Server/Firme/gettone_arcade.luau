@@ -95,7 +95,7 @@ return function(G, S)
 			if not w then
 				return
 			end
-			-- il primo colpo con un nemico a tiro, poi uno ogni cinque
+			print("DBG use", w.n, S.enemy(ps.unit, 45) ~= nil)
 			w.gettoneN = (w.gettoneN or 4) + 1
 			if w.gettoneN < 5 or G.now() < (w.gettoneT or 0) then
 				return

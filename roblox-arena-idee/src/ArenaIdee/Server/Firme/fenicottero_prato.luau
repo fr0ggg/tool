@@ -35,6 +35,7 @@ return function(G, S)
 			end, "fenicottero ali")
 		end
 		local twin = S.model(item, { height = h })
+		S.remove(twin, 4)
 		local coils = {}
 		for i = 1, 4 do
 			coils[i] = S.part({ shape = "Cylinder", size = Vector3.new(0.25, 1.4, 1.4), color = STEEL, mat = "Metal", life = 2.2 })
@@ -61,7 +62,7 @@ return function(G, S)
 			if not S.alive(rec) then
 				return
 			end
-			S.warn(P, 3.5, 1.15, c)
+			S.warn(P, 3.5, 1.3, c)
 			S.say(B + UP * 6, "BOING...", STEEL, 0.6)
 			S.anim(0.8, function(a)
 				st.sq = 1 - 0.65 * a + math.sin(a * 30) * 0.04
@@ -88,6 +89,9 @@ return function(G, S)
 					return
 				end
 				S.place(twin, CFrame.lookAt(P + UP * h, P + UP * h + d) * CFrame.Angles(0, 0, math.pi))
+				G.after(0.9, function()
+					S.fade(twin, 0.5)
+				end, "fenicottero via")
 				if not (S.alive(rec) and me.alive) then
 					return
 				end
@@ -96,9 +100,6 @@ return function(G, S)
 				S.fx("thud", { pos = P, r = 3.5 })
 				S.hit(me, P, 3.8, 9 * k, { knock = 26, up = 12, stun = 0.5, fx = item.fx, bag = rec })
 				S.say(P + UP * 5, "...SONO DI PLASTICA.", cP, 0.9)
-				G.after(0.9, function()
-					S.fade(twin, 0.5)
-				end, "fenicottero via")
 			end, 1.5)
 		end, "fenicottero lancio")
 		G.after(2.8, function()
