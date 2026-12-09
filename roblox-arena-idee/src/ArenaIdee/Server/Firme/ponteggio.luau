@@ -35,8 +35,6 @@ return function(G, S)
 						return
 					end
 					foe = S.enemy(u, 50)
-					print('DBG start', G.now(), foe and G.pos(foe), G.pos(u))
-					for q = 1, 20 do G.after(q * 0.1, function() print('DBG f', q, foe and G.pos(foe), G.pos(u)) end) end
 					P = S.ground(foe and G.pos(foe) or (G.pos(u) + dir * 16))
 					d = G.flatDir(G.pos(u), P)
 					if d.Magnitude < 0.5 then
@@ -84,7 +82,7 @@ return function(G, S)
 				local x = ((tilt > 0) and 1 or -1) * 3.2 * (1 - 2 * a)
 				return (S.face(B + UP * (lv * 4), d) * CFrame.Angles(0, 0, tilt) * CFrame.new(x, 0.9, 0)).Position
 			end
-			G.after(0.6, function()
+			G.after(0.45, function()
 				if not ok() then
 					return
 				end
@@ -105,8 +103,8 @@ return function(G, S)
 				S.say(barrow.tub, "CARRIOLA IN DISCESA!", c, 0.7)
 			end, "ponteggio carriola")
 			-- tre discese, una per asse, sempre piu' veloci
-			local DUR = { 0.3, 0.25, 0.2 }
-			local t0 = 0.7
+			local DUR = { 0.24, 0.2, 0.16 }
+			local t0 = 0.5
 			for n = 1, 3 do
 				local lv = 4 - n
 				local tt = t0
@@ -128,13 +126,12 @@ return function(G, S)
 				t0 = t0 + DUR[n]
 			end
 			local T
-			G.after(t0 - 0.35, function()
+			G.after(t0 - 0.4, function()
 				if not ok() then
 					return
 				end
 				T = S.ground((foe and foe.alive) and G.pos(foe) or P)
-				print('DBG mira', G.now(), T)
-				S.warn(T, 3.8, 0.8, c)
+				S.warn(T, 3.8, 0.75, c)
 			end, "ponteggio mira")
 			G.after(t0, function()
 				if not (T and ok() and barrow.tub and barrow.tub.Parent) then
@@ -142,7 +139,7 @@ return function(G, S)
 				end
 				local from = st.pos
 				S.say(barrow.tub, "HOPLA'!", c, 0.4)
-				S.anim(0.4, function(a)
+				S.anim(0.32, function(a)
 					st.pos = from:Lerp(T + UP * 2.5, a) + UP * (5 * 4 * a * (1 - a))
 					st.tip = a * 1.6
 				end, function()
@@ -152,7 +149,6 @@ return function(G, S)
 					S.show("label", T + UP * 6, { tx = "SABBIA IN CONSEGNA!", c = SAND, size = 1.2 })
 					S.fx("poof", { c = SAND, pos = T + UP, r = 4 })
 					S.part({ shape = "Ball", size = Vector3.new(6, 1.6, 6), color = SAND, mat = "Sand", life = 1.6, cf = CFrame.new(T + UP * 0.3) })
-					print('DBG land', G.now(), T, foe and foe.alive and G.pos(foe))
 					local _, list = S.hit(u, T, 3.8, 9 * k, { knock = 12, up = 6, slow = 1.5, fx = item.fx, bag = rec })
 					for j = 1, #(list or {}) do
 						S.status(list[j].u, "sticky", 1, 1, u)
