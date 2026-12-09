@@ -18,7 +18,12 @@ return function(G, S)
 			return
 		end
 		local k = S.mul(item)
-		local fx = (item.fx ~= "fire") and item.fx or nil
+		local fx = {}
+		for name, v in pairs(item.fx or {}) do
+			if name ~= "fire" and name ~= "burn" then
+				fx[name] = v
+			end
+		end
 		local cR = item.colors[1] or RED
 		local c = G.fxColor(fx, Color3.fromRGB(255, 120, 60))
 		local L = 3.4

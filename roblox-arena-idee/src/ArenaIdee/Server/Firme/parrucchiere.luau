@@ -18,7 +18,12 @@ return function(G, S)
 		local k = S.mul(item)
 		local bag = { item = item }
 		-- niente bruciature: il casco soffia aria fresca (si usa item.fx solo se non e' il fuoco di base)
-		local fx = (item.fx ~= "fire") and item.fx or nil
+		local fx = {}
+		for name, v in pairs(item.fx or {}) do
+			if name ~= "fire" and name ~= "burn" then
+				fx[name] = v
+			end
+		end
 		local cS = item.colors[1] or Color3.fromRGB(255, 120, 170)
 		local cB = item.colors[2] or Color3.fromRGB(40, 40, 45)
 		local c = G.fxColor(fx, COOL)

@@ -19,7 +19,12 @@ return function(G, S)
 		local k = S.mul(item)
 		local bag = { item = item }
 		-- tiepido, non scotta: niente fuoco dalla voce stessa
-		local fx = (item.fx ~= "fire") and item.fx or nil
+		local fx = {}
+		for name, v in pairs(item.fx or {}) do
+			if name ~= "fire" and name ~= "burn" then
+				fx[name] = v
+			end
+		end
 		local cS = item.colors[1] or STEW
 		local cP = item.colors[2] or POT
 		local c = G.fxColor(fx, Color3.fromRGB(255, 170, 110))

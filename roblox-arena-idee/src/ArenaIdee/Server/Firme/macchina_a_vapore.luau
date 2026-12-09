@@ -20,7 +20,12 @@ return function(G, S)
 		w.vaporeT = G.now() + 3
 		local k = S.mul(item)
 		local bag = { item = item }
-		local fx = (item.fx ~= "fire") and item.fx or nil
+		local fx = {}
+		for name, v in pairs(item.fx or {}) do
+			if name ~= "fire" and name ~= "burn" then
+				fx[name] = v
+			end
+		end
 		local cB = item.colors[2] or BRASS
 		local cI = item.colors[1] or IRON
 		local c = G.fxColor(fx, cB)
