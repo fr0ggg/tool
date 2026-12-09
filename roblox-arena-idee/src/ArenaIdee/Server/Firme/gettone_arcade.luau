@@ -51,7 +51,7 @@ return function(G, S)
 		S.say(coin, "GETTONE INSERITO!", cG, 0.6)
 		-- rotola verso il nemico seguendolo; dove si ferma si blocca il cerchio
 		local prev = from
-		S.anim(0.75, function(a)
+		S.anim(0.5, function(a)
 			if e.alive then
 				P = S.ground(G.pos(e))
 			end
@@ -64,11 +64,11 @@ return function(G, S)
 			end
 			P = st.pos
 			st.mode = "spin"
-			S.warn(P, 4.5, 0.95, c)
+			S.warn(P, 4.5, 0.7, c)
 			S.say(P + UP * 7, "DRRRR...", cG, 0.8)
-			S.anim(0.95, function(a, dt)
+			S.anim(0.7, function(a, dt)
 				st.tilt = (math.pi / 2) * (1 - a * a)
-				st.phi = st.phi + (dt or 0.03) * (5 + 25 * a)
+				st.phi = st.phi + (dt or 0.03) * (6 + 30 * a)
 			end, function()
 				if not u.alive then
 					return
