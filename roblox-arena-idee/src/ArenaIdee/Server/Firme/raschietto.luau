@@ -73,7 +73,7 @@ return function(G, S)
 				{ at - 0.6, function()
 					if u.alive and e.alive then
 						locks[n] = S.ground(G.pos(e))
-						S.warn(locks[n], 3.4, 0.6, c)
+						S.warn(locks[n], 4, 0.6, c)
 					end
 				end },
 				{ at, function()
@@ -98,7 +98,7 @@ return function(G, S)
 					end
 					local last = n == 3
 					S.show("label", locks[n] + UP * (6 + n * 0.4), { tx = last and "TUTTO PULITO!" or "SCRAAP!", c = last and cS or PAINT[4 - n], size = last and 1.2 or 0.8 })
-					local _, list = S.hit(u, locks[n], 3.4, (last and 5 or 3) * k, { knock = last and 14 or 4, stun = 0.3, fx = item.fx, bag = bag })
+					local _, list = S.hit(u, locks[n], 4, (last and 5 or 3) * k, { knock = last and 14 or 2, stun = 0.3, slow = 1.2, fx = item.fx, bag = bag })
 					for j = 1, #list do
 						S.status(list[j].u, "shrink", last and 3 or 1.2, 1, u)
 					end

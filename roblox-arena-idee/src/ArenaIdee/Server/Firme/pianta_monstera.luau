@@ -131,6 +131,7 @@ return function(G, S)
 				end, "monstera gocce")
 				G.after(2.0, function()
 					st.shake = 0
+					P = S.ground((e and e.alive) and G.pos(e) or P)
 					S.warn(P, 4, 0.75, c)
 					S.say(st.pos + UP * 9, "SALTELLO DI GIOIA!", cL, 0.6)
 					local a0 = st.pos
