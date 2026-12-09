@@ -95,7 +95,7 @@ return function(G, S)
 							S.fx("pop", { c = BUBBLE, pos = P + UP * 2, r = 1.5 })
 							S.remove(b)
 							if S.alive(rec) and u.alive then
-								S.hit(u, P, 3, 2 * k, { knock = 3, fx = item.fx, bag = rec })
+								print("BCbub", S.hit(u, P, 3, 2 * k, { knock = 3, fx = item.fx, bag = rec }), G.now())
 							end
 						end)
 					end, "barriera_corallina")
@@ -103,7 +103,7 @@ return function(G, S)
 				S.seq({
 					-- la canna grossa mira dove si trova adesso il nemico (fermo da qui in poi)
 					{ 1.35, function()
-						local e2 = S.enemy(u, 50)
+						local e2 = S.enemy(u, 50) print("BCe2", e2 and (G.pos(e2)-P).Magnitude, G.now())
 						if e2 then
 							Q = S.ground(G.pos(e2))
 						end
@@ -120,7 +120,7 @@ return function(G, S)
 						S.fx("geyser", { c = BUBBLE, pos = Q, r = 3 })
 						S.show("label", Q + UP * 11, { tx = "TUUUUUM!", c = cols[2], size = 1.4 })
 						S.show("props", Q + UP * 8, { mode = "ball", c = BUBBLE, n = 10, size = 0.4 })
-						S.hit(u, Q, 4, 8 * k, { knock = 6, up = 50, fx = item.fx, bag = rec })
+						print("BCbig", S.hit(u, Q, 4, 8 * k, { knock = 6, up = 50, fx = item.fx, bag = rec }), (Q-P).Magnitude, G.now())
 					end },
 					{ 2.8, function()
 						S.anim(0.5, function(a)
