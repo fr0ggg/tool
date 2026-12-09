@@ -70,7 +70,9 @@ return function(G, S)
 					for i = 1, 5 do
 						local cl = st.cloud[i]
 						if cl.p.Parent then
-							cl.p.Transparency = math.max(cl.p.Transparency > 0.95 and 1 - show * 0.85 or cl.p.Transparency, 1 - show * 0.85)
+							if t < 0.5 then
+								cl.p.Transparency = 1 - show * 0.85
+							end
 							cl.p.CFrame = CFrame.new(C + cl.off + UP * math.sin(t * 3 + i) * 0.2)
 						end
 					end
