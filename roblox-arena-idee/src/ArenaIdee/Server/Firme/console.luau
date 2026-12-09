@@ -106,7 +106,7 @@ return function(G, S)
 					end)
 				end },
 				{ 4.6, function()
-					print("DBG cmd combo", S.alive(rec), u.alive, target and target.alive); command("COMBO!", 6, 0.9, function(p)
+					command("COMBO!", 6, 0.9, function(p)
 						for i = 1, 3 do
 							G.after((i - 1) * 0.22, function()
 								if not (S.alive(rec) and u.alive) then
@@ -117,7 +117,7 @@ return function(G, S)
 								S.fly(blk, p + off + UP * 24, p + off + UP * 1.5, 0.3, 0, function()
 									S.remove(blk)
 									S.fx("pop", { pos = p + off, r = 5, c = c })
-									print("DBG combo", i, target and target.alive, target and (G.pos(target) - p).Magnitude, S.alive(rec)); S.hit(u, p + off, 5, 4 * k, { fx = item.fx, knock = 25, bag = rec })
+									S.hit(u, p + off, 5, 4 * k, { fx = item.fx, knock = 25, bag = rec })
 									if i == 3 then
 										S.shake(p, 1)
 										S.show("glitch", p, { c = c, dur = 0.8 })

@@ -107,6 +107,7 @@ return function(G, S)
 			end },
 			-- DING!
 			{ 3.6, function()
+				print("DBG step", S.alive(rec), mw.Parent ~= nil, G.now() - rec.born)
 				if not (S.alive(rec) and mw.Parent) then
 					return
 				end
@@ -114,6 +115,7 @@ return function(G, S)
 					rec.door:open(0.15, 120)
 				end
 				S.say(mw, "DING!", CORN, 1)
+				do local e2 = S.enemy(u, 80) print("DBG ding", e2 and (G.pos(e2) - land).Magnitude, rec.sceneDmg) end
 				S.boom(u, land + UP, 6, 10 * k, { fx = item.fx, knock = 50, up = 40, c = c, bag = rec })
 				S.show("sparkle", land + UP * 2, { c = c, n = 14 })
 				for i = 1, 4 do

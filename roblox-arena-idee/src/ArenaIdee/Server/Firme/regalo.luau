@@ -86,7 +86,7 @@ return function(G, S)
 		local e = S.enemy(u, 30)
 		local center = e and G.pos(e) or (base + dir * 8)
 		for i = 1, 3 do
-			local land = S.ground(center + side * ((i - 2) * 4) + dir * ((i == 2) and 0 or -1.5))
+			local land = S.ground(center + side * ((i - 2) * 3.5) + dir * ((i == 2) and 0 or -1.5))
 			local ball = S.part({ shape = "Ball", size = Vector3.new(1.2, 1.2, 1.2), color = (i % 2 == 0) and c or WHITE, life = 3 })
 			S.warn(land, 3, 1.0, c)
 			S.fly(ball, base + UP * 2, land + UP * 0.6, 1.0, 9, function()
@@ -94,7 +94,7 @@ return function(G, S)
 				if S.alive(rec) and u.alive then
 					S.fx("pop", { pos = land, r = 3, c = c })
 					S.show("confetti", land, { c = c, n = 12 })
-					S.hit(u, land, 3, 5 * k, { knock = 20, fx = item.fx, bag = rec })
+					S.hit(u, land, 3, 7 * k, { knock = 20, fx = item.fx, bag = rec })
 				end
 			end, 2)
 		end
@@ -134,7 +134,7 @@ return function(G, S)
 					S.fade(wall, 0.4)
 				end, 1)
 			end
-			local pick = SURPRISES[3]
+			local pick = SURPRISES[math.random(1, #SURPRISES)]
 			S.show("label", base + UP * 2, { tx = "SORPRESA!", c = ribbon })
 			pick(rec, u, base, dir, k, c, item)
 		end)

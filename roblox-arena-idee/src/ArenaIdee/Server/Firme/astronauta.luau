@@ -108,7 +108,25 @@ return function(G, S)
 				S.fx("crater", { pos = land, r = 4 })
 				S.shake(land, 2)
 				S.show("label", land + UP * 5, { tx = "TUMP!", c = c2 })
-				S.hit(u, land, 9, 9 * k, { knock = 35, fx = item.fx, bag = bag })
+				-- colpiti: chi e' nel cerchio piu' chi e' legato al cavo (anche se e' ancora per aria)
+				local seen, list = {}, {}
+				for i = 1, #st.cables do
+					local o = st.cables[i].u
+					if o.alive and not seen[o] then
+						seen[o] = true
+						list[#list + 1] = o
+					end
+				end
+				local near = G.targets(u.team, land, 9)
+				for i = 1, #near do
+					if not seen[near[i].u] then
+						seen[near[i].u] = true
+						list[#list + 1] = near[i].u
+					end
+				end
+				for i = 1, #list do
+					S.hitOne(u, list[i], 9 * k, { knock = 35, fx = item.fx, bag = bag })
+				end
 				local flag = S.prop("sign_held", "flag", { c1, c2, c }, 4)
 				S.place(flag, CFrame.new(land + G.flatDir(land, land + u.root.CFrame.RightVector) * 2.5))
 				S.grow(flag, 0.2, 1, 0.3)
