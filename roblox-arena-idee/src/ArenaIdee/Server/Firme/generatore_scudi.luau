@@ -44,7 +44,7 @@ return function(G, S)
 		-- go = quanto ha corso, ndl = lancetta (0 verde .. 1 rosso), dr = raggio cupola, shk = tremarella
 		local st = { go = 0, ndl = 0, dr = 0, shk = 0, roll = 0 }
 		S.loop(function(dt, t)
-			if not dial.Parent then
+			if not (dial.Parent and gen.Parent) then
 				return false
 			end
 			st.roll = st.roll + dt * 12 * (st.go < 1 and 1 or 0)
