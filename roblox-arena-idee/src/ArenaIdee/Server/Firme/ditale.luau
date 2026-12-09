@@ -25,7 +25,7 @@ return function(G, S)
 		if d.Magnitude < 0.1 then
 			d = Vector3.new(0, 0, -1)
 		end
-		local T = 3.4
+		local T = 3.9
 		local finger = S.part({ shape = "Cylinder", size = Vector3.new(6, 2.6, 2.6), color = cS, life = T })
 		local nail = S.part({ size = Vector3.new(1.6, 2.2, 0.4), color = cS:Lerp(Color3.new(1, 1, 1), 0.4), life = T })
 		local thimble = S.part({ shape = "Cylinder", size = Vector3.new(2.6, 2.9, 2.9), color = cT, mat = "Metal", life = T })
@@ -58,11 +58,11 @@ return function(G, S)
 		local spots = { P + side * 2.4, P - d * 2.4, P - side * 2.4 }
 		for i = 1, 3 do
 			local Q = spots[i]
-			local t0 = 0.3 + (i - 1) * 0.45
+			local t0 = 0.3 + (i - 1) * 0.65
 			G.after(t0, function()
 				S.warn(Q, 3, 0.55, c)
 				local hi = st.pos
-				S.anim(0.4, function(a)
+				S.anim(0.35, function(a)
 					st.pos = hi:Lerp(Q + UP * 3, a)
 					st.tilt = 0.25 * a
 				end)
@@ -80,7 +80,7 @@ return function(G, S)
 			end, "ditale tic")
 		end
 		S.seq({
-			{ 1.75, function()
+			{ 2.25, function()
 				S.say(P + UP * 18, "E ADESSO...", cS, 0.8)
 				S.warn(P, 4.5, 0.85, c)
 				local lo = st.pos
@@ -89,12 +89,12 @@ return function(G, S)
 					st.tilt = 0.25 * (1 - a)
 				end)
 			end },
-			{ 2.45, function()
+			{ 2.95, function()
 				S.anim(0.15, function(a)
 					st.pos = (P + UP * 14):Lerp(P + UP * 0.4, a * a)
 				end)
 			end },
-			{ 2.6, function()
+			{ 3.1, function()
 				if not u.alive then
 					return
 				end
@@ -103,7 +103,7 @@ return function(G, S)
 				S.shake(P, 1)
 				S.hit(u, P, 4.5, 9 * k, { knock = 18, stun = 0.6, fx = item.fx, bag = w })
 			end },
-			{ 2.9, function()
+			{ 3.35, function()
 				for _, p in ipairs({ finger, nail, thimble, cap }) do
 					if p.Parent then
 						S.fade(p, 0.4)

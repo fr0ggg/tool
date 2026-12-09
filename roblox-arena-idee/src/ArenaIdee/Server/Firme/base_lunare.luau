@@ -28,7 +28,6 @@ return function(G, S)
 			d = Vector3.new(0, 0, -1)
 		end
 		local D = T + d * 6
-		local side = Vector3.new(-d.Z, 0, d.X)
 		local cf = S.face(D, -d)
 		-- il portello: due stipiti, architrave, porta scorrevole, sirena
 		local parts = {
@@ -50,9 +49,7 @@ return function(G, S)
 			end
 			return u.alive
 		end, 2.9)
-		for i = 1, #parts do
-			S.grow(parts[i], 0.2, 1, 0.25)
-		end
+		S.fx("build", { c = cM, pos = D, r = 3 })
 		S.say(D + UP * 9.5, "ATTENZIONE: DEPRESSURIZZAZIONE!", c, 1)
 		S.warn(T, 6, 0.9, c)
 		S.show("ring", T + UP * 0.2, { c = c, r = 6, dur = 0.9 })
@@ -68,18 +65,20 @@ return function(G, S)
 				S.warn(D, 5, 0.65, c)
 				S.hit(u, T, 6, 3 * k, { knock = 1, slow = 1, fx = item.fx, bag = bag })
 				-- il risucchio verso il portello
-				S.anim(0.55, function(a)
-					if not u.alive then
-						return
-					end
-					local list = S.targets(u.team, T, 7)
-					for i = 1, #list do
-						local tg = list[i].u
-						if tg.alive then
-							G.knock(tg, G.flatDir(G.pos(tg), D) * 9 + UP * 2)
+				for n = 0, 2 do
+					G.after(n * 0.18, function()
+						if not u.alive then
+							return
 						end
-					end
-				end)
+						local list = S.targets(u.team, T, 7)
+						for i = 1, #list do
+							local tg = list[i].u
+							if tg.alive then
+								G.knock(tg, G.flatDir(G.pos(tg), D) * 24 + UP * 6)
+							end
+						end
+					end, "base lunare risucchio")
+				end
 				S.show("smoke", T + UP, { c = DUST, n = 6, r = 3 })
 				S.show("props", T + UP, { mode = "ball", c = DUST, n = 6, size = 0.3 })
 			end },
