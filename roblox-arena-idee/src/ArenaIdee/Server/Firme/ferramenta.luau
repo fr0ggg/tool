@@ -46,13 +46,20 @@ return function(G, S)
 				local band = S.part({ shape = "Cylinder", size = Vector3.new(1.2, 2.25, 2.25), color = paint, life = L })
 				local lid = S.part({ shape = "Cylinder", size = Vector3.new(0.2, 2.3, 2.3), color = paint, life = L })
 				local rf = { CFrame.new(-1.6, 0, 0), CFrame.new(1.6, 0, 0), CFrame.new(0, 2.2, 0), CFrame.new(0, -2.2, 0) }
-				local st = { y = 18, amp = 0, free = false, can = true }
+				local st = { y = 18, amp = 0, free = false, can = true, cur = P }
+				-- la mescolatrice scivola dietro al nemico: ogni nuovo avviso fissa il punto del colpo
+				local function relock()
+					if e and e.alive and (S.ground(G.pos(e)) - P).Magnitude < 25 then
+						P = S.ground(G.pos(e))
+					end
+				end
 				S.loop(function(dt, t)
 					if not parts[1].Parent then
 						return false
 					end
 					local wob = Vector3.new(math.sin(t * 61), 0, math.cos(t * 53)) * st.amp
-					local B = S.face(P + UP * st.y + wob, d)
+					st.cur = st.cur:Lerp(P, math.min(1, (dt or 0.03) * 10))
+					local B = S.face(st.cur + UP * st.y + wob, d)
 					for i = 1, 4 do
 						parts[i].CFrame = B * rf[i]
 					end
@@ -84,6 +91,7 @@ return function(G, S)
 						end
 						S.show("props", P + UP * 3, { mode = "ball", c = paint, n = 6, size = 0.3 })
 						S.hit(u, P, 3.5, 3 * k, { knock = 0, slow = 1, fx = item.fx, bag = rec })
+						relock()
 						S.warn(P, 3.5, 0.55, paint)
 					end },
 					{ 1.3, function()
@@ -105,6 +113,7 @@ return function(G, S)
 						S.part({ shape = "Cylinder", size = Vector3.new(0.12, 6, 6), color = paint, cf = CFrame.new(P + UP * 0.07) * CFrame.Angles(0, 0, math.pi / 2), life = 2.2 })
 					end },
 					{ 1.8, function()
+						relock()
 						S.warn(P, 4, 0.65, paint)
 						S.say(P + UP * (H + 4), "UNA MANO DI FINITURA!", cR, 0.6)
 					end },
