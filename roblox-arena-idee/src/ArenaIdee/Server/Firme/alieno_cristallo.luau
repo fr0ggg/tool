@@ -25,13 +25,7 @@ return function(G, S)
 		end
 		local side = Vector3.new(-d.Z, 0, d.X)
 		local L = 2.9
-		S.hold(me, 2.4)
-		for q = 0, 16 do
-			G.after(q * 0.1, function()
-				local o = S.owner(rec)
-				G.report("DBG", string.format("%.1f t=%s o=%s", q * 0.1, tostring(G.pos(target)), tostring(o and G.pos(o))))
-			end, "dbg")
-		end
+		S.hold(me, 1.9)
 		S.say(me.model, "CRIIIC...", c, 0.7)
 		S.show("sparkle", me.model, { c = c, n = 6 })
 		local halves = {}
@@ -64,47 +58,31 @@ return function(G, S)
 			end
 			return S.alive(rec)
 		end, L)
-		-- volano ai lati del nemico
-		G.after(0.2, function()
+		-- volano ai lati del nemico: la mira si blocca qui (cerchio fermo)
+		G.after(0.15, function()
 			if not S.alive(rec) then
 				return
 			end
+			P = S.ground(target.alive and G.pos(target) or P)
+			S.warn(P, 4, 0.65, c)
 			S.say(halves[1].plate, "OH NO!", c, 0.6)
 			for i = 1, 2 do
 				local h = halves[i]
 				local from = h.pos
 				local to = P + side * (6 * h.sg) + UP * 2.5
-				S.anim(0.4, function(a)
+				S.anim(0.3, function(a)
 					h.pos = from:Lerp(to, S.ease.out(a)) + UP * math.sin(a * math.pi) * 3
 				end)
 			end
 		end, "cristallo volo")
-		G.after(0.55, function()
-			halves[1].shake = 1
-			halves[2].shake = 1
-		end, "cristallo brivido")
-		G.after(0.9, function()
-			if not S.alive(rec) then
-				return
-			end
-			-- mira bloccata qui: da ora il cerchio resta fermo
-			P = S.ground(target.alive and G.pos(target) or P)
-			S.warn(P, 4, 0.6, c)
-			for i = 1, 2 do
-				local h = halves[i]
-				local from = h.pos
-				local to = P + side * (6 * h.sg) + UP * 2.5
-				S.anim(0.15, function(a)
-					h.pos = from:Lerp(to, a)
-				end)
-			end
+		G.after(0.45, function()
 			st.on = true
 			halves[1].shake = 1
 			halves[2].shake = 1
 			S.show("glyphs", P + UP * 4, { tx = "!", c = c, n = 3 })
 		end, "cristallo trema")
 		-- DIIIN!
-		G.after(1.38, function()
+		G.after(0.68, function()
 			if not (S.alive(rec) and u.alive) then
 				return
 			end
@@ -134,7 +112,7 @@ return function(G, S)
 			end, "cristallo colpo")
 		end, "cristallo chiude")
 		-- tornano a casa
-		G.after(2.0, function()
+		G.after(1.4, function()
 			for i = 1, 2 do
 				local h = halves[i]
 				local from = h.pos
@@ -159,7 +137,7 @@ return function(G, S)
 			u.special = {
 				every = 6.5,
 				range = 38,
-				pause = 2.4,
+				pause = 1.9,
 				next = G.now() + 0.4,
 				fn = function(me, t)
 					return clap(me, t, rec)
