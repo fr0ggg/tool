@@ -30,7 +30,9 @@ return function(G, S)
 		for s = 1, 2 do
 			puffs[s] = S.part({ shape = "Ball", size = Vector3.new(0.6, 0.6, 0.6), color = STEAM, transp = 0.2, life = 1.4, cf = CFrame.new(G.pos(t)) })
 		end
-		S.show("tint", t.model, { c = RED, dur = 1.2 })
+		if t.model then
+			S.show("tint", t.model, { c = RED, dur = 1.2 })
+		end
 		S.anim(1.3, function(a)
 			if not t.alive then
 				return
@@ -82,16 +84,20 @@ return function(G, S)
 				local spread = S.part({ size = Vector3.new(0.4, 0.15, 4.2), color = cR, life = L })
 				local knife = S.part({ size = Vector3.new(0.8, 0.12, 2.6), color = Color3.fromRGB(210, 210, 215), mat = "Metal", life = 1.2 })
 				-- st.tilt: la fetta che fa la catapulta (cardine sul lato vicino a te)
-				local st = { y = -1, tilt = 0, w = 0.4 }
-				local hinge = P - d * 2.5
+				local st = { y = -1, tilt = 0, w = 0.4, wig = 0 }
+				local hinge = P - d * 3.5
 				S.loop(function(dt, t)
 					if not bread.Parent then
 						return false
 					end
-					local f = CFrame.lookAt(hinge + UP * (st.y + 0.3), hinge + UP * (st.y + 0.3) + d) * CFrame.Angles(st.tilt, 0, 0) * CFrame.new(0, 0, -2.5)
-					bread.CFrame = f * CFrame.Angles(0, math.pi / 2, 0)
+					local f = CFrame.lookAt(hinge + UP * (st.y + 0.3), hinge + UP * (st.y + 0.3) + d) * CFrame.Angles(st.tilt, 0, 0) * CFrame.new(0, 0, -3.5)
+					local b = f * CFrame.Angles(0, math.pi / 2, 0)
+					bread.CFrame = b
 					spread.Size = Vector3.new(st.w, 0.15, 4.2)
-					spread.CFrame = f * CFrame.Angles(0, math.pi / 2, 0) * CFrame.new(-3.3 + st.w / 2, 0.36, 0)
+					spread.CFrame = b * CFrame.new(-3.3 + st.w / 2, 0.36, 0)
+					if knife.Parent then
+						knife.CFrame = b * CFrame.new(-3.3 + st.w, 0.9, st.wig) * CFrame.Angles(0, 0, 0.5)
+					end
 					return S.alive(rec)
 				end, L)
 				S.anim(0.3, function(a)
@@ -101,10 +107,7 @@ return function(G, S)
 				S.warn(P, 3.6, 1.0, c)
 				S.anim(0.9, function(a)
 					st.w = 0.4 + 6.2 * a
-					local x = -3.3 + st.w
-					knife.CFrame = CFrame.lookAt(P + UP * 0.9, P + UP * 0.9 + d) * CFrame.new(0, 0, 0) * CFrame.new(math.sin(a * math.pi * 6) * 0.4, 0, 0) + side * 0 + d * (x - 0) * 0 + Vector3.new(0, 0, 0)
-					knife.CFrame = CFrame.new(P + UP * 0.9 + (-side) * 0 + d * 0) * CFrame.new(0, 0, 0)
-					knife.CFrame = CFrame.lookAt(P + UP * 0.9 + side * (x * -1) * 0 + d * x * 0, P + UP * 0.9 + d) + d * (x - 0.5) * 0.5 + side * math.sin(a * math.pi * 6) * 1.5
+					st.wig = math.sin(a * math.pi * 6) * 1.6
 				end, function()
 					S.fade(knife, 0.2)
 				end)
