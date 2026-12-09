@@ -14,6 +14,10 @@ return function(G, S)
 		part.CFrame = CFrame.lookAt((a + b) / 2, b)
 	end
 
+	local function flatDist(a, b)
+		return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
+	end
+
 	local function bearHug(ps, item, w)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
@@ -66,7 +70,7 @@ return function(G, S)
 		end)
 		S.seq({
 			{ 0.6, function()
-				if not (u.alive and t.alive) or (G.pos(t) - at).Magnitude > 4 then
+				if not (u.alive and t.alive) or flatDist(G.pos(t), at) > 4 then
 					for i = 1, 2 do
 						S.remove(arms[i])
 					end
@@ -101,7 +105,7 @@ return function(G, S)
 				for i = 1, 2 do
 					S.remove(arms[i])
 				end
-				if u.alive and t.alive and (G.pos(t) - at).Magnitude < 5 then
+				if u.alive and t.alive and flatDist(G.pos(t), at) < 5 then
 					S.say(G.pos(t) + UP * 3, "VOLA!", c, 0.7)
 					G.knock(t, G.flatDir(G.pos(u), G.pos(t)) * 55 + UP * 60)
 					S.hitOne(u, t, 5 * k, { knock = 0, bag = w })
