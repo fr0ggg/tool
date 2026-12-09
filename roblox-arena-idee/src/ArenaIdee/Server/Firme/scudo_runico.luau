@@ -41,11 +41,11 @@ return function(G, S)
 		local stops = { 0.4, 0.75, 1 }
 		local from = st.pos
 		for h = 1, 3 do
-			local t0 = 0.3 + (h - 1) * 0.55
+			local t0 = 0.2 + (h - 1) * 0.5
 			local land = S.ground(O:Lerp(P, stops[h]))
 			G.after(t0 - 0.05, function()
 				if u.alive then
-					S.warn(land, 3, 0.55, c)
+					S.warn(land, 3, 0.5, c)
 				end
 			end, "scudo runico")
 			G.after(t0, function()
@@ -53,7 +53,7 @@ return function(G, S)
 					return
 				end
 				local a0 = from
-				S.anim(0.5, function(a)
+				S.anim(0.45, function(a)
 					st.pos = a0:Lerp(land + UP * 0.3, a) + UP * (math.sin(a * math.pi) * (3 - h * 0.6))
 					put()
 				end, function()
@@ -68,19 +68,19 @@ return function(G, S)
 			end, "scudo runico")
 		end
 		-- l'ultimo salto: si allargano sopra di lui e cadono insieme
-		G.after(2.0, function()
+		G.after(1.65, function()
 			if not u.alive then
 				return
 			end
-			S.warn(P, 5, 0.7, CYAN)
+			S.warn(P, 5, 0.6, CYAN)
 			S.show("glyphs", P + UP * 6, { tx = "★+", c = c, n = 6, mode = "spin", dur = 0.7 })
 			local a0 = st.pos
-			S.anim(0.55, function(a)
+			S.anim(0.45, function(a)
 				st.pos = a0:Lerp(P + UP * 7, S.ease.out(a))
 				st.spread = 1 + 1.3 * a
 				put()
 			end, function()
-				S.anim(0.15, function(a)
+				S.anim(0.12, function(a)
 					st.pos = (P + UP * 7):Lerp(P + UP * 0.3, a * a)
 					put()
 				end, function()

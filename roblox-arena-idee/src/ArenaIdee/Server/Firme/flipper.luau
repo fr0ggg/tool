@@ -89,24 +89,21 @@ return function(G, S)
 					end
 				end)
 			end
-			local function target(fallback)
-				local e = S.enemy(u, 45)
-				return e and S.ground(G.pos(e)) or fallback
-			end
 			local P1 = S.ground(F + d * 22)
+			local function target(showLane)
+				local e = S.enemy(u, 45)
+				P1 = e and S.ground(G.pos(e)) or P1
+				if showLane then
+					lane(P1)
+				end
+			end
 			S.seq({
-				{ 0.2, function()
-					P1 = target(P1)
-					lane(P1)
-				end },
+				{ 0.2, function() target(true) end },
 				{ 0.9, function() shot(P1, 6 * k, "DING! 1000", true) end },
-				{ 1.2, function()
-					P1 = target(P1)
-					lane(P1)
-				end },
+				{ 1.2, function() target(true) end },
 				{ 1.95, function() shot(P1, 6 * k, "DING! 5000", true) end },
 				{ 2.25, function()
-					P1 = target(P1)
+					target(false)
 					local dd = G.flatDir(H, P1)
 					local sd = Vector3.new(-dd.Z, 0, dd.X)
 					for i = -1, 1 do

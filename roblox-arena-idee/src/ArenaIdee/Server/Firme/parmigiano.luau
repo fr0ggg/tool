@@ -100,17 +100,15 @@ return function(G, S)
 						S.show("label", T + UP * 7, { tx = "TOC!", c = Color3.new(1, 1, 1), size = 1 })
 						S.show("ring", T, { c = cc, r = 9 })
 						S.hit(u, T, 9, 4 * k, { knock = 20, fx = item.fx, bag = rec })
+						if n == 2 then
+							S.warn(T, 7, 0.6, cc)
+							S.say(T + UP * 5, "STAGIONATO A PUNTINO!", cc, 1)
+						end
 					end },
 				})
 			end
 			-- finale: quattro spicchi che schizzano via
 			S.seq({
-				{ 2.35, function()
-					if T and S.alive(rec) then
-						S.warn(T, 7, 0.6, cc)
-						S.say(T + UP * 5, "STAGIONATO A PUNTINO!", cc, 1)
-					end
-				end },
 				{ 2.95, function()
 					if not (T and S.alive(rec)) then
 						return

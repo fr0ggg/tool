@@ -31,8 +31,9 @@ return function(G, S)
 				local e = S.enemy(u, 70)
 				d = S.dir(u, ps.aim)
 				P = S.ground(e and G.pos(e) or (G.pos(u) + d * 12))
-				if e then
-					d = G.flatDir(G.pos(u), P)
+				local fd = G.flatDir(G.pos(u), P)
+				if e and fd.Magnitude > 0.5 and (P - G.pos(u)).Magnitude > 3 then
+					d = fd
 				end
 				side = Vector3.new(-d.Z, 0, d.X)
 				for i = 1, 2 do
