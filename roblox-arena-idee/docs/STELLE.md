@@ -461,3 +461,18 @@ clone d'ombra, lama di vento). `check-stelle.js`: 1100/1100.
   doppioni di idee già fatte (pipistrello vampiro, slitta di Babbo Natale, pozione di forza, palloncini
   a elio), le cose che rifanno un gioco o un film (blocco misterioso, fungo che fa crescere, gatto con
   gli stivali, sette nani) e le parole troppo generiche per una mossa (sale, piatto, porta, mano…).
+
+## Lista 6 (1101-1300)
+
+Altre 200 parole in `tools/stelle/stelle6.tsv`, **fascia H**, con le stesse regole della fascia F
+(idea inventata da chi scrive la mossa, descritta nel commento in cima al file). Prese dalle voci
+dell'archivio ancora senza firma, controllate col parser una per una (`check-stelle.js`: 1300/1300):
+armi strane, animali, incantesimi e creature fantasy, edifici, veicoli, natura e cielo, cibo italiano,
+oggetti di casa, strumenti musicali, macchine da scienziato pazzo.
+
+- **Fuori**, oltre alle esclusioni delle liste precedenti: luoghi e cose religiose (chiesa, tempio,
+  preghiera, miracolo, esorcismo, acqua santa, karma), figure di culture e folklore reali (wendigo,
+  uccello del tuono, drago cinese, totem, bambola voodoo, banshee, fachiro), monumenti veri, armi e
+  mezzi militari veri (molotov, c4, panzer, bombardiere), cose mediche e ausili (sedia a rotelle,
+  stampella, siringa), soldi e azzardo (carta di credito, lotteria, roulette) e gli stereotipi sulle
+  persone (casalinga, hippie, torero).
