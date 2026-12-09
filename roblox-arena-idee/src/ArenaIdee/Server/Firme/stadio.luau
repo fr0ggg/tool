@@ -1,6 +1,6 @@
 -- STADIO (stella F, colpo): attorno al nemico spuntano da terra le quattro torri dei riflettori dello
 -- stadio. "TUNK! TUNK! TUNK! TUNK!": si accendono una alla volta e i loro fasci di luce si stringono
--- su di lui, mentre il tabellone sopra fa "3... 2... 1..." (il cerchio a terra e' l'avviso). Poi il
+-- su di lui, mentre il tabellone sopra fa "3... 2... 1..." (al "1" il cerchio a terra: l'avviso). Poi il
 -- BOATO del pubblico: un'onda d'urto parte dalle quattro torri e scaraventa in aria chi e' nel mezzo.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
@@ -26,7 +26,7 @@ return function(G, S)
 				if not (S.alive(rec) and u.alive) then
 					return
 				end
-				local t = S.enemy(u, 60); print("DBG0", t and G.pos(t), G.pos(u))
+				local t = S.enemy(u, 60)
 				local at = S.ground(t and G.pos(t) or (spot or S.front(u, 16)))
 				local towers = {}
 				for i = 1, 4 do
@@ -67,20 +67,30 @@ return function(G, S)
 						tw.beam = beam
 					end }
 				end
-				steps[#steps + 1] = { 0.9, function()
-					if S.alive(rec) then
-						lock = at
-						S.warn(lock, R, 1.1, c)
-						S.say(board, "3", LAMP, 0.35)
+				steps[#steps + 1] = { 0.85, function()
+					S.say(board, "3", LAMP, 0.3)
+				end }
+				steps[#steps + 1] = { 1.1, function()
+					S.say(board, "2", LAMP, 0.3)
+				end }
+				-- "1": il bersaglio si blocca qui (i fasci si spostano su di lui) e si accende il cerchio
+				steps[#steps + 1] = { 1.35, function()
+					if not S.alive(rec) then
+						return
+					end
+					lock = (t and t.alive) and S.ground(G.pos(t)) or at
+					S.warn(lock, R, 0.6, c)
+					S.say(board, "1", LAMP, 0.3)
+					for i = 1, 4 do
+						local tw = towers[i]
+						if tw.beam and tw.beam.Parent then
+							local top = tw.lamp.Position
+							tw.beam.Size = Vector3.new(1.4, 1.4, (lock - top).Magnitude)
+							tw.beam.CFrame = CFrame.lookAt(top:Lerp(lock, 0.5), lock)
+						end
 					end
 				end }
-				steps[#steps + 1] = { 1.25, function()
-					S.say(board, "2", LAMP, 0.35)
-				end }
-				steps[#steps + 1] = { 1.6, function()
-					S.say(board, "1", LAMP, 0.35)
-				end }
-				steps[#steps + 1] = { 2.0, function()
+				steps[#steps + 1] = { 1.95, function()
 					if not (lock and S.alive(rec) and u.alive) then
 						return
 					end
@@ -91,7 +101,7 @@ return function(G, S)
 						S.fx("line", { from = towers[i].base + UP, to = lock + UP, c = LAMP, w = 1 })
 					end
 					S.shake(lock, 3)
-					local tt = S.enemy(u, 80); print("DBG", tt and (G.pos(tt) - lock).Magnitude, lock, G.pos(u)); S.hit(u, lock, R, 15 * k, { knock = 60, up = 60, stun = 0.4, fx = item.fx, bag = rec })
+					S.hit(u, lock, R, 15 * k, { knock = 60, up = 60, stun = 0.4, fx = item.fx, bag = rec })
 				end }
 				steps[#steps + 1] = { 2.6, function()
 					S.remove(board)

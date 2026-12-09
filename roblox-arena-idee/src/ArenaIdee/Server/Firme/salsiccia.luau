@@ -18,7 +18,7 @@ return function(G, S)
 			return
 		end
 		local at = S.ground(G.pos(e))
-		S.warn(at, 3, 0.6, c2)
+		S.warn(at, 4.5, 0.6, c2)
 		S.say(u.model, "OPLA'!", c2, 0.7)
 		local links = {}
 		local from = G.pos(u) + UP
@@ -59,7 +59,7 @@ return function(G, S)
 				S.anim(0.25, function(a)
 					wrap = a
 				end)
-				local _, list = S.hit(u, at, 3, 4 * k, { knock = 0, fx = item.fx, bag = w })
+				local _, list = S.hit(u, at, 4.5, 4 * k, { knock = 0, fx = item.fx, bag = w })
 				for i = 1, #(list or {}) do
 					local t = list[i].u
 					if t == e then
