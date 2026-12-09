@@ -14,7 +14,7 @@ return function(G, S)
 		local k = S.mul(item)
 		local bag = { item = item }
 		local c = G.fxColor(item.fx, item.colors[1] or PINK)
-		local r = 9 * math.max(1, math.sqrt(item.size or 1))
+		local r = ((item.p and item.p.radius) or 12) * 1.25 * math.max(1, math.sqrt(item.size or 1))
 		local heart = S.model(item, { height = 3 })
 		S.remove(heart, 5.6)
 		S.loop(function(dt, t)

@@ -1,7 +1,7 @@
 -- DETECTIVE (stella D, arma): il raggio della lente resta. Dopo il colpo una lente gigante resta sospesa
 -- sopra il nemico e lo segue ("?!": si sente osservato): ovunque cammini lascia impronte luminose per
 -- terra. Dopo tre secondi "CASO RISOLTO!": le impronte si accendono una dopo l'altra (un cerchio su
--- ognuna: l'avviso) e scoppiano in fila, "!".
+-- ognuna: l'avviso) e scoppiano in fila, "!"; l'ultimo cerchio e' sul colpevole: "COLPEVOLE!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local GLOW = Color3.fromRGB(255, 220, 90)
@@ -70,6 +70,20 @@ return function(G, S)
 						S.remove(fp)
 					end, "impronta")
 				end, "impronta")
+			end
+			-- il colpevole: dove si trova adesso
+			if t.alive then
+				local guilty = S.ground(G.pos(t))
+				local at = #prints * 0.15 + 0.3
+				S.warn(guilty, 3.5, at + 0.6, c)
+				G.after(at + 0.6, function()
+					if not u.alive then
+						return
+					end
+					S.show("label", guilty + UP * 4, { tx = "COLPEVOLE!", c = c })
+					S.fx("blast", { pos = guilty, r = 3.5, c = c })
+					S.hit(u, guilty, 3.5, 6 * k, { knock = 35, stun = 0.5, fx = item.fx, bag = w })
+				end, "colpevole")
 			end
 		end, "caso")
 	end

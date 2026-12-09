@@ -42,17 +42,24 @@ local function fuzzy(kind, key)
 		return hit
 	end
 	local tol = Normalize.tolerance(#key)
+	if Normalize.NoFuzzy[key] then
+		tol = 0
+	end
 	local best, bestD = nil, tol + 1
 	if tol > 0 then
+		local first = string.byte(key, 1)
 		local keys = Archivio.Keys[kind]
 		for i = 1, #keys do
 			local k = keys[i]
-			if math.abs(#k - #key) <= tol then
-				local d = Normalize.distance(key, k, tol)
-				if d < bestD then
+			-- la prima lettera si sbaglia di rado; e un nome corto ("pea") non accetta errori
+			-- nemmeno quando e' lui il bersaglio
+			local kt = math.min(tol, Normalize.tolerance(#k))
+			if kt > 0 and string.byte(k, 1) == first and math.abs(#k - #key) <= kt then
+				local d = Normalize.distance(key, k, kt)
+				if d <= kt and d < bestD then
 					bestD = d
 					best = k
-					if d == 1 and tol == 1 then
+					if d == 1 then
 						break
 					end
 				end

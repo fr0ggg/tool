@@ -154,7 +154,52 @@ function Normalize.singulars(w)
 	return out
 end
 
--- distanza tra due parole (quante lettere sbagliate, mancanti, in piu' o scambiate)
+-- tasti vicini sulla tastiera (QWERTY, anche quella italiana e quella del telefono) e lettere che si
+-- confondono scrivendo (c/k, s/z, i/y/j, v/w): sbagliare una di queste e' un errore di battitura,
+-- cambiare una lettera con una lontana invece fa quasi sempre un'altra parola ("boss" non e' "moss")
+local NEAR = {}
+do
+	local rows = { "qwertyuiop", "asdfghjkl", "zxcvbnm" }
+	local function link(a, b)
+		if a and b and a ~= "" and b ~= "" then
+			NEAR[a .. b] = true
+			NEAR[b .. a] = true
+		end
+	end
+	for r = 1, #rows do
+		local row = rows[r]
+		for c = 1, #row do
+			local ch = string.sub(row, c, c)
+			link(ch, string.sub(row, c + 1, c + 1))
+			if rows[r + 1] then
+				-- la riga sotto e' spostata di mezzo tasto: tocca i tasti c-1 e c
+				if c > 1 then
+					link(ch, string.sub(rows[r + 1], c - 1, c - 1))
+				end
+				link(ch, string.sub(rows[r + 1], c, c))
+			end
+		end
+	end
+	link("c", "k")
+	link("s", "z")
+	link("i", "y")
+	link("i", "j")
+	link("v", "w")
+end
+Normalize.Near = NEAR
+
+local function subCost(x, y)
+	if x == y then
+		return 0
+	end
+	if NEAR[string.char(x, y)] then
+		return 1
+	end
+	return 2
+end
+
+-- distanza tra due parole (quante lettere sbagliate, mancanti, in piu' o scambiate).
+-- Una lettera cambiata con un tasto lontano conta 2.
 function Normalize.distance(a, b, limit)
 	local la, lb = #a, #b
 	if math.abs(la - lb) > (limit or 99) then
@@ -176,10 +221,7 @@ function Normalize.distance(a, b, limit)
 		local rowMin = cur[0]
 		for j = 1, lb do
 			local bj = string.byte(b, j)
-			local cost = 1
-			if ai == bj then
-				cost = 0
-			end
+			local cost = subCost(ai, bj)
 			local v = prev[j] + 1
 			if cur[j - 1] + 1 < v then
 				v = cur[j - 1] + 1
@@ -206,14 +248,24 @@ function Normalize.distance(a, b, limit)
 end
 
 -- quanti errori accettiamo per una parola di quella lunghezza
+-- (fino a 8 lettere uno solo: con due, troppe parole vere diventano un'altra parola)
 function Normalize.tolerance(len)
 	if len <= 3 then
 		return 0
 	end
-	if len <= 5 then
+	if len <= 8 then
 		return 1
 	end
 	return 2
+end
+
+-- parole vere e comuni che assomigliano a un nome dell'archivio ma non sono un errore di battitura:
+-- non vengono mai "corrette" (diventano un'idea misteriosa). Solo se non c'e' una voce adatta.
+Normalize.NoFuzzy = {}
+for w in string.gmatch([[
+lampone lamponi pera pere mango kiwi
+]], "%S+") do
+	Normalize.NoFuzzy[w] = true
 end
 
 -- numeri scritti a parole

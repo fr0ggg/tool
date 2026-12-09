@@ -27,7 +27,7 @@ return function(G, S)
 		book.CFrame = CFrame.new(home + UP * ((me.height or 4) * 0.6)) * CFrame.Angles(0.6, 0, 0)
 		S.spin(book, 1, 0.8, "z")
 		S.warn(land, 3.5, 0.8, c)
-		S.warn(home, 3.5, 0.8, c)
+		S.warn(home, 3.5, 1.3, c)
 		S.show("beamto", land + UP, { from = home + UP * 2, c = c, dur = 0.8 })
 		S.show("glyphs", t, { tx = "?", c = CHALK, n = 5, mode = "rise", dur = 0.8 })
 		S.seq({
@@ -56,7 +56,13 @@ return function(G, S)
 					end
 					S.shake(land, 1)
 					S.show("props", land, { mode = "cube", c = CHALK, n = 6, r = 3, size = 0.3 })
-					S.hit(me, land, 3.5, 7 * k, { knock = 25, stun = 0.5, fx = item.fx, bag = rec })
+					-- schiaccia chi e' rimasto li', e chi e' stato sbalzato atterra con un tonfo
+					local _, list = S.hit(me, home, 4, 7 * k, { knock = 10, fx = item.fx, bag = rec })
+					local skip = {}
+					for i = 1, #(list or {}) do
+						skip[list[i].u] = true
+					end
+					S.hit(me, land, 3.5, 7 * k, { knock = 25, stun = 0.5, fx = item.fx, bag = rec, skip = skip })
 				end)
 			end },
 			{ 1.6, function()

@@ -51,8 +51,8 @@ return function(G, S)
 			{ 3.3, function()
 				if u.alive and u.root then
 					local p = S.ground(G.pos(u))
-					S.warn(p, 9, 0.7, dc)
-					S.show("ring", p, { c = dc, r = 9, n = 2 })
+					S.warn(p, 15, 0.7, dc)
+					S.show("ring", p, { c = dc, r = 15, n = 2 })
 				end
 			end },
 			{ 4.0, function()
@@ -64,9 +64,9 @@ return function(G, S)
 				end
 				local p = G.pos(u)
 				S.say(u.model, "SCUSATE, ERO A CENA!", Color3.fromRGB(255, 220, 120), 1.6)
-				S.fx("nova", { pos = p, r = 9, c = dc })
+				S.fx("nova", { pos = p, r = 15, c = dc })
 				S.show("props", p + UP * 2, { c = Color3.fromRGB(240, 240, 240), n = 4, mode = "cube" })
-				local n, list = S.hit(u, p, 9, 8 * k, { knock = 70, fx = item.fx, bag = bag })
+				local n, list = S.hit(u, p, 15, 8 * k, { knock = 70, fx = item.fx, bag = bag })
 				for i = 1, #list do
 					S.show("label", list[i].u, { tx = "BENTORNATO?!", c = c, size = 0.7 })
 				end

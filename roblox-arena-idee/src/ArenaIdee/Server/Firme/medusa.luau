@@ -34,7 +34,7 @@ return function(G, S)
 				if st.goal then
 					local d = Vector3.new(st.goal.X - st.pos.X, 0, st.goal.Z - st.pos.Z)
 					if d.Magnitude > 0.5 then
-						st.pos = S.ground(st.pos + d.Unit * math.min(d.Magnitude, 7 * dt))
+						st.pos = S.ground(st.pos + d.Unit * math.min(d.Magnitude, 9 * dt))
 					end
 				end
 				local base = st.pos + UP * (st.hover + math.sin(t * 2.2) * 0.5)

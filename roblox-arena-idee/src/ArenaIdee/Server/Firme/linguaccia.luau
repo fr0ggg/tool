@@ -13,8 +13,7 @@ return function(G, S)
 		if not (u and u.alive and u.root) then
 			return false
 		end
-		local aim = S.aim(u, ps.aim, 28)
-		local t = G.nearestEnemy(u.team, aim, 10)
+		local t = G.nearestEnemy(u.team, S.aim(u, ps.aim, 20), 10) or S.enemy(u, 28)
 		if not t or (G.pos(t) - G.pos(u)).Magnitude > 28 then
 			return false
 		end

@@ -43,7 +43,7 @@ return function(G, S)
 		end, time + 0.2)
 
 		for i = 1, 2 do
-			local t0 = 1.6 + (i - 1) * 3.4
+			local t0 = 1 + (i - 1) * 3.4
 			S.seq({
 				{ t0, function()
 					if not (u.alive and u.root) then

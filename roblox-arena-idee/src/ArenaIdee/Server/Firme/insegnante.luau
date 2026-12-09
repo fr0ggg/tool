@@ -32,7 +32,7 @@ return function(G, S)
 			S.show("smoke", pos, { c = BOARD, n = 6, r = 3 })
 			S.say(top, "IN CLASSE!", CHALK, 0.8)
 			-- il righello si alza e sbatte
-			ruler:open(0.5, -100)
+			ruler:open(0.5, 100)
 			S.warn(pos, 16, 0.7, red)
 			S.seq({
 				{ 0.7, function()

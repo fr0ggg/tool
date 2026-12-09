@@ -104,7 +104,7 @@ return function(G, S)
 				every = 6,
 				range = 18,
 				pause = 2.2,
-				next = G.now() + 1 + #rec.units * 0.5,
+				next = G.now() + 0.6 + math.max(0, #rec.units - 1) * 0.6,
 				fn = function(me, t)
 					return knot(me, t, rec)
 				end,
