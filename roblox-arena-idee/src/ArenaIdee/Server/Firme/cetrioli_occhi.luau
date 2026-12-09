@@ -2,7 +2,7 @@
 -- cetriolo non stanno ferme: decollano come due DISCHI VOLANTI verdi, con i semini che lampeggiano come
 -- lucine, e si fermano sopra il nemico: "BIP BIP... FRESCHEZZA IN ARRIVO!". Due raggi verdi freschi lo
 -- sollevano piano da terra (il cerchio e' l'avviso), poi i dischi si spengono, "...PLOF!", e lui ricade
--- in una pozza di maschera al cetriolo che lo lascia lento e appiccicoso.
+-- in una pozza di maschera al cetriolo, "SPLOTCH!", che lo lascia tutto lento.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local SEED = Color3.fromRGB(250, 250, 210)
