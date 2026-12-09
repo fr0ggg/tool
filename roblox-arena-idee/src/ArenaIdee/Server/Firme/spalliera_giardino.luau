@@ -96,9 +96,9 @@ return function(G, S)
 					S.say(pearT, "MATURA!", PEAR, 0.5)
 				end)
 				S.show("label", Q + UP * 10, { tx = "PISTA DELLE PERE!", c = cL, size = 0.9 })
-				S.warn(P, 3.2, 2.15, c)
+				S.warn(P, 3.2, 1.7, c)
 				-- la pera rotola lungo il percorso (accelera: a^1.6)
-				G.after(0.6, function()
+				G.after(0.4, function()
 					local pts = {}
 					local tot = 0
 					for i = 1, #PATH do
@@ -108,7 +108,7 @@ return function(G, S)
 						end
 					end
 					local ticks = 0
-					S.anim(1.15, function(a)
+					S.anim(0.9, function(a)
 						local want = tot * (a ^ 1.6)
 						local i = 2
 						local acc = 0
@@ -129,7 +129,7 @@ return function(G, S)
 							return
 						end
 						local from = st.pear
-						S.anim(0.4, function(a)
+						S.anim(0.35, function(a)
 							st.pear = from:Lerp(P + UP * 2, a) + UP * math.sin(a * math.pi) * 3
 							st.spin = st.spin + 0.35
 						end, function()
@@ -149,7 +149,7 @@ return function(G, S)
 						end)
 					end)
 				end, "graticcio pera")
-				G.after(3.1, function()
+				G.after(2.6, function()
 					for i = 1, #parts do
 						S.fade(parts[i].p, 0.3)
 					end

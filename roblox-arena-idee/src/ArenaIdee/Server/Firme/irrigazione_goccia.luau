@@ -13,7 +13,7 @@ return function(G, S)
 	local AX = 2.7
 	local RAD = 2.8
 	-- tempi in cui il tubo passa sotto i piedi (giro n = 0, 1, 2, 3): theta = pi + 2 pi n
-	local KEYS = { { 0, -0.5 }, { 0.85, 0 }, { 1.5, 1 }, { 2.05, 2 }, { 2.55, 3 }, { 2.9, 3.5 } }
+	local KEYS = { { 0, -0.5 }, { 0.6, 0 }, { 1.05, 1 }, { 1.45, 2 }, { 1.8, 3 }, { 2.1, 3.5 } }
 	local CALLS = { "UNO!", "DUE!", "TRE!" }
 
 	local function turns(t)
@@ -131,7 +131,7 @@ return function(G, S)
 			S.show("glyphs", P + UP * 2, { tx = "o", c = cW, n = 8, mode = "burst" })
 			S.hit(u, P, 3.2, 8 * k, { knock = 6, up = 22, fx = item.fx, bag = bag })
 		end, "goccia spruzzo")
-		G.after(3.0, function()
+		G.after(2.4, function()
 			for i = 1, SEG do
 				S.fade(segs[i], 0.3)
 			end

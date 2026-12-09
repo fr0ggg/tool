@@ -109,21 +109,21 @@ return function(G, S)
 					end)
 				end
 				S.seq({
-					{ 0.55, function()
+					{ 0.4, function()
 						st.hide = false
 						st.wag = 1
 						S.fx("poof", { c = FUR, pos = st.dog + UP, r = 2 })
 						S.say(head, "WOOF! TUFFOOO!", EAR, 0.6)
-						S.warn(P, 3.5, 1.05, c)
+						S.warn(P, 3.5, 0.9, c)
 						local from = st.dog
-						S.anim(0.45, function(a)
+						S.anim(0.35, function(a)
 							st.dog = from:Lerp(P - d * 6, a) + UP * math.abs(math.sin(a * math.pi * 3)) * 0.6
 						end)
 					end },
-					{ 1.05, function()
-						dive(P - d * 6, 0.55, 5, 9, 18, "FRUSSSH!")
+					{ 0.8, function()
+						dive(P - d * 6, 0.5, 5, 9, 18, "FRUSSSH!")
 					end },
-					{ 2.0, function()
+					{ 1.6, function()
 						if not S.alive(rec) then
 							return
 						end
@@ -131,12 +131,12 @@ return function(G, S)
 						st.burst = 0
 						st.dog = P + d * 3
 						S.say(head, "ANCORA!", EAR, 0.5)
-						S.warn(P, 3, 0.75, c)
+						S.warn(P, 3, 0.7, c)
 					end },
-					{ 2.2, function()
-						dive(P + d * 3, 0.55, 4, 5, 10, "FRUSH!")
+					{ 1.8, function()
+						dive(P + d * 3, 0.5, 4, 5, 10, "FRUSH!")
 					end },
-					{ 3.0, function()
+					{ 2.6, function()
 						st.hide = false
 						st.dog = P + d * 1.5
 						S.say(head, "WOOF!", EAR, 0.5)

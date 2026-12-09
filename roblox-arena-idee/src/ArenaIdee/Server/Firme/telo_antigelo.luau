@@ -80,11 +80,11 @@ return function(G, S)
 		end, function()
 			S.say(moon, "STANOTTE GELA!", FROST, 0.7)
 		end)
-		S.warn(P, 3, 1.1, c)
-		S.anim(1.6, function(a)
+		S.warn(P, 3, 0.8, c)
+		S.anim(1.1, function(a)
 			st.grow = a
 		end)
-		G.after(1.15, function()
+		G.after(0.8, function()
 			if not u.alive then
 				return
 			end
@@ -95,19 +95,19 @@ return function(G, S)
 				S.status(list[i].u, "slow", 1.6)
 			end
 		end, "telo brina")
-		G.after(1.6, function()
-			S.warn(P, 3.4, 0.9, c)
-			S.anim(0.6, function(a)
+		G.after(1.1, function()
+			S.warn(P, 3.4, 0.65, c)
+			S.anim(0.5, function(a)
 				st.sunA = S.ease.out(a)
 				st.moonY = -8 * a
 			end, function()
 				S.say(sun, "BUONGIORNO!", SUN, 0.6)
 			end)
 		end, "telo alba")
-		G.after(2.2, function()
+		G.after(1.5, function()
 			S.say(P + UP * 4.5, "CRIC...", FROST, 0.35)
 		end, "telo cric")
-		G.after(2.5, function()
+		G.after(1.75, function()
 			if not u.alive then
 				return
 			end
@@ -118,7 +118,7 @@ return function(G, S)
 				st.burst = a
 			end)
 		end, "telo crac")
-		G.after(3.05, function()
+		G.after(2.4, function()
 			for _, p in ipairs({ veil, moon, bite, sun, stars[1], stars[2], stars[3] }) do
 				S.fade(p, 0.35)
 			end

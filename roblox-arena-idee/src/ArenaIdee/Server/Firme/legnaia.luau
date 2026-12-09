@@ -78,11 +78,11 @@ return function(G, S)
 					roofB.CFrame = pivot * CFrame.Angles(-0.55, 0, 0) * CFrame.new(0, 0, -1.75)
 					return S.alive(rec)
 				end, L)
-				S.warn(P, 3.8, 2.1, c)
+				S.warn(P, 3.8, 1.5, c)
 				for i = 1, 8 do
-					G.after(0.1 + (i - 1) * 0.16, function()
+					G.after(0.1 + (i - 1) * 0.11, function()
 						local lg = logs[i]
-						S.anim(0.35, function(a)
+						S.anim(0.3, function(a)
 							lg.a = a
 						end, function()
 							if i % 2 == 0 then
@@ -92,18 +92,18 @@ return function(G, S)
 					end, "legnaia ciocco")
 				end
 				S.seq({
-					{ 1.55, function()
-						S.anim(0.3, function(a)
+					{ 1.05, function()
+						S.anim(0.25, function(a)
 							st.roofY = 12 * (1 - a * a)
 						end, function()
 							S.say(roofA, "BAITA FINITA!", cW, 0.6)
 							S.fx("thud", { pos = P, r = 4 })
 						end)
 					end },
-					{ 1.95, function()
+					{ 1.3, function()
 						S.say(P + UP * 3, "TOC TOC... C'E' NESSUNO?", cB, 0.6)
 					end },
-					{ 2.15, function()
+					{ 1.5, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -112,9 +112,9 @@ return function(G, S)
 						end)
 						S.show("label", P + UP * 6, { tx = "STRETTA!", c = cW, size = 1 })
 						S.hit(u, P, 3.8, 7 * k, { knock = 2, fx = item.fx, bag = rec })
-						S.warn(P, 3, 0.6, c)
+						S.warn(P, 3, 0.55, c)
 					end },
-					{ 2.75, function()
+					{ 2.05, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -125,7 +125,7 @@ return function(G, S)
 						S.fx("blast", { c = cW, pos = P + UP * 3, r = 3 })
 						S.hit(u, P, 3, 7 * k, { knock = 4, up = 30, fx = item.fx, bag = rec })
 					end },
-					{ 3.1, function()
+					{ 2.5, function()
 						S.anim(0.4, function(a)
 							st.squeeze = 1 - a
 							st.roll = a

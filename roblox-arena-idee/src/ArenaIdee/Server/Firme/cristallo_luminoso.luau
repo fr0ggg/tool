@@ -2,7 +2,7 @@
 -- spunta un cristallo azzurro e tra lui e il nemico si pianta una LASTRA DI VETRO. Il primo raggio parte dritto
 -- ma attraversando il vetro si piega e va a vuoto: "OPS! LA LUCE SI PIEGA!". Il cristallo si gira un pochino,
 -- "CORREGGO LA MIRA..." (il cerchio e' l'avviso), e il secondo raggio entra storto, si piega e arriva preciso:
--- "CENTRO!". E un po' di luce rimbalza pure sul vetro e lo colpisce di nuovo: "ANCHE IL RIFLESSO!".
+-- "CENTRO!". Poi la lastra sprofonda, "E SENZA VETRO?", e il terzo raggio va dritto dritto: "DRITTO DRITTO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local BLUE = Color3.fromRGB(60, 160, 255)
@@ -113,20 +113,23 @@ return function(G, S)
 						S.hit(u, P, 3, 8 * k, { knock = 5, stun = 0.6, fx = item.fx, bag = rec })
 						S.warn(P, 3, 0.6, c)
 					end },
-					{ 2.35, function()
-						local Mb = M - nside * 2.2
-						seg(beams[5], Mb + UP * 0.5, P + UP * (BEAM_H + 0.5))
+					{ 2.0, function()
+						S.say(S0 + UP * 3, "E SENZA VETRO?", cB, 0.6)
+						S.anim(0.3, function(a)
+							st.slabY = 1 - a
+							st.turn = 0.35 * (1 - a)
+						end)
+					end },
+					{ 2.4, function()
+						seg(beams[5], S0, P + UP * BEAM_H)
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.show("label", P + UP * 7, { tx = "ANCHE IL RIFLESSO!", c = cB, size = 0.9 })
+						S.show("label", P + UP * 7, { tx = "DRITTO DRITTO!", c = cB, size = 1 })
 						S.show("sparkle", P + UP * 3, { c = cC, n = 8 })
 						S.hit(u, P, 3, 4 * k, { knock = 16, up = 8, fx = item.fx, bag = rec })
 					end },
 					{ 2.9, function()
-						S.anim(0.4, function(a)
-							st.slabY = 1 - a
-						end)
 						S.fade(rock, 0.4)
 						for i = 1, 3 do
 							S.fade(gems[i], 0.4)

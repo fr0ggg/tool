@@ -54,9 +54,9 @@ return function(G, S)
 			st.y = -0.6 * (1 - a)
 		end)
 		S.say(P + UP * 6, "ROTAZIONE DELLE COLTURE!", LEAF, 0.9)
-		S.warn(P, 4.2, 2.3, c)
+		S.warn(P, 4.2, 1.6, c)
 		for j = 1, 3 do
-			G.after(0.55 + j * 0.55, function()
+			G.after(0.35 + j * 0.4, function()
 				if not (S.alive(rec) and u.alive) then
 					return
 				end
@@ -72,10 +72,10 @@ return function(G, S)
 				S.hit(u, P, 4.2, 3 * k, { knock = 6, fx = item.fx, bag = rec })
 			end, "orto scatto")
 		end
-		G.after(2.3, function()
+		G.after(1.5, function()
 			S.warn(P, 4.4, 0.6, c)
 		end, "orto avviso")
-		G.after(2.9, function()
+		G.after(2.1, function()
 			if not (S.alive(rec) and u.alive) then
 				return
 			end
@@ -96,7 +96,7 @@ return function(G, S)
 				end
 			end)
 		end, "orto raccolto")
-		G.after(3.25, function()
+		G.after(2.6, function()
 			S.fade(ring, 0.3)
 			for i = 1, 4 do
 				S.fade(plots[i], 0.3)

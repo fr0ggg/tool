@@ -83,21 +83,21 @@ return function(G, S)
 		end)
 		S.say(C + UP * 3, "UNA PECORELLA!", cW, 0.6)
 		S.seq({
-			{ 0.7, function()
+			{ 0.5, function()
 				morph(FISH, C, 0.4)
 				S.say(C + UP * 3, "UN PESCIOLINO!", SKY, 0.6)
 			end },
-			{ 1.3, function()
-				morph(HAMMER, Q, 0.45)
-				S.warn(P, 3.4, 1.15, c)
+			{ 0.95, function()
+				morph(HAMMER, Q, 0.4)
+				S.warn(P, 3.4, 0.85, c)
 				S.show("spot", P, { c = SKY, dur = 1.1 })
 			end },
-			{ 1.8, function()
+			{ 1.36, function()
 				st.hammer = true
 				S.say(Q + UP * 8, "UN... MARTELLO?!", cW, 0.7)
 			end },
-			{ 2.2, function()
-				S.anim(0.25, function(a)
+			{ 1.6, function()
+				S.anim(0.2, function(a)
 					st.swing = a * a
 				end, function()
 					if not u.alive then
@@ -112,7 +112,7 @@ return function(G, S)
 					end
 				end)
 			end },
-			{ 2.8, function()
+			{ 2.2, function()
 				for i = 1, 7 do
 					S.fade(puffs[i], 0.35)
 				end

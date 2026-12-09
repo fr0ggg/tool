@@ -75,7 +75,7 @@ return function(G, S)
 			best.j = front
 			best.hop = 0
 			S.say(best.p, calls[n], cA, 0.35)
-			S.anim(0.35, function(a)
+			S.anim(0.3, function(a)
 				best.hop = a
 			end, function()
 				best.from = best.j
@@ -86,22 +86,22 @@ return function(G, S)
 				end
 			end)
 		end
-		G.after(0.35, function()
+		G.after(0.3, function()
 			hop(1)
 		end, "muretto passo")
-		G.after(0.8, function()
+		G.after(0.6, function()
 			hop(2)
-			S.warn(P, 2.6, 0.9, c)
+			S.warn(P, 2.6, 0.6, c)
 		end, "muretto passo")
-		G.after(1.35, function()
+		G.after(0.9, function()
 			hop(3, true)
 		end, "muretto passo")
-		G.after(1.75, function()
+		G.after(1.25, function()
 			S.say(stones[3].p, "QUESTO E' IL MIO CONFINE!", cB, 0.7)
-			S.warn(P + d * 1, 3.6, 0.75, c)
+			S.warn(P + d * 1, 3.6, 0.6, c)
 			S.show("spot", P, { c = cA, dur = 0.7 })
 		end, "muretto offeso")
-		G.after(2.5, function()
+		G.after(1.85, function()
 			if not u.alive then
 				return
 			end
@@ -112,7 +112,7 @@ return function(G, S)
 			S.shake(P, 0.4)
 			S.hit(u, P - d * 1.5, 4.2, 9 * k, { knock = 28, up = 6, fx = item.fx, bag = bag })
 		end, "muretto spinta")
-		G.after(3.05, function()
+		G.after(2.5, function()
 			for i = 1, N do
 				S.fade(stones[i].p, 0.4)
 			end

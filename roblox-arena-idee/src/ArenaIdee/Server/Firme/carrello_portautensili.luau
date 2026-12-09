@@ -10,6 +10,7 @@ return function(G, S)
 	local NUM = 4
 
 	local function drawers(me, t, rec)
+		print('DBG special', me and me.model and true, t and t.alive, S.alive(rec))
 		local model = me.model
 		if not (model and model.Parent and t and t.alive and S.alive(rec)) then
 			return false
@@ -91,6 +92,7 @@ return function(G, S)
 			G.after(hop * NUM, function()
 				S.fly(ball, pts[NUM], floor, hop, 0.6, function()
 					local endP = P + d * 6 + UP * 0.8
+					print('DBG roll', tostring(floor), tostring(P), tostring(G.pos(t)), tostring(M), t.alive, S.alive(rec), me.alive)
 					local from = floor
 					local last = floor
 					local seen = {}
@@ -99,7 +101,7 @@ return function(G, S)
 						local p = from:Lerp(endP, a)
 						ball.CFrame = CFrame.new(p) * CFrame.Angles(0, 0, -a * dist / 0.8)
 						if S.alive(rec) and me.alive then
-							local hits = S.sweep(me, last, p, 1.6, 10 * k, { knock = 32, up = 10, fx = item.fx, bag = rec }, seen)
+							local hits = S.sweep(me, last + UP * 1.2, p + UP * 1.2, 2.2, 10 * k, { knock = 32, up = 10, fx = item.fx, bag = rec }, seen)
 							if #hits > 0 then
 								S.show("label", p + UP * 4, { tx = "STRIKE!", c = c, size = 1.3 })
 								S.shake(p, 0.3)

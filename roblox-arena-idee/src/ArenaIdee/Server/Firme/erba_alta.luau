@@ -66,7 +66,7 @@ return function(G, S)
 			return u.alive
 		end, L)
 		-- tre passetti di nascosto con le pause
-		local hops = { { 0.05, 0.3 }, { 0.55, 0.62 }, { 1.05, 1 } }
+		local hops = { { 0.05, 0.3 }, { 0.4, 0.62 }, { 0.75, 1 } }
 		local prev = 0
 		for h = 1, 3 do
 			local t0, goal = hops[h][1], hops[h][2]
@@ -75,7 +75,7 @@ return function(G, S)
 			G.after(t0, function()
 				st.move = 1
 				S.say(tufts[(h % 2) + 1].eyeL, "FRUSC...", cA, 0.3)
-				S.anim(0.3, function(a)
+				S.anim(0.25, function(a)
 					st.a = from + (goal - from) * S.ease.inOut(a)
 				end, function()
 					st.move = 0
@@ -85,14 +85,14 @@ return function(G, S)
 				end)
 			end, "erba passetto")
 		end
-		G.after(1.45, function()
-			S.warn(P, 3, 0.85, c)
+		G.after(1.05, function()
+			S.warn(P, 3, 0.7, c)
 			S.say(tufts[1].eyeL, "AAAH! UN CIUFFO!", WHITE, 0.6)
 			S.say(tufts[2].eyeL, "AAAH!", WHITE, 0.5)
 			S.show("glyphs", P + UP * 5, { tx = "!", c = cA, n = 4, mode = "rise" })
 		end, "erba spavento")
-		G.after(1.8, function()
-			S.anim(0.5, function(a)
+		G.after(1.3, function()
+			S.anim(0.45, function(a)
 				st.y = 6 * math.sin(a * math.pi * 0.6)
 				st.sp = a * math.pi * 2
 				st.a = 1 + 0.18 * a
@@ -112,7 +112,7 @@ return function(G, S)
 				end)
 			end)
 		end, "erba scontro")
-		G.after(2.75, function()
+		G.after(2.2, function()
 			S.say(tufts[2].eyeL, "SCAPPIAMO!", cB, 0.5)
 			st.move = 1
 			S.anim(0.5, function(a)

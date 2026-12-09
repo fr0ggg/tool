@@ -94,7 +94,7 @@ return function(G, S)
 			{ 1.9, function()
 				st.rear = -0.15
 				st.hop = 0
-				if not (S.alive(rec_dummy or bag) and u.alive) then
+				if not u.alive then
 					return
 				end
 				S.show("label", P + UP * 5, { tx = "PATAPUM!", c = cL, size = 1.3 })

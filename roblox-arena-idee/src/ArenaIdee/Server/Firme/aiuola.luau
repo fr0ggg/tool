@@ -90,21 +90,21 @@ return function(G, S)
 					st.grow = S.ease.back(a)
 				end)
 				S.say(board, "VIETATO CALPESTARE!", Color3.fromRGB(200, 40, 40), 1)
-				S.warn(P, R, 0.7, c)
-				G.after(0.7, function()
+				S.warn(P, R, 0.6, c)
+				G.after(0.6, function()
 					st.armed = true
 					S.say(fl[3].head, "TI TENGO D'OCCHIO...", cP, 0.7)
 				end, "aiuola guardia")
 				S.seq({
-					{ 1.35, function()
+					{ 1.0, function()
 						S.say(fl[1].head, "FIIIT!", PETALS[2], 0.5)
 						S.show("ring", P + UP * 2, { c = PETALS[2], r = R })
-						S.warn(P, R + 0.6, 0.8, c)
+						S.warn(P, R + 0.6, 0.75, c)
 						S.anim(0.5, function(a)
 							st.lean = 0.7 * S.ease.out(a)
 						end)
 					end },
-					{ 2.15, function()
+					{ 1.75, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -115,13 +115,13 @@ return function(G, S)
 						end)
 						S.hit(u, P, R + 0.6, 9 * k, { knock = 26, up = 10, fx = item.fx, bag = rec })
 					end },
-					{ 2.6, function()
+					{ 2.2, function()
 						S.anim(0.3, function(a)
 							st.lean = -0.6 * (1 - a)
 						end)
 						S.say(fl[2].head, "E NON TORNARE!", PETALS[3], 0.6)
 					end },
-					{ 3, function()
+					{ 2.7, function()
 						S.fade(bed, 0.3)
 						S.fade(post, 0.3)
 						S.fade(board, 0.3)

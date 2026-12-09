@@ -19,7 +19,7 @@ return function(G, S)
 		if not (e and u.root) then
 			return
 		end
-		w.quindiciT = G.now() + 3.8
+		w.quindiciT = G.now() + 3.2
 		local k = S.mul(item)
 		local bag = { item = item }
 		local cW = item.colors[1] or WHITE
@@ -35,7 +35,7 @@ return function(G, S)
 		local function cell(gx, gz)
 			return P + sd * (gx * CELL) + d * (gz * CELL) + UP * 0.2
 		end
-		local L = 3.7
+		local L = 3.2
 		local tiles, pos = {}, {}
 		for i = 1, 8 do
 			tiles[i] = S.part({ size = Vector3.new(3.1, 0.4, 3.1), color = cW, mat = "Glass", life = L })
@@ -70,28 +70,28 @@ return function(G, S)
 			end, done)
 		end
 		S.seq({
-			{ 0.55, function()
+			{ 0.45, function()
 				S.show("label", P + UP * 6, { tx = "TIC TIC TIC", c = cB, size = 0.8 })
 				S.say(P + UP * 8, "RIORDINA!", cB, 0.7)
-				S.warn(P, 3, 0.75, c)
+				S.warn(P, 3, 0.55, c)
 			end },
-			{ 1.0, function()
+			{ 0.75, function()
 				S.say(tiles[8], "8", cB, 0.5)
 			end },
-			{ 1.3, function()
+			{ 1.0, function()
 				if not u.alive then
 					return
 				end
 				local a = pos[8]
 				slide(8, cell(0, 0), 0.15)
-				S.sweep(u, a, cell(0, 0), 2, 4 * k, { knock = 18, fx = item.fx, bag = bag }, {})
+				S.sweep(u, a, cell(0, 0), 2, 4 * k, { knock = 10, fx = item.fx, bag = bag }, {})
 				S.show("label", P + UP * 5, { tx = "CLAC!", c = cW, size = 1 })
 			end },
-			{ 1.6, function()
+			{ 1.25, function()
 				S.say(P + UP * 8, "SBAGLIATO!", cW, 0.5)
 				slide(8, cell(-1, 0), 0.2)
 			end },
-			{ 1.85, function()
+			{ 1.45, function()
 				-- le tessere girano in tondo di un posto
 				local from = {}
 				for i = 1, 8 do
@@ -103,9 +103,9 @@ return function(G, S)
 						pos[i] = from[i]:Lerp(cell(n[1], n[2]), a)
 					end
 				end)
-				S.warn(P, 3.6, 1.1, GOLD)
+				S.warn(P, 3.6, 0.85, GOLD)
 			end },
-			{ 2.2, function()
+			{ 1.75, function()
 				for i = 1, 8 do
 					G.after(0.06 * (i - 1), function()
 						if tiles[i].Parent then
@@ -116,7 +116,7 @@ return function(G, S)
 				end
 				S.say(P + UP * 8, "1, 2, 3... 8!", GOLD, 0.6)
 			end },
-			{ 2.95, function()
+			{ 2.3, function()
 				if not u.alive then
 					return
 				end
@@ -131,7 +131,7 @@ return function(G, S)
 				S.show("confetti", P + UP * 4, { c = GOLD, c2 = cB, n = 14 })
 				S.hit(u, P, 3.6, 8 * k, { knock = 6, up = 24, fx = item.fx, bag = bag })
 			end },
-			{ 3.3, function()
+			{ 2.7, function()
 				for i = 1, 8 do
 					S.fade(tiles[i], 0.35)
 				end
