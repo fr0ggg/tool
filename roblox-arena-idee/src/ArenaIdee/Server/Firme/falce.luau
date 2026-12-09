@@ -1,6 +1,6 @@
 -- FALCE (stella E, arma): i colpi normali restano. Al primo colpo e poi ogni 3 la falce gira sopra la
 -- testa "VUUUM..." e la sua lama disegna a terra una luna sottile e verde davanti a te (l'avviso: la luna
--- si accende pezzo per pezzo). Poi cala in un arco larghissimo che taglia tutta la luna: da ogni nemico
+-- si accende pezzo per pezzo). Poi fai un passo avanti e cala in un arco larghissimo che taglia la luna: da ogni nemico
 -- preso si stacca una scintilla verde che vola fino a te e ti cura un po'.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
@@ -17,7 +17,7 @@ return function(G, S)
 		local sz = math.clamp(item.size or 1, 0.8, 1.5)
 		local R = 9 * sz
 		local dir = S.dir(u, ps.aim)
-		local center = S.ground(G.pos(u))
+		local center = S.ground(G.pos(u) + dir * 5)
 		local yaw0 = math.atan2(-dir.X, -dir.Z)
 		item.ready = math.max(item.ready or 0, G.now() + 1.2)
 		-- la falce che gira sopra la testa
@@ -47,7 +47,8 @@ return function(G, S)
 			if not (u.alive and u.root) then
 				return
 			end
-			-- giu' in un arco larghissimo
+			-- giu' in un arco larghissimo, con un passo in avanti
+			G.motion(u, "dash", dir * 20, 0.25)
 			if blade.Parent then
 				S.anim(0.2, function(a)
 					if blade.Parent and u.root then

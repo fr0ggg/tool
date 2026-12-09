@@ -64,15 +64,15 @@ return function(G, S)
 				if not (u.alive and cart.Parent) then
 					return
 				end
-				S.ride(u, cart, 1.3)
+				S.ride(u, cart, 1)
 				local seen, last = {}, p0
-				S.anim(1.2, function(a)
+				S.anim(0.9, function(a)
 					if not cart.Parent then
 						return
 					end
 					local p = S.ground(bez(a, p0, p1, p2)) + UP * 0.1
 					cart.CFrame = CFrame.new(p)
-					local hits = S.sweep(u, last + UP * 2, p + UP * 2, 2, 5 * k, { knock = 14, fx = item.fx, bag = bag }, seen)
+					local hits = S.sweep(u, last + UP * 2, p + UP * 2, 2.5, 5 * k, { knock = 14, fx = item.fx, bag = bag }, seen)
 					for i = 1, #hits do
 						S.status(hits[i], "confuse", 1.2, 1, u)
 						S.show("glyphs", hits[i], { tx = "@", c = c, n = 4, mode = "orbit", dur = 1.2 })

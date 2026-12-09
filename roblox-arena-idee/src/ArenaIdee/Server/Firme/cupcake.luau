@@ -1,5 +1,5 @@
 -- CUPCAKE (stella E, potere): la cura normale resta. Dai un morso "GNAM!" e la glassa scoppia in una
--- pioggia di zuccherini colorati (cerchio rosa d'avviso) che punzecchia chi ti sta vicino. Poi la
+-- pioggia di zuccherini colorati che ricade sul nemico vicino (cerchio rosa d'avviso) e lo punzecchia. Poi la
 -- ciliegina ti spunta in testa: finche' c'e' recuperi vita piano piano. Ma se ti colpiscono forte la
 -- ciliegina vola via ("PLOP!") e rotola per terra: chi la raccoglie per primo, amico o nemico, si cura
 -- al posto tuo ("CHE BUONA!").
@@ -27,14 +27,17 @@ return function(G, S)
 			S.remove(cake)
 		end)
 		S.say(u.model, "GNAM!", c, 0.7)
-		local P = S.ground(G.pos(u))
-		local r = 7 * math.max(1, math.sqrt(item.size or 1))
-		S.warn(P, r, 0.6, c)
-		G.after(0.6, function()
+		-- gli zuccherini piovono sul nemico vicino (o attorno a te)
+		local e = S.enemy(u, 22)
+		local P = S.ground(e and G.pos(e) or G.pos(u))
+		local r = (e and 5 or 7) * math.max(1, math.sqrt(item.size or 1))
+		S.warn(P, r, 0.7, c)
+		S.show("props", G.pos(u) + UP * 3, { c = c, c2 = Color3.fromRGB(120, 220, 255), n = 10, mode = "cyl" })
+		G.after(0.7, function()
 			if not u.alive then
 				return
 			end
-			S.show("props", P + UP * 3, { c = c, c2 = Color3.fromRGB(120, 220, 255), n = 16, mode = "cyl" })
+			S.show("glyphs", P + UP * 6, { tx = "|", c = c, n = 16, mode = "rain", dur = 0.8 })
 			S.show("label", P + UP * 6, { tx = "ZUCCHERINI!", c = c })
 			S.hit(u, P, r, 5 * k, { knock = 30, fx = item.fx, bag = bag })
 		end, "zuccherini")

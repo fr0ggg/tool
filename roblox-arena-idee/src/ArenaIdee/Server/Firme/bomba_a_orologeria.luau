@@ -68,7 +68,7 @@ return function(G, S)
 				if not (S.alive(rec) and clock.Parent) or G.now() >= boomAt then
 					return false
 				end
-				if st.flying or st.kicks >= 2 or G.now() < st.nextKick or boomAt - G.now() < 0.8 then
+				if st.flying or st.kicks >= 1 or G.now() < st.nextKick or boomAt - G.now() < 0.8 then
 					return true
 				end
 				local list = G.targets(u.team, st.pos + UP * 2, 2.6)
@@ -76,12 +76,11 @@ return function(G, S)
 				if not e then
 					return true
 				end
-				print("KICKDBG", G.now()-t0)
 				st.kicks = st.kicks + 1
 				st.nextKick = G.now() + 0.6
 				st.flying = true
 				local kd = G.flatDir(G.pos(e), st.pos)
-				local to = S.ground(st.pos + kd * 16)
+				local to = S.ground(st.pos + kd * 9)
 				S.show("label", st.pos + UP * 3, { tx = "CALCIO!", c = Color3.new(1, 1, 1) })
 				S.warn(to, R, boomAt - G.now(), rc)
 				local from = st.pos
@@ -101,7 +100,6 @@ return function(G, S)
 					return
 				end
 				local p = st.pos
-				local ee = S.enemy(u, 80) print("BOOMDBG", ee and (G.pos(ee)-p).Magnitude, (G.pos(u)-p).Magnitude)
 				S.remove(clock)
 				for i = 1, 3 do
 					S.remove(sticks[i])

@@ -788,7 +788,10 @@ function Ideas.skyDrop(rec, spot, dir)
 			G.fx("impact", { pos = me.pos, r = radius, c = item.colors[1], big = h > 12 })
 			G.fx("quake", { pos = me.pos, r = radius * 1.4 })
 			if rec.sig and rec.sig.onLand then
-				pcall(rec.sig.onLand, rec, me, G)
+				local okL, errL = pcall(rec.sig.onLand, rec, me, G)
+				if not okL then
+					G.report("mossa firma " .. tostring(rec.item and rec.item.id) .. " (onLand)", errL)
+				end
 			end
 		end
 	end, "caduta dal cielo")
@@ -900,7 +903,10 @@ function Ideas.despawn(rec)
 		end
 	end
 	if rec.sig and rec.sig.onEnd then
-		pcall(rec.sig.onEnd, rec, G)
+		local okE, errE = pcall(rec.sig.onEnd, rec, G)
+		if not okE then
+			G.report("mossa firma " .. tostring(rec.item and rec.item.id) .. " (onEnd)", errE)
+		end
 	end
 	removeFrom(rec.ps.active, rec)
 	removeFrom(records, rec)

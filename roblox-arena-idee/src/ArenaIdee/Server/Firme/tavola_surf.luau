@@ -1,7 +1,8 @@
 -- TAVOLA DA SURF (stella E, cavalcatura): un'onda blu si alza dal pavimento sotto di te e ci surfi sopra.
 -- Invece di andare dritto fai un "giro di boa" tutto intorno al nemico: la scia di schiuma disegna un
 -- anello (avviso) che si chiude in un mulinello e lo strattona. Poi decolli dal labbro dell'onda,
--- fai un avvitamento in aria ("AVVITAMENTO!") e atterri di tavola al centro dell'anello (cerchio d'avviso).
+-- fai un avvitamento in aria ("AVVITAMENTO!"), atterri di tavola al centro dell'anello (cerchio d'avviso)
+-- e l'onda dietro di te si rovescia in avanti, verso dove guardi (la scia d'avviso si vede in volo).
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local SEA = Color3.fromRGB(40, 150, 255)
@@ -78,6 +79,12 @@ return function(G, S)
 				-- 2) decollo, avvitamento e atterraggio al centro
 				S.warn(c, 5, 0.8, SUN)
 				S.say(board, "AVVITAMENTO!", SUN, 0.8)
+				-- dove si rovescera' l'onda all'atterraggio (bloccato qui: verso dove guardi)
+				local fwd = S.dir(u)
+				local tip = S.ground(c + fwd * 16)
+				for i = 1, 3 do
+					S.warn(S.ground(c + fwd * (i * 5)), 3, 0.9, sea)
+				end
 				local from = pos
 				local f0 = face
 				S.anim(0.8, function(a)
@@ -97,7 +104,18 @@ return function(G, S)
 					S.fx("geyser", { pos = c, r = 5, c = sea })
 					S.show("label", c + UP * 5, { tx = "TAVOLATA!", c = SUN })
 					S.hit(u, c, 5, 9 * k, { knock = 40, up = 25, fx = item.fx, bag = rec })
-					S.fade(wave, 0.4)
+					-- l'onda si rovescia in avanti e travolge chi c'e' sotto
+					S.anim(0.35, function(a)
+						if wave.Parent then
+							wave.CFrame = S.face(c:Lerp(tip, a) + UP * (1.4 - a), fwd)
+						end
+					end, function()
+						if S.alive(rec) then
+							S.line(u, c, tip, 3, 6 * k, { knock = 45, slow = 1.5, fx = item.fx, bag = rec })
+							S.say(tip + UP * 3, "SPLASH!", FOAM, 0.7)
+						end
+						S.fade(wave, 0.4)
+					end)
 					S.fade(board, 0.8)
 					S.fade(stripe, 0.8)
 				end)
