@@ -35,7 +35,7 @@ return function(G, S)
 		local orb = S.part({ shape = "Ball", size = Vector3.new(2.4, 2.4, 2.4), color = SUN, neon = true, transp = 1, life = L })
 		local puffs = {}
 		for i = 1, 3 do
-			puffs[i] = S.part({ shape = "Ball", size = Vector3.new(3, 2.2, 2.2), color = CLOUD, transp = 1, life = L })
+			puffs[i] = S.part({ shape = "Ball", size = Vector3.new(2.6, 2.6, 2.6), color = CLOUD, transp = 1, life = L })
 		end
 		local st = { open = 0, orbY = 1, cloud = -1 }
 		S.loop(function()

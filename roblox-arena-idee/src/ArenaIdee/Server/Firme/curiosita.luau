@@ -1,14 +1,12 @@
 -- CURIOSITA (stella K, force): la calamita dei curiosi normale resta. Al primo colpo e poi ogni 3, dietro
--- al nemico sale da terra una PORTA misteriosa con il buco della serratura che brilla: "PSST... GUARDA
--- QUI!". Il nemico, troppo curioso, viene tirato a sbirciare ("COS'E'?") mentre a terra si accende il
--- cerchio... e "SBAM!": la porta si spalanca di colpo e lo sbatte via. Dietro? "NIENTE DA VEDERE!".
+-- al nemico spunta una COSA MISTERIOSA coperta da un telo viola, che si agita e borbotta: "NON SBIRCIARE!".
+-- Lui, troppo curioso, viene tirato a guardare ("COS'E'?") mentre a terra si accende il cerchio. Il telo
+-- vola via, "TA-DAAN!": sotto c'e' un PUNTO INTERROGATIVO gigante che gli crolla addosso: "BONK!", e resta confuso.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
-	local WOOD = Color3.fromRGB(150, 95, 55)
-	local GOLD = Color3.fromRGB(255, 210, 70)
-	local LIGHT = Color3.fromRGB(255, 250, 170)
+	local GOLD = Color3.fromRGB(255, 205, 60)
 
-	local function door(ps, item)
+	local function reveal(ps, item)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
@@ -19,108 +17,118 @@ return function(G, S)
 		end
 		local k = S.mul(item)
 		local bag = { item = item }
-		local sz = math.clamp(item.size or 1, 0.8, 1.4)
-		local cDoor = item.colors[2] or WOOD
-		local c = G.fxColor(item.fx, item.colors[1] or LIGHT)
+		local sz = math.clamp(item.size or 1, 0.8, 1.3)
+		local cloth = item.colors[2] or Color3.fromRGB(140, 70, 200)
+		local cQ = G.fxColor(item.fx, GOLD)
 		local P = S.ground(G.pos(e))
 		local dU = G.flatDir(G.pos(u), P)
-		local Q = S.ground(P + dU * 4 * sz)
+		local Q = S.ground(P + dU * 3.5 * sz)
 		local F = S.face(Q, -dU)
-		local K = Q - dU * 3 * sz
-		local L = 5.5
-		local postL = S.part({ size = Vector3.new(0.5, 7.7, 0.6) * sz, color = WOOD, life = L })
-		local postR = S.part({ size = Vector3.new(0.5, 7.7, 0.6) * sz, color = WOOD, life = L })
-		local top = S.part({ size = Vector3.new(5, 0.5, 0.6) * sz, color = WOOD, life = L })
-		local slab = S.part({ size = Vector3.new(4, 7, 0.4) * sz, color = cDoor, mat = "Wood", life = L })
-		local hole = S.part({ shape = "Ball", size = Vector3.new(0.5, 0.5, 0.5) * sz, color = LIGHT, neon = true, life = L })
-		local slot = S.part({ size = Vector3.new(0.22, 0.6, 0.1) * sz, color = LIGHT, neon = true, life = L })
-		local knob = S.part({ shape = "Ball", size = Vector3.new(0.5, 0.5, 0.5) * sz, color = GOLD, mat = "Metal", life = L })
-		local st = { y = -8, ang = 0 }
+		local L = 3.2
+		-- il punto interrogativo: { parte, posizione locale, angolo }
+		local function mk(size, x, y, rz, shape)
+			return { p = S.part({ size = size * sz, color = cQ, neon = true, shape = shape, transp = 1, life = L }), o = Vector3.new(x, y, 0) * sz, rz = rz or 0 }
+		end
+		local qm = {
+			mk(Vector3.new(1.1, 1.1, 1.1), 0, 0.6, 0, "Ball"),
+			mk(Vector3.new(0.8, 1.8, 0.8), 0, 2.4, 0),
+			mk(Vector3.new(0.8, 1.7, 0.8), 0.6, 3.9, -0.7),
+			mk(Vector3.new(0.8, 1.8, 0.8), 1.5, 5.3, 0),
+			mk(Vector3.new(2.8, 0.8, 0.8), 0.4, 6.5, 0),
+			mk(Vector3.new(0.8, 1.1, 0.8), -0.8, 5.9, 0),
+		}
+		local drape = S.part({ shape = "Cylinder", size = Vector3.new(5, 4.4, 4.4) * sz, color = cloth, mat = "Fabric", life = L })
+		local dome = S.part({ shape = "Ball", size = Vector3.new(4.6, 4.6, 4.6) * sz, color = cloth, mat = "Fabric", life = L })
+		local st = { y = -6, wig = 0, tip = 0, cy = 0, cspin = 0 }
 		S.loop(function(dt, t)
-			if st.done or not slab.Parent then
+			if st.done or not dome.Parent then
 				return false
 			end
 			local B = F * CFrame.new(0, st.y * sz, 0)
-			postL.CFrame = B * CFrame.new(-2.25 * sz, 3.85 * sz, 0)
-			postR.CFrame = B * CFrame.new(2.25 * sz, 3.85 * sz, 0)
-			top.CFrame = B * CFrame.new(0, 7.6 * sz, 0)
-			local D = B * CFrame.new(-2 * sz, 3.5 * sz, 0) * CFrame.Angles(0, math.rad(st.ang), 0) * CFrame.new(2 * sz, 0, 0)
-			slab.CFrame = D
-			hole.CFrame = D * CFrame.new(1.1 * sz, 0.2 * sz, -0.2 * sz)
-			slot.CFrame = D * CFrame.new(1.1 * sz, -0.15 * sz, -0.2 * sz)
-			knob.CFrame = D * CFrame.new(1.5 * sz, -0.4 * sz, -0.4 * sz)
-			local glow = 0.5 + 0.5 * math.sin(t * 12)
-			hole.Transparency = 0.4 * glow
-			slot.Transparency = 0.4 * glow
+			local W = B * CFrame.Angles(-st.tip, 0, 0)
+			for i = 1, #qm do
+				local q = qm[i]
+				q.p.CFrame = W * CFrame.new(q.o) * CFrame.Angles(0, 0, q.rz)
+			end
+			local wob = math.sin(t * 22) * st.wig
+			local C = B * CFrame.new(0, st.cy, 0) * CFrame.Angles(wob * 0.15, st.cspin, wob * 0.2)
+			drape.CFrame = C * CFrame.new(0, 2.5 * sz, 0) * CFrame.Angles(0, 0, math.pi / 2)
+			dome.CFrame = C * CFrame.new(0, 5 * sz, 0)
 			return t < L
 		end, L)
 		S.anim(0.35, function(a)
-			st.y = -8 + 8 * S.ease.out(a)
+			st.y = -6 + 6 * S.ease.out(a)
 		end)
-		S.say(top, "PSST... GUARDA QUI!", LIGHT, 1)
+		S.say(dome, "NON SBIRCIARE!", cloth, 0.9)
 		S.show("glyphs", Q + UP * 9 * sz, { tx = "?", c = GOLD, mode = "orbit", n = 4 })
-		-- i curiosi vengono tirati a sbirciare dalla serratura
+		-- i curiosi vengono tirati verso il telo
 		local nextPull = 0.35
 		S.loop(function(dt, t)
-			if not (u.alive and slab.Parent) then
+			if not (u.alive and dome.Parent) then
 				return false
 			end
 			if t >= nextPull then
 				nextPull = t + 0.25
-				local list = S.targets(u.team, K, 16)
+				local list = S.targets(u.team, Q, 16)
 				for i = 1, #list do
 					local o = list[i].u
-					local v = K - G.pos(o)
+					local v = P - G.pos(o)
 					if Vector3.new(v.X, 0, v.Z).Magnitude > 1.5 then
-						G.knock(o, G.flatDir(G.pos(o), K) * 16)
+						G.knock(o, G.flatDir(G.pos(o), P) * 16)
 					end
 				end
 			end
 			return t < 1.3
 		end, 1.4)
 		S.seq({
-			{ 0.6, function()
-				S.warn(K, 4.5 * sz, 0.8, c)
-			end },
-			{ 0.8, function()
+			{ 0.5, function()
+				st.wig = 1
 				S.say(P + UP * 7, "COS'E'?", GOLD, 0.6)
 			end },
-			{ 1.4, function()
-				if not (u.alive and slab.Parent) then
+			{ 0.6, function()
+				S.warn(P, 4.5 * sz, 0.85, cQ)
+			end },
+			{ 1.15, function()
+				if not (u.alive and dome.Parent) then
 					return
 				end
-				S.anim(0.15, function(a)
-					st.ang = 105 * S.ease.out(a)
-				end)
-				S.show("label", K + UP * 6, { tx = "SBAM!", c = GOLD, size = 1.4 })
-				S.show("spot", Q, { c = LIGHT, r = 2.5 })
-				S.shake(K, 0.8)
-				S.hit(u, K, 4.5 * sz, 9 * k, { knock = 50, up = 10, fx = item.fx, bag = bag })
-			end },
-			{ 1.75, function()
-				if slab.Parent then
-					S.show("confetti", Q + UP * 4, { c = GOLD, c2 = cDoor, n = 12 })
-					S.say(top, "NIENTE DA VEDERE!", LIGHT, 0.9)
+				st.wig = 0
+				for i = 1, #qm do
+					qm[i].p.Transparency = 0
 				end
-			end },
-			{ 2.5, function()
-				S.anim(0.25, function(a)
-					st.ang = 105 * (1 - a)
-				end)
-			end },
-			{ 2.8, function()
+				S.show("label", Q + UP * 9, { tx = "TA-DAAN!", c = GOLD, size = 1.3 })
+				S.show("confetti", Q + UP * 6, { c = GOLD, c2 = cloth, n = 10 })
 				S.anim(0.4, function(a)
-					st.y = -8 * a * a
+					st.cy = a * 9 * sz
+					st.cspin = a * 5
 				end, function()
-					st.done = true
-					S.remove(postL)
-					S.remove(postR)
-					S.remove(top)
-					S.remove(slab)
-					S.remove(hole)
-					S.remove(slot)
-					S.remove(knob)
+					S.fade(drape, 0.2)
+					S.fade(dome, 0.2)
 				end)
+			end },
+			{ 1.2, function()
+				if not (u.alive and dome.Parent) then
+					return
+				end
+				S.anim(0.25, function(a)
+					st.tip = (math.pi / 2) * a * a
+				end, function()
+					if not u.alive then
+						return
+					end
+					S.show("label", P + UP * 5, { tx = "BONK!", c = GOLD, size = 1.4 })
+					S.shake(P, 0.7)
+					local _, list = S.hit(u, P, 4.5 * sz, 9 * k, { knock = 40, up = 10, fx = item.fx, bag = bag })
+					for n = 1, #(list or {}) do
+						S.status(list[n].u, "confuse", 1.2, 1, u)
+					end
+				end)
+			end },
+			{ 2.4, function()
+				st.done = true
+				for i = 1, #qm do
+					S.fade(qm[i].p, 0.3)
+				end
 			end },
 		})
 	end
@@ -131,7 +139,7 @@ return function(G, S)
 			if not w or (w.n or 1) % 3 ~= 1 then
 				return
 			end
-			door(ps, item)
+			reveal(ps, item)
 		end,
 	}
 end
