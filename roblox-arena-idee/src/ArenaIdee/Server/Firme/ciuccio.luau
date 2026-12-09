@@ -55,7 +55,7 @@ return function(G, S)
 			return u.alive
 		end, L)
 		S.say(u.model, "PICCOLO MA FURBO!", cS, 0.8)
-		S.warn(C, 9, 1.1, c)
+		S.warn(C, 9, 1.7, c)
 		S.anim(0.3, function(a)
 			st.y = 16 * (1 - a * a)
 		end, function()
