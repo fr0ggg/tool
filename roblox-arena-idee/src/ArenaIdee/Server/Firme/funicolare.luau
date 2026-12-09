@@ -30,7 +30,7 @@ return function(G, S)
 		local h = (L / 2) * math.sin(TILT)
 		local center = M + UP * h
 		S.say(model, "STAZIONE!", Color3.fromRGB(255, 240, 200), 0.8)
-		S.warn(P, 3.6, 2.1, c)
+		S.warn(P, 3.6, 1.75, c)
 		local pivot = S.part({ shape = "Wedge", size = Vector3.new(1.6, h, 2.4), color = WOOD, mat = "Wood", life = 3,
 			cf = S.face(M + UP * (h / 2), side) })
 		local rails = {
@@ -62,7 +62,7 @@ return function(G, S)
 		end
 		place()
 		-- salita lenta sulla cremagliera
-		S.anim(1.3, function(a)
+		S.anim(1, function(a)
 			if not S.alive(rec) then
 				return
 			end
@@ -73,18 +73,18 @@ return function(G, S)
 			end
 		end)
 		-- l'altalena si ribalta
-		G.after(1.35, function()
+		G.after(1.05, function()
 			if not (me.alive and S.alive(rec)) then
 				return
 			end
 			S.say(car, "OPS!", Color3.fromRGB(255, 230, 120), 0.6)
-			S.anim(0.35, function(a)
+			S.anim(0.3, function(a)
 				ang = TILT - 2 * TILT * S.ease.inOut(a)
 				place()
 			end)
 		end, "funicolare ribalta")
 		-- discesa a tutta sul nemico
-		G.after(1.75, function()
+		G.after(1.4, function()
 			if not (me.alive and S.alive(rec)) then
 				return
 			end
@@ -104,7 +104,7 @@ return function(G, S)
 				S.hit(me, P, 3.8, 11 * k, { knock = 40, up = 18, fx = item.fx, bag = rec })
 			end)
 		end, "funicolare discesa")
-		G.after(2.4, function()
+		G.after(2.2, function()
 			for i = 1, 3 do
 				if rails[i].Parent then
 					S.fade(rails[i], 0.4)
@@ -128,7 +128,7 @@ return function(G, S)
 				every = 7,
 				range = 30,
 				pause = 2.8,
-				next = G.now() + 0.6,
+				next = G.now() + 0.3,
 				fn = function(me, t)
 					return ride(me, t, rec)
 				end,
