@@ -73,7 +73,7 @@ return function(G, S)
 					S.anim(0.45, function(x)
 						if tb.Parent then
 							local pos = O:Lerp(at, x) + UP * math.sin(x * math.pi) * 5
-							tb.CFrame = CFrame.new(pos) * CFrame.Angles(x * 9, 0, math.pi / 2 * x)
+							tb.CFrame = CFrame.new(pos) * CFrame.Angles(0, 0, math.pi / 2 * x) * CFrame.Angles(x * 9, 0, 0)
 						end
 					end, function()
 						S.fx("thud", { pos = S.ground(at), r = 1.5 })

@@ -46,8 +46,8 @@ return function(G, S)
 				strings[i].CFrame = S.face(P + UP * 0.32 + d * off, side)
 			end
 			local top = CFrame.lookAt(P + UP * (st.y + 6.5), P + UP * (st.y + 6.5) + side)
-			coil.CFrame = top * CFrame.Angles(0, math.pi / 2, 0)
-			armL.CFrame = top * CFrame.new(0, 0, 0) * CFrame.Angles(st.ang, 0, 0) * CFrame.new(0, -3, -0.9)
+			coil.CFrame = top
+			armL.CFrame = top * CFrame.Angles(st.ang, 0, 0) * CFrame.new(0, -3, -0.9)
 			armR.CFrame = top * CFrame.Angles(-st.ang, 0, 0) * CFrame.new(0, -3, 0.9)
 			return t < L
 		end, L)

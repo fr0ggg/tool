@@ -29,7 +29,7 @@ return function(G, S)
 			d = Vector3.new(0, 0, -1)
 		end
 		local blob = S.part({ shape = "Ball", size = Vector3.new(2.4, 1.2, 2.4), color = cS, mat = "Foil", life = L })
-		local handle = S.part({ shape = "Cylinder", size = Vector3.new(6, 0.9, 0.9), color = cS, mat = "Foil", transp = 1, life = L })
+		local handle = S.part({ shape = "Cylinder", size = Vector3.new(4, 0.9, 0.9), color = cS, mat = "Foil", transp = 1, life = L })
 		local head = S.part({ size = Vector3.new(3.6, 2.4, 2.4), color = cG, mat = "Glass", transp = 1, life = L })
 		local rings = {}
 		for i = 1, 5 do
@@ -52,9 +52,10 @@ return function(G, S)
 			handle.Transparency = showH and 0 or 1
 			head.Transparency = showH and 0.1 or 1
 			if showH then
-				local pivot = CFrame.lookAt(st.hit - d * 4, st.hit) * CFrame.Angles(st.tilt, 0, 0)
-				handle.CFrame = pivot * CFrame.new(0, 3, 0) * CFrame.Angles(0, 0, math.pi / 2)
-				head.CFrame = pivot * CFrame.new(0, 6, 0)
+				local base = st.hit - d * 4 + UP * 1.2
+				local pivot = CFrame.lookAt(base, base + d) * CFrame.Angles(st.tilt, 0, 0)
+				handle.CFrame = pivot * CFrame.new(0, 2, 0) * CFrame.Angles(0, 0, math.pi / 2)
+				head.CFrame = pivot * CFrame.new(0, 4.4, 0)
 			end
 			local showS = st.mode == "spring"
 			for i = 1, #rings do
@@ -77,11 +78,11 @@ return function(G, S)
 			end
 			st.hit = S.ground(e.alive and G.pos(e) or P)
 			st.mode = "hammer"
-			st.tilt = math.rad(-60)
+			st.tilt = math.rad(20)
 			S.say(head, "FORMA... MARTELLO!", c, 0.8)
 			S.warn(st.hit, 3.4, 0.75, c)
 			S.anim(0.6, function(a)
-				st.tilt = math.rad(-60 - 30 * a)
+				st.tilt = math.rad(20 + 40 * a)
 			end)
 		end, "mutaforma martello")
 		G.after(1.15, function()
@@ -89,7 +90,7 @@ return function(G, S)
 				return
 			end
 			S.anim(0.12, function(a)
-				st.tilt = math.rad(-90 + 180 * a * a)
+				st.tilt = math.rad(60 - 150 * a * a)
 			end, function()
 				if not u.alive then
 					return
