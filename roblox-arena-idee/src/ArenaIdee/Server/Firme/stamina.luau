@@ -63,13 +63,13 @@ return function(G, S)
 				if where[j] == 1 then
 					p = slot(st.cE, st.side, j)
 				elseif where[j] == 3 then
-					p = slot(st.cM, ax, j) - ax * (st.ext / 2) * 0
+					p = slot(st.cM, ax, j)
 				else
 					p = flyP[j] or st.cE
 				end
 				seg[j].CFrame = CFrame.lookAt(p, p + ((where[j] == 3) and ax or st.side))
 			end
-			return S.alive(ps) ~= false and u.alive
+			return u.alive
 		end, L)
 		S.say(st.cE + UP * 1.5, "ANF... ANF...", cG, 0.9)
 		S.status(e, "slow", 2.2)
@@ -82,7 +82,7 @@ return function(G, S)
 				where[j] = 2
 				S.fx("poof", { c = Color3.new(1, 1, 1), pos = G.pos(e) + UP * 2, r = 1.5 })
 				S.anim(0.3, function(a)
-					flyP[j] = slot(st.cE, st.side, j):Lerp(slot(st.cM, st.ax, i), a) + UP * 5 * a * (1 - a)
+					flyP[j] = slot(st.cE, st.side, j):Lerp(slot(st.cM, st.ax, j), a) + UP * 5 * a * (1 - a)
 				end, function()
 					where[j] = 3
 				end)

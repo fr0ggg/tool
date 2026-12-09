@@ -2,7 +2,7 @@
 -- uno SCAFFALE DA GARAGE con quattro ripiani e in cima il vecchio pallone dimenticato. "CHI L'HA LASCIATO
 -- LI'?": i ripiani si inclinano a zig-zag e il pallone scende rotolando da un ripiano all'altro, "TOC! TOC!
 -- TOC!", sempre piu' veloce. Per strada urta un barattolo di bulloni che vola sul nemico, "TONK!"; poi esce
--- dal ripiano piu' basso e schizza rasoterra fino a lui (i cerchi sono l'avviso). Infine torna in cima a
+-- dal ripiano piu' basso, rimbalza e gli arriva addosso (i cerchi sono l'avviso). Infine torna in cima a
 -- rimbalzi: "AL SUO POSTO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
@@ -97,13 +97,21 @@ return function(G, S)
 					end)
 				end
 				local out = (F * CFrame.new(0, 0.8, -3.5)).Position
-				local far = P + e * 3 + UP * 0.8
+				-- il bersaglio si fissa quando compare l'avviso (punto in cui sta il nemico in quel momento)
+				local function lock()
+					if en and en.alive then
+						return G.pos(en)
+					end
+					return P + UP * 2
+				end
+				local T1, T2 = P + UP * 2, P + UP * 2
 				S.seq({
 					{ 0.45, function()
 						corri(1)
 					end },
 					{ 0.75, function()
-						S.warn(P, 3.4, 0.7, c)
+						T1 = lock()
+						S.warn(S.ground(T1), 3.4, 0.7, c)
 					end },
 					{ 1.0, function()
 						if not u.alive then
@@ -112,20 +120,22 @@ return function(G, S)
 						S.say(tin, "BULLONI!", TIN, 0.4)
 						local a0 = tin.Position
 						S.anim(0.45, function(a)
-							local p = a0:Lerp(P + UP * 0.8, a) + UP * (5 * 4 * a * (1 - a))
+							local p = a0:Lerp(T1, a) + UP * (5 * 4 * a * (1 - a))
 							st.tc = CFrame.new(p) * CFrame.Angles(a * 9, 0, a * 5)
 						end, function()
 							if not u.alive then
 								return
 							end
-							S.show("label", P + UP * 4, { tx = "TONK!", c = TIN, size = 0.9 })
-							S.hit(u, P, 3.4, 3 * k, { knock = 6, fx = item.fx, bag = rec })
+							S.show("label", T1 + UP * 3, { tx = "TONK!", c = TIN, size = 0.9 })
+							S.hit(u, T1, 3.4, 3 * k, { knock = 6, fx = item.fx, bag = rec })
 							S.fade(tin, 0.3)
 						end)
 					end },
 					{ 1.45, function()
-						S.warn(P, 3.6, 0.8, c)
-						S.warn((out + P) / 2, 2.4, 0.8, c)
+						T2 = lock()
+						local G2 = S.ground(T2)
+						S.warn(G2, 3.6, 0.8, c)
+						S.warn(S.ground((out + G2) / 2), 2.4, 0.8, c)
 						S.say(ball, "PIU' VELOCE!", c, 0.5)
 					end },
 					{ 1.85, function()
@@ -135,19 +145,28 @@ return function(G, S)
 						local seen = {}
 						local from = ball.Position
 						local last = from
+						-- esce dal ripiano, rimbalza una volta per terra a meta' strada e arriva dritto addosso
+						local e2 = G.flatDir(out, T2)
+						if e2.Magnitude < 0.1 then
+							e2 = e
+						end
+						local bp = S.ground((out + T2) / 2) + UP * 0.8
+						local far = T2 + e2 * 3
 						S.anim(0.4, function(a)
 							local p
 							if a < 0.25 then
 								p = from:Lerp(out, a * 4)
+							elseif a < 0.55 then
+								p = out:Lerp(bp, (a - 0.25) / 0.3)
 							else
-								p = out:Lerp(far, (a - 0.25) / 0.75)
+								p = bp:Lerp(far, (a - 0.55) / 0.45)
 							end
 							st.roll = st.roll + 0.5
 							st.bc = CFrame.new(p) * CFrame.Angles(st.roll, 0, 0)
 							S.sweep(u, last, p, 2.2, 9 * k, { knock = 22, up = 6, fx = item.fx, bag = rec }, seen)
 							last = p
 						end, function()
-							S.show("label", P + UP * 5, { tx = "SBONK!", c = c, size = 1.2 })
+							S.show("label", T2 + UP * 3, { tx = "SBONK!", c = c, size = 1.2 })
 						end)
 					end },
 					{ 2.5, function()
