@@ -92,7 +92,7 @@ return function(G, S)
 				S.shake(P, 0.5)
 				local tg = st.tgt
 				local fp = tg and tg.alive and G.pos(tg)
-				if fp and Vector3.new(fp.X - P.X, 0, fp.Z - P.Z).Magnitude < 6 then
+				if fp and Vector3.new(fp.X - P.X, 0, fp.Z - P.Z).Magnitude < 5 then
 					S.hitOne(u, tg, 9 * k, { knock = 0, stun = 0.6, fx = item.fx, bag = bag })
 					G.knock(tg, Vector3.new(0, -70, 0))
 				else

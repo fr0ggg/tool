@@ -29,6 +29,10 @@ return function(G, S)
 				end
 				local e = S.enemy(u, 55)
 				local P = S.ground(e and G.pos(e) or spot)
+				local d = G.flatDir(G.pos(u), P)
+				if d.Magnitude < 0.1 then
+					d = dir or Vector3.new(0, 0, -1)
+				end
 				local L = 3.8
 				local bars = {}
 				for i = 1, 4 do
@@ -49,10 +53,11 @@ return function(G, S)
 					bars[2].CFrame = C * CFrame.new(1.6, 0, 0) * CFrame.Angles(0, 0.12, 0)
 					bars[3].CFrame = C * CFrame.new(0, 0.1, -1.6) * CFrame.Angles(0, math.pi / 2, 0)
 					bars[4].CFrame = C * CFrame.new(0, 0.1, 1.6) * CFrame.Angles(0, math.pi / 2, 0)
-					local Bc = P + UP * st.by
-					stem.CFrame = CFrame.new(Bc + Vector3.new(-1.9, 4.5, 0))
-					loop.CFrame = CFrame.new(Bc + UP * 2.3) * CFrame.Angles(0, math.pi / 2, 0)
-					hole.CFrame = CFrame.new(Bc + UP * 2.3) * CFrame.Angles(0, math.pi / 2, 0)
+					-- la "b" guarda verso chi l'ha evocata: asta a sinistra, pancia in basso a destra
+					local F = CFrame.lookAt(P + UP * st.by, P + UP * st.by + d)
+					stem.CFrame = F * CFrame.new(-1.9, 4.5, 0)
+					loop.CFrame = F * CFrame.new(0, 2.3, 0) * CFrame.Angles(0, math.pi / 2, 0)
+					hole.CFrame = F * CFrame.new(0, 2.3, 0) * CFrame.Angles(0, math.pi / 2, 0)
 					return S.alive(rec)
 				end, L)
 				S.say(P + UP * 10, "DIESIS!", cV, 0.6)

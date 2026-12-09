@@ -2,7 +2,7 @@
 -- sopra di lui compare il suo TELECOMANDO gigante con l'antenna che si allunga, "BIP!", e sullo schermino
 -- scorrono tre comandi che lui esegue alla lettera: "AVANTI!" (scatta fin quasi al nemico), "GIRA!" (fa la
 -- trottola a braccia larghe, col cerchio prima) e "TURBO!" (fa retromarcia, sgomma e lo investe in pieno).
--- Alla fine il telecomando lampeggia: "BATTERIA 1%"... "bip.".
+-- Alla fine il telecomando lampeggia rosso: "BATTERIA 1%".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local BLUE = Color3.fromRGB(60, 110, 230)
@@ -105,7 +105,7 @@ return function(G, S)
 					return
 				end
 				S.say(box, "TURBO!", cY, 0.6)
-				S.warn(P, 3.5, 0.7, c)
+				S.warn(P, 3.5, 0.9, c)
 				drive(me.pos, R, 0.3)
 				S.show("smoke", me.pos, { c = GREY, n = 4 })
 			end },
