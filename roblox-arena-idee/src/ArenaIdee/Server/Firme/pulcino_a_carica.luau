@@ -1,6 +1,6 @@
 -- PULCINO A CARICA (stella N, summon): i tre pulcini di latta saltellano addosso ai nemici come sempre.
 -- Ogni tanto uno si accuccia: "PIO... POP!" e fa un UOVO DI LATTA con la sua chiavetta. L'uovo rotola fino
--- sotto il nemico, si ferma e la chiavetta gira "TIC TIC TIC" (il cerchio giallo e' l'avviso). Poi
+-- sotto il nemico e la chiavetta gira "TIC TIC TIC": gli trotterella dietro col cerchio giallo (l'avviso). Poi
 -- "BOING!": il guscio salta via e una molla con un pulcinetto in cima lo spara in aria. "PIO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
@@ -58,14 +58,33 @@ return function(G, S)
 				st.roll = a * 14
 			end, function()
 				P = st.pos
-				S.warn(P, 3.2, 0.75, c)
 				st.roll = 0
 				st.keySpd = 40
 				st.wob = 0.12
 				S.say(shell, "TIC TIC TIC", TIN, 0.7)
+				-- ticchettando l'uovo gli trotterella dietro piano (9 studs/s: chi corre lo semina);
+				-- il cerchio giallo lo accompagna, e l'ultimo resta fermo prima del BOING
+				local nextW = 0
+				S.anim(0.4, function(a, dt)
+					if t.alive then
+						local g = S.ground(G.pos(t)) - P
+						local mv = math.min(g.Magnitude, 9 * dt)
+						if mv > 0.01 then
+							P = P + g.Unit * mv
+						end
+					end
+					st.pos = P
+					nextW = nextW - dt
+					if nextW <= 0 then
+						nextW = 0.2
+						S.warn(P, 3.2, 0.25, c)
+					end
+				end, function()
+					S.warn(P, 3.2, 0.55, c)
+				end)
 			end)
 		end, "pulcino uovo")
-		G.after(1.7, function()
+		G.after(1.95, function()
 			if not (S.alive(rec) and me.alive and shell.Parent) then
 				return
 			end

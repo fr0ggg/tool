@@ -91,33 +91,37 @@ return function(G, S)
 				S.fx("spawn", { c = c1, pos = A, r = 2 })
 				S.say(head, "FA FREDDINO, EH?", c1, 0.8)
 				-- lavora a maglia
-				G.after(0.3, function()
+				G.after(0.15, function()
 					st.click = 1
 					S.show("label", A + UP * 6, { tx = "CLIC CLIC CLIC!", c = NEEDLE, size = 0.8 })
 				end, "bruco maglia")
 				for i = 1, NSC do
-					G.after(0.3 + i * 0.18, function()
+					G.after(0.15 + i * 0.1, function()
 						st.n = i
 					end, "bruco riga")
 				end
-				G.after(1.05, function()
+				G.after(0.6, function()
 					if not (S.alive(rec) and u.alive) then
 						return
 					end
+					-- il cerchio si blocca dove sta ora il nemico
+					if e and e.alive then
+						P = S.ground(G.pos(e))
+					end
 					st.click = 0
-					S.warn(P, 3.8, 0.9, c)
+					S.warn(P, 4.2, 0.65, c)
 					S.say(head, "UN REGALINO!", c1, 0.6)
 				end, "bruco avviso")
 				-- lancio della sciarpa
-				G.after(1.55, function()
+				G.after(0.9, function()
 					local from = (look * CFrame.new(0, 1.5, -1.1)).Position
-					S.anim(0.4, function(a)
+					S.anim(0.35, function(a)
 						st.fly = from:Lerp(P + UP * 4, a) + UP * math.sin(a * math.pi) * 3
 					end, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						local n, list = S.hit(u, P, 3.8, 8 * k, { knock = 0, slow = 1.6, fx = item.fx, bag = rec })
+						local n, list = S.hit(u, P, 4.2, 8 * k, { knock = 0, slow = 1.6, fx = item.fx, bag = rec })
 						if n > 0 then
 							st.wrap = list[1].u
 							S.status(st.wrap, "confuse", 1.4)
@@ -133,7 +137,7 @@ return function(G, S)
 				end, "bruco lancio")
 				-- prude! tre grattate
 				for i = 1, 3 do
-					G.after(2.2 + (i - 1) * 0.4, function()
+					G.after(1.6 + (i - 1) * 0.4, function()
 						local t = st.wrap
 						if t and t.alive and S.alive(rec) then
 							S.show("label", G.pos(t) + UP * 4, { tx = (i == 3) and "PRUDEEE!" or "PRUDE!", c = c, size = 0.8 })
@@ -142,7 +146,7 @@ return function(G, S)
 					end, "bruco prude")
 				end
 				-- se la riprende
-				G.after(3.3, function()
+				G.after(2.9, function()
 					st.wrap = nil
 					st.gone = true
 					for i = 1, NSC do

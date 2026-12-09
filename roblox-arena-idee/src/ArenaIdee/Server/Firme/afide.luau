@@ -65,7 +65,6 @@ return function(G, S)
 		local lock
 		S.seq({
 			{ 1.1, function()
-				print("AFIDELOCK", t.alive, S.alive(rec))
 				if t.alive and S.alive(rec) then
 					lock = S.ground(G.pos(t))
 					S.warn(lock, 3.4, 0.6, c)
@@ -73,11 +72,11 @@ return function(G, S)
 				end
 			end },
 			-- tutti insieme: bollicine dolci
+			-- la conta e' partita: il finale arriva anche se intanto la mamma afide e' stata schiacciata
 			{ 1.7, function()
-				if not (lock and S.alive(rec)) then
+				if not (lock and t.alive) then
 					return
 				end
-				print("AFIDEPOP", t.alive, (G.pos(t) - lock).Magnitude)
 				st.pop = true
 				local Q = t.alive and (G.pos(t) - lock).Magnitude < 4 and S.ground(G.pos(t)) or lock
 				for i = 1, N do
@@ -101,6 +100,9 @@ return function(G, S)
 			if rec.units[1] ~= u then
 				return
 			end
+			-- il piu' grosso e ciccione: un po' piu' di vita
+			u.maxHp = u.maxHp * 2
+			u.hp = u.maxHp
 			u.special = {
 				every = 8,
 				range = 24,

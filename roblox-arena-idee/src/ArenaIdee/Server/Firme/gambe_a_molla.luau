@@ -62,7 +62,7 @@ return function(G, S)
 		local mid = O:Lerp(Q, 0.5)
 		local function hop(a0, a1, t0)
 			S.seq({ { t0, function()
-				S.anim(0.35, function(a)
+				S.anim(0.3, function(a)
 					st.pos = a0:Lerp(a1, a)
 					st.lift = math.sin(a * math.pi) * 4
 					st.comp = 1 + 0.3 * math.sin(a * math.pi)
@@ -74,9 +74,9 @@ return function(G, S)
 				end)
 			end } })
 		end
-		hop(O, mid, 0.1)
-		hop(mid, Q, 0.5)
-		G.after(0.85, function()
+		hop(O, mid, 0.05)
+		hop(mid, Q, 0.38)
+		G.after(0.65, function()
 			S.warn(P, 4, 0.6, c)
 		end, "gambe avviso")
 		local function kick(s, t0, label, warnNext)
@@ -98,19 +98,19 @@ return function(G, S)
 				end
 			end } })
 		end
-		G.after(0.95, function()
+		G.after(0.7, function()
 			S.say(pelvis, "CAN-CAN!", SHORTS, 0.6)
 		end, "gambe cancan")
-		kick(1, 1.45, "HOP!", 4)
-		kick(2, 2.05, "HOP!", 5)
+		kick(1, 1.25, "HOP!", 4)
+		kick(2, 1.85, "HOP!", 5)
 		S.seq({
-			{ 2.45, function()
+			{ 2.25, function()
 				S.anim(0.2, function(a)
 					st.spread = 1.45 * S.ease.out(a)
 					st.low = 2.6 * a
 				end)
 			end },
-			{ 2.65, function()
+			{ 2.45, function()
 				if not u.alive then
 					return
 				end
@@ -119,7 +119,7 @@ return function(G, S)
 				S.shake(Q, 0.5)
 				S.hit(u, P, 5, 7 * k, { knock = 10, up = 12, fx = item.fx, bag = bag })
 			end },
-			{ 3.0, function()
+			{ 2.85, function()
 				for i = 1, #parts do
 					S.fade(parts[i], 0.35)
 				end

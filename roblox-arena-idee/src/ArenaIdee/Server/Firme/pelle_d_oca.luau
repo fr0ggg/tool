@@ -55,7 +55,7 @@ return function(G, S)
 		S.anim(0.6, function(a)
 			st.grow = S.ease.back(a)
 		end)
-		G.after(1, function()
+		G.after(0.9, function()
 			if not u.alive then
 				return
 			end
@@ -65,12 +65,12 @@ return function(G, S)
 			for i = 1, #list do
 				S.show("label", G.pos(list[i].u) + UP * 4, { tx = "TA-TA-TA!", c = cW, size = 0.8 })
 			end
-			S.warn(P, 5, 1.2, c)
-			S.anim(1, function(a)
+			S.warn(P, 5, 1, c)
+			S.anim(0.8, function(a)
 				st.spike = S.ease.inOut(a)
 			end)
 		end, "pelle brivido")
-		G.after(2.35, function()
+		G.after(1.9, function()
 			st.jit = 0
 			if not u.alive then
 				return
@@ -83,7 +83,7 @@ return function(G, S)
 				S.fade(bumps[i].p, 0.3)
 			end
 		end, "pelle brividone")
-		G.after(2.8, function()
+		G.after(2.3, function()
 			if u.alive then
 				S.say(u.model, "CHE FREDDO!", cI, 0.8)
 			end

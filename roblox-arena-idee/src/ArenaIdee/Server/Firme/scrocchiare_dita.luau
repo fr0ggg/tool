@@ -66,7 +66,7 @@ return function(G, S)
 		end)
 		local words = { "CRAC!", "CRAC!", "CRAAAC!" }
 		for i = 1, 3 do
-			G.after(0.3 + i * 0.25, function()
+			G.after(0.3 + i * 0.2, function()
 				S.anim(0.12, function(a)
 					st.push = math.sin(a * math.pi) * (0.6 + i * 0.3)
 				end)
@@ -74,16 +74,16 @@ return function(G, S)
 				S.show("sparkle", P + UP * 8, { c = c, n = 4 + i * 2 })
 			end, "scrocchia crac")
 		end
-		S.warn(P, 4.5, 1.2, c)
+		S.warn(P, 4.5, 1, c)
 		-- si sciolgono e tamburellano
-		G.after(1.15, function()
+		G.after(0.95, function()
 			S.anim(0.25, function(a)
 				st.knit = 1 - a
 				st.spread = a
 				st.h = 8 - 3.5 * a
 			end)
 		end, "scrocchia scioglie")
-		G.after(1.4, function()
+		G.after(1.15, function()
 			if not u.alive then
 				return
 			end
@@ -91,9 +91,9 @@ return function(G, S)
 			S.show("label", P + UP * 7, { tx = "TA-TA-TA-TA!", c = cS, size = 0.9 })
 			S.fx("thud", { pos = P, r = 3 })
 			S.hit(u, P, 4.5, 4 * k, { knock = 6, slow = 1.5, fx = item.fx, bag = bag })
-			S.warn(P, 4, 1, c)
+			S.warn(P, 4, 0.8, c)
 		end, "scrocchia tamburo")
-		G.after(2.05, function()
+		G.after(1.6, function()
 			st.tap = 0
 			S.anim(0.35, function(a)
 				st.fist = a
@@ -101,7 +101,7 @@ return function(G, S)
 				st.h = 4.5 + 4 * S.ease.out(a)
 			end)
 		end, "scrocchia pugni")
-		G.after(2.5, function()
+		G.after(1.95, function()
 			S.anim(0.12, function(a)
 				st.h = 8.5 - 6.5 * a * a
 			end, function()
@@ -114,7 +114,7 @@ return function(G, S)
 				S.hit(u, P, 4, 9 * k, { knock = 30, up = 10, stun = 0.5, fx = item.fx, bag = bag })
 			end)
 		end, "scrocchia colpo")
-		G.after(3, function()
+		G.after(2.5, function()
 			for i = 1, 2 do
 				S.fade(hands[i].palm, 0.3)
 				for j = 1, 4 do

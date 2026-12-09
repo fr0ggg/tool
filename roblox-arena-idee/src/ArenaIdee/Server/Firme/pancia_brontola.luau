@@ -60,26 +60,26 @@ return function(G, S)
 			return u.alive
 		end, L)
 		S.say(u.model, "GRRR...", cP, 0.8)
+		S.warn(P, 4, 1, c)
 		S.anim(math.clamp(dist / 40, 0.3, 0.6), function(a)
 			st.run = a * 1.2
 		end, function()
 			st.blub = true
-			S.warn(P, 4, 0.7, c)
 			S.show("label", P + UP * 5, { tx = "BLUB! BLUB!", c = cP, size = 0.8 })
 		end)
-		G.after(1.35, function()
+		G.after(1, function()
 			if not u.alive then
 				return
 			end
 			S.show("glyphs", P + UP * 2, { tx = "o", c = cP, mode = "rise", n = 6 })
 			S.hit(u, P, 4, 4 * k, { knock = 4, up = 10, slow = 1.2, fx = item.fx, bag = bag })
-			S.warn(P, 5, 1, c)
-			S.anim(0.9, function(a)
+			S.warn(P, 5, 0.9, c)
+			S.anim(0.8, function(a)
 				st.grow = S.ease.out(a)
 				st.wob = 0.04 + 0.1 * a
 			end)
 		end, "pancia blub")
-		G.after(2.4, function()
+		G.after(1.9, function()
 			st.blub = false
 			if not u.alive then
 				return
@@ -95,7 +95,7 @@ return function(G, S)
 				S.remove(blubs[i])
 			end
 		end, "pancia roar")
-		G.after(2.8, function()
+		G.after(2.3, function()
 			if u.alive then
 				S.say(u.model, "...SCUSATE!", cP, 1)
 				S.show("tint", u, { c = Color3.fromRGB(255, 90, 110), dur = 0.9 })

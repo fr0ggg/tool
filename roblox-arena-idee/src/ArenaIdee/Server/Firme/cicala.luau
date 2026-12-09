@@ -80,18 +80,18 @@ return function(G, S)
 		end, L)
 		S.fx("spawn", { c = SHELL, pos = A, r = 2 })
 		S.say(shH, "UFF... MI STA STRETTO!", SHELL, 0.8)
-		G.after(0.4, function()
+		G.after(0.2, function()
 			st.wig = 1
 		end, "cicala dimena")
 		-- la muta: CRAC!
-		G.after(0.85, function()
+		G.after(0.5, function()
 			st.wig = 0
 			S.show("label", A + UP * 6, { tx = "CRAC!", c = SHELL, size = 1 })
 			nB.Transparency = 0
 			nH.Transparency = 0
 			wings[1].Transparency = 0.35
 			wings[2].Transparency = 0.35
-			S.anim(0.45, function(a)
+			S.anim(0.3, function(a)
 				st.out = S.ease.back(a)
 			end, function()
 				S.anim(0.25, function(a)
@@ -100,20 +100,24 @@ return function(G, S)
 			end)
 		end, "cicala muta")
 		-- il guscio diventa un altoparlante
-		G.after(1.35, function()
+		G.after(0.85, function()
 			if not u.alive then
 				return
 			end
+			-- il cerchio si blocca qui, dove sta ora il nemico
+			if e.alive then
+				P = S.ground(G.pos(e))
+			end
 			S.say(nH, "PROVA, PROVA...", cG, 0.7)
-			S.warn(P, 5, 1.05, c)
+			S.warn(P, 5, 0.8, c)
 			st.buzz = 0.5
 		end, "cicala prova")
-		G.after(1.75, function()
+		G.after(1.2, function()
 			st.buzz = 1
 			S.show("ring", A + UP * 3, { c = cG, r = 2.5 })
 			S.show("label", A + UP * 5, { tx = "fri... fri...", c = cG, size = 0.6 })
 		end, "cicala prova 2")
-		G.after(2.4, function()
+		G.after(1.65, function()
 			if not u.alive then
 				return
 			end
@@ -133,7 +137,7 @@ return function(G, S)
 			S.fx("poof", { c = SHELL, pos = A + UP * 2.5, r = 2 })
 		end, "cicala frinire")
 		-- vola via
-		G.after(2.9, function()
+		G.after(2.3, function()
 			st.fly = nB.Position
 			local from = st.fly
 			S.say(nH, "CHE VOCE, EH?", cG, 0.7)

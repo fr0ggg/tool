@@ -17,6 +17,7 @@ return function(G, S)
 			rec.life = 3.6
 			rec.expires = G.now() + 3.6
 			local u = S.owner(rec)
+			warn("[ArenaIdee] DBG start", u ~= nil, u and u.alive, u and u.root ~= nil)
 			if not (u and u.alive and u.root) then
 				return
 			end
@@ -30,7 +31,7 @@ return function(G, S)
 				if not (S.alive(rec) and u.alive) then
 					return
 				end
-				local e = S.enemy(u, 55)
+				local e = S.enemy(u, 55); warn("[ArenaIdee] DBG enemy", e ~= nil, rec.item.id)
 				local P = S.ground(e and G.pos(e) or (G.pos(u) + dir * 14))
 				local d = G.flatDir(G.pos(u), P)
 				if d.Magnitude < 0.1 then
@@ -92,7 +93,7 @@ return function(G, S)
 					end
 					S.show("label", P + UP * 7, { tx = "SCHIACCIATO!", c = c, size = 1.1 })
 					S.shake(P, 1)
-					local _, list = S.hit(u, P, 3.5, 6 * k, { knock = 0, stun = 1, fx = item.fx, bag = rec })
+					warn("[ArenaIdee] DBG schiaccia", P, e and G.pos(e), G.pos(u)); local _, list = S.hit(u, P, 3.5, 6 * k, { knock = 0, stun = 1, fx = item.fx, bag = rec })
 					for i = 1, #(list or {}) do
 						S.status(list[i].u, "shrink", 1.6, 1, u)
 					end

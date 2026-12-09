@@ -19,7 +19,6 @@ return function(G, S)
 		end
 		local item = rec.item
 		local k = S.mul(item)
-		print("DBG start", G.now(), me.hp)
 		local cP = item.colors[2] or PINK
 		local c = G.fxColor(item.fx, cP)
 		S.hold(me, 3.4)
@@ -83,15 +82,20 @@ return function(G, S)
 				st.fat = S.ease.back(a)
 			end)
 			S.say(model, "TROPPO PIENO...", cP, 0.6)
-			S.warn(P, 3.8, 1.9, c)
+			S.warn(P, 4, 1.15, c)
 		end, "salvadanaio pieno")
 		for n = 1, 3 do
 			G.after(1.6 + (n - 1) * 0.42, function()
-				print("DBG hic", n, G.now(), P, G.pos(t), t.alive, t.hp)
 				if not (P and me.alive and S.alive(rec) and model.Parent) then
 					return
 				end
 				st.fat = 1 - n / 3
+				-- ogni singhiozzo mira di nuovo (cerchio 0,55 s prima che la roba atterri)
+				local Q = P
+				if n > 1 and t.alive then
+					Q = S.ground(G.pos(t))
+					S.warn(Q, 4, 0.55, c)
+				end
 				S.show("label", me.pos + UP * (h + 2), { tx = "HIC!", c = cP, size = 0.9 })
 				local from = me.pos + UP * (h * 0.6)
 				for j = 1, 3 do
@@ -99,15 +103,15 @@ return function(G, S)
 					if b.Parent then
 						b.Transparency = 0
 						local a = j * 2.1 + n
-						S.fly(b, from, S.ground(P + Vector3.new(math.cos(a), 0, math.sin(a)) * 1.6) + UP * 0.3, 0.35, 3, function()
+						S.fly(b, from, S.ground(Q + Vector3.new(math.cos(a), 0, math.sin(a)) * 1.6) + UP * 0.3, 0.55, 4, function()
 							S.fade(b, 0.4)
 						end, 2)
 					end
 				end
-				G.after(0.35, function()
+				G.after(0.55, function()
 					if S.alive(rec) and me.alive then
-						S.show("props", P + UP, { mode = (n == 2) and "ball" or "cyl", c = STUFF[n][3], c2 = cP, n = 6, size = 0.4 })
-						S.hit(me, P, 3.8, 4 * k, { knock = 7, up = 4, fx = item.fx, bag = rec })
+						S.show("props", Q + UP, { mode = (n == 2) and "ball" or "cyl", c = STUFF[n][3], c2 = cP, n = 6, size = 0.4 })
+						S.hit(me, Q, 4, 4 * k, { knock = 3, slow = 1, fx = item.fx, bag = rec })
 					end
 				end, "salvadanaio sputo")
 			end, "salvadanaio hic")
