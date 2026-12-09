@@ -74,7 +74,7 @@ return function(G, S)
 		end, L)
 		S.say(u.model, "TIC! TIC!", cY, 0.5)
 		S.seq({
-			{ 0.4, function()
+			{ 0.3, function()
 				S.say(u.model, "SI SCUCIONO!", cA, 0.6)
 				if e.alive then
 					P = S.ground(G.pos(e))
@@ -92,15 +92,15 @@ return function(G, S)
 					end)
 				end
 			end },
-			{ 0.9, function()
+			{ 0.75, function()
 				S.say(P + UP * 6, "GIRA GIRA!", cY, 0.7)
-				S.warn(P, 4, 0.8, c)
-				S.anim(0.8, function(a)
+				S.warn(P, 4, 0.75, c)
+				S.anim(0.75, function(a)
 					st.orbit = a * math.pi * 6
 					st.r = 4 - 2 * a
 				end)
 			end },
-			{ 1.7, function()
+			{ 1.5, function()
 				if not u.alive then
 					return
 				end
@@ -110,7 +110,10 @@ return function(G, S)
 					S.status(list[i].u, "glue", 1.2)
 				end
 			end },
-			{ 1.9, function()
+			{ 1.6, function()
+				if e.alive then
+					P = S.ground(G.pos(e))
+				end
 				S.say(P + UP * 7, "RICUCITO!", cA, 0.6)
 				S.warn(P, 5, 0.6, c)
 				for i = 1, 2 do
@@ -126,7 +129,7 @@ return function(G, S)
 					end)
 				end
 			end },
-			{ 2.5, function()
+			{ 2.2, function()
 				for i = 1, 2 do
 					local o = rk[i]
 					for _, p in ipairs({ o.body, o.band, o.fire, o.thread }) do
@@ -141,7 +144,7 @@ return function(G, S)
 				S.fx("poof", { c = cA, pos = P + UP * 2, r = 4 })
 				S.hit(u, P, 5, 8 * k, { knock = 16, up = 10, fx = item.fx, bag = bag })
 			end },
-			{ 3.0, function()
+			{ 2.6, function()
 				if u.alive then
 					S.say(u.model, "...CHI HA SPENTO LA LUCE?", cA, 0.8)
 				end

@@ -1,13 +1,14 @@
 -- ORGANETTO DI BARBERIA (stella M, summon): la scimmietta salta sul nemico e lo tiene come sempre. In piu'
 -- accanto a te spunta l'organetto sul carretto: la manovella gira da sola, "UMPA-PA! UMPA-PA!", e sopra il
--- nemico compare un grande CAPPELLO A CILINDRO rovesciato: "UN SOLDINO?". Dall'organetto volano dentro tre
--- monete, "DLIN! DLIN! DLIN!", e il cappello si fa sempre piu' pesante (cerchio d'avviso). Poi fa una
--- capriola e gli cala in testa: "TUMP!", buio e stordito; si rialza, le monete tintinnano via: "GRAZIE!".
+-- nemico compare un grande CAPPELLO A CILINDRO rovesciato: "UNA CARAMELLA?". Dall'organetto volano dentro
+-- tre caramelle incartate, "PLOP! PLOP! PLOP!", e il cappello si fa sempre piu' pesante (cerchio d'avviso).
+-- Poi fa una capriola e gli cala in testa: "TUMP!", buio e stordito; si rialza tra le caramelle: "GRAZIE!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WOOD = Color3.fromRGB(150, 90, 50)
 	local GOLD = Color3.fromRGB(245, 200, 60)
 	local HAT = Color3.fromRGB(35, 30, 40)
+	local SWEETS = { Color3.fromRGB(255, 120, 180), Color3.fromRGB(120, 210, 255), Color3.fromRGB(150, 230, 110) }
 
 	return {
 		onSpawn = function(rec)
@@ -68,20 +69,20 @@ return function(G, S)
 				S.say(box, "UMPA-PA! UMPA-PA!", GOLD, 0.9)
 				S.show("glyphs", O + UP * 3.5, { tx = "♪♫", c = GOLD, c2 = cR, n = 5, mode = "rise" })
 				G.after(0.25, function()
-					S.say(P + UP * 11, "UN SOLDINO?", GOLD, 0.8)
-				end, "organetto soldino")
+					S.say(P + UP * 11, "UNA CARAMELLA?", GOLD, 0.8)
+				end, "organetto caramella")
 				for i = 1, 3 do
 					G.after(0.3 + i * 0.25, function()
 						if not crown.Parent then
 							return
 						end
-						local coin = S.part({ shape = "Cylinder", size = Vector3.new(0.15, 0.9, 0.9), color = GOLD, mat = "Metal", neon = true, life = 0.6 })
-						S.fly(coin, O + UP * 3.5, P + UP * (st.y - 1), 0.35, 5, function()
-							S.remove(coin)
-							S.show("label", P + UP * (st.y + 1), { tx = "DLIN!", c = GOLD, size = 0.7 })
+						local sw = S.part({ shape = "Ball", size = Vector3.new(0.9, 0.7, 0.7), color = SWEETS[i], life = 0.6 })
+						S.fly(sw, O + UP * 3.5, P + UP * (st.y - 1), 0.35, 5, function()
+							S.remove(sw)
+							S.show("label", P + UP * (st.y + 1), { tx = "PLOP!", c = SWEETS[i], size = 0.7 })
 							st.y = st.y - 0.7
 						end, 2)
-					end, "organetto moneta")
+					end, "organetto dolcetto")
 				end
 				S.seq({
 					{ 0.9, function()
@@ -111,7 +112,8 @@ return function(G, S)
 							st.y = 0.1 + 5 * S.ease.out(a)
 							st.flip = -0.5 * a
 						end)
-						S.fx("coins", { pos = P + UP * 1 })
+						S.show("props", P + UP * 1.5, { mode = "ball", c = SWEETS[1], n = 8, size = 0.5 })
+						S.show("confetti", P + UP * 2, { c = SWEETS[2], c2 = SWEETS[3], n = 12 })
 						S.say(box, "GRAZIE!", GOLD, 0.7)
 						st.toot = 0
 						if rec.units and rec.units[1] and rec.units[1].model then
