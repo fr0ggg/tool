@@ -87,15 +87,16 @@ return function(G, S)
 					return
 				end
 				-- si appallottola e rimbalza in testa
-				note.Shape = Enum.PartType.Ball
-				note.Size = Vector3.new(1.2, 1.2, 1.2)
-				S.fly(note, note.Position, P + UP * 4.5, 0.15, 1)
+				local p0 = note.Position
+				S.remove(note)
+				local wad = S.part({ shape = "Ball", size = Vector3.new(1.2, 1.2, 1.2), color = cP, mat = "Fabric", cf = CFrame.new(p0), life = 1.2 })
+				S.fly(wad, p0, P + UP * 4.5, 0.15, 1)
 				S.show("label", P + UP * 6, { tx = "PAF!", c = cB, size = 1.1 })
 				S.hit(u, P, 3, 4 * k, { knock = 10, up = 12, fx = item.fx, bag = bag })
 				G.after(0.2, function()
-					if note.Parent then
-						S.fly(note, note.Position, S.ground(P + Vector3.new(2, 0, 2)) + UP * 0.6, 0.4, 3, function()
-							S.fade(note, 0.3)
+					if wad.Parent then
+						S.fly(wad, wad.Position, S.ground(P + Vector3.new(2, 0, 2)) + UP * 0.6, 0.4, 3, function()
+							S.fade(wad, 0.3)
 						end)
 					end
 				end, "bigliettino rimbalzo")

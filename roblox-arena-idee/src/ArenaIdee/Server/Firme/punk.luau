@@ -93,7 +93,10 @@ return function(G, S)
 				end)
 			end },
 			{ 1.95, function()
-XX, c = cG, size = 1.3 })
+				if not u.alive then
+					return
+				end
+				S.show("label", P + UP * 6, { tx = "FEEDBACK!", c = cG, size = 1.3 })
 				S.show("sparkle", P + UP * 2, { c = cG, n = 10 })
 				S.shake(P, 0.6)
 				S.hit(u, P, 4.5, 7 * k, { knock = 26, up = 12, stun = 0.6, fx = item.fx, bag = bag })
