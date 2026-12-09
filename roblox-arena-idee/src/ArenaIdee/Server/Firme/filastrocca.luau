@@ -8,11 +8,12 @@ return function(G, S)
 	local SYL = { "AM", "BA", "RA", "BA'", "CIC", "CI", "COC", "CO'!" }
 
 	local function conta(me, t, rec)
+		G.report("DBG try", tostring(t and t.alive) .. tostring(me.model and me.model.Parent ~= nil) .. tostring(S.alive(rec)))
 		if G.now() < (rec.contaBusy or 0) or not (me.model and me.model.Parent and t and t.alive and S.alive(rec)) then
 			return false
 		end
 		rec.contaBusy = G.now() + 3.2
-		print("DBG conta", G.now())
+		G.report("DBG conta", tostring(G.now()))
 		local item = rec.item
 		local k = S.mul(item)
 		local c = G.fxColor(item.fx, item.colors[2] or CREAM)
@@ -59,7 +60,7 @@ return function(G, S)
 				S.fade(pads[i], 0.3)
 			end
 			S.fade(bulb, 0.3)
-			print("DBG fine", S.alive(rec), me.alive)
+			G.report("DBG fine", tostring(S.alive(rec)) .. tostring(me.alive))
 			if not (S.alive(rec) and me.alive) then
 				return
 			end
