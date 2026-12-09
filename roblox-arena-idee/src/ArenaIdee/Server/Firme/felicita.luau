@@ -1,24 +1,17 @@
 -- FELICITA' (stella R, aura): la tua allegria contagiosa cura te e chi ti sta vicino, come sempre. In piu'
--- sei cosi' felice che LANCI IL CAPPELLO IN ARIA: "EVVIVA!". Lassu' il cappello si moltiplica in tre
--- cappelli colorati che girano come trottole sopra il nemico e ricadono uno alla volta, ognuno sul suo
--- cerchio: "TOC!", "TOC!", "TOC!". Per ultimo scende un cappellino da festa GIGANTE col pompon: "CHE
--- FESTA!", gli atterra in testa, lo fa girare come una trottola e lo lancia in aria tra i coriandoli.
+-- sei cosi' felice che ti metti a BALLARE, e la terra balla con te: sotto il nemico il pavimento diventa
+-- un TELO ELASTICO rosa col bordo arcobaleno (il cerchio e' l'avviso). A ogni tuo pestone, "PUM!", una
+-- gobba corre sottoterra da te fino a lui e il telo lo fa saltellare: "BOING!", "BOING!". Al gran finale,
+-- "TRALALA'... HOP!", la gobba piu' grossa arriva, il telo si tende fino in fondo e lo spara in cielo.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local SUN = Color3.fromRGB(255, 215, 60)
-	local PINK = Color3.fromRGB(255, 120, 170)
-	local HATS = { Color3.fromRGB(80, 170, 255), Color3.fromRGB(120, 210, 90), Color3.fromRGB(190, 120, 255) }
-
-	-- un cappello = tesa + cupola, ritorna la funzione che lo mette in un punto
-	local function hat(col, sc, L)
-		local brim = S.part({ shape = "Cylinder", size = Vector3.new(0.2, 2.6 * sc, 2.6 * sc), color = col, life = L })
-		local top = S.part({ shape = "Cylinder", size = Vector3.new(1.4 * sc, 1.6 * sc, 1.6 * sc), color = col, life = L })
-		return function(p, spin)
-			local cf = CFrame.new(p) * CFrame.Angles(0, spin, 0)
-			brim.CFrame = cf * CFrame.Angles(0, 0, math.pi / 2)
-			top.CFrame = cf * CFrame.new(0, 0.7 * sc, 0) * CFrame.Angles(0, 0, math.pi / 2)
-		end, { brim, top }
-	end
+	local PINK = Color3.fromRGB(255, 130, 180)
+	local RIM = {
+		Color3.fromRGB(255, 90, 90), Color3.fromRGB(255, 160, 60), Color3.fromRGB(255, 225, 70), Color3.fromRGB(110, 210, 100),
+		Color3.fromRGB(80, 170, 255), Color3.fromRGB(130, 100, 240), Color3.fromRGB(200, 110, 240), Color3.fromRGB(255, 120, 200),
+	}
+	local R = 4.2
 
 	local function joy(ps, item)
 		local u = ps.unit
@@ -31,97 +24,82 @@ return function(G, S)
 		local bag = { item = item }
 		local cS = item.colors[1] or SUN
 		local cP = item.colors[2] or PINK
-		local c = G.fxColor(item.fx, cS)
-		local L = 3.4
-		local me = G.pos(u) + UP * 3
-		S.say(u.model, "EVVIVA!", cS, 1)
-		S.show("confetti", me, { c = cS, c2 = cP, n = 8 })
-		local list = {}
-		for i = 1, 3 do
-			local put, parts = hat(HATS[i], 1, L)
-			local ang = i * 2 * math.pi / 3
-			list[i] = { put = put, parts = parts, land = P + Vector3.new(math.cos(ang), 0, math.sin(ang)) * 2.2, y = 0 }
+		local c = G.fxColor(item.fx, cP)
+		local L = 3.2
+		local mem = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 0.5, 0.5), color = cP, mat = "Fabric", life = L })
+		local rim = {}
+		for i = 1, #RIM do
+			rim[i] = S.part({ shape = "Ball", size = Vector3.new(1, 1, 1), color = RIM[i], life = L })
 		end
-		-- salgono tutti insieme da te fino al cielo sopra il nemico, poi scendono uno alla volta
-		S.anim(0.5, function(a)
-			for i = 1, 3 do
-				local h = list[i]
-				local sky = h.land + UP * 16
-				h.put(me:Lerp(sky, S.ease.out(a)) + UP * math.sin(a * math.pi) * 4, a * 12 + i)
-			end
-		end)
-		for i = 1, 3 do
-			local h = list[i]
-			G.after(0.55 + (i - 1) * 0.35, function()
-				local now = S.enemy(u, 55)
-				if now then
-					h.land = S.ground(G.pos(now)) + (h.land - P) * 0.5
-				end
-				S.warn(h.land, 2.6, 0.6, HATS[i])
-				S.anim(0.6, function(a)
-					h.put(h.land + UP * (16 * (1 - a * a) + 0.5), 12 + a * 14)
-				end, function()
-					if not u.alive then
-						return
-					end
-					S.show("label", h.land + UP * 4, { tx = "TOC!", c = HATS[i], size = 0.9 })
-					S.hit(u, h.land, 2.6, 4 * k, { knock = 6, fx = item.fx, bag = bag })
-					for j = 1, 2 do
-						S.fade(h.parts[j], 0.5)
-					end
-				end)
-			end, "felicita")
-		end
-		-- il cappellino da festa gigante
-		local tiers = {}
-		for j = 1, 3 do
-			tiers[j] = S.part({ shape = "Cylinder", size = Vector3.new(1.3, 1, 1), color = (j == 2) and cS or cP, life = L })
-		end
-		local pom = S.part({ shape = "Ball", size = Vector3.new(1.4, 1.4, 1.4), color = cS, neon = true, life = L })
-		local st = { y = 30, spin = 0, w = 0.3 }
+		local bump = S.part({ shape = "Ball", size = Vector3.new(2.4, 2.4, 2.4), color = Color3.fromRGB(150, 120, 90), mat = "Ground", transp = 1, life = L })
+		local st = { r = 0.1, dip = 0 }
 		S.loop(function(dt, t)
-			if not pom.Parent then
+			if not mem.Parent then
 				return false
 			end
-			local base = P + UP * (st.y + 3.5)
-			for j = 1, 3 do
-				local d = (4.6 - j * 1.3) * st.w
-				tiers[j].Size = Vector3.new(1.3 * st.w, d, d)
-				tiers[j].CFrame = CFrame.new(base + UP * (j - 0.5) * 1.3 * st.w) * CFrame.Angles(0, st.spin, math.pi / 2)
+			local d = st.r * 2
+			mem.Size = Vector3.new(0.3, d, d)
+			mem.CFrame = CFrame.new(P + UP * (0.15 - st.dip)) * CFrame.Angles(0, 0, math.pi / 2)
+			for i = 1, #RIM do
+				local a = i * 2 * math.pi / #RIM + t * 0.6
+				rim[i].CFrame = CFrame.new(P + Vector3.new(math.cos(a) * st.r, 0.4 - st.dip * 0.3, math.sin(a) * st.r))
 			end
-			pom.CFrame = CFrame.new(base + UP * (3.9 * st.w + 0.5))
 			return true
 		end, L)
-		S.seq({
-			{ 1.2, function()
-				local now = S.enemy(u, 55)
-				P = S.ground(now and G.pos(now) or P)
-				S.say(P + UP * 9, "CHE FESTA!", cP, 1)
-				S.warn(P, 4.2, 0.85, c)
-				S.anim(0.4, function(a)
-					st.w = 0.3 + 0.7 * a
-				end)
-				S.anim(0.85, function(a)
-					st.y = 30 * (1 - a * a)
-				end)
-			end },
-			{ 2.05, function()
+		S.anim(0.3, function(a)
+			st.r = 0.1 + (R - 0.1) * S.ease.back(a)
+		end)
+		S.say(u.model, "CHE FELICITA'!", cS, 0.8)
+		S.warn(P, R, 1.4, c)
+		-- un pestone: anello ai tuoi piedi, la gobba corre fino al telo, il telo rimbalza
+		local function stomp(word, big, travel, dmg, up)
+			if not u.alive then
+				return
+			end
+			local A = S.ground(G.pos(u))
+			S.show("label", A + UP * 6, { tx = word, c = cS, size = big and 1.3 or 0.9 })
+			S.show("ring", A + UP * 0.3, { c = cS, r = big and 4 or 2.5 })
+			bump.Transparency = 0
+			bump.Size = Vector3.new(2.4, 2.4, 2.4) * (big and 1.5 or 1)
+			S.anim(travel, function(a)
+				bump.CFrame = CFrame.new(A:Lerp(P, a) + UP * (math.sin(a * math.pi * 6) * 0.15 - 0.6))
+			end, function()
+				bump.Transparency = 1
 				if not u.alive then
 					return
 				end
-				S.show("label", P + UP * 8, { tx = "WHEEE!", c = cS, size = 1.4 })
-				S.show("confetti", P + UP * 4, { c = cP, c2 = cS, n = 14 })
-				S.hit(u, P, 4.2, 9 * k, { knock = 14, up = 20, fx = item.fx, bag = bag })
-				S.anim(0.6, function(a)
-					st.spin = a * 20
-					st.y = a * 6
+				S.anim(0.12, function(a)
+					st.dip = (big and 1.4 or 0.8) * a
+				end, function()
+					S.anim(0.25, function(a)
+						st.dip = (big and 1.4 or 0.8) * (1 - S.ease.elastic(a))
+					end)
+					S.show("label", P + UP * (big and 8 or 5), { tx = big and "HOP!" or "BOING!", c = cP, size = big and 1.5 or 1 })
+					S.hit(u, P, R, dmg, { knock = big and 10 or 3, up = up, fx = item.fx, bag = bag })
+					if big then
+						S.show("confetti", P + UP * 4, { c = cS, c2 = cP, n = 14 })
+					end
 				end)
+			end)
+		end
+		S.seq({
+			{ 0.3, function()
+				stomp("PUM!", false, 0.4, 3 * k, 10)
 			end },
-			{ 2.7, function()
-				for j = 1, 3 do
-					S.fade(tiers[j], 0.35)
-				end
-				S.fade(pom, 0.35)
+			{ 0.8, function()
+				stomp("PUM!", false, 0.4, 3 * k, 14)
+			end },
+			{ 1.25, function()
+				S.say(u.model, "TRALALA'...", cS, 0.6)
+				S.warn(P, R + 0.4, 0.8, c)
+			end },
+			{ 1.45, function()
+				stomp("PUM PUM!", true, 0.45, 9 * k, 28)
+			end },
+			{ 2.55, function()
+				S.anim(0.35, function(a)
+					st.r = R * (1 - a) + 0.1
+				end)
 			end },
 		})
 	end

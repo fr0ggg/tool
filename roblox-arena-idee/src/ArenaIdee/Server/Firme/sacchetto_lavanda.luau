@@ -83,10 +83,10 @@ return function(G, S)
 					end)
 				end)
 			end },
-			{ 1.2, function()
+			{ 1.1, function()
 				st.wave = 1
 			end },
-			{ 1.4, function()
+			{ 1.3, function()
 				if not u.alive then
 					return
 				end
@@ -95,20 +95,20 @@ return function(G, S)
 				S.show("glyphs", P + UP * 2, { tx = "✿", c = cL, n = 8, r = 3, mode = "rise" })
 				S.hit(u, P, R + 0.8, 3 * k, { knock = 0, slow = 1.5, fx = item.fx, bag = bag })
 			end },
-			{ 1.75, function()
+			{ 1.55, function()
 				if not u.alive then
 					return
 				end
-				S.warn(P, 5, 0.85, cP)
+				S.warn(P, 5, 0.8, cP)
 				S.say(sack, "SSSLURP!", cP, 0.6)
 				S.anim(0.25, function(a)
 					st.flip = 1 - a
 				end)
-				S.anim(0.75, function(a)
+				S.anim(0.7, function(a)
 					st.suck = a * a
 				end)
 			end },
-			{ 2.6, function()
+			{ 2.35, function()
 				if not u.alive then
 					return
 				end
@@ -124,7 +124,7 @@ return function(G, S)
 					st.sy = y0 + 6 * a
 				end)
 			end },
-			{ 3.0, function()
+			{ 2.8, function()
 				S.fade(sack, 0.25)
 				S.fade(bowL, 0.25)
 				S.fade(bowR, 0.25)

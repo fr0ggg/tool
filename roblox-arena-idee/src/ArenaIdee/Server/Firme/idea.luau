@@ -1,8 +1,9 @@
 -- IDEA (stella R, strike): sopra la tua testa compare una lampadina spenta, "HMM...", finche' "DING!":
--- si accende tra le scintille. L'ideona e' cosi' grande che non ti sta piu' in testa: vola dal nemico,
+-- si accende tutta dorata. L'ideona e' cosi' grande che non ti sta piu' in testa: vola dal nemico,
 -- diventa GIGANTE e si AVVITA nel terreno proprio su di lui come in un portalampada, girando "CRIC...
 -- CRIC... CRIC..." (il cerchio e' l'avviso), e intanto lo tiene li' rallentato. Avvitata fino in fondo:
--- "DING!", si accende di colpo in un lampo di scintille dorate che lo abbaglia e lo sbalza via.
+-- "DING!", si accende di colpo e scoppia in una pioggia di coriandoli luminosi e tre anelli di luce che
+-- si allargano uno dopo l'altro, "POP! POP! POP!", e lo sbalzano via.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local GLOW = Color3.fromRGB(255, 235, 110)
@@ -57,7 +58,7 @@ return function(G, S)
 					glass.Color = cG
 					glass.Material = Enum.Material.Neon
 					S.show("label", st.pos + UP * 2, { tx = "DING!", c = cG, size = 1 })
-					S.show("sparkle", st.pos, { c = cG, n = 6 })
+					S.show("ring", st.pos, { c = cG, r = 2 })
 				end },
 				{ 0.6, function()
 					if not (S.alive(rec) and u.alive) then
@@ -95,10 +96,15 @@ return function(G, S)
 						return
 					end
 					S.show("label", st.P + UP * 9, { tx = "DING!", c = cG, size = 1.6 })
-					S.flash(st.P + UP * 3, cG, 9)
-					S.show("sparkle", st.P + UP * 3, { c = cG, n = 12 })
-					S.show("tint", st.P, { c = cG, dur = 0.3 })
-					S.hit(u, st.P, 4, 10 * k, { knock = 26, up = 14, stun = 0.6, fx = fx, bag = rec })
+					S.show("confetti", st.P + UP * 4, { c = cG, c2 = Color3.fromRGB(255, 255, 230), n = 16 })
+					S.hit(u, st.P, 4, 10 * k, { knock = 26, up = 14, fx = fx, bag = rec })
+					-- tre anelli di luce che si allargano uno dopo l'altro
+					for i = 1, 3 do
+						G.after((i - 1) * 0.12, function()
+							S.show("ring", st.P + UP * (1 + i), { c = cG, r = 3 + i * 2 })
+							S.show("label", st.P + UP * (5 + i), { tx = "POP!", c = cG, size = 0.7 + i * 0.15 })
+						end, "idea")
+					end
 				end },
 				{ 2.5, function()
 					local p0 = st.pos

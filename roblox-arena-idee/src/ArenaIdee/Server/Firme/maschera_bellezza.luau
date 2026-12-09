@@ -26,7 +26,7 @@ return function(G, S)
 			d = S.dir(u, ps.aim)
 		end
 		local side = Vector3.new(-d.Z, 0, d.X)
-		local L = 3.3
+		local L = 3.1
 		local sl = {}
 		for i = 1, 2 do
 			local s = { rind = S.part({ shape = "Cylinder", size = Vector3.new(0.5, 5.4, 5.4), color = RIND, life = L }) }
@@ -59,7 +59,7 @@ return function(G, S)
 			return u.alive
 		end, L)
 		S.say(P + UP * 7, "DIECI MINUTI DI POSA!", cF, 0.9)
-		S.show("count", P + UP * 6, { n = 3, tx = "DRIIIN!", c = cF, c2 = RIND, dur = 3.33 })
+		S.show("count", P + UP * 6, { n = 3, tx = "DRIIIN!", c = cF, c2 = RIND, dur = 3.07 })
 		S.warn(P, 3.4, 1.35, c)
 		S.anim(1.0, function(a)
 			st.off = 15 - 11.8 * S.ease.out(a)
@@ -84,11 +84,11 @@ return function(G, S)
 					S.hit(u, P, 3.4, 7 * k, { knock = 0, stun = 0.9, fx = item.fx, bag = bag })
 				end)
 			end },
-			{ 1.8, function()
+			{ 1.6, function()
 				S.say(P + UP * 5, "CHE FRESCHEZZA...", RIND, 0.6)
-				S.warn(P, 5, 0.75, CLAY)
+				S.warn(P, 5, 0.7, CLAY)
 			end },
-			{ 2.55, function()
+			{ 2.3, function()
 				if not u.alive then
 					return
 				end
@@ -101,12 +101,12 @@ return function(G, S)
 				end)
 				S.hit(u, P, 5, 6 * k, { knock = 20, up = 12, slow = 2, fx = item.fx, bag = bag })
 			end },
-			{ 2.8, function()
+			{ 2.55, function()
 				S.anim(0.3, function(a)
 					st.fall = S.ease.bounce(a)
 				end)
 			end },
-			{ 3.05, function()
+			{ 2.85, function()
 				for i = 1, 2 do
 					S.fade(sl[i].rind, 0.2)
 					S.fade(sl[i].flesh, 0.2)

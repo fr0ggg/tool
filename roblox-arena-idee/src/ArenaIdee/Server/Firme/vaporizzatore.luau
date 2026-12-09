@@ -58,7 +58,7 @@ return function(G, S)
 			local h = st.h
 			local sw = math.sin(t * 30) * 0.18 * st.shake
 			local top = pb + UP * 0.8
-			local tipP = top + (UP * h + side * sw * h):Unit() * h
+			local tipP = top + (UP * h + side * sw * h).Unit * h
 			stem.Size = Vector3.new(h, 0.45 + h * 0.06, 0.45 + h * 0.06)
 			stem.CFrame = CFrame.lookAt((top + tipP) / 2, tipP) * CFrame.Angles(0, math.pi / 2, 0)
 			for i = 1, 4 do

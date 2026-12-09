@@ -50,7 +50,7 @@ return function(G, S)
 			end
 		end)
 		S.say(P + UP * 11, "SI TESSE!", cR, 0.6)
-		local shuttle = S.part({ shape = "Ball", size = Vector3.new(2.4, 0.7, 0.8), color = cW, mat = "Wood", life = L, cf = F * CFrame.new(-HW, 3, 0) })
+		local shuttle = S.part({ size = Vector3.new(2.4, 0.6, 0.8), color = cW, mat = "Wood", life = L, cf = F * CFrame.new(-HW, 3, 0) })
 		local names = { "ZIP!", "ZAP!", "ZIP!" }
 		for i = 1, 3 do
 			local s = (i % 2 == 1) and 1 or -1
@@ -71,7 +71,7 @@ return function(G, S)
 					S.show("label", P + UP * 6, { tx = names[i], c = cW, size = 0.8 })
 					S.anim(0.2, function(a)
 						local cur = A:Lerp(B, a)
-						shuttle.CFrame = CFrame.lookAt(cur, cur + (B - A))  * CFrame.Angles(0, math.pi / 2, 0)
+						shuttle.CFrame = CFrame.lookAt(cur, cur + (B - A)) * CFrame.Angles(0, math.pi / 2, 0)
 						S.sweep(u, last, cur, 2.4, 3 * k, { knock = 6, fx = item.fx, bag = rec }, seen)
 						last = cur
 					end, function()
