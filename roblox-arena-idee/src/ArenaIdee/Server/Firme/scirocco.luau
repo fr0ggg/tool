@@ -63,26 +63,26 @@ return function(G, S)
 		S.say(u.model, "CHE CALDO...", cS, 0.7)
 		S.say(line, "FLAP FLAP", WET, 0.7)
 		S.fx("cone", { c = cS, dir = d, from = G.pos(u), range = 12 })
-		S.anim(0.8, function(a)
+		S.anim(0.6, function(a)
 			st.dry = a
 			st.flap = 1 - a
 			st.phi = -0.25 * a
 		end)
 		S.seq({
-			{ 0.35, function()
+			{ 0.25, function()
 				S.show("smoke", H - UP * 2, { c = Color3.fromRGB(245, 245, 245), n = 8, r = 3 })
 			end },
-			{ 0.8, function()
+			{ 0.6, function()
 				if not u.alive then
 					return
 				end
 				S.say(line, "SECCO STECCHITO!", cH, 0.8)
-				S.warn(P, 4.5, 0.8, cH)
+				S.warn(P, 4.5, 0.7, cH)
 				S.anim(0.3, function(a)
 					st.phi = -0.25 + 1.05 * S.ease.out(a)
 				end)
 			end },
-			{ 1.15, function()
+			{ 0.95, function()
 				S.anim(0.2, function(a)
 					st.phi = 0.8 - 2.1 * a * a
 				end, function()
@@ -93,12 +93,12 @@ return function(G, S)
 					S.hit(u, S.ground(P + d * 2), 4.5, 6 * k, { knock = 30, up = 10, fx = item.fx, bag = bag })
 				end)
 			end },
-			{ 1.75, function()
+			{ 1.35, function()
 				if not u.alive then
 					return
 				end
 				local Q = S.ground(e.alive and G.pos(e) or P)
-				S.warn(Q, 4, 0.75, cH)
+				S.warn(Q, 4, 0.7, cH)
 				S.say(pins[1], "MOLLA!", PIN, 0.6)
 				S.seq({ { 0.15, function()
 					if not cloth.Parent then
@@ -109,7 +109,7 @@ return function(G, S)
 					local rot0 = cloth.CFrame - p0
 					local flat = S.face(Q, d) * CFrame.Angles(-math.pi / 2, 0, 0)
 					local rot1 = flat - flat.Position
-					S.anim(0.5, function(a)
+					S.anim(0.45, function(a)
 						local p = p0:Lerp(Q + UP * 0.3, a) + UP * (4 * 4 * a * (1 - a))
 						cloth.CFrame = CFrame.new(p) * rot0:Lerp(rot1, a)
 						cloth.Color = DRY:Lerp(cH, a * 0.5)
@@ -127,7 +127,7 @@ return function(G, S)
 					end)
 				end } })
 			end },
-			{ 3, function()
+			{ 2.7, function()
 				S.fade(poles[1], 0.4)
 				S.fade(poles[2], 0.4)
 				S.fade(line, 0.4)
