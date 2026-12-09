@@ -8,7 +8,7 @@ return function(G, S)
 	local WHITE = Color3.fromRGB(245, 245, 250)
 	local BIN = Color3.fromRGB(120, 130, 145)
 
-	local function select(ps, item, w)
+	local function selectE(ps, item, w)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
@@ -116,7 +116,7 @@ return function(G, S)
 				return
 			end
 			w.lavBusy = G.now() + 2.9
-			select(ps, item, w)
+			selectE(ps, item, w)
 		end,
 	}
 end

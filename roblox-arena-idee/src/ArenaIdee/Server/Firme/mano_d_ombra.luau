@@ -95,8 +95,8 @@ return function(G, S)
 					end },
 					-- palmo in giu' sopra la testa
 					{ 1.35, function()
-						moveTo(S.face(P + d * (1.4 * s) + UP * 9, -d) * CFrame.Angles(math.pi / 2, 0, 0), 0.3)
-						S.warn(P, 3.6, 0.75, c)
+						moveTo(S.face(P - d * s + UP * 9, -d) * CFrame.Angles(math.pi / 2, 0, 0), 0.3)
+						S.warn(P, 3.6, 1.4, c)
 						S.say(P + UP * 11, "ADESSO...", c, 0.6)
 					end },
 				})
@@ -106,8 +106,8 @@ return function(G, S)
 							if not (S.alive(rec) and u.alive) then
 								return
 							end
-							local top = S.face(P + d * (1.4 * s) + UP * h, -d) * CFrame.Angles(math.pi / 2, 0, 0)
-							local low = S.face(P + d * (1.4 * s) + UP * 1, -d) * CFrame.Angles(math.pi / 2, 0, 0)
+							local top = S.face(P - d * s + UP * h, -d) * CFrame.Angles(math.pi / 2, 0, 0)
+							local low = S.face(P - d * s + UP * 1, -d) * CFrame.Angles(math.pi / 2, 0, 0)
 							st.cf = low
 							S.show("label", P + UP * 6, { tx = "PAT!", c = c, size = 1.4 - i * 0.25 })
 							S.fx("thud", { pos = P, r = 3 })

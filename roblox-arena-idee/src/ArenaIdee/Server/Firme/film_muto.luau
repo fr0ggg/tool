@@ -48,7 +48,7 @@ return function(G, S)
 			plank.CFrame = CFrame.lookAt(P + UP * 0.15 - d * 2.5, P + UP * 0.15 + d) * CFrame.new(0, 0, -2.5) * CFrame.Angles(st.plank, 0, 0) * CFrame.new(0, 0, -0.1)
 			return true
 		end, L)
-		S.show("tint", e.model or P, { c = cG, dur = 3 })
+		S.show("tint", e, { c = cG, dur = 3 })
 		S.show("glyphs", C + UP * 8, { tx = "♪", c = BORDER, n = 4 })
 		S.say(C + UP * 9, "PLIN PLON~", BORDER, 0.7)
 		S.anim(0.4, function(a)
@@ -96,8 +96,7 @@ return function(G, S)
 					end
 					S.show("label", Q + UP * 6, { tx = "SPLAT!", c = CREAM, size = 1.3 })
 					S.show("props", Q + UP * 2, { c = CREAM, n = 8, mode = "ball" })
-					S.hit(u, Q, 3.5, 9 * k, { knock = 12, stun = 0.5, fx = item.fx, bag = bag })
-					local _, list = S.hit(u, Q, 3.5, 0, { knock = 0, bag = bag })
+					local _, list = S.hit(u, Q, 3.5, 9 * k, { knock = 12, stun = 0.5, fx = item.fx, bag = bag })
 					for i = 1, #list do
 						S.status(list[i].u, "confuse", 2)
 					end
@@ -111,6 +110,8 @@ return function(G, S)
 					st.y = 12 * a
 				end)
 				S.fade(plank, 0.5)
+				S.fade(card, 0.6)
+				S.fade(frame, 0.6)
 			end },
 		})
 	end
