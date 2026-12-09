@@ -14,7 +14,6 @@ return function(G, S)
 			return false
 		end
 		local k = S.mul(item)
-		print("DBGCF start", G.now())
 		local green = item.colors[2] or Color3.fromRGB(80, 255, 120)
 		local r = 11 * math.clamp(item.size or 1, 0.8, 1.5)
 		item.ready = math.max(item.ready or 0, G.now() + 3.6)
@@ -82,14 +81,11 @@ return function(G, S)
 				end, "pc fumo")
 			end },
 			{ 2.9, function()
-				print("DBGCF", pc.Parent, u.alive, G.now())
 				if not pc.Parent then
 					return
 				end
 				S.remove(pc)
-				if not u.alive then
-					return
-				end
+				-- esplode anche se nel frattempo chi l'ha creato e' caduto (e' il computer che salta)
 				S.boom(u, at + UP, r * 0.8, 11 * k, { knock = 70, fx = item.fx, bag = w, c = G.fxColor(item.fx, green) })
 				S.show("props", at + UP * 2, { mode = "cube", c = Color3.fromRGB(235, 235, 240), c2 = green, n = 16, size = 0.4 })
 				S.show("label", at + UP * 5, { tx = "RIAVVIATO!", c = green })

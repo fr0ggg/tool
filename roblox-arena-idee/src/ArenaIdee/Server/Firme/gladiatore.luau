@@ -27,7 +27,6 @@ return function(G, S)
 		S.hold(me, 3.2)
 		me.facing = G.flatDir(me.pos, G.pos(t))
 		local land = S.ground(G.pos(t))
-		print("DBG glad", (G.pos(t) - me.pos).Magnitude, tostring(t.isFighter), tostring(t.player))
 
 		-- la rete: quattro bordi + due corde in croce (6 parti)
 		local bars = {}
@@ -58,7 +57,14 @@ return function(G, S)
 		end
 		S.pose(model, "ArmL", CFrame.Angles(math.rad(165), 0, 0), 0.25)
 		S.say(model, "OCCHIO ALLA RETE!", GOLD, 1)
-		S.warn(land, NR, 1.05, c)
+		-- il bersaglio si aggancia a meta' rotazione (0,35 s): da li' il cerchio resta fermo 0,7 s
+		G.after(0.35, function()
+			if t.alive and me.alive and S.alive(rec) then
+				land = S.ground(G.pos(t))
+				me.facing = G.flatDir(me.pos, land)
+				S.warn(land, NR, 0.7, c)
+			end
+		end, "gladiatore mira")
 		-- 1) la rete gira sopra la testa
 		S.anim(0.7, function(a, dt)
 			if me.alive then
@@ -129,6 +135,11 @@ return function(G, S)
 					return
 				end
 				S.say(model, "HA!", GOLD, 0.7)
+				-- chi e' nella rete cammina piano: il tridente cala dove si trova adesso
+				if t.alive and (G.pos(t) - land).Magnitude < 12 then
+					land = S.ground(G.pos(t))
+				end
+				me.facing = G.flatDir(me.pos, land)
 				S.warn(land, 3.5, 0.75, c)
 				S.pose(model, "ArmR", CFrame.Angles(math.rad(150), 0, 0), 0.3)
 				-- salto fino al bordo della rete
@@ -154,7 +165,6 @@ return function(G, S)
 				S.pose(model, "ArmR", CFrame.Angles(math.rad(20), 0, 0), 0.1)
 				S.fx("spikes", { pos = land, r = 3, c = BRONZE })
 				S.shake(land, 1.2)
-				print("DBG strike", (G.pos(t) - land).Magnitude, (me.pos - land).Magnitude)
 				local n = S.hit(me, land, 3.5, 11 * k, { knock = 35, up = 20, fx = item.fx, bag = rec })
 				S.show("label", land + UP * 4, { tx = n > 0 and "AFFONDO!" or "MANCATO!", c = GOLD })
 				if n > 0 then

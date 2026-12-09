@@ -81,12 +81,17 @@ return function(G, S)
 		end, 3.2)
 
 		-- tre punti di rimbalzo in fila verso il nemico, avvisati tutti subito (0,6 / 0,85 / 1,1 s)
-		local dist = math.clamp((G.pos(t) - me.pos).Magnitude, 3, 24)
-		local hops = {
-			S.ground(me.pos + dir * dist * 0.5),
-			S.ground(me.pos + dir * dist),
-			S.ground(me.pos + dir * (dist + 7)),
-		}
+		local hops = {}
+		local function aimHops()
+			local tp = t.alive and G.pos(t) or (me.pos + dir * 10)
+			dir = G.flatDir(me.pos, tp)
+			me.facing = dir
+			local dist = math.clamp((tp - me.pos).Magnitude, 3, 24)
+			hops[1] = S.ground(me.pos + dir * dist * 0.5)
+			hops[2] = S.ground(me.pos + dir * dist)
+			hops[3] = S.ground(me.pos + dir * (dist + 7))
+		end
+		aimHops()
 		local arcs = { 4, 2.5, 1.5 }
 		local dmg = { 5, 6, 9 }
 		local words = { "TUNK!", "TUNK!", "TUNNNK!" }
@@ -132,6 +137,7 @@ return function(G, S)
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
+				aimHops() -- la mira si blocca qui, quando si accendono i cerchi
 				S.warn(hops[1], 3.5, 0.6, c)
 				S.warn(hops[2], 3.5, 0.85, c)
 				S.warn(hops[3], 3.5, 1.1, c)

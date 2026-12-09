@@ -22,23 +22,34 @@ return function(G, S)
 		if face.Magnitude < 0.1 then
 			face = -dir
 		end
-		-- 1) l'ombra che si allarga (avviso 1 s)
+		-- 1) l'ombra che si allarga: insegue il nemico per 0,4 s, poi si ferma (avviso 0,6 s)
 		local shadow = S.part({ shape = "Cylinder", size = Vector3.new(0.15, 1, 1), color = BLACK, transp = 0.5, life = 1.2 })
+		local fixed = false
 		S.anim(1, function(a)
+			if not fixed and a >= 0.4 then
+				fixed = true
+				S.warn(P, 4.5 * size, 0.6, c)
+				S.say(P + UP * 5, "...", IVORY, 0.6)
+			elseif not fixed and tg and tg.alive then
+				P = S.ground(G.pos(tg))
+			end
 			if shadow.Parent then
 				local r = 1 + 8 * size * a
 				shadow.Size = Vector3.new(0.15, r, r)
 				shadow.CFrame = CFrame.new(P + UP * 0.1) * CFrame.Angles(0, 0, math.pi / 2)
 			end
 		end)
-		S.warn(P, 4.5 * size, 1, c)
-		S.say(P + UP * 5, "...", IVORY, 0.8)
 		local piano = S.model(item, { height = 4 * size })
 		rec.model = piano
 		S.place(piano, S.face(P + UP * 60, face))
 		S.seq({
 			{ 0.6, function()
 				if piano.Parent then
+					local f = G.flatDir(P, G.pos(u))
+					if f.Magnitude > 0.1 then
+						face = f
+					end
+					S.place(piano, S.face(P + UP * 40, face))
 					S.fly(piano, P + UP * 40, P, 0.4, 0, nil, 0)
 				end
 			end },
@@ -110,7 +121,7 @@ return function(G, S)
 					S.fly(note, from, L + UP, 0.5, 6, function()
 						S.remove(note)
 						if S.alive(rec) and u.alive then
-							S.hit(u, L, (2.5 + i * 0.6) * size, (4 + i) * k, { fx = item.fx, knock = 25 + i * 10, bag = rec })
+							S.hit(u, L + UP * 1.5, (2.5 + i * 0.6) * size, (4 + i) * k, { fx = item.fx, knock = 25 + i * 10, bag = rec })
 							S.fx("pulse", { pos = L, r = 3 + i, c = c })
 							S.show("ring", L + UP, { c = c, n = i })
 						end
@@ -134,7 +145,7 @@ return function(G, S)
 				if rec.lid then
 					rec.lid:close(0.15)
 				end
-				S.hit(u, P, 7 * size, 8 * k, { knock = 70, fx = item.fx, bag = rec })
+				S.hit(u, P + UP * 1.5, 7 * size, 8 * k, { knock = 70, fx = item.fx, bag = rec })
 				S.fx("quake", { pos = P, r = 7 * size })
 				S.show("label", P + UP * 6 * size, { tx = "SBAM!", c = IVORY })
 			end },

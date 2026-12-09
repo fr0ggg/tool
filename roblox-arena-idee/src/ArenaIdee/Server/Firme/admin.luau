@@ -1,7 +1,7 @@
 -- ADMIN (stella C): uno scherzo da "pannello admin" finto (nessun potere vero, solo scena).
 -- Dal cielo scende una console nera sopra di te che si accende ("> login admin..."). Scrive due comandi:
 --  "/lag": il nemico sfarfalla di quadratini (cerchio d'avviso), poi resta rallentato con una botta.
---  "/ban": sopra il nemico cala dal cielo un martellone rosso e oro (cerchio grande), si abbatte a
+--  "/ban": un martellone rosso e oro cala dal cielo seguendo il nemico, si ferma (cerchio grande) e si abbatte a
 --  ventaglio e piovono le lettere di "BANNATO". Alla fine la console scrive "scherzavo :)" e si spegne.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
@@ -62,7 +62,7 @@ return function(G, S)
 				S.seq({
 					{ 0.6, function()
 						if S.alive(rec) and u.alive then
-							S.hit(u, tp, 4, 5 * k, { slow = 2, bag = rec })
+							S.hit(u, tp, 4, 5 * k, { slow = 2.5, bag = rec })
 							S.show("label", tp + UP * 5, { tx = "LAG!", c = CODE })
 						end
 					end },

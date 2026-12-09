@@ -75,11 +75,12 @@ return function(G, S)
 		local from = me.pos
 		local dir = G.flatDir(from, G.pos(t))
 		me.facing = dir
-		local len = math.clamp((G.pos(t) - from).Magnitude + 5, 12, 26)
+		local d = math.clamp((G.pos(t) - from).Magnitude, 3, 22)
+		local marks = { d * 0.6, d + 2, d + 6 }
 		local D = math.clamp(math.max(me.height or 3, (me.radius or 1.5) * 2) * 1.35, 3, 12)
 		local pts = {}
 		for i = 1, 3 do
-			pts[i] = S.ground(from + dir * (len * i / 3))
+			pts[i] = S.ground(from + dir * marks[i])
 			S.warn(pts[i], D * 0.75, 0.8 + 0.35 * i, c)
 		end
 		S.say(model, "ROTOLONE!", WHITE, 0.8)
@@ -129,7 +130,7 @@ return function(G, S)
 						end
 						S.fx("thud", { pos = b0, r = D * 0.6 })
 						S.show("label", b0 + UP * (D + 1), { tx = "TUMP!", c = WHITE })
-						S.hit(me, b0, D * 0.75, 5 * k, { knock = 40, up = 35, fx = item.fx, bag = rec })
+						S.hit(me, b0, D * 0.75, 5 * k, { knock = (i == 3) and 45 or 10, up = (i == 3) and 40 or 8, fx = item.fx, bag = rec })
 					end)
 				end },
 			})
@@ -156,7 +157,7 @@ return function(G, S)
 	return {
 		onUnit = function(u, rec)
 			u.special = {
-				every = 8,
+				every = 7,
 				range = 24,
 				pause = 4.4,
 				next = G.now() + 1,

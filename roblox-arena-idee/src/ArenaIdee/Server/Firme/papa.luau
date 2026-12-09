@@ -32,6 +32,7 @@ return function(G, S)
 		local dir = G.flatDir(me.pos, G.pos(t))
 		me.facing = dir
 		local joke = JOKES[(idx - 1) % #JOKES + 1]
+		local fdir = dir
 
 		-- 1) il dito alzato e la domanda
 		S.pose(model, "ArmR", CFrame.Angles(math.rad(160), 0, 0), 0.3)
@@ -81,9 +82,12 @@ return function(G, S)
 				end
 				coal.Color = COAL
 				coal.Material = Enum.Material.Neon
-				-- riga della vampata davanti alla griglia
-				S.warn(S.ground(gp + dir * 3.5), 3.5, 0.75, fire)
-				S.warn(S.ground(gp + dir * 8), 3.5, 0.75, fire)
+				-- riga della vampata: la griglia si gira verso il nemico e la mira si blocca qui
+				if t.alive and (G.pos(t) - gp).Magnitude < 14 then
+					fdir = G.flatDir(gp, G.pos(t))
+				end
+				S.warn(S.ground(gp + fdir * 3.5), 3.5, 0.75, fire)
+				S.warn(S.ground(gp + fdir * 8), 3.5, 0.75, fire)
 				S.pose(model, "ArmL", CFrame.Angles(math.rad(80), 0, 0), 0.3)
 			end },
 			-- 5) FIAMMATA!
@@ -92,11 +96,12 @@ return function(G, S)
 					return
 				end
 				S.say(model, "FIAMMATA!", fire, 1)
-				S.fx("cone", { c = fire, dir = dir, from = gp + UP * 2.8, range = 11 })
-				S.fx("blast", { pos = gp + dir * 5 + UP, r = 4, c = fire })
-				local n = S.cone(me, gp, dir, 11, 45, 10 * k, { knock = 28, burn = 1.5, fx = item.fx, bag = rec })
+				S.fx("cone", { c = fire, dir = fdir, from = gp + UP * 2.8, range = 11 })
+				S.fx("blast", { pos = gp + fdir * 5 + UP, r = 4, c = fire })
+				local n = S.cone(me, gp, fdir, 11, 60, 10 * k, { knock = 28, burn = 1.5, fx = item.fx, bag = rec })
+				print("DBG papa", n, t.alive, (G.pos(t) - gp).Magnitude, G.flatDir(gp, G.pos(t)):Dot(fdir), tostring(t.invulnerable), t.hp, rec.sceneDmg, k)
 				if n > 0 then
-					S.show("label", gp + dir * 6 + UP * 4, { tx = "SVEGLIA!", c = fire })
+					S.show("label", gp + fdir * 6 + UP * 4, { tx = "SVEGLIA!", c = fire })
 				end
 			end },
 			-- 6) spegne e chiude

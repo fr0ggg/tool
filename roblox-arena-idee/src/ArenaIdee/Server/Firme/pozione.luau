@@ -3,8 +3,8 @@
 -- ruota della fortuna: quella che resta decide l'effetto a caso.
 --   rossa  GIGANTE!     diventi enorme e fai due pestoni (cerchi d'avviso prima)
 --   verde  MINUSCOLO!   diventi piccolo e veloce e lanci tre mini-boccette sui nemici
---   gialla VELOCISSIMO! corri come un fulmine; alla fine un anello di scintille "ZOOM!"
---   viola  INVISIBILE!  sparisci in una nuvola viola e ricompari con un "BU!" che spaventa
+--   gialla VELOCISSIMO! corri come un fulmine; alla fine una scia gialla fino al nemico e "ZOOM!"
+--   viola  INVISIBILE!  sparisci in una nuvola viola e ricompari alle spalle del nemico: "BU!"
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local LUCK = {
@@ -101,29 +101,56 @@ return function(G, S)
 				end
 				return t < 2.8
 			end, 3)
-			G.after(2.8, function()
-				if u.alive then
-					S.say(u.model, "ZZZ...ZOOM!", c, 0.8)
-					warned(u, bag, S.ground(G.pos(u)), 8, 0.7, 9 * k, c, item, "ZOOM!")
-					S.show("ring", u, { c = c, r = 8 })
+			-- finale: scia luminosa (avviso) fino al nemico e scatto lungo la scia
+			G.after(2.6, function()
+				if not (u.alive and u.root) then
+					return
 				end
+				local from = S.ground(G.pos(u))
+				local f = S.enemy(u, 35)
+				local p = f and S.ground(G.pos(f)) or S.front(u, 20)
+				S.say(u.model, "PRONTI... ZOOM!", c, 0.8)
+				S.show("beamto", p, { from = from, c = c, size = 0.3, dur = 0.7 })
+				S.warn(p, 4, 0.7, c)
+				G.after(0.7, function()
+					if not (u.alive and u.root) then
+						return
+					end
+					local d = Vector3.new(p.X - G.pos(u).X, 0, p.Z - G.pos(u).Z)
+					G.motion(u, "dash", d / 0.25, 0.25)
+					S.fx("dash", { model = u.model, c = c })
+					S.show("label", p + UP * 3, { tx = "ZOOM!", c = c })
+					S.line(u, from + UP, p + UP, 3, 9 * k, { fx = item.fx, knock = 45, bag = bag })
+				end)
 			end)
 		else
-			G.buff(u, "invis", 1, 2.6)
+			G.buff(u, "invis", 1, 2.9)
 			S.show("smoke", G.pos(u), { c = c, n = 10, r = 3 })
 			S.say(G.pos(u) + UP * 2, "DOVE SONO?", c, 1.2)
+			-- ricompari alle spalle del nemico: il cerchio viola dice dove
 			G.after(2.2, function()
-				if u.alive then
-					local p = S.ground(G.pos(u))
-					S.warn(p, 8, 0.7, c)
-					G.after(0.7, function()
-						if u.alive then
-							S.show("confetti", G.pos(u), { c = c, n = 14 })
-							S.say(u.model, "BU!", c, 1)
-							S.hit(u, p + UP, 8, 9 * k, { fx = item.fx, knock = 35, stun = 0.8, bag = bag })
-						end
-					end)
+				if not (u.alive and u.root) then
+					return
 				end
+				local f = S.enemy(u, 35)
+				local p = S.ground(G.pos(u))
+				if f then
+					p = S.ground(G.pos(f) + G.flatDir(G.pos(u), G.pos(f)) * 4)
+					S.show("label", f, { tx = "?", c = c })
+				end
+				S.warn(p, 6, 0.7, c)
+				G.after(0.7, function()
+					if not (u.alive and u.root) then
+						return
+					end
+					if f and f.alive then
+						S.fx("blink", { from = u.root.Position, to = p + UP * 3, c = c })
+						u.root.CFrame = CFrame.lookAt(p + UP * 3, Vector3.new(G.pos(f).X, p.Y + 3, G.pos(f).Z))
+					end
+					S.show("confetti", p, { c = c, n = 14 })
+					S.say(u.model, "BU!", c, 1)
+					S.hit(u, p + UP, 6, 9 * k, { fx = item.fx, knock = 35, stun = 0.8, bag = bag })
+				end)
 			end)
 		end
 	end

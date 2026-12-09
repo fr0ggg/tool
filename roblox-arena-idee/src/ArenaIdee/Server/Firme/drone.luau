@@ -114,7 +114,7 @@ return function(G, S)
 						S.fly(bomb, from, L + UP * 0.3, 0.4, 0, function()
 							S.remove(bomb)
 							if S.alive(rec) and u.alive then
-								S.boom(u, L + UP * 0.5, 2.6, 5 * k, { fx = item.fx, knock = 25, c = c, bag = rec })
+								S.boom(u, L + UP * 1.5, 2.6, 5 * k, { fx = item.fx, knock = 25, c = c, bag = rec })
 								S.say(L + UP * 2, (i == 3) and "BUM!" or "TOC", (i == 3) and RED or Color3.new(1, 1, 1), 0.5)
 							end
 						end)
