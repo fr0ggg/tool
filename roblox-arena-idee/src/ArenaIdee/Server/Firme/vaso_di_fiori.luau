@@ -1,8 +1,9 @@
 -- VASO DI FIORI (stella L, strike): accanto al nemico compare un BALCONE con il vaso sul bordo. Il fiore si
 -- sporge a guardare giu': "CHI C'E' LAGGIU'?". Il vaso traballa ("OPS...", il cerchio e' l'avviso) e cade
 -- di fianco a lui: "TONK!", la botta fa tremare tutto. Il vaso e' intero e il fiore cresce di colpo,
--- enorme... ma ha sete: "SETE...", si affloscia e piega la testa fin sopra il nemico. Arriva un
--- annaffiatoio volante e gli da' da bere: "AAAH!", il fiore si raddrizza di scatto e lo sbalza in aria.
+-- enorme. Si guarda attorno e vede che proprio dove sta il nemico batte il sole: "LI' C'E' PIU' SOLE!".
+-- Salta fuori dal vaso su tre zampette di radice, hop!, e si ripianta sul suo posto spingendolo via:
+-- "POSTO MIO!". Poi si gode il calduccio: "CHE BEL SOLE!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local BRICK = Color3.fromRGB(190, 90, 55)
@@ -10,7 +11,6 @@ return function(G, S)
 	local STONE = Color3.fromRGB(215, 210, 195)
 	local POLLEN = Color3.fromRGB(255, 220, 60)
 	local PETAL = Color3.fromRGB(255, 120, 170)
-	local WATER = Color3.fromRGB(90, 180, 250)
 	local VERT = CFrame.Angles(0, 0, math.pi / 2)
 	local H = 15
 
@@ -55,6 +55,10 @@ return function(G, S)
 				for i = 1, 5 do
 					petals[i] = S.part({ shape = "Ball", size = Vector3.new(1.1, 1.1, 1.1), color = PETAL, life = L })
 				end
+				local roots = {}
+				for i = 1, 3 do
+					roots[i] = S.part({ size = Vector3.new(0.6, 0.6, 2.6), color = Color3.fromRGB(120, 80, 45), mat = "Wood", transp = 1, life = L })
+				end
 				-- low = stelo dritto, high = collo che si piega verso il nemico (th), big = fiore gigante
 				local st = { pot = V + UP * (H + 1), wob = 0, th = 0.6, low = 1, high = 1, big = 1 }
 				S.loop(function(dt, t)
@@ -65,7 +69,14 @@ return function(G, S)
 					local base = CFrame.new(st.pot) * CFrame.fromAxisAngle(d, w)
 					pot.CFrame = base * CFrame.new(0, 1, 0) * VERT
 					soil.CFrame = base * CFrame.new(0, 1.95, 0) * VERT
-					local s0 = st.pot + UP * 2
+					local s0 = st.root or (st.pot + UP * 2)
+					if st.root then
+						for i = 1, 3 do
+							local a = i * math.pi * 2 / 3 + 0.5
+							local out = Vector3.new(math.cos(a), 0, math.sin(a))
+							roots[i].CFrame = CFrame.lookAt(s0 + out * (0.8 * st.spread) - UP * 0.4, s0 + out * 3 - UP * 1.2)
+						end
+					end
 					local s1 = s0 + UP * st.low
 					local ax = UP * math.cos(st.th) - side * math.sin(st.th)
 					local top = s1 + ax * st.high
@@ -121,59 +132,57 @@ return function(G, S)
 							st.th = 0.6 * (1 - a)
 						end)
 					end },
-					{ 1.7, function()
+					{ 1.75, function()
 						if not S.alive(rec) then
 							return
 						end
-						-- ha sete: il collo si affloscia fin sopra il nemico
-						S.say(head, "SETE...", POLLEN, 0.7)
-						S.warn(P, 3.6, 0.85, c)
-						S.anim(0.4, function(a)
-							st.th = 2.35 * S.ease.out(a)
+						-- il raggio di sole proprio sul nemico: e' anche l'avviso
+						S.show("spot", P, { c = POLLEN, r = 3.5, dur = 1.6 })
+						S.warn(P, 4, 1.05, c)
+						S.say(head, "LI' C'E' PIU' SOLE!", POLLEN, 0.8)
+						S.anim(0.3, function(a)
+							st.th = 0.5 * a
 						end)
 					end },
-					{ 1.85, function()
+					-- salta fuori dal vaso sulle zampette di radice
+					{ 2.2, function()
 						if not S.alive(rec) then
 							return
 						end
-						-- l'annaffiatoio volante: secchiello + beccuccio, e le gocce
-						local can = S.part({ size = Vector3.new(1.8, 1.8, 1.4), color = Color3.fromRGB(80, 160, 120), mat = "Metal", life = 1.2 })
-						local spout = S.part({ size = Vector3.new(0.35, 0.35, 2.2), color = Color3.fromRGB(80, 160, 120), mat = "Metal", life = 1.2 })
-						local at = V + UP * 9 + d * 2.5
+						local from = st.pot + UP * 2
+						st.root = from
+						st.spread = 1
+						for i = 1, 3 do
+							roots[i].Transparency = 0
+						end
+						S.show("label", V + UP * 5, { tx = "HOP!", c = cL, size = 0.9 })
 						S.anim(0.6, function(a)
-							local cf = CFrame.lookAt(at, at - d) * CFrame.Angles(-0.7 * math.min(1, a * 3), 0, 0)
-							can.CFrame = cf
-							spout.CFrame = cf * CFrame.new(0, 0.3, -1.6) * CFrame.Angles(0.5, 0, 0)
-						end, function()
-							S.fade(can, 0.2)
-							S.fade(spout, 0.2)
+							st.root = from:Lerp(P + UP * 0.6, a) + UP * (5 * 4 * a * (1 - a))
+							st.th = 0.5 * (1 - a)
 						end)
-						for i = 1, 4 do
-							local drop = S.part({ shape = "Ball", size = Vector3.new(0.5, 0.5, 0.5), color = WATER, transp = 0.2, life = 0.6 })
-							G.after(0.08 * i, function()
-								if drop.Parent then
-									S.fly(drop, at - d * 2.2, V + UP * 2.5, 0.3, 0)
-								end
-							end, "vaso gocce")
-						end
 					end },
-					{ 2.55, function()
+					{ 2.8, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.say(head, "AAAH!", PETAL, 0.6)
-						S.anim(0.18, function(a)
-							st.th = 2.35 - 2.65 * a
-						end, function()
-							S.anim(0.3, function(a)
-								st.th = -0.3 * (1 - a)
-							end)
+						S.show("label", P + UP * 7, { tx = "POSTO MIO!", c = PETAL, size = 1.3 })
+						S.fx("uproot", { pos = P, r = 3.5 })
+						S.shake(P, 0.4)
+						S.show("props", P + UP * 2, { mode = "wedge", c = cL, c2 = PETAL, n = 8, size = 0.5 })
+						S.hit(u, P, 4, 9 * k, { knock = 26, up = 16, fx = item.fx, bag = rec })
+						S.anim(0.25, function(a)
+							st.spread = 1 + a
+							st.root = P + UP * (0.6 - 0.5 * a)
 						end)
-						S.show("props", P + UP * 3, { mode = "wedge", c = cL, c2 = PETAL, n = 8, size = 0.5 })
-						S.hit(u, P, 3.6, 9 * k, { knock = 10, up = 32, fx = item.fx, bag = rec })
 					end },
-					{ 3.1, function()
-						for _, p in ipairs({ pot, soil, stem, neck, head }) do
+					{ 3.05, function()
+						if S.alive(rec) then
+							S.say(head, "CHE BEL SOLE!", POLLEN, 0.6)
+							S.show("sparkle", P + UP * 6, { c = POLLEN, c2 = PETAL, n = 10, r = 2 })
+						end
+					end },
+					{ 3.25, function()
+						for _, p in ipairs({ pot, soil, stem, neck, head, roots[1], roots[2], roots[3] }) do
 							S.fade(p, 0.4)
 						end
 						for i = 1, 5 do

@@ -1,13 +1,12 @@
 -- DESTINO (stella T, buff): il destino e' dalla tua e meta' dei colpi tornano a chi li tira, come sempre. In
--- piu' accanto al nemico spunta un palo da incrocio con una FRECCIA viola e oro che gira come una banderuola,
--- "DI QUA? DI LA'?", e poi si ferma puntata su di lui: "TU!". Sul palo spuntano altre tre frecce che girano
--- e si puntano tutte verso di lui: "TUTTE LE STRADE PORTANO A TE!" (il cerchio e' l'avviso). Una dopo l'altra
--- si staccano e gli volano addosso, "TAC! TAC! TAC!", e l'ultima: "ERA SCRITTO!".
+-- piu' attorno al nemico compaiono tre sue COPIE trasparenti viola, i suoi FUTURI POSSIBILI: una scivola e
+-- cade lunga ("FORSE COSI'?"), una gira come una trottola ("O COSI'?"), una vola in cielo ("O COSI'!").
+-- Una stellina d'oro salta da una copia all'altra e si ferma sull'ultima: "SARA' QUESTO!". La copia scelta
+-- si infila nel vero nemico (il cerchio e' l'avviso) e succede davvero: vola in alto, "ERA DESTINO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local VIOLET = Color3.fromRGB(130, 60, 200)
 	local GOLD = Color3.fromRGB(250, 200, 60)
-	local WOOD = Color3.fromRGB(120, 85, 55)
 
 	local function go(ps, item)
 		local u = ps.unit
@@ -26,118 +25,117 @@ return function(G, S)
 			d = S.dir(u, ps.aim)
 		end
 		local sd = Vector3.new(-d.Z, 0, d.X)
-		local Q = S.ground(P + sd * 5)
 		local L = 3.4
-		local pole = S.part({ shape = "Cylinder", size = Vector3.new(9, 0.6, 0.6), color = WOOD, mat = "Wood", life = L })
-		local toP = G.flatDir(Q, P)
-		local aim = math.atan2(toP.Z, toP.X)
-		-- quattro frecce sul palo: la prima subito, le altre spuntano dopo
-		local arrows = {}
-		for i = 1, 4 do
-			local col = (i % 2 == 1) and cV or cG
-			arrows[i] = {
-				board = S.part({ size = Vector3.new(1.4, 0.35, 4), color = col, mat = "Wood", life = L, transp = (i == 1) and 0 or 1 }),
-				tip = S.part({ size = Vector3.new(1.5, 0.35, 1.5), color = (i % 2 == 1) and cG or cV, life = L, transp = (i == 1) and 0 or 1 }),
-				y = 4 + i * 1.1,
-				ang = i * 1.7,
-				spin = (i % 2 == 0) and -16 or 14,
-				fly = nil,
+		local spots = { P - sd * 4.5, P + d * 4.5, P + sd * 4.5 }
+		local copies = {}
+		for i = 1, 3 do
+			copies[i] = {
+				base = S.ground(spots[i]),
+				body = S.part({ size = Vector3.new(1.6, 2.6, 1), color = cV, transp = 0.45, neon = true, life = L }),
+				head = S.part({ shape = "Ball", size = Vector3.new(1.3, 1.3, 1.3), color = cV, transp = 0.45, neon = true, life = L }),
+				tilt = 0,
+				spin = 0,
+				rise = -3,
 			}
 		end
-		local st = { y = -9 }
-		S.loop(function(dt, t)
-			if not pole.Parent then
+		local star = S.part({ shape = "Ball", size = Vector3.new(1, 1, 1), color = cG, neon = true, life = L, transp = 1 })
+		local st = { star = P + UP * 10 }
+		S.loop(function()
+			if not star.Parent then
 				return false
 			end
-			pole.CFrame = CFrame.new(Q + UP * (st.y + 4.5)) * CFrame.Angles(0, 0, math.pi / 2)
-			for i = 1, 4 do
-				local ar = arrows[i]
-				local cf
-				if ar.fly then
-					cf = CFrame.lookAt(ar.fly, ar.fly + ar.fdir)
-				else
-					ar.ang = ar.ang + ar.spin * dt
-					local da = Vector3.new(math.cos(ar.ang), 0, math.sin(ar.ang))
-					local ctr = Q + UP * (st.y + ar.y) + da * 2
-					cf = CFrame.lookAt(ctr, ctr + da)
+			for i = 1, 3 do
+				local cp = copies[i]
+				if cp.body.Parent then
+					local look = G.flatDir(cp.base, P)
+					if look.Magnitude < 0.1 then
+						look = d
+					end
+					local cf = S.face(cp.base + UP * cp.rise, look) * CFrame.Angles(0, cp.spin, 0) * CFrame.Angles(cp.tilt, 0, 0)
+					cp.body.CFrame = cf * CFrame.new(0, 1.3, 0)
+					cp.head.CFrame = cf * CFrame.new(0, 3.2, 0)
 				end
-				ar.board.CFrame = cf
-				ar.tip.CFrame = cf * CFrame.new(0, 0, -2) * CFrame.Angles(0, math.rad(45), 0)
 			end
+			star.CFrame = CFrame.new(st.star)
 			return u.alive
 		end, L)
-		S.anim(0.3, function(a)
-			st.y = -9 * (1 - S.ease.out(a))
-		end)
-		S.say(pole, "DI QUA? DI LA'?", cG, 0.7)
-		local function point(ar, t)
-			ar.spin = 0
-			local a0 = ar.ang % (math.pi * 2)
-			local tgt = aim % (math.pi * 2)
-			if tgt < a0 then
-				tgt = tgt + math.pi * 2
-			end
-			S.anim(t, function(a)
-				ar.ang = a0 + (tgt - a0) * S.ease.out(a)
+		-- le copie spuntano da terra
+		for i = 1, 3 do
+			local cp = copies[i]
+			S.anim(0.25, function(a)
+				cp.rise = -3 * (1 - S.ease.out(a))
 			end)
 		end
-		local function shoot(i)
-			local ar = arrows[i]
-			local from = ar.board.Position
-			local to = P + UP * 1.5
-			local fd = to - from
-			ar.fdir = (fd.Magnitude > 0.1) and fd.Unit or Vector3.new(1, 0, 0)
-			ar.fly = from
-			S.anim(0.22, function(a)
-				ar.fly = from:Lerp(to, a)
-			end, function()
+		S.say(P + UP * 7, "I TUOI FUTURI...", cV, 0.6)
+		S.seq({
+			{ 0.35, function()
+				S.say(copies[1].head, "FORSE COSI'?", cG, 0.5)
+				S.anim(0.35, function(a)
+					copies[1].tilt = 1.5 * a * a
+				end)
+			end },
+			{ 0.75, function()
+				S.say(copies[2].head, "O COSI'?", cG, 0.5)
+				S.anim(0.4, function(a)
+					copies[2].spin = a * math.pi * 4
+				end)
+			end },
+			{ 1.15, function()
+				S.say(copies[3].head, "O COSI'!", cG, 0.5)
+				S.anim(0.35, function(a)
+					copies[3].rise = 3.5 * math.sin(a * math.pi)
+				end)
+			end },
+			-- la stellina sceglie
+			{ 1.5, function()
+				star.Transparency = 0
+				for i = 1, 3 do
+					G.after((i - 1) * 0.15, function()
+						local from = st.star
+						S.anim(0.13, function(a)
+							st.star = from:Lerp(copies[i].base + UP * 5, a)
+						end)
+					end, "destino stella")
+				end
+				S.warn(P, 4, 1.05, c)
+			end },
+			{ 1.9, function()
+				S.show("label", copies[3].base + UP * 7, { tx = "SARA' QUESTO!", c = cG, size = 1.1 })
+				S.show("sparkle", copies[3].base + UP * 3, { c = cG, n = 6 })
+				for i = 1, 2 do
+					S.fade(copies[i].body, 0.25)
+					S.fade(copies[i].head, 0.25)
+				end
+				local cp = copies[3]
+				local b0 = cp.base
+				local s0 = st.star
+				S.anim(0.4, function(a)
+					cp.base = b0:Lerp(P, a)
+					st.star = s0:Lerp(P + UP * 5, a)
+				end)
+			end },
+			{ 2.55, function()
+				S.fade(copies[3].body, 0.15)
+				S.fade(copies[3].head, 0.15)
 				if not u.alive then
 					return
 				end
-				local last = (i == 4)
-				S.show("label", P + UP * (4 + i * 0.6), { tx = last and "ERA SCRITTO!" or "TAC!", c = (i % 2 == 1) and cV or cG, size = last and 1.2 or 0.8 })
-				S.show("sparkle", to, { c = cG, n = 5 })
-				S.hit(u, P, 4, (last and 8 or 4) * k, { knock = last and 26 or 3, up = last and 10 or 0, fx = item.fx, bag = bag })
-				S.fade(ar.board, 0.25)
-				S.fade(ar.tip, 0.25)
-			end)
-		end
-		S.seq({
-			{ 0.7, function()
-				point(arrows[1], 0.25)
-			end },
-			{ 0.95, function()
-				S.show("label", Q + UP * 10, { tx = "TU!", c = cV, size = 1.3 })
-				for i = 2, 4 do
-					arrows[i].board.Transparency = 0
-					arrows[i].tip.Transparency = 0
+				S.show("label", P + UP * 7, { tx = "ERA DESTINO!", c = cV, size = 1.3 })
+				S.show("ring", P + UP * 0.3, { c = cG, r = 4 })
+				S.show("glyphs", P + UP * 2, { tx = "*", c = cG, n = 8, mode = "burst" })
+				S.hit(u, P, 4, 9 * k, { knock = 6, up = 30, stun = 0.5, fx = item.fx, bag = bag })
+				if e.alive then
+					P = S.ground(G.pos(e))
 				end
-				S.show("smoke", Q + UP * 6, { c = cV, n = 4 })
-				S.warn(P, 4, 1.75, c)
+				S.warn(P, 4, 0.6, c)
 			end },
-			{ 1.3, function()
-				for i = 2, 4 do
-					point(arrows[i], 0.2)
+			{ 3.15, function()
+				S.fade(star, 0.3)
+				if not u.alive then
+					return
 				end
-				S.say(pole, "TUTTE LE STRADE PORTANO A TE!", cG, 1)
-			end },
-			{ 1.75, function()
-				shoot(1)
-			end },
-			{ 1.95, function()
-				shoot(2)
-			end },
-			{ 2.15, function()
-				shoot(3)
-			end },
-			{ 2.45, function()
-				shoot(4)
-			end },
-			{ 2.8, function()
-				S.say(pole, "ERA DESTINO!", cV, 0.6)
-			end },
-			{ 3.0, function()
-				S.fade(pole, 0.35)
+				S.show("label", P + UP * 5, { tx = "...COME PREVISTO.", c = cG, size = 0.8 })
+				S.hit(u, P, 4, 4 * k, { knock = 8, fx = item.fx, bag = bag })
 			end },
 		})
 	end

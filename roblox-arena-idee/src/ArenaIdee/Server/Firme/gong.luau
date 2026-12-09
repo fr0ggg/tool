@@ -103,7 +103,7 @@ return function(G, S)
 				end)
 			end
 			S.seq({
-				{ 0.15, function()
+				{ 0.3, function()
 					if not (S.alive(rec) and u.alive) then
 						return
 					end
@@ -115,22 +115,20 @@ return function(G, S)
 					end
 					local far = (P - st.pos).Magnitude
 					st.gap = math.clamp((far - 2.2) / NO, 0.8, 7)
-					S.warn(P, 3.6, 1.55, c)
+					S.warn(P, 3.6, 1.45, c)
 				end },
-				{ 0.3, strike },
-				{ 0.52, strike },
-				{ 0.74, strike },
-				{ 0.96, strike },
-				{ 1.18, strike },
+				{ 0.4, strike },
+				{ 0.6, strike },
+				{ 0.8, strike },
+				{ 1, strike },
+				{ 1.2, strike },
 				{ 1.4, strike },
 				-- la targa NG arriva e lo urta
-				{ 1.55, function()
+				{ 1.6, function()
 					if not (P and S.alive(rec) and u.alive) then
 						return
 					end
 					S.show("label", P + UP * 5, { tx = "TONK!", c = c, size = 0.9 })
-					local ee = S.enemy(u, 80)
-					print("DBG gong tonk", ee and (G.pos(ee) - P).Magnitude, G.now())
 					S.hit(u, P, 3.6, 4 * k, { knock = 6, slow = 1, fx = item.fx, bag = rec })
 					S.warn(P, R, 0.85, c)
 					swing(-0.6, 0.55)
@@ -154,8 +152,6 @@ return function(G, S)
 							S.show("label", P + UP * 7, { tx = "GOOOOOOOONG!", c = c, size = 1.5 })
 							S.fx("nova", { c = c, pos = P + UP, r = R, big = true })
 							S.shake(P, 1)
-							local ee = S.enemy(u, 80)
-							print("DBG gong final", ee and (G.pos(ee) - P).Magnitude, G.now())
 							S.hit(u, P, R, 10 * k, { knock = 24, up = 10, stun = 1.2, fx = item.fx, bag = rec })
 						end)
 					end)

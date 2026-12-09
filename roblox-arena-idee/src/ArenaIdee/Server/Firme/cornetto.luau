@@ -1,14 +1,17 @@
--- CORNETTO (stella G, potere): la cura della colazione resta. In piu' davanti a te un cornetto gigante mette
--- fuori quattro zampette e corre DI LATO come un granchio fino al nemico: "CLIC CLAC!". Si gira, apre le due
--- punte come chele e pizzica (il cerchio davanti e' l'avviso): "PIZZICO!", due volte. Poi lo afferra con
--- tutte e due le punte, "OPLA'!", lo lancia per aria... e si sbriciola contento in una pioggia di briciole.
+-- CORNETTO (stella G, potere): la cura della colazione resta. In piu' davanti a te un cornetto gigante si
+-- sdraia a pancia in su e diventa una RAMPA A U. Una ZOLLETTA DI ZUCCHERO su uno skateboard minuscolo ci
+-- scende dentro e va su e giu', "SU!", "GIU'!", "SUUU!", sempre piu' in alto. All'ultima salita schizza fuori
+-- dalla punta, fa una piroetta in aria, "OLLIE!", e atterra sul nemico (il cerchio dice dove): "ZUCCHERATO!",
+-- tra una nuvola di zucchero che lo lascia appiccicoso e lento.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local DOUGH = Color3.fromRGB(225, 165, 80)
 	local CREAM = Color3.fromRGB(255, 235, 170)
-	local EYE = Color3.fromRGB(30, 25, 25)
+	local SUGAR = Color3.fromRGB(250, 250, 255)
+	local NB = 7
+	local R = 4
 
-	local function crab(ps, item)
+	local function ramp(ps, item)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
@@ -24,107 +27,100 @@ return function(G, S)
 		if d.Magnitude < 0.1 then
 			d = S.dir(u, ps.aim)
 		end
-		local sd = Vector3.new(-d.Z, 0, d.X)
-		local L = 3.6
-		local body = S.part({ shape = "Ball", size = Vector3.new(4.6, 2.6, 2.8), color = c, mat = "Sand", life = L })
-		local horns, tips, legs, eyes = {}, {}, {}, {}
-		for i = 1, 2 do
-			horns[i] = S.part({ shape = "Ball", size = Vector3.new(2.4, 1.8, 1.8), color = c, mat = "Sand", life = L })
-			tips[i] = S.part({ shape = "Ball", size = Vector3.new(1.3, 1.1, 1.6), color = c2, mat = "Sand", life = L })
-			eyes[i] = S.part({ shape = "Ball", size = Vector3.new(0.5, 0.5, 0.5), color = EYE, life = L })
+		local L = 3.2
+		local M = S.ground(G.pos(u)) + d * 4
+		local function arc(phi, r)
+			return M + d * (r * math.sin(phi)) + UP * (R - r * math.cos(phi))
 		end
-		for i = 1, 4 do
-			legs[i] = S.part({ size = Vector3.new(0.3, 1.6, 0.3), color = c2, life = L })
+		-- il cornetto sdraiato: palle di pasta lungo l'arco, piu' grosse al centro
+		local balls = {}
+		for i = 1, NB do
+			local phi = -1.25 + 2.5 * (i - 1) / (NB - 1)
+			local w = 2.6 - math.abs(phi) * 0.9
+			balls[i] = { phi = phi, p = S.part({ shape = "Ball", size = Vector3.new(w * 1.6, w, w), color = (i % 2 == 0) and c2 or c, mat = "Sand", life = L }) }
 		end
-		-- pos = dove sta, face = dove guarda, pinch = chele chiuse (0..1), lift = chele alzate, walk = passo
-		local st = { pos = S.ground(G.pos(u) + d * 3), face = sd, pinch = 0, lift = 0, walk = 0, go = 0 }
-		S.loop(function(dt, t)
-			if not body.Parent then
+		local cube = S.part({ size = Vector3.new(1, 1, 1), color = SUGAR, mat = "Sand", life = L })
+		local board = S.part({ size = Vector3.new(0.9, 0.15, 1.8), color = Color3.fromRGB(230, 60, 90), life = L })
+		local st = { grow = 0, phi = -0.6, free = nil, flip = 0 }
+		S.loop(function()
+			if not cube.Parent then
 				return false
 			end
-			st.walk = st.walk + dt * 18 * st.go
-			local F = CFrame.lookAt(st.pos + UP * 2.4, st.pos + UP * 2.4 + st.face)
-			body.CFrame = F
-			for i = 1, 2 do
-				local s = (i == 1) and -1 or 1
-				local open = 1 - st.pinch
-				horns[i].CFrame = F * CFrame.new(s * 2.3, st.lift * 0.8, -0.6) * CFrame.Angles(0, -s * 0.6, 0)
-				tips[i].CFrame = F * CFrame.new(s * (0.5 + 1.4 * open), st.lift * 2, -2.2)
-				eyes[i].CFrame = F * CFrame.new(s * 0.7, 1.2, -1.2)
+			for i = 1, NB do
+				local b = balls[i]
+				if b.p.Parent then
+					b.p.CFrame = S.face(arc(b.phi, R) - UP * (1 - st.grow) * 4, d) * CFrame.Angles(b.phi, 0, 0)
+				end
 			end
-			for i = 1, 4 do
-				local s = (i <= 2) and -1 or 1
-				local z = (i % 2 == 0) and 0.7 or -0.7
-				local sw = math.sin(st.walk + i * 1.6) * 0.5
-				legs[i].CFrame = F * CFrame.new(s * 1.4, -1.6, z) * CFrame.Angles(sw, 0, s * 0.4)
+			local pos, tilt
+			if st.free then
+				pos = st.free
+				tilt = st.flip
+			else
+				pos = arc(st.phi, R - 1.3)
+				tilt = st.phi
 			end
+			local cf = S.face(pos, d) * CFrame.Angles(tilt, 0, 0)
+			board.CFrame = cf
+			cube.CFrame = cf * CFrame.new(0, 0.6, 0)
 			return u.alive
 		end, L)
-		S.say(body, "CLIC CLAC!", c, 0.6)
-		local from = st.pos
-		local F0 = S.ground(P - d * 3.5)
-		st.go = 1
-		S.anim(0.7, function(a)
-			st.pos = from:Lerp(F0, a)
+		S.anim(0.25, function(a)
+			st.grow = S.ease.back(a)
 		end)
-		local front = P
+		S.say(M + UP * 6, "CHE CURVA!", c, 0.6)
+		local function swing(a0, a1, word)
+			S.say(cube, word, SUGAR, 0.3)
+			S.anim(0.4, function(a)
+				st.phi = a0 + (a1 - a0) * S.ease.inOut(a)
+			end)
+		end
 		S.seq({
 			{ 0.3, function()
-				S.say(body, "DI LATO! DI LATO!", c2, 0.5)
+				swing(-0.6, 0.8, "SU!")
 			end },
 			{ 0.7, function()
-				st.go = 0
-				local f0 = st.face
-				S.anim(0.2, function(a)
-					st.face = f0:Lerp(d, a).Unit
-				end)
-				front = S.ground(F0 + d * 3)
-				S.warn(front, 4, 0.6, fxc)
+				swing(0.8, -1, "GIU'!")
 			end },
-			{ 1.3, function()
-				S.anim(0.12, function(a)
-					st.pinch = a
-				end, function()
-					S.anim(0.2, function(a)
-						st.pinch = 1 - a
-					end)
+			{ 1.1, function()
+				swing(-1, 1.25, "SUUU!")
+				if e and e.alive then
+					P = S.ground(G.pos(e))
+				end
+				S.warn(P, 4, 1, fxc)
+			end },
+			{ 1.5, function()
+				local from = arc(1.25, R - 1.3)
+				st.free = from
+				S.show("label", from + UP * 4, { tx = "OLLIE!", c = c2, size = 1 })
+				S.anim(0.6, function(a)
+					st.free = from:Lerp(P + UP * 0.6, a) + UP * math.sin(a * math.pi) * 6
+					st.flip = 1.25 + a * math.pi * 2
 				end)
+			end },
+			{ 2.1, function()
 				if not u.alive then
 					return
 				end
-				S.show("label", front + UP * 5, { tx = "PIZZICO!", c = c2, size = 1 })
-				S.hit(u, front, 4, 4 * k, { knock = 2, stun = 0.35, fx = item.fx, bag = bag })
-				S.warn(front, 4, 0.55, fxc)
+				S.show("label", P + UP * 6, { tx = "ZUCCHERATO!", c = c2, size = 1.3 })
+				S.show("props", P + UP, { mode = "cube", c = SUGAR, c2 = c2, n = 12, size = 0.4 })
+				S.fx("poof", { c = SUGAR, pos = P + UP * 1.5, r = 4 })
+				S.hit(u, P, 4, 9 * k, { knock = 14, up = 8, stun = 0.4, fx = item.fx, bag = bag })
+				S.warn(P, 5, 0.55, fxc)
 			end },
-			{ 1.85, function()
-				S.anim(0.12, function(a)
-					st.pinch = a
-				end)
+			{ 2.65, function()
+				for i = 1, NB do
+					S.fade(balls[i].p, 0.3)
+				end
+				S.fade(cube, 0.3)
+				S.fade(board, 0.3)
 				if not u.alive then
 					return
 				end
-				S.show("label", front + UP * 5, { tx = "PIZZICO!", c = c2, size = 1.1 })
-				S.hit(u, front, 4, 4 * k, { knock = 2, stun = 0.35, fx = item.fx, bag = bag })
-				S.say(body, "OPLA'!", c, 0.6)
-				S.warn(front, 4.5, 0.6, fxc)
-			end },
-			{ 2.45, function()
-				S.anim(0.25, function(a)
-					st.lift = S.ease.back(a)
-				end)
-				if not u.alive then
-					return
-				end
-				S.show("label", front + UP * 7, { tx = "IN ALTO!", c = c, size = 1.2 })
-				S.hit(u, front, 4.5, 7 * k, { knock = 10, up = 34, fx = item.fx, bag = bag })
-			end },
-			{ 2.95, function()
-				S.fx("poof", { c = c2, pos = st.pos + UP * 2, r = 3 })
-				S.show("props", st.pos + UP * 2, { c = c, c2 = c2, n = 12, mode = "cube", size = 0.35 })
-				S.say(st.pos + UP * 4, "BRICIOLE!", c2, 0.6)
-				local all = { body, horns[1], horns[2], tips[1], tips[2], eyes[1], eyes[2], legs[1], legs[2], legs[3], legs[4] }
-				for i = 1, #all do
-					S.fade(all[i], 0.3)
+				S.show("smoke", P + UP, { c = SUGAR, n = 5 })
+				local _, list = S.hit(u, P, 5, 3 * k, { knock = 4, fx = item.fx, bag = bag })
+				for i = 1, #(list or {}) do
+					S.status(list[i].u, "slow", 1.5, 1, u)
 				end
 			end },
 		})
@@ -138,7 +134,7 @@ return function(G, S)
 			end
 			-- breve attesa: il tempo di trovare il nemico davanti
 			G.after(0.2, function()
-				crab(ps, item)
+				ramp(ps, item)
 			end, "cornetto")
 		end,
 	}

@@ -144,7 +144,7 @@ return function(G, S)
 						local off = Vector3.new(math.random() - 0.5, 0, math.random() - 0.5) * 1.6
 						clod(st.pup + UP * 0.6 + d * 0.9, T + off + UP * 0.5, 0.8, 0.35, function()
 							if u.alive then
-								S.hit(u, T, 3, 1.5 * k, { knock = 3, slow = 1, fx = item.fx, bag = bag })
+								S.hit(u, T, 3.5, 1.5 * k, { knock = 3, slow = 1, fx = item.fx, bag = bag })
 							end
 						end)
 					end, "difesa zolla")

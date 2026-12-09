@@ -81,19 +81,19 @@ return function(G, S)
 				end
 				trip(u, ps, item, st, 1)
 			end },
-			{ 0.55, function()
+			{ 0.5, function()
 				souvenir(u, item, st, goods[1])
 			end },
-			{ 1.25, function()
+			{ 0.95, function()
 				trip(u, ps, item, st, 2)
 			end },
-			{ 1.6, function()
+			{ 1.25, function()
 				souvenir(u, item, st, goods[2])
 			end },
-			{ 2.3, function()
+			{ 1.7, function()
 				trip(u, ps, item, st, 3)
 			end },
-			{ 2.65, function()
+			{ 2.0, function()
 				souvenir(u, item, st, goods[3])
 			end },
 		})

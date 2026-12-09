@@ -29,7 +29,7 @@ return function(G, S)
 			kids[i] = S.part({ shape = "Ball", size = Vector3.new(0.8, 0.8, 0.8), color = (i % 2 == 0) and cL or cG, neon = true, transp = 1, life = L })
 		end
 		-- gone: quante stelline hanno lasciato la testa; split: 0 una, 1 tre, 2 nove; top: dove galleggiano
-		local st = { gone = 0, split = 0, top = nil, fall = 0, P = nil }
+		local st = { gone = 0, split = 0, top = nil, fall = 0, P = nil, e = nil, locked = false }
 		S.loop(function(dt, t)
 			if not kids[1].Parent then
 				return false
@@ -40,6 +40,11 @@ return function(G, S)
 					local a = t * 4 + i * 2.1
 					small[i].CFrame = CFrame.new(head + Vector3.new(math.cos(a) * 2.2, 0.3 * math.sin(t * 3 + i), math.sin(a) * 2.2))
 				end
+			end
+			-- la nuvola di stelline segue il nemico finche' non compare il cerchio
+			if st.e and st.e.alive and not st.locked and st.P then
+				st.P = S.ground(G.pos(st.e))
+				st.top = st.P + UP * 8
 			end
 			if st.split > 0 and st.top then
 				for i = 1, 9 do
@@ -83,6 +88,7 @@ return function(G, S)
 				st.gone = 3
 				S.say(u.model, "TRE: ALTRI CENTO DESIDERI!", cL, 0.9)
 				local e = S.enemy(u, 55)
+				st.e = e
 				st.P = S.ground(e and G.pos(e) or (G.pos(u) + S.dir(u, ps.aim) * 16))
 				st.top = st.P + UP * 8
 				S.fly(small[3], S.cf(small[3]).Position, st.top, 0.35, 3)
@@ -99,7 +105,6 @@ return function(G, S)
 					end
 				end
 				S.show("label", st.top + UP * 2, { tx = "PLIN!", c = cG, size = 0.9 })
-				S.warn(st.P, 3.8, 0.95, c)
 			end },
 			{ 1.35, function()
 				if not st.P then
@@ -109,6 +114,8 @@ return function(G, S)
 				for i = 1, 9 do
 					kids[i].Transparency = 0
 				end
+				st.locked = true
+				S.warn(st.P, 4, 0.65, c)
 				S.show("label", st.top + UP * 2.5, { tx = "PLIN PLIN PLIN!", c = cL, size = 1 })
 				S.show("sparkle", st.top, { c = cL, n = 8 })
 			end },
@@ -128,7 +135,7 @@ return function(G, S)
 				S.show("label", st.P + UP * 6, { tx = "PIOGGIA DI DESIDERI!", c = cG, size = 1.3 })
 				S.show("sparkle", st.P + UP * 2, { c = cL, n = 14 })
 				S.shake(st.P, 0.5)
-				S.hit(u, st.P, 3.8, 9 * k, { knock = 10, up = 16, fx = item.fx, bag = bag })
+				S.hit(u, st.P, 4, 9 * k, { knock = 10, up = 16, fx = item.fx, bag = bag })
 				for i = 1, 9 do
 					S.fade(kids[i], 0.3)
 				end

@@ -30,7 +30,7 @@ return function(G, S)
 			d = S.dir(u)
 		end
 		local B = P + d * 8
-		local reach = (B - P).Magnitude + 3
+		local reach = (B - P).Magnitude + 4
 		-- il cielo dietro: due fasce (rosa in basso, viola in alto)
 		local sky1 = S.part({ size = Vector3.new(28, 6, 0.2), color = PINK, transp = 0.55, life = 2.7, cf = S.face(B + d * 3 + UP * 3, -d) })
 		local sky2 = S.part({ size = Vector3.new(28, 7, 0.2), color = violet, transp = 0.55, life = 2.7, cf = S.face(B + d * 3 + UP * 9.5, -d) })
@@ -56,7 +56,7 @@ return function(G, S)
 		S.anim(0.9, function(a)
 			st.y = 18 + (R - 18) * S.ease.inOut(a)
 		end)
-		S.warn(P, 3.5, 1, violet)
+		S.warn(P, 4, 1, violet)
 		S.seq({
 			-- tocca l'orizzonte e si spalma fino al nemico
 			{ 0.95, function()
@@ -73,9 +73,9 @@ return function(G, S)
 				if not u.alive then
 					return
 				end
-				S.hit(u, P, 3.5, 5 * k, { knock = 10, slow = 1.8, fx = item.fx, bag = bag })
+				S.hit(u, P, 4, 5 * k, { knock = 10, slow = 1.8, fx = item.fx, bag = bag })
 				S.say(P + UP * 5, "SPALMATO!", cS, 0.6)
-				S.warn(P, 4, 0.75, cG)
+				S.warn(P, 4.5, 0.75, cG)
 			end },
 			-- affonda: BLUB... e l'ultimo bagliore verde
 			{ 1.5, function()
@@ -93,7 +93,7 @@ return function(G, S)
 				S.flash(B + UP, cG, 6)
 				S.show("ring", B + UP * 0.5, { r = reach + 2, c = cG })
 				S.show("label", P + UP * 7, { tx = "RAGGIO VERDE!", c = cG, size = 1.3 })
-				S.hit(u, P, 4, 6 * k, { knock = 22, up = 6, stun = 0.4, fx = item.fx, bag = bag })
+				S.hit(u, P, 4.5, 6 * k, { knock = 22, up = 6, stun = 0.4, fx = item.fx, bag = bag })
 				S.show("sparkle", P + UP * 8, { c = Color3.fromRGB(255, 250, 200), c2 = violet, n = 8 })
 				S.fade(blob, 0.3)
 				S.fade(sky1, 0.6)
@@ -108,8 +108,8 @@ return function(G, S)
 			if w then
 				return
 			end
-			-- il teletrasporto deve prima finire: il nemico si sceglie dopo un attimo
-			G.after(0.3, function()
+			-- il teletrasporto deve prima finire: il nemico si sceglie dopo mezzo secondo
+			G.after(0.5, function()
 				sera(ps, item)
 			end, "tramonto")
 		end,
