@@ -48,7 +48,7 @@ return function(G, S)
 					local sgn = (i == 1) and 1 or -1
 					local home = P + side * 6 * sgn
 					sts[i] = {
-						home = home, pos = home, y = -4, lean = 0, arm = 0.4, sgn = sgn,
+						home = home, pos = home, y = -4, lean = 0, ang = 0.4, sgn = sgn,
 						plinth = S.part({ size = Vector3.new(2.4, 2, 2.4), color = STONE, mat = "Marble", life = L }),
 						body = S.part({ size = Vector3.new(1.5, 2.6, 1), color = MARBLE, mat = "Marble", life = L }),
 						head = S.part({ shape = "Ball", size = Vector3.new(1.2, 1.2, 1.2), color = MARBLE, mat = "Marble", life = L }),
@@ -70,7 +70,7 @@ return function(G, S)
 						local f = S.face(s.pos + UP * (s.y + 1.3), -side * s.sgn) * CFrame.Angles(0, 0, s.lean)
 						s.body.CFrame = f
 						s.head.CFrame = f * CFrame.new(0, 1.9, 0)
-						s.arm.CFrame = f * CFrame.new(0.95 * s.sgn, 0.6, 0) * CFrame.Angles(0, 0, s.arm * s.sgn) * CFrame.new(0, 0.7, 0)
+						s.arm.CFrame = f * CFrame.new(0.95 * s.sgn, 0.6, 0) * CFrame.Angles(0, 0, s.ang * s.sgn) * CFrame.new(0, 0.7, 0)
 					end
 					return S.alive(rec)
 				end, L)
@@ -117,7 +117,7 @@ return function(G, S)
 						S.say(Gd + UP * 5, "EH?!", cG, 0.4)
 						for i = 1, 2 do
 							sts[i].lean = 0.35 * sts[i].sgn
-							sts[i].arm = 2.6
+							sts[i].ang = 2.6
 						end
 						S.show("label", P + UP * 6, { tx = "...", c = MARBLE, size = 1 })
 					end },
@@ -125,7 +125,7 @@ return function(G, S)
 						turn(math.pi)
 						for i = 1, 2 do
 							sts[i].lean = 0
-							sts[i].arm = 0.4
+							sts[i].ang = 0.4
 						end
 						hop(function(s)
 							return P + side * 0.8 * s.sgn
