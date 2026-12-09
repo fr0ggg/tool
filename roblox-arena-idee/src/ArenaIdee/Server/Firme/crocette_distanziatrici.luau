@@ -1,8 +1,8 @@
 -- CROCETTE DISTANZIATRICI (stella Q, trap): le crocette sparse a terra restano. In piu' attorno al nemico
 -- quattro crocette saltano ai quattro angoli, "PIC! PIC! PIC! PIC!": "TUTTO IN SQUADRA!". Poi davanti a lui
 -- spunta una CROCETTA GIGANTE che si mette a girare come un tornello: "AVANTI UN ALTRO!", e a ogni giro un
--- braccio gli passa addosso (il cerchio e' l'avviso). Alla fine la crocetta fa un balzo, "TOING!", e gli
--- ricade sopra piatta come un timbro: "PLIC!". La distanza giusta, al millimetro.
+-- braccio gli passa addosso (il cerchio e' l'avviso). Alla fine, "ORA LE PIASTRELLE!": quattro piastrelle
+-- giganti spuntano in piedi attorno a lui e si chiudono di colpo, "CLAC!": "PIASTRELLATO! FUGHE PERFETTE!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WHITE = Color3.fromRGB(240, 240, 240)
@@ -49,6 +49,23 @@ return function(G, S)
 				local arm1 = S.part({ size = Vector3.new(10, 1.2, 1.5), color = cW, life = L })
 				local arm2 = S.part({ size = Vector3.new(1.5, 1.2, 10), color = cW, life = L })
 				local hub = S.part({ shape = "Cylinder", size = Vector3.new(1.4, 2, 2), color = c, neon = true, life = L })
+				-- quattro piastrelle in piedi attorno al nemico, che poi si chiudono su di lui
+				local dirs4 = { d, -d, side, -side }
+				local tiles = {}
+				for i = 1, 4 do
+					tiles[i] = { p = S.part({ size = Vector3.new(3.4, 3.4, 0.4), color = (i % 2 == 0) and cW or c, mat = "Marble", life = L, transp = 1 }), r = 6, y = -2, dir = dirs4[i] }
+				end
+				S.loop(function()
+					if not tiles[1].p.Parent then
+						return false
+					end
+					for i = 1, 4 do
+						local tl = tiles[i]
+						local q = P + tl.dir * tl.r + UP * (1.7 + tl.y)
+						tl.p.CFrame = CFrame.lookAt(q, P + UP * (1.7 + tl.y))
+					end
+					return S.alive(rec)
+				end, L)
 				local pAng = math.atan2(d.X, d.Z) -- angolo (attorno a Y) che punta verso il nemico
 				local st = { pos = C - UP * 2, rot = 0, vel = 0, flat = 0, hitT = 0, armed = false }
 				S.loop(function(dt, t)
@@ -108,27 +125,40 @@ return function(G, S)
 					{ 2.25, function()
 						st.vel = 0
 						st.armed = false
-						S.say(hub, "TOING!", c, 0.5)
-						S.warn(P, 4.5, 0.75, c)
-						local from = st.pos
-						S.anim(0.7, function(a)
-							st.pos = from:Lerp(P - UP * 0.7, a) + UP * (8 * 4 * a * (1 - a))
-							st.rot = st.rot + 0.15
-						end)
+						S.say(hub, "ORA LE PIASTRELLE!", c, 0.6)
+						S.warn(P, 3, 0.75, c)
+						for i = 1, 4 do
+							local tl = tiles[i]
+							tl.p.Transparency = 0
+							S.anim(0.25, function(a)
+								tl.y = -2 + 2 * S.ease.back(a)
+							end)
+						end
 					end },
-					{ 2.95, function()
+					{ 2.6, function()
+						for i = 1, 4 do
+							local tl = tiles[i]
+							S.anim(0.4, function(a)
+								tl.r = 6 - 4.6 * a * a
+							end)
+						end
+					end },
+					{ 3.0, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.show("label", P + UP * 6, { tx = "PLIC!", c = cW, size = 1.3 })
-						S.show("props", P + UP, { mode = "cube", c = cG, n = 8, size = 0.4 })
-						S.fx("thud", { pos = P, r = 4 })
-						S.hit(u, P, 4.5, 7 * k, { knock = 12, stun = 0.8, fx = item.fx, bag = rec })
-						S.say(P + UP * 8, "AL MILLIMETRO!", c, 0.6)
+						S.show("label", P + UP * 6, { tx = "CLAC!", c = cW, size = 1.3 })
+						S.show("props", P + UP * 2, { mode = "cube", c = cG, n = 8, size = 0.4 })
+						S.shake(P, 0.4)
+						S.hit(u, P, 3, 7 * k, { knock = 6, stun = 0.8, fx = item.fx, bag = rec })
+						S.say(P + UP * 8, "PIASTRELLATO! FUGHE PERFETTE!", c, 0.7)
 					end },
 					{ 3.5, function()
 						for _, p in ipairs({ arm1, arm2, hub }) do
 							S.fade(p, 0.4)
+						end
+						for i = 1, 4 do
+							S.fade(tiles[i].p, 0.4)
 						end
 						for i = 1, 4 do
 							S.fade(small[i][1], 0.4)

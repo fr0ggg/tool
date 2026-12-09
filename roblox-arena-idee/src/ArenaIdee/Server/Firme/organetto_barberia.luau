@@ -1,14 +1,16 @@
 -- ORGANETTO DI BARBERIA (stella M, summon): la scimmietta salta sul nemico e lo tiene come sempre. In piu'
--- accanto a te spunta l'organetto sul carretto: la manovella gira da sola, "UMPA-PA! UMPA-PA!", e sopra il
--- nemico compare un grande CAPPELLO A CILINDRO rovesciato: "UNA CARAMELLA?". Dall'organetto volano dentro
--- tre caramelle incartate, "PLOP! PLOP! PLOP!", e il cappello si fa sempre piu' pesante (cerchio d'avviso).
--- Poi fa una capriola e gli cala in testa: "TUMP!", buio e stordito; si rialza tra le caramelle: "GRAZIE!".
+-- accanto a te spunta l'organetto sul carretto: giri la manovella e dalla fessura esce il lungo CARTONE
+-- FORATO della musica, "TRRRRR...", che si srotola per terra fino al nemico (il cerchio e' l'avviso). I buchi
+-- si accendono uno dopo l'altro e da ognuno salta fuori una nota che corre saltellando sul cartone: "PA! PA!
+-- PA!". In fondo le note si uniscono in una NOTA gigante che gli rimbalza addosso: "ACCORDO FINALE!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WOOD = Color3.fromRGB(150, 90, 50)
 	local GOLD = Color3.fromRGB(245, 200, 60)
-	local HAT = Color3.fromRGB(35, 30, 40)
-	local SWEETS = { Color3.fromRGB(255, 120, 180), Color3.fromRGB(120, 210, 255), Color3.fromRGB(150, 230, 110) }
+	local PAPER = Color3.fromRGB(240, 225, 185)
+	local HOLE = Color3.fromRGB(45, 35, 30)
+	local NOTES = { Color3.fromRGB(255, 120, 180), Color3.fromRGB(120, 210, 255), Color3.fromRGB(150, 230, 110) }
+	local NS = 7
 
 	return {
 		onSpawn = function(rec)
@@ -33,96 +35,111 @@ return function(G, S)
 				end
 				local side = Vector3.new(-d.Z, 0, d.X)
 				local O = A + side * 3 + d * 1
-				local T = 3.6
+				local T = 3.4
 				local ob = CFrame.lookAt(O + UP * 1.8, O + UP * 1.8 + d)
 				local box = S.part({ size = Vector3.new(2.4, 2, 1.6), color = cR, cf = ob, life = T })
-				local panel = S.part({ size = Vector3.new(1.8, 1.2, 0.1), color = GOLD, cf = ob * CFrame.new(0, 0.1, -0.82), life = T })
-				local wheel = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 1.6, 1.6), color = WOOD, cf = ob * CFrame.new(1.3, -1.1, 0), life = T })
+				S.part({ size = Vector3.new(1.8, 1.2, 0.1), color = GOLD, cf = ob * CFrame.new(0, 0.1, -0.82), life = T })
+				S.part({ shape = "Cylinder", size = Vector3.new(0.3, 1.6, 1.6), color = WOOD, cf = ob * CFrame.new(1.3, -1.1, 0), life = T })
 				local crank = S.part({ size = Vector3.new(0.2, 1, 0.2), color = GOLD, mat = "Metal", life = T })
-				local pipes = {}
-				for i = 1, 3 do
-					pipes[i] = S.part({ shape = "Cylinder", size = Vector3.new(0.8 + i * 0.3, 0.35, 0.35), color = GOLD, mat = "Metal", life = T })
+				-- il cartone forato: segmenti e buchi che compaiono man mano
+				local S0 = O + d * 1.2
+				local len = math.max(6, (Vector3.new(P.X - S0.X, 0, P.Z - S0.Z)).Magnitude + 1.5)
+				local seg = len / NS
+				local segs, holes = {}, {}
+				for i = 1, NS do
+					local m = S.ground(S0 + d * (seg * (i - 0.5))) + UP * 0.06
+					segs[i] = S.part({ size = Vector3.new(2.4, 0.08, seg + 0.05), color = PAPER, cf = S.face(m, d), transp = 1, life = T })
+					holes[i] = S.part({ size = Vector3.new(0.5, 0.1, 0.35), color = HOLE, cf = S.face(m + side * (((i * 3) % 5) - 2) * 0.4 + UP * 0.02, d), transp = 1, life = T })
 				end
-				local crown = S.part({ shape = "Cylinder", size = Vector3.new(3, 3, 3), color = HAT, life = T })
-				local brim = S.part({ shape = "Cylinder", size = Vector3.new(0.25, 4.8, 4.8), color = HAT, life = T })
-				local band = S.part({ shape = "Cylinder", size = Vector3.new(0.6, 3.1, 3.1), color = cR, life = T })
-				local st = { y = 9.5, flip = math.pi, swing = 0, toot = 0 }
+				local function holePos(i)
+					return holes[i].Position
+				end
 				S.loop(function(dt, t)
-					if not crown.Parent then
+					if not box.Parent then
 						return false
 					end
-					crank.CFrame = ob * CFrame.new(-1.3, 0.2, 0) * CFrame.Angles(t * 8, 0, 0) * CFrame.new(0, 0.4, 0)
-					for i = 1, 3 do
-						local h = 0.8 + i * 0.3 + math.max(0, math.sin(t * 10 + i * 2)) * 0.3 * st.toot
-						pipes[i].CFrame = ob * CFrame.new((i - 2) * 0.6, 1 + h / 2, 0.2) * CFrame.Angles(0, 0, math.pi / 2)
-						pipes[i].Size = Vector3.new(h, 0.35, 0.35)
-					end
-					local hf = CFrame.new(P + UP * st.y) * CFrame.Angles(st.flip + math.sin(t * 5) * 0.12 * st.swing, 0, 0)
-					brim.CFrame = hf * CFrame.Angles(0, 0, math.pi / 2)
-					crown.CFrame = hf * CFrame.new(0, 1.6, 0) * CFrame.Angles(0, 0, math.pi / 2)
-					band.CFrame = hf * CFrame.new(0, 0.5, 0) * CFrame.Angles(0, 0, math.pi / 2)
+					crank.CFrame = ob * CFrame.new(-1.3, 0.2, 0) * CFrame.Angles(t * 9, 0, 0) * CFrame.new(0, 0.4, 0)
 					return t < T
 				end, T)
 				S.fx("spawn", { c = GOLD, pos = O, r = 2.5 })
-				st.toot = 1
-				st.swing = 1
-				S.say(box, "UMPA-PA! UMPA-PA!", GOLD, 0.9)
-				S.show("glyphs", O + UP * 3.5, { tx = "♪♫", c = GOLD, c2 = cR, n = 5, mode = "rise" })
-				G.after(0.25, function()
-					S.say(P + UP * 11, "UNA CARAMELLA?", GOLD, 0.8)
-				end, "organetto caramella")
-				for i = 1, 3 do
-					G.after(0.3 + i * 0.25, function()
-						if not crown.Parent then
+				S.say(box, "UMPA-PA! UMPA-PA!", GOLD, 0.8)
+				S.show("label", O + d * 3 + UP * 3, { tx = "TRRRRR...", c = PAPER, size = 0.8 })
+				S.anim(0.6, function(a)
+					local n = math.floor(a * NS + 0.999)
+					for i = 1, n do
+						segs[i].Transparency = 0
+						holes[i].Transparency = 0
+					end
+				end)
+				S.warn(P, 3.6, 0.9, c)
+				-- tre note saltano fuori dai buchi e corrono saltellando sul cartone
+				for j = 1, 3 do
+					G.after(0.55 + (j - 1) * 0.2, function()
+						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						local sw = S.part({ shape = "Ball", size = Vector3.new(0.9, 0.7, 0.7), color = SWEETS[i], life = 0.6 })
-						S.fly(sw, O + UP * 3.5, P + UP * (st.y - 1), 0.35, 5, function()
-							S.remove(sw)
-							S.show("label", P + UP * (st.y + 1), { tx = "PLOP!", c = SWEETS[i], size = 0.7 })
-							st.y = st.y - 0.7
-						end, 2)
-					end, "organetto dolcetto")
-				end
-				S.seq({
-					{ 0.9, function()
-						S.warn(P, 3.8, 0.95, c)
-					end },
-					{ 1.4, function()
-						st.swing = 0
-						local y0 = st.y
-						S.anim(0.4, function(a)
-							st.flip = math.pi * (1 - a)
-							st.y = y0 - (y0 - 0.1) * a * a
+						local h = holes[j * 2 - 1]
+						if h.Parent then
+							h.Color = NOTES[j]
+							h.Material = Enum.Material.Neon
+						end
+						local from = holePos(j * 2 - 1)
+						local note = S.part({ shape = "Ball", size = Vector3.new(0.9, 0.9, 0.9), color = NOTES[j], neon = true, life = 2.4 })
+						S.anim(0.6, function(a)
+							if note.Parent then
+								note.CFrame = CFrame.new(from:Lerp(P, a) + UP * (0.5 + math.abs(math.sin(a * math.pi * 3)) * 1.8))
+							end
 						end, function()
-							st.flip = 0
-							st.y = 0.1
 							if not (S.alive(rec) and u.alive) then
 								return
 							end
-							S.show("label", P + UP * 6, { tx = "TUMP!", c = c, size = 1.3 })
-							S.fx("thud", { pos = P, r = 3.8 })
-							S.shake(P, 0.6)
-							S.hit(u, P, 3.8, 9 * k, { knock = 6, stun = 0.8, fx = item.fx, bag = rec })
-							S.say(crown, "BUIO!", Color3.fromRGB(240, 240, 240), 0.6)
+							S.show("label", P + UP * (4 + j * 0.7), { tx = "PA!", c = NOTES[j], size = 0.7 })
+							S.hit(u, P, 3.6, 2 * k, { knock = 2, fx = item.fx, bag = rec })
+							S.fly(note, note.Position, P + UP * 6, 0.3, 1, function()
+								S.remove(note)
+							end)
 						end)
+					end, "organetto nota")
+				end
+				local big, stem
+				S.seq({
+					{ 1.65, function()
+						if not S.alive(rec) then
+							return
+						end
+						big = S.part({ shape = "Ball", size = Vector3.new(3, 2.4, 2.4), color = GOLD, neon = true, life = 1.6, cf = CFrame.new(P + UP * 8) })
+						stem = S.part({ size = Vector3.new(0.4, 4, 0.4), color = GOLD, life = 1.6, cf = CFrame.new(P + UP * 8 + side * 1.3 + UP * 2) })
+						S.say(big, "TUTTI INSIEME...", GOLD, 0.6)
+						S.warn(P, 4.2, 0.7, c)
 					end },
-					{ 2.55, function()
-						S.anim(0.35, function(a)
-							st.y = 0.1 + 5 * S.ease.out(a)
-							st.flip = -0.5 * a
+					{ 2.35, function()
+						if not (big and S.alive(rec) and u.alive) then
+							return
+						end
+						S.anim(0.15, function(a)
+							if big.Parent then
+								big.CFrame = CFrame.new(P + UP * (8 - 6.8 * a))
+								stem.CFrame = CFrame.new(P + UP * (8 - 6.8 * a) + side * 1.3 + UP * 2)
+							end
+						end, function()
+							S.show("label", P + UP * 7, { tx = "ACCORDO FINALE!", c = GOLD, size = 1.2 })
+							S.show("glyphs", P + UP * 3, { tx = "♪♫", c = NOTES[1], c2 = NOTES[2], n = 8, mode = "rise" })
+							S.fx("pulse", { c = c, pos = P, r = 4.2 })
+							S.hit(u, P, 4.2, 8 * k, { knock = 14, up = 10, stun = 0.5, fx = item.fx, bag = rec })
+							S.fly(big, big.Position, P + UP * 10, 0.5, 0, function()
+								S.fade(big, 0.3)
+							end)
+							S.fade(stem, 0.4)
 						end)
-						S.show("props", P + UP * 1.5, { mode = "ball", c = SWEETS[1], n = 8, size = 0.5 })
-						S.show("confetti", P + UP * 2, { c = SWEETS[2], c2 = SWEETS[3], n = 12 })
-						S.say(box, "GRAZIE!", GOLD, 0.7)
-						st.toot = 0
-						if rec.units and rec.units[1] and rec.units[1].model then
-							S.say(rec.units[1].model, "APPLAUSI!", cR, 0.6)
+						local m = rec.units and rec.units[1] and rec.units[1].model
+						if m then
+							S.say(m, "APPLAUSI!", cR, 0.6)
 						end
 					end },
-					{ 3.05, function()
-						for _, p in ipairs({ box, panel, wheel, crank, pipes[1], pipes[2], pipes[3], crown, brim, band }) do
-							S.fade(p, 0.4)
+					{ 2.9, function()
+						for i = 1, NS do
+							S.fade(segs[i], 0.4)
+							S.fade(holes[i], 0.4)
 						end
 					end },
 				})

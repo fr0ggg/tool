@@ -1,19 +1,19 @@
--- VOCIONE (stella O, strike): il rimbombo che spazza via chi hai davanti resta. In piu' dal cielo cade un
--- barattolo di latta che si infila in testa al nemico come un elmetto, "TONK!", legato con un filo teso al
--- barattolo che tieni tu: il TELEFONO DI LATTA! Ti schiarisci la voce, "ehm ehm...", e ci parli dentro col
--- vocione: "PRONTOOOO?". Una palla di suono corre lungo il filo (il cerchio sotto di lui e' l'avviso), il
--- barattolo trema come una sveglia, "DRRRIIIN!", e salta via come un tappo: "BOOOONG!".
+-- VOCIONE (stella O, strike): il rimbombo che spazza via chi hai davanti resta. In piu' la tua voce e'
+-- cosi' grossa che il FUMETTO della frase pesa una tonnellata: la nuvoletta bianca "UOOOH!" si gonfia
+-- davanti alla tua bocca, si affloscia ("...PESA!") e cade ad arco sul nemico (il cerchio avvisa): "TONF!".
+-- Poi si rompe e le sue lettere giganti, U, O, H, rotolano fuori e gli franano attorno: "BADABUM!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
-	local TIN = Color3.fromRGB(190, 195, 205)
-	local DARK = Color3.fromRGB(40, 40, 50)
-	local STRING = Color3.fromRGB(240, 230, 200)
+	local WHITE = Color3.fromRGB(250, 250, 250)
+	local INK = Color3.fromRGB(30, 30, 40)
+	local SIDE = CFrame.Angles(0, math.pi / 2, 0)
+	local LETTERS = { "U", "O", "H" }
 
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
-			rec.life = 4
-			rec.expires = G.now() + 4
+			rec.life = 3.8
+			rec.expires = G.now() + 3.8
 			local u = S.owner(rec)
 			if not (u and u.alive and u.root) then
 				return
@@ -21,109 +21,111 @@ return function(G, S)
 			local item = rec.item
 			S.base(u, item, { pos = spot }, rec.ps)
 			local k = S.mul(item)
-			local cT = item.colors[2] or TIN
-			local cD = item.colors[1] or DARK
+			local cB = item.colors[2] or WHITE
+			local cI = item.colors[1] or INK
 			local c = G.fxColor(item.fx, Color3.fromRGB(255, 220, 90))
 			G.after(0.25, function()
-				if not (S.alive(rec) and u.alive) then
+				if not (S.alive(rec) and u.alive and u.root) then
 					return
 				end
 				local e = S.enemy(u, 50)
-				if not e then
-					return
+				local d = S.dir(u)
+				local P = S.ground(e and G.pos(e) or (G.pos(u) + d * 14))
+				d = G.flatDir(G.pos(u), P)
+				if d.Magnitude < 0.1 then
+					d = S.dir(u)
 				end
-				local P = S.ground(G.pos(e))
-				local L = 3.5
-				local hat = S.part({ shape = "Cylinder", size = Vector3.new(1.8, 2, 2), color = cT, mat = "Metal", life = L })
-				local mine = S.part({ shape = "Cylinder", size = Vector3.new(1, 1, 1), color = cT, mat = "Metal", life = L })
-				local wire = S.part({ size = Vector3.new(0.1, 0.1, 1), color = STRING, mat = "Fabric", life = L })
-				local ball = S.part({ shape = "Ball", size = Vector3.new(1.2, 1.2, 1.2), color = c, neon = true, transp = 1, life = L })
-				-- st.y = altezza del barattolo in testa, st.buzz = quanto trema, st.ball = dove sta la palla di suono (0..1)
-				local st = { y = 16, buzz = 0, ball = -1, on = true, off = false }
-				local head = P + UP * 4
-				S.loop(function(dt, t)
-					if not (st.on and hat.Parent and u.alive and u.root) then
+				local L = 3.4
+				local rim = S.part({ shape = "Cylinder", size = Vector3.new(0.6, 6.6, 6.6), color = cI, life = L })
+				local disc = S.part({ shape = "Cylinder", size = Vector3.new(0.8, 6, 6), color = cB, mat = "SmoothPlastic", life = L })
+				local tail = S.part({ shape = "Wedge", size = Vector3.new(0.7, 2, 1.6), color = cB, life = L })
+				-- st.pos = centro della nuvoletta, st.s = grandezza, st.sag = quanto si affloscia
+				local st = { pos = G.pos(u) + UP * 4 + d * 3, s = 0.1, sag = 0, tilt = 0 }
+				S.loop(function()
+					if not disc.Parent then
 						return false
 					end
-					if not st.off then
-						if e.alive then
-							head = G.pos(e) + UP * 2.6
-						end
-						local j = Vector3.new(math.sin(t * 60) * st.buzz, 0, math.cos(t * 47) * st.buzz)
-						hat.CFrame = CFrame.new(head + UP * st.y + j) * CFrame.Angles(0, 0, math.pi / 2)
-					end
-					local a = u.root.Position + UP * 1.5 + u.root.CFrame.LookVector * 1.2
-					mine.CFrame = CFrame.lookAt(a, head) * CFrame.Angles(0, math.pi / 2, 0)
-					local b = hat.Position
-					local len = (b - a).Magnitude
-					if len > 0.1 then
-						wire.Size = Vector3.new(0.1, 0.1, len)
-						wire.CFrame = CFrame.lookAt((a + b) / 2, b) * CFrame.new(0, -math.sin(t * 3) * 0.1, 0)
-					end
-					if st.ball >= 0 then
-						ball.CFrame = CFrame.new(a:Lerp(b, st.ball))
-					end
+					local F = S.face(st.pos, d) * CFrame.Angles(st.tilt, 0, 0)
+					local s = st.s
+					disc.Size = Vector3.new(0.8, 6 * s, 6 * s * (1 + st.sag * 0.4))
+					rim.Size = Vector3.new(0.6, 6.6 * s, 6.6 * s * (1 + st.sag * 0.4))
+					disc.CFrame = F * SIDE
+					rim.CFrame = F * CFrame.new(0, 0, 0.3) * SIDE
+					tail.CFrame = F * CFrame.new(-1.2 * s, -3.3 * s, 0) * CFrame.Angles(0, math.pi, math.pi)
+					tail.Size = Vector3.new(0.7, 2 * s, 1.6 * s)
 					return S.alive(rec)
 				end, L)
-				S.warn(P, 3.5, 0.6, c)
-				S.anim(0.6, function(a)
-					st.y = 16 * (1 - a * a)
+				S.say(u.model, "ehm ehm...", Color3.new(1, 1, 1), 0.4)
+				S.anim(0.45, function(a)
+					st.s = 0.1 + 0.9 * S.ease.back(a)
 				end)
+				G.after(0.3, function()
+					S.say(disc, "UOOOH!", cI, 0.9)
+				end, "vocione testo")
 				S.seq({
-					{ 0.6, function()
-						if not (S.alive(rec) and u.alive) then
-							return
-						end
-						S.show("label", head + UP * 3, { tx = "TONK!", c = cT, size = 1 })
-						S.hit(u, P, 3.5, 3 * k, { knock = 0, stun = 0.5, fx = item.fx, bag = rec })
-						S.say(u.model, "ehm ehm...", Color3.new(1, 1, 1), 0.5)
-						if e.alive then
-							P = S.ground(G.pos(e))
-						end
-						S.warn(P, 4.5, 1.2, c)
-					end },
-					{ 1.1, function()
-						S.say(u.model, "PRONTOOOO?", cD, 0.8)
-						ball.Transparency = 0.1
-						S.anim(0.5, function(a)
-							st.ball = a
-							ball.Size = Vector3.new(1, 1, 1) * (1.2 + 0.6 * math.sin(a * math.pi * 4))
-						end, function()
-							ball.Transparency = 1
-							st.ball = -1
+					{ 0.55, function()
+						S.say(st.pos + UP * 4, "...PESA!", c, 0.5)
+						local p0 = st.pos
+						S.anim(0.3, function(a)
+							st.sag = a
+							st.pos = p0 - UP * 1.2 * a
 						end)
 					end },
-					{ 1.6, function()
-						st.buzz = 0.35
-						S.show("label", head + UP * 4, { tx = "DRRRIIIN!", c = c, size = 1 })
-						S.show("glyphs", head, { tx = "))", c = c, n = 6, mode = "burst" })
-					end },
-					{ 1.8, function()
+					{ 0.85, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						st.buzz = 0
-						st.off = true
-						S.show("label", P + UP * 9, { tx = "BOOOONG!", c = cD, size = 1.5 })
-						S.show("ring", P + UP * 3, { c = c, r = 8 })
-						S.shake(P, 1.2)
-						local _, list = S.hit(u, P, 4.5, 9 * k, { knock = 14, up = 10, stun = 0.8, fx = item.fx, bag = rec })
-						for i = 1, #list do
-							S.show("glyphs", list[i].u, { tx = "@", c = c, n = 5, mode = "orbit" })
+						if e and e.alive and (S.ground(G.pos(e)) - P).Magnitude < 8 then
+							P = S.ground(G.pos(e))
 						end
-						S.fly(hat, hat.Position, hat.Position + UP * 10 + Vector3.new(4, 0, 2), 0.7, 4, function()
-							S.fade(hat, 0.2)
-						end, 3)
-						S.fade(wire, 0.4)
+						S.warn(P, 4.5, 0.7, c)
+						local from = st.pos
+						S.anim(0.7, function(a)
+							st.pos = from:Lerp(P + UP * 2.6, a * a) + UP * math.sin(a * math.pi) * 5
+							st.tilt = -1.3 * a
+						end)
 					end },
-					{ 2.6, function()
-						S.fade(mine, 0.3)
+					{ 1.55, function()
+						if not (S.alive(rec) and u.alive) then
+							return
+						end
+						S.show("label", P + UP * 7, { tx = "TONF!", c = cI, size = 1.4 })
+						S.shake(P, 1)
+						S.fx("thud", { pos = P, r = 4 })
+						S.hit(u, P, 4.5, 7 * k, { knock = 4, stun = 0.7, fx = item.fx, bag = rec })
+						S.warn(P, 5.5, 0.6, c)
 					end },
-					{ 3.3, function()
-						st.on = false
+					{ 1.75, function()
+						if not S.alive(rec) then
+							return
+						end
+						S.fade(disc, 0.3)
+						S.fade(rim, 0.3)
+						S.fade(tail, 0.3)
+						S.show("glyphs", P + UP * 2, { tx = "!", c = cI, n = 6, mode = "burst" })
+						for i = 1, 3 do
+							local a = (i / 3) * math.pi * 2
+							local to = S.ground(P + Vector3.new(math.cos(a), 0, math.sin(a)) * 3) + UP * 1.2
+							local blk = S.part({ size = Vector3.new(2, 2.4, 0.8), color = cI, life = 1.6, cf = CFrame.new(P + UP * 2) })
+							S.say(blk, LETTERS[i], cB, 1)
+							S.fly(blk, P + UP * 2, to, 0.55, 3, function()
+								S.fade(blk, 0.6)
+							end, 2)
+						end
+					end },
+					{ 2.3, function()
+						if not (S.alive(rec) and u.alive) then
+							return
+						end
+						S.show("label", P + UP * 8, { tx = "BADABUM!", c = c, size = 1.3 })
+						S.show("ring", P + UP, { c = cI, r = 6 })
+						local _, list = S.hit(u, P, 5.5, 8 * k, { knock = 22, up = 8, fx = item.fx, bag = rec })
+						for i = 1, #list do
+							S.status(list[i].u, "confuse", 1.2, 1, u)
+						end
 					end },
 				})
-			end, "vocione")
+			end, "vocione fumetto")
 		end,
 	}
 end

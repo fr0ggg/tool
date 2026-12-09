@@ -1,14 +1,14 @@
--- KUNAI (stella D, arma): i lanci normali restano. Al primo lancio e poi ogni terzo, "TRE KUNAI!": tre
--- coltelli legati a una corda si piantano a triangolo attorno al nemico (il cerchio rosso e' l'avviso)
--- e la corda si stringe come un lazo ("LAZO!"): chi c'e' dentro resta impigliato. Poi tiri la corda,
--- sparisci in uno sbuffo di fumo e ricompari accanto a lui: un ultimo cerchio e ZAN! il fendente.
+-- KUNAI (stella D, arma): i lanci normali restano. Al primo lancio e poi ogni terzo, "TRE KUNAI!": tre kunai
+-- si piantano a triangolo attorno al nemico (il cerchio rosso e' l'avviso). Poi sparisci in uno sbuffo e
+-- salti da un kunai all'altro, "UNO...", e a ogni salto lasci una riga rossa luminosa che gli passa
+-- vicino: tre salti e il triangolo e' chiuso. Le tre righe si accendono insieme e si stringono su di lui:
+-- "TRIANGOLO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local STEEL = Color3.fromRGB(170, 175, 190)
-	local ROPE = Color3.fromRGB(190, 150, 90)
 	local SMOKE = Color3.fromRGB(90, 90, 100)
 
-	local function lasso(ps, item, w)
+	local function triangle(ps, item, w)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return false
@@ -20,9 +20,12 @@ return function(G, S)
 		end
 		local k = S.mul(item)
 		local c = G.fxColor(item.fx, Color3.fromRGB(230, 50, 50))
-		item.ready = math.max(item.ready or 0, G.now() + 2.4)
+		item.ready = math.max(item.ready or 0, G.now() + 2.2)
 		local center = S.ground(G.pos(foe))
 		local dir = G.flatDir(G.pos(u), center)
+		if dir.Magnitude < 0.1 then
+			dir = S.dir(u, ps.aim)
+		end
 		local r0 = 4.5
 		S.say(u.model, "TRE KUNAI!", c, 0.7)
 		S.warn(center, r0, 1.0, c)
@@ -32,71 +35,67 @@ return function(G, S)
 		for i = 1, 3 do
 			local ang = math.atan2(dir.Z, dir.X) + math.pi + (i - 1) * (math.pi * 2 / 3)
 			corners[i] = center + Vector3.new(math.cos(ang), 0, math.sin(ang)) * r0
-			local kn = S.part({ size = Vector3.new(0.25, 0.25, 1.8), color = item.colors[1] or STEEL, mat = "Metal", life = 3 })
+			local kn = S.part({ size = Vector3.new(0.25, 0.25, 1.8), color = item.colors[1] or STEEL, mat = "Metal", life = 2.4 })
 			knives[i] = kn
 			S.fly(kn, from, corners[i] + UP * 0.6, 0.3, 2, nil, 2)
 		end
-		local ropes = {}
-		local function drawRopes(r)
-			for i = 1, 3 do
-				local a = center + (corners[i] - center) * (r / r0) + UP * 0.8
-				local nb = corners[i % 3 + 1]
-				local b = center + (nb - center) * (r / r0) + UP * 0.8
-				if ropes[i] and ropes[i].Parent then
-					ropes[i].Size = Vector3.new(0.18, 0.18, (b - a).Magnitude)
-					ropes[i].CFrame = CFrame.lookAt(a:Lerp(b, 0.5), b)
-				end
+		local trails = {}
+		local seen = {}
+		local function dash(i)
+			if not (u.alive and u.root) then
+				return
+			end
+			local a = (i == 1) and G.pos(u) or corners[i - 1] + UP * 3
+			local b = corners[i] + UP * 3
+			local nxt = corners[i % 3 + 1]
+			S.fx("blink", { c = c, from = a, to = b })
+			S.show("smoke", b - UP * 3, { c = SMOKE, n = 2 })
+			u.root.CFrame = CFrame.lookAt(b, b + G.flatDir(b, nxt))
+			if i > 1 then
+				local p0, p1 = corners[i - 1] + UP * 0.9, corners[i] + UP * 0.9
+				trails[#trails + 1] = S.part({ size = Vector3.new(0.3, 0.3, (p1 - p0).Magnitude), color = c, neon = true, life = 1.4, cf = CFrame.lookAt(p0:Lerp(p1, 0.5), p1) })
+				S.sweep(u, p0, p1, 2.6, 3 * k, { knock = 2, fx = item.fx, bag = w }, seen)
 			end
 		end
 		S.seq({
-			{ 0.32, function()
-				for i = 1, 3 do
-					ropes[i] = S.part({ size = Vector3.new(0.18, 0.18, 1), color = ROPE, life = 2.4 })
-				end
-				drawRopes(r0)
-				-- la corda si stringe
-				S.anim(0.65, function(a)
-					drawRopes(r0 - (r0 - 1.3) * S.ease.inOut(a))
-				end)
+			{ 0.4, function()
+				S.say(u.model, "UNO...", c, 0.3)
+				dash(1)
+			end },
+			{ 0.6, function()
+				dash(2)
+			end },
+			{ 0.8, function()
+				dash(3)
 			end },
 			{ 1.0, function()
+				seen = {}
 				if not (u.alive and u.root) then
 					return
 				end
-				S.show("label", center + UP * 4, { tx = "LAZO!", c = ROPE })
-				local _, list = S.hit(u, center, r0, 5 * k, { knock = 0, slow = 1.5, fx = item.fx, bag = w })
-				for i = 1, #list do
-					S.status(list[i].u, "glue", 0.9, 1, u)
-				end
-			end },
-			-- tiri la corda: sbuffo di fumo e ricompari accanto a lui
-			{ 1.25, function()
-				if not (u.alive and u.root) then
-					return
-				end
-				local p0 = G.pos(u)
-				S.fx("poof", { pos = p0, r = 3, c = SMOKE })
-				S.show("smoke", p0, { c = SMOKE, n = 4 })
-				local dest = center - dir * 3 + UP * 3
-				S.fx("blink", { c = c, from = p0, to = dest })
-				u.root.CFrame = CFrame.lookAt(dest, dest + dir)
-				S.fx("poof", { pos = dest, r = 3, c = SMOKE })
-				S.say(u.model, "TIRA!", c, 0.6)
+				local p0, p1 = corners[3] + UP * 0.9, corners[1] + UP * 0.9
+				trails[#trails + 1] = S.part({ size = Vector3.new(0.3, 0.3, (p1 - p0).Magnitude), color = c, neon = true, life = 1, cf = CFrame.lookAt(p0:Lerp(p1, 0.5), p1) })
+				S.fx("blink", { c = c, from = corners[3] + UP * 3, to = corners[1] + UP * 3 })
+				u.root.CFrame = CFrame.lookAt(corners[1] + UP * 3, center + UP * 3)
+				S.sweep(u, p0, p1, 2.6, 3 * k, { knock = 2, fx = item.fx, bag = w }, seen)
 				S.warn(center, 3.2, 0.55, c)
 			end },
-			{ 1.8, function()
+			{ 1.55, function()
 				for i = 1, 3 do
-					S.remove(ropes[i])
 					if knives[i].Parent then
-						S.fade(knives[i], 0.4)
+						S.fade(knives[i], 0.3)
 					end
+				end
+				for i = 1, #trails do
+					S.fade(trails[i], 0.3)
 				end
 				if not (u.alive and u.root) then
 					return
 				end
-				S.fx("swing", { model = u.model, c = c, arc = 200, reach = 4, n = 1 })
-				S.hit(u, center, 3.2, 9 * k, { knock = 40, fx = item.fx, bag = w })
-				S.show("label", center + UP * 4.5, { tx = "ZAN!", c = c })
+				S.show("label", center + UP * 5, { tx = "TRIANGOLO!", c = c, size = 1.2 })
+				S.show("ring", center + UP, { c = c, r = 3.5 })
+				S.fx("pulse", { c = c, pos = center + UP, r = 3.2 })
+				S.hit(u, center, 3.2, 8 * k, { knock = 30, up = 6, fx = item.fx, bag = w })
 			end },
 		})
 		return true
@@ -108,7 +107,7 @@ return function(G, S)
 			if not w or (w.n or 1) % 3 ~= 1 then
 				return false
 			end
-			return lasso(ps, item, w)
+			return triangle(ps, item, w)
 		end,
 	}
 end

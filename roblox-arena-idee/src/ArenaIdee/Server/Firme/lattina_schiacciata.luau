@@ -1,17 +1,17 @@
 -- LATTINA SCHIACCIATA (stella N, throw): il calcio alla lattina che rotola tra le gambe resta. In piu'
--- parte una LATTINA GIGANTE accartocciata che rimbalza sul terreno come un sasso piatto sull'acqua:
--- "TIN!", "TON!" e ogni rimbalzo e' segnato a terra. All'ultimo salto si incastra in testa al nemico
--- come un cappello, "CAPPELLO DI LATTA!", lui resta fermo... finche' la lattina si gonfia di colpo
--- tornando tonda, "POP!", e lo spara in aria.
+-- arriva una LATTINA GIGANTE tutta accartocciata che striscia verso il nemico come una fisarmonica,
+-- "CRIC... CROC...", schiacciandosi e allungandosi. Arrivata davanti a lui si stufa di prendere calci:
+-- le spunta una gamba, "ORA TOCCA A ME!", carica all'indietro (il cerchio avvisa) e "CALCIONE!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local TIN = Color3.fromRGB(200, 205, 215)
+	local SIDE = CFrame.Angles(0, math.pi / 2, 0)
 
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
-			rec.life = 4
-			rec.expires = G.now() + 4
+			rec.life = 3.8
+			rec.expires = G.now() + 3.8
 			local u = S.owner(rec)
 			if not (u and u.alive) then
 				return
@@ -33,86 +33,92 @@ return function(G, S)
 				if d.Magnitude < 0.1 then
 					d = dir
 				end
-				local L = 3.5
-				-- lattina: corpo accartocciato (schiacciato in altezza) + due bordi d'argento
-				local body = S.part({ shape = "Cylinder", size = Vector3.new(1.6, 3, 3), color = cR, mat = "Metal", life = L })
-				local rimA = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 3.1, 3.1), color = cS, mat = "Metal", life = L })
-				local rimB = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 3.1, 3.1), color = cS, mat = "Metal", life = L })
-				local st = { pos = O + UP * 2, spin = 0, h = 1.6, upright = 0 }
-				S.loop(function(dt)
-					if not body.Parent then
+				local A = O + d * 3
+				local B = P - d * 3.2
+				local L = 3.4
+				-- tre fasce accartocciate + due bordi + la gamba con la scarpa
+				local bands = {}
+				for i = 1, 3 do
+					bands[i] = S.part({ shape = "Cylinder", size = Vector3.new(1, 3, 3), color = (i == 2) and cS or cR, mat = "Metal", life = L })
+				end
+				local rimA = S.part({ shape = "Cylinder", size = Vector3.new(0.25, 3.1, 3.1), color = cS, mat = "Metal", life = L })
+				local rimB = S.part({ shape = "Cylinder", size = Vector3.new(0.25, 3.1, 3.1), color = cS, mat = "Metal", life = L })
+				local leg = S.part({ size = Vector3.new(0.5, 3, 0.5), color = cS, mat = "Metal", transp = 1, life = L })
+				local shoe = S.part({ size = Vector3.new(1, 0.7, 1.7), color = Color3.fromRGB(250, 250, 250), transp = 1, life = L })
+				-- st.f = avanzamento (0..1), st.len = lunghezza della fisarmonica, st.y = altezza, st.leg = angolo della gamba
+				local st = { f = 0, len = 1.6, y = 1.5, leg = 0, legOn = false }
+				S.loop(function()
+					if not bands[1].Parent then
 						return false
 					end
-					st.spin = st.spin + dt * 14 * (1 - st.upright)
-					local cf = CFrame.new(st.pos) * CFrame.Angles(0, 0, math.pi / 2 * st.upright) * CFrame.Angles(st.spin, 0, 0)
-					body.Size = Vector3.new(st.h, 3, 3)
-					body.CFrame = cf
-					rimA.CFrame = cf * CFrame.new(st.h / 2, 0, 0)
-					rimB.CFrame = cf * CFrame.new(-st.h / 2, 0, 0)
+					local F = S.face(A:Lerp(B, st.f) + UP * st.y, d)
+					local w = st.len / 3
+					for i = 1, 3 do
+						bands[i].Size = Vector3.new(w * 0.95, 3 - math.abs(i - 2) * 0.35, 3 - math.abs(i - 2) * 0.35)
+						bands[i].CFrame = F * CFrame.new(0, 0, (i - 2) * w) * SIDE * CFrame.Angles(i * 0.3, 0, 0)
+					end
+					rimA.CFrame = F * CFrame.new(0, 0, st.len / 2) * SIDE
+					rimB.CFrame = F * CFrame.new(0, 0, -st.len / 2) * SIDE
+					if st.legOn then
+						local hip = F * CFrame.new(0, -0.6, 0) * CFrame.Angles(st.leg, 0, 0)
+						leg.CFrame = hip * CFrame.new(0, -1.5, 0)
+						shoe.CFrame = hip * CFrame.new(0, -3, -0.4)
+					end
 					return S.alive(rec)
 				end, L)
-				-- tre rimbalzi: il terzo finisce sul nemico
-				local hops = { { 0.35, "TIN!" }, { 0.7, "TON!" }, { 1, "TUNK!" } }
-				local t0, from = 0, st.pos
-				for i = 1, 3 do
-					local h = hops[i]
-					local to = S.ground(O:Lerp(P, h[1])) + UP * 1.5
-					local a0, start = from, t0
-					S.seq({ { start, function()
-						if not S.alive(rec) then
-							return
-						end
-						S.warn(to, (i == 3) and 3.5 or 2.5, 0.55, c)
-						S.anim(0.55, function(a)
-							st.pos = a0:Lerp(to, a) + UP * math.sin(a * math.pi) * (7 - i * 1.5)
-						end, function()
-							if not (S.alive(rec) and u.alive) then
-								return
-							end
-							S.show("label", to + UP * 4, { tx = h[2], c = cS, size = 0.9 + i * 0.15 })
-							S.fx("thud", { pos = to, r = 2 })
-							if i < 3 then
-								S.hit(u, to, 2.5, 3 * k, { knock = 6, fx = item.fx, bag = rec })
-							end
-						end)
-					end } })
-					from, t0 = to, t0 + 0.55
-				end
+				-- la camminata a fisarmonica: si schiaccia, si allunga, avanza a scatti
+				S.say(A + UP * 4, "CRIC... CROC...", cS, 0.9)
+				S.anim(1.1, function(a)
+					local s = math.sin(a * math.pi * 3)
+					st.len = 1.6 + 2.4 * s * s
+					st.f = a - math.sin(a * math.pi * 6) / (math.pi * 6)
+				end)
 				S.seq({
-					{ 1.7, function()
+					{ 1.1, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						st.upright = 1
-						st.pos = P + UP * 5.5
-						S.show("label", P + UP * 8, { tx = "CAPPELLO DI LATTA!", c = cR, size = 1.1 })
-						S.hit(u, P, 3.5, 5 * k, { knock = 0, stun = 1.1, fx = item.fx, bag = rec })
-						S.warn(P, 4.5, 0.8, c)
-						S.anim(0.8, function(a)
-							st.h = 1.6 + math.sin(a * 40) * 0.15 * a
+						st.legOn = true
+						leg.Transparency = 0
+						shoe.Transparency = 0
+						S.say(bands[2], "ORA TOCCA A ME!", cR, 0.8)
+						S.warn(P, 4, 0.7, c)
+						S.anim(0.6, function(a)
+							st.y = 1.5 + 2 * S.ease.out(a)
+							st.leg = -1.3 * S.ease.out(a)
+							st.len = 1.6 + math.sin(a * 30) * 0.15
 						end)
 					end },
-					{ 2.5, function()
+					{ 1.8, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.anim(0.15, function(a)
-							st.h = 1.6 + 2.6 * S.ease.back(a)
+						S.anim(0.12, function(a)
+							st.leg = -1.3 + 2.9 * a
 						end)
-						S.show("label", P + UP * 9, { tx = "POP!", c = cS, size = 1.5 })
-						S.fx("pop", { c = cR, pos = P + UP * 5, r = 4 })
-						S.hit(u, P, 4.5, 9 * k, { knock = 8, up = 32, fx = item.fx, bag = rec })
-						local p0 = st.pos
-						S.anim(0.7, function(a)
-							st.pos = p0 + UP * 14 * S.ease.out(a) - d * 6 * a
-							st.upright = 1 - a
+						S.show("label", P + UP * 7, { tx = "CALCIONE!", c = cR, size = 1.4 })
+						S.show("glyphs", P + UP * 2, { tx = "*", c = cS, n = 6, mode = "burst" })
+						S.fx("thud", { pos = P, r = 3 })
+						S.hit(u, P, 4, 10 * k, { knock = 34, up = 14, stun = 0.4, fx = item.fx, bag = rec })
+					end },
+					{ 2.3, function()
+						S.say(bands[2], "...E UNO A ZERO!", cS, 0.7)
+						S.anim(0.6, function(a)
+							st.leg = 1.6 * (1 - a)
+							st.y = 3.5 - 2 * a
 						end)
-						S.fade(body, 0.8)
+					end },
+					{ 3, function()
+						for i = 1, 3 do
+							S.fade(bands[i], 0.3)
+						end
 						S.fade(rimA, 0.3)
 						S.fade(rimB, 0.3)
+						S.fade(leg, 0.3)
+						S.fade(shoe, 0.3)
 					end },
 				})
-			end, "lattina calcio")
+			end, "lattina calcione")
 		end,
 	}
 end

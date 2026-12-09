@@ -1,7 +1,8 @@
 -- SILO (stella I, sradica): strappi il silo dal campo, "STRAP!", e lo scagli davanti al nemico, dove si
 -- pianta dritto: "TUNF!". Poi il silo si piega verso di lui come un cannone, "CARICO PIENO!", la cupola
--- salta via come un tappo ("POP!") e ne esce un getto di grano che spazza e rallenta (tre raffiche).
--- Svuotato, "VUOTO!", crolla lungo disteso in avanti con un "BONG!" che fa volare chi e' sotto.
+-- salta via ("POP!") e ne esce un getto di grano che spazza e rallenta (tre raffiche).
+-- Svuotato, "VUOTO!", si raddrizza; la cupola torna indietro e ci bussa sopra: il silo vuoto rimbomba come
+-- un tamburo gigante, "BOOOONG!", e l'onda del rimbombo fa volare chi gli sta intorno.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local GRAIN = Color3.fromRGB(240, 205, 90)
@@ -93,9 +94,7 @@ return function(G, S)
 					end
 					st.capOn = false
 					local v = UP * math.cos(st.tilt) + d * math.sin(st.tilt)
-					S.fly(cap, L + v * H, S.ground(L + d * 16), 0.6, 6, function()
-						S.fade(cap, 0.3)
-					end, 2)
+					S.fly(cap, L + v * H, S.ground(L + d * 12) + UP * Rr, 0.6, 6, nil, 2)
 					S.show("label", L + v * H + UP * 2, { tx = "POP!", c = red, size = 1 })
 				end },
 			})
@@ -111,29 +110,44 @@ return function(G, S)
 					S.cone(u, L, d, 15, 55, 3 * k, { knock = 10, slow = 1, fx = item.fx, bag = rec })
 				end, "silo grano")
 			end
-			-- finale: crolla disteso in avanti
+			-- finale: il silo vuoto rimbomba come un tamburo
 			S.seq({
 				{ 2.45, function()
 					if ok() then
 						S.say(body, "VUOTO!", silver, 0.6)
-						S.warn(L + d * (H / 2), H / 2, 0.65, c)
+						S.warn(L, 8, 0.75, c)
+						S.anim(0.3, function(a)
+							st.tilt = math.rad(60) * (1 - S.ease.inOut(a))
+							put()
+						end)
 					end
 				end },
-				{ 3.1, function()
+				{ 2.75, function()
+					if not ok() or not cap.Parent then
+						return
+					end
+					-- la cupola torna indietro e bussa sul silo
+					S.fly(cap, cap.Position, L + UP * (H * 0.6) + d * Rr * 1.2, 0.45, 5, nil, 2)
+				end },
+				{ 3.2, function()
 					if not ok() then
 						return
 					end
-					S.anim(0.15, function(a)
-						st.tilt = math.rad(60) + math.rad(30) * a
-						st.base = L + UP * (Rr * a)
+					S.show("label", L + UP * (H + 3), { tx = "BOOOONG!", c = silver, size = 1.4 })
+					S.show("ring", L + UP, { c = c, r = 8, n = 3 })
+					S.show("glyphs", L + UP * (H * 0.6), { tx = "ong... ong...", c = silver, n = 2, mode = "rise", dur = 0.8 })
+					S.shake(L, 0.8)
+					S.fx("nova", { c = c, pos = L + UP, r = 8 })
+					S.hit(u, L, 8, 7 * k, { knock = 30, up = 8, stun = 0.5, fx = item.fx, bag = rec })
+					local b0 = st.base
+					S.anim(0.5, function(a)
+						st.base = b0 + d * math.sin(a * 40) * 0.3 * (1 - a)
 						put()
 					end)
-					S.show("label", L + d * (H / 2) + UP * 5, { tx = "BONG!", c = silver, size = 1.3 })
-					S.shake(L + d * (H / 2), 1)
-					S.line(u, L, L + d * H, Rr + 1, 6 * k, { knock = 35, up = 12, fx = item.fx, bag = rec })
 				end },
-				{ 3.5, function()
-					S.fade(body, 0.35)
+				{ 3.55, function()
+					S.fade(body, 0.3)
+					S.fade(cap, 0.3)
 				end },
 			})
 		end,

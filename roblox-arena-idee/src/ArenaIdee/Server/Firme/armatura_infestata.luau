@@ -1,12 +1,11 @@
 -- ARMATURA INFESTATA (stella L, summon): l'armatura vuota che para tutto e picchia forte resta. Ogni tanto
--- si ferma e si batte i guanti di ferro sul petto vuoto come su un tamburo: "DONG!" e "DOONG!", e ogni
--- colpo rimbomba fino al nemico (il cerchio a terra e' l'avviso). Al terzo colpo l'ELMO salta via per la
--- vibrazione, "OPS! LA TESTA!", vola ad arco e cade dritto in testa al nemico: "TOC! ELMO NUOVO!".
--- L'elmo gira su se stesso come un cappello troppo largo e il nemico resta stordito.
+-- si batte i guanti di ferro sul petto vuoto come un tamburo, "DONG!" e "DOONG!", e il rimbombo arriva fino
+-- al nemico (il cerchio a terra e' l'avviso). Poi il GUANTO destro si stacca da solo, "LA MANO! TORNA QUI!",
+-- e corre per terra sulle sue cinque dita come un ragnetto di ferro. Arrivato ai piedi del nemico si alza,
+-- prende la mira col dito... e gli tira una schicchera enorme: "TIC!", che lo spedisce lontano.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local DARK = Color3.fromRGB(20, 20, 25)
-	local SMOKE = Color3.fromRGB(235, 245, 255)
 
 	local function beat(me, t)
 		if me.alive and me.model then
@@ -32,8 +31,7 @@ return function(G, S)
 		local cN = item.colors[3] or Color3.fromRGB(90, 255, 120)
 		local c = G.fxColor(item.fx, cN)
 		local P = S.ground(G.pos(target))
-		local hTop = me.pos + UP * (S.height(me.model) * 0.5 + 0.5)
-		S.hold(me, 3.1)
+		S.hold(me, 3.3)
 		S.say(me.model, "QUI DENTRO NON C'E' NESSUNO!", cN, 0.9)
 		local function dong(t0, word, dmg)
 			G.after(t0 - 0.6, function()
@@ -48,60 +46,94 @@ return function(G, S)
 				end
 				S.show("label", me.pos + UP * 5, { tx = word, c = cI, size = 1 })
 				S.show("ring", P, { c = c, r = 4, n = 2 })
-				S.fx("pulse", { c = c, pos = P, r = 3.5 })
 				S.hit(u, P, 3.5, dmg * k, { knock = 6, fx = item.fx, bag = rec })
 			end, "armatura dong")
 		end
 		dong(0.7, "DONG!", 3)
 		dong(1.3, "DOONG!", 3)
-		local helm = S.part({ shape = "Cylinder", size = Vector3.new(1.8, 1.7, 1.7), color = cI, mat = "Metal", life = 3.4, transp = 1 })
-		local slit = S.part({ size = Vector3.new(0.25, 1.2, 0.2), color = DARK, life = 3.4, transp = 1 })
-		local plume = S.part({ shape = "Ball", size = Vector3.new(0.6, 1.2, 1.6), color = cN, neon = true, life = 3.4, transp = 1 })
-		local hp = { pos = hTop, spin = 0 }
-		local function setHelm()
-			local cf = CFrame.new(hp.pos) * CFrame.Angles(0, hp.spin, 0)
-			helm.CFrame = cf * CFrame.Angles(0, 0, math.pi / 2)
-			slit.CFrame = cf * CFrame.new(0, 0.1, -0.85)
-			plume.CFrame = cf * CFrame.new(0, 1.2, 0)
+		-- il guanto: palmo + quattro dita + pollice
+		local L = 3.4
+		local palm = S.part({ size = Vector3.new(1.6, 0.6, 1.4), color = cI, mat = "Metal", life = L, transp = 1 })
+		local fingers = {}
+		for i = 1, 5 do
+			fingers[i] = S.part({ size = Vector3.new(0.32, 0.32, 1.3), color = (i == 5) and DARK or cI, mat = "Metal", life = L, transp = 1 })
 		end
-		setHelm()
-		G.after(1.4, function()
+		local d = G.flatDir(me.pos, P)
+		if d.Magnitude < 0.1 then
+			d = me.facing or Vector3.new(0, 0, -1)
+		end
+		local st = { pos = me.pos + UP * 1, tilt = 0, flick = 0, walk = 0, on = false }
+		S.loop(function(dt, t)
+			if not palm.Parent then
+				return false
+			end
+			if not st.on then
+				return true
+			end
+			st.walk = st.walk + dt * 18
+			local cf = S.face(st.pos, d) * CFrame.Angles(st.tilt, 0, 0)
+			palm.CFrame = cf * CFrame.new(0, 0.9, 0)
+			for i = 1, 4 do
+				local x = (i - 2.5) * 0.4
+				local lift = math.sin(st.walk + i * 1.6) * 0.5 * (1 - st.tilt)
+				local bend = (i == 2) and -st.flick * 1.8 or 0
+				fingers[i].CFrame = cf * CFrame.new(x, 0.6, -0.6) * CFrame.Angles(-0.9 + lift + bend, 0, 0) * CFrame.new(0, 0, -0.6)
+			end
+			fingers[5].CFrame = cf * CFrame.new(0.95, 0.7, 0) * CFrame.Angles(0, 0.9, 0) * CFrame.new(0, 0, -0.5)
+			return S.alive(rec)
+		end, L)
+		G.after(1.45, function()
 			if not (S.alive(rec) and me.alive and me.model) then
 				return
 			end
-			beat(me, 0.3)
-			S.say(me.model, "OPS! LA TESTA!", cN, 0.9)
 			if target and target.alive then
 				P = S.ground(G.pos(target))
+				d = G.flatDir(me.pos, P)
+				if d.Magnitude < 0.1 then
+					d = me.facing or Vector3.new(0, 0, -1)
+				end
 			end
-			S.show("smoke", hTop, { c = SMOKE, n = 5 })
-			helm.Transparency, slit.Transparency, plume.Transparency = 0, 0, 0
-			S.warn(P, 3, 0.9, c)
-			local from = hTop
-			local to = P + UP * 3.8
-			S.anim(0.9, function(a)
-				hp.pos = from:Lerp(to, a) + UP * (9 * 4 * a * (1 - a))
-				hp.spin = a * math.pi * 4
-				setHelm()
+			S.pose(me.model, "ArmR", CFrame.Angles(math.rad(-20), 0, math.rad(20)), 0.2)
+			S.say(me.model, "LA MANO! TORNA QUI!", cN, 0.9)
+			palm.Transparency = 0
+			for i = 1, 5 do
+				fingers[i].Transparency = 0
+			end
+			st.on = true
+			local A = S.ground(me.pos + d * 1.5)
+			local B = S.ground(P - d * 2.2)
+			S.show("glyphs", A + UP * 2, { tx = "TIC TIC TIC", c = cI, n = 3, mode = "rise", dur = 0.6 })
+			S.anim(0.75, function(a)
+				st.pos = A:Lerp(B, a) + UP * math.abs(math.sin(a * 18)) * 0.2
 			end, function()
-				if not (S.alive(rec) and u.alive) then
+				if not S.alive(rec) then
 					return
 				end
-				S.show("label", P + UP * 7, { tx = "TOC! ELMO NUOVO!", c = cI, size = 1.2 })
-				S.show("glyphs", P + UP * 5, { tx = "***", c = Color3.fromRGB(255, 230, 90), n = 6, mode = "spin", dur = 1.2 })
-				S.hit(u, P, 3, 7 * k, { knock = 4, stun = 1, fx = item.fx, bag = rec })
-				S.anim(0.9, function(a)
-					hp.spin = a * math.pi * 6
-					hp.pos = to + UP * math.abs(math.sin(a * 12)) * 0.3
-					setHelm()
-				end, function()
-					S.fade(helm, 0.3)
-					S.fade(slit, 0.3)
-					S.fade(plume, 0.3)
+				S.warn(P, 3.2, 0.7, c)
+				S.say(palm, "MIRA...", cN, 0.5)
+				S.anim(0.3, function(a)
+					st.tilt = 0.9 * S.ease.out(a)
+					st.flick = a
 				end)
 			end)
-		end, "armatura elmo")
-		G.after(3.1, function()
+		end, "armatura guanto")
+		G.after(2.9, function()
+			if not (S.alive(rec) and u.alive) then
+				return
+			end
+			st.flick = -0.6
+			S.show("label", P + UP * 6, { tx = "TIC!", c = cI, size = 1.4 })
+			S.show("glyphs", P + UP * 4, { tx = "***", c = cN, n = 5, mode = "spin", dur = 0.9 })
+			S.fx("pulse", { c = c, pos = P + UP, r = 3 })
+			S.hit(u, P, 3.2, 9 * k, { knock = 40, up = 8, stun = 0.5, fx = item.fx, bag = rec })
+			G.after(0.25, function()
+				S.fade(palm, 0.3)
+				for i = 1, 5 do
+					S.fade(fingers[i], 0.3)
+				end
+			end, "armatura guanto via")
+		end, "armatura schicchera")
+		G.after(3.3, function()
 			if me.alive and me.model then
 				S.pose(me.model, "ArmL", CFrame.new(), 0.3)
 				S.pose(me.model, "ArmR", CFrame.new(), 0.3)
@@ -115,7 +147,7 @@ return function(G, S)
 			u.special = {
 				every = 8,
 				range = 40,
-				pause = 3.1,
+				pause = 3.3,
 				next = G.now() + 0.4,
 				fn = function(me, t)
 					return play(me, t, rec)

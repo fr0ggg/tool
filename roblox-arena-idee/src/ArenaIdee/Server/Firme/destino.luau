@@ -1,9 +1,8 @@
 -- DESTINO (stella T, buff): il destino e' dalla tua e meta' dei colpi tornano a chi li tira, come sempre. In
--- piu' accanto al nemico spunta un palo con una grande FRECCIA viola e oro con scritto DESTINO. La freccia
--- gira come una trottola, "DI QUA? DI LA'?", poi si ferma puntata su di lui: "TU!". Si stacca dal palo e
--- si stende per terra sotto i suoi piedi come un tappeto a forma di freccia (il cerchio e' l'avviso):
--- "SI PARTE!", e lo fa scivolare via lungo la strada decisa. In punta la freccia si alza come un trampolino,
--- "HOP!", e lo lancia in aria. Il palo, soddisfatto: "ERA DESTINO!".
+-- piu' accanto al nemico spunta un palo da incrocio con una FRECCIA viola e oro che gira come una banderuola,
+-- "DI QUA? DI LA'?", e poi si ferma puntata su di lui: "TU!". Sul palo spuntano altre tre frecce che girano
+-- e si puntano tutte verso di lui: "TUTTE LE STRADE PORTANO A TE!" (il cerchio e' l'avviso). Una dopo l'altra
+-- si staccano e gli volano addosso, "TAC! TAC! TAC!", e l'ultima: "ERA SCRITTO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local VIOLET = Color3.fromRGB(130, 60, 200)
@@ -27,100 +26,116 @@ return function(G, S)
 			d = S.dir(u, ps.aim)
 		end
 		local sd = Vector3.new(-d.Z, 0, d.X)
-		local Q = S.ground(P + sd * 4.5)
-		local T = P + d * 7
-		local L = 3.7
-		local pole = S.part({ shape = "Cylinder", size = Vector3.new(7, 0.6, 0.6), color = WOOD, mat = "Wood", life = L })
-		local board = S.part({ size = Vector3.new(1.8, 0.4, 6), color = cV, mat = "Wood", life = L })
-		local chev = {}
-		for i = 1, 2 do
-			chev[i] = S.part({ size = Vector3.new(0.6, 0.45, 2.8), color = cG, life = L })
+		local Q = S.ground(P + sd * 5)
+		local L = 3.4
+		local pole = S.part({ shape = "Cylinder", size = Vector3.new(9, 0.6, 0.6), color = WOOD, mat = "Wood", life = L })
+		local toP = G.flatDir(Q, P)
+		local aim = math.atan2(toP.Z, toP.X)
+		-- quattro frecce sul palo: la prima subito, le altre spuntano dopo
+		local arrows = {}
+		for i = 1, 4 do
+			local col = (i % 2 == 1) and cV or cG
+			arrows[i] = {
+				board = S.part({ size = Vector3.new(1.4, 0.35, 4), color = col, mat = "Wood", life = L, transp = (i == 1) and 0 or 1 }),
+				tip = S.part({ size = Vector3.new(1.5, 0.35, 1.5), color = (i % 2 == 1) and cG or cV, life = L, transp = (i == 1) and 0 or 1 }),
+				y = 4 + i * 1.1,
+				ang = i * 1.7,
+				spin = (i % 2 == 0) and -16 or 14,
+				fly = nil,
+			}
 		end
-		-- y: palo che sale; ang: direzione della freccia sul palo; lay: quanto e' stesa (0..1); ramp: punta alzata
-		local st = { y = -7, ang = 0, spin = 14, lay = 0, ramp = 0 }
-		local toE = math.atan2(-(-sd).Z, (-sd).X)
+		local st = { y = -9 }
 		S.loop(function(dt, t)
 			if not pole.Parent then
 				return false
 			end
-			st.ang = st.ang + st.spin * dt
-			pole.CFrame = CFrame.new(Q + UP * (st.y + 3.5)) * CFrame.Angles(0, 0, math.pi / 2)
-			-- in piedi sul palo: tavola verticale che punta in orizzontale nella direzione ang
-			local dirA = Vector3.new(math.cos(st.ang), 0, -math.sin(st.ang))
-			local standC = Q + UP * (st.y + 6.2) + dirA * 2.2
-			local stand = CFrame.lookAt(standC, standC + dirA) * CFrame.Angles(0, 0, math.pi / 2)
-			-- stesa per terra sotto il nemico, punta verso d
-			local layC = P + d * 2 + UP * 0.25
-			local flat = CFrame.lookAt(layC, layC + d)
-			local F = stand:Lerp(flat, S.ease.inOut(st.lay))
-			local len = 6 + 4 * st.lay
-			board.Size = Vector3.new(1.8, 0.4, len)
-			board.CFrame = F
-			for i = 1, 2 do
-				local s = (i == 1) and 1 or -1
-				chev[i].CFrame = F * CFrame.new(0, 0, -len / 2) * CFrame.Angles(-st.ramp * 0.9, 0, 0)
-					* CFrame.new(0, st.ramp * 0.3, 0) * CFrame.Angles(0, s * 0.75, 0) * CFrame.new(0, 0.05, 1.1)
+			pole.CFrame = CFrame.new(Q + UP * (st.y + 4.5)) * CFrame.Angles(0, 0, math.pi / 2)
+			for i = 1, 4 do
+				local ar = arrows[i]
+				local cf
+				if ar.fly then
+					cf = CFrame.lookAt(ar.fly, ar.fly + (P + UP * 1.5 - ar.fly).Unit)
+				else
+					ar.ang = ar.ang + ar.spin * dt
+					local da = Vector3.new(math.cos(ar.ang), 0, math.sin(ar.ang))
+					local ctr = Q + UP * (st.y + ar.y) + da * 2
+					cf = CFrame.lookAt(ctr, ctr + da)
+				end
+				ar.board.CFrame = cf
+				ar.tip.CFrame = cf * CFrame.new(0, 0, -2) * CFrame.Angles(0, math.rad(45), 0)
 			end
 			return u.alive
 		end, L)
 		S.anim(0.3, function(a)
-			st.y = -7 * (1 - S.ease.out(a))
+			st.y = -9 * (1 - S.ease.out(a))
 		end)
 		S.say(pole, "DI QUA? DI LA'?", cG, 0.7)
+		local function point(ar, t)
+			ar.spin = 0
+			local a0 = ar.ang % (math.pi * 2)
+			local tgt = aim % (math.pi * 2)
+			if tgt < a0 then
+				tgt = tgt + math.pi * 2
+			end
+			S.anim(t, function(a)
+				ar.ang = a0 + (tgt - a0) * S.ease.out(a)
+			end)
+		end
+		local function shoot(i)
+			local ar = arrows[i]
+			local from = ar.board.Position
+			local to = P + UP * 1.5
+			ar.fly = from
+			S.anim(0.22, function(a)
+				ar.fly = from:Lerp(to, a)
+			end, function()
+				if not u.alive then
+					return
+				end
+				local last = (i == 4)
+				S.show("label", P + UP * (4 + i * 0.6), { tx = last and "ERA SCRITTO!" or "TAC!", c = (i % 2 == 1) and cV or cG, size = last and 1.2 or 0.8 })
+				S.show("sparkle", to, { c = cG, n = 5 })
+				S.hit(u, P, 4, (last and 8 or 4) * k, { knock = last and 26 or 3, up = last and 10 or 0, fx = item.fx, bag = bag })
+				S.fade(ar.board, 0.25)
+				S.fade(ar.tip, 0.25)
+			end)
+		end
 		S.seq({
 			{ 0.7, function()
-				-- si ferma puntata sul nemico
-				st.spin = 0
-				local a0 = st.ang % (math.pi * 2)
-				local tgt = toE % (math.pi * 2)
-				if tgt < a0 then
-					tgt = tgt + math.pi * 2
-				end
-				S.anim(0.25, function(a)
-					st.ang = a0 + (tgt - a0) * S.ease.out(a)
-				end)
+				point(arrows[1], 0.25)
 			end },
 			{ 0.95, function()
-				S.show("label", Q + UP * 9, { tx = "TU!", c = cV, size = 1.3 })
-				S.warn(P, 4, 0.8, c)
+				S.show("label", Q + UP * 10, { tx = "TU!", c = cV, size = 1.3 })
+				for i = 2, 4 do
+					arrows[i].board.Transparency = 0
+					arrows[i].tip.Transparency = 0
+				end
+				S.show("smoke", Q + UP * 6, { c = cV, n = 4 })
+				S.warn(P, 4, 1.75, c)
 			end },
-			{ 1.15, function()
-				S.anim(0.4, function(a)
-					st.lay = a
-				end)
+			{ 1.3, function()
+				for i = 2, 4 do
+					point(arrows[i], 0.2)
+				end
+				S.say(pole, "TUTTE LE STRADE PORTANO A TE!", cG, 1)
 			end },
 			{ 1.75, function()
-				if not u.alive then
-					return
-				end
-				board.Material = Enum.Material.Neon
-				S.show("label", P + UP * 5, { tx = "SI PARTE!", c = cG, size = 1.1 })
-				S.show("smoke", P, { c = cV, n = 5 })
-				-- la spinta parte dalla coda della freccia: scivola verso la punta
-				S.hit(u, P - d * 3, 4.5, 6 * k, { knock = 26, slow = 0.6, fx = item.fx, bag = bag })
-				S.warn(T, 3.5, 0.65, c)
+				shoot(1)
 			end },
-			{ 2.2, function()
-				S.anim(0.18, function(a)
-					st.ramp = S.ease.back(a)
-				end)
+			{ 1.95, function()
+				shoot(2)
 			end },
-			{ 2.4, function()
-				if not u.alive then
-					return
-				end
-				S.show("label", T + UP * 6, { tx = "HOP!", c = cG, size = 1.3 })
-				S.show("sparkle", T + UP * 2, { c = cG, n = 8 })
-				S.hit(u, T, 3.5, 8 * k, { knock = 8, up = 34, fx = item.fx, bag = bag })
+			{ 2.15, function()
+				shoot(3)
 			end },
-			{ 2.75, function()
-				S.say(pole, "ERA DESTINO!", cV, 0.8)
-				board.Material = Enum.Material.Wood
+			{ 2.45, function()
+				shoot(4)
 			end },
-			{ 3.2, function()
-				for _, p in ipairs({ pole, board, chev[1], chev[2] }) do
-					S.fade(p, 0.4)
-				end
+			{ 2.8, function()
+				S.say(pole, "ERA DESTINO!", cV, 0.6)
+			end },
+			{ 3.0, function()
+				S.fade(pole, 0.35)
 			end },
 		})
 	end

@@ -1,16 +1,14 @@
--- CAPPELLINO CON L'ELICA (stella Q, buff): gira l'elica e voli via sopra a tutti, come sempre. In piu' un
--- CAPPELLINO A SPICCHI gigante con l'elica plana sul nemico (il cerchio e' l'avviso) e gli si infila in
--- testa: "TAC!". L'elica parte da sola, "FRRRRR!", gira sempre piu' veloce e se lo porta su in aria che
--- scalcia. Poi tossisce, "PUT... PUT... PUF!", l'elica si stacca e vola via come una trottola, e lui
--- ricade giu' nel secondo cerchio: "TONF!".
+-- CAPPELLINO CON L'ELICA (stella Q, buff): gira l'elica e voli via sopra a tutti, come sempre. In piu' tiri la
+-- CORDICELLA del cappellino: "ZZZIIING!", l'elica si stacca e va a ronzare sopra il nemico. Il vento che soffia
+-- giu' fa girare le foglie attorno a lui e lo schiaccia a terra (il cerchio e' l'avviso). Poi l'elica si piega
+-- di lato e la folata lo spazza via: "FFFUUUM!". Alla fine l'elica torna sul tuo cappellino: "CLIC!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local RED = Color3.fromRGB(220, 50, 50)
 	local YELLOW = Color3.fromRGB(255, 215, 60)
-	local BLUE = Color3.fromRGB(60, 130, 230)
-	local GREEN = Color3.fromRGB(80, 190, 90)
+	local LEAF = { Color3.fromRGB(110, 190, 80), Color3.fromRGB(235, 150, 50), Color3.fromRGB(200, 90, 50) }
 
-	local function copter(ps, item)
+	local function prop(ps, item)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
@@ -25,97 +23,99 @@ return function(G, S)
 		local c2 = item.colors[2] or YELLOW
 		local c = G.fxColor(item.fx, c2)
 		local P = S.ground(G.pos(e))
-		local L = 4
-		local cols = { c1, c2, BLUE, GREEN }
-		local slices = {}
-		for i = 1, 4 do
-			slices[i] = S.part({ shape = "Ball", size = Vector3.new(3.2, 3.2, 3.2), color = cols[i], mat = "Fabric", life = L })
+		local d = G.flatDir(G.pos(u), P)
+		if d.Magnitude < 0.1 then
+			d = S.dir(u)
 		end
-		local visor = S.part({ size = Vector3.new(2.6, 0.2, 1.6), color = c1, life = L })
-		local stick = S.part({ shape = "Cylinder", size = Vector3.new(1.2, 0.3, 0.3), color = Color3.fromRGB(200, 200, 205), mat = "Metal", life = L })
-		local bladeA = S.part({ size = Vector3.new(4.6, 0.12, 0.8), color = c2, life = L })
-		local bladeB = S.part({ size = Vector3.new(4.6, 0.12, 0.8), color = c1, life = L })
-		-- pos: dove sta il cappellino; spin: giri dell'elica; free: elica staccata (vola per conto suo)
-		local st = { pos = G.pos(u) + UP * 8, spin = 0, rate = 4, free = nil, on = false }
+		local L = 3.2
+		local hub = S.part({ shape = "Ball", size = Vector3.new(0.9, 0.9, 0.9), color = c1, life = L })
+		local bA = S.part({ size = Vector3.new(6, 0.15, 1), color = c2, life = L })
+		local bB = S.part({ size = Vector3.new(6, 0.15, 1), color = c1, life = L })
+		local leaves = {}
+		for i = 1, 6 do
+			leaves[i] = S.part({ size = Vector3.new(0.9, 0.1, 0.6), color = LEAF[(i - 1) % 3 + 1], transp = 1, life = L })
+		end
+		-- pos: dove ronza l'elica; tilt: quanto e' piegata di lato; wind: foglie attive; r: raggio delle foglie
+		local st = { pos = G.pos(u) + UP * 3, spin = 0, rate = 10, tilt = 0, wind = false, r = 6, push = 0 }
 		S.loop(function(dt, t)
-			if not visor.Parent then
+			if not hub.Parent then
 				return false
 			end
-			if st.on and e.alive then
-				st.pos = G.pos(e) + UP * 2.6
-			end
 			st.spin = st.spin + st.rate * dt
-			local cf = CFrame.new(st.pos)
-			for i = 1, 4 do
-				local a = (i - 0.5) * math.pi / 2
-				slices[i].CFrame = cf * CFrame.new(math.cos(a) * 0.35, 0, math.sin(a) * 0.35)
+			local tc = CFrame.new(st.pos) * CFrame.fromAxisAngle(Vector3.new(-d.Z, 0, d.X), st.tilt)
+			hub.CFrame = tc
+			bA.CFrame = tc * CFrame.Angles(0, st.spin, 0)
+			bB.CFrame = tc * CFrame.Angles(0, st.spin + math.pi / 2, 0)
+			for i = 1, 6 do
+				if st.wind and leaves[i].Parent then
+					local a = t * 7 + i * math.pi / 3
+					leaves[i].CFrame = CFrame.new(P + d * st.push * (1 + i * 0.4) + Vector3.new(math.cos(a) * st.r, 0.6 + math.sin(t * 9 + i) * 0.4, math.sin(a) * st.r)) * CFrame.Angles(t * 5, a, 0)
+				end
 			end
-			visor.CFrame = cf * CFrame.new(0, -0.9, -1.8)
-			local top = st.free or (st.pos + UP * 2)
-			stick.CFrame = CFrame.new(st.pos + UP * 1.6) * CFrame.Angles(0, 0, math.pi / 2)
-			bladeA.CFrame = CFrame.new(top + UP * 0.4) * CFrame.Angles(0, st.spin, 0)
-			bladeB.CFrame = CFrame.new(top + UP * 0.4) * CFrame.Angles(0, st.spin + math.pi / 2, 0)
 			return u.alive
 		end, L)
+		S.say(u.model, "TIRA LA CORDICELLA!", c2, 0.6)
+		S.show("label", st.pos + UP * 2, { tx = "ZZZIIING!", c = c2, size = 0.9 })
 		local from = st.pos
-		S.anim(0.6, function(a)
-			st.pos = from:Lerp(P + UP * 3.2, S.ease.inOut(a)) + UP * math.sin(a * math.pi) * 4
+		S.anim(0.5, function(a)
+			st.pos = from:Lerp(P + UP * 7, S.ease.out(a)) + UP * math.sin(a * math.pi) * 5
+			st.rate = 10 + 30 * a
 		end)
-		S.warn(P, 3.4, 0.65, c)
 		S.seq({
-			{ 0.65, function()
-				if not (u.alive and e.alive) then
-					return
+			{ 0.5, function()
+				S.warn(P, 4.5, 0.65, c)
+				st.wind = true
+				for i = 1, 6 do
+					leaves[i].Transparency = 0
 				end
-				st.on = true
-				S.show("label", P + UP * 7, { tx = "TAC!", c = c1, size = 1.1 })
-				S.hit(u, P, 3.4, 4 * k, { knock = 0, up = 34, fx = item.fx, bag = bag })
-				S.status(e, "lift", 1.4)
-				S.say(bladeA, "FRRRRR!", c2, 1)
-				S.anim(0.55, function(a)
-					st.rate = 4 + 40 * a
+				S.anim(0.6, function(a)
+					st.r = 6 - 3 * a
+					st.pos = P + UP * (7 - 2 * a)
 				end)
 			end },
-			{ 1.25, function()
-				S.say(bladeA, "PUT... PUT...", Color3.fromRGB(240, 240, 240), 0.6)
-				S.show("smoke", st.pos + UP * 2, { c = Color3.fromRGB(200, 200, 200), n = 4 })
-				S.anim(0.5, function(a)
-					st.rate = 44 * (1 - a) + 6 * math.sin(a * 30)
-				end)
-				S.warn(P, 3.8, 0.9, c)
-			end },
-			{ 1.6, function()
-				S.show("label", st.pos + UP * 4, { tx = "PUF!", c = c2, size = 1 })
-				local f0 = st.pos + UP * 2
-				st.free = f0
-				st.rate = 30
-				S.anim(1, function(a)
-					st.free = f0 + UP * 12 * a + Vector3.new(math.sin(a * 9) * 3, 0, a * 6)
-				end)
-			end },
-			{ 1.85, function()
-				st.on = false
-				local p0 = st.pos
-				S.anim(0.28, function(a)
-					st.pos = p0:Lerp(P + UP * 3, a * a)
-				end)
-			end },
-			{ 2.15, function()
+			{ 1.15, function()
 				if not u.alive then
 					return
 				end
-				S.show("label", P + UP * 6, { tx = "TONF!", c = c1, size = 1.3 })
-				S.fx("thud", { pos = P, r = 3.8 })
-				S.hit(u, P, 3.8, 8 * k, { knock = 10, stun = 0.8, fx = item.fx, bag = bag })
+				S.show("label", P + UP * 6, { tx = "GIU'!", c = c1, size = 1 })
+				S.show("ring", P + UP * 0.3, { c = c, r = 4.5 })
+				S.hit(u, P, 4.5, 4 * k, { knock = 0, slow = 1.6, fx = item.fx, bag = bag })
+				S.say(hub, "E ORA... DI LATO!", c2, 0.6)
+				S.warn(P + d * 2, 5, 0.7, c)
+				S.anim(0.5, function(a)
+					st.tilt = 1.2 * S.ease.inOut(a)
+				end)
 			end },
-			{ 2.7, function()
-				for i = 1, 4 do
-					S.fade(slices[i], 0.5)
+			{ 1.85, function()
+				if not u.alive then
+					return
 				end
-				S.fade(visor, 0.5)
-				S.fade(stick, 0.5)
-				S.fade(bladeA, 0.5)
-				S.fade(bladeB, 0.5)
+				S.show("label", P + UP * 5 + d * 3, { tx = "FFFUUUM!", c = c2, size = 1.3 })
+				S.fx("cone", { c = Color3.fromRGB(230, 240, 255), dir = d, from = P - d * 3 + UP, range = 14 })
+				S.hit(u, P - d * 2, 5.5, 8 * k, { knock = 32, up = 8, fx = item.fx, bag = bag })
+				S.anim(0.6, function(a)
+					st.push = 8 * a
+				end)
+			end },
+			{ 2.45, function()
+				st.wind = false
+				for i = 1, 6 do
+					S.fade(leaves[i], 0.3)
+				end
+				local p0 = st.pos
+				local t0 = st.tilt
+				S.anim(0.5, function(a)
+					st.tilt = t0 * (1 - a)
+					st.pos = p0:Lerp(G.pos(u) + UP * 3, a) + UP * math.sin(a * math.pi) * 3
+					st.rate = 40 - 30 * a
+				end, function()
+					if u.alive then
+						S.show("label", G.pos(u) + UP * 5, { tx = "CLIC!", c = c1, size = 0.7 })
+					end
+					S.remove(hub)
+					S.remove(bA)
+					S.remove(bB)
+				end)
 			end },
 		})
 	end
@@ -127,7 +127,7 @@ return function(G, S)
 				return
 			end
 			G.after(0.15, function()
-				copter(ps, item)
+				prop(ps, item)
 			end, "cappellino_elica")
 		end,
 	}

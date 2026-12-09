@@ -1,192 +1,155 @@
--- TORTA (stella B): lanci una torta alla panna in faccia al nemico: "SPLAT!", la crema gli resta
--- sulla testa e non ci vede piu' (confuso). Poi, accanto a lui, la torta si moltiplica in una pila
--- altissima di torte che traballa ("OPS... OPS...") e crolla di lato su chi c'e' sotto.
+-- TORTA (stella B): lanci una torta alla panna in faccia al nemico: "SPLAT!", tutto bianco, non sa piu'
+-- dove andare (confuso). Poi sotto i suoi piedi si sforna una CROSTATA GIGANTE: la pasta frolla si
+-- allarga (il cerchio avvisa), la marmellata la riempie e lo incolla, "SPLOF!", e dall'alto arrivano le
+-- strisce di pasta una alla volta a fare la grata, "TAC! TAC! TAC! TAC!". Alla fine una nuvola di
+-- zucchero a velo: "CROSTATA PRONTA!", e lui vola via tutto infarinato.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local CREAM = Color3.fromRGB(255, 250, 235)
 	local PINK = Color3.fromRGB(255, 160, 200)
-	local CHOCO = Color3.fromRGB(110, 65, 40)
-	local FLAME = Color3.fromRGB(255, 180, 60)
+	local CRUST = Color3.fromRGB(225, 165, 85)
+	local JAM = Color3.fromRGB(200, 40, 60)
 	local FLAT = CFrame.Angles(0, 0, math.pi / 2)
-	local NLAYER = 7
+	local R = 5
 
 	local function run(rec, spot, dir)
 		local u = S.owner(rec)
 		local item = rec.item
 		local k = S.mul(item)
 		local sz = math.clamp(item.size or 1, 0.7, 2)
-		local cols = { item.colors[1] or CREAM, PINK, CHOCO }
+		local cJ = item.colors[3] or JAM
 		rec.bits = {}
+		local function keep(p)
+			rec.bits[#rec.bits + 1] = p
+			return p
+		end
 		local pie = S.model(item, { height = 1.2 * sz })
 		rec.model = pie
-		local hand = G.pos(u) + dir * 2 + UP * 2
-		S.place(pie, CFrame.new(hand))
+		S.place(pie, CFrame.new(G.pos(u) + dir * 2 + UP * 2))
 		S.grow(pie, 0.3, 1, 0.3)
-		S.say(u.model, "UNA TORTA PER TE!", PINK, 1)
+		S.say(u.model, "TORTA IN ARRIVO!", PINK, 1)
 		local victim, impact
 
-		-- 1) torta in faccia
-		S.seq({
-			{ 0.4, function()
-				if not (S.alive(rec) and u.alive and pie.Parent) then
+		-- 1) la torta in faccia (si vede arrivare per 0,6 s)
+		S.seq({ { 0.4, function()
+			if not (S.alive(rec) and u.alive and pie.Parent) then
+				return
+			end
+			local e = S.enemy(u, 40)
+			impact = e and S.ground(G.pos(e)) or S.ground(G.pos(u) + dir * 14)
+			S.warn(impact, 2.8, 0.6, CREAM)
+			local from = S.cf(pie).Position
+			S.anim(0.6, function(a)
+				if not pie.Parent then
 					return
 				end
-				local e = S.enemy(u, 40)
-				impact = e and S.ground(G.pos(e)) or S.ground(G.pos(u) + dir * 14)
-				S.warn(impact, 2.8, 0.6, CREAM)
-				-- la torta vola verso la faccia (si vede arrivare per 0,6 s)
-				local from = S.cf(pie).Position
-				S.anim(0.6, function(a)
-					if not pie.Parent then
-						return
+				local p = from:Lerp(impact + UP * 2.5, a) + UP * (12 * a * (1 - a))
+				S.place(pie, CFrame.lookAt(p, p + dir) * CFrame.Angles(a * 6, 0, 0))
+			end, function()
+				if not S.alive(rec) then
+					return
+				end
+				S.remove(pie)
+				S.fx("poof", { pos = impact + UP * 2.5, r = 3, c = CREAM })
+				S.show("label", impact + UP * 5, { tx = "SPLAT!", c = PINK })
+				local _, list = S.hit(u, impact + UP, 2.8, 7 * k, { fx = item.fx, knock = 8, bag = rec })
+				victim = list[1] and list[1].u
+				for i = 1, #list do
+					local t = list[i].u
+					S.status(t, "confuse", 2.5, 1, u)
+					S.show("tint", t, { c = CREAM, dur = 2.5 })
+					if t.model then
+						S.say(t.model, "TUTTO BIANCO!", CREAM, 1.2)
 					end
-					if e and e.alive and (S.ground(G.pos(e)) - impact).Magnitude < 10 then
-						impact = S.ground(G.pos(e))
-					end
-					local p = from:Lerp(impact + UP * 2.5, a) + UP * (4 * a * (1 - a) * 3)
-					S.place(pie, CFrame.lookAt(p, p + dir) * CFrame.Angles(a * 6, 0, 0))
-				end, function()
-					if not S.alive(rec) then
-						return
-					end
-					S.remove(pie)
-					S.fx("poof", { pos = impact + UP * 2.5, r = 3, c = CREAM })
-					S.show("label", impact + UP * 5, { tx = "SPLAT!", c = PINK })
-					local _, list = S.hit(u, impact + UP, 2.8, 7 * k, { fx = item.fx, knock = 8, bag = rec })
-					victim = list[1] and list[1].u
-					for i = 1, #list do
-						local t = list[i].u
-						S.status(t, "confuse", 2.5, 1, u)
-						S.show("tint", t, { c = CREAM, dur = 2.5 })
-						if t.model then
-							S.say(t.model, "NON CI VEDO!", CREAM, 1.2)
-						end
-					end
-					-- la crema resta sulla faccia per un po'
-					if victim then
-						local blob = S.part({ shape = "Ball", size = Vector3.new(2, 2, 2) * sz, color = CREAM, life = 2.6 })
-						local cherry = S.part({ shape = "Ball", size = Vector3.new(0.6, 0.6, 0.6), color = Color3.fromRGB(220, 30, 40), life = 2.6 })
-						rec.bits[#rec.bits + 1] = blob
-						rec.bits[#rec.bits + 1] = cherry
-						local vt = victim
-						S.anim(2.5, function(a)
-							if blob.Parent and vt.alive then
-								local hp = G.pos(vt) + UP * ((vt.height or 5) * 0.45)
-								blob.CFrame = CFrame.new(hp)
-								cherry.CFrame = CFrame.new(hp + UP * sz)
-							end
-						end, function()
-							if blob.Parent then
-								S.fade(blob, 0.2)
-								S.fade(cherry, 0.2)
-							end
-						end)
-					end
-				end)
-			end },
-		})
+				end
+			end)
+		end } })
 
-		-- 2) la pila di torte cresce accanto al nemico
-		local layers = {}
-		local st = { ang = 0 }
-		local B, axis, fall, side, LH
+		-- 2) la crostata gigante sotto i suoi piedi
+		local P, d, side
+		local strips = {}
 		S.seq({
 			{ 1.5, function()
 				if not (S.alive(rec) and u.alive and impact) then
 					return
 				end
-				local at = victim and victim.alive and S.ground(G.pos(victim)) or impact
-				local line = G.flatDir(G.pos(u), at)
-				side = Vector3.new(-line.Z, 0, line.X)
-				B = S.ground(at + side * 5)
-				fall = -side
-				axis = UP:Cross(fall).Unit
-				LH = 1.1 * sz
-				S.say(B + UP * 3, "SI MOLTIPLICA!", PINK, 1)
-				for i = 1, NLAYER do
-					G.after((i - 1) * 0.12, function()
-						if not S.alive(rec) then
+				P = victim and victim.alive and S.ground(G.pos(victim)) or impact
+				d = G.flatDir(G.pos(u), P)
+				if d.Magnitude < 0.1 then
+					d = dir
+				end
+				side = Vector3.new(-d.Z, 0, d.X)
+				S.say(P + UP * 6, "E ORA... CROSTATA!", PINK, 1)
+				S.warn(P, R, 0.7, CRUST)
+				local base = keep(S.part({ shape = "Cylinder", size = Vector3.new(0.8, 1, 1), color = CRUST, mat = "Sand", life = 4.5 }))
+				S.anim(0.5, function(a)
+					if base.Parent then
+						local r = 1 + (R * 2 + 0.6) * S.ease.back(a)
+						base.Size = Vector3.new(0.8, r, r)
+						base.CFrame = CFrame.new(P + UP * 0.4) * FLAT
+					end
+				end)
+			end },
+			{ 2.2, function()
+				if not (S.alive(rec) and u.alive and P) then
+					return
+				end
+				local jam = keep(S.part({ shape = "Cylinder", size = Vector3.new(0.3, R * 2 - 0.6, R * 2 - 0.6), color = cJ, mat = "Glass", life = 3.8,
+					cf = CFrame.new(P + UP * 0.75) * FLAT }))
+				S.anim(0.25, function(a)
+					if jam.Parent then
+						jam.CFrame = CFrame.new(P + UP * (0.6 + 0.35 * a)) * FLAT
+					end
+				end)
+				S.show("label", P + UP * 5, { tx = "SPLOF!", c = cJ, size = 1.1 })
+				local _, list = S.hit(u, P, R, 4 * k, { knock = 0, slow = 2, fx = item.fx, bag = rec })
+				for i = 1, #list do
+					S.status(list[i].u, "glue", 2, 1, u)
+				end
+				-- le strisce di pasta compaiono in alto (si vedono 0,6 s prima di cadere)
+				S.warn(P, R, 1.6, PINK)
+				local offs = { { side, -1.4 }, { side, 1.4 }, { d, -1.4 }, { d, 1.4 } }
+				for i = 1, 4 do
+					local o = offs[i]
+					local along = (o[1] == side) and d or side
+					local p = keep(S.part({ size = Vector3.new(1, 0.45, R * 2), color = CRUST, mat = "Sand", life = 3.6,
+						cf = CFrame.lookAt(P + o[1] * o[2] + UP * 9, P + o[1] * o[2] + UP * 9 + along) }))
+					strips[i] = { p = p, at = P + o[1] * o[2], along = along }
+				end
+			end },
+			{ 2.8, function()
+				for i = 1, 4 do
+					G.after((i - 1) * 0.3, function()
+						local s = strips[i]
+						if not (S.alive(rec) and u.alive and s and s.p.Parent) then
 							return
 						end
-						local d = (3.4 - i * 0.18) * sz
-						local p = S.part({ shape = "Cylinder", size = Vector3.new(LH * 0.95, d, d), color = cols[((i - 1) % 3) + 1], life = 7 })
-						layers[i] = { part = p, y = (i - 0.5) * LH, born = G.now() }
-						rec.bits[#rec.bits + 1] = p
-						S.fx("pop", { pos = B + UP * (i * LH), r = 1.5, c = p.Color })
-					end, "torta pila")
-				end
-				G.after(NLAYER * 0.12, function()
-					if not S.alive(rec) then
-						return
-					end
-					local candle = S.part({ shape = "Cylinder", size = Vector3.new(1.2, 0.3, 0.3), color = PINK, life = 7 })
-					local fire = S.part({ shape = "Ball", size = Vector3.new(0.5, 0.5, 0.5), color = FLAME, neon = true, life = 7 })
-					layers[NLAYER + 1] = { part = candle, y = NLAYER * LH + 0.6, born = G.now(), upright = true }
-					layers[NLAYER + 2] = { part = fire, y = NLAYER * LH + 1.4, born = G.now(), upright = true }
-					rec.bits[#rec.bits + 1] = candle
-					rec.bits[#rec.bits + 1] = fire
-				end, "torta candelina")
-				-- la pila segue l'angolo di caduta
-				S.loop(function(dt, t)
-					if not S.alive(rec) then
-						return false
-					end
-					local any = false
-					local rot = CFrame.new(B) * CFrame.fromAxisAngle(axis, st.ang)
-					for i, l in pairs(layers) do
-						if l.part.Parent and not l.free then
-							any = true
-							local pop = math.min(1, (G.now() - l.born) / 0.15)
-							local cf = rot * CFrame.new(0, l.y * (0.6 + 0.4 * pop), 0)
-							if l.upright then
-								l.part.CFrame = cf * FLAT
-							else
-								l.part.CFrame = cf * CFrame.Angles(0, t * 0.5 + i, 0) * FLAT
+						local top = s.at + UP * (1.05 + i * 0.1)
+						local from = s.p.Position
+						S.anim(0.18, function(a)
+							if s.p.Parent then
+								s.p.CFrame = CFrame.lookAt(from:Lerp(top, a * a), from:Lerp(top, a * a) + s.along)
 							end
-						end
-					end
-					return any or t < 1.5
-				end, 6)
+						end, function()
+							S.show("label", top + UP * 3, { tx = "TAC!", c = CRUST, size = 0.8 })
+							S.line(u, top - s.along * R, top + s.along * R, 2.2, 3 * k, { knock = 0, stun = 0.3, fx = item.fx, bag = rec })
+						end)
+					end, "torta grata")
+				end
 			end },
-			-- 3) traballa: avviso lungo la linea dove cadra'
-			{ 2.6, function()
-				if not (S.alive(rec) and B) then
+			{ 4.2, function()
+				if not (S.alive(rec) and u.alive and P) then
 					return
 				end
-				S.say(B + UP * (NLAYER * LH + 2), "OPS... OPS...", PINK, 1)
-				local LEN = NLAYER * LH + 1
-				for i = 1, 3 do
-					S.warn(S.ground(B + fall * (LEN * i / 3.2)), 2.8, 0.9, PINK)
-				end
-				S.anim(0.9, function(a)
-					st.ang = math.sin(a * math.pi * 6) * math.rad(6) * (0.5 + a)
-				end)
-			end },
-			-- 4) crolla
-			{ 3.5, function()
-				if not (S.alive(rec) and B) then
-					return
-				end
-				local a0 = st.ang
-				S.anim(0.45, function(a)
-					st.ang = a0 + (math.pi / 2 - a0) * a * a
-				end, function()
-					if not S.alive(rec) then
-						return
+				S.show("label", P + UP * 8, { tx = "CROSTATA PRONTA!", c = PINK, size = 1.3 })
+				S.fx("cloud", { c = Color3.fromRGB(255, 255, 255), pos = P + UP * 2, r = 6, time = 0.8 })
+				S.show("sparkle", P + UP * 3, { c = CREAM, c2 = PINK, n = 10 })
+				S.hit(u, P, R, 8 * k, { knock = 30, up = 12, fx = item.fx, bag = rec })
+				for _, p in ipairs(rec.bits) do
+					if p.Parent then
+						S.fade(p, 0.6)
 					end
-					local LEN = NLAYER * LH + 1
-					local tip = B + fall * LEN
-					S.line(u, B + UP, tip + UP, 2.8, 11 * k, { fx = item.fx, knock = 40, stun = 0.5, bag = rec })
-					S.shake((B + tip) / 2, 1.8)
-					S.show("props", (B + tip) / 2, { c = CREAM, c2 = PINK, mode = "ball", n = 10 })
-					S.show("label", (B + tip) / 2 + UP * 5, { tx = "CRASH DI PANNA!", c = PINK })
-					S.fx("poof", { pos = tip, r = 4, c = CREAM })
-					for _, l in pairs(layers) do
-						if l.part.Parent then
-							S.fade(l.part, 0.8)
-						end
-					end
-				end)
+				end
 			end },
 		})
 	end
@@ -194,8 +157,8 @@ return function(G, S)
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
-			rec.life = 5.5
-			rec.expires = G.now() + 5.5
+			rec.life = 5.2
+			rec.expires = G.now() + 5.2
 			local u = S.owner(rec)
 			dir = dir and Vector3.new(dir.X, 0, dir.Z) or S.dir(u)
 			if dir.Magnitude < 0.01 then

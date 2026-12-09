@@ -1,14 +1,13 @@
 -- PEZZI DI RICAMBIO (stella N, buff): cambi i pezzi ammaccati e torni come nuovo, come sempre. In piu'
 -- accanto a te si apre la cassa dei ricambi: una rotella, una molla, un bullone e un dado ti volano addosso
--- e si avvitano al loro posto, "CLIC! CLIC! CLIC! CLIC!". Ma alla fine ne AVANZA UNO: un ingranaggio
--- enorme. "E QUESTO DOVE VA?". Lo butti via alle spalle... e lui rotola come una ruota dritto sul nemico
--- (la corsia e' l'avviso): "BONK!". Poi cade di piatto e gira a terra come una moneta: "DLIN DLIN DLIN".
+-- e si avvitano al loro posto, "CLIC! CLIC! CLIC! CLIC!". Ma ne AVANZA UNA: una rotella da carrello. "E
+-- QUESTA ROTELLA DOVE VA?". La cassa corre a mettersi dietro al nemico, la rotella gli sfreccia sotto i piedi
+-- (il cerchio e' l'avviso), "ROTELLA!", e lui parte all'indietro senza freni fino alla cassa: "BONK!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WOOD = Color3.fromRGB(165, 120, 70)
 	local STEEL = Color3.fromRGB(180, 185, 195)
 	local GREEN = Color3.fromRGB(120, 255, 140)
-	local VERT = CFrame.Angles(0, 0, math.pi / 2)
 
 	local function fix(ps, item)
 		local u = ps.unit
@@ -27,30 +26,21 @@ return function(G, S)
 		local d = G.flatDir(O, P)
 		local crate = S.part({ size = Vector3.new(2.4, 1.6, 2.4), color = cW, mat = "WoodPlanks", life = L, cf = CFrame.lookAt(O + UP * 0.8, O + UP * 0.8 + d) })
 		local lid = S.part({ size = Vector3.new(2.5, 0.25, 2.5), color = cW, mat = "WoodPlanks", life = L })
-		local st = { lid = 0, gpos = O + UP * 0.8, spin = 0, flat = false, yaw = 0, show = false }
-		local gear = S.part({ shape = "Cylinder", size = Vector3.new(0.6, 3, 3), color = cS, mat = "Metal", transp = 1, life = L })
-		local teeth = {}
-		for i = 1, 6 do
-			teeth[i] = S.part({ size = Vector3.new(0.6, 0.7, 0.7), color = cS, mat = "Metal", transp = 1, life = L })
-		end
+		-- la rotella avanzata: ruota + forcella
+		local wheel = S.part({ shape = "Cylinder", size = Vector3.new(0.7, 1.6, 1.6), color = Color3.fromRGB(40, 40, 45), transp = 1, life = L })
+		local fork = S.part({ size = Vector3.new(1, 1.2, 0.4), color = cS, mat = "Metal", transp = 1, life = L })
+		local st = { lid = 0, wpos = O + UP * 0.8, spin = 0, show = false, crate = O }
 		S.loop(function(dt, t)
 			if not crate.Parent then
 				return false
 			end
+			crate.CFrame = CFrame.lookAt(st.crate + UP * 0.8, st.crate + UP * 0.8 + d)
 			local hinge = crate.CFrame * CFrame.new(0, 0.8, 1.2)
 			lid.CFrame = hinge * CFrame.Angles(-st.lid, 0, 0) * CFrame.new(0, 0.12, -1.25)
 			if st.show then
-				local gcf
-				if st.flat then
-					st.yaw = st.yaw + dt * 10
-					gcf = CFrame.new(st.gpos) * CFrame.Angles(0, st.yaw, 0) * CFrame.Angles(math.sin(st.yaw) * 0.2, 0, 0) * VERT
-				else
-					gcf = CFrame.lookAt(st.gpos, st.gpos + d) * CFrame.Angles(-st.spin, 0, 0)
-				end
-				gear.CFrame = gcf
-				for i = 1, 6 do
-					teeth[i].CFrame = gcf * CFrame.Angles(i * math.pi / 3, 0, 0) * CFrame.new(0, 1.6, 0)
-				end
+				local cf = CFrame.lookAt(st.wpos, st.wpos + d)
+				wheel.CFrame = cf * CFrame.Angles(-st.spin, 0, 0) * CFrame.Angles(0, math.pi / 2, 0)
+				fork.CFrame = cf * CFrame.new(0, 0.7, 0)
 			end
 			return true
 		end, L)
@@ -80,63 +70,74 @@ return function(G, S)
 				end)
 			end } })
 		end
+		local B
 		S.seq({
 			{ 1.2, function()
-				gear.Transparency = 0
-				for i = 1, 6 do
-					teeth[i].Transparency = 0
-				end
+				wheel.Transparency = 0
+				fork.Transparency = 0
 				st.show = true
-				local from = st.gpos
+				local from = st.wpos
 				S.anim(0.3, function(a)
-					st.gpos = from + UP * 3 * S.ease.out(a)
-					st.spin = a * 2
+					st.wpos = from + UP * 2.5 * S.ease.out(a)
 				end)
-				S.say(O + UP * 5, "E QUESTO DOVE VA?", cS, 0.8)
+				S.say(O + UP * 5, "E QUESTA ROTELLA DOVE VA?", cS, 0.8)
 				if e and e.alive then
 					P = S.ground(G.pos(e))
 				end
 				d = G.flatDir(O, P)
-				local len = (P - O).Magnitude
-				S.warn(O + d * (len * 0.5), 2.5, 0.8, c)
-				S.warn(P, 3.5, 1.2, c)
+				B = S.ground(P + d * 7)
+				S.warn(P, 3.5, 1.05, c)
 			end },
-			{ 1.8, function()
-				if not u.alive then
-					return
-				end
-				S.say(u.model, "VIA!", cS, 0.4)
-				local A = st.gpos
-				local B = P + UP * 1.6
-				local seen = {}
-				local last = A
-				S.anim(0.6, function(a)
-					st.gpos = A:Lerp(B, a) + UP * math.abs(math.sin(a * math.pi * 2)) * 1.2 * (1 - a)
-					st.spin = 2 + a * 16
-					if u.alive and a > 0.3 then
-						S.sweep(u, last, st.gpos, 1.6, 4 * k, { knock = 8, fx = item.fx, bag = bag }, seen)
-					end
-					last = st.gpos
+			{ 1.6, function()
+				-- la cassa corre a mettersi dietro al nemico
+				local c0 = st.crate
+				S.anim(0.5, function(a)
+					st.crate = c0:Lerp(B, a) + UP * (4 * a * (1 - a) * 4)
+				end)
+				S.say(u.model, "VAI A VEDERE TU!", cS, 0.5)
+			end },
+			{ 1.75, function()
+				local A = st.wpos
+				local T = P + UP * 0.8
+				S.anim(0.5, function(a)
+					st.wpos = A:Lerp(T, a) + UP * (1 - a) * 0.5
+					st.spin = st.spin + 0.6
 				end)
 			end },
-			{ 2.4, function()
+			{ 2.25, function()
 				if not u.alive then
 					return
 				end
-				S.show("label", P + UP * 6, { tx = "BONK!", c = cS, size = 1.3 })
-				S.show("props", P + UP * 2, { mode = "cube", c = cS, n = 6, size = 0.3 })
-				S.hit(u, P, 3.5, 7 * k, { knock = 14, up = 6, fx = item.fx, bag = bag })
-				st.flat = true
-				st.gpos = P + UP * 0.4
-				S.say(P + UP * 2, "DLIN DLIN DLIN", cS, 0.8)
-			end },
-			{ 3.1, function()
-				S.fade(gear, 0.4)
-				S.fade(crate, 0.4)
-				S.fade(lid, 0.4)
-				for i = 1, 6 do
-					S.fade(teeth[i], 0.4)
+				S.show("label", P + UP * 6, { tx = "ROTELLA!", c = cS, size = 1.2 })
+				S.show("glyphs", P + UP * 3, { tx = "WHEEE!", c = GREEN, n = 2, mode = "rise", dur = 0.6 })
+				S.warn(B, 3.5, 0.6, c)
+				local _, got = S.hit(u, P - d * 2, 4, 6 * k, { knock = 26, fx = item.fx, bag = bag })
+				for i = 1, #got do
+					S.status(got[i].u, "confuse", 1, 1, u)
 				end
+				local A = st.wpos
+				S.anim(0.5, function(a)
+					st.wpos = A:Lerp(B + UP * 0.8, a)
+					st.spin = st.spin + 0.8
+				end)
+			end },
+			{ 2.85, function()
+				if not u.alive then
+					return
+				end
+				S.show("label", B + UP * 5, { tx = "BONK!", c = cW, size = 1.3 })
+				S.show("props", B + UP * 2, { mode = "cube", c = cW, n = 6, size = 0.3 })
+				S.hit(u, B, 3.5, 5 * k, { knock = 8, stun = 0.7, fx = item.fx, bag = bag })
+				S.anim(0.2, function(a)
+					st.lid = 1.9 * (1 - a)
+				end)
+				S.say(B + UP * 3, "ECCO DOVE ANDAVA!", cS, 0.7)
+			end },
+			{ 3.2, function()
+				S.fade(wheel, 0.3)
+				S.fade(fork, 0.3)
+				S.fade(crate, 0.3)
+				S.fade(lid, 0.3)
 			end },
 		})
 	end
