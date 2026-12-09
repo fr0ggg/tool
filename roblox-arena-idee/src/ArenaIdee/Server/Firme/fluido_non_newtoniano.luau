@@ -86,7 +86,7 @@ return function(G, S)
 					end },
 					{ 1.0, function()
 						S.say(palm, "PIU' LA STRIZZO, PIU' E' DURA!", cC, 0.7)
-						local t = S.enemy(u, 55)
+						local t = (e and e.alive) and e or S.enemy(u, 55)
 						Q = S.ground(t and G.pos(t) or P)
 						S.warn(Q, 3, 0.85, c)
 					end },

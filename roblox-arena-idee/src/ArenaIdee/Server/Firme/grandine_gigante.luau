@@ -68,7 +68,7 @@ return function(G, S)
 							if not (S.alive(rec) and u.alive) then
 								return
 							end
-							local t = S.enemy(u, 60)
+							local t = (e and e.alive) and e or S.enemy(u, 60)
 							Q = S.ground(t and G.pos(t) or P)
 							local from = st.pos
 							S.anim(0.2, function(a)

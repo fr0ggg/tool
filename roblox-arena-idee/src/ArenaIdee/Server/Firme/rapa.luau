@@ -97,7 +97,7 @@ return function(G, S)
 						end
 					end },
 					{ 1.75, function()
-						local t = S.enemy(u, 60)
+						local t = (e and e.alive) and e or S.enemy(u, 60)
 						Q = S.ground(t and G.pos(t) or P)
 						S.say(st.pos + UP * 9, "SI RIPIANTA!", cW, 0.7)
 						S.warn(Q, 4.5, 0.8, c)

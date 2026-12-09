@@ -121,21 +121,21 @@ return function(G, S)
 				end)
 				S.say(st.fp + UP * 2, "BLUB?", cF, 0.5)
 			end },
-			{ 1.7, function()
+			{ 1.5, function()
 				if not S.alive(rec) then
 					return
 				end
 				S.show("label", P + UP * 8, { tx = "OPLA'!", c = cF, size = 1 })
-				leap(P - d * 4, P + d * 4, 6, 0.6)
+				leap(P - d * 4, P + d * 4, 6, 0.5)
 			end },
-			{ 1.95, function()
-				S.warn(P, 4.2, 0.85, c)
+			{ 1.6, function()
+				S.warn(P, 4.2, 0.8, c)
 			end },
-			{ 2.35, function()
+			{ 2.0, function()
 				if not S.alive(rec) then
 					return
 				end
-				leap(P + d * 4, P, 7, 0.45, function()
+				leap(P + d * 4, P, 7, 0.4, function()
 					if not (S.alive(rec) and u.alive) then
 						return
 					end
@@ -151,7 +151,7 @@ return function(G, S)
 					end)
 				end)
 			end },
-			{ 3.1, function()
+			{ 2.8, function()
 				S.fade(rind, 0.3)
 				S.fade(pulp, 0.3)
 				S.fade(puddle, 0.3)

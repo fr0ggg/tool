@@ -29,7 +29,7 @@ return function(G, S)
 			d = S.dir(u, ps.aim)
 		end
 		local side = Vector3.new(-d.Z, 0, d.X)
-		local T = 3.3
+		local T = 2.8
 		local posts = {}
 		for s = 1, 2 do
 			local sg = (s == 1) and 1 or -1
@@ -76,14 +76,14 @@ return function(G, S)
 		end, function()
 			st.on = true
 		end)
-		S.warn(P, 3.6, 1.9, c)
+		S.warn(P, 3.6, 1.45, c)
 		S.seq({
-			{ 0.55, function()
-				S.anim(0.6, function(a)
+			{ 0.4, function()
+				S.anim(0.45, function(a)
 					st.amp = 3.5 * S.ease.out(a)
 				end)
 			end },
-			{ 1.25, function()
+			{ 0.9, function()
 				if not u.alive then
 					return
 				end
@@ -92,23 +92,23 @@ return function(G, S)
 				S.show("label", P + UP * 6, { tx = "TWANG!", c = cols[1], size = 1.2 })
 				S.show("glyphs", P + UP * 4, { tx = "~", c = cols[1], n = 4 })
 				S.hit(u, P, 3.6, 5 * k, { knock = 6, fx = item.fx, bag = bag })
-				S.anim(0.6, function(a)
+				S.anim(0.45, function(a)
 					st.vib = 2.6 * (1 - a * 0.7)
 				end)
 			end },
-			{ 1.6, function()
+			{ 1.2, function()
 				if u.alive then
 					S.hit(u, P, 3.6, 2 * k, { knock = 3, slow = 1, fx = item.fx, bag = bag })
 				end
 			end },
-			{ 1.85, function()
+			{ 1.35, function()
 				st.vib = 0
-				S.warn(P, 4, 0.75, c)
-				S.anim(0.5, function(a)
+				S.warn(P, 4, 0.6, c)
+				S.anim(0.4, function(a)
 					st.amp = 4.5 * S.ease.out(a)
 				end)
 			end },
-			{ 2.6, function()
+			{ 1.95, function()
 				if not u.alive then
 					return
 				end
@@ -119,7 +119,7 @@ return function(G, S)
 				S.shake(P, 0.5)
 				S.hit(u, P - d * 1.5, 4, 8 * k, { knock = 26, up = 12, fx = item.fx, bag = bag })
 			end },
-			{ 2.85, function()
+			{ 2.3, function()
 				if u.alive and u.model then
 					S.say(u.model, "SDENG!", cols[2], 0.5)
 				end

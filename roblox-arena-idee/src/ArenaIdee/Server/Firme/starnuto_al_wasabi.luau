@@ -1,8 +1,8 @@
 -- STARNUTO AL WASABI (stella P, force): le folate che respingono restano. Al primo uso e poi ogni tre un
--- ciuffetto di wasabi con gli occhietti ti saltella davanti al naso: "PICCANTE!". Allora ti fai vento alla bocca con
--- tutte e due le mani, sempre piu' forte, finche' girano sopra la testa come le pale di un elicottero:
--- "FFF-FFF-FFF... DECOLLO!". Voli su una nuvoletta verde fino al nemico (il cerchio e' l'avviso) e ci
--- atterri sopra con uno sbuffo verde, "PUFF!". Il ciuffetto, soddisfatto: "...ORA VA MEGLIO".
+-- ciuffetto di wasabi con gli occhietti ti fa dire "PICCANTE!" e ti fai vento alla bocca con le due mani,
+-- sempre piu' forte, finche' girano sopra la testa come pale: "FFF-FFF... DECOLLO!". Fai un balzo in volo
+-- su una nuvoletta verde e atterri con uno sbuffo, "PUFF!", che corre avanti lungo la striscia accesa
+-- (l'avviso) e travolge il nemico. Il ciuffetto, soddisfatto: "...ORA VA MEGLIO".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local GREEN = Color3.fromRGB(150, 220, 90)
@@ -77,15 +77,24 @@ return function(G, S)
 					return
 				end
 				local P = S.ground(G.pos(e))
-				st.P = P
-				S.say(u.model, "DECOLLO!", cG, 0.5)
-				S.warn(P, 4, 1, c)
 				local A = S.ground(G.pos(u))
+				local d = G.flatDir(A, P)
+				if d.Magnitude < 0.1 then
+					d = S.dir(u, ps.aim)
+				end
+				-- atterri a meta' strada e lo sbuffo verde corre avanti lungo la striscia
+				local Lp = A + d * math.min(6, (P - A).Magnitude * 0.5)
+				st.P = Lp
+				st.d = d
+				S.say(u.model, "DECOLLO!", cG, 0.5)
+				S.part({ size = Vector3.new(3, 0.1, 18), color = c, neon = true, transp = 0.6, life = 1.4, shadow = false,
+					cf = CFrame.lookAt(Lp + d * 9 + UP * 0.06, Lp + d * 18 + UP * 0.06) })
+				S.warn(P, 3, 1.1, c)
 				local cloud = S.part({ shape = "Ball", size = Vector3.new(3, 1.2, 3), color = cG, transp = 0.2, mat = "Fabric", life = 1.4, pos = A + UP * 0.2 })
 				S.ride(u, cloud, 1.1)
 				S.anim(0.95, function(a)
 					if cloud.Parent then
-						cloud.Position = A:Lerp(P, S.ease.inOut(a)) + UP * (0.2 + 4 * math.sin(a * math.pi))
+						cloud.Position = A:Lerp(Lp, S.ease.inOut(a)) + UP * (0.2 + 4 * math.sin(a * math.pi))
 					end
 				end, function()
 					S.fade(cloud, 0.2)
@@ -96,12 +105,20 @@ return function(G, S)
 				if not (st.P and u.alive and w.item == item) then
 					return
 				end
-				local P = st.P
-				S.show("label", P + UP * 5, { tx = "PUFF!", c = cG, size = 1.3 })
-				S.show("smoke", P + UP, { c = cG, n = 6 })
-				S.show("ring", P + UP * 0.5, { c = c, n = 2, r = 5 })
-				S.fx("pulse", { c = c, pos = P, r = 4 })
-				S.hit(u, P, 4, 9 * k, { knock = 24, up = 8, stun = 0.4, fx = item.fx, bag = bag })
+				local Lp, d = st.P, st.d
+				S.show("label", Lp + UP * 5, { tx = "PUFF!", c = cG, size = 1.3 })
+				S.show("ring", Lp + UP * 0.5, { c = c, n = 2, r = 4 })
+				S.fx("pulse", { c = c, pos = Lp, r = 3 })
+				local seen = {}
+				local last = Lp
+				S.anim(0.35, function(a)
+					local now = Lp + d * (18 * a)
+					S.sweep(u, last + UP, now + UP, 3, 9 * k, { knock = 24, up = 8, stun = 0.4, fx = item.fx, bag = bag }, seen)
+					if math.floor(a * 6) ~= math.floor((a - 0.08) * 6) then
+						S.show("smoke", now + UP, { c = cG, n = 2 })
+					end
+					last = now
+				end)
 				st.spd = 6
 				st.up = 0
 			end },

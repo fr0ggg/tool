@@ -116,7 +116,7 @@ return function(G, S)
 					end },
 					{ 1.5, function()
 						S.say(T + UP * 6.5, "...E UCCELLO!", cA, 0.7)
-						local t = S.enemy(u, 55)
+						local t = (e and e.alive) and e or S.enemy(u, 55)
 						st.Q = S.ground(t and G.pos(t) or P)
 						S.warn(st.Q, 3.5, 0.85, c)
 						st.free = true

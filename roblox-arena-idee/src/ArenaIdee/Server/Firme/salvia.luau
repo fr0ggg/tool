@@ -60,7 +60,7 @@ return function(G, S)
 					if not u.alive then
 						return
 					end
-					local t = S.enemy(u, 45)
+					local t = e.alive and e or S.enemy(u, 45)
 					Q = S.ground(t and G.pos(t) or G.pos(e))
 					S.warn(Q, big and 4 or 3, 0.65, c)
 				end },

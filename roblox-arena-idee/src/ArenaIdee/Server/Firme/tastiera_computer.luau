@@ -1,4 +1,4 @@
--- TASTIERA DEL COMPUTER (stella O, melee): la tastierata in testa resta. Al primo colpo e poi ogni quattro,
+-- TASTIERA DEL COMPUTER (stella O, melee): la tastierata resta. Al primo colpo e poi ogni quattro,
 -- a forza di picchiare il tasto A si INCASTRA: "TASTO INCASTRATO!". La tastiera scrive da sola
 -- "AAAAAAA..." e ogni A diventa un tastone bianco che esce e marcia in fila verso il nemico, spingendolo
 -- un po' quando lo raggiunge (la fila e il cerchio sono l'avviso). Allora dai una manata alla tastiera,
