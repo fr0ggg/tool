@@ -95,10 +95,10 @@ return function(G, S)
 		end
 
 		S.seq({
-			{ 0.3, function() hop(1) end },
-			{ 1.3, function() hop(2) end },
-			{ 2.3, function() hop(3) end },
-			{ 3.6, function()
+			{ 0.2, function() hop(1) end },
+			{ 1.0, function() hop(2) end },
+			{ 1.8, function() hop(3) end },
+			{ 3.2, function()
 				if shroom.Parent then
 					S.say(shroom, "PFFF...", CREAM, 0.6)
 					S.fx("poof", { pos = st.pos + UP * 2, r = 3, c = c })

@@ -22,7 +22,7 @@ return function(G, S)
 		local reeds = {}
 		S.seq({
 			-- la pozza e le canne
-			{ 0.25, function()
+			{ 0.15, function()
 				local e = S.enemy(u, 45)
 				P = S.ground(e and G.pos(e) or S.front(u, 14, ps.aim))
 				pool = S.part({ shape = "Cylinder", size = Vector3.new(0.2, R * 2, R * 2), color = item.colors[2] or MUD, mat = "Mud", life = 3.4,
@@ -42,10 +42,10 @@ return function(G, S)
 					end)
 				end
 				S.say(P + UP * 5, "BLUB... BLUB...", c, 0.9)
-				S.warn(P, R, 0.9, c)
+				S.warn(P, R, 0.7, c)
 			end },
 			-- la melma risucchia
-			{ 1.15, function()
+			{ 0.85, function()
 				if not (u.alive and P) then
 					return
 				end
@@ -57,7 +57,7 @@ return function(G, S)
 				S.show("smoke", P, { c = MUD, n = 6, r = 3 })
 			end },
 			-- la bolla di gas si gonfia
-			{ 1.7, function()
+			{ 1.25, function()
 				if not (u.alive and P) then
 					return
 				end
@@ -75,7 +75,7 @@ return function(G, S)
 				S.warn(P, R, 0.7, c)
 			end },
 			-- BUUURP
-			{ 2.45, function()
+			{ 1.95, function()
 				if not (u.alive and P) then
 					return
 				end
