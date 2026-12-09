@@ -87,7 +87,6 @@ return function(G, S)
 				local P = S.ground(e and G.pos(e) or (spot + dir * 20))
 				local aimDir = G.flatDir(spot, P)
 				S.say(fork, big and "MUTANDONI!" or "TIRA...", band, 0.8)
-				S.warn(P, big and 4.5 or 3, 0.8, band)
 				S.anim(0.8, function(a)
 					local back = fork - aimDir * (0.5 + 4 * S.ease.out(a))
 					p:at(CFrame.lookAt(back, back + aimDir))
@@ -99,9 +98,15 @@ return function(G, S)
 						return
 					end
 					S.say(fork, "BOING!", band, 0.5)
+					-- la mira si fissa al lancio: il cerchio resta fermo per tutto il volo
+					e = S.enemy(u, 50)
+					if e then
+						P = S.ground(G.pos(e))
+					end
+					S.warn(P, big and 4.5 or 3, 0.6, band)
 					local from = fork - aimDir * 4.5
 					local stand = big and (P + UP * 1.1 * s) or (P + UP * 0.3)
-					S.anim(0.5, function(a)
+					S.anim(0.55, function(a)
 						local q = from:Lerp(stand, a) + UP * (6 * 4 * a * (1 - a))
 						p:at(CFrame.lookAt(q, q + aimDir) * CFrame.Angles(a * 6, 0, 0))
 					end, function()
