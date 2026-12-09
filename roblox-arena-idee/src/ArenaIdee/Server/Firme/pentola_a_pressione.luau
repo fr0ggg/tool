@@ -46,22 +46,23 @@ return function(G, S)
 					return
 				end
 				local e = S.enemy(u, 50)
-				local T = e and S.ground(G.pos(e)) or S.ground(st.p + S.dir(u, rec.ps.aim) * 12)
-				local d = G.flatDir(st.p, T)
-				local goal = T - d * 1.5
-				local start = st.p
+				local goal = st.p
 				S.show("meter", pot, { tx = "PRESSIONE", c = c, dur = 1.4 })
-				-- tre saltelli verso il nemico, uno per sbuffo
+				-- tre saltelli verso il nemico, uno per sbuffo: ogni salto ricalcola dove sta
 				for n = 1, 3 do
 					G.after((n - 1) * 0.42, function()
 						if not (S.alive(rec) and pot.Parent) then
 							return
 						end
+						e = (e and e.alive) and e or S.enemy(u, 50)
+						local T = e and S.ground(G.pos(e)) or S.ground(st.p + S.dir(u, rec.ps.aim) * 12)
+						local d = G.flatDir(st.p, T)
+						local a0 = st.p
+						local a1 = a0:Lerp(T - d * 1.5, 1 / (4 - n))
+						goal = a1
 						st.buzz = n * 0.5
 						S.say(pot, "PSST!", STEAM, 0.35)
 						S.show("smoke", st.p + UP * (Hp + 1), { c = STEAM, n = 2 })
-						local a0 = start:Lerp(goal, (n - 1) / 3)
-						local a1 = start:Lerp(goal, n / 3)
 						S.anim(0.3, function(a)
 							st.p = a0:Lerp(a1, a) + UP * (2.2 * 4 * a * (1 - a))
 						end)

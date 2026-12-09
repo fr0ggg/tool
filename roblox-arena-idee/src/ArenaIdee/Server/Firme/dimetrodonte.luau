@@ -24,7 +24,7 @@ return function(G, S)
 			local f = (i - 1) / (N - 1)
 			local h = (1.2 + 2.6 * math.sin(f * math.pi)) * sz
 			spines[i] = { h = h, x = (f - 0.5) * 2.6 * sz, p = S.part({ size = Vector3.new(0.18, h, 0.18), color = c2, life = 3.8 }) }
-			skin[i] = S.part({ size = Vector3.new(0.4 * sz, h * 0.9, 0.08), color = c1, mat = "Fabric", life = 3.8 })
+			skin[i] = S.part({ size = Vector3.new(0.08, h * 0.9, 0.42 * sz), color = c1, mat = "Fabric", life = 3.8 })
 		end
 		local st = { rise = 0, heat = 0, tilt = 0, aim = nil }
 		S.anim(0.5, function(a)
@@ -34,7 +34,7 @@ return function(G, S)
 			if not (spines[1].p.Parent and u.alive and u.root) then
 				return false
 			end
-			local base = u.root.CFrame * CFrame.new(0, 0.6, 0.9)
+			local base = u.root.CFrame * CFrame.new(0, 1.2, 0.3)
 			if st.aim then
 				-- la vela si gira come uno specchio verso il nemico
 				local look = G.flatDir(u.root.Position, st.aim)
@@ -45,9 +45,9 @@ return function(G, S)
 				local s = spines[i]
 				local h = s.h * st.rise
 				s.p.Size = Vector3.new(0.18, math.max(h, 0.05), 0.18)
-				s.p.CFrame = base * CFrame.new(0, 0, s.x * 0.15) * CFrame.new(s.x, h / 2, 0)
-				skin[i].Size = Vector3.new(0.4 * sz, math.max(h * 0.9, 0.05), 0.08)
-				skin[i].CFrame = base * CFrame.new(s.x + 0.2 * sz, h * 0.45, 0)
+				s.p.CFrame = base * CFrame.new(0, h / 2, s.x)
+				skin[i].Size = Vector3.new(0.08, math.max(h * 0.9, 0.05), 0.42 * sz)
+				skin[i].CFrame = base * CFrame.new(0, h * 0.45, s.x + 0.2 * sz)
 				skin[i].Color = col
 				skin[i].Material = st.heat > 0.6 and Enum.Material.Neon or Enum.Material.Fabric
 			end
