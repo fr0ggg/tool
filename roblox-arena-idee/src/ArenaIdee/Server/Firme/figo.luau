@@ -1,5 +1,5 @@
 -- FIGO (stella G, potere): la corazza e il salto normali restano. In piu' gli occhiali scuri ti scendono sul
--- naso al rallentatore e sopra la testa si riempie la barra della FIGAGGINE. Sotto il nemico si accende il
+-- naso al rallentatore e sopra la testa si riempie la barra dello STILE. Sotto il nemico si accende il
 -- cerchio con la miccia che sfrigola... tu dici "NON MI GIRO." e mentre te ne stai tranquillo alle tue
 -- spalle tutto ESPLODE in un fungo di fiamme e scintille. Chi c'era dentro vola via; tu: "IMPECCABILE."
 return function(G, S)
@@ -40,7 +40,7 @@ return function(G, S)
 			bridge.CFrame = face * CFrame.new(0, 0.18, 0)
 			return t < 2.9
 		end, 3.2)
-		S.show("meter", u, { tx = "FIGAGGINE", c = cg, dur = 1.1 })
+		S.show("meter", u, { tx = "STILE", c = cg, dur = 1.1 })
 		local P, fuse
 		S.seq({
 			{ 0.25, function()
