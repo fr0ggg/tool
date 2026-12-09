@@ -1,7 +1,8 @@
 -- AFFRESCO (stella K, strike): il pezzo di soffitto dipinto cade dal cielo come sempre. In piu' dal
 -- dipinto si staccano due ARALDI di corte dipinti, col cappello piumato e le lunghe trombe d'oro con lo
--- stendardo, che scendono fluttuando ai lati del nemico: "LA-LAAA!". Alzano le trombe e suonano, "TU-TUUU!" (il cerchio e' l'avviso): la prima nota lo
--- fa sobbalzare, poi prendono fiato tutti e due e la "FANFARA!" finale lo spazza via in una pioggia d'oro.
+-- stendardo, che scendono fluttuando ai lati del nemico: "LA-LAAA!".
+-- Alzano le trombe e suonano, "TU-TUUU!" (il cerchio e' l'avviso): la prima nota lo fa sobbalzare, poi
+-- prendono fiato tutti e due e la "FANFARA!" finale lo spazza via in una pioggia d'oro.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local SKIN = Color3.fromRGB(255, 215, 190)

@@ -95,6 +95,7 @@ return function(G, S)
 			if not u.alive then
 				return
 			end
+			local e2 = S.enemy(u, 80) print("DBG", e2 and (G.pos(e2) - P).Magnitude, (G.pos(u) - B).Magnitude, e == e2)
 			S.show("label", P + UP * 6, { tx = "INCIAMPO!", c = c, size = 1.2 })
 			S.fx("thud", { pos = P, r = 3 })
 			S.hit(u, P, 3.5, 6 * k, { knock = 14, up = 26, stun = 0.5, fx = item.fx, bag = bag })

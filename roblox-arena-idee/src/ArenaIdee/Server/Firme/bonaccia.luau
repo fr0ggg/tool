@@ -26,7 +26,8 @@ return function(G, S)
 		local mast = S.part({ size = Vector3.new(0.12, 2, 0.12), color = PAPER, life = L })
 		local sail = S.part({ shape = "Wedge", size = Vector3.new(0.1, 1.6, 1.1), color = PAPER, mat = "Fabric", life = L })
 		local drop = S.part({ shape = "Ball", size = Vector3.new(1.8, 2.6, 1.8), color = c, mat = "Glass", transp = 1, life = L })
-		local st = { g = 0, ang = 0, sag = 0, dropY = 26 }
+		-- st.D = dove cade la goccia: segue il nemico finche' non si accende il cerchio
+		local st = { g = 0, ang = 0, sag = 0, dropY = 26, D = P }
 		S.loop(function(dt, t)
 			if not sea.Parent then
 				return false
@@ -39,7 +40,10 @@ return function(G, S)
 			hull.CFrame = base
 			mast.CFrame = base * CFrame.new(0, 1.2, 0)
 			sail.CFrame = base * CFrame.new(0, 1.3 - st.sag * 0.5, 0.5) * CFrame.Angles(st.sag * 1.2, 0, 0)
-			drop.CFrame = CFrame.new(P + UP * st.dropY)
+			if not st.lock and e and e.alive then
+				st.D = S.ground(G.pos(e))
+			end
+			drop.CFrame = CFrame.new(st.D + UP * st.dropY)
 			return true
 		end, L)
 		S.anim(0.4, function(a)
@@ -49,12 +53,11 @@ return function(G, S)
 			st.sag = a
 		end)
 		S.say(hull, "...NEANCHE UN ALITO", cS, 1.2)
-		S.warn(P, 3.2, 1.3, c)
 		S.warn(P, R, 1.9, cS)
 		S.show("glyphs", P + UP * 3, { tx = "zZ", c = cS, n = 6 })
 		local seen = {}
 		local function wave(r, dmg, opts)
-			local _, list = S.hit(u, P, r, dmg, opts)
+			local _, list = S.hit(u, st.D, r, dmg, opts)
 			for i = 1, #(list or {}) do
 				seen[list[i].u] = true
 			end
@@ -64,6 +67,10 @@ return function(G, S)
 				if u.alive then
 					S.hit(u, P, R, 1.5 * k, { knock = 0, slow = 1.5, fx = item.fx, bag = bag })
 				end
+			end },
+			{ 0.75, function()
+				st.lock = true
+				S.warn(st.D, 3.2, 0.6, c)
 			end },
 			{ 0.8, function()
 				drop.Transparency = 0.2
@@ -76,20 +83,20 @@ return function(G, S)
 				if not u.alive then
 					return
 				end
-				S.show("label", P + UP * 5, { tx = "PLIC!", c = c, size = 1.4 })
-				S.fx("geyser", { c = c, pos = P, r = 2 })
-				S.show("ring", P + UP * 0.4, { c = c, r = 3, dur = 0.4 })
+				S.show("label", st.D + UP * 5, { tx = "PLIC!", c = c, size = 1.4 })
+				S.fx("geyser", { c = c, pos = st.D, r = 2 })
+				S.show("ring", st.D + UP * 0.4, { c = c, r = 3, dur = 0.4 })
 				wave(3.2, 8 * k, { knock = 10, up = 8, stun = 0.5, fx = item.fx, bag = bag })
 			end },
 			{ 1.6, function()
 				if u.alive then
-					S.show("ring", P + UP * 0.4, { c = cS, r = 5, dur = 0.4 })
+					S.show("ring", st.D + UP * 0.4, { c = cS, r = 5, dur = 0.4 })
 					wave(5, 4 * k, { knock = 18, skip = seen, fx = item.fx, bag = bag })
 				end
 			end },
 			{ 1.9, function()
 				if u.alive then
-					S.show("ring", P + UP * 0.4, { c = cS, r = 7, dur = 0.4 })
+					S.show("ring", st.D + UP * 0.4, { c = cS, r = 7, dur = 0.4 })
 					wave(R, 3 * k, { knock = 24, skip = seen, fx = item.fx, bag = bag })
 				end
 			end },
