@@ -88,7 +88,7 @@ return function(G, S)
 				S.show("ring", B + UP * 1, { c = c, c2 = cS, r = 8.5, n = 2 })
 			end },
 			{ 1.8, function()
-				S.say(B + UP * 3, "SERRATO!", cS, 0.6)
+				S.say(B + UP * 3, "STRAPPATO! PING!", cS, 0.6)
 				st.free = true
 				S.fly(bolt, bolt.Position, B + UP * 10 - d * 3, 0.5, 2, function()
 					S.fx("pop", { c = cS, pos = bolt.Position, r = 1.5 })

@@ -52,7 +52,7 @@ return function(G, S)
 			{ 0.55, function()
 				S.show("label", O + d * 4 + UP * 5, { tx = "PAUSA", c = Color3.new(1, 1, 1), size = 1 })
 				P = S.ground(e.alive and G.pos(e) or P)
-				S.warn(P, 3.5, 1, c)
+				S.warn(P, 3.5, 1.9, c)
 			end },
 			{ 0.85, function()
 				if u.alive then
