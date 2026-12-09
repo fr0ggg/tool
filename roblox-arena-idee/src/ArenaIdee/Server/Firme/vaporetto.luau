@@ -1,4 +1,4 @@
--- VAPORETTO (stella N, beam): il getto di vapore che lucida e scotta resta. Al primo uso e poi ogni tre,
+-- VAPORETTO (stella N, beam): il getto di vapore che lucida e scotta resta. Al primo uso e poi ogni due,
 -- sotto i piedi del nemico si allarga una GOMMA DA MASTICARE rosa spiaccicata: "BLEAH, CHE SCHIFO!", lui
 -- resta attaccato. Il vaporetto ti vola accanto, "VAPORE PRONTO!", e la spara col getto bollente
 -- "FSSSSS!" per staccarla. La gomma si ammorbidisce, si gonfia in una bollona rosa tutta attorno a lui
@@ -82,7 +82,7 @@ return function(G, S)
 				for i = 1, #(list or {}) do
 					S.status(list[i].u, "glue", 1.6)
 				end
-				S.warn(P, 3.5, 0.55, c)
+				S.warn(P, 3.5, 0.95, c)
 				S.show("meter", tank, { tx = "VAPORE", c = cA, dur = 0.5 })
 				S.say(tank, "VAPORE PRONTO!", cA, 0.5)
 			end },
@@ -131,7 +131,7 @@ return function(G, S)
 	return {
 		route = "weapon",
 		onUse = function(ps, item, w)
-			if not w or (w.n or 1) % 3 ~= 1 or G.now() < (w.gommaT or 0) then
+			if not w or (w.n or 1) % 2 ~= 1 or G.now() < (w.gommaT or 0) then
 				return
 			end
 			steam(ps, item, w)

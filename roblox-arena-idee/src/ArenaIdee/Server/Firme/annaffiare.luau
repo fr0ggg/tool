@@ -88,8 +88,8 @@ return function(G, S)
 			return u.alive
 		end, L)
 		S.say(u.model, "CRESCI BENE!", cG, 0.9)
-		S.warn(P, 3.6, 0.9, c)
-		G.after(0.9, function()
+		S.warn(P, 3.6, 0.8, c)
+		G.after(0.8, function()
 			if not u.alive then
 				return
 			end
@@ -102,21 +102,21 @@ return function(G, S)
 				st.flower = S.ease.back(a)
 				st.root = a
 			end)
-			S.warn(P, 5.5, 1.4, c)
-			S.anim(1.4, function(a)
+			S.warn(P, 5.5, 1.1, c)
+			S.anim(1.1, function(a)
 				st.pud = a
 			end)
 		end, "annaffiare radici")
-		G.after(1.4, function()
+		G.after(1.15, function()
 			if u.alive then
 				S.say(G.pos(u) + UP * 6, "TROPPA ACQUA!", cW, 0.9)
 				S.show("glyphs", P + UP * 4, { tx = "o", c = cW, mode = "rise", n = 6 })
-				S.anim(0.8, function(a)
+				S.anim(0.7, function(a)
 					st.droop = 1.2 * a
 				end)
 			end
 		end, "annaffiare troppa")
-		G.after(2.3, function()
+		G.after(1.9, function()
 			st.pour = false
 			if not u.alive then
 				return
@@ -127,7 +127,7 @@ return function(G, S)
 			S.hit(u, P, 5.5, 8 * k, { knock = 26, slow = 2, fx = item.fx, bag = bag })
 			st.root = 0
 		end, "annaffiare splosh")
-		G.after(2.7, function()
+		G.after(2.4, function()
 			S.fade(can, 0.4)
 			S.fade(spout, 0.4)
 			S.fade(stalk, 0.4)
@@ -151,7 +151,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			G.after(0.2, function()
+			G.after(0.1, function()
 				act(ps, item)
 			end, "annaffiare")
 		end,

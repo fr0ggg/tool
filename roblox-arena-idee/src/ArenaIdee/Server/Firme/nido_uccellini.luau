@@ -116,23 +116,23 @@ return function(G, S)
 						end)
 					end, "nido tentativo")
 				end
-				tryFly(1, 0.5)
-				tryFly(2, 1.05)
-				G.after(1.7, function()
+				tryFly(1, 0.45)
+				tryFly(2, 0.95)
+				G.after(1.5, function()
 					if not (S.alive(rec) and u.alive) then
 						return
 					end
 					local T = S.ground(e and e.alive and G.pos(e) or P)
 					st.T = T
 					S.say(nest, "VOLIAMO!", cC, 0.9)
-					S.warn(T, 4.6, 1.2, c)
+					S.warn(T, 4.6, 1.1, c)
 					local N = nestPos()
 					for i = 1, 3 do
 						local b = ch[i]
 						b.sit = false
 						b.flap = 1
 						local ph = i * 2 * math.pi / 3
-						S.anim(1.0, function(a)
+						S.anim(0.85, function(a)
 							local ang = ph + a * math.pi * 2
 							b.pos = N + UP * (3 + math.sin(ang) * 3) + d * (math.cos(ang) * 3) + side * b.home * 1.5
 						end, function()
@@ -144,7 +144,7 @@ return function(G, S)
 					end
 				end, "nido volo")
 				S.seq({
-					{ 2.9, function()
+					{ 2.6, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -161,7 +161,7 @@ return function(G, S)
 							end)
 						end
 					end },
-					{ 3.3, function()
+					{ 3.0, function()
 						S.fade(branch, 0.5)
 						S.fade(nest, 0.5)
 						S.fade(hole, 0.5)
