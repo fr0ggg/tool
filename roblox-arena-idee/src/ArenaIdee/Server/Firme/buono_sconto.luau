@@ -1,6 +1,6 @@
 -- BUONO SCONTO (stella G, potenziamento): l'armatura "a meta' prezzo" resta. In piu' sopra la tua testa
 -- compare un buono giallo e un paio di forbici lo ritagliano lungo la linea tratteggiata: "TAGLIA QUI!".
--- Per due secondi ogni colpo che prendi fa uscire un "-50%" e il buono si segna il risparmio. Poi il buono
+-- Per un secondo e mezzo ogni colpo che prendi fa uscire un "-50%" e il buono si segna il risparmio. Poi il buono
 -- vola sul nemico piu' vicino (cerchio d'avviso) e gli presenta il conto: "RIMBORSO!", piu' hai risparmiato
 -- piu' fa male, con una pioggia di monete.
 return function(G, S)
@@ -49,10 +49,10 @@ return function(G, S)
 				S.show("label", u, { tx = "-50%", c = cr, size = 0.6 })
 				S.show("glyphs", u, { tx = "$", c = cy, n = 3, dur = 0.6 })
 			end
-		end, 2.3)
+		end, 1.5)
 		local P
 		S.seq({
-			{ 1.8, function()
+			{ 1.2, function()
 				if not (u.alive and u.root) then
 					return
 				end
@@ -64,7 +64,7 @@ return function(G, S)
 				S.warn(P, 4, 0.8, c)
 				S.show("label", P + UP * 6, { tx = "RIMBORSO!", c = cy })
 			end },
-			{ 2.0, function()
+			{ 1.4, function()
 				stop()
 				if not (P and card.Parent and u.alive) then
 					return
@@ -73,7 +73,7 @@ return function(G, S)
 				S.fly(card, card.Position, P + UP * 1.5, 0.55, 5, nil, 2)
 				S.fly(stripe, stripe.Position, P + UP * 1.5, 0.55, 5, nil, 2)
 			end },
-			{ 2.6, function()
+			{ 2.0, function()
 				if not (P and u.alive) then
 					return
 				end
