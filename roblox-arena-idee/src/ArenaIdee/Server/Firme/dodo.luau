@@ -51,17 +51,18 @@ return function(G, S)
 			end
 			-- ogni sasso ha il suo cerchio, fermo da quando compare
 			local P = S.ground(G.pos(t))
-			S.warn(P, 3.5, 0.6, c)
+			local r = 3 + i * 0.5
+			S.warn(P, r, 0.6, c)
 			S.show("label", G.pos(me) + UP * (hgt + 2), { tx = "PTUI!", c = c, size = 0.7 + i * 0.15 })
 			st.b = 1.6 - i * 0.25
-			local rock = S.part({ shape = "Ball", size = Vector3.new(1.2, 1.2, 1.2), color = STONE, mat = "Slate", life = 1.4 })
+			local rock = S.part({ shape = "Ball", size = Vector3.new(1, 1, 1) * (0.8 + i * 0.35), color = STONE, mat = "Slate", life = 1.4 })
 			S.fly(rock, G.pos(me) + UP * hgt * 0.7, P + UP * 0.6, 0.55, 6, function()
 				if not S.alive(rec) then
 					return
 				end
 				S.fx("thud", { pos = P, r = 1.5 })
 				S.show("label", P + UP * 4, { tx = "TOC!", c = STONE, size = 0.6 + i * 0.1 })
-				S.hit(me, P, 3.5, 4 * k, { knock = 6 + i * 4, up = i == 3 and 12 or 0, stun = 0.3, fx = item.fx, bag = rec })
+				S.hit(me, P, r, 4 * k, { knock = 6 + i * 4, up = i == 3 and 12 or 0, stun = 0.3, fx = item.fx, bag = rec })
 				S.fade(rock, 0.4)
 			end, 2)
 		end

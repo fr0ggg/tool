@@ -88,7 +88,7 @@ return function(G, S)
 					S.show("props", P + UP * 2, { mode = "wedge", c = LEAF, n = 10, size = 0.5 })
 					S.fx("thud", { pos = P, r = 4 })
 					S.shake(P, 0.8)
-					S.line(me, B, B - d * H, 4.5, 10 * k, { knock = 14, stun = 0.6, fx = item.fx, bag = rec })
+					S.line(me, B + UP * 2, B - d * H + UP * 2, 4.5, 10 * k, { knock = 14, stun = 0.6, fx = item.fx, bag = rec })
 				end)
 			end },
 			{ 2.3, function()
