@@ -51,7 +51,11 @@ return function(G, S)
 				local a = st.out[i]
 				local p = onO:Lerp(onG, a) + UP * (4 * a * (1 - a))
 				local tip = (a < 1) and (onO - O).Unit or UP
-				stems[i].CFrame = CFrame.lookAt(p, p + tip) * CFrame.Angles(-math.pi / 2, 0, 0)
+				if a < 1 then
+					stems[i].CFrame = CFrame.lookAt(p, p + tip) * CFrame.Angles(-math.pi / 2, 0, 0)
+				else
+					stems[i].CFrame = CFrame.new(p)
+				end
 				local s = 0.7 + 2.2 * st.bloom
 				heads[i].Size = Vector3.new(s, s * 0.55, s)
 				local lean = -ring * st.bloom * 0.6
