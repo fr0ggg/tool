@@ -104,7 +104,7 @@ return function(G, S)
 					local endp = start + dir * len
 					local t2 = S.enemy(u, 40)
 					local land = endp + dir * 4
-					if t2 and (G.pos(t2) - endp).Magnitude < 16 then
+					if t2 and (G.pos(t2) - endp).Magnitude < 22 then
 						land = G.pos(t2)
 					end
 					land = S.ground(land)
@@ -122,7 +122,7 @@ return function(G, S)
 						S.show("label", land + UP * 3, { tx = "CENTRO!", c = glaze, size = 1.2 })
 						S.show("confetti", land, { c = glaze, c2 = SPRINKLES[1], n = 18 })
 						if u.alive then
-							local _, list = S.hit(u, land, R * 1.6, 8 * k, { knock = 6, fx = item.fx, bag = rec })
+							local _, list = S.hit(u, land + UP * 1.5, R * 1.6, 8 * k, { knock = 6, fx = item.fx, bag = rec })
 							for j = 1, #(list or {}) do
 								S.status(list[j].u, "glue", 1.6, 1, u)
 							end
@@ -139,7 +139,7 @@ return function(G, S)
 				end
 				for i = 1, #trail do
 					S.warn(trail[i], 2.2, 0.6 + i * 0.15, SPRINKLES[(i % 4) + 1])
-					local enemyNear = G.targets(u.team, trail[i], 2.5)
+					local enemyNear = G.targets(u.team, trail[i] + UP * 1.5, 2.5)
 					for j = 1, #enemyNear do
 						S.status(enemyNear[j].u, "sticky", 1, 1, u)
 					end
@@ -154,7 +154,7 @@ return function(G, S)
 						if i % 2 == 1 then
 							S.say(trail[i] + UP * 2, (i % 4 == 1) and "CRIC!" or "CRAC!", c, 0.5)
 						end
-						S.hit(u, trail[i], 2.2, 2.5 * k, { knock = 10, up = 20, fx = item.fx, bag = rec })
+						S.hit(u, trail[i] + UP * 1.5, 2.2, 2.5 * k, { knock = 10, up = 20, fx = item.fx, bag = rec })
 					end, "ciambella")
 				end
 			end, "ciambella")

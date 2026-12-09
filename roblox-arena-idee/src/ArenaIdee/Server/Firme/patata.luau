@@ -124,7 +124,8 @@ return function(G, S)
 						flying = false
 						heat = i / HOPS
 						glow.Color = hot:Lerp(Color3.new(1, 1, 1), 0.1 * (HOPS - i))
-						local caught = t and t.alive and (G.pos(t) - land).Magnitude < 4.5
+						local tp = t and G.pos(t)
+						local caught = tp and t.alive and Vector3.new(tp.X - land.X, 0, tp.Z - land.Z).Magnitude < 4
 						if caught then
 							onHead = t
 							where = headOf(t)

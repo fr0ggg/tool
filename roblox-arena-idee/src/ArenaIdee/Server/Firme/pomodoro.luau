@@ -108,7 +108,7 @@ return function(G, S)
 							if not u.alive then
 								return
 							end
-							local _, list = S.hit(u, land, r, (big and 9 or 5) * k, { knock = big and 30 or 12, slow = big and 2 or 1, fx = item.fx, bag = rec })
+							local _, list = S.hit(u, land + UP * 1.5, r, (big and 9 or 5) * k, { knock = big and 30 or 12, slow = big and 2 or 1, fx = item.fx, bag = rec })
 							for j = 1, #(list or {}) do
 								local t = list[j].u
 								-- accecato: tutto rosso, cammina a caso
