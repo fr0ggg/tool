@@ -25,6 +25,9 @@ return function(G, S)
 		local H = 10
 		local L = 2.8
 		local function tubeCF(center, axis)
+			if math.abs(axis.Y) > 0.99 then
+				return CFrame.lookAt(center, center + side) * CFrame.Angles(0, 0, math.pi / 2)
+			end
 			return CFrame.lookAt(center, center + axis) * CFrame.Angles(0, math.pi / 2, 0)
 		end
 		-- A: cornice dell'insegna  B: freccia che punta in basso (punta a -3.5)

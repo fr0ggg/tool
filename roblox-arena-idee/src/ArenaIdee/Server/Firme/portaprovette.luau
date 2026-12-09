@@ -59,7 +59,7 @@ return function(G, S)
 			board.CFrame = S.face(st.at + UP * 0.25, side)
 			-- le bolle seguono il nemico finche' l'avviso non blocca il punto
 			if not st.lock and e.alive then
-				st.C = st.C:Lerp(S.ground(G.pos(e)), math.min(1, dt * 4))
+				st.C = st.C:Lerp(S.ground(G.pos(e)), math.min(1, dt * 8))
 			end
 			for i = 1, 5 do
 				local wb = math.sin(t * 60) * 0.15 * st.wob[i]
@@ -109,11 +109,11 @@ return function(G, S)
 				end
 				st.lock = true
 				P = st.C
-				S.warn(P, 4.5, 0.65, c)
+				S.warn(P, 6, 0.65, c)
 				S.show("label", P + UP * 11, { tx = "ACCORDO FINALE!", c = cols[5], size = 1.1 })
 				S.anim(0.35, function(a)
 					st.merge = a
-					st.bigR = 4 * a
+					st.bigR = 5 * a
 				end, function()
 					for i = 1, 5 do
 						S.remove(bubbles[i])
@@ -131,8 +131,8 @@ return function(G, S)
 				end
 				S.show("label", P + UP * 6, { tx = "PLINNN!", c = cols[4], size = 1.3 })
 				S.show("confetti", P + UP * 3, { c = cols[2], c2 = cols[3], n = 14 })
-				S.fx("pop", { c = c, pos = P + UP * 2, r = 4.5 })
-				S.hit(u, P, 4.5, 9 * k, { knock = 12, slow = 1.5, fx = item.fx, bag = bag })
+				S.fx("pop", { c = c, pos = P + UP * 2, r = 6 })
+				S.hit(u, P, 6, 9 * k, { knock = 12, slow = 1.5, fx = item.fx, bag = bag })
 				S.remove(big)
 			end },
 			{ 2.6, function()

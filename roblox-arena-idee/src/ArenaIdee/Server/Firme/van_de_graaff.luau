@@ -33,7 +33,7 @@ return function(G, S)
 		local side = Vector3.new(-d.Z, 0, d.X)
 		local B = S.ground(G.pos(u)) + side * 3.5
 		local top = B + UP * 7.5
-		local L = 3
+		local L = 2.8
 		local foot = S.part({ size = Vector3.new(2.6, 0.8, 2.6), color = DARK, cf = CFrame.new(B + UP * 0.4), life = L })
 		local column = S.part({ shape = "Cylinder", size = Vector3.new(5.5, 1.3, 1.3), color = Color3.fromRGB(240, 240, 235), transp = 0.3, cf = CFrame.new(B + UP * 3.5) * CFrame.Angles(0, 0, math.pi / 2), life = L })
 		local belt = S.part({ size = Vector3.new(0.5, 5.4, 0.3), color = BELT, life = L })
@@ -83,10 +83,10 @@ return function(G, S)
 			end
 		end, "vdg capelli")
 		local P = S.ground(G.pos(e))
-		S.warn(P, 3, 2.3, c)
+		S.warn(P, 3, 2, c)
 		-- i piatti volano uno alla volta, dall'alto della pila
 		for n = 1, NPL do
-			G.after(0.55 + (n - 1) * 0.25, function()
+			G.after(0.45 + (n - 1) * 0.2, function()
 				local pl = plates[NPL - n + 1]
 				if not (u.alive and pl.p.Parent) then
 					return
@@ -109,13 +109,13 @@ return function(G, S)
 				end)
 			end, "vdg piatto")
 		end
-		G.after(1.75, function()
+		G.after(1.45, function()
 			if u.alive then
 				S.warn(P, 3.6, 0.6, c)
 				S.say(dome, "CARICA PIENA!", c, 0.5)
 			end
 		end, "vdg carica")
-		G.after(2.35, function()
+		G.after(2.05, function()
 			if not u.alive then
 				return
 			end
@@ -124,7 +124,7 @@ return function(G, S)
 			S.flash(P, c, 6)
 			S.hit(u, P, 3.6, 7 * k, { knock = 14, stun = 0.5, fx = item.fx, bag = bag })
 		end, "vdg scintilla")
-		G.after(2.6, function()
+		G.after(2.35, function()
 			S.fade(dome, 0.35)
 			S.fade(column, 0.35)
 			S.fade(belt, 0.35)
