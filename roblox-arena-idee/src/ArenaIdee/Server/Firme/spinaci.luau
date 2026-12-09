@@ -1,17 +1,16 @@
 -- SPINACI (stella J, buff): i colpi piu' forti restano. In piu' davanti a te salta il coperchio della
--- scatola di spinaci, "GNAM! FORZA!", e accanto al nemico sale da terra il MARTELLO DELLA FORZA delle feste:
--- una colonna con le tacche colorate e la campanella d'oro in cima, e il bersaglio rosso proprio sotto i
--- suoi piedi (il cerchio e' l'avviso). Dal cielo scende un pugnone di foglie verdi: "SBAM!", il disco
--- schizza su per la colonna fino in cima e "DING!": il suono della campanella stordisce chi e' vicino.
+-- scatola di spinaci, "GNAM! FORZA!", e accanto al nemico spunta da terra un BRACCIONE fatto di foglie di
+-- spinaci, tutto muscoli, col gomito piantato per terra. Ha voglia di gareggiare: "SFIDA COL PAVIMENTO!".
+-- Sbatte la mano per terra vicino al nemico ("TAC!") e spinge, trema, il terreno si crepa (il cerchio e'
+-- l'avviso)... finche' il pavimento si arrende, "HAI VINTO TU!", e l'onda d'urto lo fa saltare per aria.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local SPINACH = Color3.fromRGB(40, 120, 40)
+	local LEAF = Color3.fromRGB(80, 170, 70)
 	local STEEL = Color3.fromRGB(200, 205, 210)
-	local GOLD = Color3.fromRGB(255, 205, 50)
-	local BANDS = { Color3.fromRGB(80, 190, 90), Color3.fromRGB(250, 210, 60), Color3.fromRGB(240, 80, 60) }
-	local FLAT = CFrame.Angles(0, 0, math.pi / 2)
+	local CRACK = Color3.fromRGB(60, 45, 35)
 
-	local function strength(ps, item)
+	local function contest(ps, item)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
@@ -20,19 +19,19 @@ return function(G, S)
 		local bag = { item = item }
 		local cG = item.colors[1] or SPINACH
 		local cS = item.colors[2] or STEEL
-		local c = G.fxColor(item.fx, cG)
+		local c = G.fxColor(item.fx, LEAF)
 		local d = S.dir(u, ps.aim)
-		local side = Vector3.new(-d.Z, 0, d.X)
-		local C = S.ground(G.pos(u) + d * 3 + side * 1.5)
+		local sd = Vector3.new(-d.Z, 0, d.X)
+		local C = S.ground(G.pos(u) + d * 3 + sd * 1.5)
 		local can = S.prop("can", "tin", { cG, cS }, 1.8)
 		S.place(can, CFrame.new(C + UP * 0.9))
-		S.remove(can, 2.5)
+		S.remove(can, 2.2)
 		local okL, lid = pcall(S.lid, can, { size = Vector3.new(1.5, 0.15, 1.5), color = cS })
 		G.after(0.15, function()
 			if okL and lid then
 				lid:open(0.25, 130)
 			end
-			S.show("props", C + UP * 2, { c = cG, n = 5, mode = "wedge" })
+			S.show("props", C + UP * 2, { c = LEAF, n = 5, mode = "wedge" })
 		end, "spinaci coperchio")
 		S.say(u.model, "GNAM! FORZA!", cG, 0.6)
 		G.after(0.35, function()
@@ -41,78 +40,90 @@ return function(G, S)
 				return
 			end
 			local P = S.ground(G.pos(e))
-			local T = P + side * 2.6
-			local L = 2.8
-			local pole = S.part({ size = Vector3.new(0.8, 9, 0.8), color = Color3.fromRGB(240, 240, 235), life = L })
-			local bands = {}
-			for i = 1, 3 do
-				bands[i] = S.part({ size = Vector3.new(0.9, 1.6, 0.9), color = BANDS[i], life = L })
+			local side = G.flatDir(P, G.pos(u))
+			side = Vector3.new(-side.Z, 0, side.X)
+			if side.Magnitude < 0.1 then
+				side = sd
 			end
-			local bell = S.part({ shape = "Ball", size = Vector3.new(1.6, 1.6, 1.6), color = GOLD, mat = "Metal", life = L })
-			local puck = S.part({ size = Vector3.new(1.2, 0.5, 1.2), color = Color3.fromRGB(230, 50, 50), life = L })
-			local pad = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 3, 3), color = Color3.fromRGB(230, 50, 50), life = L, cf = CFrame.new(P + UP * 0.15) * FLAT })
-			local fist = S.part({ shape = "Ball", size = Vector3.new(3, 2.6, 3), color = cG, mat = "Grass", life = L })
-			local cuff = S.part({ shape = "Cylinder", size = Vector3.new(2, 2, 2), color = cG, mat = "Grass", life = L })
-			-- rise: colonna che sale; py: altezza del disco; fy: altezza del pugno
-			local st = { rise = 0, py = 0.5, fy = 16 }
-			S.loop(function()
-				if not pole.Parent then
+			local E = P + side * 3
+			local L = 2.5
+			local fore = S.part({ shape = "Cylinder", size = Vector3.new(3.4, 1.3, 1.3), color = cG, mat = "Grass", life = L })
+			local upper = S.part({ shape = "Cylinder", size = Vector3.new(3, 1.5, 1.5), color = cG, mat = "Grass", life = L })
+			local bicep = S.part({ shape = "Ball", size = Vector3.new(2.2, 2.2, 2.2), color = LEAF, mat = "Grass", life = L })
+			local hand = S.part({ size = Vector3.new(1.8, 0.8, 1.6), color = LEAF, mat = "Grass", life = L })
+			local cracks = {}
+			for i = 1, 3 do
+				cracks[i] = S.part({ size = Vector3.new(0.3, 0.08, 0.2), color = CRACK, transp = 1, life = L })
+			end
+			-- rise: uscita da terra; th: inclinazione dell'avambraccio (0 = dritto, 1.45 = mano a terra); sh: tremito
+			local st = { rise = 0, th = 0.15, sh = 0, crack = 0 }
+			local Sh = E + side * 2.6
+			S.loop(function(dt, t)
+				if not fore.Parent then
 					return false
 				end
-				local base = T + UP * (-9 + 9 * st.rise)
-				pole.CFrame = CFrame.new(base + UP * 4.5)
+				local down = UP * (-4 * (1 - st.rise))
+				local jit = side * math.sin(t * 50) * 0.12 * st.sh
+				local el = E + UP * 0.6 + down + jit
+				local hp = el + (UP * math.cos(st.th) - side * math.sin(st.th)) * 3.6
+				fore.CFrame = CFrame.lookAt((el + hp) / 2, hp) * CFrame.Angles(0, math.pi / 2, 0)
+				local sp = Sh + UP * 1.6 + down + jit
+				upper.CFrame = CFrame.lookAt((el + sp) / 2, sp) * CFrame.Angles(0, math.pi / 2, 0)
+				bicep.Size = Vector3.new(2.2, 2.2, 2.2) * (1 + 0.15 * st.sh * math.abs(math.sin(t * 9)))
+				bicep.CFrame = CFrame.new((el + sp) / 2 + UP * 0.7)
+				hand.CFrame = CFrame.lookAt(hp, hp - side)
 				for i = 1, 3 do
-					bands[i].CFrame = CFrame.new(base + UP * (1.5 + i * 2))
+					local a = (i - 2) * 0.7
+					local dirc = (-side * math.cos(a) + Vector3.new(-side.Z, 0, side.X) * math.sin(a))
+					local len = 0.2 + 5 * st.crack
+					local A = E - side * 3.4 + UP * 0.06
+					cracks[i].Transparency = st.crack > 0 and 0 or 1
+					cracks[i].Size = Vector3.new(0.3, 0.08, len)
+					cracks[i].CFrame = CFrame.lookAt(A + dirc * len / 2, A + dirc * len)
 				end
-				bell.CFrame = CFrame.new(base + UP * 9.6)
-				puck.CFrame = CFrame.new(base + UP * st.py - side * 0.7)
-				fist.CFrame = CFrame.new(P + UP * st.fy)
-				cuff.CFrame = CFrame.new(P + UP * (st.fy + 2)) * CFrame.Angles(0, 0, math.pi / 2)
 				return true
 			end, L)
 			S.anim(0.35, function(a)
 				st.rise = S.ease.back(a)
 			end)
-			S.show("label", T + UP * 11, { tx = "PROVA DI FORZA!", c = GOLD, size = 1 })
-			S.warn(P, 3.2, 1.05, c)
+			S.show("bubble", E + UP * 6, { tx = "SFIDA COL PAVIMENTO!", c = cG })
+			S.warn(P, 3, 0.75, c)
 			S.seq({
-				{ 0.55, function()
-					S.anim(0.5, function(a)
-						st.fy = 16 - 13.8 * a * a
+				{ 0.5, function()
+					S.anim(0.25, function(a)
+						st.th = 0.15 + 1.3 * a * a
 					end)
 				end },
-				{ 1.05, function()
+				{ 0.75, function()
 					if not u.alive then
 						return
 					end
-					S.show("label", P + UP * 5, { tx = "SBAM!", c = cG, size = 1.3 })
-					S.shake(P, 0.5)
-					S.hit(u, P, 3.2, 8 * k, { knock = 6, stun = 0.6, fx = item.fx, bag = bag })
-					S.warn(T, 6, 0.5, GOLD)
-					S.anim(0.45, function(a)
-						st.py = 0.5 + 8.4 * S.ease.out(a)
+					S.show("label", P + UP * 4.5, { tx = "TAC!", c = LEAF, size = 1 })
+					S.hit(u, P, 3, 3 * k, { knock = 4, stun = 0.4, fx = item.fx, bag = bag })
+					S.warn(P, 4.5, 0.65, c)
+					S.anim(0.6, function(a)
+						st.sh = a
+						st.crack = a
 					end)
-					S.anim(0.4, function(a)
-						st.fy = 2.2 + 6 * a
-					end)
+					S.say(E + UP * 4, "NNNGH...!", cG, 0.5)
 				end },
-				{ 1.55, function()
+				{ 1.4, function()
+					st.sh = 0
 					if not u.alive then
 						return
 					end
-					local top = T + UP * 9.6
-					S.show("label", top + UP * 2, { tx = "DING!", c = GOLD, size = 1.4 })
-					S.show("ring", top, { c = GOLD, r = 6 })
-					S.show("sparkle", top, { c = GOLD, n = 10 })
-					local _, list = S.hit(u, T, 6, 5 * k, { knock = 20, fx = item.fx, bag = bag })
-					for i = 1, #(list or {}) do
-						S.status(list[i].u, "confuse", 1.4, 1, u)
-					end
-					S.say(u.model, "CHE MUSCOLI!", cG, 0.6)
+					S.show("label", P + UP * 6.5, { tx = "HAI VINTO TU!", c = cG, size = 1.2 })
+					S.fx("quake", { pos = P, r = 4.5 })
+					S.show("ring", P + UP * 0.3, { c = LEAF, r = 5 })
+					S.shake(P, 0.6)
+					S.hit(u, P, 4.5, 10 * k, { knock = 14, up = 18, fx = item.fx, bag = bag })
 				end },
-				{ 2.1, function()
-					for _, p in ipairs({ pole, bell, puck, pad, fist, cuff, bands[1], bands[2], bands[3] }) do
+				{ 1.8, function()
+					for _, p in ipairs({ fore, upper, bicep, hand, cracks[1], cracks[2], cracks[3] }) do
 						S.fade(p, 0.4)
+					end
+					if u.alive then
+						S.say(u.model, "CHE FOGLIE D'ACCIAIO!", cG, 0.6)
 					end
 				end },
 			})
@@ -125,7 +136,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			strength(ps, item)
+			contest(ps, item)
 		end,
 	}
 end
