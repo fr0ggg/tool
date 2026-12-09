@@ -1,7 +1,7 @@
 -- ROBOT MAGGIORDOMO (stella N, shield): lo scudo che si mette tra te e i colpi resta. In piu' accanto a te
 -- compare il robot maggiordomo con la teiera: "IL TE', SIGNORE?". Per versarlo con piu' eleganza il suo
 -- braccio telescopico si allunga, si allunga... fino a trovarsi sopra il nemico (cerchio ambrato): "SPLASH!",
--- te' bollente in testa. "ZUCCHERO? UNO... DUE..." e le zollette cadono una alla volta, poi il contatore
+-- te' tiepido in testa. "ZUCCHERO? UNO... DUE..." e le zollette cadono una alla volta, poi il contatore
 -- impazzisce: "...CENTO!" e gli piove addosso una valanga di zollette.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
