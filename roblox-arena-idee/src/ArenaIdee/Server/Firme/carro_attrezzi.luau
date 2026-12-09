@@ -4,9 +4,7 @@
 -- lo trascina verso di te. Poi lo molla di colpo: "MULTA!", e un foglietto giallo gli si appiccica addosso.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
-	local YEL = Color3.fromRGB(255, 200, 40)
-	local RED = Color3.fromRGB(220, 40, 40)
-	local STEEL = Color3.fromRGB(90, 90, 100)
+	local YEL, RED, STEEL = Color3.fromRGB(255, 200, 40), Color3.fromRGB(220, 40, 40), Color3.fromRGB(90, 90, 100)
 
 	return {
 		route = "custom",
@@ -17,8 +15,7 @@ return function(G, S)
 			if not (u and u.alive and u.root) then
 				return
 			end
-			local k = S.mul(item)
-			local c = item.colors[1] or YEL
+			local k, c = S.mul(item), item.colors[1] or YEL
 			local fxc = G.fxColor(item.fx, c)
 			local e, at, truck, arm, cable, hook, lamp, side
 			local hooked, armOut, drop = false, 0, 0
@@ -39,9 +36,8 @@ return function(G, S)
 					local disc = S.part({ shape = "Cylinder", size = Vector3.new(0.2, 2.6, 2.6), color = RED, life = 3.2 })
 					local base = at + side * 3
 					S.anim(0.35, function(a)
-						local y = -5 + 5 * S.ease.back(a)
-						pole.CFrame = CFrame.new(base + UP * (2.5 + y))
-						disc.CFrame = S.face(base + UP * (5 + y), side) * CFrame.Angles(0, math.pi / 2, 0)
+						local y = 5 * S.ease.back(a)
+						pole.CFrame, disc.CFrame = CFrame.new(base + UP * (y - 2.5)), S.face(base + UP * y, side) * CFrame.Angles(0, math.pi / 2, 0)
 					end)
 					S.say(base + UP * 7, "DIVIETO DI SOSTA!", RED, 1)
 					S.warn(at, 4, 1.1, RED)
@@ -62,18 +58,15 @@ return function(G, S)
 						if not (S.alive(rec) and truck.Parent and arm.Parent) then
 							return false
 						end
-						local root = S.cf(truck).Position
-						local top = root + UP * 6
+						local top = S.cf(truck).Position + UP * 6
 						lamp.CFrame = CFrame.new(top + UP * 0.4) * CFrame.Angles(0, t * 12, 0)
 						lamp.Transparency = (math.floor(t * 6) % 2 == 0) and 0 or 0.7
 						local over = (hooked and e and e.alive) and (G.pos(e) + UP * 5) or (at + UP * 9)
 						local tip = top:Lerp(over, armOut)
-						local len = math.max(1, (tip - top).Magnitude)
-						arm.Size = Vector3.new(0.6, 0.6, len)
+						arm.Size = Vector3.new(0.6, 0.6, math.max(1, (tip - top).Magnitude))
 						arm.CFrame = CFrame.lookAt((top + tip) / 2, tip + Vector3.new(0, 0, 0.001))
 						local hookPos = hooked and (G.pos(e) + UP * 3) or (tip - UP * (1 + drop))
-						local l2 = math.max(0.3, (tip - hookPos).Magnitude)
-						cable.Size = Vector3.new(0.12, l2, 0.12)
+						cable.Size = Vector3.new(0.12, math.max(0.3, (tip - hookPos).Magnitude), 0.12)
 						cable.CFrame = CFrame.new((tip + hookPos) / 2)
 						hook.CFrame = CFrame.new(hookPos)
 						return t < 3.4

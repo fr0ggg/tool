@@ -13,21 +13,18 @@ return function(G, S)
 		custom = function(rec, spot, dir)
 			local u = S.owner(rec)
 			local item = rec.item
-			rec.life = 5
-			rec.expires = G.now() + 5
+			rec.life, rec.expires = 5, G.now() + 5
 			if not (u and u.alive and u.root) then
 				return
 			end
 			S.base(u, item, { pos = spot }, rec.ps)
-			local k = S.mul(item)
-			local c = item.colors[1] or Color3.fromRGB(250, 200, 40)
-			local bc = item.colors[3] or BRICK
+			local k, c, bc = S.mul(item), item.colors[1] or Color3.fromRGB(250, 200, 40), item.colors[3] or BRICK
 			local fxc = G.fxColor(item.fx, CEMENT)
 			local d0 = S.dir(u, rec.ps and rec.ps.aim)
 			local side = Vector3.new(-d0.Z, 0, d0.X)
 			local stand = S.ground(G.pos(u) + side * 4)
 			local guy = S.prop("biped", "builder", { c, CEMENT, bc }, 5)
-			rec.guy = guy
+			S.remove(guy, 4.5) -- sparisce da solo anche se l'idea finisce prima
 			S.place(guy, S.face(stand, d0))
 			S.say(guy, "CEMENTO FRESCO!", c, 0.9)
 			local e, at, bricks = nil, nil, {}
@@ -59,8 +56,8 @@ return function(G, S)
 						S.status(list[i].u, "glue", 2, 1, u)
 					end
 					-- i mattoni volano uno alla volta e formano l'arco sopra il nemico
-					local across = G.flatDir(stand, at)
-					across = Vector3.new(-across.Z, 0, across.X)
+					local fd = G.flatDir(stand, at)
+					local across = Vector3.new(-fd.Z, 0, fd.X)
 					for i = 1, N do
 						G.after((i - 1) * 0.12, function()
 							if not ok() then
@@ -117,11 +114,6 @@ return function(G, S)
 					end
 				end },
 			})
-		end,
-		onEnd = function(rec)
-			if rec.guy and rec.guy.Parent then
-				S.remove(rec.guy)
-			end
 		end,
 	}
 end
