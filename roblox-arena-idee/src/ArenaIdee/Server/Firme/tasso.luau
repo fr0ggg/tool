@@ -98,8 +98,8 @@ return function(G, S)
 		stop = S.onHurt(me, function()
 			angry = true
 			G.after(0, wake, "tasso svegliato")
-		end, 1.3)
-		G.after(1.3, wake, "tasso sveglia")
+		end, 1)
+		G.after(1, wake, "tasso sveglia")
 		G.after(3.5, function()
 			me.napping = nil
 		end, "tasso fine")

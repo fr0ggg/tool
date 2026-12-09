@@ -33,9 +33,8 @@ return function(G, S)
 		local B = S.ground(P + d * 6)
 		local col = item.colors[1] or WOOD
 		local c1 = coop(A, d, col)
-		local c2 = coop(B, -d, col)
+		local c2 = {}
 		S.fx("build", { c = col, pos = A, r = 3 })
-		S.fx("build", { c = col, pos = B, r = 3 })
 		S.say(c1[2], "TUTTE DENTRO!", ROOF, 0.8)
 		local hens = {}
 		for i = 1, #rec.units do
@@ -49,30 +48,35 @@ return function(G, S)
 						b.pos = S.ground(from:Lerp(A, S.ease.inOut(a)))
 						b.facing = d
 					end
-				end, function()
-					if b.alive then
-						b.pos = S.ground(B)
-					end
 				end)
 			end
 		end
 		S.seq({
-			{ 0.7, function()
-				if not S.alive(rec) then
+			{ 0.6, function()
+				if not (S.alive(rec) and e.alive) then
 					return
 				end
-				S.warn(P, 5, 0.85, ROOF)
+				P = S.ground(G.pos(e))
+				B = S.ground(P + d * 6)
+				c2 = coop(B, -d, col)
+				S.fx("build", { c = col, pos = B, r = 3 })
+				for i = 1, #hens do
+					if hens[i].alive then
+						hens[i].pos = B
+					end
+				end
+				S.warn(P, 5, 0.7, ROOF)
 				S.say(c2[2], "CHE CONFUSIONE...", FEATHER, 0.8)
 				local base = c2[1].CFrame
-				S.anim(0.8, function(a)
+				S.anim(0.7, function(a)
 					if c2[1].Parent then
 						local j = 0.15 + a * 0.35
 						c2[1].CFrame = base * CFrame.new(math.sin(a * 60) * j, 0, 0) * CFrame.Angles(0, 0, math.sin(a * 47) * j * 0.2)
 					end
 				end)
 			end },
-			{ 1.55, function()
-				if not S.alive(rec) then
+			{ 1.3, function()
+				if not (S.alive(rec) and c2[3]) then
 					return
 				end
 				local door = c2[3]
@@ -112,7 +116,7 @@ return function(G, S)
 					if c1[i].Parent then
 						S.fade(c1[i], 0.5)
 					end
-					if c2[i].Parent then
+					if c2[i] and c2[i].Parent then
 						S.fade(c2[i], 0.5)
 					end
 				end

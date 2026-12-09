@@ -73,7 +73,7 @@ return function(G, S)
 				-- la scatola saltella verso il nemico (lo insegue), la manovella suona
 				{ 0.2, function()
 					for i = 1, 3 do
-						G.after((i - 1) * 0.27, function()
+						G.after((i - 1) * 0.18, function()
 							if not (S.alive(rec) and u.alive and box.Parent) then
 								return
 							end
@@ -89,7 +89,7 @@ return function(G, S)
 								a1 = a0:Lerp(P - st.d * 6, 0.5 + 0.25 * (i - 1))
 							end
 							S.show("label", box.Position + UP * 3, { tx = "TIN", c = c2, size = 0.5 + i * 0.15 })
-							S.anim(0.25, function(a)
+							S.anim(0.16, function(a)
 								st.pos = a0:Lerp(a1, a)
 								st.h = 3 * 4 * a * (1 - a)
 							end)
@@ -97,7 +97,7 @@ return function(G, S)
 					end
 				end },
 				-- mira bloccata: corsia e cerchio
-				{ 1.0, function()
+				{ 0.6, function()
 					if not (S.alive(rec) and u.alive and box.Parent) then
 						return
 					end
@@ -108,13 +108,13 @@ return function(G, S)
 						st.d = d
 					end
 					st.P = P
-					S.warn(P, 3.5 * sz, 0.65, c)
+					S.warn(P, 3.5 * sz, 0.6, c)
 					local len = (P - st.pos).Magnitude + 3
-					S.part({ size = Vector3.new(2.4 * sz, 0.1, len), color = c, neon = true, transp = 0.55, life = 0.65,
+					S.part({ size = Vector3.new(2.4 * sz, 0.1, len), color = c, neon = true, transp = 0.55, life = 0.6,
 						cf = S.face(st.pos + st.d * (len / 2) + UP * 0.08, st.d) })
 				end },
 				-- SORPRESA!
-				{ 1.65, function()
+				{ 1.2, function()
 					if not (st.P and S.alive(rec) and u.alive and box.Parent) then
 						return
 					end
@@ -135,7 +135,7 @@ return function(G, S)
 					end)
 				end },
 				-- dopo la sorpresa si posano le scatole normali
-				{ 1.9, function()
+				{ 1.6, function()
 					if S.alive(rec) and u.alive then
 						S.base(u, item, { pos = spot }, rec.ps)
 					end

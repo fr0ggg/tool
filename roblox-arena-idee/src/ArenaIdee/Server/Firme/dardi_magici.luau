@@ -88,7 +88,7 @@ return function(G, S)
 	return {
 		route = "weapon",
 		onUse = function(ps, item, w)
-			if not w or (w.n or 1) % 4 ~= 1 then
+			if not w or (w.n or 1) % 5 ~= 1 then
 				return
 			end
 			merge(ps, item, w)

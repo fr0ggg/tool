@@ -36,12 +36,12 @@ return function(G, S)
 		end
 		local cur = here
 		for i = 1, N do
-			G.after(0.15 + (i - 1) * 0.3, function()
+			G.after(0.1 + (i - 1) * 0.25, function()
 				if not (lamb.Parent and u.alive) then
 					return
 				end
 				local to = spots[i]
-				S.fly(lamb, cur, to, 0.28, 2.2, function()
+				S.fly(lamb, cur, to, 0.24, 2.2, function()
 					if not lamb.Parent then
 						return
 					end
@@ -55,13 +55,13 @@ return function(G, S)
 				cur = to
 			end, "agnello saltello")
 		end
-		G.after(1.3, function()
+		G.after(1.0, function()
 			if u.alive then
-				S.warn(P, R, 0.9, c)
-				S.show("ring", P + UP * 0.3, { c = c, r = R, dur = 0.9 })
+				S.warn(P, R, 0.8, c)
+				S.show("ring", P + UP * 0.3, { c = c, r = R, dur = 0.8 })
 			end
 		end, "agnello avviso")
-		G.after(2.2, function()
+		G.after(1.8, function()
 			if not u.alive then
 				return
 			end
@@ -83,7 +83,7 @@ return function(G, S)
 			end
 			S.warn(P, 2.5, 0.55, WHITE)
 		end, "agnello fiori")
-		G.after(2.75, function()
+		G.after(2.35, function()
 			if not (u.alive and lamb.Parent) then
 				return
 			end

@@ -42,14 +42,14 @@ return function(G, S)
 		local P = S.ground(G.pos(e))
 		local d = G.flatDir(dogPos, P)
 		S.seq({
-			{ 0.3, function()
+			{ 0.25, function()
 				put(dogPos, d)
 				S.say(dog, "SNIFF SNIFF...", SNOW, 0.6)
 				S.show("glyphs", dogPos + UP * 3, { tx = "?", c = SNOW, n = 3 })
-				S.warn(P, 3.5, 1.1, c)
+				S.warn(P, 3.5, 0.85, c)
 			end },
 			-- scava e tira la neve
-			{ 0.6, function()
+			{ 0.45, function()
 				if not dog.Parent then
 					return
 				end
@@ -59,12 +59,12 @@ return function(G, S)
 				for i = 1, 3 do
 					G.after((i - 1) * 0.12, function()
 						local ball = S.part({ shape = "Ball", size = Vector3.new(1.2, 1.2, 1.2), color = SNOW, mat = "Snow", life = 0.9 })
-						S.fly(ball, dogPos + UP, P + Vector3.new(math.cos(i * 2), 1, math.sin(i * 2)), 0.55, 5)
+						S.fly(ball, dogPos + UP, P + Vector3.new(math.cos(i * 2), 1, math.sin(i * 2)), 0.45, 5)
 						S.show("props", dogPos, { mode = "ball", c = SNOW, n = 3, size = 0.3 })
 					end, "san bernardo neve")
 				end
 			end },
-			{ 1.4, function()
+			{ 1.1, function()
 				S.pose(dog, "LegFL", CFrame.new(), 0.1)
 				S.pose(dog, "LegFR", CFrame.new(), 0.1)
 				if not u.alive then
@@ -83,18 +83,18 @@ return function(G, S)
 				S.anim(0.4, function(a)
 					put(S.ground(dogPos:Lerp(to, a)), d)
 				end)
-				G.after(1.25, function()
+				G.after(1.1, function()
 					S.show("props", P + UP * 2, { mode = "ball", c = SNOW, n = 10, size = 0.5 })
 					S.fade(mound, 0.2)
 				end, "san bernardo mucchio")
 			end },
-			{ 2.0, function()
+			{ 1.55, function()
 				if u.alive then
 					S.say(dog, "TI SALVO IO!", Color3.fromRGB(255, 240, 200), 0.7)
 					S.warn(P, 4, 0.65, SNOW)
 				end
 			end },
-			{ 2.65, function()
+			{ 2.2, function()
 				if not u.alive then
 					return
 				end
