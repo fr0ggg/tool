@@ -42,7 +42,6 @@ return function(G, S)
 					d = dir
 					A = P - d * 8
 				end
-				local side = Vector3.new(-d.Z, 0, d.X)
 				local puffs = {}
 				for i = 1, #OFFS do
 					local s = SIZES[i]

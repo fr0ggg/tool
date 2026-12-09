@@ -53,7 +53,6 @@ return function(G, S)
 			st.sag = a
 		end)
 		S.say(hull, "...NEANCHE UN ALITO", cS, 1.2)
-		S.warn(P, R, 1.9, cS)
 		S.show("glyphs", P + UP * 3, { tx = "zZ", c = cS, n = 6 })
 		local seen = {}
 		local function wave(r, dmg, opts)
@@ -71,6 +70,7 @@ return function(G, S)
 			{ 0.75, function()
 				st.lock = true
 				S.warn(st.D, 3.2, 0.6, c)
+				S.warn(st.D, R, 1.25, cS)
 			end },
 			{ 0.8, function()
 				drop.Transparency = 0.2
