@@ -1,13 +1,14 @@
 -- SCOLAPIATTI (stella N, build): la torretta che spara piatti come frisbee resta. In piu' accanto a te ne
--- spunta un secondo che sgocciola tutto ("SGOCCIOLA!") e poi fa "SERVIZIO AL TAVOLO!": i piatti partono
--- uno dopo l'altro scivolando per terra e si impilano proprio sotto il nemico, che sale in cima alla
--- PILA DI PIATTI. La pila traballa sempre di piu' ("TRABALLA...") e infine crolla: "CRASH!".
+-- spunta un secondo coi piatti appena lavati, ancora tutti insaponati: "ANCORA PIENI DI SAPONE!". Tre piatti
+-- si alzano col velo di sapone che luccica e si agitano come bacchette per le bolle: ognuno soffia una
+-- BOLLA che galleggia fino al nemico e gli scoppia addosso, "PLOP!" (il cerchio avvisa). Alla fine i tre
+-- piatti soffiano insieme una bolla gigante: "SCIAF!", e lui vola via tutto bagnato.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local SILVER = Color3.fromRGB(195, 200, 210)
 	local WHITE = Color3.fromRGB(250, 250, 250)
-	local DROP = Color3.fromRGB(150, 210, 255)
-	local N = 6
+	local SOAP = Color3.fromRGB(170, 225, 255)
+	local FILM = { Color3.fromRGB(255, 170, 230), Color3.fromRGB(170, 255, 220), Color3.fromRGB(190, 200, 255) }
 
 	return {
 		route = "custom",
@@ -23,7 +24,7 @@ return function(G, S)
 			local k = S.mul(item)
 			local cS = item.colors[1] or SILVER
 			local cW = item.colors[2] or WHITE
-			local c = G.fxColor(item.fx, DROP)
+			local c = G.fxColor(item.fx, SOAP)
 			G.after(0.2, function()
 				if not (S.alive(rec) and u.alive) then
 					return
@@ -38,94 +39,94 @@ return function(G, S)
 				local side = Vector3.new(-d.Z, 0, d.X)
 				local R = S.ground(me + side * 4 + d)
 				local L = 3.8
-				local tray = S.part({ size = Vector3.new(4, 0.3, 2), color = cS, mat = "Metal", life = L })
-				tray.CFrame = S.face(R + UP * 0.6, side)
-				local rails = {}
-				for i = 1, 2 do
-					rails[i] = S.part({ size = Vector3.new(0.2, 1.4, 4), color = cS, mat = "Metal", life = L })
-					rails[i].CFrame = S.face(R + UP * 1.2 + d * ((i == 1) and 0.9 or -0.9), side)
+				local tray = S.part({ size = Vector3.new(4, 0.3, 2), color = cS, mat = "Metal", life = L, cf = S.face(R + UP * 0.6, side) })
+				local plates, films, home = {}, {}, {}
+				for i = 1, 3 do
+					home[i] = R + UP * (3 + i * 0.4) + side * ((i - 2) * 2.4) + d * 1.5
+					plates[i] = S.part({ shape = "Cylinder", size = Vector3.new(0.2, 2.2, 2.2), color = cW, life = L })
+					films[i] = S.part({ shape = "Cylinder", size = Vector3.new(0.22, 1.6, 1.6), color = FILM[i], neon = true, transp = 0.45, life = L })
 				end
-				local plates, slot = {}, {}
-				for i = 1, N do
-					slot[i] = R + UP * 1.7 + side * ((i - (N + 1) / 2) * 0.55)
-					plates[i] = S.part({ shape = "Cylinder", size = Vector3.new(0.2, 2, 2), color = cW, life = L })
-					plates[i].CFrame = S.face(slot[i], d)
-				end
-				S.say(tray, "SGOCCIOLA!", c, 0.6)
-				S.show("props", R + UP * 2, { c = c, n = 8, mode = "ball" })
-				S.warn(P, 3.2, 1.3, c)
-				local st = { wob = 0, stacked = 0, free = false }
-				local function stackCf(i, t)
-					local h = 0.3 + (i - 1) * 0.3
-					local sway = math.sin(t * 9 + i * 0.4) * st.wob * h
-					return CFrame.new(P + UP * h + side * sway) * CFrame.Angles(0, 0, math.pi / 2)
-				end
+				local st = { wave = 0, rise = 0 }
 				S.loop(function(dt, t)
 					if not tray.Parent then
 						return false
 					end
-					if not st.free then
-						for i = 1, st.stacked do
-							plates[i].CFrame = stackCf(i, t)
-						end
+					for i = 1, 3 do
+						local p = R + UP * 1.5 + (home[i] - R - UP * 1.5) * st.rise
+						local cf = CFrame.lookAt(p, P + UP * 2) * CFrame.Angles(math.sin(t * 6 + i) * st.wave, 0, 0) * CFrame.Angles(0, math.pi / 2, 0)
+						plates[i].CFrame = cf
+						films[i].CFrame = cf
+						films[i].Color = FILM[(math.floor(t * 4 + i) % 3) + 1]
 					end
 					return S.alive(rec)
 				end, L)
-				G.after(0.35, function()
-					S.say(tray, "SERVIZIO AL TAVOLO!", cS, 0.7)
-				end, "scolapiatti servizio")
-				for i = 1, N do
-					G.after(0.45 + i * 0.12, function()
-						if not plates[i].Parent then
-							return
+				S.say(tray, "ANCORA PIENI DI SAPONE!", c, 0.8)
+				S.anim(0.4, function(a)
+					st.rise = S.ease.out(a)
+					st.wave = 0.6 * a
+				end)
+				-- una bolla da un piatto fino al nemico
+				local function bubble(i, size, time, onPop)
+					local from = home[i]
+					local b = S.part({ shape = "Ball", size = Vector3.new(size, size, size), color = FILM[i], mat = "Glass", transp = 0.5, life = time + 0.5, cf = CFrame.new(from) })
+					S.fly(b, from, P + UP * (size * 0.5), time, 2, function()
+						if b.Parent then
+							S.fx("pop", { c = c, pos = b.Position, r = size })
+							S.remove(b)
 						end
-						S.fly(plates[i], slot[i], P + UP * (0.3 + (i - 1) * 0.3), 0.35, 0.6, function()
-							st.stacked = math.max(st.stacked, i)
-						end, 3)
-					end, "scolapiatti piatto")
+						if S.alive(rec) and u.alive then
+							onPop()
+						end
+					end)
 				end
-				S.seq({
-					{ 1.35, function()
-						if not u.alive then
+				S.warn(P, 3.5, 0.7, c)
+				for i = 1, 3 do
+					G.after(0.3 + (i - 1) * 0.3, function()
+						if not S.alive(rec) then
 							return
 						end
-						S.show("label", P + UP * 4, { tx = "PILA!", c = cW, size = 1 })
-						S.hit(u, P, 3.2, 4 * k, { knock = 1, up = 9, fx = item.fx, bag = rec })
-					end },
-					{ 1.5, function()
-						S.say(P + UP * 6, "TRABALLA...", cS, 0.7)
-						S.warn(P, 5.5, 0.85, c)
-						S.anim(0.85, function(a)
-							st.wob = 0.5 * a
+						bubble(i, 1.8, 0.75, function()
+							S.show("label", P + UP * 5, { tx = "PLOP!", c = FILM[i], size = 0.7 })
+							S.hit(u, P, 3.5, 2.5 * k, { knock = 2, slow = 0.8, fx = item.fx, bag = rec })
 						end)
-					end },
-					{ 2.35, function()
-						st.free = true
-						S.show("label", P + UP * 5, { tx = "CRASH!", c = cW, size = 1.4 })
-						S.show("props", P + UP * 2, { c = cW, n = 10, mode = "cube" })
-						S.shake(P, 0.5)
-						for i = 1, N do
-							local p = plates[i]
-							if p.Parent then
-								local a = i / N * math.pi * 2
-								S.fly(p, p.Position, S.ground(P + Vector3.new(math.cos(a), 0, math.sin(a)) * 7) + UP * 0.2, 0.4, 3, function()
-									S.fade(p, 0.3)
-								end, 2)
+					end, "scolapiatti bolla")
+				end
+				-- la bolla gigante, soffiata da tutti e tre i piatti
+				G.after(1.9, function()
+					if not (S.alive(rec) and u.alive) then
+						return
+					end
+					S.say(tray, "TUTTI INSIEME!", cS, 0.6)
+					S.warn(P, 5, 0.95, c)
+					local mid = (home[1] + home[3]) / 2
+					local big = S.part({ shape = "Ball", size = Vector3.new(1, 1, 1), color = SOAP, mat = "Glass", transp = 0.5, life = 2, cf = CFrame.new(mid) })
+					S.anim(0.4, function(a)
+						if big.Parent then
+							local s = 1 + 4.5 * a
+							big.Size = Vector3.new(s, s, s)
+						end
+					end, function()
+						S.fly(big, mid, P + UP * 2.5, 0.5, 2, function()
+							if not (S.alive(rec) and u.alive) then
+								return
 							end
-						end
-						if u.alive then
-							S.hit(u, P, 5.5, 8 * k, { knock = 20, stun = 0.4, fx = item.fx, bag = rec })
-						end
-					end },
-					{ 2.9, function()
-						S.say(tray, "...LI RILAVO IO.", cS, 0.8)
-						S.fade(tray, 0.6)
-						for i = 1, 2 do
-							S.fade(rails[i], 0.6)
-						end
-					end },
-				})
-			end, "scolapiatti pila")
+							S.remove(big)
+							S.show("label", P + UP * 6, { tx = "SCIAF!", c = c, size = 1.4 })
+							S.show("props", P + UP * 2, { c = SOAP, n = 10, mode = "ball" })
+							S.fx("geyser", { c = SOAP, pos = P, r = 4 })
+							S.hit(u, P, 5, 8 * k, { knock = 16, up = 12, fx = item.fx, bag = rec })
+						end)
+					end)
+				end, "scolapiatti bollona")
+				G.after(3.2, function()
+					S.say(tray, "...PULITI!", cS, 0.6)
+					S.fade(tray, 0.5)
+					for i = 1, 3 do
+						S.fade(plates[i], 0.5)
+						S.fade(films[i], 0.5)
+					end
+				end, "scolapiatti via")
+			end, "scolapiatti bolle")
 		end,
 	}
 end

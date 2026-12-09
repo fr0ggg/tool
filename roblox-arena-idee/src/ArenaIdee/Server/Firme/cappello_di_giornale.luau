@@ -62,8 +62,8 @@ return function(G, S)
 				return false
 			end
 			local base = CFrame.lookAt(pivot, pivot + d) * CFrame.Angles(-st.ang, 0, 0) * CFrame.new(0, -2, -2)
-			halves[1].CFrame = base * CFrame.new(0, 0, -1.75) * CFrame.Angles(0, math.pi, 0)
-			halves[2].CFrame = base * CFrame.new(0, 0, 1.75)
+			halves[1].CFrame = base * CFrame.new(0, 0, -1.75)
+			halves[2].CFrame = base * CFrame.new(0, 0, 1.75) * CFrame.Angles(0, math.pi, 0)
 			for i = 1, 3 do
 				lines[i].CFrame = base * CFrame.new(0.05, 1.5 - i * 0.9, 0)
 			end

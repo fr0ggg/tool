@@ -89,11 +89,6 @@ return function(G, S)
 		end
 		lash(S.ground(P - d * 4), 0.7, "UN PO' CORTA!", false)
 		lash(S.ground(P + d * 4), 1.45, "UN PO' LUNGA!", false)
-		G.after(1.6, function()
-			if e.alive then
-				P = S.ground(G.pos(e))
-			end
-		end, "frusta mira finale")
 		lash(P, 2.2, "...GIUSTA!", true)
 	end
 

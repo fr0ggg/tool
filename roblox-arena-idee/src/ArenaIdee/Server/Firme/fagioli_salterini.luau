@@ -1,8 +1,8 @@
 -- FAGIOLI SALTERINI (stella P, move): ti metti in tasca i fagioli e balzi altissimo come sempre. In piu'
 -- tre FAGIOLONI con gli occhietti, che non stanno fermi un attimo, giocano alla CAVALLINA fino al nemico:
--- quello in fondo salta sopra gli altri due, "HOP!", "HIP!", "HOP!". Arrivati vicino si arrampicano uno
--- sull'altro in una torre traballante, "TORRE!", che oscilla sopra di lui (il cerchio e' l'avviso) e poi
--- crolla: "CROLLO!". I fagioloni rimbalzano via ridacchiando: "ANCORA! ANCORA!".
+-- quello in fondo salta sopra gli altri due, "HOP!", "HIP!", "HOP!". Arrivati da lui gridano "SEI TU LA
+-- CAVALLINA!" (il cerchio e' l'avviso) e gli saltano sopra uno alla volta, spingendogli giu' la schiena
+-- con le manine: "HOP!", "HOP!" e per ultimo il fagiolone piu' ciccione, "HOPLA'!", che lo lascia stordito.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local BROWN = Color3.fromRGB(150, 95, 55)
@@ -32,7 +32,7 @@ return function(G, S)
 		local A = S.ground(G.pos(u) + d * 2)
 		local dist = math.min(40, math.max(6, (P - A).Magnitude - 2.5))
 		local sp = dist / (HOPS + 2)
-		local L = 3
+		local L = 3.5
 		local beans = {}
 		for i = 1, 3 do
 			beans[i] = {
@@ -42,7 +42,7 @@ return function(G, S)
 				pos = A + d * ((i - 1) * sp), y = 0,
 			}
 		end
-		local st = { tower = false, tilt = 0, base = nil, d = d }
+		local st = { d = d }
 		S.loop(function(dt, t)
 			if not beans[1].p.Parent then
 				return false
@@ -50,9 +50,6 @@ return function(G, S)
 			for i = 1, 3 do
 				local b = beans[i]
 				local pos = b.pos + UP * (0.85 + b.y)
-				if st.tower and b.lvl then
-					pos = st.base + (UP * math.cos(st.tilt) + st.d * math.sin(st.tilt)) * (0.85 + 1.6 * b.lvl)
-				end
 				local F = S.face(pos, st.d) * CFrame.Angles(0, 0, math.sin(t * 30 + i * 2) * 0.12)
 				b.p.CFrame = F * CFrame.Angles(0, math.pi / 2, 0)
 				b.e1.CFrame = F * CFrame.new(-0.35, 0.55, -0.95)
@@ -89,57 +86,65 @@ return function(G, S)
 		end
 		S.seq({
 			{ 1.2, function()
-				st.base = S.ground(beans[order[3]].pos)
 				if e.alive then
 					P = S.ground(G.pos(e))
 				end
-				local dd = G.flatDir(st.base, P)
-				if dd.Magnitude > 0.1 then
-					st.d = dd
-				end
-				beans[order[3]].lvl = 0
-				for j = 2, 1, -1 do
-					local b = beans[order[j]]
-					b.lvl = 3 - j
-				end
-				st.tower = true
-				S.fx("jump", { c = c2, pos = st.base })
-				S.say(st.base + UP * 6.5, "TORRE!", c1, 0.6)
-				S.warn(P, 3.6, 0.8, c)
+				S.say(P + UP * 6, "SEI TU LA CAVALLINA!", c1, 0.8)
+				S.warn(P, 3.6, 0.75, c)
 			end },
-			{ 1.45, function()
-				S.anim(0.3, function(a)
-					st.tilt = math.sin(a * math.pi * 3) * 0.25
-				end)
-			end },
-			{ 1.75, function()
-				S.anim(0.22, function(a)
-					st.tilt = 1.45 * a * a
-				end)
-			end },
-			{ 1.97, function()
+		})
+		-- i tre salti sopra il nemico: il primo e' quello piu' avanti
+		local WORDS = { "HOP!", "HOP!", "HOPLA'!" }
+		for j = 1, 3 do
+			S.seq({ { 1.7 + (j - 1) * 0.35, function()
 				if not u.alive then
 					return
 				end
-				S.show("label", P + UP * 6, { tx = "CROLLO!", c = c1, size = 1.2 })
-				S.fx("thud", { pos = P, r = 3.6 })
-				S.hit(u, P, 3.6, 10 * k, { knock = 12, up = 8, stun = 0.5, fx = item.fx, bag = bag })
-			end },
-			{ 2.15, function()
-				st.tower = false
+				local b = beans[order[4 - j]]
+				local from = b.pos
+				local E = e.alive and S.ground(G.pos(e)) or P
+				local dd = G.flatDir(from, E)
+				if dd.Magnitude < 0.1 then
+					dd = st.d
+				end
+				st.d = dd
+				local far = math.max(2.5, (Vector3.new(E.X, 0, E.Z) - Vector3.new(from.X, 0, from.Z)).Magnitude)
+				local to = S.ground(E + dd * far)
+				if j == 3 then
+					b.p.Size = Vector3.new(3.2, 2.4, 2.4)
+				end
+				S.anim(0.36, function(a)
+					b.pos = from:Lerp(to, a)
+					b.y = 5.5 * math.sin(a * math.pi)
+				end)
+				S.seq({ { 0.18, function()
+					if not u.alive then
+						return
+					end
+					S.show("label", E + UP * 7, { tx = WORDS[j], c = (j == 3) and c1 or c2, size = (j == 3) and 1.2 or 0.8 })
+					if j < 3 then
+						S.hit(u, E, 3.6, 3 * k, { knock = 3, fx = item.fx, bag = bag })
+					else
+						S.fx("thud", { pos = E, r = 3.6 })
+						S.hit(u, E, 3.6, 7 * k, { knock = 14, up = 6, stun = 0.6, fx = item.fx, bag = bag })
+					end
+				end } })
+			end } })
+		end
+		S.seq({
+			{ 2.75, function()
+				S.say(P + UP * 4, "ANCORA! ANCORA!", c2, 0.6)
 				for i = 1, 3 do
 					local b = beans[i]
-					local a = i * 2.1
-					local from = S.ground(P)
-					local to = S.ground(P + Vector3.new(math.cos(a), 0, math.sin(a)) * 6)
-					S.anim(0.4, function(x)
+					local from = b.pos
+					local to = S.ground(from + st.d * 3)
+					S.anim(0.3, function(x)
 						b.pos = from:Lerp(to, x)
-						b.y = 3 * math.sin(x * math.pi)
+						b.y = 2.5 * math.sin(x * math.pi)
 					end)
 				end
-				S.say(P + UP * 4, "ANCORA! ANCORA!", c2, 0.6)
 			end },
-			{ 2.6, function()
+			{ 3.1, function()
 				for i = 1, 3 do
 					S.fade(beans[i].p, 0.3)
 					S.fade(beans[i].e1, 0.3)

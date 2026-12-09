@@ -1,13 +1,13 @@
--- SALVIA (stella S, buff): come sempre la salvia ti salva da veleni, fuoco e brutti stati. In piu' attorno
--- al nemico spuntano tre FOGLIE di salvia gigantesche, grigioverdi e morbide come il velluto, che ondeggiano:
--- "MORBIDISSIME...". Si chiudono su di lui in una coccola vellutata (il cerchio e' l'avviso), "COCCOLA!",
--- e lo cullano finche' si addormenta: "ZZZ". Poi "SVEGLIA!": le foglie si spalancano di scatto tutte
--- insieme come un fiore che scatta, e lo fanno saltare via ancora mezzo assonnato.
+-- SALVIA (stella S, buff): come sempre la salvia ti salva da veleni, fuoco e brutti stati. In piu' tre
+-- FOGLIE di salvia grigioverdi e vellutate ti girano attorno e ti strofinano via le nuvolette grigie del
+-- malumore: "VIA I MUSONI!". Le nuvolette salgono sopra di te... e le foglie, una alla volta, le prendono
+-- e le scagliano col colpo di frusta del gambo sul nemico (un cerchio per ognuna): "POF! POF!". L'ultima,
+-- la piu' grossa, "TIENILI TU!", lo lascia lento e imbronciato.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local SAGE = Color3.fromRGB(150, 170, 145)
 	local VEIN = Color3.fromRGB(205, 215, 195)
-	local SUN = Color3.fromRGB(255, 200, 120)
+	local GREY = Color3.fromRGB(120, 120, 130)
 	local NL = 3
 
 	local function go(ps, item)
@@ -21,78 +21,82 @@ return function(G, S)
 		local cS = item.colors[1] or SAGE
 		local cV = item.colors[2] or VEIN
 		local c = G.fxColor(item.fx, cV)
-		local P = S.ground(G.pos(e))
-		local L = 3.5
-		local leaves, veins, frames = {}, {}, {}
+		local L = 3
+		local leaves, clouds = {}, {}
 		for i = 1, NL do
-			local a = (i - 1) * math.pi * 2 / NL
-			local out = Vector3.new(math.cos(a), 0, math.sin(a))
-			local base = P + out * 2.3
-			frames[i] = CFrame.lookAt(base, base + out)
-			leaves[i] = S.part({ shape = "Ball", size = Vector3.new(3.4, 7, 0.45), color = cS, mat = "Fabric", life = L })
-			veins[i] = S.part({ size = Vector3.new(0.18, 6, 0.5), color = cV, mat = "Fabric", life = L })
+			leaves[i] = S.part({ shape = "Ball", size = Vector3.new(1.6, 0.35, 3.4), color = cS, mat = "Fabric", life = L })
+			clouds[i] = S.part({ shape = "Ball", size = Vector3.new(1.4, 1.1, 1.4) * (i == NL and 1.5 or 1), color = GREY, mat = "SmoothPlastic", life = L })
 		end
-		-- lean: >0 aperte verso fuori, <0 chiuse sopra di lui; grow: quanto sono spuntate
-		local st = { lean = 0.9, grow = 0, rock = 0 }
+		-- ang = giro delle foglie; flick[i] = colpo della foglia i; up = quanto sono salite le nuvolette; gone[i] = lanciata
+		local st = { ang = 0, flick = { 0, 0, 0 }, up = 0, gone = {} }
 		S.loop(function(dt, t)
-			if not leaves[1].Parent then
+			if not (leaves[1].Parent and u.alive and u.root) then
 				return false
 			end
+			st.ang = st.ang + dt * 5
+			local C = G.pos(u)
 			for i = 1, NL do
-				local wob = math.sin(t * 3 + i) * 0.08 + math.sin(t * 4) * 0.18 * st.rock
-				local cf = frames[i] * CFrame.new(0, -7 * (1 - st.grow), 0) * CFrame.Angles(-(st.lean + wob), 0, 0)
-				leaves[i].CFrame = cf * CFrame.new(0, 3.5, 0)
-				veins[i].CFrame = cf * CFrame.new(0, 3.3, -0.05)
+				local a = st.ang + (i - 1) * math.pi * 2 / NL
+				local out = Vector3.new(math.cos(a), 0, math.sin(a))
+				local p = C + out * 3 + UP * (0.5 + math.sin(t * 6 + i) * 0.4)
+				leaves[i].CFrame = CFrame.lookAt(p, p + out:Cross(UP)) * CFrame.Angles(-0.5 - st.flick[i] * 1.6, 0, 0)
+				if not st.gone[i] then
+					local q = C + UP * (1 + 4 * st.up) + Vector3.new(math.cos(a * 0.5 + i * 2), 0, math.sin(a * 0.5 + i * 2)) * (1.5 * st.up)
+					clouds[i].CFrame = CFrame.new(q)
+				end
 			end
-			return u.alive
+			return true
 		end, L)
+		S.say(u.model, "VIA I MUSONI!", cS, 0.7)
+		S.show("sparkle", u, { c = cV, n = 8 })
 		S.anim(0.4, function(a)
-			st.grow = S.ease.back(a)
-		end, function()
-			S.say(P + UP * 8, "MORBIDISSIME...", cS, 0.8)
-			S.show("sparkle", P + UP * 3, { c = cV, n = 8 })
+			st.up = S.ease.out(a)
 		end)
-		S.warn(P, 3.5, 0.9, c)
+		for i = 1, NL do
+			local big = (i == NL)
+			local Q
+			S.seq({
+				{ 0.4 + (i - 1) * 0.5, function()
+					if not u.alive then
+						return
+					end
+					local t = S.enemy(u, 45)
+					Q = S.ground(t and G.pos(t) or G.pos(e))
+					S.warn(Q, big and 4 or 3, 0.65, c)
+				end },
+				{ 0.5 + (i - 1) * 0.5, function()
+					if not (Q and clouds[i].Parent) then
+						return
+					end
+					st.gone[i] = true
+					S.anim(0.25, function(a)
+						st.flick[i] = math.sin(a * math.pi)
+					end)
+					S.fly(clouds[i], clouds[i].Position, Q + UP * 1.2, 0.5, 6)
+				end },
+				{ 1.06 + (i - 1) * 0.5, function()
+					if not (Q and u.alive) then
+						return
+					end
+					S.fade(clouds[i], 0.2)
+					S.show("smoke", Q + UP, { c = GREY, n = big and 8 or 4 })
+					if big then
+						S.show("label", Q + UP * 6, { tx = "TIENILI TU!", c = cS, size = 1.2 })
+						S.hit(u, Q, 4, 7 * k, { knock = 14, up = 8, slow = 2.5, fx = item.fx, bag = bag })
+					else
+						S.show("label", Q + UP * 5, { tx = "POF!", c = GREY, size = 1 })
+						S.hit(u, Q, 3, 3 * k, { knock = 6, fx = item.fx, bag = bag })
+					end
+				end },
+			})
+		end
 		S.seq({
-			{ 0.6, function()
-				S.anim(0.3, function(a)
-					st.lean = 0.9 - 1.25 * S.ease.inOut(a)
-				end)
-			end },
-			{ 0.9, function()
-				if not u.alive then
-					return
-				end
-				S.show("label", P + UP * 7, { tx = "COCCOLA!", c = cV, size = 1 })
-				local _, list = S.hit(u, P, 3.5, 3 * k, { knock = 1, fx = item.fx, bag = bag })
-				for i = 1, #(list or {}) do
-					S.status(list[i].u, "sleep", 1.2)
-				end
-				st.rock = 1
-				S.show("glyphs", P + UP * 6, { tx = "ZZZ", c = cV, n = 5, mode = "rise" })
-			end },
-			{ 1.3, function()
-				st.rock = 0
-				S.warn(P, 4.5, 0.6, SUN)
-				S.say(P + UP * 8, "SVEGLIA!", SUN, 0.7)
-				S.anim(0.5, function(a)
-					st.lean = -0.35 + 0.2 * math.sin(a * math.pi * 6) * a
-				end)
-			end },
-			{ 1.9, function()
-				S.anim(0.15, function(a)
-					st.lean = -0.35 + 1.95 * a
-				end)
-				if not u.alive then
-					return
-				end
-				S.show("ring", P + UP, { c = cS, r = 6 })
-				S.hit(u, P, 4.5, 8 * k, { knock = 22, up = 16, fx = item.fx, bag = bag })
-			end },
-			{ 2.6, function()
+			{ 2.4, function()
 				for i = 1, NL do
 					S.fade(leaves[i], 0.35)
-					S.fade(veins[i], 0.35)
+				end
+				if u.alive then
+					S.show("sparkle", u, { c = cS, n = 6 })
 				end
 			end },
 		})

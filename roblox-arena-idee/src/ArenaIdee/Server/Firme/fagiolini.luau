@@ -1,20 +1,15 @@
 -- FAGIOLINI (stella S, shoot): le raffiche di fagiolini come freccette restano. Al primo tiro e poi ogni
--- cinque, attorno al nemico piovono cinque FAGIOLINI giganti, lunghi e sottili, che si posano a terra in fila
--- come i pioli di una scala, con lui sopra quello di mezzo. Poi la prova del fagiolino fresco: uno alla volta,
--- dai bordi verso il centro, si piegano a gobba ("CRIC...") e si spezzano di colpo, "CRAC!", scattando come
--- trampolini che lo spingono verso il mezzo (il cerchio e' l'avviso). L'ultimo, proprio sotto di lui, si
--- piega tantissimo: "CRIIIC..." e "CRAAAC!", lo spara in aria tra i pezzetti verdi.
+-- cinque si corre la GARA DEI FAGIOLINI: accanto a te cinque fagiolini giganti con le gambette si mettono in
+-- fila sulla linea di partenza, ognuno nella sua corsia accesa che arriva fino al nemico (l'avviso).
+-- "AI POSTI..." "PRONTI..." "VIA!": i quattro piu' svelti gli sfrecciano addosso e per ultimo arriva il
+-- fagiolone di mezzo con lo SPRINT FINALE, che lo travolge e lo fa volare.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local BEAN = Color3.fromRGB(90, 170, 70)
 	local LIGHT = Color3.fromRGB(150, 210, 110)
-	local NB = 5
-	local GAP = 2.4
-	local HALF = 3
-	-- ordine degli schiocchi: dai bordi verso il centro, il terzo (sotto di lui) per ultimo
-	local ORDER = { 1, 5, 2, 4 }
+	local LANES = { -2.4, -1.2, 1.2, 2.4, 0 }
 
-	local function go(ps, item, w)
+	local function race(ps, item, w)
 		local u = ps.unit
 		local e = u and u.alive and u.root and S.enemy(u, 50)
 		if not e then
@@ -27,87 +22,92 @@ return function(G, S)
 		local cL = item.colors[2] or LIGHT
 		local c = G.fxColor(item.fx, cL)
 		local P = S.ground(G.pos(e))
-		local d = G.flatDir(G.pos(u), P)
+		local A = S.ground(G.pos(u))
+		local d = G.flatDir(A, P)
 		if d.Magnitude < 0.1 then
 			d = Vector3.new(0, 0, -1)
 		end
 		local side = Vector3.new(-d.Z, 0, d.X)
-		local L = 3.2
-		local halves, beans = {}, {}
-		for i = 1, NB do
-			-- y = caduta, mid = gobba al centro, th = angolo delle meta' (<0 gobba, >0 scatto a V), gone = sparito
-			beans[i] = { C = P + d * (i - 3) * GAP, y = 9 + i * 1.5, mid = 0, th = 0, gone = 0 }
-			for s = 1, 2 do
-				halves[#halves + 1] = S.part({ shape = "Cylinder", size = Vector3.new(HALF, 0.7, 0.7), color = (s == 1) and cB or cL, life = L })
-			end
+		local S0 = A + d * 2
+		local goal = P + d * 6
+		local len = (goal - S0).Magnitude
+		local L = 2.6
+		local beans = {}
+		for i = 1, #LANES do
+			local big = (i == 5)
+			local s = big and 1.5 or 1
+			local b = {
+				body = S.part({ shape = "Cylinder", size = Vector3.new(3 * s, 0.8 * s, 0.8 * s), color = (i % 2 == 0) and cL or cB, life = L }),
+				legL = S.part({ size = Vector3.new(0.2, 0.9, 0.2), color = cB, life = L }),
+				legR = S.part({ size = Vector3.new(0.2, 0.9, 0.2), color = cB, life = L }),
+				off = side * LANES[i],
+				s = s,
+				run = 0,
+				seen = {},
+			}
+			b.pos = S0 + b.off
+			beans[i] = b
+			-- la corsia accesa (avviso)
+			local lane = S.part({ size = Vector3.new(big and 2.2 or 1.1, 0.08, len), color = big and cL or c, neon = true, transp = 0.6, life = 1.8 })
+			lane.CFrame = CFrame.lookAt(S0 + b.off + d * (len / 2) + UP * 0.06, goal + b.off + UP * 0.06)
 		end
 		S.loop(function(dt, t)
-			if not halves[1].Parent then
+			if not beans[1].body.Parent then
 				return false
 			end
-			for i = 1, NB do
+			for i = 1, #beans do
 				local b = beans[i]
-				local jig = (b.mid > 0.05) and math.sin(t * 50) * 0.04 or 0
-				for s = 1, 2 do
-					local sg = (s == 1) and 1 or -1
-					local th = b.th + jig
-					local v = side * sg * math.cos(th) + UP * math.sin(th)
-					local ctr = b.C + UP * (0.4 + b.y + b.mid) + v * (HALF / 2 + b.gone * 2)
-					local p = halves[(i - 1) * 2 + s]
-					p.CFrame = CFrame.lookAt(ctr, ctr + v) * CFrame.Angles(0, math.pi / 2, 0)
-					p.Transparency = b.gone
-				end
+				local h = 1.6 * b.s
+				local stride = (b.run > 0) and math.sin(t * 40) * 0.6 or math.sin(t * 6) * 0.1
+				local lean = (b.run > 0) and 0.35 or 0
+				local cf = CFrame.lookAt(b.pos + UP * h, b.pos + UP * h + d) * CFrame.Angles(-lean, 0, 0)
+				b.body.CFrame = cf * CFrame.Angles(0, 0, math.pi / 2)
+				b.legL.CFrame = CFrame.new(b.pos + side * 0.2 * b.s + UP * 0.45) * CFrame.lookAt(Vector3.new(), d) * CFrame.Angles(stride, 0, 0)
+				b.legR.CFrame = CFrame.new(b.pos - side * 0.2 * b.s + UP * 0.45) * CFrame.lookAt(Vector3.new(), d) * CFrame.Angles(-stride, 0, 0)
 			end
 			return u.alive
 		end, L)
-		for i = 1, NB do
-			S.anim(0.3, function(a)
-				beans[i].y = (9 + i * 1.5) * (1 - a * a)
-			end)
-		end
-		local function snap(i, at, bendT, dmg, big)
-			local b = beans[i]
-			S.seq({
-				{ at - bendT, function()
-					S.say(b.C + UP * 3, big and "CRIIIC..." or "CRIC...", cL, bendT)
-					S.anim(bendT, function(a)
-						b.mid = (big and 1.6 or 0.7) * a
-						b.th = -(big and 0.5 or 0.25) * a
-					end)
-				end },
-				{ at, function()
-					b.mid = 0
-					S.anim(0.2, function(a)
-						b.th = 1.1 * S.ease.out(a)
-					end, function()
-						S.anim(0.3, function(a)
-							b.gone = a
-						end)
-					end)
-					S.show("label", b.C + UP * 4, { tx = big and "CRAAAC!" or "CRAC!", c = cB, size = big and 1.3 or 0.7 })
-					S.show("props", b.C + UP, { mode = "cyl", c = cB, n = big and 10 or 4, size = 0.4 })
-					if not u.alive then
-						return
+		local function go(b, t0, dur, dmg, opts, txt)
+			S.seq({ { t0, function()
+				if not u.alive then
+					return
+				end
+				b.run = 1
+				local from = b.pos
+				S.anim(dur, function(a)
+					local q = from + d * (len * a)
+					if u.alive then
+						local hit = S.sweep(u, b.pos + UP, q + UP, 1.2 * b.s, dmg, opts, b.seen)
+						if #hit > 0 and txt then
+							S.show("label", q + UP * 5, { tx = txt, c = cB, size = 1.3 })
+							txt = nil
+						end
 					end
-					if big then
-						S.hit(u, P, 3.2, dmg, { knock = 6, up = 22, fx = item.fx, bag = bag })
-					else
-						-- il trampolino spinge verso il fagiolino di mezzo
-						S.hit(u, b.C - (P - b.C) * 0.3, 2.8, dmg, { knock = 8, up = 8, fx = item.fx, bag = bag })
-					end
-				end },
-			})
+					b.pos = q
+				end, function()
+					S.fade(b.body, 0.2)
+					S.fade(b.legL, 0.2)
+					S.fade(b.legR, 0.2)
+				end)
+			end } })
 		end
-		S.warn(P, 5, 1.6, c)
-		for j = 1, #ORDER do
-			snap(ORDER[j], 0.8 + (j - 1) * 0.25, 0.35, 2 * k, false)
-		end
+		S.say(S0 + UP * 5, "AI POSTI...", cL, 0.4)
 		S.seq({
-			{ 1.6, function()
-				S.warn(P, 3.2, 0.65, cB)
+			{ 0.4, function()
+				S.say(S0 + UP * 5, "PRONTI...", cL, 0.4)
+			end },
+			{ 0.8, function()
+				S.show("label", S0 + UP * 6, { tx = "VIA!", c = cB, size = 1.2 })
+				S.show("smoke", S0, { c = cL, n = 4 })
 			end },
 		})
-		snap(3, 2.25, 0.65, 7 * k, true)
+		for i = 1, 4 do
+			go(beans[i], 0.8 + (i - 1) * 0.05, 0.45, 2 * k, { knock = 8, fx = item.fx, bag = bag }, nil)
+		end
+		S.seq({ { 1.0, function()
+			S.say(beans[5].pos + UP * 5, "SPRINT FINALE!", cB, 0.5)
+		end } })
+		go(beans[5], 1.15, 0.4, 7 * k, { knock = 22, up = 18, fx = item.fx, bag = bag }, "TRAVOLTO!")
 	end
 
 	return {
@@ -116,7 +116,7 @@ return function(G, S)
 			if not w or (w.n or 1) % 5 ~= 1 or G.now() < (w.fagioliniT or 0) then
 				return
 			end
-			go(ps, item, w)
+			race(ps, item, w)
 		end,
 	}
 end

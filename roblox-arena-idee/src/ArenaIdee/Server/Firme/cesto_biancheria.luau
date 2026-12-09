@@ -1,11 +1,11 @@
 -- CESTO DELLA BIANCHERIA (stella N, build): il cesto rovesciato che intrappola tra i panni resta. In piu'
--- accanto al nemico spunta un secondo cesto stracolmo che non ce la fa piu': "TROPPA ROBA!". Sputa i panni
--- uno alla volta (cerchio d'avviso) e glieli impila in testa: calzino, maglietta, jeans, asciugamano...
--- la torre ondeggia e lui si piega: "IL PESO DEL BUCATO!". Poi si scrolla tutto di dosso e i panni volano
--- dappertutto: "TUTTO DA STIRARE!".
+-- dietro al nemico spunta un secondo cesto che fa da CANESTRO: "TIRA!". Tre calzini appallottolati partono ad
+-- arco, rimbalzano sul nemico come sul tabellone, "SPONDA!", e finiscono dentro: "CANESTRO!" (cerchi d'avviso).
+-- Alla fine il cesto si emoziona, fa un gran salto e atterra accanto a lui con una schiacciata: "SCHIACCIATA!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WICKER = Color3.fromRGB(215, 185, 135)
+	local SOCKS = { Color3.fromRGB(230, 70, 70), Color3.fromRGB(250, 250, 250), Color3.fromRGB(70, 100, 170) }
 
 	return {
 		route = "custom",
@@ -28,99 +28,90 @@ return function(G, S)
 				local e = S.enemy(u, 55)
 				local P = S.ground(e and G.pos(e) or (S.ground(G.pos(u)) + dir * 14))
 				local d = G.flatDir(G.pos(u), P)
+				if d.Magnitude < 0.1 then
+					d = dir
+				end
 				local side = Vector3.new(-d.Z, 0, d.X)
-				local B = P + side * 4.5
-				local L = 4
+				local B = P + d * 6
+				local A = S.ground(P - d * 9) + UP * 2
+				local L = 3.6
 				local basket = S.prop("container", "basket", { cB, item.colors[2] or Color3.new(1, 1, 1) }, 3)
-				S.place(basket, S.face(B - UP * 3, d))
-				S.anim(0.25, function(a)
-					if basket.Parent then
-						S.place(basket, S.face(B - UP * 3 * (1 - S.ease.back(a)), d))
-					end
-				end)
 				S.remove(basket, L)
-				S.say(B + UP * 5, "TROPPA ROBA!", cB, 0.8)
-				local defs = {
-					{ Vector3.new(0.8, 0.5, 2), Color3.fromRGB(230, 70, 70) },
-					{ Vector3.new(2.4, 0.5, 2.2), Color3.fromRGB(250, 250, 250) },
-					{ Vector3.new(2, 0.6, 2.8), Color3.fromRGB(70, 100, 170) },
-					{ Vector3.new(2.8, 0.5, 2.4), Color3.fromRGB(255, 210, 90) },
-				}
-				local stack = {}
-				local st = { wob = 0, sq = 1, T = 0, on = true }
-				-- la torre segue la testa del nemico e ondeggia
-				S.loop(function(dt)
-					if not st.on then
-						return false
+				local bst = { pos = B, h = -3 }
+				local function placeBasket()
+					if basket.Parent then
+						S.place(basket, S.face(bst.pos + UP * bst.h, -d))
 					end
-					st.T = st.T + dt
-					local head = (e and e.alive) and (G.pos(e) + UP * 2.6) or (P + UP * 6)
-					for i = 1, #stack do
-						local pc = stack[i]
-						if pc.Parent then
-							local sway = math.sin(st.T * 5) * st.wob * i * 0.35
-							pc.CFrame = CFrame.new(head + UP * (i - 0.5) * 0.6 * st.sq + side * sway) * CFrame.Angles(0, i * 0.7, sway * 0.2)
-						end
-					end
-					return S.alive(rec)
-				end, L)
-				S.warn(P, 3.2, 2.0, c)
-				for i = 1, 4 do
-					G.after(0.3 + (i - 1) * 0.35, function()
+				end
+				placeBasket()
+				S.anim(0.25, function(a)
+					bst.h = -3 * (1 - S.ease.back(a))
+					placeBasket()
+				end)
+				S.say(B + UP * 5, "TIRA!", cB, 0.7)
+				S.warn(P, 3, 0.9, c)
+				-- tre calzini appallottolati: arco fino al nemico, sponda e dentro il cesto
+				for i = 1, 3 do
+					G.after(0.35 + (i - 1) * 0.5, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						local pc = S.part({ size = defs[i][1], color = defs[i][2], mat = "Fabric", life = L })
-						local to = ((e and e.alive) and G.pos(e) or P) + UP * (2.6 + i * 0.6)
-						S.fly(pc, B + UP * 2.5, to, 0.35, 5, function()
-							if not pc.Parent then
+						if i > 1 then
+							S.warn(P, 2.6, 0.55, c)
+						end
+						local ball = S.part({ shape = "Ball", size = Vector3.new(1.3, 1.3, 1.3), color = SOCKS[i], mat = "Fabric", life = 1.2 })
+						local band = S.part({ shape = "Cylinder", size = Vector3.new(0.4, 1.35, 1.35), color = SOCKS[(i % 3) + 1], mat = "Fabric", life = 1.2 })
+						local function both(p)
+							ball.CFrame = CFrame.new(p)
+							band.CFrame = CFrame.new(p) * CFrame.Angles(0, 0, math.pi / 2)
+						end
+						local hitAt = P + UP * 3
+						S.anim(0.55, function(a)
+							both(A:Lerp(hitAt, a) + UP * (6 * 4 * a * (1 - a)))
+						end, function()
+							if not (S.alive(rec) and u.alive) then
 								return
 							end
-							stack[#stack + 1] = pc
-							st.wob = st.wob + 0.25
-							S.show("label", to + UP * 2, { tx = (i % 2 == 1) and "PLOF!" or "PAF!", c = defs[i][2], size = 0.7 })
-							if u.alive then
-								S.hit(u, P, 3.2, 2 * k, { knock = 0, slow = 1, fx = item.fx, bag = rec })
-							end
+							S.show("label", hitAt + UP * 2, { tx = "SPONDA!", c = SOCKS[i], size = 0.8 })
+							S.hit(u, P, 2.8, 3 * k, { knock = 4, fx = item.fx, bag = rec })
+							local top = B + UP * 3
+							S.anim(0.4, function(a)
+								both(hitAt:Lerp(top, a) + UP * (3 * 4 * a * (1 - a)))
+							end, function()
+								S.remove(ball)
+								S.remove(band)
+								S.show("label", top + UP * 2, { tx = "CANESTRO!", c = cB, size = 0.9 })
+								S.fx("pop", { c = SOCKS[i], pos = top, r = 1.5 })
+							end)
 						end)
-					end, "cesto panno")
+					end, "cesto calzino")
 				end
-				S.seq({
-					{ 1.95, function()
+				-- la schiacciata: il cesto salta e atterra accanto al nemico
+				local D = P + side * 2.5
+				G.after(2.2, function()
+					if not (S.alive(rec) and u.alive) then
+						return
+					end
+					S.say(B + UP * 5, "SCHIACCIATA!", c, 0.7)
+					S.warn(D, 5, 0.7, c)
+					local from = bst.pos
+					S.anim(0.7, function(a)
+						bst.pos = from:Lerp(D, a)
+						bst.h = 9 * 4 * a * (1 - a)
+						placeBasket()
+					end, function()
+						bst.h = 0
+						placeBasket()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.say(P + UP * 9, "IL PESO DEL BUCATO!", cB, 0.9)
-						S.anim(0.3, function(a)
-							st.sq = 1 - 0.4 * a
-						end)
-						S.hit(u, P, 3.2, 4 * k, { knock = 0, stun = 0.8, fx = item.fx, bag = rec })
-						S.warn(P, 5, 0.8, c)
-						st.wob = 2
-					end },
-					{ 2.8, function()
-						st.on = false
-						if not (S.alive(rec) and u.alive) then
-							return
-						end
-						local C = (e and e.alive) and S.ground(G.pos(e)) or P
-						S.show("label", C + UP * 8, { tx = "TUTTO DA STIRARE!", c = cB, size = 1.2 })
-						S.hit(u, C, 5, 6 * k, { knock = 18, up = 10, fx = item.fx, bag = rec })
-						for i = 1, #stack do
-							local pc = stack[i]
-							if pc.Parent then
-								local a = i * 1.7
-								S.fly(pc, pc.Position, C + Vector3.new(math.cos(a), 0, math.sin(a)) * 7, 0.5, 5, function()
-									S.fade(pc, 0.4)
-								end)
-							end
-						end
-						if basket.Parent then
-							S.fade(basket, 0.6)
-						end
-					end },
-				})
-			end, "cesto_biancheria")
+						S.fx("quake", { pos = D, r = 5 })
+						S.shake(D, 0.5)
+						S.show("label", D + UP * 6, { tx = "BOOM DI BUCATO!", c = cB, size = 1.1 })
+						S.hit(u, D, 5, 8 * k, { knock = 28, up = 12, stun = 0.3, fx = item.fx, bag = rec })
+					end)
+				end, "cesto schiacciata")
+			end, "cesto")
 		end,
 	}
 end

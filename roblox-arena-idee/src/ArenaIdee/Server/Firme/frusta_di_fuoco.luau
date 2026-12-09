@@ -1,14 +1,15 @@
 -- FRUSTA DI FUOCO (stella G, melee): gli schiocchi infuocati restano. Al primo colpo e poi ogni quattro
--- la frusta vola dal nemico e diventa una CORDA DA SALTARE di fuoco: un capo lo tiene la frusta, l'altro
--- un folletto di fiamma che grida "SALTA!". A terra si accende la riga dove passa la corda, che gira due
--- volte rasoterra ("FRUSH!"): chi non salta si scotta. Alla fine "SCHIOCCO!" e la corda si spegne.
+-- la frusta si allunga e si stende per terra dritta fino a oltre il nemico, tutta accesa (e' l'avviso).
+-- Tu dai uno strattone, "ONDA!", e una grande GOBBA corre lungo la frusta come un'onda su una corda:
+-- quando passa sotto il nemico lo solleva ("HOP!"), poi arriva in punta e la punta scatta su di colpo:
+-- "SCHIOCCO!", e lui vola via. La frusta si riavvolge in un lampo.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local FIRE = Color3.fromRGB(255, 120, 30)
 	local DEEP = Color3.fromRGB(230, 50, 20)
-	local N = 10
+	local N = 12
 
-	local function jumprope(ps, item, w)
+	local function wave(ps, item, w)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
@@ -19,64 +20,82 @@ return function(G, S)
 		end
 		local k = S.mul(item)
 		local c = G.fxColor(item.fx, item.colors[1] or FIRE)
+		local c2 = item.colors[2] or DEEP
 		local P = S.ground(G.pos(e))
-		local d = G.flatDir(G.pos(u), P)
+		local E0 = S.ground(G.pos(u))
+		local d = G.flatDir(E0, P)
 		if d.Magnitude < 0.5 then
 			d = Vector3.new(0, 0, -1)
 		end
-		local side = Vector3.new(-d.Z, 0, d.X)
-		local half, H = 6, 4.3
-		local E1 = P - side * half + UP * H
-		local E2 = P + side * half + UP * H
-		-- i due capi: il manico della frusta e il folletto di fiamma
-		local handle = S.part({ size = Vector3.new(0.5, 2.2, 0.5), cf = CFrame.new(E1 - UP * 0.6), color = Color3.fromRGB(90, 50, 30), mat = "Wood", life = 2.6 })
-		local imp = S.part({ shape = "Ball", size = Vector3.new(1.8, 1.8, 1.8), cf = CFrame.new(E2 + UP * 0.3), color = c, neon = true, life = 2.6 })
-		local eyes = S.part({ size = Vector3.new(0.9, 0.3, 0.2), cf = CFrame.lookAt(E2 + UP * 0.5 - d * 0.9, E2 - d * 5), color = Color3.fromRGB(30, 10, 0), life = 2.6 })
-		local rope = {}
+		E0 = E0 + d * 1.5
+		local E1 = P + d * 3
+		local len = math.max(4, (E1 - E0).Magnitude)
+		local sP = math.clamp((P - E0).Magnitude / len, 0.2, 0.95)
+		local beads = {}
 		for i = 1, N do
-			rope[i] = S.part({ shape = "Ball", size = Vector3.new(0.7, 0.7, 0.7), color = (i % 2 == 0) and c or DEEP, neon = true, life = 2.6 })
+			beads[i] = S.part({ shape = "Ball", size = Vector3.new(0.7, 0.7, 0.7), color = (i % 2 == 0) and c or c2, neon = true, life = 2.2 })
 		end
-		-- la riga a terra dove passa la corda (avviso fisso per tutti e due i giri)
-		local strip = S.part({ size = Vector3.new(1.6, 0.1, half * 2), cf = S.face(P + UP * 0.07, side), color = c, neon = true, transp = 0.5, life = 2 })
-		S.warn(P, 2, 0.7, c)
-		S.say(imp, "SALTA!", Color3.new(1, 1, 1), 0.9)
-		-- la corda gira: ferma in alto, poi passa rasoterra a 0,75 s e a 1,55 s
-		local omega = 2 * math.pi / 0.8
-		local theta = 0
+		-- st.out = quanto e' stesa, st.s0 = dove sta la gobba (0 mano, 1 punta), st.tip = punta alzata
+		local st = { out = 0, s0 = -1, tip = 0, back = 0 }
+		local hand = G.pos(u) + UP * 2
+		local hopDone, snapDone = false, false
 		S.loop(function(dt, t)
-			if not rope[1].Parent or t > 2.1 then
+			if not beads[1].Parent then
 				return false
 			end
-			theta = (t < 0.35) and 0 or (math.pi + omega * (t - 0.75))
-			local swing = UP * math.cos(theta) + d * math.sin(theta)
 			for i = 1, N do
 				local s = (i - 0.5) / N
-				local p = E1:Lerp(E2, s) + swing * (H - 0.4) * math.sin(math.pi * s)
-				rope[i].CFrame = CFrame.new(p)
+				local ground = E0:Lerp(E1, s * st.out * (1 - st.back))
+				local hump = 3 * math.exp(-((s - st.s0) / 0.1) ^ 2)
+				local tipUp = (i >= N - 1) and st.tip * (i - N + 2) * 1.5 or 0
+				local p = ground + UP * (0.4 + hump + tipUp)
+				if st.out < 1 then
+					p = hand:Lerp(p, st.out)
+				end
+				beads[i].CFrame = CFrame.new(p)
 			end
 			return true
-		end, 2.3)
-		for n = 1, 2 do
-			S.seq({ { 0.75 + (n - 1) * 0.8, function()
-				if not u.alive then
-					return
-				end
-				S.show("label", P + UP * 7, { tx = "FRUSH!", c = c, size = 1 })
-				S.fx("line", { c = c, from = P - side * half + UP * 0.5, to = P + side * half + UP * 0.5, w = 0.5 })
-				local seen = {}
-				S.sweep(u, P - side * half + UP * 1.5, P + side * half + UP * 1.5, 1.6, 7 * k, { knock = 12, up = 10, burn = 1.5, fx = item.fx, bag = w }, seen)
-			end } })
-		end
-		S.seq({ { 1.95, function()
-			S.show("label", E2 + UP * 2, { tx = "SCHIOCCO!", c = c, size = 1.1 })
-			S.fx("poof", { pos = E2, r = 2, c = c })
-			for i = 1, N do
-				S.fade(rope[i], 0.3)
-			end
-			S.remove(imp)
-			S.remove(eyes)
-			S.fade(handle, 0.3)
-		end } })
+		end, 2.2)
+		S.anim(0.3, function(a)
+			st.out = S.ease.out(a)
+		end)
+		local strip = S.part({ size = Vector3.new(1.4, 0.1, len), cf = CFrame.lookAt((E0 + E1) / 2 + UP * 0.06, E1 + UP * 0.06), color = c, neon = true, transp = 0.55, life = 1.6 })
+		S.warn(P, 3, 1.45, c)
+		S.seq({
+			{ 0.45, function()
+				S.say(u.model, "ONDA!", c, 0.6)
+				S.anim(0.9, function(a)
+					st.s0 = a * 1.05
+					if not hopDone and st.s0 >= sP and u.alive then
+						hopDone = true
+						S.show("label", P + UP * 5, { tx = "HOP!", c = c, size = 0.9 })
+						S.hit(u, P, 3, 5 * k, { knock = 4, up = 16, fx = item.fx, bag = w })
+					end
+				end, function()
+					st.s0 = -1
+					if snapDone or not u.alive then
+						return
+					end
+					snapDone = true
+					S.anim(0.15, function(a)
+						st.tip = math.sin(a * math.pi)
+					end)
+					S.show("label", E1 + UP * 4, { tx = "SCHIOCCO!", c = c, size = 1.2 })
+					S.fx("poof", { pos = E1 + UP * 2, r = 2, c = c })
+					S.hit(u, P - d * 1, 3.5, 6 * k, { knock = 26, up = 8, fx = item.fx, bag = w })
+				end)
+			end },
+			{ 1.6, function()
+				S.fade(strip, 0.2)
+				S.anim(0.3, function(a)
+					st.back = a
+				end, function()
+					for i = 1, N do
+						S.remove(beads[i])
+					end
+				end)
+			end },
+		})
 	end
 
 	return {
@@ -85,7 +104,7 @@ return function(G, S)
 			if not w or (w.n or 1) % 4 ~= 1 then
 				return
 			end
-			jumprope(ps, item, w)
+			wave(ps, item, w)
 		end,
 	}
 end

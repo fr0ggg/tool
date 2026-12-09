@@ -1,8 +1,8 @@
 -- SCACCO MATTO (stella O, strike): la corona gigante che schiaccia e stordisce cade come sempre. In piu'
 -- attorno al nemico si stende la sua scacchiera 3x3 e arrivano TORRE, ALFIERE e REGINA: uno alla volta
--- tirano un raggio sulle caselle e le chiudono ("CHIUSA!", diventano rosse). Quando non resta nessuna via
--- di fuga accanto a lui spunta un RE gigante che trema, "NO... NO...", e poi si arrende alla vecchia
--- maniera: cade lungo disteso, "TOC!", proprio sulla casella di mezzo. "MATTO!".
+-- tirano un raggio sulle caselle e le chiudono ("CHIUSA!", diventano rosse). Poi spunta un RE gigante che
+-- vuole scappare: salta su una casella, "NO!", rimbalza indietro; su un'altra, "NO!"... Allora fa i
+-- capricci, "UFFA!", pesta i piedi e salta a piedi uniti sulla casella di mezzo, addosso al nemico: "MATTO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local RED = Color3.fromRGB(255, 55, 55)
@@ -76,50 +76,82 @@ return function(G, S)
 						end
 					end, "scacco via")
 				end
-				-- il re si arrende: cade sulla casella di mezzo
-				local K = sq(-1.4, 0) - side * 0.4
+				-- il re prova tutte le caselle, non puo' scappare e fa i capricci sulla casella di mezzo
+				local K = sq(-1.6, 0) - side * 0.6
 				local king = S.prop("toy", "chess_king", { Color3.fromRGB(240, 240, 230), cG }, 6)
 				S.remove(king, 3.6)
 				local base = CFrame.lookAt(Vector3.new(), d)
-				S.place(king, CFrame.new(K - UP * 6) * base)
+				local kp = K - UP * 6
+				local tilt = 0
+				local function put()
+					if king.Parent then
+						S.place(king, CFrame.new(kp) * CFrame.fromAxisAngle(d, tilt) * base)
+					end
+				end
+				put()
+				local function hop(to, t, hgt, done)
+					local from = kp
+					S.anim(t, function(a)
+						kp = from:Lerp(to, a) + UP * (hgt * 4 * a * (1 - a))
+						put()
+					end, done)
+				end
 				G.after(1.05, function()
 					if not (king.Parent and S.alive(rec)) then
 						return
 					end
-					S.anim(0.25, function(a)
-						S.place(king, CFrame.new(K - UP * 6 * (1 - S.ease.back(a))) * base)
-					end)
-					S.say(king, "NO... NO...", cG, 0.7)
-					S.warn(P, Q * 0.9, 0.75, RED)
-					S.anim(0.6, function(a)
-						if king.Parent then
-							S.place(king, CFrame.new(K) * CFrame.fromAxisAngle(d, math.sin(a * 30) * 0.06) * base)
-						end
-					end)
+					hop(K, 0.25, 1)
+					S.say(king, "SCAPPO!", cG, 0.4)
 				end, "scacco re")
-				G.after(1.85, function()
+				local tries = { sq(-1, 1), sq(-1, -1) }
+				for n = 1, 2 do
+					G.after(1.1 + n * 0.3, function()
+						if not (king.Parent and S.alive(rec)) then
+							return
+						end
+						local T = tries[n]
+						hop(T, 0.14, 2, function()
+							if not king.Parent then
+								return
+							end
+							S.show("ring", T + UP * 0.3, { c = RED, r = 1.6, dur = 0.25 })
+							S.say(king, "NO!", RED, 0.25)
+							hop(K, 0.14, 1.5)
+						end)
+					end, "scacco prova")
+				end
+				G.after(2.0, function()
 					if not (king.Parent and S.alive(rec)) then
 						return
 					end
-					S.anim(0.3, function(a)
-						if king.Parent then
-							S.place(king, CFrame.new(K) * CFrame.fromAxisAngle(d, (math.pi / 2) * a * a) * base)
-						end
+					S.say(king, "UFFA!", cG, 0.6)
+					S.warn(P, Q * 0.9, 0.75, RED)
+					-- pesta i piedi dal nervoso
+					S.anim(0.45, function(a)
+						tilt = math.sin(a * 40) * 0.08
+						kp = K + UP * math.abs(math.sin(a * 20)) * 0.4
+						put()
 					end, function()
-						if not (S.alive(rec) and u.alive) then
+						tilt = 0
+						if not (king.Parent and S.alive(rec)) then
 							return
 						end
-						S.fx("thud", { pos = P, r = 3 })
-						S.shake(P, 1.5)
-						S.show("label", P + UP * 6, { tx = "MATTO!", c = cG, size = 1.4 })
-						S.show("confetti", P + UP * 3, { c = cG, c2 = cB, n = 20 })
-						S.hit(u, P, Q * 0.9, 9 * k, { knock = 25, stun = 0.5, fx = item.fx, bag = rec })
-						S.fade(king, 0.8)
-						for t = 1, #tiles do
-							S.fade(tiles[t].p, 0.6)
-						end
+						hop(P, 0.3, 5, function()
+							if not (S.alive(rec) and u.alive) then
+								return
+							end
+							S.fx("quake", { big = true, pos = P, r = Q * 1.2 })
+							S.shake(P, 1.5)
+							S.show("label", P + UP * 8, { tx = "MATTO!", c = cG, size = 1.4 })
+							S.show("confetti", P + UP * 3, { c = cG, c2 = cB, n = 20 })
+							S.hit(u, P, Q * 0.9, 9 * k, { knock = 25, up = 12, stun = 0.5, fx = item.fx, bag = rec })
+							S.fade(king, 0.8)
+							for t = 1, #tiles do
+								S.fade(tiles[t].p, 0.6)
+							end
+						end)
 					end)
-				end, "scacco cade")
+				end, "scacco capriccio")
 			end, "scacco_matto")
 		end,
 	}

@@ -136,7 +136,7 @@ return function(G, S)
 					local seen, last = {}, S0 + UP * 2.5
 					S.anim(0.55, function(a)
 						local p = S0:Lerp(far, a) + UP * 2.5
-						local cf = S.face(p, d) * CFrame.Angles(-a * 14, 0, 0) * CFrame.Angles(0, math.pi / 2, 0)
+						local cf = S.face(p, d) * CFrame.Angles(-a * 14, 0, 0)
 						tyre.CFrame = cf
 						hub.CFrame = cf
 						if S.alive(rec) and u.alive then
@@ -144,7 +144,7 @@ return function(G, S)
 						end
 						last = p
 					end, function()
-						S.fx("dash", { c = cS, model = tyre })
+						S.fx("poof", { c = cS, pos = far + UP * 2, r = 2.5 })
 						S.fade(tyre, 0.3)
 						S.fade(hub, 0.3)
 					end)

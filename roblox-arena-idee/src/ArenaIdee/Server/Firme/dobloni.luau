@@ -1,13 +1,15 @@
--- DOBLONI (stella F, arma): le monete normali restano. Al primo lancio e poi ogni sei le monete non
--- cadono: volano accanto al nemico e si impilano una sull'altra, "CLINK! CLINK! CLINK!", in una torre
--- d'oro alta il doppio di lui che traballa sempre di piu' (a terra si accende il cerchio dove cadra').
--- Poi la torre si piega e crolla tutta addosso al nemico: "CROLLO!", e le monete schizzano ovunque.
+-- DOBLONI (stella F, arma): le monete normali restano. Al primo lancio e poi ogni sei un DOBLONE GIGANTE si
+-- pianta in piedi accanto al nemico: "ORO VERO?". La stagnola dorata si spella, "CRICK... CRACK...", e sotto...
+-- "E' CIOCCOLATO!". Al sole si ammorbidisce e cola in una pozza appiccicosa attorno ai piedi del nemico (il
+-- cerchio e' l'avviso). Poi uno sbuffo freddo, "BRRR!", la pozza si indurisce e si spacca in scaglie: "CROCK!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local GOLD = Color3.fromRGB(255, 200, 50)
-	local N, TH = 10, 0.8
+	local CHOC = Color3.fromRGB(110, 60, 30)
+	local DARKC = Color3.fromRGB(70, 38, 20)
+	local ICE = Color3.fromRGB(210, 240, 255)
 
-	local function tower(ps, item, w)
+	local function choco(ps, item, w)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
@@ -18,76 +20,96 @@ return function(G, S)
 		end
 		local k = S.mul(item)
 		local gold = item.colors[1] or GOLD
-		local bronze = item.colors[2] or Color3.fromRGB(190, 120, 60)
 		local fxc = G.fxColor(item.fx, gold)
 		local spot = S.ground(G.pos(foe))
 		local toFoe = G.flatDir(G.pos(u), spot)
+		if toFoe.Magnitude < 0.1 then
+			toFoe = S.dir(u, ps.aim)
+		end
 		local side = Vector3.new(-toFoe.Z, 0, toFoe.X)
-		local base = spot + side * 5
-		local fall = -side
-		local axis = UP:Cross(fall)
-		local coins, tilt, wob = {}, 0, 0
-		local function coinCf(i)
-			local lean = CFrame.new(base) * CFrame.fromAxisAngle(axis, tilt + math.sin(wob) * 0.06 * (i / N))
-			return lean * CFrame.new(0, TH / 2 + (i - 1) * TH, 0) * CFrame.Angles(0, 0, math.pi / 2)
-		end
-		-- le monete arrivano e si impilano
-		local from = G.pos(u) + toFoe * 2 + UP * 1.5
-		for i = 1, N do
-			S.seq({ { (i - 1) * 0.07, function()
-				local cn = S.part({ shape = "Cylinder", size = Vector3.new(TH, 3, 3), color = (i % 3 == 0) and bronze or gold, mat = "Metal", life = 3.5 })
-				S.fly(cn, from, coinCf(i).Position, 0.3, 4, function()
-					coins[i] = cn
-					if i % 3 == 1 then
-						S.say(cn, "CLINK!", gold, 0.3)
-					end
-				end, 3)
-			end } })
-		end
-		S.loop(function(dt, t)
-			if t > 3.2 then
-				return false
+		local stand = spot + side * 4 + UP * 2.6
+		local L = 3.2
+		local upright = S.face(stand, toFoe) * CFrame.Angles(0, math.pi / 2, 0)
+		local choc = S.part({ shape = "Cylinder", size = Vector3.new(0.5, 5, 5), color = CHOC, life = L })
+		local foil = S.part({ shape = "Cylinder", size = Vector3.new(0.6, 5.2, 5.2), color = gold, mat = "Metal", life = L })
+		local puddle = S.part({ shape = "Cylinder", size = Vector3.new(0.15, 0.5, 0.5), color = CHOC, transp = 1, life = L })
+		local function setPuddle(r, col)
+			puddle.Size = Vector3.new(0.15, r * 2, r * 2)
+			puddle.CFrame = CFrame.new(spot + UP * 0.08) * CFrame.Angles(0, 0, math.pi / 2)
+			if col then
+				puddle.Color = col
 			end
-			wob = wob + dt * (6 + t * 10)
-			for i = 1, N do
-				local cn = coins[i]
-				if cn and cn.Parent then
-					cn.CFrame = coinCf(i)
-				end
-			end
-			return true
-		end, 3.5)
-		-- cerchio dove cadra' la torre (mira bloccata qui)
-		local land = base + fall * 5
+		end
+		-- il doblone vola e si pianta in piedi
+		S.fly(choc, G.pos(u) + UP * 3, stand, 0.35, 4)
+		S.fly(foil, G.pos(u) + UP * 3, stand, 0.35, 4, function()
+			S.place(choc, upright)
+			S.place(foil, upright)
+			S.fx("thud", { pos = stand - UP * 2.6, r = 2 })
+			S.say(stand + UP * 3.5, "ORO VERO?", fxc, 0.6)
+		end)
 		S.seq({
-			{ 0.8, function()
-				S.warn(land, 4, 0.8, fxc)
-				S.say(base + UP * (N * TH + 2), "TRABALLA...", gold, 0.7)
+			{ 0.55, function()
+				-- la stagnola si spella a strisce
+				S.show("label", stand + UP * 4, { tx = "CRICK... CRACK...", c = gold, size = 0.8 })
+				S.fade(foil, 0.4)
+				for i = 1, 3 do
+					local strip = S.part({ size = Vector3.new(0.1, 0.6, 3), color = gold, mat = "Metal", cf = upright, life = 1 })
+					local to = stand + side * (2 + i) + UP * (1 + i) - toFoe * i
+					S.fly(strip, stand, to, 0.6, 2, function()
+						S.fade(strip, 0.2)
+					end, 1.5)
+				end
 			end },
-			{ 1.6, function()
-				S.anim(0.35, function(a)
-					tilt = math.rad(88) * a * a
+			{ 0.95, function()
+				if not u.alive then
+					return
+				end
+				S.say(stand + UP * 3.5, "E' CIOCCOLATO!", CHOC, 0.8)
+				S.warn(spot, 4, 0.7, fxc)
+				puddle.Transparency = 0
+				-- si ammorbidisce: si accascia e cola verso il nemico
+				S.anim(0.65, function(a)
+					if choc.Parent then
+						choc.CFrame = upright - UP * (2.4 * a)
+						choc.Size = Vector3.new(0.5 + a * 0.6, 5 * (1 - a * 0.7), 5 * (1 - a * 0.3))
+					end
+					setPuddle(0.3 + 3.7 * a)
 				end, function()
-					if not (u.alive and w) then
-						return
-					end
-					S.show("label", land + UP * 5, { tx = "CROLLO!", c = gold, size = 1.3 })
-					S.fx("thud", { pos = land, r = 4 })
-					S.fx("coins", { pos = land })
-					S.shake(land, 0.6)
-					S.hit(u, land, 4, 10 * k, { knock = 30, stun = 0.5, fx = item.fx, bag = w })
-					-- le monete schizzano ovunque
-					for i = 1, N do
-						local cn = coins[i]
-						coins[i] = nil
-						if cn and cn.Parent then
-							local ang = i * math.pi * 2 / N
-							S.fly(cn, cn.Position, S.ground(land + Vector3.new(math.cos(ang), 0, math.sin(ang)) * (3 + i % 3 * 2)), 0.5, 3, function()
-								S.fade(cn, 0.4)
-							end, 2)
-						end
-					end
+					S.fade(choc, 0.2)
 				end)
+			end },
+			{ 1.65, function()
+				if not u.alive then
+					return
+				end
+				S.show("label", spot + UP * 4, { tx = "APPICCICA!", c = CHOC, size = 0.9 })
+				local _, list = S.hit(u, spot, 4, 4 * k, { knock = 0, slow = 2, fx = item.fx, bag = w })
+				for j = 1, #(list or {}) do
+					S.status(list[j].u, "glue", 1.2, 1, u)
+				end
+			end },
+			{ 2.0, function()
+				S.show("label", spot + UP * 5, { tx = "BRRR!", c = ICE, size = 1 })
+				S.fx("poof", { c = ICE, pos = spot + UP, r = 4 })
+				S.warn(spot, 4, 0.6, ICE)
+				setPuddle(4, DARKC)
+			end },
+			{ 2.6, function()
+				if not u.alive then
+					return
+				end
+				S.show("label", spot + UP * 5, { tx = "CROCK!", c = fxc, size = 1.3 })
+				S.remove(puddle)
+				for i = 1, 6 do
+					local ang = i * math.pi / 3
+					local out = Vector3.new(math.cos(ang), 0, math.sin(ang))
+					local chip = S.part({ shape = "Wedge", size = Vector3.new(0.3, 1.2, 1.6), color = DARKC, life = 1 })
+					S.fly(chip, spot + out * 1.5 + UP * 0.3, S.ground(spot + out * 7) + UP * 0.3, 0.5, 3, function()
+						S.fade(chip, 0.2)
+					end, 1)
+				end
+				S.hit(u, spot, 4.2, 9 * k, { knock = 26, up = 10, stun = 0.4, fx = item.fx, bag = w })
 			end },
 		})
 	end
@@ -98,7 +120,7 @@ return function(G, S)
 			if not w or (w.n or 1) % 6 ~= 1 then
 				return
 			end
-			tower(ps, item, w)
+			choco(ps, item, w)
 		end,
 	}
 end
