@@ -101,7 +101,7 @@ return function(G, S)
 			st.orbit = 0.2
 			st.at = P
 			S.say(u.model, "FERMA LI'!", c, 0.5)
-			S.warn(P, 2.8, 0.6, Color3.fromRGB(255, 70, 50))
+			S.warn(P, 3.4, 0.6, Color3.fromRGB(255, 70, 50))
 		end, "giornale ferma")
 		G.after(2.1, function()
 			if not (u.alive and fly.Parent) then
@@ -110,7 +110,7 @@ return function(G, S)
 			slam(P, function()
 				S.show("label", P + UP * 7, { tx = "SPLAT!", c = c, size = 1.4 })
 				S.show("props", P + UP * 3, { c = cP, n = 8, mode = "wedge" })
-				S.hit(u, P, 2.8, 7 * k, { knock = 10, stun = 0.8, fx = item.fx, bag = w })
+				S.hit(u, P, 3.4, 7 * k, { knock = 10, stun = 0.8, fx = item.fx, bag = w })
 			end)
 			-- la mosca scappa illesa
 			st.gone = true

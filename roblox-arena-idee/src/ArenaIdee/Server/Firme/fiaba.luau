@@ -16,7 +16,6 @@ return function(G, S)
 			return false
 		end
 		me.fiaba = true
-		print("DBG start", S.alive(rec), me.alive, rec.alive)
 		S.hold(me, 3)
 		local item = rec.item
 		local k = S.mul(item)
@@ -38,10 +37,14 @@ return function(G, S)
 		for i = 1, 3 do
 			puffs[i] = S.part({ shape = "Ball", size = Vector3.new(2.6, 2.6, 2.6), color = CLOUD, transp = 1, life = L })
 		end
-		local st = { open = 0, orbY = 1, cloud = -1 }
+		local st = { open = 0, orbY = 1, cloud = -1, follow = false }
 		S.loop(function()
 			if not left.Parent then
 				return false
+			end
+			-- la nuvola insegue il nemico finche' non compare il cerchio
+			if st.follow and t.alive then
+				P = S.ground(G.pos(t))
 			end
 			local a = (1 - st.open) * 1.45
 			left.CFrame = base * CFrame.Angles(0, -a, 0) * CFrame.new(-2.05, 2.6, 0)
@@ -61,9 +64,15 @@ return function(G, S)
 		end, function()
 			back.Transparency = 0
 		end)
-		S.warn(P, 3.5, 1, c)
+		S.warn(P, 4, 1, c)
 		local function alive()
 			return S.alive(rec) and me.alive and me.model and me.model.Parent
+		end
+		-- a ogni pagina la mira si rifissa dove sta il nemico (e il cerchio lo dice prima)
+		local function lock()
+			if t.alive then
+				P = S.ground(G.pos(t))
+			end
 		end
 		S.seq({
 			{ 0.35, function()
@@ -73,15 +82,14 @@ return function(G, S)
 					st.orbY = 1 - a
 				end)
 			end },
-			{ 0.95, function()
-				print("DBG 095", S.alive(rec), me.alive, me.model and me.model.Parent)
+			{ 0.7, function()
 				if not alive() then
 					return
 				end
-				print("DBG fiaba", t.alive, (G.pos(t) - P).Magnitude, me.team, t.team, #S.targets(me.team, P, 3.5))
 				S.show("ring", P, { c = SUN, r = 4 })
-				S.hit(me, P, 3.5, 3 * k, { knock = 4, fx = item.fx, bag = rec })
-				S.warn(P, 3.5, 0.65, MOON)
+				S.hit(me, P, 4, 3 * k, { knock = 4, fx = item.fx, bag = rec })
+				lock()
+				S.warn(P, 3.5, 0.9, MOON)
 			end },
 			{ 1.25, function()
 				S.show("label", B + UP * 7, { tx = "NOTTE", c = MOON, size = 0.9 })
@@ -100,7 +108,7 @@ return function(G, S)
 					S.status(list[i].u, "sleep", 0.9, 1, me)
 				end
 				S.show("glyphs", P + UP * 3, { tx = "z", c = MOON, n = 4, mode = "rise" })
-				S.warn(P, 3.5, 0.75, CLOUD)
+				st.follow = true
 				for i = 1, 3 do
 					puffs[i].Transparency = 0
 				end
@@ -108,16 +116,19 @@ return function(G, S)
 					st.cloud = -1 + S.ease.out(a)
 				end)
 			end },
-			{ 1.95, function()
+			{ 1.85, function()
+				st.follow = false
+				lock()
+				S.warn(P, 4, 0.6, CLOUD)
 				S.show("label", B + UP * 8, { tx = "TEMPORALE!", c = CLOUD, size = 1 })
 			end },
-			{ 2.35, function()
+			{ 2.4, function()
 				if not alive() then
 					return
 				end
 				S.fx("bolt", { big = true, c = Color3.fromRGB(255, 250, 160), from = P + UP * 8, to = P })
 				S.show("flash", P, { c = Color3.fromRGB(255, 250, 200), r = 5 })
-				S.hit(me, P, 3.5, 7 * k, { knock = 10, up = 16, stun = 0.5, fx = item.fx, bag = rec })
+				S.hit(me, P, 4, 7 * k, { knock = 10, up = 16, stun = 0.5, fx = item.fx, bag = rec })
 			end },
 			{ 2.65, function()
 				S.say(B + UP * 6, "...FINE!", cC, 0.8)

@@ -109,8 +109,10 @@ return function(G, S)
 					{ 0.3, function()
 						S.show("label", st.pos + UP * 3, { tx = "PFIU!", c = cB, size = 0.9 })
 						S.fade(fire, 0.3)
-						S.fly(ball, st.pos, Q + UP * R, 0.3, 4)
-						st.pos = Q + UP * R
+						local from, to = st.pos, Q + UP * R
+						S.anim(0.3, function(a)
+							st.pos = from:Lerp(to, a) + UP * 4 * math.sin(a * math.pi)
+						end)
 					end },
 					{ 0.6, function()
 						if not u.alive then

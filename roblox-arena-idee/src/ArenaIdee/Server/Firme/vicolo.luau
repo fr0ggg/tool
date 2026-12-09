@@ -67,7 +67,7 @@ return function(G, S)
 		end)
 		S.say(B + UP * 6, "SCORCIATOIA!", c, 0.9)
 		S.part({ size = Vector3.new(4, 0.1, L), color = c, neon = true, transp = 0.55, life = 1.3, cf = face * CFrame.new(0, 0.12, 0) })
-		S.warn(P, 3.5, 1.7, c)
+		S.warn(P, 3.5, 1.1, c)
 		-- l'onda di sampietrini
 		local seen = {}
 		G.after(1.0, function()
@@ -83,7 +83,7 @@ return function(G, S)
 					if u.alive then
 						local z = -L / 2 + (i - 0.5) * L / n
 						local q = (face * CFrame.new(0, 0, z)).Position
-						S.hit(u, q, 2.4, 4 * k, { knock = 8, fx = item.fx, bag = bag, skip = seen })
+						S.hit(u, q, 2.4, 4 * k, { knock = 2, fx = item.fx, bag = bag, skip = seen })
 						for _, o in ipairs(S.targets(u.team, q, 2.4)) do
 							seen[o.u] = true
 						end
@@ -91,14 +91,21 @@ return function(G, S)
 				end, "vicolo sasso")
 			end
 		end, "vicolo onda")
-		G.after(1.75, function()
+		-- l'ultimo sampietrino schizza fino ai suoi piedi: la mira si fissa qui (cerchio nuovo)
+		local Q = P
+		G.after(1.15, function()
+			if e.alive and (G.pos(e) - P).Magnitude < 10 then
+				Q = S.ground(G.pos(e))
+			end
+			S.warn(Q, 3.5, 0.7, c)
+		end, "vicolo mira")
+		G.after(1.85, function()
 			if not u.alive then
 				return
 			end
-			local e2 = S.enemy(u, 80) print("DBG", e2 and (G.pos(e2) - P).Magnitude, (G.pos(u) - B).Magnitude, e == e2)
-			S.show("label", P + UP * 6, { tx = "INCIAMPO!", c = c, size = 1.2 })
-			S.fx("thud", { pos = P, r = 3 })
-			S.hit(u, P, 3.5, 6 * k, { knock = 14, up = 26, stun = 0.5, fx = item.fx, bag = bag })
+			S.show("label", Q + UP * 6, { tx = "INCIAMPO!", c = c, size = 1.2 })
+			S.fx("thud", { pos = Q, r = 3 })
+			S.hit(u, Q, 3.5, 6 * k, { knock = 14, up = 26, stun = 0.5, fx = item.fx, bag = bag })
 		end, "vicolo inciampo")
 		G.after(2.8, function()
 			S.anim(0.4, function(a)

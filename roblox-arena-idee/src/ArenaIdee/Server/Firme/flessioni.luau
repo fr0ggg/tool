@@ -56,7 +56,7 @@ return function(G, S)
 			st.h = -0.6 + 0.9 * a
 		end)
 		S.say(tile, "ANCHE IO MI ALLENO!", c, 0.9)
-		S.warn(P, 3.6, 0.8, c)
+		S.warn(P, 4, 0.6, c)
 		local function push(hgt, dur, word, dmg, opts)
 			S.anim(dur, function(a)
 				st.h = 0.3 + hgt * math.sin(a * math.pi)
@@ -65,28 +65,28 @@ return function(G, S)
 				return
 			end
 			S.show("label", P + UP * (4 + hgt), { tx = word, c = c, size = 0.8 + hgt * 0.12 })
-			S.hit(u, P, 3.6, dmg * k, opts)
+			S.hit(u, P, 4, dmg * k, opts)
 		end
 		S.seq({
-			{ 0.8, function()
-				push(1.2, 0.4, "UNO!", 2, { knock = 0, up = 12, fx = item.fx, bag = bag })
-				S.warn(P, 3.6, 0.6, c)
+			{ 0.6, function()
+				push(1.2, 0.35, "UNO!", 2, { knock = 0, up = 10, stun = 0.6, fx = item.fx, bag = bag })
+				S.warn(P, 4, 0.55, c)
 			end },
-			{ 1.4, function()
-				push(1.2, 0.4, "DUE!", 2, { knock = 0, up = 12, fx = item.fx, bag = bag })
+			{ 1.15, function()
+				push(1.2, 0.35, "DUE!", 2, { knock = 0, up = 10, stun = 0.6, fx = item.fx, bag = bag })
 			end },
-			{ 1.5, function()
+			{ 1.2, function()
 				S.say(tile, "E ORA... CON TUTTE LE FORZE!", PARQUET, 0.7)
-				S.warn(P, 3.8, 0.8, c)
+				S.warn(P, 4, 0.6, c)
 			end },
-			{ 2.3, function()
+			{ 1.8, function()
 				push(3.2, 0.5, "TRE! IN FORMA!", 8, { knock = 6, up = 32, stun = 0.4, fx = item.fx, bag = bag })
 				if u.alive then
 					S.show("confetti", P + UP * 4, { c = cB, c2 = GLOVE, n = 12 })
 					S.shake(P, 1)
 				end
 			end },
-			{ 3.0, function()
+			{ 2.6, function()
 				S.fade(tile, 0.35)
 				for i = 1, 2 do
 					S.fade(arms[i], 0.35)
