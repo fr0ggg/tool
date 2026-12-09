@@ -1,7 +1,8 @@
 -- INVISIBILITA' (stella C, potere): sparisci (l'invisibilita' normale) e di te restano solo le
 -- impronte luminose che compaiono dove cammini e svaniscono piano. I nemici vicini si guardano
 -- attorno spaesati: "?" sopra la testa e passi a vuoto (confusi). Finale: attorno a te si gonfia una
--- bolla di sapone che trema ("PLOP...", cerchio d'avviso) e scoppia in schizzi: "ECCOMI!".
+-- bolla di sapone che trema ("PLOP...", cerchio d'avviso; i cerchietti sotto i nemici vicini dicono
+-- dove cadranno gli schizzi) e scoppia: "ECCOMI!", e gli schizzi di sapone volano sui nemici.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local GLASS = Color3.fromRGB(190, 235, 255)
