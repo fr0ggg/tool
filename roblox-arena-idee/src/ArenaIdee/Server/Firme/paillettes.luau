@@ -68,12 +68,12 @@ return function(G, S)
 		S.say(u.root, "LUSTRINI, IN SCENA!", c2, 0.9)
 		S.show("sparkle", u, { c = c1, n = 10 })
 		S.seq({
-			{ 0.45, function()
+			{ 0.15, function()
 				S.anim(0.5, function(a)
 					st.go = S.ease.inOut(a)
 				end)
 			end },
-			{ 1.0, function()
+			{ 0.65, function()
 				st.locked = true
 				S.warn(P, 4 * sz, 0.6, WHITE)
 				S.say(mid + UP * 6, "SORRIDI!", c2, 0.5)
@@ -81,7 +81,7 @@ return function(G, S)
 					S.show("beamto", mid, { from = sq[j].Position, c = c2 })
 				end
 			end },
-			{ 1.6, function()
+			{ 1.25, function()
 				if not u.alive then
 					return
 				end
@@ -102,19 +102,19 @@ return function(G, S)
 					end
 				end)
 			end },
-			{ 2.0, function()
+			{ 1.65, function()
 				st.locked = true
 				S.warn(P, 4.5 * sz, 0.55, c)
 				S.anim(0.25, function(a)
 					st.gather = S.ease.out(a)
 				end)
 			end },
-			{ 2.3, function()
+			{ 1.95, function()
 				S.anim(0.25, function(a)
 					st.drop = a * a
 				end)
 			end },
-			{ 2.55, function()
+			{ 2.2, function()
 				if not u.alive then
 					return
 				end

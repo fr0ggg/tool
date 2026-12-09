@@ -102,7 +102,7 @@ return function(G, S)
 		G.after(2.1, function()
 			if me.alive and me.model then
 				S.say(me.model, "AMICI?", cC, 0.9)
-				S.spin(me.model, 1, 0.4)
+				S.show("sparkle", me.model, { c = cR, n = 6 })
 			end
 		end, "cucciolo amici")
 		return true

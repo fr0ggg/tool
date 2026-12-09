@@ -82,7 +82,7 @@ return function(G, S)
 						S.part({ shape = "Cylinder", size = Vector3.new(0.14, R * 1.5, R * 1.5), color = cols[2], cf = CFrame.new(P + UP * 0.1) * CFrame.Angles(0, 0, math.pi / 2), life = 1.8 })
 						local _, list = S.hit(u, P, R, 12 * k, { knock = 8, slow = 2.5, fx = item.fx, bag = rec })
 						for i = 1, #(list or {}) do
-							S.show("tint", list[i].u.model, { c = cols[2], dur = 1.5 })
+							S.show("tint", list[i].u, { c = cols[2], dur = 1.5 })
 						end
 						S.fade(bucket, 0.4)
 						S.fade(rope, 0.3)
@@ -94,11 +94,15 @@ return function(G, S)
 						-- la cornice dorata attorno al quadro
 						local w = R * 1.6
 						for i = 1, 4 do
-							local side = (i <= 2) and Vector3.new(0, 0, 1) or Vector3.new(1, 0, 0)
 							local sign = (i % 2 == 0) and 1 or -1
 							local len = w + 0.8
-							local sizeV = (i <= 2) and Vector3.new(0.6, 0.5, len) or Vector3.new(len, 0.5, 0.6)
-							local fr = S.part({ size = sizeV, color = GOLD, mat = "Metal", life = 1.4, cf = CFrame.new(P + side:Cross(UP) * 0 + (i <= 2 and Vector3.new(sign * w / 2, 0.3, 0) or Vector3.new(0, 0.3, sign * w / 2))) })
+							local sizeV, off
+							if i <= 2 then
+								sizeV, off = Vector3.new(0.6, 0.5, len), Vector3.new(sign * w / 2, 0.3, 0)
+							else
+								sizeV, off = Vector3.new(len, 0.5, 0.6), Vector3.new(0, 0.3, sign * w / 2)
+							end
+							local fr = S.part({ size = sizeV, color = GOLD, mat = "Metal", life = 1.4, cf = CFrame.new(P + off) })
 							S.fade(fr, 1.3)
 						end
 						S.show("label", P + UP * 5, { tx = "CAPOLAVORO!", c = GOLD, size = 1.1 })
