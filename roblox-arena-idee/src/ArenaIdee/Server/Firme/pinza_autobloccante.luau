@@ -88,7 +88,7 @@ return function(G, S)
 				if dir2.Magnitude < 0.1 then
 					dir2 = d
 				end
-				P2 = S.ground(P1 + dir2 * 4)
+				P2 = S.ground((t.alive and G.pos(t) or P1) + dir2 * 1.5)
 				S.warn(P2, 4.5, 0.6, c)
 				toss(P1 + UP * 1.3, P2 + UP * 1.3, 0.55, 4)
 			end },

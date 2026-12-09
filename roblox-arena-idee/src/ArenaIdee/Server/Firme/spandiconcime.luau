@@ -18,7 +18,7 @@ return function(G, S)
 		if not (e and u.root) then
 			return
 		end
-		w.cartT = G.now() + 3
+		w.cartT = G.now() + 2.5
 		local k = S.mul(item)
 		local bag = { item = item }
 		local cO = item.colors[1] or ORANGE
@@ -26,7 +26,7 @@ return function(G, S)
 		local c = G.fxColor(item.fx, PETALS[1])
 		local P = S.ground(G.pos(e))
 		local a0 = math.atan2(G.pos(u).Z - P.Z, G.pos(u).X - P.X)
-		local L = 2.9
+		local L = 2.4
 		local hopper = S.part({ shape = "Cylinder", size = Vector3.new(1.6, 2.2, 2.2), color = cO, life = L })
 		local disc = S.part({ shape = "Cylinder", size = Vector3.new(0.2, 1.8, 1.8), color = cB, life = L })
 		local wl = S.part({ shape = "Cylinder", size = Vector3.new(0.4, 1.2, 1.2), color = cB, life = L })
@@ -49,7 +49,7 @@ return function(G, S)
 			return u.alive
 		end, L)
 		S.say(hopper, "SEMINA IN CORSO!", cO, 0.8)
-		S.warn(P, R, 1.6, c)
+		S.warn(P, R, 1.05, c)
 		-- un tulipano: gambo + bocciolo che crescono dove passa il carrello
 		local function sprout(i)
 			local ang = a0 + (i / NF) * math.pi * 2
@@ -83,7 +83,7 @@ return function(G, S)
 			return u.alive
 		end, L)
 		local done = 0
-		S.anim(1.4, function(a)
+		S.anim(1, function(a)
 			st.ang = a0 + a * math.pi * 2
 			local n = math.floor(a * NF)
 			while done < n do
@@ -91,20 +91,20 @@ return function(G, S)
 				sprout(done)
 			end
 		end)
-		G.after(0.9, function()
+		G.after(0.6, function()
 			if not u.alive then
 				return
 			end
 			S.show("props", P + UP * 2, { mode = "ball", c = Color3.fromRGB(230, 200, 140), n = 10, size = 0.25 })
 			S.hit(u, P, R, 3 * k, { slow = 1.5, knock = 2, fx = item.fx, bag = bag })
 		end, "spandiconcime semini")
-		G.after(1.6, function()
+		G.after(1.05, function()
 			if not u.alive then
 				return
 			end
 			S.say(P + UP * 7, "AIUOLA FINITA!", STEM, 0.6)
 			S.warn(P, R, 0.55, c)
-			S.anim(0.5, function(a)
+			S.anim(0.4, function(a)
 				for i = 1, NF do
 					if flowers[i] then
 						flowers[i].lean = a
@@ -112,7 +112,7 @@ return function(G, S)
 				end
 			end)
 		end, "spandiconcime inchino")
-		G.after(2.2, function()
+		G.after(1.6, function()
 			if not u.alive then
 				return
 			end
@@ -126,7 +126,7 @@ return function(G, S)
 			S.show("confetti", P + UP * 2, { c = PETALS[1], c2 = PETALS[2], n = 30, r = 4 })
 			S.hit(u, P, R, 8 * k, { up = 15, knock = 4, fx = item.fx, bag = bag })
 		end, "spandiconcime pof")
-		G.after(2.55, function()
+		G.after(2.1, function()
 			for _, p in ipairs({ hopper, disc, wl, wr }) do
 				S.fade(p, 0.3)
 			end

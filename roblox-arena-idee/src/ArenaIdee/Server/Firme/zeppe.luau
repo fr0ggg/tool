@@ -28,7 +28,7 @@ return function(G, S)
 		if d.Magnitude < 0.1 then
 			d = Vector3.new(0, 0, -1)
 		end
-		local L = 3.4
+		local L = 2.9
 		local cols = { cB, cA, CREAM, cA }
 		local layers = {}
 		local st = { rise = {}, tilt = 0, wob = 0 }
@@ -53,7 +53,7 @@ return function(G, S)
 			end
 			return true
 		end, L)
-		S.warn(P, 3, 0.6, c)
+		S.warn(P, 3, 0.5, c)
 		S.say(u.model, "SUOLE SU!", cA, 0.6)
 		local function layer(i)
 			layers[i].Transparency = 0
@@ -63,32 +63,32 @@ return function(G, S)
 			S.show("label", P + UP * (3 + i * TH), { tx = "STRATO!", c = cols[i], size = 0.8 })
 		end
 		S.seq({
-			{ 0.6, function()
+			{ 0.5, function()
 				if not u.alive then
 					return
 				end
 				layer(1)
-				S.warn(P, 3, 0.8, c)
+				S.warn(P, 3, 0.6, c)
 				S.hit(u, P, 3, 3 * k, { knock = 0, up = 16, fx = item.fx, bag = bag })
 			end },
-			{ 0.8, function()
+			{ 0.62, function()
 				layer(2)
 			end },
-			{ 1.0, function()
+			{ 0.74, function()
 				layer(3)
 			end },
-			{ 1.2, function()
+			{ 0.86, function()
 				layer(4)
 			end },
-			{ 1.5, function()
+			{ 1.0, function()
 				st.wob = 1
 				S.say(P + UP * 8, "TROPPO ALTA!", cA, 0.8)
-				S.part({ size = Vector3.new(4, 0.06, 8), color = c, neon = true, transp = 0.5, life = 0.8, cf = S.face(P + d * 4 + UP * 0.08, d) })
-				S.warn(P + d * 4, 4, 0.8, c)
+				S.part({ size = Vector3.new(4, 0.06, 8), color = c, neon = true, transp = 0.5, life = 0.7, cf = S.face(P + d * 4 + UP * 0.08, d) })
+				S.warn(P + d * 4, 4, 0.7, c)
 			end },
-			{ 2.3, function()
+			{ 1.5, function()
 				st.wob = 0
-				S.anim(0.3, function(a)
+				S.anim(0.25, function(a)
 					st.tilt = (math.pi / 2) * a * a
 				end, function()
 					if not u.alive then
@@ -101,7 +101,7 @@ return function(G, S)
 					S.line(u, P, P + d * 7.5, 4, 8 * k, { knock = 14, up = 6, fx = item.fx, bag = bag })
 				end)
 			end },
-			{ 3.0, function()
+			{ 2.5, function()
 				for i = 1, N do
 					S.fade(layers[i], 0.3)
 				end

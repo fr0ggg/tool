@@ -42,9 +42,9 @@ return function(G, S)
 				local side = Vector3.new(-d.Z, 0, d.X)
 				local L = 4
 				local Bx = S.ground(P + side * 5)
-				local box = S.part({ shape = "Cylinder", size = Vector3.new(3, 4, 4), color = cP, cf = CFrame.new(Bx + UP * 1.5) * CFrame.Angles(0, 0, math.pi / 2), life = L })
-				local stripe = S.part({ shape = "Cylinder", size = Vector3.new(0.6, 4.1, 4.1), color = cB, cf = CFrame.new(Bx + UP * 1.5) * CFrame.Angles(0, 0, math.pi / 2), life = L })
-				local lid = S.lid(box, { size = Vector3.new(4.4, 0.5, 4.4), pos = Bx + UP * 3.2, color = cB, hinge = Bx + UP * 3.2 + side * 2.2, axis = "z" })
+				local box = S.part({ size = Vector3.new(4, 3, 4), color = cP, mat = "Fabric", cf = CFrame.new(Bx + UP * 1.5), life = L })
+				local stripe = S.part({ size = Vector3.new(4.1, 0.6, 4.1), color = cB, cf = CFrame.new(Bx + UP * 1.5), life = L })
+				local lid = S.lid(box, { size = Vector3.new(4.4, 0.5, 4.4), pos = Vector3.new(0, 1.75, 0), color = cB, hinge = Vector3.new(0, 0, 2.2) })
 				S.fx("poof", { c = cP, pos = Bx, r = 3 })
 				-- pila dei cappelli: seguono la testa del nemico e traballano
 				local hats = {}
@@ -65,7 +65,7 @@ return function(G, S)
 						local h = hats[i]
 						if not h.fly and i <= st.n then
 							local wob = math.sin(t * 6 + i) * st.wob * i
-							local cf = CFrame.new(st.base) * CFrame.Angles(0, 0, 0) * CFrame.fromAxisAngle(side, wob + st.tip) * CFrame.new(0, y, 0)
+							local cf = CFrame.new(st.base) * CFrame.fromAxisAngle(side, wob + st.tip) * CFrame.new(0, y, 0)
 							h.p.CFrame = cf * CFrame.new(0, HATS[i][4], 0) * ((HATS[i][2] == "Cylinder") and CFrame.Angles(0, 0, math.pi / 2) or CFrame.new())
 							h.brim.CFrame = cf * CFrame.Angles(0, 0, math.pi / 2)
 						end

@@ -49,7 +49,7 @@ return function(G, S)
 				local PEG = C + side * 5
 				local L = 3.4
 				local cane = S.part({ size = Vector3.new(0.5, 0.5, LEN), color = cC, mat = "Wood", life = L })
-				local band = S.part({ size = Vector3.new(0.6, 0.6, 0.4), color = cG, life = L })
+				local band = S.part({ size = Vector3.new(0.6, 0.6, 0.4), color = cG, cf = CFrame.new(C + UP * (LEN - 1)), life = L })
 				local twine = S.part({ size = Vector3.new(0.12, 0.12, 1), color = cG, transp = 1, life = L })
 				local peg = S.part({ size = Vector3.new(0.4, 1, 0.4), color = cC, mat = "Wood", transp = 1, life = L })
 				peg.CFrame = CFrame.new(PEG + UP * 0.4)

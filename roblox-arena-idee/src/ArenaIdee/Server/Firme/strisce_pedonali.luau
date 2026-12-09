@@ -51,9 +51,9 @@ return function(G, S)
 					pupils[j] = S.part({ shape = "Ball", size = Vector3.new(0.8, 0.8, 0.8), color = Color3.fromRGB(20, 20, 20), life = L })
 				end
 				-- look: -1 sinistra, 1 destra; x: fin dove arriva il rotolo (-6..6 lungo d)
-				local st = { look = 0, x = -7, blink = 0 }
+				local st = { look = 0, x = -7, blink = 0, stop = false }
 				S.loop(function(dt, t)
-					if not road.Parent then
+					if st.stop or not road.Parent then
 						return false
 					end
 					for j = 1, 2 do
@@ -139,6 +139,7 @@ return function(G, S)
 						S.show("sparkle", P + UP, { c = cW, n = 6 })
 					end },
 					{ 3, function()
+						st.stop = true
 						S.fade(road, 0.35)
 						for i = 1, N do
 							S.fade(stripes[i], 0.35)

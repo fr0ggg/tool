@@ -81,7 +81,7 @@ return function(G, S)
 				label.Transparency = 0
 				stripe.Transparency = 0
 				S.show("label", P + UP * 6, { tx = "SEMBRA UN DISCO!", c = c, size = 1 })
-				S.show("glyphs", P + UP * 3, { tx = "♪", c = c, mode = "spin", n = 5 })
+				S.show("glyphs", P + UP * 3, { tx = "♪", c = c, mode = "orbit", n = 5 })
 				if u.alive then
 					local _, list = S.hit(u, P, 4.6, 4 * k, { knock = 0, slow = 1.5, fx = item.fx, bag = bag })
 					for i = 1, #list do
@@ -113,7 +113,7 @@ return function(G, S)
 					return
 				end
 				S.show("label", P + UP * 7, { tx = "SCRATCH!", c = cB, size = 1.3 })
-				S.fx("swing", { c = c, model = blade, n = 1, reach = 4, arc = 120 })
+				S.show("ring", P + UP * 0.5, { c = c, r = 5, dur = 0.4 })
 				S.hit(u, P, 4.6, 8 * k, { knock = 22, up = 9, fx = item.fx, bag = bag })
 			end },
 			{ 2.4, function()
