@@ -476,3 +476,26 @@ oggetti di casa, strumenti musicali, macchine da scienziato pazzo.
   mezzi militari veri (molotov, c4, panzer, bombardiere), cose mediche e ausili (sedia a rotelle,
   stampella, siringa), soldi e azzardo (carta di credito, lotteria, roulette) e gli stereotipi sulle
   persone (casalinga, hippie, torero).
+
+## Lista 7 (1301-1500)
+
+Altre 200 parole in `tools/stelle/stelle7.tsv`, **fascia I**, stesse regole della fascia F. Prese
+dall'archivio come la lista 6 e controllate col parser: altre armi, creature, incantesimi, cibi,
+oggetti di casa, mestieri e veicoli. Esclusioni uguali alla lista 6.
+
+## Lista 8 (1501-1700)
+
+Altre 200 parole in `tools/stelle/stelle8.tsv`, **fascia J**: soprattutto cose di tutti i giorni
+(casa, cucina, natura, veicoli, personaggi da circo e da spettacolo). Il gioco sta nel trasformare
+l'oggetto comune in una gag a cartone animato. Esclusioni uguali alla lista 6.
+
+## Lista 9 (1701-1900)
+
+Altre 200 parole in `tools/stelle/stelle9.tsv`, **fascia K**: superpoteri generici, umori e parole
+del corpo, azioni, generi e strumenti musicali, arte e scuola, giochi da cortile, meteo, città,
+mestieri, dolci italiani e del mondo, vacanze e viaggi.
+
+- I superpoteri restano generici: mai il nome, il costume o la frase di un supereroe famoso.
+- Umori e parole del corpo restano gentili e buffi, senza prendere in giro l'aspetto di nessuno.
+- Generi musicali e mestieri non diventano stereotipi su chi li suona o li fa.
+- Scienza, tecnologia e moda sono rimaste fuori per una lista 10.
