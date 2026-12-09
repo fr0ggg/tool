@@ -18,6 +18,7 @@ return function(G, S)
 		local c = G.fxColor(item.fx, Color3.fromRGB(255, 80, 60))
 		me.funiBusy = true
 		S.hold(me, 3)
+		print("DBG0", me.pos, G.pos(t), G.pos(S.owner(rec)))
 		local O = S.ground(me.pos)
 		local P = S.ground(G.pos(t))
 		local d = G.flatDir(O, P)
@@ -99,6 +100,7 @@ return function(G, S)
 					return
 				end
 				S.show("label", P + UP * 5, { tx = "CAPOLINEA!", c = item.colors[1] or c, size = 1.1 })
+				print("DBG", P, G.pos(t), t.alive, me.pos, G.pos(S.owner(rec)))
 				S.fx("crater", { pos = P, r = 3.5 })
 				S.shake(P, 1.2)
 				S.hit(me, P, 3.8, 11 * k, { knock = 40, up = 18, fx = item.fx, bag = rec })
