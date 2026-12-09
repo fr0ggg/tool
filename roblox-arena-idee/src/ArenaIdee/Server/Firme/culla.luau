@@ -36,7 +36,7 @@ return function(G, S)
 			d = Vector3.new(0, 0, -1)
 		end
 		local side = Vector3.new(-d.Z, 0, d.X)
-		local LR, L = 8.5, 4
+		local LR, L = 8.5, 4.2
 		local Q = P + UP * 11
 		local box = S.part({ size = Vector3.new(2.2, 1.3, 3.6), color = cB, mat = "Wood", life = L })
 		local hood = S.part({ size = Vector3.new(2.4, 1.6, 1.2), color = item.colors[1] or WHITE, mat = "Fabric", life = L })
@@ -70,21 +70,23 @@ return function(G, S)
 			end
 			return true
 		end, L)
-		local strip = S.part({ size = Vector3.new(2.4, 0.1, 15), color = c, neon = true, transp = 0.6, life = 2.6, shadow = false,
+		local strip = S.part({ size = Vector3.new(2.4, 0.1, 15), color = c, neon = true, transp = 0.6, life = 2.8, shadow = false,
 			cf = S.face(P + UP * 0.08, d) })
-		S.fade(strip, 2.5)
+		S.fade(strip, 2.7)
 		S.anim(0.4, function(a)
 			st.y = 10 * (1 - S.ease.out(a))
 		end)
 		S.say(Q + UP * 3, "NINNA NANNA...", c, 1)
-		-- dondolo che cresce: periodo 0,8 s, in cima alla fine (t = 1,8)
-		S.anim(1.8, function(a)
-			local t = a * 1.8
-			st.th = (0.2 + 0.9 * a) * math.sin(2 * math.pi * t / 0.8)
-		end)
+		-- dondolo che cresce: parte a 0,2 s, periodo 0,8 s, in cima alla fine (t = 2,0)
+		G.after(0.2, function()
+			S.anim(1.8, function(a)
+				local t = a * 1.8
+				st.th = (0.2 + 0.9 * a) * math.sin(2 * math.pi * t / 0.8)
+			end)
+		end, "culla dondolo")
 		local WORDS = { "DONDOLO...", "DONDOLA...", "OOOH...", "UAAAH..." }
 		for i = 1, 4 do
-			S.seq({ { 0.4 * i, function()
+			S.seq({ { 0.2 + 0.4 * i, function()
 				if not (u.alive and box.Parent) then
 					return
 				end
@@ -94,7 +96,7 @@ return function(G, S)
 			end } })
 		end
 		S.seq({
-			{ 1.8, function()
+			{ 2.0, function()
 				if not (u.alive and box.Parent) then
 					return
 				end
@@ -110,7 +112,7 @@ return function(G, S)
 					st.flip = math.pi * S.ease.out(a)
 				end)
 			end },
-			{ 2.5, function()
+			{ 2.7, function()
 				if not (u.alive and box.Parent) then
 					return
 				end
@@ -122,7 +124,7 @@ return function(G, S)
 				end
 				S.show("glyphs", P + UP * 4, { tx = "Zzz", c = c, n = 5, mode = "rise", dur = 1.2 })
 			end },
-			{ 3.1, function()
+			{ 3.3, function()
 				local A = st.C or P
 				S.anim(0.6, function(a)
 					st.C = A + UP * (10 * a) + d * (4 * a)

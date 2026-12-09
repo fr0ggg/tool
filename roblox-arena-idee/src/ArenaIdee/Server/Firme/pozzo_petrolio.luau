@@ -103,6 +103,8 @@ return function(G, S)
 				end, "pozzo avviso")
 				-- il getto nero
 				G.after(2.05, function()
+					print("DBG geyser", S.alive(rec), u.alive, #(S.targets(u.team, P, 30)))
+					for _, x in ipairs(S.targets(u.team, P, 30)) do print("DBG t", (G.pos(x.u) - P).Magnitude, G.pos(x.u).Y - P.Y) end
 					if not (S.alive(rec) and u.alive) then
 						return
 					end

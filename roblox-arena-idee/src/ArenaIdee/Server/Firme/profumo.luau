@@ -50,7 +50,7 @@ return function(G, S)
 					S.anim(0.2, function(a)
 						st.squeeze = math.sin(a * math.pi)
 					end)
-					S.fx("cone", { c = col, dir = Vector3.new(0, -1, 0.01), from = T, range = 7 })
+					S.show("smoke", T + UP * 2, { c = col, n = 5 })
 				end },
 				{ at, function()
 					if not u.alive then
