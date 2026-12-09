@@ -1,87 +1,100 @@
--- POZIONE DI VELOCITA' (stella H, potere): una sorsata e corri come il vento, come sempre. In piu' dalla
--- boccetta schizza una scintilla gialla che va dal nemico e gli disegna attorno una pista ad anello:
--- "3... 2... 1... VIA!". La scintilla gli fa tre giri velocissimi lasciando una scia di luce e a ogni
--- giro lo colpisce di striscio ("ZIP!"); al traguardo spunta la bandiera a scacchi e "RECORD!" lo sbalza.
+-- POZIONE DI VELOCITA' (stella H, potere): una sorsata e corri come il vento, come sempre. In piu' sei cosi'
+-- veloce che fai ANDATA E RITORNO dai posti piu' lontani in un lampo: "FFFT!", una scia gialla sparisce
+-- all'orizzonte e un attimo dopo sei gia' qui con un ricordino da tirare al nemico (il cerchio e' l'avviso):
+-- una palla di neve "DALLA MONTAGNA!", una manciata d'onda "DAL MARE!" e una pigna gigante "DAL BOSCO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local YELLOW = Color3.fromRGB(255, 225, 60)
 	local SKY = Color3.fromRGB(120, 210, 255)
+	local SNOW = Color3.fromRGB(245, 250, 255)
+	local CONE = Color3.fromRGB(120, 75, 40)
 
-	local function race(ps, item)
+	local function streak(a, b, c)
+		local s = S.part({ size = Vector3.new(0.7, 0.7, math.max(1, (b - a).Magnitude)), cf = CFrame.lookAt((a + b) / 2, b), color = c, neon = true, transp = 0.2, life = 0.5, shadow = false })
+		S.fade(s, 0.35)
+	end
+
+	local function trip(u, ps, item, st, n)
+		if not (u.alive and st.P) then
+			return
+		end
+		local c = G.fxColor(item.fx, item.colors[1] or YELLOW)
+		local O = G.pos(u)
+		local away = Vector3.new(math.cos(n * 2.1), 0, math.sin(n * 2.1))
+		local far = O + away * 45 + UP * 2
+		streak(O + UP * 2, far, c)
+		S.show("smoke", O, { c = c, n = 5, r = 1.5 })
+		S.show("label", O + UP * 5, { tx = "FFFT!", c = c, size = 0.7 })
+		G.after(0.3, function()
+			if u.alive then
+				streak(far, G.pos(u) + UP * 2, c)
+				S.show("label", G.pos(u) + UP * 5, { tx = "ZOOM!", c = c, size = 0.7 })
+			end
+		end, "pozione ritorno")
+	end
+
+	local function souvenir(u, item, st, spec)
+		if not (u.alive and st.P) then
+			return
+		end
+		local P = st.P
+		local from = G.pos(u) + st.d * 2 + UP * 3
+		local obj = S.part({ shape = "Ball", size = spec.size, color = spec.color, mat = spec.mat, transp = spec.transp or 0, life = 2 })
+		obj.CFrame = CFrame.new(from)
+		S.say(u.model, spec.tx, item.colors[1] or YELLOW, 0.7)
+		S.warn(P, spec.r, 0.75, spec.color)
+		S.fly(obj, from, P + UP * 1, 0.7, spec.arc, function()
+			S.remove(obj)
+			if not u.alive then
+				return
+			end
+			S.show("label", P + UP * 5, { tx = spec.hit, c = spec.color, size = spec.big and 1.3 or 0.9 })
+			S.show("props", P + UP, { mode = spec.mode, c = spec.color, c2 = spec.c2, n = 10, size = 0.5 })
+			S.hit(u, P, spec.r, spec.dmg * S.mul(item), { knock = spec.knock, up = spec.up, slow = spec.slow, fx = item.fx, bag = st.bag })
+			if spec.big then
+				S.shake(P, 0.5)
+				S.fx("thud", { pos = P, r = 3.5 })
+			end
+		end, 1)
+	end
+
+	local function rush(ps, item)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
 		end
-		local k = S.mul(item)
-		local bag = { item = item }
-		local c = G.fxColor(item.fx, item.colors[1] or YELLOW)
-		local c2 = item.colors[3] or SKY
-		local spark = S.part({ shape = "Ball", size = Vector3.new(1.2, 1.2, 1.2), cf = CFrame.new(G.pos(u) + UP * 3), color = c, neon = true, life = 3.6 })
-		S.say(u.model, "SLURP! VIA COL VENTO!", c, 0.7)
-		local st = {}
+		local cSea = item.colors[3] or SKY
+		local st = { bag = { item = item } }
+		S.say(u.model, "SLURP! ANDATA E RITORNO!", item.colors[1] or YELLOW, 0.7)
+		local goods = {
+			{ tx = "DALLA MONTAGNA!", hit = "SPLAF!", size = Vector3.new(1.8, 1.8, 1.8), color = SNOW, mat = "Snow", mode = "ball", c2 = SKY, r = 3.5, dmg = 3, knock = 4, slow = 1.5, arc = 5 },
+			{ tx = "DAL MARE!", hit = "SPLASH!", size = Vector3.new(2.4, 1.8, 2.4), color = cSea, mat = "Glass", transp = 0.3, mode = "ball", c2 = SNOW, r = 4, dmg = 3, knock = 14, arc = 4 },
+			{ tx = "DAL BOSCO!", hit = "TONF!", size = Vector3.new(2.2, 3, 2.2), color = CONE, mat = "Wood", mode = "wedge", c2 = Color3.fromRGB(60, 120, 50), r = 4, dmg = 7, knock = 12, up = 22, arc = 8, big = true },
+		}
 		S.seq({
-			-- la scintilla va dal nemico: pista e conto alla rovescia
 			{ 0.2, function()
-				if not (u.alive and spark.Parent) then
-					return
+				local e = u.alive and S.enemy(u, 50)
+				st.P = S.ground(e and G.pos(e) or S.front(u, 14, ps.aim))
+				st.d = G.flatDir(G.pos(u), st.P)
+				if st.d.Magnitude < 0.1 then
+					st.d = S.dir(u, ps.aim)
 				end
-				local e = S.enemy(u, 50)
-				local P = S.ground(e and G.pos(e) or S.front(u, 14, ps.aim))
-				st.P = P
-				S.fly(spark, spark.Position, P + Vector3.new(4, 1.5, 0), 0.4, 4)
-				S.warn(P, 5, 1.2, c)
-				S.show("ring", P, { c = c2, r = 5 })
-				S.show("count", P + UP * 4, { n = 3, tx = "VIA!", c = c, c2 = c2, dur = 0.8 })
+				trip(u, ps, item, st, 1)
 			end },
-			-- tre giri di pista
-			{ 1.0, function()
-				if not (u.alive and spark.Parent and st.P) then
-					return
-				end
-				local P = st.P
-				local lap, trail = 0, 0
-				S.loop(function(dt, t)
-					if not (u.alive and spark.Parent) then
-						return false
-					end
-					local ang = t * math.pi * 6
-					spark.CFrame = CFrame.new(P + Vector3.new(math.cos(ang) * 4, 1.5, math.sin(ang) * 4))
-					if t > trail then
-						trail = t + 0.1
-						local s = S.part({ shape = "Ball", size = Vector3.new(0.7, 0.7, 0.7), cf = spark.CFrame, color = c2, neon = true, life = 0.5 })
-						S.fade(s, 0.45)
-					end
-					local n = math.floor(t * 3)
-					if n > lap and n <= 3 then
-						lap = n
-						S.show("label", P + UP * 5, { tx = (n == 3) and "ULTIMO GIRO!" or "ZIP!", c = c, size = 0.8 })
-						S.hit(u, P, 4.5, 3 * k, { knock = 4, fx = item.fx, bag = bag })
-						if n < 3 then
-							S.warn(P, 5, 0.75, c)
-						end
-					end
-					return t < 1.1
-				end, 1.2)
+			{ 0.55, function()
+				souvenir(u, item, st, goods[1])
 			end },
-			-- traguardo
-			{ 2.25, function()
-				if not (u.alive and st.P) then
-					return
-				end
-				local P = st.P
-				S.remove(spark)
-				local side = Vector3.new(1, 0, 0)
-				local pole = S.part({ size = Vector3.new(0.3, 5, 0.3), color = Color3.fromRGB(80, 80, 80), cf = CFrame.new(P + side * 5 + UP * 2.5), life = 1.4 })
-				for i = 0, 3 do
-					local x, y = i % 2, math.floor(i / 2)
-					local col = ((x + y) % 2 == 0) and Color3.new(0.05, 0.05, 0.05) or Color3.new(1, 1, 1)
-					local sq = S.part({ size = Vector3.new(1, 1, 0.15), color = col, cf = CFrame.new(P + side * (5.65 + x) + UP * (4.5 - y)), life = 1.4 })
-					S.fade(sq, 1.3)
-				end
-				S.fade(pole, 1.3)
-				S.show("label", P + UP * 6, { tx = "RECORD!", c = c, size = 1.3 })
-				S.show("confetti", P + UP * 4, { c = c, c2 = c2, n = 20 })
-				S.hit(u, P, 5, 6 * k, { knock = 40, up = 10, fx = item.fx, bag = bag })
+			{ 1.25, function()
+				trip(u, ps, item, st, 2)
+			end },
+			{ 1.6, function()
+				souvenir(u, item, st, goods[2])
+			end },
+			{ 2.3, function()
+				trip(u, ps, item, st, 3)
+			end },
+			{ 2.65, function()
+				souvenir(u, item, st, goods[3])
 			end },
 		})
 	end
@@ -92,7 +105,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			race(ps, item)
+			rush(ps, item)
 		end,
 	}
 end
