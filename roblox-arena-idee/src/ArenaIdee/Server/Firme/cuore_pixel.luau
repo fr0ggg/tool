@@ -32,7 +32,6 @@ return function(G, S)
 		if d.Magnitude < 0.1 then
 			d = Vector3.new(0, 0, -1)
 		end
-		local side = Vector3.new(-d.Z, 0, d.X)
 		local st = { pos = G.pos(u) + UP * 4, scale = 0.5, split = 0, beat = 0 }
 		local px = {}
 		for i = 1, #GRID do
