@@ -66,7 +66,7 @@ return function(G, S)
 				S.anim(0.25, function(a)
 					st.tilt = 0.2 + 0.6 * a
 				end)
-				S.warn(P, 3.8, 1.0, c)
+				S.warn(P, 3.8, 1.2, c)
 			end },
 		})
 		local count = { "UNO!", "DUE!", "TRE!" }

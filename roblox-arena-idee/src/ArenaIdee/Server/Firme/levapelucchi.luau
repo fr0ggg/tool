@@ -89,7 +89,17 @@ return function(G, S)
 			end
 			S.show("label", B + UP * 6, { tx = "STRAPP!", c = cH, size = 1.4 })
 			S.show("props", B + UP * 2, { mode = "ball", c = LINT, c2 = cR, n = 14, size = 0.45 })
-			S.hit(u, B, 4, 7 * k, { knock = 22, up = 12, fx = item.fx, bag = w })
+			local _, got = S.hit(u, B, 4, 7 * k, { knock = 22, up = 12, fx = item.fx, bag = w })
+			local done = {}
+			for i = 1, #got do
+				done[got[i].u] = true
+			end
+			-- chi e' rimasto incollato al foglio viene strappato via anche se non e' arrivato in fondo
+			for i = 1, #caught do
+				if not done[caught[i]] then
+					S.hitOne(u, caught[i], 7 * k, { knock = 22, up = 12, fx = item.fx, bag = w })
+				end
+			end
 			local sheet = S.part({ size = Vector3.new(6, 0.1, 4), color = cR, transp = 0.2, life = 0.8, cf = CFrame.new(B + UP * 2) })
 			S.fly(sheet, B + UP * 2, B + d * 6 + UP * 7, 0.5, 2, function()
 				S.fade(sheet, 0.2)

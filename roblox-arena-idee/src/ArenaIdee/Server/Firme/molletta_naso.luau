@@ -57,7 +57,7 @@ return function(G, S)
 		S.show("label", P + UP * 7, { tx = "PUZZA", c = c, size = 0.8 })
 		-- la nuvoletta viene ad annusarti
 		local p0 = st.pos
-		S.anim(0.7, function(a)
+		S.anim(0.5, function(a)
 			if u.alive then
 				local me = G.pos(u)
 				local back = me + G.flatDir(me, P) * 3 + UP * 2.5
@@ -66,14 +66,14 @@ return function(G, S)
 			end
 		end)
 		S.seq({
-			{ 0.8, function()
+			{ 0.55, function()
 				if not u.alive then
 					return
 				end
 				S.say(st.pos + UP * 2, "SNIFF... NIENTE?!", c, 0.7)
 				S.say(u.model, "DOD SEDTO DIEDTE!", cP, 0.7)
 			end },
-			{ 1.3, function()
+			{ 1.0, function()
 				if not u.alive then
 					return
 				end
@@ -87,7 +87,7 @@ return function(G, S)
 					st.look = P
 				end)
 			end },
-			{ 2.0, function()
+			{ 1.65, function()
 				if not u.alive then
 					return
 				end
@@ -103,7 +103,7 @@ return function(G, S)
 					st.sz = 1 + 0.4 * a
 				end)
 			end },
-			{ 2.8, function()
+			{ 2.4, function()
 				for i = 1, 3 do
 					S.remove(puffs[i])
 				end

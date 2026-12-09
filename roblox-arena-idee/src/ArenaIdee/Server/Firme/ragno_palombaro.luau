@@ -85,17 +85,16 @@ return function(G, S)
 					S.fade(b, 0.15)
 				end)
 			end
-			S.cone(u, G.pos(u), d, 20, 40, 6 * k, { knock = 30, fx = item.fx, bag = bag })
+			S.cone(u, G.pos(u), d, 20, 40, 6 * k, { knock = 10, slow = 1, fx = item.fx, bag = bag })
 			S.warn(P, 3.5, 0.6, c)
 		end, "palombaro getto")
 		G.after(2.1, function()
 			if not u.alive then
 				return
 			end
-			local T = S.ground(e.alive and (G.pos(e) - P).Magnitude < 8 and G.pos(e) or P)
-			S.fx("pop", { c = c, pos = T + UP * 2, r = 3.5 })
-			S.show("label", T + UP * 6, { tx = "BLOP!", c = c, size = 1 })
-			S.hit(u, P, 3.5, 4 * k, { knock = 6, up = 14, fx = item.fx, bag = bag })
+			S.fx("pop", { c = c, pos = P + UP * 2, r = 3.5 })
+			S.show("label", P + UP * 6, { tx = "BLOP!", c = c, size = 1 })
+			S.hit(u, P, 3.5, 4 * k, { knock = 20, up = 16, fx = item.fx, bag = bag })
 			S.say(helmet, "BLUB BLUB!", BRASS, 0.6)
 		end, "palombaro blop")
 		G.after(2.6, function()

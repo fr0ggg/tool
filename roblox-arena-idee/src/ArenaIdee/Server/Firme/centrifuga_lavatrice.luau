@@ -101,9 +101,9 @@ return function(G, S)
 				end, "centrifuga panno")
 			end, "centrifuga giri")
 		end
-		fling(1, 0.4, "400", 4, false)
-		fling(2, 1.2, "800", 5, false)
-		fling(3, 2.0, "1400!", 5, true)
+		fling(1, 0.3, "400", 4, false)
+		fling(2, 0.9, "800", 5, false)
+		fling(3, 1.5, "1400!", 5, true)
 	end
 
 	return {

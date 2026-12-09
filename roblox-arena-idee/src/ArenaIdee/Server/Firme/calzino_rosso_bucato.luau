@@ -33,7 +33,7 @@ return function(G, S)
 			shirts[i] = S.part({ size = Vector3.new(1.8, 2, 0.15), color = Color3.new(1, 1, 1), mat = "Fabric", life = L, cf = CFrame.lookAt(P + UP * 7 + side * ((i - 2) * 3.2), P + UP * 7 + side * ((i - 2) * 3.2) - d) })
 		end
 		local sock = S.part({ size = Vector3.new(0.7, 0.5, 2), color = cR, mat = "Fabric", life = L })
-		S.warn(P, R, 0.8, cP)
+		S.warn(P, R, 0.65, cP)
 		S.say(P + UP * 10, "BUCATO BIANCO...", WATER, 0.7)
 		local st = { swirl = false, ang = 0, dyed = 0 }
 		S.loop(function(dt, t)
@@ -54,7 +54,7 @@ return function(G, S)
 			end
 			return true
 		end, L)
-		S.fly(sock, P + UP * 14, P + UP * 1.2, 0.75, 0, function()
+		S.fly(sock, P + UP * 14, P + UP * 1.2, 0.6, 0, function()
 			if not u.alive then
 				return
 			end
@@ -63,7 +63,7 @@ return function(G, S)
 			S.hit(u, P, R, 3 * k, { knock = 6, fx = item.fx, bag = bag })
 			st.swirl = true
 			-- l'acqua si tinge: rosso, poi rosa
-			S.anim(1.1, function(a)
+			S.anim(0.9, function(a)
 				if water.Parent then
 					local cc = (a < 0.4) and WATER:Lerp(cR, a / 0.4) or cR:Lerp(cP, (a - 0.4) / 0.6)
 					water.Color = cc
@@ -71,7 +71,7 @@ return function(G, S)
 			end)
 		end)
 		for i = 1, 3 do
-			G.after(1.1 + (i - 1) * 0.3, function()
+			G.after(0.8 + (i - 1) * 0.25, function()
 				local s = shirts[i]
 				if not s.Parent then
 					return
@@ -86,13 +86,13 @@ return function(G, S)
 				end
 			end, "calzino camicia")
 		end
-		G.after(1.5, function()
+		G.after(1.0, function()
 			if u.alive then
 				S.warn(P, R + 2.5, 0.75, cP)
 				S.show("ring", P + UP, { c = cP, r = R + 2.5 })
 			end
 		end, "calzino onda avviso")
-		G.after(2.3, function()
+		G.after(1.8, function()
 			if not u.alive then
 				return
 			end
@@ -104,7 +104,7 @@ return function(G, S)
 				S.show("tint", got[i].u, { c = cP, dur = 2 })
 			end
 		end, "calzino tutto rosa")
-		G.after(3, function()
+		G.after(2.6, function()
 			for _, p in ipairs({ tub, water, line, sock, shirts[1], shirts[2], shirts[3] }) do
 				if p.Parent then
 					S.fade(p, 0.4)
