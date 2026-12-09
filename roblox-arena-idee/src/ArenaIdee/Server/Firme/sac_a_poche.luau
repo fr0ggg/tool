@@ -103,14 +103,14 @@ return function(G, S)
 				local p0 = st.pos
 				S.anim(0.3, function(a)
 					local q = p0:Lerp(P + UP * 10, S.ease.out(a))
-					st.vel = UP + (q - p0) * 0.1
+					st.vel = UP + d * 0.15 + (q - p0) * 0.1
 					st.pos = q
 				end)
 			end },
 			{ 2.1, function()
 				local p0 = st.pos
 				S.anim(0.3, function(a)
-					st.vel = -UP
+					st.vel = -UP + d * 0.15
 					st.pos = p0:Lerp(P + UP * 1.2, a * a)
 				end)
 			end },

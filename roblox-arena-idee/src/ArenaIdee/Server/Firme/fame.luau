@@ -54,18 +54,20 @@ return function(G, S)
 			-- i quattro cubi saltellano in fila verso il nemico, uno dopo l'altro
 			local side = Vector3.new(-d.Z, 0, d.X)
 			for i = 1, 4 do
-				local land = P + side * (i - 2.5) * 2.2
 				G.after(0.45 + (i - 1) * 0.22, function()
+					-- ogni cubo prende la mira dove sta il nemico adesso (risucchiato verso di te)
+					local now = S.enemy(u, 50)
+					local land = S.ground(now and G.pos(now) or P) + side * (i - 2.5) * 0.8
 					if i == 1 then
 						S.say(u.model, "HO FAAAME!", c, 0.9)
 						S.show("ring", B, { c = cB, r = 3 })
 					end
 					cubes[i].Transparency = 0
 					S.say(cubes[i], LETTERS[i], COLS[i], 1.6)
-					S.warn(land, 2.2, 0.6, COLS[i])
+					S.warn(land, 2.6, 0.6, COLS[i])
 					S.fly(cubes[i], B, land + UP * 0.9, 0.6, 5, function()
 						if u.alive then
-							S.hit(u, land, 2.2, 3 * k, { knock = 5, fx = item.fx, bag = w })
+							S.hit(u, land, 2.6, 3 * k, { knock = 5, fx = item.fx, bag = w })
 							S.show("smoke", land, { c = COLS[i], n = 2 })
 						end
 					end, 1)
@@ -73,6 +75,8 @@ return function(G, S)
 			end
 			S.seq({
 				{ 1.8, function()
+					local now = S.enemy(u, 50)
+					P = S.ground(now and G.pos(now) or P)
 					S.show("label", P + UP * 9, { tx = "F A M E", c = c, size = 1.2 })
 					S.warn(P, 4, 0.75, c)
 					for i = 1, 4 do

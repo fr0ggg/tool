@@ -90,6 +90,8 @@ return function(G, S)
 						st.face = G.flatDir(A, B)
 						st.wob = 1
 						S.show("label", A + UP * 4, { tx = "IIK IIK", c = cG, size = 0.7 })
+						local ee = S.enemy(u, 80)
+						print("DBGPASS", G.now(), ee and tostring(G.hitDist(ee, A, B)) or "noenemy", tostring(A), tostring(B), ee and tostring(G.pos(ee)) or "")
 						S.anim(0.45, function(a)
 							st.pos = A:Lerp(B, a)
 							S.sweep(u, last, st.pos + UP * 2, 2.4, dmg * k, { knock = 10, fx = item.fx, bag = rec }, seen)

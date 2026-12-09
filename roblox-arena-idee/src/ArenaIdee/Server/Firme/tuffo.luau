@@ -65,6 +65,7 @@ return function(G, S)
 					return S.alive(rec)
 				end, L)
 				S.say(body, "PRONTI... VIA!", cW, 0.6)
+				S.loop(function(dt, t) print("DBG u", G.now(), G.pos(u), e and G.pos(e)) return t < 2.5 end, 3)
 				local function vanish(on)
 					for i = 1, #parts do
 						parts[i].Transparency = on and 1 or 0

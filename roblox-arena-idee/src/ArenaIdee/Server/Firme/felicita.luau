@@ -53,6 +53,10 @@ return function(G, S)
 		for i = 1, 3 do
 			local h = list[i]
 			G.after(0.6 + (i - 1) * 0.42, function()
+				local now = S.enemy(u, 55)
+				if now then
+					h.land = S.ground(G.pos(now)) + (h.land - P) * 0.5
+				end
 				S.warn(h.land, 2.6, 0.6, HATS[i])
 				S.anim(0.6, function(a)
 					h.put(h.land + UP * (16 * (1 - a * a) + 0.5), 12 + a * 14)
@@ -90,6 +94,8 @@ return function(G, S)
 		end, L)
 		S.seq({
 			{ 1.45, function()
+				local now = S.enemy(u, 55)
+				P = S.ground(now and G.pos(now) or P)
 				S.say(P + UP * 9, "CHE FESTA!", cP, 1)
 				S.warn(P, 4.2, 0.85, c)
 				S.anim(0.4, function(a)
