@@ -1,16 +1,14 @@
 -- METALLO LIQUIDO (stella M, transform): diventi una pozza di metallo che scivola via, come sempre. In piu'
--- una goccia d'argento si stacca da te, scivola sotto il nemico (il cerchio e' l'avviso) e non sa che forma
--- prendere: "PALLA?" ... "CUBO?" ... "PAPERELLA?" ... e alla fine "MOLLA!": si arrotola in una molla
--- d'argento schiacciata sotto i suoi piedi che scatta, "BOING!", e lo spara in aria. Poi la molla dondola,
--- si squaglia di nuovo e torna da te strisciando: "SLURP!".
+-- da te schizzano sei goccioline d'argento che rotolano tutte attorno al nemico, "PLIC! PLIC!", e girano in
+-- tondo come biglie (il cerchio e' l'avviso). "TUTTE INSIEME!": corrono al centro e si fondono una
+-- nell'altra, "PLUP PLUP PLUP", in una goccia gigante che trema sopra la sua testa... "SPLOSH!": gli cola
+-- addosso e lo lascia tutto argentato e lucido come uno specchio ("CHE LUCIDO!"). Poi la crosta fa "CRAC!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local SILVER = Color3.fromRGB(200, 205, 215)
-	local BEAK = Color3.fromRGB(255, 170, 40)
-	local ROT = CFrame.Angles(0, 0, math.pi / 2)
-	local NAMES = { "PALLA?", "CUBO?", "PAPERELLA?" }
+	local WHITE = Color3.fromRGB(255, 255, 255)
 
-	local function morph(ps, item)
+	local function beads(ps, item)
 		local u = ps.unit
 		if not (u and u.alive) then
 			return
@@ -20,111 +18,90 @@ return function(G, S)
 		local c = G.fxColor(item.fx, item.colors[1] or SILVER)
 		local e = S.enemy(u, 45)
 		local P = S.ground(e and G.pos(e) or S.front(u, 14))
-		local O = S.ground(G.pos(u))
-		local d = G.flatDir(O, P)
-		if d.Magnitude < 0.1 then
-			d = S.dir(u)
+		local O = G.pos(u)
+		local R = 4.5 * math.clamp(item.size or 1, 0.8, 1.3)
+		local drops = {}
+		for i = 1, 6 do
+			drops[i] = S.part({ shape = "Ball", size = Vector3.new(1, 0.8, 1), color = c, mat = "Metal", life = 2.6, cf = CFrame.new(O) })
 		end
-		local function metal(spec)
-			spec.color = c
-			spec.mat = "Metal"
-			spec.life = 3.6
-			spec.transp = 1
-			return S.part(spec)
-		end
-		local pool = metal({ shape = "Cylinder", size = Vector3.new(0.2, 3, 3) })
-		pool.Transparency = 0
-		S.anim(0.4, function(a)
-			pool.CFrame = CFrame.new(O:Lerp(P, a) + UP * 0.1) * ROT
-		end)
-		S.say(pool, "BLOB BLOB...", c, 0.6)
-		S.warn(P, 3.4, 1.75, c)
-		-- le forme che prova
-		local shapes = {
-			{ metal({ shape = "Ball", size = Vector3.new(2.4, 2.4, 2.4), cf = CFrame.new(P + UP * 1.2) }) },
-			{ metal({ size = Vector3.new(2.2, 2.2, 2.2), cf = S.face(P + UP * 1.1, d) * CFrame.Angles(0, 0.6, 0) }) },
-			{
-				metal({ shape = "Ball", size = Vector3.new(2.4, 1.8, 2.8), cf = S.face(P + UP * 0.9, -d) }),
-				metal({ shape = "Ball", size = Vector3.new(1.4, 1.4, 1.4), cf = S.face(P + UP * 2.2 - d * 0.9, -d) }),
-				metal({ shape = "Wedge", size = Vector3.new(0.6, 0.4, 0.7), cf = S.face(P + UP * 2.1 - d * 1.8, -d) }),
-			},
-		}
-		shapes[3][3].Color = BEAK
-		local function show(n)
-			for i = 1, 3 do
-				for j = 1, #shapes[i] do
-					shapes[i][j].Transparency = (i == n) and 0 or 1
-				end
-			end
-		end
-		for n = 1, 3 do
-			S.seq({ { 0.4 + (n - 1) * 0.25, function()
-				show(n)
-				S.show("label", P + UP * 5, { tx = NAMES[n], c = c, size = 0.8 })
-				S.fx("poof", { c = c, pos = P + UP, r = 1.2 })
-			end } })
-		end
-		-- la molla
-		local coils = {}
-		for i = 1, 5 do
-			coils[i] = metal({ shape = "Cylinder", size = Vector3.new(0.35, 3, 3) })
-		end
-		local st = { h = 0.25, on = false }
-		S.loop(function()
-			if not coils[1].Parent then
+		local st = { r = R, spin = 0, merged = 0, phase = 0 }
+		-- le goccioline schizzano fuori, poi rotolano in tondo e alla fine corrono al centro
+		S.loop(function(dt, t)
+			if not drops[1].Parent then
 				return false
 			end
-			if st.on then
-				for i = 1, 5 do
-					coils[i].CFrame = CFrame.new(P + UP * (0.2 + (i - 1) * st.h)) * CFrame.Angles(0, i * 0.5, 0) * ROT * CFrame.Angles(0.15, 0, 0)
+			st.spin = st.spin + dt * (2 + st.phase * 4)
+			for i = 1, 6 do
+				local a = st.spin + i * math.pi / 3
+				local ring = P + Vector3.new(math.cos(a), 0, math.sin(a)) * st.r + UP * 0.4
+				local p = ring
+				if t < 0.35 then
+					p = O:Lerp(ring, t / 0.35) + UP * (3 * math.sin(t / 0.35 * math.pi))
+				end
+				if drops[i].Parent then
+					drops[i].CFrame = CFrame.new(p + UP * math.abs(math.sin(t * 9 + i)) * 0.3)
 				end
 			end
 			return true
-		end, 3.6)
+		end, 2.6)
+		S.say(u.model, "PLIC! PLIC!", c, 0.6)
+		S.warn(P, 3.6, 1.45, c)
+		local blob = S.part({ shape = "Ball", size = Vector3.new(0.5, 0.5, 0.5), color = c, mat = "Metal", transp = 1, life = 2.6 })
 		S.seq({
-			{ 1.15, function()
-				show(0)
-				st.on = true
-				for i = 1, 5 do
-					coils[i].Transparency = 0
-				end
-				S.show("label", P + UP * 6, { tx = "...MOLLA!", c = c, size = 1 })
-				S.say(P + UP * 3, "NNNGH...", c, 0.6)
+			{ 0.7, function()
+				S.show("label", P + UP * 6, { tx = "TUTTE INSIEME!", c = c, size = 0.9 })
+				st.phase = 1
+				S.anim(0.45, function(a)
+					st.r = R * (1 - a)
+				end)
 			end },
-			{ 1.75, function()
+		})
+		-- si fondono una alla volta: la goccia grande cresce sopra la sua testa
+		for i = 1, 6 do
+			S.seq({ { 0.9 + i * 0.07, function()
+				S.remove(drops[i])
+				st.merged = i
+				local s = 1.2 + i * 0.55
+				blob.Transparency = 0
+				blob.Size = Vector3.new(s, s * 0.85, s)
+				blob.CFrame = CFrame.new(P + UP * (4 + s * 0.4))
+				if i % 2 == 0 then
+					S.show("label", P + UP * (7 + i * 0.3), { tx = "PLUP", c = c, size = 0.6 })
+				end
+			end } })
+		end
+		S.seq({
+			{ 1.45, function()
+				S.anim(0.3, function(a)
+					if blob.Parent then
+						local s = 4.5 + 0.4 * math.sin(a * 30)
+						blob.Size = Vector3.new(s, s * 0.85, s)
+					end
+				end)
+				S.say(P + UP * 9, "TREMOLA...", c, 0.4)
+			end },
+			{ 1.8, function()
 				if not u.alive then
 					return
 				end
-				S.anim(0.12, function(a)
-					st.h = 0.25 + 1.25 * a
-				end)
-				S.show("label", P + UP * 8, { tx = "BOING!", c = c, size = 1.4 })
-				S.fx("jump", { c = c, pos = P })
-				S.hit(u, P, 3.4, 10 * k, { knock = 6, up = 34, fx = item.fx, bag = bag })
-			end },
-			{ 1.9, function()
-				S.anim(0.7, function(a)
-					st.h = 1.5 - 1.2 * a + 0.3 * math.sin(a * 18) * (1 - a)
-				end)
-			end },
-			-- si squaglia e torna
-			{ 2.6, function()
-				for i = 1, 5 do
-					S.remove(coils[i])
-				end
-				S.show("label", P + UP * 4, { tx = "SLURP!", c = c, size = 0.8 })
-				S.anim(0.5, function(a)
-					if pool.Parent and u.alive then
-						pool.CFrame = CFrame.new(P:Lerp(S.ground(G.pos(u)), a) + UP * 0.1) * ROT
+				S.remove(blob)
+				S.show("label", P + UP * 7, { tx = "SPLOSH!", c = c, size = 1.4 })
+				S.fx("geyser", { c = c, pos = P, r = 3 })
+				S.hit(u, P, 3.6, 9 * k, { knock = 4, stun = 1, fx = item.fx, bag = bag })
+				-- la crosta d'argento lucida
+				local shell = S.part({ shape = "Cylinder", size = Vector3.new(5, 3, 3), cf = CFrame.new(P + UP * 2.5) * CFrame.Angles(0, 0, math.pi / 2), color = c, mat = "Metal", transp = 0.35, life = 1.2 })
+				S.show("sparkle", P + UP * 3, { c = WHITE, n = 10, r = 1.5 })
+				S.say(P + UP * 6, "CHE LUCIDO!", WHITE, 0.8)
+				S.warn(P, 3, 0.6, c)
+				G.after(0.65, function()
+					if not u.alive then
+						return
 					end
-				end, function()
-					S.remove(pool)
-					for i = 1, 3 do
-						for j = 1, #shapes[i] do
-							S.remove(shapes[i][j])
-						end
-					end
-				end)
+					S.show("label", P + UP * 6, { tx = "CRAC!", c = c, size = 1.1 })
+					S.fx("pop", { c = c, pos = P + UP * 2, r = 2.5 })
+					S.hit(u, P, 3, 4 * k, { knock = 20, up = 8, fx = item.fx, bag = bag })
+					S.remove(shell)
+				end, "metallo liquido crac")
 			end },
 		})
 	end
@@ -135,8 +112,8 @@ return function(G, S)
 			if w then
 				return
 			end
-			G.after(0.15, function()
-				morph(ps, item)
+			G.after(0.1, function()
+				beads(ps, item)
 			end, "metallo liquido")
 		end,
 	}
