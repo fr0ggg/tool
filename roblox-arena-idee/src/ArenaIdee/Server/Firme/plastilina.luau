@@ -46,12 +46,12 @@ return function(G, S)
 		-- 2) MOLLA che spunta da terra sotto il nemico
 		local at2
 		S.seq({
-			{ 1.1, function()
+			{ 1.0, function()
 				at2 = spot()
 				S.warn(at2, 2.5 * sz, 0.6, wc)
 				S.part({ shape = "Cylinder", size = Vector3.new(0.12, 2.4 * sz, 2.4 * sz), cf = CFrame.new(at2 + UP * 0.06) * CFrame.Angles(0, 0, math.pi / 2), color = c2, life = 0.8 })
 			end },
-			{ 1.7, function()
+			{ 1.6, function()
 				if not (u.alive and S.alive(rec)) then
 					return
 				end
@@ -77,7 +77,7 @@ return function(G, S)
 		})
 		-- 3) FRITTELLA gigante che incolla
 		S.seq({
-			{ 2.2, function()
+			{ 1.95, function()
 				local at3 = spot()
 				local R = 5 * sz
 				S.warn(at3, R, 0.75, wc)

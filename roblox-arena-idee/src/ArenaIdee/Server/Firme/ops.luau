@@ -84,14 +84,14 @@ return function(G, S)
 			end, 1)
 		end
 		S.seq({
-			{ 0.8, function()
+			{ 0.7, function()
 				drop(cup, 8, 2.5, 4, "OPS!", "CLINK!", 0.6, { knock = 10 })
 			end },
-			{ 1.5, function()
+			{ 1.3, function()
 				wob = 0.3
 				drop(vase, 9, 3.5, 6, "OPS OPS!", "CRASH!", 0.6, { knock = 20, stun = 0.4 })
 			end },
-			{ 2.2, function()
+			{ 1.9, function()
 				if not (u.alive and S.alive(rec) and piano.Parent) then
 					return
 				end
@@ -118,7 +118,7 @@ return function(G, S)
 					S.fade(piano, 0.8)
 				end)
 			end },
-			{ 3.1, function()
+			{ 2.8, function()
 				-- la mano si copre gli occhi e se ne va
 				S.show("bubble", hp, { tx = "...SCUSA", c = SKIN, dur = 0.8 })
 				local p0 = hp
