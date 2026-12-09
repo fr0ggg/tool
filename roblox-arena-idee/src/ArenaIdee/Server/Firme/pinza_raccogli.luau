@@ -1,12 +1,14 @@
--- PINZA RACCOGLI RIFIUTI (stella N, melee): le pinzate che trovano monetine restano. Al primo colpo e poi
+-- PINZA RACCOGLI RIFIUTI (stella N, melee): le pinzate normali restano. Al primo colpo e poi
 -- ogni quattro dal cielo scende una PINZA GIGANTE col manico verde: si apre sopra il nemico (cerchio =
--- avviso) e "CARTACCIA TROVATA!" lo pizzica e lo tira su. Lo scuote tre volte e dalle tasche cadono le
--- monetine, "TINTIN!". Poi sotto di lui si spalanca un sacco della spazzatura: "NEL SACCO!", la pinza
+-- avviso) e "CARTACCIA TROVATA!" lo pizzica e lo tira su. Lo scuote tre volte e dalle tasche cadono
+-- foglie secche, tappi di bottiglia e palline di carta: "TIC TAC TOC!". Poi sotto di lui si spalanca un sacco della spazzatura: "NEL SACCO!", la pinza
 -- lo lascia cadere dentro, il sacco fa il nodo e rimbalza via.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local BAG = Color3.fromRGB(35, 40, 45)
-	local GOLD = Color3.fromRGB(255, 205, 60)
+	local LEAF = Color3.fromRGB(190, 130, 50)
+	local PAPER = Color3.fromRGB(240, 240, 230)
+	local CAP = Color3.fromRGB(220, 60, 50)
 
 	local function claw(ps, item, w)
 		local u = ps.unit
@@ -71,11 +73,10 @@ return function(G, S)
 				S.say(P + UP * 12, "SCUOTI SCUOTI!", cG, 0.8)
 				for i = 0, 2 do
 					G.after(i * 0.25, function()
-						S.fx("coins", { pos = P + UP * 6 })
-						S.show("glyphs", P + UP * 7, { tx = "$", c = GOLD, n = 3, mode = "burst" })
-					end, "pinza monete")
+						S.show("props", P + UP * 6, { mode = (i == 1) and "wedge" or ((i == 2) and "cyl" or "ball"), c = (i == 1) and LEAF or ((i == 2) and CAP or PAPER), c2 = PAPER, n = 5, size = 0.4 })
+					end, "pinza tasche")
 				end
-				S.show("label", P + UP * 11, { tx = "TINTIN!", c = GOLD, size = 0.9 })
+				S.show("label", P + UP * 11, { tx = "TIC TAC TOC!", c = PAPER, size = 0.9 })
 				S.warn(P, 3, 0.8, BAG)
 				bag.Transparency = 0
 				S.anim(0.3, function(a)

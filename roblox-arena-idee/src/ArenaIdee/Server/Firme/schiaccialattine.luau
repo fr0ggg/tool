@@ -1,12 +1,12 @@
 -- SCHIACCIALATTINE (stella N, melee): le pressate che appiattiscono restano. Al primo colpo e poi ogni
 -- quattro sopra il nemico cala una PRESSA GIGANTE con la leva rossa: attorno a lui si alzano quattro
 -- colonne, sale la barra "PRESSIONE" e il piatto scende piano piano (il cerchio e' l'avviso). "CRUNCH!":
--- il nemico resta piatto e piccolo come una lattina. Poi dalla pressa esce lo scontrino con la monetina:
--- "5 CENT DI CAUZIONE!", che gli rimbalza in testa.
+-- il nemico resta piatto e piccolo come una lattina. Poi il piatto si rialza e dalla pressa schizza fuori
+-- una lattina schiacciata che gli piomba in testa, "RICICLATO!", e riparte girando come un frisbee.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local STEEL = Color3.fromRGB(170, 175, 185)
-	local GOLD = Color3.fromRGB(255, 205, 60)
+	local GREEN = Color3.fromRGB(60, 180, 80)
 
 	local function press(ps, item, w)
 		local u = ps.unit
@@ -82,14 +82,17 @@ return function(G, S)
 					st.y = 0.6 + 7 * a
 					st.lev = 1 - 1.7 * a
 				end)
-				S.warn(P, 2, 0.6, GOLD)
-				local coin = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 1.4, 1.4), color = GOLD, neon = true, life = 1.3 })
-				S.fly(coin, P + UP * 8, P + UP * 1.2, 0.6, 5, function()
+				S.warn(P, 2, 0.6, GREEN)
+				local can = S.part({ shape = "Cylinder", size = Vector3.new(0.5, 2, 2), color = cR, mat = "Metal", life = 1.6 })
+				S.fly(can, P + UP * 8, P + UP * 1.2, 0.6, 5, function()
 					if u.alive then
-						S.show("label", P + UP * 5, { tx = "5 CENT DI CAUZIONE!", c = GOLD, size = 1 })
-						S.fx("coins", { pos = P + UP })
+						S.show("label", P + UP * 5, { tx = "RICICLATO!", c = GREEN, size = 1.1 })
+						S.show("glyphs", P + UP * 2, { tx = "♻", c = GREEN, n = 3, mode = "orbit" })
 						S.hit(u, P, 2, 3 * k, { knock = 4, stun = 0.3, fx = item.fx, bag = w })
 					end
+					S.fly(can, P + UP * 1.2, P + UP * 4 + Vector3.new(9, 0, 6), 0.6, 3, function()
+						S.remove(can)
+					end, 4)
 				end, 3)
 			end },
 			{ 2.6, function()

@@ -1,11 +1,12 @@
--- BIDONE CARRELLATO (stella N, mount): sfrecci dentro al bidone a rotelle lasciando la scia puzzolente come
--- sempre. Ogni tanto pero' inchioda, "SKRRT!", si inclina in avanti e il coperchio si spalanca: tre SACCHI
+-- BIDONE CARRELLATO (stella N, mount): sfrecci dentro al bidone a rotelle come sempre. Ogni tanto pero' inchioda, "SKRRT!", si inclina in avanti e il coperchio si spalanca: tre SACCHI
 -- DELLA SPAZZATURA rotolano giu' come palle da bowling lungo la corsia accesa, "ROTOLA ROTOLA!". Chi e' in
--- fondo viene travolto: "STRIKE!", e i sacchi scoppiano in una nuvola verde che puzza: "PUZZONE!".
+-- fondo viene travolto: "STRIKE!", e i sacchi scoppiano in una pioggia di coriandoli di carta riciclata
+-- che brillano: "PULITO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local BAG = Color3.fromRGB(40, 45, 50)
-	local STINK = Color3.fromRGB(140, 190, 60)
+	local CLEAN = Color3.fromRGB(120, 210, 255)
+	local PAPER = Color3.fromRGB(235, 225, 200)
 
 	local function bowl(me, t, rec)
 		local model = me.model
@@ -15,7 +16,7 @@ return function(G, S)
 		local item = rec.item
 		local k = S.mul(item)
 		local cV = item.colors[1] or Color3.fromRGB(60, 130, 60)
-		local c = G.fxColor(item.fx, STINK)
+		local c = G.fxColor(item.fx, CLEAN)
 		S.hold(me, 2.6)
 		local A = S.ground(me.pos)
 		local P = S.ground(G.pos(t))
@@ -72,7 +73,7 @@ return function(G, S)
 			{ 1.55, function()
 				local E = P + d * 1
 				S.show("label", E + UP * 6, { tx = "STRIKE!", c = Color3.fromRGB(255, 220, 60), size = 1.4 })
-				S.show("props", E + UP, { mode = "ball", c = BAG, c2 = STINK, n = 8 })
+				S.show("props", E + UP, { mode = "ball", c = BAG, c2 = PAPER, n = 8 })
 				S.warn(E, 5, 0.6, c)
 				lid:close(0.15)
 			end },
@@ -81,8 +82,9 @@ return function(G, S)
 					return
 				end
 				local E = P + d * 1
-				S.fx("cloud", { c = STINK, pos = E, r = 5, time = 1.2 })
-				S.show("label", E + UP * 8, { tx = "PUZZONE!", c = STINK, size = 1.1 })
+				S.show("confetti", E + UP * 4, { c = PAPER, c2 = cV, n = 18 })
+				S.show("sparkle", E + UP * 2, { c = CLEAN, n = 10 })
+				S.show("label", E + UP * 8, { tx = "PULITO!", c = CLEAN, size = 1.2 })
 				S.hit(me, E, 5, 6 * k, { knock = 6, slow = 1.2, fx = item.fx, bag = rec })
 			end },
 		})

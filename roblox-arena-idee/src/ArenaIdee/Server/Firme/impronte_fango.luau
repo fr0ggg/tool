@@ -68,7 +68,8 @@ return function(G, S)
 						end
 						S.say(spots[i] + UP * 3, COUNT[i], cD, 0.4)
 						S.show("props", spots[i] + UP, { c = cM, n = 4, mode = "ball" })
-						print("DBG step", i, G.now(), S.hit(u, spots[i], 3.2, 2.5 * k, { knock = 3, slow = 1, fx = item.fx, bag = rec }), k, e and G.pos(e), P)
+						-- lo schizzo va verso il centro del quadrato
+						S.hit(u, spots[i]:Lerp(P, 0.5), 3.6, 2.5 * k, { knock = 3, slow = 1, fx = item.fx, bag = rec })
 						if prints[i].Parent then
 							prints[i].Color = cD
 							prints[i].Material = Enum.Material.SmoothPlastic
@@ -102,7 +103,7 @@ return function(G, S)
 					S.show("label", P + UP * 6, { tx = "BLOP!", c = cM, size = 1.3 })
 					S.fx("geyser", { c = cM, pos = P, r = 4 })
 					S.show("props", P + UP * 2, { c = cD, n = 10, mode = "ball" })
-					print("DBG blop", G.now(), S.hit(u, P, 5, 7 * k, { knock = 6, up = 10, slow = 2.5, fx = item.fx, bag = rec }), e and G.pos(e))
+					S.hit(u, P, 5, 7 * k, { knock = 6, up = 10, slow = 2.5, fx = item.fx, bag = rec })
 					S.fade(pool, 0.8)
 				end, "impronte blop")
 			end, "impronte ballo")
