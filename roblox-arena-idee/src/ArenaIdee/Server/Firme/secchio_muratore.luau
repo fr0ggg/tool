@@ -94,7 +94,7 @@ return function(G, S)
 						end
 						S.show("label", tg.P + UP * 8, { tx = "CAPPELLO NUOVO!", c = c, size = 1 })
 						S.show("props", tg.HEAD - UP, { mode = "ball", c = cM, n = 8, size = 0.4 })
-						G.report("DBG HAT", tostring(e and (G.pos(e) - tg.P).Magnitude) .. " n=" .. tostring(S.hit(u, tg.P, 3.2, 5 * k, { knock = 0, slow = 2.5, fx = item.fx, bag = rec }))))
+						G.report("DBG HAT", tostring(e and (G.pos(e) - tg.P).Magnitude) .. " n=" .. tostring(S.hit(u, tg.P, 3.2, 5 * k, { knock = 0, slow = 2.5, fx = item.fx, bag = rec })))
 						S.warn(tg.P, 3, 0.55, c)
 					end },
 				})
