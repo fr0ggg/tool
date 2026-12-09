@@ -12,6 +12,7 @@ return function(G, S)
 	local function concert(ps, item, w)
 		local u = ps.unit
 		local e = u and u.alive and u.root and S.enemy(u, 60)
+		print("DBGPP", u and u.alive, u and u.root, e)
 		if not e then
 			return
 		end
@@ -146,6 +147,7 @@ return function(G, S)
 	return {
 		route = "weapon",
 		onUse = function(ps, item, w)
+			print("DBGPP use", w and w.n)
 			if not w or G.now() < (w.tubeT or 0) then
 				return
 			end
