@@ -34,7 +34,7 @@ return function(G, S)
 		S.say(model, "BRONZO FUSO!", hot, 1)
 		S.show("tint", model, { c = hot, dur = 2.6 })
 		local lane = S.part({ size = Vector3.new(2.4, 0.1, D), cf = S.face(O + d * (D / 2) + UP * 0.07, d), color = hot, neon = true, transp = 0.6, life = 1.6 })
-		S.warn(P, 3.5, 1.4, hot)
+		S.warn(P, 3.5, 1.2, hot)
 		local river = {}
 		for i = 1, N do
 			river[i] = S.part({ size = Vector3.new(1.4, 0.25, D / N + 0.4), color = hot, neon = true, transp = 1, life = 3.4 })
@@ -65,7 +65,7 @@ return function(G, S)
 				S.fly(nail, heel, S.ground(heel - d * 4 + side * 2) + UP * 0.3, 0.6, 4, nil, 3)
 				-- il fiume di bronzo corre fino al nemico, serpeggiando un po'
 				local shown = 0
-				S.anim(0.7, function(a)
+				S.anim(0.55, function(a)
 					local n = math.min(N, math.floor(a * N) + 1)
 					for i = shown + 1, n do
 						local p = O + d * ((i - 0.5) * D / N) + side * (math.sin(i * 1.7) * 0.6) + UP * 0.15
@@ -78,12 +78,12 @@ return function(G, S)
 					shown = n
 				end)
 			end },
-			{ 1.0, function()
+			{ 0.9, function()
 				if me.alive and S.alive(rec) then
 					S.line(me, O + d * 2, P, 1.4, 2 * k, { knock = 0, burn = 1.2, fx = item.fx, bag = rec })
 				end
 			end },
-			{ 1.4, function()
+			{ 1.2, function()
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
@@ -101,9 +101,9 @@ return function(G, S)
 				end)
 				S.pose(model, "ArmL", CFrame.Angles(0, 0, math.rad(-70)), 0.4)
 				S.pose(model, "ArmR", CFrame.Angles(0, 0, math.rad(70)), 0.4)
-				S.warn(P, 4.5, 0.8, hot)
+				S.warn(P, 4.5, 0.7, hot)
 			end },
-			{ 2.2, function()
+			{ 1.9, function()
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
@@ -125,7 +125,7 @@ return function(G, S)
 				end
 				S.remove(lane)
 			end },
-			{ 2.9, function()
+			{ 2.6, function()
 				if model.Parent then
 					S.pose(model, "ArmL", CFrame.new(), 0.3)
 					S.pose(model, "ArmR", CFrame.new(), 0.3)
@@ -142,7 +142,7 @@ return function(G, S)
 				every = 7,
 				range = 26,
 				pause = 3,
-				next = G.now() + 0.6,
+				next = G.now() + 0.3,
 				fn = function(me, t)
 					return cast(me, t, rec)
 				end,
