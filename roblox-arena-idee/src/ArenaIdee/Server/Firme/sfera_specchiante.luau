@@ -49,7 +49,7 @@ return function(G, S)
 				local a = t * 5 + i * 2.1
 				lights[i].CFrame = CFrame.new(st.pos + Vector3.new(math.cos(a), math.sin(a * 0.7) * 0.5, math.sin(a)) * 0.7)
 			end
-			if t < 1.2 then
+			if t < 0.8 then
 				local list = S.projectiles(u, st.pos, 14)
 				for j = 1, #list do
 					S.absorb(list[j])
@@ -64,19 +64,19 @@ return function(G, S)
 		end, L)
 		S.show("sparkle", top, { c = cB, n = 12, r = 2 })
 		S.say(ball, "BRILLO!", cB2, 0.6)
-		G.after(1.1, function()
+		G.after(0.7, function()
 			if not u.alive then
 				return
 			end
 			local P = S.ground(e.alive and G.pos(e) or (A + d * 14))
 			local dd = G.flatDir(A, P)
 			st.look = dd
-			S.warn(P, 3.6, 1.25, c)
+			S.warn(P, 3.6, 1.0, c)
 			S.say(A + UP * 6, "LA PALLA DELLA NONNA!", STONE, 0.8)
-			S.anim(0.4, function(a)
+			S.anim(0.3, function(a)
 				st.wob = 0.25 * a
 			end)
-			G.after(0.45, function()
+			G.after(0.3, function()
 				st.wob = 0
 				local from = st.pos
 				local land = A + dd * 2 + UP * R
@@ -85,13 +85,13 @@ return function(G, S)
 					st.pos = from:Lerp(land, a) + UP * (1.2 * 4 * a * (1 - a))
 				end, function()
 					S.fx("thud", { pos = A + dd * 2, r = 2 })
-					S.anim(0.5, function(a)
+					S.anim(0.45, function(a)
 						st.pos = land:Lerp(to, a)
 						st.rot = (land - to).Magnitude * a / R
 					end)
 				end)
 			end, "sfera rotola")
-			G.after(1.2, function()
+			G.after(0.95, function()
 				if not u.alive then
 					return
 				end
@@ -113,7 +113,7 @@ return function(G, S)
 				end)
 			end, "sfera colpo")
 		end, "sfera traballa")
-		G.after(3, function()
+		G.after(2.7, function()
 			for _, p in ipairs({ col, cup, ball }) do
 				S.fade(p, 0.5)
 			end
