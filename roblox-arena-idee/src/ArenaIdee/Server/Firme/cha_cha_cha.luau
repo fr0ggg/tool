@@ -30,7 +30,7 @@ return function(G, S)
 			d = Vector3.new(0, 0, -1)
 		end
 		local side = Vector3.new(-d.Z, 0, d.X)
-		local L = 3.3
+		local L = 3
 		local pole = S.part({ shape = "Cylinder", size = Vector3.new(6, 0.4, 0.4), color = WOOD, mat = "Wood", life = L })
 		local footA = S.part({ size = Vector3.new(2.6, 0.3, 0.4), color = WOOD, mat = "Wood", life = L })
 		local footB = S.part({ size = Vector3.new(0.4, 0.3, 2.6), color = WOOD, mat = "Wood", life = L })
@@ -55,7 +55,7 @@ return function(G, S)
 			return true
 		end, L)
 		local from = st.pos
-		S.anim(0.5, function(a)
+		S.anim(0.4, function(a)
 			st.pos = from:Lerp(P + side * 2.4, S.ease.out(a))
 		end, function()
 			S.say(knob, "MI CONCEDE?", cY, 0.7)
@@ -63,7 +63,7 @@ return function(G, S)
 				st.tilt = 0.5 * math.sin(a * math.pi)
 			end)
 		end)
-		S.warn(P, 4.5, 1.4, c)
+		S.warn(P, 4.5, 1.1, c)
 		-- un passo di danza: spinge chi e' sul cerchio nella direzione "verso"
 		local function step(at, word, verso, dmg, size, extra)
 			G.after(at, function()
@@ -83,22 +83,22 @@ return function(G, S)
 				end
 			end, "cha passo")
 		end
-		step(1.0, "UNO!", -d, 2, 0.9)
-		step(1.35, "DUE!", d, 2, 0.9)
-		G.after(1.35, function()
+		step(0.7, "UNO!", -d, 2, 0.9)
+		step(1.0, "DUE!", d, 2, 0.9)
+		G.after(1.0, function()
 			if u.alive then
-				S.warn(P, 4.5, 0.85, c)
+				S.warn(P, 4.5, 0.75, c)
 			end
 		end, "cha avviso")
-		step(1.7, "CHA!", side, 1.5, 0.8, true)
-		step(1.85, "CHA!", -side, 1.5, 0.8, true)
-		step(2.0, "CHA!", side, 1.5, 0.8, true)
-		G.after(2.0, function()
+		step(1.3, "CHA!", side, 1.5, 0.8, true)
+		step(1.45, "CHA!", -side, 1.5, 0.8, true)
+		step(1.6, "CHA!", side, 1.5, 0.8, true)
+		G.after(1.55, function()
 			if u.alive then
 				S.warn(P, 4.5, 0.6, c)
 			end
 		end, "cha avviso finale")
-		G.after(2.6, function()
+		G.after(2.15, function()
 			if not u.alive then
 				return
 			end
@@ -113,7 +113,7 @@ return function(G, S)
 				S.show("glyphs", list[i].u, { tx = "♪", c = cY, n = 6, mode = "swirl" })
 			end
 		end, "cha giravolta")
-		G.after(3.0, function()
+		G.after(2.6, function()
 			S.say(knob, "CHE BALLERINO!", cY, 0.5)
 			local parts = { pole, footA, footB, knob, hat, brim, scarf }
 			for i = 1, #parts do
@@ -128,9 +128,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			G.after(0.15, function()
-				partner(ps, item)
-			end, "cha_cha_cha")
+			partner(ps, item)
 		end,
 	}
 end

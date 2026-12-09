@@ -143,7 +143,10 @@ return function(G, S)
 			if w then
 				return
 			end
-			pack(ps, item)
+			-- breve attesa: il bersaglio si sceglie dopo l'entrata
+			G.after(0.2, function()
+				pack(ps, item)
+			end, "bel_tempo")
 		end,
 	}
 end

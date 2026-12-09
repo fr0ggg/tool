@@ -118,7 +118,10 @@ return function(G, S)
 			if w then
 				return
 			end
-			shaker(ps, item)
+			-- breve attesa: il bersaglio si sceglie dopo l'entrata
+			G.after(0.2, function()
+				shaker(ps, item)
+			end, "umidita")
 		end,
 	}
 end

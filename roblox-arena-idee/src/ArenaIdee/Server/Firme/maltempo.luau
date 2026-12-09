@@ -139,7 +139,10 @@ return function(G, S)
 			if w then
 				return
 			end
-			house(ps, item)
+			-- breve attesa: il bersaglio si sceglie dopo l'entrata
+			G.after(0.2, function()
+				house(ps, item)
+			end, "maltempo")
 		end,
 	}
 end

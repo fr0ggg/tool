@@ -54,7 +54,7 @@ return function(G, S)
 		S.seq({
 			{ 0.5, function()
 				st.lock = true
-				S.warn(st.P, 3.5, 0.9, c)
+				S.warn(st.P, 3.5, 1.05, c)
 				S.anim(0.9, function(a)
 					st.r = 7 - 3.5 * a
 					st.spd = 3 + 9 * a
