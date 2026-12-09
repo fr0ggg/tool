@@ -68,6 +68,10 @@ return function(G, S)
 				nose.CFrame = hc * CFrame.new(0, 0, -0.9 * sz)
 				eyeL.CFrame = hc * CFrame.new(-0.4 * sz, 0.35 * sz, -0.75 * sz)
 				eyeR.CFrame = hc * CFrame.new(0.4 * sz, 0.35 * sz, -0.75 * sz)
+				if math.floor(t * 10) ~= math.floor((t - dt) * 10) then
+					local e3 = S.enemy(u, 80)
+					print("DBGT", string.format("%.2f", t), tostring(G.pos(u)), e3 and tostring(G.pos(e3)) or "nil")
+				end
 				return t < 3.5
 			end, 3.6)
 			S.seq({

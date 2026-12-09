@@ -25,24 +25,23 @@ return function(G, S)
 			local wood = item.colors[1] or WOOD
 			local iron = item.colors[2] or IRON
 			local st = { pos = S.ground(G.pos(u) + (dir or S.dir(u)) * 5), d = dir or S.dir(u), pull = 0, drop = 1, logOut = false }
-			-- i pezzi: { parte, offset rispetto alla base }
+			-- i pezzi della balista (si muovono insieme in draw)
+			local function mk(x, y, z, col, mat, shape)
+				return S.part({ shape = shape, size = Vector3.new(x, y, z) * s, color = col, mat = mat, life = 6 })
+			end
 			local P = {
-				base = S.part({ size = Vector3.new(3, 0.8, 5) * s, color = wood, mat = "Wood", life = 6 }),
-				rail = S.part({ size = Vector3.new(0.8, 0.4, 6.5) * s, color = wood, mat = "Wood", life = 6 }),
-				armL = S.part({ size = Vector3.new(3.4, 0.4, 0.4) * s, color = iron, mat = "Metal", life = 6 }),
-				armR = S.part({ size = Vector3.new(3.4, 0.4, 0.4) * s, color = iron, mat = "Metal", life = 6 }),
-				cord = S.part({ size = Vector3.new(5, 0.12, 0.12) * s, color = ROPE, mat = "Fabric", life = 6 }),
-				wL = S.part({ shape = "Cylinder", size = Vector3.new(0.5, 1.8, 1.8) * s, color = iron, mat = "Metal", life = 6 }),
-				wR = S.part({ shape = "Cylinder", size = Vector3.new(0.5, 1.8, 1.8) * s, color = iron, mat = "Metal", life = 6 }),
-				log = S.part({ shape = "Cylinder", size = Vector3.new(5, 0.9, 0.9) * s, color = wood, mat = "Wood", life = 6 }),
+				base = mk(3, 0.8, 5, wood, "Wood"), rail = mk(0.8, 0.4, 6.5, wood, "Wood"),
+				armL = mk(3.4, 0.4, 0.4, iron, "Metal"), armR = mk(3.4, 0.4, 0.4, iron, "Metal"),
+				cord = mk(5, 0.12, 0.12, ROPE, "Fabric"), log = mk(5, 0.9, 0.9, wood, "Wood", "Cylinder"),
+				wL = mk(0.5, 1.8, 1.8, iron, "Metal", "Cylinder"), wR = mk(0.5, 1.8, 1.8, iron, "Metal", "Cylinder"),
 			}
+			local function put(p, cf)
+				if p.Parent then
+					p.CFrame = cf
+				end
+			end
 			local function draw()
 				local B = S.face(st.pos, st.d) + UP * (st.drop * 14)
-				local function put(p, cf)
-					if p.Parent then
-						p.CFrame = cf
-					end
-				end
 				local sw = 0.35 + st.pull * 0.45
 				put(P.base, B * CFrame.new(0, 1.2 * s, 0))
 				put(P.rail, B * CFrame.new(0, 1.8 * s, -0.5 * s))
@@ -118,29 +117,24 @@ return function(G, S)
 						for i = 1, #carried do
 							S.hitOne(u, carried[i], 4 * k, { knock = 30, up = 12, fx = item.fx, bag = rec })
 						end
-						local stuck = P.log:Clone()
-						stuck.Parent = P.log.Parent
-						S.remove(stuck, 1.2)
+						-- il tronco si pianta in fondo e vibra, poi torna sulla rotaia (o sparisce)
 						S.anim(0.6, function(a)
-							if stuck.Parent then
-								stuck.CFrame = CFrame.lookAt(endp + UP * 1.5, endp + UP * 1.5 + st.d) * CFrame.Angles(math.rad(-35), math.pi / 2 + math.sin(a * 30) * 0.12 * (1 - a), 0)
+							if P.log.Parent then
+								P.log.CFrame = CFrame.lookAt(endp + UP * 1.5, endp + UP * 1.5 + st.d) * CFrame.Angles(math.rad(-35), math.pi / 2 + math.sin(a * 30) * 0.12 * (1 - a), 0)
 							end
-						end)
-						if n == 1 then
-							st.logOut = false
+						end, function()
+							st.logOut = n == 2
+							P.log.Transparency = (n == 2) and 1 or 0
 							draw()
-						elseif P.log.Parent then
-							P.log.Transparency = 1
-						end
+						end)
 					end)
 				end)
 			end
-			G.after(0.8, function()
-				shot(1)
-			end, "balista")
-			G.after(3.2, function()
-				shot(2)
-			end, "balista")
+			for n = 1, 2 do
+				G.after(0.8 + (n - 1) * 2.4, function()
+					shot(n)
+				end, "balista")
+			end
 			G.after(5.2, function()
 				for _, p in pairs(P) do
 					S.fade(p, 0.6)
