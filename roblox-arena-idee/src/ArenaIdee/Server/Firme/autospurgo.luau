@@ -17,7 +17,7 @@ return function(G, S)
 		local k = S.mul(item)
 		local c = G.fxColor(item.fx, GREEN)
 		me.slurping = true
-		S.hold(me, 2.9)
+		S.hold(me, 2.3)
 		local O = S.ground(me.pos)
 		local P = S.ground(G.pos(t))
 		local d = G.flatDir(O, P)
@@ -54,28 +54,28 @@ return function(G, S)
 			return tip
 		end
 		S.say(model, "TUBO PRONTO!", Color3.fromRGB(255, 240, 160), 0.8)
-		S.warn(P, 3.8, 1.1, c)
-		S.show("ring", P + UP * 0.3, { c = c, r = 3.8, dur = 1 })
+		S.warn(P, 3.8, 0.85, c)
+		S.show("ring", P + UP * 0.3, { c = c, r = 3.8, dur = 0.8 })
 		-- il tubo si srotola ondeggiando come una proboscide
-		S.anim(2.6, function(a, dt)
+		S.anim(2.1, function(a, dt)
 			if not S.alive(rec) then
 				return
 			end
-			local tt = a * 2.6
-			if tt < 1.1 then
-				reach = S.ease.out(math.min(1, tt / 0.9))
+			local tt = a * 2.1
+			if tt < 0.85 then
+				reach = S.ease.out(math.min(1, tt / 0.7))
 				wave = 1.4
-			elseif tt < 1.6 then
-				reach = 1 - 0.5 * (tt - 1.1) / 0.5
+			elseif tt < 1.35 then
+				reach = 1 - 0.5 * (tt - 0.85) / 0.5
 				wave = 0.3
 			else
-				reach = math.max(0, 0.5 - (tt - 1.6))
+				reach = math.max(0, 0.5 - (tt - 1.35))
 				wave = 0.6
 			end
 			hose(tt)
 		end)
 		-- SLURP: aspira verso il camion
-		G.after(1.15, function()
+		G.after(0.85, function()
 			if not (me.alive and S.alive(rec)) then
 				return
 			end
@@ -88,15 +88,15 @@ return function(G, S)
 					G.knock(e, G.flatDir(G.pos(e), O) * 42 + UP * 8)
 				end
 			end
-			S.warn(Q, rQ, 0.8, c)
+			S.warn(Q, rQ, 0.6, c)
 		end, "autospurgo slurp")
 		-- la cisterna si gonfia
-		G.after(1.3, function()
+		G.after(0.95, function()
 			if not belly.Parent then
 				return
 			end
 			S.say(model, "BLURP!", c, 0.6)
-			S.anim(0.6, function(a)
+			S.anim(0.5, function(a)
 				if belly.Parent then
 					local s = 2 + 2.5 * a + math.sin(a * 30) * 0.3
 					belly.Size = Vector3.new(s, s, s)
@@ -104,7 +104,7 @@ return function(G, S)
 			end)
 		end, "autospurgo pancia")
 		-- geyser puzzolente
-		G.after(1.95, function()
+		G.after(1.45, function()
 			if not (me.alive and S.alive(rec)) then
 				me.slurping = nil
 				return
@@ -119,7 +119,7 @@ return function(G, S)
 				S.fade(belly, 0.8)
 			end
 		end, "autospurgo geyser")
-		G.after(2.75, function()
+		G.after(2.2, function()
 			for i = 1, N do
 				if segs[i].Parent then
 					S.fade(segs[i], 0.3)
@@ -138,8 +138,8 @@ return function(G, S)
 			u.special = {
 				every = 7,
 				range = 28,
-				pause = 2.8,
-				next = G.now() + 0.6,
+				pause = 2.2,
+				next = G.now() + 0.3,
 				fn = function(me, t)
 					return slurp(me, t, rec)
 				end,

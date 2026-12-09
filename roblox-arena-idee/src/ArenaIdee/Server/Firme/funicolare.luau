@@ -17,8 +17,7 @@ return function(G, S)
 		local k = S.mul(item)
 		local c = G.fxColor(item.fx, Color3.fromRGB(255, 80, 60))
 		me.funiBusy = true
-		S.hold(me, 3)
-		print("DBG0", me.pos, G.pos(t), G.pos(S.owner(rec)))
+		S.hold(me, 2.2)
 		local O = S.ground(me.pos)
 		local P = S.ground(G.pos(t))
 		local d = G.flatDir(O, P)
@@ -31,7 +30,7 @@ return function(G, S)
 		local h = (L / 2) * math.sin(TILT)
 		local center = M + UP * h
 		S.say(model, "STAZIONE!", Color3.fromRGB(255, 240, 200), 0.8)
-		S.warn(P, 3.6, 1.75, c)
+		S.warn(P, 3.6, 1.25, c)
 		local pivot = S.part({ shape = "Wedge", size = Vector3.new(1.6, h, 2.4), color = WOOD, mat = "Wood", life = 3,
 			cf = S.face(M + UP * (h / 2), side) })
 		local rails = {
@@ -63,7 +62,7 @@ return function(G, S)
 		end
 		place()
 		-- salita lenta sulla cremagliera
-		S.anim(1, function(a)
+		S.anim(0.7, function(a)
 			if not S.alive(rec) then
 				return
 			end
@@ -74,39 +73,43 @@ return function(G, S)
 			end
 		end)
 		-- l'altalena si ribalta
-		G.after(1.05, function()
+		G.after(0.72, function()
 			if not (me.alive and S.alive(rec)) then
 				return
 			end
 			S.say(car, "OPS!", Color3.fromRGB(255, 230, 120), 0.6)
-			S.anim(0.3, function(a)
+			S.anim(0.22, function(a)
 				ang = TILT - 2 * TILT * S.ease.inOut(a)
 				place()
 			end)
 		end, "funicolare ribalta")
 		-- discesa a tutta sul nemico
-		G.after(1.4, function()
+		G.after(0.95, function()
 			if not (me.alive and S.alive(rec)) then
 				return
 			end
 			S.say(car, "IN DISCESAAA!", Color3.fromRGB(255, 240, 200), 0.7)
 			local s0 = s
-			S.anim(0.4, function(a)
+			local seen, last = {}, nil
+			S.anim(0.3, function(a)
 				s = s0 + (L / 2 - 1 - s0) * a * a
 				local p = place()
 				S.show("sparkle", p, { c = Color3.fromRGB(255, 200, 90), n = 1 })
+				if last and a > 0.5 then
+					S.sweep(me, last, p, 2, 6 * k, { knock = 30, fx = item.fx, bag = rec }, seen)
+				end
+				last = p
 			end, function()
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
 				S.show("label", P + UP * 5, { tx = "CAPOLINEA!", c = item.colors[1] or c, size = 1.1 })
-				print("DBG", P, G.pos(t), t.alive, me.pos, G.pos(S.owner(rec)))
 				S.fx("crater", { pos = P, r = 3.5 })
 				S.shake(P, 1.2)
-				S.hit(me, P, 3.8, 11 * k, { knock = 40, up = 18, fx = item.fx, bag = rec })
+				S.hit(me, P, 3.8, 10 * k, { knock = 40, up = 18, skip = seen, fx = item.fx, bag = rec })
 			end)
 		end, "funicolare discesa")
-		G.after(2.2, function()
+		G.after(1.8, function()
 			for i = 1, 3 do
 				if rails[i].Parent then
 					S.fade(rails[i], 0.4)
@@ -129,7 +132,7 @@ return function(G, S)
 			u.special = {
 				every = 7,
 				range = 30,
-				pause = 2.8,
+				pause = 2.2,
 				next = G.now() + 0.3,
 				fn = function(me, t)
 					return ride(me, t, rec)

@@ -80,7 +80,13 @@ return function(G, S)
 			{ 0.75, function() hop(smallTop, bigTop, 0.35, 3, "TOC!") end },
 			{ 1.1, function()
 				if u.alive then
-					S.warn(P, 3, 0.95, c)
+					-- la mira si blocca qui, quando compare il cerchio
+					local e2 = S.enemy(u, 45)
+					if e2 then
+						P = S.ground(G.pos(e2))
+						HIGH = P + UP * 18
+					end
+					S.warn(P, 3.5, 0.95, c)
 					hop(bigTop, HIGH, 0.5, 4, nil)
 				end
 			end },
@@ -94,7 +100,7 @@ return function(G, S)
 					end
 					S.show("label", P + UP * 7, { tx = "TOC!", c = red, size = 1.3 })
 					S.fx("pop", { c = red, pos = P + UP * 4, r = 2 })
-					local _, list = S.hit(u, P, 3, 9 * k, { knock = 0, stun = 1, fx = item.fx, bag = bag })
+					local _, list = S.hit(u, P, 3.5, 9 * k, { knock = 0, stun = 1, fx = item.fx, bag = bag }); local ee = S.enemy(u, 80); print("DBG", #list, P, ee and G.pos(ee), G.pos(u), bag.sceneDmg)
 					for i = 1, #list do
 						S.show("glyphs", list[i].u, { tx = "★", c = c, n = 5, mode = "orbit", dur = 1.2 })
 					end
