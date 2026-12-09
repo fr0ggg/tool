@@ -1,6 +1,6 @@
 -- SCHIAFFO (stella C, arma): gli schiaffi normali restano. Al primo colpo e poi ogni 3, lo SCHIAFFONE:
--- accanto a te spunta una mano gigante a cinque dita che si carica all'indietro ("CARICA...", cerchio
--- davanti a te). Poi parte di traverso: "CIAFF!". Chi la prende gira su se' stesso cinque volte (i numeri
+-- accanto al nemico davanti a te spunta una mano gigante a cinque dita che si carica di lato ("CARICA...",
+-- cerchio sotto di lui). Poi parte di traverso: "CIAFF!". Chi la prende gira su se' stesso cinque volte (i numeri
 -- 1-2-3-4-5 saltano fuori uno dopo l'altro, stelline che girano), resta confuso e con la guancia rossa
 -- che lampeggia. La mano saluta e sparisce in uno sbuffo.
 return function(G, S)
@@ -19,7 +19,12 @@ return function(G, S)
 		local sz = math.clamp(item.size or 1, 0.8, 1.5)
 		local dir = S.dir(u, ps.aim)
 		local reach = 7 * sz
-		local hitAt = S.ground(G.pos(u) + dir * (reach * 0.55))
+		-- la mano arriva fino al nemico piu' vicino davanti a te (al massimo 16 studs)
+		local e = G.nearestEnemy(u.team, G.pos(u) + dir * 8, 9)
+		local hitAt = e and S.ground(G.pos(e)) or S.ground(G.pos(u) + dir * (reach * 0.55))
+		if e then
+			dir = G.flatDir(G.pos(u), hitAt)
+		end
 		-- la mano: palmo, quattro dita e pollice
 		local palm = S.part({ size = Vector3.new(2.6, 3, 0.7) * sz, color = skin, life = 1.6 })
 		local fingers = {}
@@ -32,10 +37,9 @@ return function(G, S)
 				return
 			end
 			local side = Vector3.new(-dir.Z, 0, dir.X)
-			local ang = swing * 1.4
-			local fwd = (dir * math.cos(ang) + side * math.sin(ang))
-			local p = u.root.Position + UP * 1.5 + fwd * (3.5 * sz)
-			local cf = CFrame.lookAt(p, p + fwd) * CFrame.Angles(0, math.pi / 2, 0)
+			-- la mano passa di traverso davanti al bersaglio, da destra a sinistra
+			local p = hitAt + UP * 2.5 - side * (swing * 3.5 * sz) - dir * 1.5
+			local cf = CFrame.lookAt(p, p + side) * CFrame.Angles(0, math.pi / 2, 0)
 			palm.CFrame = cf
 			for i = 1, 4 do
 				fingers[i].CFrame = cf * CFrame.new((i - 2.5) * 0.62 * sz, 2.2 * sz, 0) * CFrame.Angles(0, 0, math.pi / 2)

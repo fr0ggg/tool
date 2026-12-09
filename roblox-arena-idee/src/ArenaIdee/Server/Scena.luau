@@ -699,8 +699,26 @@ local function applyOpts(u, t, dmg, opts, from)
 	end
 end
 
+-- bersagli "a cilindro": distanza in piano entro radius, in altezza tolleranza piu' larga
+-- (cosi' un colpo a livello del suolo prende chi ci sta in piedi sopra: il centro e' ~3.5 piu' su)
+local function cylTargets(team, pos, radius)
+	local raw = G.targets(team, pos, radius + 4)
+	local out = {}
+	for i = 1, #raw do
+		local t = raw[i].u
+		local tp = G.pos(t)
+		local flat = Vector3.new(tp.X - pos.X, 0, tp.Z - pos.Z).Magnitude - (t.radius or 0)
+		local dy = math.abs(tp.Y - pos.Y)
+		if flat <= radius and dy <= radius + 4 then
+			out[#out + 1] = raw[i]
+		end
+	end
+	return out
+end
+S.targets = cylTargets
+
 function S.hit(u, pos, radius, dmg, opts)
-	local list = G.targets(u.team, pos, radius)
+	local list = cylTargets(u.team, pos, radius)
 	local n = 0
 	for i = 1, #list do
 		local t = list[i].u

@@ -75,21 +75,29 @@ return function(G, S)
 		local from = me.pos
 		local dir = G.flatDir(from, G.pos(t))
 		me.facing = dir
-		local d = math.clamp((G.pos(t) - from).Magnitude, 3, 22)
-		local marks = { d * 0.6, d + 2, d + 6 }
 		local D = math.clamp(math.max(me.height or 3, (me.radius or 1.5) * 2) * 1.35, 3, 12)
-		local pts = {}
-		for i = 1, 3 do
-			pts[i] = S.ground(from + dir * marks[i])
-			S.warn(pts[i], D * 0.75, 0.8 + 0.35 * i, c)
+		-- ogni rimbalzo punta dove si trova il nemico (al massimo 8 studs a salto): il suo cerchio si
+		-- accende quando la palla stacca da terra, 0,55 s prima che ricada
+		local HOP = 0.55
+		local function nextPoint(p0)
+			local goal = t.alive and G.pos(t) or (p0 + dir * 8)
+			local v = Vector3.new(goal.X - p0.X, 0, goal.Z - p0.Z)
+			if v.Magnitude < 3 then
+				v = dir * 4
+			elseif v.Magnitude > 8 then
+				v = v.Unit * 8
+			end
+			local q = S.ground(p0 + v)
+			S.warn(q, D * 0.75, HOP + 0.05, c)
+			return q
 		end
 		S.say(model, "ROTOLONE!", WHITE, 0.8)
 		-- la palla: bianca con la fascia nera e le orecchie nere che girano
-		local ball = S.part({ size = Vector3.new(D, D, D), shape = "Ball", color = WHITE, life = 2.4 })
-		local belt = S.part({ size = Vector3.new(D * 0.3, D * 1.02, D * 1.02), shape = "Cylinder", color = BLACK, life = 2.4 })
+		local ball = S.part({ size = Vector3.new(D, D, D), shape = "Ball", color = WHITE, life = 3 })
+		local belt = S.part({ size = Vector3.new(D * 0.3, D * 1.02, D * 1.02), shape = "Cylinder", color = BLACK, life = 3 })
 		local ears = {}
 		for i = 1, 2 do
-			ears[i] = S.part({ size = Vector3.new(D * 0.3, D * 0.3, D * 0.3), shape = "Ball", color = BLACK, life = 2.4 })
+			ears[i] = S.part({ size = Vector3.new(D * 0.3, D * 0.3, D * 0.3), shape = "Ball", color = BLACK, life = 3 })
 		end
 		S.fx("poof", { pos = from, r = D * 0.6, c = WHITE })
 		local function place(p, roll)
@@ -107,37 +115,39 @@ return function(G, S)
 				place(from + UP * (D / 2) - dir * (math.sin(a * math.pi) * 1.2), -math.sin(a * math.pi) * 1.2)
 			end
 		end)
-		local prev = from
-		for i = 1, 3 do
-			S.seq({
-				{ 0.8 + 0.35 * (i - 1), function()
-					if not (me.alive and ball.Parent and S.alive(rec)) then
-						return
-					end
-					local a0 = prev
-					local b0 = pts[i]
-					prev = b0
-					S.anim(0.35, function(a)
-						if not (me.alive and ball.Parent) then
-							return
-						end
-						local p = a0:Lerp(b0, a)
-						me.pos = p
-						place(p + UP * (D / 2 + 4 * a * (1 - a) * 3), ((i - 1) + a) * 3)
-					end, function()
-						if not (me.alive and S.alive(rec)) then
-							return
-						end
-						S.fx("thud", { pos = b0, r = D * 0.6 })
-						S.show("label", b0 + UP * (D + 1), { tx = "TUMP!", c = WHITE })
-						S.hit(me, b0, D * 0.75, 5 * k, { knock = (i == 3) and 45 or 10, up = (i == 3) and 40 or 8, fx = item.fx, bag = rec })
-					end)
-				end },
-			})
+		local function hop(i, a0, b0)
+			if not (me.alive and ball.Parent and S.alive(rec)) then
+				return
+			end
+			dir = G.flatDir(a0, b0)
+			me.facing = dir
+			S.anim(HOP, function(a)
+				if not (me.alive and ball.Parent) then
+					return
+				end
+				local p = a0:Lerp(b0, a)
+				me.pos = p
+				place(p + UP * (D / 2 + 4 * a * (1 - a) * 3), ((i - 1) + a) * 3)
+			end, function()
+				if not (me.alive and S.alive(rec)) then
+					return
+				end
+				S.fx("thud", { pos = b0, r = D * 0.6 })
+				S.show("label", b0 + UP * (D + 1), { tx = "TUMP!", c = WHITE })
+				S.hit(me, b0, D * 0.75, 5 * k, { knock = (i == 3) and 45 or 10, up = (i == 3) and 40 or 8, fx = item.fx, bag = rec })
+				if i < 3 then
+					hop(i + 1, b0, nextPoint(b0))
+				end
+			end)
 		end
+		S.seq({ { 0.8, function()
+			if me.alive and S.alive(rec) then
+				hop(1, from, nextPoint(from))
+			end
+		end } })
 		-- la palla si apre e il panda si siede a mangiare
 		S.seq({
-			{ 0.8 + 1.05 + 0.15, function()
+			{ 0.8 + HOP * 3 + 0.15, function()
 				if ball.Parent then
 					S.fx("poof", { pos = ball.Position, r = D * 0.8, c = WHITE })
 					S.show("props", ball.Position, { c = BLACK, n = 5, mode = "ball" })

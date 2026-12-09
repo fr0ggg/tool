@@ -39,7 +39,8 @@ return function(G, S)
 		S.show("bubble", me, { tx = joke[1], c = DAD, dur = 1.2 })
 
 		-- 2) il barbecue davanti a lui (corpo, gambe, carbonella, coperchio)
-		local gp = S.ground(me.pos + dir * 3.5)
+		local side = Vector3.new(-dir.Z, 0, dir.X)
+		local gp = S.ground(me.pos + side * 2.8 + dir * 0.5)
 		local body = S.part({ size = Vector3.new(2.6, 1, 1.6), cf = S.face(gp + UP * 2.2, dir), color = IRON, mat = "Metal", life = 4 })
 		local legs = {
 			S.part({ size = Vector3.new(0.2, 1.7, 0.2), cf = S.face(gp + UP * 0.85, dir) * CFrame.new(-1, 0, 0), color = IRON, life = 4 }),
@@ -83,11 +84,12 @@ return function(G, S)
 				coal.Color = COAL
 				coal.Material = Enum.Material.Neon
 				-- riga della vampata: la griglia si gira verso il nemico e la mira si blocca qui
-				if t.alive and (G.pos(t) - gp).Magnitude < 14 then
+				if t.alive and (G.pos(t) - gp).Magnitude < 16 then
 					fdir = G.flatDir(gp, G.pos(t))
 				end
 				S.warn(S.ground(gp + fdir * 3.5), 3.5, 0.75, fire)
 				S.warn(S.ground(gp + fdir * 8), 3.5, 0.75, fire)
+				S.warn(S.ground(gp + fdir * 11.5), 3, 0.75, fire)
 				S.pose(model, "ArmL", CFrame.Angles(math.rad(80), 0, 0), 0.3)
 			end },
 			-- 5) FIAMMATA!
@@ -96,10 +98,9 @@ return function(G, S)
 					return
 				end
 				S.say(model, "FIAMMATA!", fire, 1)
-				S.fx("cone", { c = fire, dir = fdir, from = gp + UP * 2.8, range = 11 })
+				S.fx("cone", { c = fire, dir = fdir, from = gp + UP * 2.8, range = 13 })
 				S.fx("blast", { pos = gp + fdir * 5 + UP, r = 4, c = fire })
-				local n = S.cone(me, gp, fdir, 11, 60, 10 * k, { knock = 28, burn = 1.5, fx = item.fx, bag = rec })
-				print("DBG papa", n, t.alive, (G.pos(t) - gp).Magnitude, G.flatDir(gp, G.pos(t)):Dot(fdir), tostring(t.invulnerable), t.hp, rec.sceneDmg, k)
+				local n = S.cone(me, gp, fdir, 13, 60, 10 * k, { knock = 28, burn = 1.5, fx = item.fx, bag = rec })
 				if n > 0 then
 					S.show("label", gp + fdir * 6 + UP * 4, { tx = "SVEGLIA!", c = fire })
 				end
