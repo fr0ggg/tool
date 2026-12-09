@@ -1,14 +1,16 @@
--- INFLUENCER (stella E, evocazione): ti metti in posa col telefono in mano ("CIAO A TUTTI!") e i
--- follower arrivano di corsa attorno al nemico piu' vicino (cerchio rosa). Tutti alzano il telefono
--- e "FLASH!": un lampo accecante stordisce chi e' dentro. Poi gli girano attorno chiedendo "SELFIE?":
--- finche' resta nel cerchio di fan cammina piano. Alla fine piovono cuori e il contatore "+1000 LIKE".
+-- INFLUENCER (stella E, evocazione): ti metti in posa col telefono in mano ("CIAO A TUTTI! IN DIRETTA!") e i
+-- follower si mettono in fila dietro di te, telefoni alzati, a guardare il nemico piu' vicino (cerchio rosa).
+-- Poi "CHAT IMPAZZITA!": dai loro telefoni partono a raffica i fumetti dei commenti, "WOW", "LOL", "TOP!",
+-- che volano ad arco e gli piovono addosso facendolo camminare piano. Alla fine piovono cuori e il
+-- contatore "+1000 LIKE" lo spinge via.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local PINK = Color3.fromRGB(255, 110, 190)
-	local WHITE = Color3.new(1, 1, 1)
 	local PHONE = Color3.fromRGB(30, 30, 40)
+	local WORDS = { "WOW", "LOL", "TOP!", "<3", "SI'!", "DAI!" }
+	local BUB = { Color3.fromRGB(255, 255, 255), Color3.fromRGB(255, 200, 230), Color3.fromRGB(200, 230, 255) }
 
-	local function show(rec)
+	local function live(rec)
 		local u = S.owner(rec)
 		if not (u and u.alive and u.root) then
 			return
@@ -16,8 +18,8 @@ return function(G, S)
 		local item = rec.item
 		local k = S.mul(item)
 		local c = G.fxColor(item.fx, (item.colors or {})[1] or PINK)
-		local phone = S.part({ size = Vector3.new(0.9, 1.5, 0.15), color = PHONE, life = 4 })
-		S.say(u.model, "CIAO A TUTTI!", c, 1)
+		local phone = S.part({ size = Vector3.new(0.9, 1.5, 0.15), color = PHONE, life = 3.4 })
+		S.say(u.model, "CIAO A TUTTI! IN DIRETTA!", c, 1)
 		local center, tgt
 		local fans, phones = {}, {}
 		for _, me in ipairs(rec.units) do
@@ -32,27 +34,28 @@ return function(G, S)
 				S.remove(phone)
 				return false
 			end
+			local back = G.pos(u)
+			local look = u.root.CFrame.LookVector
+			if center then
+				look = G.flatDir(back, center)
+				if look.Magnitude < 0.1 then
+					look = u.root.CFrame.LookVector
+				end
+			end
 			if phone.Parent then
-				local look = u.root.CFrame.LookVector
 				phone.CFrame = CFrame.lookAt(u.root.Position + look * 1.4 + UP * 1.6, u.root.Position + UP * 1.6)
 			end
 			if center then
-				if tgt and tgt.alive and t < 2.5 then
-					-- il cerchio di fan insegue piano il bersaglio: scappando si esce
-					local tp = S.ground(G.pos(tgt))
-					local d = tp - center
-					if d.Magnitude > 0.1 then
-						center = center + d.Unit * math.min(d.Magnitude, 7 * dt)
-					end
-				end
+				-- i fan in fila dietro di te, telefoni alzati verso il bersaglio
+				local side = Vector3.new(-look.Z, 0, look.X)
 				for i = 1, #fans do
 					local me = fans[i]
 					if me.alive then
-						local ang = i * math.pi * 2 / #fans + t * 1.2
-						me.pos = S.ground(center + Vector3.new(math.cos(ang), 0, math.sin(ang)) * 4.5)
-						me.facing = G.flatDir(me.pos, center)
+						local x = (i - (#fans + 1) / 2) * 2.4
+						me.pos = S.ground(back - look * 3.5 + side * x)
+						me.facing = look
 						if phones[i] and phones[i].Parent then
-							phones[i].CFrame = CFrame.lookAt(me.pos + UP * 4.5 + me.facing * 0.6, center + UP * 3)
+							phones[i].CFrame = CFrame.lookAt(me.pos + UP * (4.5 + math.sin(t * 8 + i) * 0.15) + look * 0.6, center + UP * 3)
 						end
 					end
 				end
@@ -60,46 +63,41 @@ return function(G, S)
 			return t < 2.9
 		end, 3.2)
 		S.seq({
-			-- i fan arrivano attorno al bersaglio (cerchio d'avviso)
 			{ 0.3, function()
 				tgt = u.alive and S.enemy(u, 45)
 				center = S.ground(tgt and G.pos(tgt) or S.front(u, 12))
-				S.warn(center, 5, 0.9, c)
-				S.show("label", center + UP * 6, { tx = "SORRIDI!", c = c })
-			end },
-			-- il lampo
-			{ 1.2, function()
-				if not (u.alive and center and S.alive(rec)) then
-					return
-				end
-				S.show("flash", center, { c = WHITE, r = 12 })
-				S.flash(center + UP * 3, WHITE, 6)
-				local _, list = S.hit(u, center, 5, 6 * k, { knock = 0, fx = item.fx, bag = rec })
-				for i = 1, #list do
-					S.status(list[i].u, "confuse", 1, 1, u)
-					S.show("label", list[i].u, { tx = "FLASH!", c = WHITE })
-				end
-			end },
-			{ 1.5, function()
-				if fans[1] and fans[1].alive and fans[1].model then
-					S.say(fans[1].model, "SELFIE?", c, 0.8)
-				end
-				if fans[4] and fans[4].alive and fans[4].model then
-					S.say(fans[4].model, "UNA FOTO!", c, 0.8)
-				end
+				S.warn(center, 4, 0.9, c)
+				S.show("label", center + UP * 6, { tx = "CHAT IMPAZZITA!", c = c, size = 1.1 })
 			end },
 		})
-		-- chi resta nel cerchio di fan rallenta
-		for n = 1, 3 do
-			G.after(1.3 + n * 0.35, function()
+		-- la raffica di commenti: ogni fumetto vola ad arco da un telefono al bersaglio
+		for n = 1, 12 do
+			G.after(0.5 + n * 0.1, function()
 				if not (u.alive and center and S.alive(rec)) then
 					return
 				end
-				local list = S.targets(u.team, center, 4.5)
-				for i = 1, #list do
-					S.status(list[i].u, "slow", 0.6, 0.5, u)
+				local i = ((n - 1) % math.max(1, #phones)) + 1
+				local from = (phones[i] and phones[i].Parent) and phones[i].Position or (G.pos(u) + UP * 3)
+				local bub = S.part({ size = Vector3.new(1.4, 0.9, 0.2), color = BUB[(n % 3) + 1], life = 0.6 })
+				local to = center + UP * (1.5 + (n % 3) * 0.7) + Vector3.new(math.random(-10, 10) / 10, 0, math.random(-10, 10) / 10)
+				S.fly(bub, from, to, 0.4, 4, function()
+					S.fade(bub, 0.15)
+				end)
+				if n % 2 == 0 then
+					S.show("label", to + UP * 1.5, { tx = WORDS[(n / 2 - 1) % #WORDS + 1], c = c, size = 0.7 })
 				end
-			end, "selfie")
+			end, "influencer commento")
+		end
+		for n = 1, 3 do
+			G.after(1.0 + n * 0.3, function()
+				if not (u.alive and center and S.alive(rec)) then
+					return
+				end
+				local _, list = S.hit(u, center, 4, 2 * k, { knock = 3, fx = item.fx, bag = rec })
+				for i = 1, #list do
+					S.status(list[i].u, "slow", 0.8, 0.5, u)
+				end
+			end, "influencer chat")
 		end
 		-- gran finale: pioggia di cuori sul bersaglio (mira bloccata con l'avviso, 0,6 s)
 		local heart
@@ -119,13 +117,13 @@ return function(G, S)
 			end
 			S.show("glyphs", heart + UP * 2, { tx = "<3", c = PINK, n = 12, mode = "burst" })
 			S.show("label", heart + UP * 7, { tx = "+1000 LIKE", c = PINK, size = 1.2 })
-			S.hit(u, heart, 4.5, 4 * k, { knock = 35, fx = item.fx, bag = rec })
+			S.hit(u, heart, 4.5, 5 * k, { knock = 35, fx = item.fx, bag = rec })
 		end, "cuori")
 	end
 
 	return {
 		onSpawn = function(rec)
-			show(rec)
+			live(rec)
 		end,
 	}
 end

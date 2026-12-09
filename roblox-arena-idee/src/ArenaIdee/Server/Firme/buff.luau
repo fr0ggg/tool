@@ -1,15 +1,14 @@
--- BUFF (stella G, potere): il potenziamento di squadra normale resta. In piu' sopra la tua testa si
--- impilano uno sull'altro cinque "+" verdi e dorati, "+1! +2! +3!...", e la pila traballa sempre di piu'.
--- Cinque sono troppi: "OVERBUFF!". Sul nemico si accende il cerchio e la torre di piu' gli crolla
--- addosso: la cima, il "+" piu' grosso, gli cade in testa con un "BOING!" e gli altri si schiantano in
--- fila dietro di lui, uno dopo l'altro.
+-- BUFF (stella G, potere): il potenziamento di squadra normale resta. In piu' cinque "+" verdi e dorati ti
+-- girano attorno, "+1! +2! +3!...", e poi si fondono in un unico PIU' GIGANTE. Vola sopra il nemico (il
+-- cerchio e' l'avviso) e gli piomba addosso: "PIU'!". Ma non e' finita: il "+" ruota di traverso e
+-- diventa un "x": "PER DUE!", e lo colpisce di nuovo con il doppio della forza.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local GREEN = Color3.fromRGB(80, 230, 110)
 	local GOLD = Color3.fromRGB(255, 205, 70)
 	local N = 5
 
-	local function tower(ps, item)
+	local function sign(ps, item)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
@@ -19,101 +18,137 @@ return function(G, S)
 		local green = item.colors[1] or GREEN
 		local gold = item.colors[2] or GOLD
 		local fxc = G.fxColor(item.fx, green)
-		-- un "+" = due barre
-		local plus = {}
-		local function makePlus(i)
-			local col = (i % 2 == 1) and green or gold
-			local s = (i == N) and 1.4 or 1
-			plus[i] = {
-				S.part({ size = Vector3.new(2.2, 0.6, 0.6) * s, color = col, neon = true, life = 3.4 }),
-				S.part({ size = Vector3.new(0.6, 2.2, 0.6) * s, color = col, neon = true, life = 3.4 }),
-				s = s,
-			}
-		end
-		local function put(i, cf)
-			local p = plus[i]
-			if p and p[1].Parent then
-				p[1].CFrame = cf
-				p[2].CFrame = cf
-			end
-		end
-		local count, mode = 0, "stack"
+		local L = 3.6
+		-- i cinque "+" piccoli (due barre ciascuno)
+		local small = {}
 		for i = 1, N do
-			G.after((i - 1) * 0.22, function()
-				if not u.alive then
-					return
+			local col = (i % 2 == 1) and green or gold
+			small[i] = {
+				S.part({ size = Vector3.new(1.6, 0.45, 0.45), color = col, neon = true, transp = 1, life = 1.6 }),
+				S.part({ size = Vector3.new(0.45, 1.6, 0.45), color = col, neon = true, transp = 1, life = 1.6 }),
+			}
+			G.after((i - 1) * 0.15, function()
+				if u.alive and small[i][1].Parent then
+					small[i][1].Transparency = 0
+					small[i][2].Transparency = 0
+					S.show("label", G.pos(u) + UP * (5 + i * 0.6), { tx = "+" .. i .. "!", c = col, size = 0.6 })
 				end
-				makePlus(i)
-				count = i
-				S.show("label", G.pos(u) + UP * (4 + i * 1.8), { tx = "+" .. i .. "!", c = (i % 2 == 1) and green or gold, size = 0.7 })
 			end, "buff")
 		end
+		-- il "+" gigante
+		local bigA = S.part({ size = Vector3.new(6, 1.5, 1.5), color = green, neon = true, transp = 1, life = L })
+		local bigB = S.part({ size = Vector3.new(1.5, 6, 1.5), color = gold, neon = true, transp = 1, life = L })
+		-- mode: "orbita" (attorno a te), "grande" (il + gigante in st.pos con rotazione st.rot)
+		local st = { mode = "orbita", gather = 0, pos = G.pos(u) + UP * 6, rot = 0, spin = 0 }
 		S.loop(function(dt, t)
-			if mode ~= "stack" or not (u.alive and u.root) then
+			if not bigA.Parent then
 				return false
 			end
-			local wob = math.sin(t * 9) * 0.04 * count
-			for i = 1, count do
-				local cf = CFrame.new(G.pos(u) + UP * 3) * CFrame.Angles(0, 0, wob) * CFrame.new(0, i * 1.8, 0) * CFrame.Angles(0, t * 2, 0)
-				put(i, cf)
+			if st.mode == "orbita" then
+				if not (u.alive and u.root) then
+					return false
+				end
+				local ctr = G.pos(u) + UP * 5
+				for i = 1, N do
+					local a = t * 3 + i * math.pi * 2 / N
+					local r = 4 * (1 - st.gather)
+					local p = ctr + Vector3.new(math.cos(a) * r, 1 + st.gather, math.sin(a) * r)
+					local cf = CFrame.new(p) * CFrame.Angles(0, -a, 0)
+					if small[i][1].Parent then
+						small[i][1].CFrame = cf
+						small[i][2].CFrame = cf
+					end
+				end
+				st.pos = ctr + UP
+			else
+				local cam = (st.look and st.look.Magnitude > 0.1) and st.look or Vector3.new(0, 0, -1)
+				local cf = CFrame.lookAt(st.pos, st.pos + cam) * CFrame.Angles(0, 0, st.rot) * CFrame.Angles(0, st.spin, 0)
+				bigA.CFrame = cf
+				bigB.CFrame = cf
 			end
-			return t < 3
-		end, 3)
-		G.after(1.25, function()
+			return true
+		end, L)
+		S.anim(0.4, function(a)
+			st.gather = a
+		end)
+		G.after(1.0, function()
 			if not (u.alive and u.root) then
 				return
 			end
-			S.say(u.model, "OVERBUFF!", gold, 0.9)
-			S.show("sparkle", u, { c = green, n = 8 })
+			for i = 1, N do
+				S.fade(small[i][1], 0.15)
+				S.fade(small[i][2], 0.15)
+			end
+			st.mode = "grande"
+			bigA.Transparency = 0
+			bigB.Transparency = 0
+			S.show("sparkle", st.pos, { c = gold, n = 8 })
 			local e = S.enemy(u, 45)
 			if not e then
-				mode = "pop"
-				S.show("confetti", G.pos(u) + UP * 8, { c = green, c2 = gold, n = 12 })
-				for i = 1, N do
-					if plus[i] then
-						S.fade(plus[i][1], 0.3)
-						S.fade(plus[i][2], 0.3)
-					end
-				end
+				S.show("confetti", st.pos, { c = green, c2 = gold, n = 12 })
+				S.fade(bigA, 0.4)
+				S.fade(bigB, 0.4)
 				return
 			end
-			local at = S.ground(G.pos(e))
-			local d = G.flatDir(G.pos(u), at)
-			S.warn(at - d * 2.4, 6.5, 0.75, fxc)
-			-- crolla: la cima cade per prima, sul nemico; le altre in fila verso di te
-			G.after(0.5, function()
-				mode = "fall"
-				if not u.alive then
-					return
-				end
-				for i = N, 1, -1 do
-					local p = plus[i]
-					local spot = at - d * (N - i) * 1.2
-					if p and p[1].Parent then
-						local from = p[1].Position
-						G.after((N - i) * 0.1, function()
-							if not (p[1].Parent and u.alive) then
-								return
-							end
-							S.fly(p[1], from, spot + UP * 1.2, 0.25, 3, nil, 1)
-							S.fly(p[2], from, spot + UP * 1.2, 0.25, 3, function()
-								if not u.alive then
-									return
-								end
-								S.fx("thud", { pos = spot, r = 2.5 })
-								if i == N then
-									S.show("label", at + UP * 5, { tx = "BOING!", c = gold, size = 1.2 })
-									S.hit(u, at, 4.2, 9 * k, { knock = 35, up = 15, fx = item.fx, bag = bag })
-								else
-									S.hit(u, spot, 3, 3 * k, { knock = 8, fx = item.fx, bag = bag })
-								end
-								S.fade(p[1], 0.5)
-								S.fade(p[2], 0.5)
-							end, 1)
-						end, "buff")
+			local P = S.ground(G.pos(e))
+			st.look = G.flatDir(G.pos(u), P)
+			S.warn(P, 4.5, 1.6, fxc)
+			S.say(u.model, "PIU' FORZA!", gold, 0.6)
+			local from = st.pos
+			local over = P + UP * 9
+			S.anim(0.4, function(a)
+				st.pos = from:Lerp(over, S.ease.inOut(a)) + UP * math.sin(a * math.pi) * 3
+				st.spin = a * math.pi * 2
+			end)
+			S.seq({
+				{ 0.6, function()
+					if not u.alive then
+						return
 					end
-				end
-			end, "buff")
+					S.anim(0.15, function(a)
+						st.pos = over:Lerp(P + UP * 2.5, a * a)
+					end, function()
+						if not u.alive then
+							return
+						end
+						S.show("label", P + UP * 6, { tx = "PIU'!", c = green, size = 1.2 })
+						S.fx("thud", { pos = P, r = 3 })
+						S.hit(u, P, 4.5, 5 * k, { knock = 4, fx = item.fx, bag = bag })
+					end)
+				end },
+				{ 1.0, function()
+					if not u.alive then
+						return
+					end
+					-- il + si gira di traverso e diventa un "x"
+					local p0 = st.pos
+					S.anim(0.35, function(a)
+						st.pos = p0 + UP * (3 * math.sin(a * math.pi * 0.5))
+						st.rot = (math.pi / 4) * S.ease.back(a)
+					end)
+					S.say(p0 + UP * 5, "PER DUE!", gold, 0.6)
+					S.warn(P, 4.5, 0.75, gold)
+				end },
+				{ 1.75, function()
+					if not u.alive then
+						return
+					end
+					local p0 = st.pos
+					S.anim(0.12, function(a)
+						st.pos = p0:Lerp(P + UP * 2.5, a * a)
+					end, function()
+						if not u.alive then
+							return
+						end
+						S.show("label", P + UP * 7, { tx = "x2!", c = gold, size = 1.5 })
+						S.show("ring", P + UP * 0.3, { c = gold, r = 5, dur = 0.4 })
+						S.shake(P, 0.6)
+						S.hit(u, P, 4.5, 10 * k, { knock = 30, up = 14, fx = item.fx, bag = bag })
+						S.fade(bigA, 0.5)
+						S.fade(bigB, 0.5)
+					end)
+				end },
+			})
 		end, "buff")
 	end
 
@@ -123,7 +158,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			tower(ps, item)
+			sign(ps, item)
 		end,
 	}
 end

@@ -1,24 +1,21 @@
--- GIOCO (stella T, throw): giochiamo! la palla rimbalza da un nemico all'altro, come sempre. In piu' sotto il
--- nemico spunta un pavimento di nove PIASTRELLE colorate e accanto un amichetto tondo comincia a STREGA
--- COMANDA COLOR: le piastrelle lampeggiano a turno, "STREGA COMANDA COLOR... BLU!". Lui sta sulla rossa,
--- quella sbagliata: le piastrelle che non sono blu si accendono (il cerchio e' l'avviso) e scattano come
--- molle, "BOING!". "...GIALLO!": la piastrella gialla accanto a lui scappa via, "PRENDIMI!", e le altre
--- scattano di nuovo, piu' forte, e lo lanciano in aria. L'amichetto ride: "RIGIOCHIAMO?".
+-- GIOCO (stella T, throw): giochiamo! la palla rimbalza da un nemico all'altro, come sempre. In piu' accanto
+-- al nemico salta fuori un amichetto tondo che gioca alle BELLE STATUINE: canticchia "LA LA LA..." (il
+-- cerchio e' l'avviso) e poi grida "STATUINE!": il nemico resta di pietra, grigio e immobile, su un
+-- piedistallo che gli spunta sotto i piedi. L'amichetto gli gira davanti e lo osserva, "MMM... BELLA!",
+-- poi "HAI RESPIRATO! FUORI!": da' una spinta al piedistallo, che parte di scatto e lo sbalza via.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local RED = Color3.fromRGB(230, 60, 60)
 	local YELLOW = Color3.fromRGB(255, 210, 50)
 	local BLUE = Color3.fromRGB(60, 120, 230)
 	local BLACK = Color3.fromRGB(25, 25, 30)
-	local GAP = 3.6
-	-- colore di ogni piastrella (1 rosso, 2 giallo, 3 blu): quella al centro (5) e' sempre rossa
-	local PAT = { 3, 2, 3, 1, 1, 2, 3, 1, 3 }
+	local STONE = Color3.fromRGB(170, 170, 175)
 
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
-			rec.life = 4.2
-			rec.expires = G.now() + 4.2
+			rec.life = 3.9
+			rec.expires = G.now() + 3.9
 			local u = S.owner(rec)
 			if not (u and u.alive) then
 				return
@@ -38,113 +35,84 @@ return function(G, S)
 				if d.Magnitude < 0.1 then
 					d = dir or Vector3.new(0, 0, -1)
 				end
-				local F = S.face(P, d)
-				local L = 3.9
-				local tiles = {}
-				for i = 1, 9 do
-					local col = (i - 1) % 3 - 1
-					local row = math.floor((i - 1) / 3) - 1
-					tiles[i] = {
-						kind = PAT[i],
-						off = Vector3.new(col * GAP, 0, row * GAP),
-						up = 0,
-						p = S.part({ size = Vector3.new(3.3, 0.5, 3.3), color = cols[PAT[i]], life = L }),
-					}
-				end
+				local side = Vector3.new(-d.Z, 0, d.X)
+				local L = 3.6
+				local plinth = S.part({ size = Vector3.new(3.6, 1.4, 3.6), color = STONE, mat = "Marble", life = L })
+				local band = S.part({ size = Vector3.new(3.9, 0.3, 3.9), color = cols[3], life = L })
 				local kid = S.part({ shape = "Ball", size = Vector3.new(2.2, 2.2, 2.2), color = cols[2], life = L })
 				local eyes = {
 					S.part({ shape = "Ball", size = Vector3.new(0.4, 0.4, 0.4), color = BLACK, life = L }),
 					S.part({ shape = "Ball", size = Vector3.new(0.4, 0.4, 0.4), color = BLACK, life = L }),
 				}
-				local K = S.ground(P - d * 3 + Vector3.new(-d.Z, 0, d.X) * 8)
-				-- y: salita del pavimento; flash: piastrella che lampeggia a turno; run: piastrella gialla che scappa
-				local st = { y = -1, flash = 0, run = 0 }
+				-- y: salita del piedistallo; push: piedistallo spinto via; ka: angolo dell'amichetto attorno al nemico
+				local st = { y = -1.5, push = 0, ka = 0, hop = 1 }
 				S.loop(function(dt, t)
 					if not kid.Parent then
 						return false
 					end
-					for i = 1, 9 do
-						local tl = tiles[i]
-						local o = tl.off
-						if i == 6 then
-							o = o + Vector3.new(st.run * 9, 0, 0)
-						end
-						tl.p.CFrame = F * CFrame.new(o.X, 0.25 + st.y + tl.up, o.Z)
-						tl.p.Transparency = (st.flash > 0 and (math.floor(t * 10) % 9) + 1 == i) and 0.6 or 0
-					end
-					local hop = math.abs(math.sin(t * 7)) * 0.7
+					local B = P + d * (st.push * 10) + UP * (0.7 + st.y)
+					plinth.CFrame = S.face(B, d)
+					band.CFrame = S.face(B + UP * 0.55, d)
+					local a = st.ka
+					local K = P + (side * math.cos(a) - d * math.sin(a)) * 6
+					local hop = math.abs(math.sin(t * 7)) * 0.7 * st.hop
 					local C = CFrame.lookAt(K + UP * (1.1 + hop), P + UP * (1.1 + hop))
 					kid.CFrame = C
 					eyes[1].CFrame = C * CFrame.new(-0.4, 0.35, -1)
 					eyes[2].CFrame = C * CFrame.new(0.4, 0.35, -1)
 					return S.alive(rec)
 				end, L)
-				S.anim(0.25, function(a)
-					st.y = -1 + a
-				end)
-				st.flash = 1
-				S.say(kid, "STREGA COMANDA COLOR...", cols[2], 0.8)
-				-- le piastrelle sbagliate si accendono e poi scattano come molle
-				local function spring(safe, t0, tx, dmg, up)
-					S.seq({
-						{ t0, function()
-							st.flash = 0
-							S.show("label", K + UP * 5, { tx = tx, c = cols[safe], size = 1.2 })
-							for i = 1, 9 do
-								if tiles[i].kind ~= safe then
-									tiles[i].p.Material = Enum.Material.Neon
-								end
-							end
-							S.warn(P, 3, 0.6, c)
-						end },
-						{ t0 + 0.6, function()
-							if not (S.alive(rec) and u.alive) then
-								return
-							end
-							for i = 1, 9 do
-								local tl = tiles[i]
-								if tl.kind ~= safe then
-									S.anim(0.3, function(a)
-										tl.up = 1.6 * math.sin(a * math.pi)
-									end)
-								end
-							end
-							S.show("label", P + UP * 6, { tx = "BOING!", c = cols[1], size = 1.1 })
-							S.hit(u, P, 3, dmg * k, { knock = 8, up = up, fx = item.fx, bag = rec })
-						end },
-						{ t0 + 0.95, function()
-							for i = 1, 9 do
-								tiles[i].p.Material = Enum.Material.SmoothPlastic
-							end
-						end },
-					})
-				end
-				spring(3, 0.8, "...BLU!", 5, 14)
+				S.say(kid, "LA LA LA...", cols[2], 0.8)
+				S.show("glyphs", kid, { tx = "♪♫", c = cols[3], n = 5, mode = "orbit", r = 2 })
+				S.warn(P, 3.5, 0.75, c)
 				S.seq({
-					{ 1.6, function()
-						S.say(kid, "STREGA COMANDA COLOR...", cols[2], 0.6)
-						st.flash = 1
-					end },
-					{ 2.1, function()
-						S.say(tiles[6].p, "PRENDIMI!", cols[2], 0.7)
-						S.anim(0.4, function(a)
-							st.run = S.ease.out(a)
+					{ 0.75, function()
+						if not (S.alive(rec) and u.alive) then
+							return
+						end
+						st.hop = 0
+						S.show("label", P + UP * 7, { tx = "STATUINE!", c = cols[1], size = 1.3 })
+						S.anim(0.2, function(a)
+							st.y = -1.5 + 1.5 * a
 						end)
+						local _, list = S.hit(u, P, 3.5, 3 * k, { knock = 0, fx = item.fx, bag = rec })
+						for j = 1, #list do
+							S.status(list[j].u, "freeze", 1.6, 1, u)
+							S.show("tint", list[j].u, { c = STONE, dur = 1.6 })
+						end
+					end },
+					{ 1.1, function()
+						st.hop = 1
+						S.anim(0.6, function(a)
+							st.ka = 1.2 * S.ease.inOut(a)
+						end)
+						S.say(kid, "MMM... BELLA!", cols[2], 0.6)
+					end },
+					{ 1.85, function()
+						S.say(kid, "HAI RESPIRATO! FUORI!", cols[1], 0.7)
+						S.warn(P, 3.5, 0.6, c)
+					end },
+					{ 2.45, function()
+						if not (S.alive(rec) and u.alive) then
+							return
+						end
+						S.anim(0.35, function(a)
+							st.push = S.ease.out(a)
+						end)
+						S.show("label", P + UP * 6, { tx = "FUORI!", c = cols[3], size = 1.4 })
+						S.shake(P, 0.3)
+						S.hit(u, P, 3.5, 10 * k, { knock = 22, up = 8, stun = 0.3, fx = item.fx, bag = rec })
 					end },
 					{ 2.9, function()
-						S.show("confetti", P + UP * 5, { n = 18 })
-						S.say(kid, "RIGIOCHIAMO?", cols[2], 0.8)
+						S.show("confetti", kid, { n = 14 })
+						S.say(kid, "RIGIOCHIAMO?", cols[2], 0.6)
 					end },
-					{ 3.4, function()
-						for i = 1, 9 do
-							S.fade(tiles[i].p, 0.4)
+					{ 3.2, function()
+						for _, p in ipairs({ plinth, band, kid, eyes[1], eyes[2] }) do
+							S.fade(p, 0.35)
 						end
-						S.fade(kid, 0.4)
-						S.fade(eyes[1], 0.4)
-						S.fade(eyes[2], 0.4)
 					end },
 				})
-				spring(2, 2.1, "...GIALLO!", 7, 32)
 			end, "gioco")
 		end,
 	}

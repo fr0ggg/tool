@@ -1,19 +1,18 @@
--- NASTRO DA CANTIERE (stella Q, trap): le zone col nastro dove si resta impigliati restano. In piu' un
--- rotolo di nastro bianco e rosso vola dal nemico e gli gira attorno, avvolgendolo a spirale ("ZONA
--- CHIUSA!", il cerchio e' l'avviso). Il rotolo torna da te: "IL CAPO LO TENGO IO!". Poi "TIRA!": il nastro
--- si srotola tutto di colpo e il nemico gira come una TROTTOLA, "TROTTOLAAA!", e schizza via confuso.
+-- NASTRO DA CANTIERE (stella Q, trap): le zone col nastro dove si resta impigliati restano. In piu' spuntano
+-- due paletti, uno accanto a te e uno dietro al nemico, e il nastro bianco e rosso si stende per terra fra i
+-- due passandogli sotto i piedi. Tu scuoti il tuo capo, "SU E GIU'!": una gobba corre lungo il nastro come
+-- un'onda nella corda e lo fa saltellare. "PIU' FORTE!": la seconda onda e' enorme e lo lancia per aria.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local RED = Color3.fromRGB(225, 40, 40)
 	local WHITE = Color3.fromRGB(245, 245, 245)
-	local NSEG = 12
-	local R = 3.2
+	local N = 14
 
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
-			rec.life = 4.4
-			rec.expires = G.now() + 4.4
+			rec.life = 4
+			rec.expires = G.now() + 4
 			local u = S.owner(rec)
 			if not (u and u.alive and u.root) then
 				return
@@ -31,89 +30,86 @@ return function(G, S)
 				local e = S.enemy(u, 55)
 				local P = S.ground(e and G.pos(e) or (G.pos(u) + dir * 14))
 				local d = G.flatDir(G.pos(u), P)
-				local L = 4
-				local roll = S.part({ shape = "Cylinder", size = Vector3.new(0.9, 1.8, 1.8), color = cB, life = L })
-				local core = S.part({ shape = "Cylinder", size = Vector3.new(1, 0.8, 0.8), color = Color3.fromRGB(150, 110, 70), life = L })
+				if d.Magnitude < 0.1 then
+					d = dir
+				end
+				local A = S.ground(G.pos(u) + d * 3)
+				local B = S.ground(P + d * 6)
+				local L = 3.6
+				local posts = {}
+				for i = 1, 2 do
+					posts[i] = S.part({ shape = "Cylinder", size = Vector3.new(3, 0.6, 0.6), color = (i == 1) and cA or cB, life = L })
+				end
 				local segs = {}
-				local st = { pos = G.pos(u) + UP * 2, spin = 0, pulled = 0 }
-				S.loop(function(dt, t)
-					if not roll.Parent then
+				for i = 1, N do
+					segs[i] = S.part({ size = Vector3.new(1.4, 0.12, 1), color = (i % 2 == 0) and cA or cB, neon = (i % 2 == 1), life = L })
+				end
+				-- x = dove sta la gobba (0..1 lungo il nastro), h = altezza, w = larghezza, lay = quanto e' steso
+				local st = { x = -1, h = 0, w = 0.1, lay = 0, rise = 0 }
+				local function at(s)
+					local g = (s - st.x) / st.w
+					return A:Lerp(B, s) + UP * (0.15 + st.h * math.exp(-g * g))
+				end
+				S.loop(function(dt)
+					if not segs[1].Parent then
 						return false
 					end
-					st.spin = st.spin + dt * 12
-					local cf = CFrame.new(st.pos) * CFrame.Angles(0, 0, math.pi / 2) * CFrame.Angles(st.spin, 0, 0)
-					roll.CFrame = cf
-					core.CFrame = cf
+					posts[1].CFrame = CFrame.new(A + UP * (1.5 * st.rise - 1.5) - d) * CFrame.Angles(0, 0, math.pi / 2)
+					posts[2].CFrame = CFrame.new(B + UP * (1.5 * st.rise - 1.5) + d) * CFrame.Angles(0, 0, math.pi / 2)
+					local last = at(0)
+					for i = 1, N do
+						local q = at(math.min(i / N, st.lay))
+						local len = (q - last).Magnitude
+						segs[i].Size = Vector3.new(1.4, 0.12, math.max(0.05, len + 0.1))
+						segs[i].CFrame = CFrame.lookAt((q + last) / 2, q + d * 0.001)
+						last = q
+					end
 					return S.alive(rec)
 				end, L)
-				local function ringPos(a)
-					local ang = a * math.pi * 3
-					return P + Vector3.new(math.cos(ang), 0, math.sin(ang)) * R + UP * (1.3 + a * 2.2)
-				end
-				S.say(roll, "ZONA CHIUSA!", cA, 0.7)
-				S.warn(P, 3.8, 1.4, c)
-				local from0 = st.pos
-				S.anim(0.35, function(a)
-					st.pos = from0:Lerp(ringPos(0), a) + UP * (12 * a * (1 - a))
+				S.anim(0.25, function(a)
+					st.rise = S.ease.back(a)
 				end)
-				G.after(0.35, function()
-					local last = ringPos(0)
-					local made = 0
-					S.anim(1, function(a)
-						st.pos = ringPos(a)
-						local want = math.floor(a * NSEG)
-						while made < want do
-							made = made + 1
-							local q = ringPos(made / NSEG)
-							local len = (q - last).Magnitude
-							segs[made] = S.part({ size = Vector3.new(0.12, 0.6, len + 0.2), cf = CFrame.lookAt((q + last) / 2, q), color = (made % 2 == 0) and cA or cB, neon = made % 2 == 1, life = L })
-							last = q
-						end
-					end)
-				end, "nastro giro")
-				S.seq({
-					{ 1.4, function()
-						if not (S.alive(rec) and u.alive) then
-							return
-						end
-						S.show("label", P + UP * 6, { tx = "IMPACCHETTATO!", c = cA, size = 1 })
-						S.hit(u, P, 3.8, 2 * k, { knock = 0, slow = 1.5, fx = item.fx, bag = rec })
-						local from = st.pos
-						S.anim(0.35, function(a)
-							st.pos = from:Lerp(G.pos(u) + d * 2 + UP * 2, S.ease.out(a))
-						end)
-						S.say(u.model, "IL CAPO LO TENGO IO!", cA, 0.7)
-					end },
-					{ 1.95, function()
-						S.show("label", P + UP * 8, { tx = "TIRA!", c = c, size = 1.2 })
-						S.warn(P, 3.8, 0.65, c)
-					end },
-					{ 2.6, function()
-						if not (S.alive(rec) and u.alive) then
-							return
-						end
-						-- il nastro si srotola dall'ultimo giro al primo: il nemico gira come una trottola
-						S.anim(0.4, function(a)
-							local keep = math.floor((1 - a) * NSEG)
-							for i = NSEG, keep + 1, -1 do
-								if segs[i] then
-									S.remove(segs[i])
-									segs[i] = nil
+				S.anim(0.4, function(a)
+					st.lay = a
+				end)
+				S.say(posts[2], "ZONA DELIMITATA!", cA, 0.6)
+				local function wave(t0, h, w, dmg, up, text)
+					local seen = {}
+					local last
+					S.seq({
+						{ t0, function()
+							S.say(u.model, text, cA, 0.6)
+							S.warn(P, 3.2, 0.9, c)
+						end },
+						{ t0 + 0.5, function()
+							st.h = h
+							st.w = w
+							S.anim(0.7, function(a)
+								st.x = -0.1 + 1.2 * a
+								local p = A:Lerp(B, math.clamp(st.x, 0, 1)) + UP * 2.5
+								if last and u.alive and S.alive(rec) then
+									S.sweep(u, last, p, 2.6, dmg, { knock = 6, up = up, slow = 1, fx = item.fx, bag = rec }, seen)
 								end
-							end
-						end)
-						S.show("label", P + UP * 7, { tx = "TROTTOLAAA!", c = cB, size = 1.3 })
-						S.show("glyphs", P + UP * 4, { tx = "@", c = cA, mode = "spin", n = 5 })
-						S.fx("vortex", { c = cA, pos = P, r = 3.5, time = 0.6 })
-						local n, list = S.hit(u, P, 3.8, 8 * k, { knock = 26, up = 8, fx = item.fx, bag = rec })
-						for i = 1, #list do
-							S.status(list[i].u, "confuse", 1.5)
-						end
+								last = p
+							end, function()
+								st.h = 0
+								st.x = -1
+							end)
+						end },
+					})
+				end
+				wave(0.4, 2.2, 0.08, 4 * k, 8, "SU E GIU'!")
+				wave(1.6, 5, 0.12, 8 * k, 26, "PIU' FORTE!")
+				S.seq({
+					{ 2.75, function()
+						S.show("label", P + UP * 7, { tx = "OOOPLA'!", c = cB, size = 1.2 })
 					end },
-					{ 3.3, function()
-						S.say(roll, "TUTTO RIAVVOLTO!", cB, 0.5)
-						S.fade(roll, 0.4)
-						S.fade(core, 0.4)
+					{ 3.1, function()
+						for i = 1, N do
+							S.fade(segs[i], 0.3)
+						end
+						S.fade(posts[1], 0.3)
+						S.fade(posts[2], 0.3)
 					end },
 				})
 			end, "nastro_cantiere")

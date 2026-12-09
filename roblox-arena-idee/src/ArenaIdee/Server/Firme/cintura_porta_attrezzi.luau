@@ -1,15 +1,14 @@
 -- CINTURA PORTA ATTREZZI (stella S, buff): ogni attrezzo a portata di mano, piu' forza e piu' velocita' come
--- sempre. In piu' una CINTURA da lavoro gigante, col borsello e i manici degli attrezzi che spuntano, gira
--- attorno al nemico e si stringe alla sua vita (il cerchio avvisa): "TAGLIA UNICA!", "BUCO 1... BUCO 2...
--- BUCO 3!". Poi "PRONTI... VIA!": qualcuno tira il capo della cintura come lo spago di una trottola, lei si
--- srotola di colpo e il nemico parte girando e sbanda via: "GIRA-GIRA!". La cintura torna da te: "CLIC!".
+-- sempre. In piu' dalla cintura saltano giu' tre attrezzi con le gambette, la SQUADRA DI LAVORO: pinza,
+-- cacciavite e martello marciano in fila fino al nemico (il cerchio avvisa) e ognuno fa il suo lavoretto:
+-- la pinza pizzica ("PIZZICO!"), il cacciavite fa "GIRA GIRA!" e il martello si alza in alto... "BONK!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local LEATHER = Color3.fromRGB(140, 85, 45)
 	local STEEL = Color3.fromRGB(190, 195, 205)
-	local N = 10
+	local GRIP = { Color3.fromRGB(230, 60, 50), Color3.fromRGB(250, 200, 40), Color3.fromRGB(150, 100, 60) }
 
-	local function belt(ps, item)
+	local function crew(ps, item)
 		local u = ps.unit
 		local e = u and u.alive and u.root and S.enemy(u, 50)
 		if not e then
@@ -17,120 +16,119 @@ return function(G, S)
 		end
 		local k = S.mul(item)
 		local bag = { item = item }
-		local cL = item.colors[1] or LEATHER
 		local cS = item.colors[2] or STEEL
 		local c = G.fxColor(item.fx, Color3.fromRGB(255, 190, 60))
 		local P = S.ground(G.pos(e))
-		local d = G.flatDir(G.pos(u), P)
+		local O = S.ground(G.pos(u))
+		local d = G.flatDir(O, P)
 		if d.Magnitude < 0.1 then
 			d = Vector3.new(0, 0, -1)
 		end
 		local side = Vector3.new(-d.Z, 0, d.X)
-		local C = P + UP * 2.6
-		local L = 3.6
-		local seg = {}
-		for i = 1, N do
-			seg[i] = S.part({ size = Vector3.new(0.35, 1.1, 1.6), color = cL, mat = "Fabric", life = L })
+		local L = 3.4
+		-- tre attrezzi: manico + testa + due gambette
+		local tools = {}
+		local SHAPES = {
+			{ Vector3.new(0.5, 1.6, 0.5), Vector3.new(1.4, 0.35, 0.35) }, -- pinza (becchi aperti)
+			{ Vector3.new(0.6, 1.4, 0.6), Vector3.new(0.2, 1.6, 0.2) }, -- cacciavite
+			{ Vector3.new(0.4, 2.2, 0.4), Vector3.new(1.8, 0.8, 0.8) }, -- martello
+		}
+		for i = 1, 3 do
+			tools[i] = {
+				h = S.part({ size = SHAPES[i][1], color = GRIP[i], life = L }),
+				t = S.part({ size = SHAPES[i][2], color = cS, mat = "Metal", life = L }),
+				l1 = S.part({ size = Vector3.new(0.2, 0.9, 0.2), color = item.colors[1] or LEATHER, life = L }),
+				l2 = S.part({ size = Vector3.new(0.2, 0.9, 0.2), color = item.colors[1] or LEATHER, life = L }),
+				pos = O + side * (1.5 + i * 0.3) - d * (i - 1) * 1.5, y = 0, rot = 0, walk = true,
+			}
 		end
-		local buckle = S.part({ size = Vector3.new(0.5, 1.5, 1.4), color = cS, mat = "Metal", life = L })
-		local pouch = S.part({ size = Vector3.new(1, 1.4, 1.5), color = cL, mat = "Fabric", life = L })
-		local handle1 = S.part({ shape = "Cylinder", size = Vector3.new(1.6, 0.35, 0.35), color = Color3.fromRGB(240, 190, 40), life = L })
-		local handle2 = S.part({ size = Vector3.new(0.2, 1.8, 0.5), color = cS, mat = "Metal", life = L })
-		-- r = raggio della cintura, rot = giro, unroll = srotolata verso la linea dritta (0..1), home = torna da te
-		local st = { r = 7, rot = 0, spd = 2, unroll = 0, home = 0 }
-		local relA = math.atan2(side.Z, side.X)
+		local spots = { P + side * 2.2, P - side * 2.2, P - d * 2.4 }
 		S.loop(function(dt, t)
-			if not seg[1].Parent then
+			if not tools[1].h.Parent then
 				return false
 			end
-			st.rot = st.rot + st.spd * dt
-			local center = C
-			if st.home > 0 and u.root then
-				center = C:Lerp(G.pos(u) + UP * 0.5, st.home)
-			end
-			local rr = st.r * (1 - 0.65 * st.home)
-			local rel = center + Vector3.new(math.cos(relA), 0, math.sin(relA)) * rr
-			local tan = Vector3.new(-math.sin(relA), 0, math.cos(relA))
-			local slen = 2 * math.pi * rr / N
-			local function ringCf(a, off)
-				local p = center + Vector3.new(math.cos(a), 0, math.sin(a)) * (rr + (off or 0))
-				return CFrame.lookAt(p, p + Vector3.new(-math.sin(a), 0, math.cos(a)))
-			end
-			for i = 1, N do
-				local a = st.rot + (i - 1) * (2 * math.pi / N)
-				local cf = ringCf(a)
-				if st.unroll > 0 then
-					local lp = rel + tan * ((i - 1) * 1.7)
-					cf = cf:Lerp(CFrame.lookAt(lp, lp + tan), st.unroll)
+			for i = 1, 3 do
+				local m = tools[i]
+				local hop = m.walk and math.abs(math.sin(t * 12 + i * 2)) * 0.5 or 0
+				local base = CFrame.lookAt(m.pos + UP * (1.1 + hop + m.y), m.pos + UP * (1.1 + hop + m.y) + d)
+				local body = base * CFrame.new(0, 0.8, 0)
+				if i == 1 then
+					m.h.CFrame = body
+					m.t.CFrame = body * CFrame.new(0, 1, 0) * CFrame.Angles(0, 0, m.rot)
+				elseif i == 2 then
+					m.h.CFrame = body * CFrame.Angles(0, m.rot, 0)
+					m.t.CFrame = body * CFrame.new(0, 1.4, 0) * CFrame.Angles(0, m.rot, 0)
+				else
+					local sw = body * CFrame.new(0, -1, 0) * CFrame.Angles(m.rot, 0, 0) * CFrame.new(0, 1, 0)
+					m.h.CFrame = sw
+					m.t.CFrame = sw * CFrame.new(0, 1.2, 0)
 				end
-				seg[i].CFrame = cf
+				local s = m.walk and math.sin(t * 12 + i * 2) * 0.6 or 0
+				m.l1.CFrame = base * CFrame.new(-0.3, -0.45, 0) * CFrame.Angles(s, 0, 0)
+				m.l2.CFrame = base * CFrame.new(0.3, -0.45, 0) * CFrame.Angles(-s, 0, 0)
 			end
-			buckle.CFrame = seg[1].CFrame * CFrame.new(0.2, 0, 0)
-			pouch.CFrame = seg[4].CFrame * CFrame.new(0.7, -0.3, 0)
-			handle1.CFrame = seg[6].CFrame * CFrame.new(0.5, 0.9, 0) * CFrame.Angles(0, 0, math.pi / 2)
-			handle2.CFrame = seg[8].CFrame * CFrame.new(0.4, 1, 0)
 			return true
 		end, L)
-		S.say(C + UP * 4, "TAGLIA UNICA!", cL, 0.8)
-		S.warn(P, 3.5, 0.9, c)
-		S.anim(0.9, function(a)
-			st.r = 7 - 4.8 * S.ease.inOut(a)
+		S.say(G.pos(u) + UP * 5, "SQUADRA AL LAVORO!", c, 0.8)
+		S.warn(P, 3.5, 1.1, c)
+		local from = {}
+		for i = 1, 3 do
+			from[i] = tools[i].pos
+		end
+		S.anim(0.8, function(a)
+			for i = 1, 3 do
+				tools[i].pos = S.ground(from[i]:Lerp(spots[i], S.ease.inOut(a)))
+			end
+		end, function()
+			for i = 1, 3 do
+				tools[i].walk = false
+			end
 		end)
 		S.seq({
-			{ 0.55, function()
-				S.show("label", C + UP * 3, { tx = "BUCO 1...", c = cS, size = 0.7 })
-			end },
-			{ 0.75, function()
-				S.show("label", C + UP * 3.5, { tx = "BUCO 2...", c = cS, size = 0.8 })
-			end },
-			{ 0.95, function()
-				st.spd = 0
-				S.show("label", C + UP * 4, { tx = "BUCO 3!", c = cS, size = 1 })
+			{ 1.0, function()
+				S.anim(0.2, function(a)
+					tools[1].rot = math.sin(a * math.pi * 2) * 0.6
+				end)
+				S.show("label", P + UP * 5, { tx = "PIZZICO!", c = GRIP[1], size = 0.9 })
 				if u.alive then
-					S.hit(u, P, 3.5, 3 * k, { knock = 1, slow = 1.5, fx = item.fx, bag = bag })
+					S.hit(u, P, 3.5, 3 * k, { knock = 2, slow = 1.2, fx = item.fx, bag = bag })
 				end
 			end },
-			{ 1.4, function()
-				S.say(C + UP * 4, "PRONTI...", c, 0.6)
-				S.warn(P, 3.8, 0.65, c)
-				S.anim(0.6, function(a)
-					st.r = 2.2 + 0.25 * math.sin(a * 30)
+			{ 1.3, function()
+				S.anim(0.4, function(a)
+					tools[2].rot = a * math.pi * 6
+				end)
+				S.show("label", P + UP * 5.5, { tx = "GIRA GIRA!", c = GRIP[2], size = 0.9 })
+				if u.alive then
+					S.hit(u, P, 3.5, 3 * k, { knock = 2, stun = 0.4, fx = item.fx, bag = bag })
+				end
+			end },
+			{ 1.6, function()
+				S.warn(P, 4, 0.7, c)
+				S.say(tools[3].h, "OCCHIO...", cS, 0.6)
+				S.anim(0.55, function(a)
+					tools[3].rot = -1.6 * S.ease.out(a)
+					tools[3].y = 2 * a
 				end)
 			end },
-			{ 2.05, function()
-				S.show("label", C + UP * 4, { tx = "VIA! GIRA-GIRA!", c = c, size = 1.2 })
-				S.show("ring", C, { c = cL, r = 6 })
-				st.spd = -30
-				S.anim(0.35, function(a)
-					st.unroll = S.ease.out(a)
+			{ 2.3, function()
+				S.anim(0.1, function(a)
+					tools[3].rot = -1.6 + 3.1 * a
 				end)
+				S.show("label", P + UP * 6, { tx = "BONK!", c = c, size = 1.4 })
+				S.fx("thud", { pos = P, r = 4 })
+				S.shake(P, 0.5)
 				if u.alive then
-					local tan = Vector3.new(-math.sin(relA), 0, math.cos(relA))
-					local n, list = S.hit(u, P - tan * 2, 4, 10 * k, { knock = 34, up = 8, fx = item.fx, bag = bag })
-					if list then
-						for i = 1, #list do
-							S.status(list[i].u, "confuse", 1.5)
-						end
-					end
+					S.hit(u, P, 4, 9 * k, { knock = 30, up = 8, fx = item.fx, bag = bag })
 				end
 			end },
 			{ 2.6, function()
-				st.spd = 6
-				S.anim(0.5, function(a)
-					st.unroll = 1 - a
-					st.home = S.ease.inOut(a)
-				end, function()
-					S.say(u.model or (G.pos(u) + UP * 4), "CLIC! TUTTO A PORTATA DI MANO!", cS, 0.7)
-				end)
-			end },
-			{ 3.2, function()
-				for i = 1, N do
-					S.fade(seg[i], 0.3)
+				S.say(u.model or (G.pos(u) + UP * 4), "CLIC! LAVORO FINITO!", cS, 0.7)
+				for i = 1, 3 do
+					for _, p in ipairs({ tools[i].h, tools[i].t, tools[i].l1, tools[i].l2 }) do
+						S.fade(p, 0.4)
+					end
 				end
-				S.fade(buckle, 0.3)
-				S.fade(pouch, 0.3)
-				S.fade(handle1, 0.3)
-				S.fade(handle2, 0.3)
 			end },
 		})
 	end
@@ -142,7 +140,7 @@ return function(G, S)
 				return
 			end
 			G.after(0.15, function()
-				belt(ps, item)
+				crew(ps, item)
 			end, "cintura_porta_attrezzi")
 		end,
 	}

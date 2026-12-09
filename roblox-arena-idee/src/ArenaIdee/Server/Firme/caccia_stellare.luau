@@ -1,8 +1,7 @@
--- CACCIA STELLARE (stella L, mount): il caccia bianco e rosso vola e spara laser come sempre. Ogni tanto
--- sale di quota sopra il nemico e scrive in cielo la sua FIRMA STELLARE: cinque tratti di scia al neon che
--- disegnano una stella a cinque punte, mentre per terra si accende la sua ombra (l'avviso). Finita la
--- firma, "TIMBRO!": la stella di luce cade giu' di piatto, si schianta sul nemico in una pioggia di
--- scintille e resta per terra a sfrigolare un attimo.
+-- CACCIA STELLARE (stella L, mount): il caccia bianco e rosso vola e spara laser come sempre. Ogni tanto si
+-- abbassa e fa un PASSAGGIO SUPERSONICO lungo una striscia accesa che passa sopra il nemico, con il cono di
+-- vapore bianco attorno. Ma e' cosi' veloce che passa in silenzio: il nemico si guarda attorno, "...?". Il
+-- suono arriva solo dopo, in ritardo (il cerchio avvisa): "...BANG!", e il botto lo scaraventa via.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WHITE = Color3.fromRGB(240, 240, 250)
@@ -23,79 +22,74 @@ return function(G, S)
 		local c = G.fxColor(item.fx, item.colors[2] or RED)
 		me.firma = true
 		me.dash = nil
-		S.hold(me, 2.4)
+		S.hold(me, 2.6)
 		local P = S.ground(G.pos(t))
-		local R = 6.5
-		local a0 = math.random() * math.pi * 2
-		local V = {}
-		for j = 0, 5 do
-			local a = a0 + j * math.pi * 4 / 5
-			V[j + 1] = P + Vector3.new(math.cos(a), 0, math.sin(a)) * R
+		local d = G.flatDir(me.pos, P)
+		if d.Magnitude < 0.1 then
+			d = Vector3.new(0, 0, -1)
 		end
-		S.say(me.model, "FIRMA STELLARE!", c, 0.7)
+		local A = P - d * 16
+		local B = P + d * 16
 		local p0 = me.pos
 		local h0 = me.hover or 0
-		S.anim(0.35, function(a)
+		S.say(me.model, "SUPERSONICO!", c, 0.7)
+		-- la rotta si accende per terra e il cerchio sul nemico avvisa del botto che arrivera'
+		bar(S.ground(A) + UP * 0.08, S.ground(B) + UP * 0.08, 1.6, c, 0.5, 2)
+		S.warn(P, 5, 1.6, c)
+		S.anim(0.4, function(a)
 			if me.alive then
-				me.pos = p0:Lerp(V[1], a)
-				me.hover = h0 + (H - h0) * a
+				me.pos = p0:Lerp(A, a)
+				me.hover = h0 + (3 - h0) * a
+				me.facing = d
 			end
 		end)
-		S.warn(P, R, 1.3, c)
-		local air = {}
-		for j = 1, 5 do
-			G.after(0.35 + (j - 1) * 0.16, function()
-				if not (me.alive and S.alive(rec)) then
-					return
-				end
-				local A, B = V[j], V[j + 1]
-				local seg = B - A
-				me.facing = Vector3.new(seg.X, 0, seg.Z).Unit
-				S.anim(0.16, function(a)
-					if me.alive then
-						me.pos = A:Lerp(B, a)
-					end
-				end)
-				air[j] = bar(A + UP * (H + 1), B + UP * (H + 1), 0.6, c, 0, 1.9)
-				bar(A + UP * 0.08, B + UP * 0.08, 1.2, c, 0.6, 1.2)
-			end, "caccia stellare tratto")
+		-- il cono di vapore: tre anelli bianchi attorno al caccia durante il passaggio
+		local rings = {}
+		for i = 1, 3 do
+			rings[i] = S.part({ shape = "Cylinder", size = Vector3.new(0.2, 2 + i * 1.6, 2 + i * 1.6), color = cW, transp = 0.45 + i * 0.12, life = 1.5, shadow = false })
+			rings[i].Transparency = 1
 		end
-		G.after(1.2, function()
+		G.after(0.45, function()
 			if not (me.alive and S.alive(rec)) then
 				return
 			end
-			S.say(me.model, "TIMBRO!", cW, 0.6)
-			local starts = {}
-			for j = 1, 5 do
-				if air[j] and air[j].Parent then
-					starts[j] = air[j].CFrame
-				end
+			for i = 1, 3 do
+				rings[i].Transparency = 0.45 + i * 0.12
 			end
-			S.anim(0.25, function(a)
-				for j = 1, 5 do
-					if starts[j] and air[j].Parent then
-						air[j].CFrame = starts[j] - UP * ((H + 0.8) * a * a)
+			S.anim(0.3, function(a)
+				if me.alive then
+					me.pos = A:Lerp(B, a)
+					local q = me.pos + UP * (me.hover or 3) + UP * 1.5
+					for i = 1, 3 do
+						if rings[i].Parent then
+							rings[i].CFrame = CFrame.lookAt(q - d * (i * 1.1), q - d * (i * 1.1) + d) * CFrame.Angles(0, math.pi / 2, 0)
+						end
 					end
 				end
+			end, function()
+				for i = 1, 3 do
+					S.fade(rings[i], 0.3)
+				end
 			end)
-		end, "caccia stellare caduta")
-		G.after(1.45, function()
+		end, "caccia stellare passaggio")
+		G.after(0.65, function()
+			-- e' passato... in silenzio
+			S.show("label", P + UP * 6, { tx = "...?", c = cW, size = 0.9 })
+			S.show("glyphs", P + UP * 3, { tx = "?", c = cW, n = 3, mode = "orbit", r = 2 })
+		end, "caccia stellare silenzio")
+		G.after(1.6, function()
 			me.hover = h0
 			if not (me.alive and S.alive(rec)) then
 				return
 			end
-			S.show("label", P + UP * 7, { tx = "SCHIANTO STELLARE!", c = c, size = 1.3 })
-			S.show("firework", P, { c = c, c2 = cW, n = 4 })
-			S.fx("nova", { c = c, pos = P + UP, r = R })
-			S.hit(me, P, R, 10 * k, { knock = 20, up = 12, fx = item.fx, bag = rec })
+			S.show("label", P + UP * 7, { tx = "...BANG!", c = c, size = 1.5 })
+			S.show("ring", P + UP, { c = cW, n = 3, r = 7 })
+			S.show("shake", P, { r = 18, size = 0.6 })
+			S.fx("nova", { c = cW, pos = P + UP, r = 5 })
+			S.hit(me, P, 5, 10 * k, { knock = 24, up = 10, fx = item.fx, bag = rec })
 			S.hit(me, P, 2.5, 3 * k, { knock = 6, stun = 0.5, fx = item.fx, bag = rec })
-			for j = 1, 5 do
-				if air[j] and air[j].Parent then
-					S.fade(air[j], 0.4)
-				end
-			end
-		end, "caccia stellare schianto")
-		G.after(2.4, function()
+		end, "caccia stellare botto")
+		G.after(2.6, function()
 			me.firma = nil
 		end, "caccia stellare fine")
 		return true

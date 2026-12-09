@@ -20,6 +20,7 @@ return function(G, S)
 		end
 		w.erbT = G.now() + 3.2
 		local k = S.mul(item)
+		local bag = { item = item }
 		local cP = item.colors[1] or WHITE
 		local cC = item.colors[2] or YELLOW
 		local c = G.fxColor(item.fx, PINK)
@@ -98,7 +99,7 @@ return function(G, S)
 				end
 				S.show("label", P + UP * 7, { tx = "CLAP!", c = COVER, size = 1.3 })
 				S.shake(P, 0.4)
-				S.hit(u, P, 3.4, 6 * k, { knock = 0, stun = 0.7, fx = item.fx, bag = w })
+				S.hit(u, P, 3.4, 6 * k, { knock = 0, stun = 0.7, fx = item.fx, bag = bag })
 				S.warn(P, 3.4, 0.6, PINK)
 			end },
 			{ 1.95, function()
@@ -112,7 +113,7 @@ return function(G, S)
 				end
 				S.show("label", P + UP * 7, { tx = "FIORE PRESSATO!", c = cC, size = 1.1 })
 				S.show("glyphs", P + UP * 3, { tx = "♥", c = PINK, n = 10, mode = "burst", r = 3 })
-				local _, list = S.hit(u, P, 3.4, 6 * k, { knock = 18, up = 14, fx = item.fx, bag = w })
+				local _, list = S.hit(u, P, 3.4, 6 * k, { knock = 18, up = 14, fx = item.fx, bag = bag })
 				for j = 1, #list do
 					S.status(list[j].u, "charm", 1.2, 1, u)
 					S.status(list[j].u, "shrink", 1.2, 1, u)

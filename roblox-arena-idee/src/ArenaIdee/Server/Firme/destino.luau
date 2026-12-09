@@ -54,7 +54,7 @@ return function(G, S)
 				local ar = arrows[i]
 				local cf
 				if ar.fly then
-					cf = CFrame.lookAt(ar.fly, ar.fly + (P + UP * 1.5 - ar.fly).Unit)
+					cf = CFrame.lookAt(ar.fly, ar.fly + ar.fdir)
 				else
 					ar.ang = ar.ang + ar.spin * dt
 					local da = Vector3.new(math.cos(ar.ang), 0, math.sin(ar.ang))
@@ -85,6 +85,8 @@ return function(G, S)
 			local ar = arrows[i]
 			local from = ar.board.Position
 			local to = P + UP * 1.5
+			local fd = to - from
+			ar.fdir = (fd.Magnitude > 0.1) and fd.Unit or Vector3.new(1, 0, 0)
 			ar.fly = from
 			S.anim(0.22, function(a)
 				ar.fly = from:Lerp(to, a)

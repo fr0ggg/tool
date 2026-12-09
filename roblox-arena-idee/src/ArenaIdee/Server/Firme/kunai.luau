@@ -1,6 +1,6 @@
 -- KUNAI (stella D, arma): i lanci normali restano. Al primo lancio e poi ogni terzo, "TRE KUNAI!": tre kunai
--- si piantano a triangolo attorno al nemico (il cerchio rosso e' l'avviso). Poi sparisci in uno sbuffo e
--- salti da un kunai all'altro, "UNO...", e a ogni salto lasci una riga rossa luminosa che gli passa
+-- si piantano a triangolo attorno al nemico (il cerchio rosso e' l'avviso). Da uno sbuffo di fumo sbuca la
+-- tua OMBRA, che salta da un kunai all'altro lasciando a ogni salto una riga rossa luminosa che gli passa
 -- vicino: tre salti e il triangolo e' chiuso. Le tre righe si accendono insieme e si stringono su di lui:
 -- "TRIANGOLO!".
 return function(G, S)
@@ -41,16 +41,19 @@ return function(G, S)
 		end
 		local trails = {}
 		local seen = {}
+		-- la tua ombra di fumo, che salta da un kunai all'altro al posto tuo
+		local shade = S.part({ size = Vector3.new(1.6, 3.6, 0.8), color = Color3.fromRGB(30, 30, 40), transp = 1, life = 2.2 })
 		local function dash(i)
 			if not (u.alive and u.root) then
 				return
 			end
-			local a = (i == 1) and G.pos(u) or corners[i - 1] + UP * 3
-			local b = corners[i] + UP * 3
+			local a = (i == 1) and G.pos(u) or corners[i - 1] + UP * 2
+			local b = corners[i] + UP * 2
 			local nxt = corners[i % 3 + 1]
 			S.fx("blink", { c = c, from = a, to = b })
-			S.show("smoke", b - UP * 3, { c = SMOKE, n = 2 })
-			u.root.CFrame = CFrame.lookAt(b, b + G.flatDir(b, nxt))
+			S.show("smoke", b - UP * 2, { c = SMOKE, n = 2 })
+			shade.Transparency = 0.35
+			shade.CFrame = CFrame.lookAt(b, b + G.flatDir(b, nxt))
 			if i > 1 then
 				local p0, p1 = corners[i - 1] + UP * 0.9, corners[i] + UP * 0.9
 				trails[#trails + 1] = S.part({ size = Vector3.new(0.3, 0.3, (p1 - p0).Magnitude), color = c, neon = true, life = 1.4, cf = CFrame.lookAt(p0:Lerp(p1, 0.5), p1) })
@@ -75,8 +78,8 @@ return function(G, S)
 				end
 				local p0, p1 = corners[3] + UP * 0.9, corners[1] + UP * 0.9
 				trails[#trails + 1] = S.part({ size = Vector3.new(0.3, 0.3, (p1 - p0).Magnitude), color = c, neon = true, life = 1, cf = CFrame.lookAt(p0:Lerp(p1, 0.5), p1) })
-				S.fx("blink", { c = c, from = corners[3] + UP * 3, to = corners[1] + UP * 3 })
-				u.root.CFrame = CFrame.lookAt(corners[1] + UP * 3, center + UP * 3)
+				S.fx("blink", { c = c, from = corners[3] + UP * 2, to = corners[1] + UP * 2 })
+				shade.CFrame = CFrame.lookAt(corners[1] + UP * 2, center + UP * 2)
 				S.sweep(u, p0, p1, 2.6, 3 * k, { knock = 2, fx = item.fx, bag = w }, seen)
 				S.warn(center, 3.2, 0.55, c)
 			end },
@@ -89,6 +92,7 @@ return function(G, S)
 				for i = 1, #trails do
 					S.fade(trails[i], 0.3)
 				end
+				S.fade(shade, 0.3)
 				if not (u.alive and u.root) then
 					return
 				end

@@ -1,115 +1,107 @@
--- RAMEN (stella D, potere): dopo il brodo bollente normale, la ciotola fumante sale sopra di te ("SCOTTA!"),
--- vola sopra il nemico piu' vicino (cerchio arancio) e si rovescia: "SPLASH!". Chi e' sotto si ritrova
--- avvolto dagli spaghetti che gli girano attorno a spirale, su e giu', come serpenti gialli. Dalla ciotola
--- cade l'uovo sodo, che rotola via lungo la sua corsia come una palla da bowling e travolge chi trova.
--- Alla fine il vapore copre la vista ai nemici avvolti e tu fai "SLURP!" (un po' di cura).
+-- RAMEN (stella D, potere): dopo il brodo normale arrivano gli SPAGHETTI TIRATI A MANO. Sopra il nemico piu'
+-- vicino compare un grosso cordone di pasta gialla che si allunga, "TIRA...", e si piega in due: le due
+-- corde sbattono a terra, "PLAF!". Si tira e si ripiega ancora, 4 spaghetti, poi 8, a ventaglio sempre piu'
+-- largo: ogni sbattuta ha il suo cerchio d'avviso. All'ultima, "8 SPAGHETTI!", il ventaglio lo sbalza via
+-- e tu ti fai un bel risucchio: "SLURP!" (un po' di cura).
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
-	local BROTH = Color3.fromRGB(240, 200, 120)
 	local NOODLE = Color3.fromRGB(250, 225, 120)
-	local HOT = Color3.fromRGB(255, 140, 50)
+	local BROTH = Color3.fromRGB(240, 200, 120)
+	local STEPS = { { n = 2, r = 3, tx = "PLAF!" }, { n = 4, r = 3.6, tx = "PLAF! PLAF!" }, { n = 8, r = 4.4, tx = "8 SPAGHETTI!" } }
 
-	local function spill(ps, item)
+	local function pull(ps, item)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
 		end
 		local k = S.mul(item)
 		local bag = { item = item }
+		local cN = item.colors[2] or NOODLE
 		local c1 = item.colors[1] or BROTH
-		local fxc = G.fxColor(item.fx, HOT)
-		local sz = math.clamp(item.size or 1, 0.8, 1.6)
-		local R = 4.5 * sz
-		local bowl = S.prop("food_dish", "noodlebowl", { c1, item.colors[2] or NOODLE }, 1.8 * sz)
-		S.remove(bowl, 3.2)
-		local top = G.pos(u) + UP * 4
-		S.place(bowl, CFrame.new(top))
-		S.say(bowl, "SCOTTA!", fxc, 0.6)
-		S.show("smoke", top, { c = Color3.new(1, 1, 1), n = 4, dur = 1 })
+		local fxc = G.fxColor(item.fx, cN)
+		local L = 3.4
+		local strands = {}
+		for i = 1, 8 do
+			strands[i] = S.part({ shape = "Cylinder", size = Vector3.new(6, 0.45, 0.45), color = cN, transp = 1, life = L })
+		end
+		-- n = spaghetti visibili, len = lunghezza, drop = 0 in alto .. 1 sbattuti a terra, fan = apertura
+		local st = { n = 1, len = 4, drop = 0, fan = 0 }
+		local P, side
+		S.loop(function(dt, t)
+			if not strands[1].Parent then
+				return false
+			end
+			if not P then
+				return true
+			end
+			for i = 1, 8 do
+				local s = strands[i]
+				if i <= st.n then
+					s.Transparency = 0
+					local off = (st.n > 1) and ((i - 1) / (st.n - 1) - 0.5) or 0
+					local yaw = off * st.fan
+					local axis = side * math.cos(yaw) + Vector3.new(side.Z, 0, -side.X) * math.sin(yaw)
+					local h = 6 * (1 - st.drop) + 0.3 + math.sin(t * 10 + i) * 0.15 * (1 - st.drop)
+					local ctr = P + UP * h + Vector3.new(side.Z, 0, -side.X) * off * 0.8 * (1 - st.drop)
+					s.Size = Vector3.new(st.len, 0.45, 0.45)
+					s.CFrame = CFrame.lookAt(ctr, ctr + axis) * CFrame.Angles(0, math.pi / 2, 0) * CFrame.Angles(math.sin(t * 6 + i) * 0.2, 0, 0)
+				else
+					s.Transparency = 1
+				end
+			end
+			return true
+		end, L)
 		G.after(0.25, function()
 			if not u.alive then
 				return
 			end
-			local e = S.enemy(u, 30)
-			local tp = S.ground(e and G.pos(e) or S.front(u, 10, ps.aim))
-			local dir = G.flatDir(G.pos(u), tp)
-			S.warn(tp, R, 0.8, fxc)
-			S.fly(bowl, top, tp + UP * 5, 0.55, 3, function()
-				-- si rovescia
-				S.anim(0.2, function(a)
-					if bowl.Parent then
-						S.place(bowl, S.face(tp + UP * 5, dir) * CFrame.Angles(-a * math.pi, 0, 0))
-					end
-				end)
+			local e = S.enemy(u, 32)
+			P = S.ground(e and G.pos(e) or S.front(u, 10, ps.aim))
+			local d = G.flatDir(G.pos(u), P)
+			if d.Magnitude < 0.1 then
+				d = Vector3.new(0, 0, -1)
+			end
+			side = Vector3.new(-d.Z, 0, d.X)
+			S.say(P + UP * 8, "TIRA...", c1, 0.5)
+			S.anim(0.35, function(a)
+				st.len = 4 + 6 * a
 			end)
-			G.after(0.8, function()
-				if not u.alive then
-					return
-				end
-				S.show("label", tp + UP * 5, { tx = "SPLASH!", c = fxc })
-				S.fx("geyser", { c = c1, pos = tp, r = R })
-				local n, list = S.hit(u, tp, R, 6 * k, { knock = 8, slow = 1.6, fx = item.fx, bag = bag })
-				-- spaghetti a spirale attorno a chi e' sotto
-				for i = 1, math.min(#list, 2) do
-					local t = list[i].u
-					S.status(t, "sticky", 1.6, 0.6, u)
-					S.say(G.pos(t) + UP * 4, "AVVOLTO!", NOODLE, 0.8)
-					local coils = {}
-					for j = 1, 5 do
-						coils[j] = S.part({ shape = "Cylinder", size = Vector3.new(1.8, 0.3, 0.3), color = NOODLE, life = 1.8 })
-					end
-					S.anim(1.7, function(a)
-						if not t.alive then
-							return
-						end
-						local p = G.pos(t)
-						for j = 1, 5 do
-							local ang = j * 1.26 + a * 14
-							local y = (j - 3) * 0.7 + math.sin(a * 10 + j) * 0.4
-							coils[j].CFrame = CFrame.new(p + Vector3.new(math.cos(ang) * 1.3, y, math.sin(ang) * 1.3)) * CFrame.Angles(0, -ang, 0.3)
-						end
-					end, function()
-						for j = 1, 5 do
-							S.fade(coils[j], 0.3)
-						end
-						if t.alive and u.alive then
-							S.show("tint", t, { c = Color3.new(1, 1, 1), dur = 1 })
-							S.status(t, "blind", 1, 1, u)
-						end
-					end)
-				end
-				-- l'uovo rotola lungo la corsia
-				local o = G.nearestEnemy(u.team, tp + dir * 10, 12)
-				local other = o and not (list[1] and list[1].u == o)
-				local goal = S.ground(other and G.pos(o) or (tp + dir * 14))
-				local edir = G.flatDir(tp, goal)
-				goal = tp + edir * math.max(8, (goal - tp).Magnitude + 3)
-				S.warn(S.ground(tp:Lerp(goal, 0.5)), 2.5, 0.6, Color3.new(1, 1, 1))
-				S.warn(S.ground(goal), 2.5, 0.6, Color3.new(1, 1, 1))
-				local egg = S.part({ shape = "Ball", size = Vector3.new(1.4, 1.4, 1.4) * sz, color = Color3.new(1, 1, 1), life = 1.8 })
-				local yolk = S.part({ shape = "Ball", size = Vector3.new(0.8, 0.8, 0.8) * sz, color = Color3.fromRGB(255, 190, 30), life = 1.8 })
-				local seen = {}
-				for i = 1, #list do
-					seen[list[i].u] = true
-				end
-				S.anim(1.2, function(a)
-					if not egg.Parent then
+			for j = 1, 3 do
+				local stp = STEPS[j]
+				local t0 = 0.2 + (j - 1) * 0.85
+				G.after(t0, function()
+					if not u.alive then
 						return
 					end
-					local b = math.max(0, (a - 0.5) * 2)
-					local p = S.ground(tp:Lerp(goal, b)) + UP * 0.8
-					egg.CFrame = CFrame.new(p) * CFrame.Angles(b * 20, 0, 0)
-					yolk.CFrame = egg.CFrame * CFrame.new(0, 0, -0.35 * sz)
-					if b > 0 and u.alive then
-						S.sweep(u, p - edir * 1.5, p, 1.8, 5 * k, { knock = 35, fx = item.fx, bag = bag }, seen)
+					st.n = stp.n
+					st.drop = 0
+					st.fan = (j - 1) * 0.6
+					S.warn(P, stp.r, 0.6, fxc)
+					S.show("label", P + UP * 8.5, { tx = "PIEGA!", c = cN, size = 0.6 })
+				end, "ramen piega")
+				G.after(t0 + 0.6, function()
+					S.anim(0.12, function(a)
+						st.drop = a * a
+					end)
+				end, "ramen giu'")
+				G.after(t0 + 0.72, function()
+					if not u.alive then
+						return
 					end
-				end, function()
-					S.fade(egg, 0.3)
-					S.fade(yolk, 0.3)
-				end)
-			end, "ramen splash")
-			-- SLURP finale
-			G.after(2.7, function()
+					S.show("label", P + UP * 5, { tx = stp.tx, c = cN, size = 0.8 + j * 0.15 })
+					S.fx("thud", { pos = P, r = stp.r })
+					if j < 3 then
+						S.hit(u, P, stp.r, 4 * k, { knock = 6, stun = 0.3, fx = item.fx, bag = bag })
+					else
+						S.shake(P, 0.4)
+						S.hit(u, P, stp.r, 8 * k, { knock = 24, up = 14, fx = item.fx, bag = bag })
+					end
+				end, "ramen plaf")
+			end
+			G.after(2.95, function()
+				for i = 1, 8 do
+					S.fade(strands[i], 0.3)
+				end
 				if u.alive then
 					S.say(u.model, "SLURP!", c1, 0.8)
 					G.heal(u, 6, u)
@@ -125,7 +117,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			spill(ps, item)
+			pull(ps, item)
 		end,
 	}
 end

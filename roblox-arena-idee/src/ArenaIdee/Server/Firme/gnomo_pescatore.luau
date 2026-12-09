@@ -1,13 +1,13 @@
 -- GNOMO PESCATORE (stella N, summon): il nanetto del laghetto lancia la lenza e tiene fermo un nemico,
--- come sempre. Ogni tanto pero' sotto i piedi del nemico apre un LAGHETTO tondo, ci butta l'amo e
--- sussurra "ZITTI... ABBOCCA..." (cerchio azzurro). "SPLASH!": salta fuori un pescione arancione che fa
--- l'arco e lo sbalza in aria. Il nanetto tira cosi' forte che gli vola via il CAPPELLO A PUNTA, che
--- ricade in testa al nemico come un cono: "TOC!", stordito. "IL MIO CAPPELLO!".
+-- come sempre. Ogni tanto pero' sotto i piedi del nemico apre un LAGHETTO tondo, sussurra "ZITTI...
+-- ABBOCCA..." e "SPLASH!": salta fuori un pescione arancione che lo sbalza in aria. Poi, da vero pescatore,
+-- racconta la pesca allargando le braccia: "ERA COSI'... NO, COSI'! COSIIII'!!", e il pesce trasparente
+-- del racconto cresce a ogni bugia, finche' nuota fino al nemico e gli molla una codata: "SCIAF!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WATER = Color3.fromRGB(70, 160, 230)
 	local FISH = Color3.fromRGB(255, 140, 40)
-	local HAT = Color3.fromRGB(215, 40, 45)
+	local RED = Color3.fromRGB(215, 40, 45)
 
 	local function fish(me, t, rec)
 		local model = me.model
@@ -16,7 +16,7 @@ return function(G, S)
 		end
 		local item = rec.item
 		local k = S.mul(item)
-		local cH = item.colors[2] or HAT
+		local cH = item.colors[2] or RED
 		local c = G.fxColor(item.fx, WATER)
 		rec.fishBusy = true
 		S.hold(me, 3)
@@ -34,11 +34,10 @@ return function(G, S)
 		local bob = S.part({ shape = "Ball", size = Vector3.new(0.6, 0.6, 0.6), color = Color3.fromRGB(255, 255, 255), life = L })
 		local body = S.part({ shape = "Ball", size = Vector3.new(1.8, 2.2, 4), color = FISH, life = L, transp = 1 })
 		local tail = S.part({ shape = "Wedge", size = Vector3.new(0.3, 1.8, 1.4), color = FISH, life = L, transp = 1 })
-		local hat = {}
-		for i = 1, 3 do
-			hat[i] = S.part({ shape = "Cylinder", size = Vector3.new(0.6, 1.4 - i * 0.35, 1.4 - i * 0.35), color = cH, mat = "Fabric", life = L })
-		end
-		local st = { pond = 0, bobPos = nil, bobbing = false, fishA = -1, hatPos = nil, hatS = 0.5, hatSpin = 0, tug = 0 }
+		-- il pesce "del racconto": trasparente, cresce a ogni bugia
+		local tBody = S.part({ shape = "Ball", size = Vector3.new(1, 1, 1), color = cH, life = L, transp = 1 })
+		local tTail = S.part({ shape = "Wedge", size = Vector3.new(0.3, 1, 1), color = cH, life = L, transp = 1 })
+		local st = { pond = 0, bobPos = nil, bobbing = false, fishA = -1, tale = 0, talePos = nil, tug = 0, wag = 0 }
 		S.loop(function(dt, tt)
 			if not pond.Parent then
 				return false
@@ -71,12 +70,20 @@ return function(G, S)
 				body.Transparency = 1
 				tail.Transparency = 1
 			end
-			local hp = st.hatPos or (me.pos + UP * (h * 0.55 + 0.3))
-			local s = st.hatS
-			for i = 1, 3 do
-				local hs = (1.4 - i * 0.35) * s
-				hat[i].Size = Vector3.new(0.6 * s, hs, hs)
-				hat[i].CFrame = CFrame.new(hp + UP * ((i - 1) * 0.55 * s)) * CFrame.Angles(0, st.hatSpin, math.pi / 2)
+			local s = st.tale
+			if s > 0.05 then
+				local tp = st.talePos or (me.pos + d * (1.2 + s * 0.6) + UP * (h * 0.4 + s * 0.3))
+				local side = Vector3.new(-d.Z, 0, d.X)
+				local cf = CFrame.lookAt(tp, tp + side) * CFrame.Angles(0, 0, math.sin(tt * 6) * 0.1)
+				tBody.Transparency = 0.45
+				tTail.Transparency = 0.45
+				tBody.Size = Vector3.new(0.8 * s, 1.1 * s, 2 * s)
+				tBody.CFrame = cf
+				tTail.Size = Vector3.new(0.2 * s, 1 * s, 0.8 * s)
+				tTail.CFrame = cf * CFrame.new(0, 0, 1.3 * s) * CFrame.Angles(0, math.sin(tt * 12) * 0.3 + st.wag, 0)
+			else
+				tBody.Transparency = 1
+				tTail.Transparency = 1
 			end
 			return me.alive and S.alive(rec)
 		end, L)
@@ -116,35 +123,70 @@ return function(G, S)
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
-				local T2 = S.ground(t.alive and G.pos(t) or T)
-				st.T2 = T2
-				S.say(model, "IL MIO CAPPELLO!", cH, 0.9)
-				S.warn(T2, 3, 0.9, cH)
-				local from = me.pos + UP * (h * 0.55 + 0.3)
-				S.anim(0.9, function(a)
-					st.hatPos = from:Lerp(T2 + UP * 0.2, a) + UP * (9 * 4 * a * (1 - a))
-					st.hatS = 0.5 + 2.4 * a
-					st.hatSpin = a * 14
+				-- il racconto del pescatore: il pesce diventa sempre piu' grosso
+				st.T2 = S.ground(t.alive and G.pos(t) or T)
+				S.pose(model, "ArmR", CFrame.Angles(0, 0, -1.2), 0.2)
+				S.pose(model, "ArmL", CFrame.Angles(0, 0, 1.2), 0.2)
+				S.say(model, "ERA COSI'...", cH, 0.4)
+				S.anim(0.2, function(a)
+					st.tale = S.ease.back(a)
 				end)
 			end },
-			{ 2.1, function()
+			{ 1.45, function()
+				if me.alive and S.alive(rec) then
+					S.warn(st.T2 or T, 3.6, 1.0, cH)
+				end
+			end },
+			{ 1.55, function()
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
+				S.say(model, "NO, COSI'!", cH, 0.4)
+				S.anim(0.2, function(a)
+					st.tale = 1 + 0.9 * S.ease.back(a)
+				end)
+			end },
+			{ 1.9, function()
+				if not (me.alive and S.alive(rec)) then
+					return
+				end
+				S.say(model, "COSIIII'!!", cH, 0.5)
+				S.show("glyphs", me.pos + UP * (h + 2), { tx = "!", c = cH, n = 3, mode = "burst" })
+				S.anim(0.25, function(a)
+					st.tale = 1.9 + 1.4 * S.ease.back(a)
+				end)
+			end },
+			{ 2.2, function()
+				if not (me.alive and S.alive(rec)) then
+					return
+				end
+				-- il pescione del racconto nuota fino al nemico e gli molla una codata
 				local T2 = st.T2 or T
-				S.show("label", T2 + UP * 6, { tx = "TOC!", c = cH, size = 1.3 })
-				S.show("glyphs", T2 + UP * 5, { tx = "*", c = Color3.fromRGB(255, 230, 80), mode = "spin", n = 5 })
-				S.hit(me, T2, 3, 7 * k, { knock = 0, stun = 1, slow = 1.5, fx = item.fx, bag = rec })
+				local from = me.pos + d * 3 + UP * (h * 0.4 + 1)
+				local side = Vector3.new(-d.Z, 0, d.X)
+				S.anim(0.25, function(a)
+					st.talePos = from:Lerp(T2 - side * 2 + UP * 2, a)
+				end, function()
+					S.anim(0.15, function(a)
+						st.wag = -1.4 * math.sin(a * math.pi)
+					end)
+					if not (me.alive and S.alive(rec)) then
+						return
+					end
+					S.show("label", T2 + UP * 6, { tx = "SCIAF!", c = cH, size = 1.3 })
+					S.show("props", T2 + UP * 2, { mode = "ball", c = WATER, n = 8, size = 0.3 })
+					S.hit(me, T2, 3.6, 8 * k, { knock = 18, stun = 0.8, fx = item.fx, bag = rec })
+				end)
 				S.pose(model, "ArmR", CFrame.new(), 0.3)
+				S.pose(model, "ArmL", CFrame.new(), 0.3)
 			end },
 			{ 2.9, function()
 				S.fade(pond, 0.4)
 				S.fade(rod, 0.4)
 				S.fade(line, 0.3)
 				S.fade(bob, 0.3)
-				for i = 1, 3 do
-					S.fade(hat[i], 0.4)
-				end
+				S.fade(tBody, 0.3)
+				S.fade(tTail, 0.3)
 			end },
 			{ 3.2, function()
 				rec.fishBusy = nil

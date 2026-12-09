@@ -1,13 +1,13 @@
 -- CERCATUBI (stella N, strike): bip bip, i fulmini che trovano i nemici partono come sempre. In piu' il
 -- cercatubi gigante scivola per terra giocando ad acqua e fuoco: "FREDDO...", "TIEPIDO...", "BOLLENTE!",
--- con i bip sempre piu' fitti. Sotto il nemico trova una TRAVE del pavimento (l'asse si illumina, cerchio
--- d'avviso): "TROVATA!". Un martellone cala sull'altra punta dell'asse, "TOC!", e l'asse fa da altalena:
--- il nemico parte per aria, "CATAPULTA!".
+-- con i bip sempre piu' fitti. Sotto il nemico trova la trave giusta e ci segna una X: "SEGNO QUI!" (il
+-- cerchio e' l'avviso). Dall'alto cala in piedi attorno a lui una grande CORNICE dorata, "CHE BEL QUADRO!",
+-- ma e' storta: pende di qua, pende di la'... finche' "DRITTO! TAC!", si raddrizza di scatto e lo sbalza via.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local YEL = Color3.fromRGB(250, 200, 40)
 	local GREEN = Color3.fromRGB(90, 255, 120)
-	local WOOD = Color3.fromRGB(160, 110, 65)
+	local GOLD = Color3.fromRGB(230, 180, 60)
 
 	return {
 		route = "custom",
@@ -22,7 +22,6 @@ return function(G, S)
 			S.base(u, item, { pos = spot }, rec.ps)
 			local k = S.mul(item)
 			local cY = item.colors[1] or YEL
-			local cB = item.colors[2] or Color3.fromRGB(30, 30, 35)
 			local c = G.fxColor(item.fx, Color3.fromRGB(120, 200, 255))
 			local L = 4
 			local start = S.ground(G.pos(u) + dir * 3)
@@ -72,67 +71,87 @@ return function(G, S)
 						end)
 					end, "cercatubi passo")
 				end
-				-- l'asse del pavimento: pivot al centro, il nemico su una punta, il martello sull'altra
-				local C = P + d * 3.5 + UP * 0.25
-				local E = P + d * 8
-				local board = S.part({ size = Vector3.new(2, 0.35, 10), color = WOOD, mat = "Wood", life = L - 0.3, transp = 1 })
-				local pivot = S.part({ size = Vector3.new(2.2, 0.5, 0.6), color = cB, life = L - 0.3, transp = 1, cf = CFrame.new(C) })
-				local head = S.part({ size = Vector3.new(2, 2, 3.4), color = Color3.fromRGB(110, 110, 120), mat = "Metal", life = L - 0.3, transp = 1 })
-				local stick = S.part({ size = Vector3.new(0.5, 5, 0.5), color = WOOD, mat = "Wood", life = L - 0.3, transp = 1 })
-				local hb = { y = 9, tilt = 0 }
+				-- la cornice del quadro: cade in piedi attorno al nemico, poi si mette storta e si raddrizza di scatto
+				local W, H = 5, 6.5
+				local bars = {
+					S.part({ size = Vector3.new(W + 0.6, 0.6, 0.5), color = GOLD, mat = "Metal", life = L - 0.3, transp = 1 }),
+					S.part({ size = Vector3.new(W + 0.6, 0.6, 0.5), color = GOLD, mat = "Metal", life = L - 0.3, transp = 1 }),
+					S.part({ size = Vector3.new(0.6, H, 0.5), color = GOLD, mat = "Metal", life = L - 0.3, transp = 1 }),
+					S.part({ size = Vector3.new(0.6, H, 0.5), color = GOLD, mat = "Metal", life = L - 0.3, transp = 1 }),
+				}
+				local OFF = { CFrame.new(0, H / 2, 0), CFrame.new(0, -H / 2, 0), CFrame.new(-W / 2, 0, 0), CFrame.new(W / 2, 0, 0) }
+				local xs = {}
+				for i = 1, 2 do
+					xs[i] = S.part({ size = Vector3.new(3.4, 0.12, 0.4), color = c, neon = true, life = L - 0.3, transp = 1 })
+				end
+				local fr = { y = 14, tilt = 0 }
 				S.loop(function()
-					if not board.Parent then
+					if not bars[1].Parent then
 						return false
 					end
-					board.CFrame = CFrame.lookAt(C, C + d) * CFrame.Angles(hb.tilt, 0, 0)
-					local hc = CFrame.lookAt(E + UP * hb.y, E + UP * hb.y + side)
-					head.CFrame = hc
-					stick.CFrame = hc * CFrame.new(0, 3.4, 0)
+					local cf = CFrame.lookAt(P + UP * (H / 2 + 0.3 + fr.y), P + UP * (H / 2 + 0.3 + fr.y) + d) * CFrame.Angles(0, 0, fr.tilt)
+					for i = 1, 4 do
+						bars[i].CFrame = cf * OFF[i]
+					end
+					for i = 1, 2 do
+						xs[i].CFrame = CFrame.new(P + UP * 0.12) * CFrame.Angles(0, (i == 1) and 0.785 or -0.785, 0)
+					end
 					return S.alive(rec)
 				end, L)
+				local function tilt(to, tm)
+					local from = fr.tilt
+					S.anim(tm, function(a)
+						fr.tilt = from + (to - from) * S.ease.out(a)
+					end)
+				end
 				S.seq({
 					{ 1.05, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						board.Transparency = 0
-						pivot.Transparency = 0
-						S.say(scan, "TROVATA LA TRAVE!", cY, 0.8)
-						S.warn(P, 3, 0.85, c)
-						S.show("sparkle", C + UP, { c = GREEN, n = 8 })
+						xs[1].Transparency = 0.2
+						xs[2].Transparency = 0.2
+						S.say(scan, "TROVATA LA TRAVE! SEGNO QUI!", cY, 0.8)
+						S.warn(P, 3.2, 1.4, c)
+						S.show("sparkle", P + UP, { c = GREEN, n = 8 })
 					end },
 					{ 1.3, function()
-						head.Transparency = 0
-						stick.Transparency = 0
-						S.say(E + UP * 12, "ORA LA FISSO!", cY, 0.6)
+						for i = 1, 4 do
+							bars[i].Transparency = 0
+						end
+						S.anim(0.25, function(a)
+							fr.y = 14 * (1 - a * a)
+						end, function()
+							S.fx("thud", { pos = P, r = 2.5 })
+							S.say(P + UP * 8, "CHE BEL QUADRO!", GOLD, 0.6)
+						end)
 					end },
-					{ 1.8, function()
+					{ 1.65, function()
+						tilt(-0.35, 0.2)
+						S.show("label", P + UP * 8, { tx = "STORTO...", c = GOLD, size = 0.8 })
+					end },
+					{ 1.95, function()
+						tilt(0.35, 0.2)
+						S.show("label", P + UP * 8, { tx = "...ANCORA STORTO!", c = GOLD, size = 0.8 })
+					end },
+					{ 2.35, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.anim(0.1, function(a)
-							hb.y = 9 - 7.6 * a
-						end)
-						S.anim(0.12, function(a)
-							hb.tilt = -0.42 * S.ease.out(a)
-						end)
-						S.show("label", E + UP * 5, { tx = "TOC!", c = cY, size = 1 })
-						S.show("label", P + UP * 8, { tx = "CATAPULTA!", c = WOOD, size = 1.2 })
-						S.hit(u, P, 3, 10 * k, { knock = 6, up = 26, stun = 0.5, fx = item.fx, bag = rec })
-						S.fx("thud", { pos = E, r = 2.5 })
+						tilt(0, 0.06)
+						S.show("label", P + UP * 9, { tx = "DRITTO! TAC!", c = cY, size = 1.3 })
+						S.shake(P, 0.4)
+						S.hit(u, P, 3.2, 11 * k, { knock = 20, up = 6, stun = 0.4, fx = item.fx, bag = rec })
 					end },
-					{ 2.4, function()
-						S.anim(0.4, function(a)
-							hb.tilt = -0.42 * (1 - S.ease.bounce(a))
-							hb.y = 1.4 + 6 * a
-						end)
-						S.say(scan, "BIP BIP... TUTTO A POSTO!", GREEN, 0.7)
+					{ 2.7, function()
+						S.say(scan, "BIP BIP... PERFETTO!", GREEN, 0.6)
 					end },
 					{ 3.1, function()
-						S.fade(board, 0.3)
-						S.fade(pivot, 0.3)
-						S.fade(head, 0.3)
-						S.fade(stick, 0.3)
+						for i = 1, 4 do
+							S.fade(bars[i], 0.3)
+						end
+						S.fade(xs[1], 0.3)
+						S.fade(xs[2], 0.3)
 						S.fade(scan, 0.3)
 						S.fade(screen, 0.3)
 					end },

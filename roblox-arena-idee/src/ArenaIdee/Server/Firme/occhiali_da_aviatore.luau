@@ -1,17 +1,17 @@
 -- OCCHIALI DA AVIATORE (stella Q, move): occhialoni giu' e plani nel vento, come sempre. In piu' gli
--- occhialoni giganti si staccano e volano da soli sbattendo la cinghia di cuoio come due ali, "VROOOM!":
--- arrivati al nemico gli disegnano attorno un GIRO DELLA MORTE di fumo bianco, sbuffo dopo sbuffo (il cerchio
--- e' l'avviso). Quando il cerchio di fumo si chiude, "LOOP!", si stringe come un lazo e lo fa girare in aria
--- come una trottola: "GIRAVOLTA!". Gli occhialoni fanno un luccichio di saluto e tornano da te.
+-- occhialoni giganti si staccano e volano da soli sbattendo la cinghia di cuoio come due ali, "VROOOM!".
+-- "PISTA LIBERA?": per terra si accendono una dopo l'altra le LUCI DI ATTERRAGGIO, da te fino al nemico.
+-- Gli occhialoni scendono e fanno il "tocca e riparti": un primo saltello sulla pista, "TUMP!", poi il
+-- secondo proprio sul nemico (cerchio = avviso) e infine si fermano in fondo: "ATTERRATO!". Saluto e ritorno.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local LEATHER = Color3.fromRGB(140, 90, 50)
 	local GOLD = Color3.fromRGB(230, 185, 70)
 	local GLASS = Color3.fromRGB(170, 220, 255)
-	local SMOKE = Color3.fromRGB(245, 245, 245)
-	local PUFFS = 12
+	local LIGHT = Color3.fromRGB(255, 240, 150)
+	local NL = 5
 
-	local function loop(ps, item)
+	local function land(ps, item)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
@@ -24,16 +24,17 @@ return function(G, S)
 		local bag = { item = item }
 		local cL = item.colors[1] or LEATHER
 		local cG = item.colors[2] or GOLD
-		local c = G.fxColor(item.fx, SMOKE)
+		local c = G.fxColor(item.fx, LIGHT)
 		local P = S.ground(G.pos(e))
-		local d = G.flatDir(G.pos(u), P)
+		local A = S.ground(G.pos(u))
+		local d = G.flatDir(A, P)
 		if d.Magnitude < 0.1 then
 			d = Vector3.new(0, 0, 1)
 		end
 		local side = Vector3.new(-d.Z, 0, d.X)
-		local L = 3.4
-		local R = 4.6
-		local C = P + UP * (R + 0.6)
+		local T1 = A:Lerp(P, 0.5)
+		local END = P + d * 5
+		local L = 3.3
 		local rims, lenses = {}, {}
 		for i = 1, 2 do
 			rims[i] = S.part({ shape = "Cylinder", size = Vector3.new(0.5, 2, 2), color = cG, mat = "Metal", life = L })
@@ -41,14 +42,22 @@ return function(G, S)
 		end
 		local wingL = S.part({ size = Vector3.new(2.6, 0.15, 0.7), color = cL, mat = "Fabric", life = L })
 		local wingR = S.part({ size = Vector3.new(2.6, 0.15, 0.7), color = cL, mat = "Fabric", life = L })
-		-- pos e fwd: dove sono gli occhialoni e dove guardano
-		local st = { pos = G.pos(u) + UP * 4, fwd = d }
+		-- luci della pista, a coppie ai due lati
+		local lights = {}
+		for i = 1, NL do
+			local at = A:Lerp(END, (i - 0.5) / NL) + UP * 0.15
+			lights[i] = {
+				S.part({ size = Vector3.new(0.6, 0.3, 0.6), color = Color3.fromRGB(80, 80, 80), life = 2.2, cf = CFrame.new(at + side * 2.2) }),
+				S.part({ size = Vector3.new(0.6, 0.3, 0.6), color = Color3.fromRGB(80, 80, 80), life = 2.2, cf = CFrame.new(at - side * 2.2) }),
+			}
+		end
+		local st = { pos = G.pos(u) + UP * 4, fwd = d, flap = 1 }
 		S.loop(function(dt, t)
 			if not wingL.Parent then
 				return false
 			end
 			local cf = CFrame.lookAt(st.pos, st.pos + st.fwd)
-			local flap = math.sin(t * 18) * 0.7
+			local flap = math.sin(t * 18) * 0.7 * st.flap
 			for i = 1, 2 do
 				local x = (i == 1) and -0.75 or 0.75
 				rims[i].CFrame = cf * CFrame.new(x, 0, 0) * CFrame.Angles(0, math.pi / 2, 0)
@@ -58,67 +67,72 @@ return function(G, S)
 			wingR.CFrame = cf * CFrame.new(1.7, 0, 0.2) * CFrame.Angles(0, 0, -flap) * CFrame.new(1.2, 0, 0)
 			return u.alive
 		end, L)
-		S.say(st.pos + UP * 2, "VROOOM!", cG, 0.6)
-		-- punto del giro: th = 0 in basso, poi avanti, in alto e indietro
-		local function at(th)
-			return C + d * math.sin(th) * R - UP * math.cos(th) * R
+		S.say(st.pos + UP * 2, "VROOOM!", cG, 0.5)
+		for i = 1, NL do
+			G.after(0.08 * i, function()
+				for j = 1, 2 do
+					local p = lights[i][j]
+					if p.Parent then
+						p.Color = c
+						p.Material = Enum.Material.Neon
+					end
+				end
+			end, "occhiali luci")
 		end
+		S.warn(P, 3.5, 1.4, c)
+		S.warn(T1, 3, 0.9, c)
+		S.say(A + d * 3 + UP * 6, "PISTA LIBERA?", c, 0.6)
+		-- salita di avvicinamento alle tue spalle
 		local start = st.pos
-		S.anim(0.55, function(a)
-			st.pos = start:Lerp(at(0), S.ease.inOut(a))
+		local approach = A - d * 2 + UP * 6
+		S.anim(0.45, function(a)
+			st.pos = start:Lerp(approach, S.ease.inOut(a))
 		end)
-		local puffs = {}
+		local function hop(from, to, time, high, done)
+			S.anim(time, function(a)
+				st.pos = from:Lerp(to, a) + UP * high * 4 * a * (1 - a)
+			end, done)
+		end
 		S.seq({
-			{ 0.55, function()
-				S.warn(P, 4, 1.35, c)
-				local made = 0
-				S.anim(1.1, function(a)
-					local th = a * 2 * math.pi
-					st.pos = at(th)
-					st.fwd = (at(th + 0.1) - at(th)).Unit
-					local want = math.floor(a * PUFFS)
-					while made < want do
-						made = made + 1
-						puffs[made] = S.part({ shape = "Ball", size = Vector3.new(1.8, 1.8, 1.8), color = SMOKE, transp = 0.2, cf = CFrame.new(at(made * 2 * math.pi / PUFFS)), life = 2.2 })
+			{ 0.45, function()
+				hop(approach, T1 + UP * 0.9, 0.5, 0, function()
+					if not u.alive then
+						return
 					end
+					S.show("label", T1 + UP * 4, { tx = "TUMP!", c = cG, size = 0.8 })
+					S.show("smoke", T1 + UP * 0.5, { c = Color3.new(1, 1, 1), n = 4 })
+					S.hit(u, T1, 3, 3 * k, { knock = 6, fx = item.fx, bag = bag })
 				end)
 			end },
-			{ 1.65, function()
-				S.show("label", C + UP * (R + 2), { tx = "LOOP!", c = cG, size = 1.1 })
-				st.fwd = -d
-				local p0 = st.pos
-				S.anim(0.4, function(a)
-					st.pos = p0 + UP * 4 * a - d * 3 * a
-					for i = 1, #puffs do
-						local q = puffs[i]
-						if q.Parent then
-							local home = at(i * 2 * math.pi / PUFFS)
-							q.CFrame = CFrame.new(home:Lerp(C - UP * R * 0.5, a * a))
-						end
+			{ 0.95, function()
+				hop(T1 + UP * 0.9, P + UP * 0.9, 0.45, 3, function()
+					if not u.alive then
+						return
 					end
+					S.show("label", P + UP * 5, { tx = "TUMP!", c = cG, size = 1.1 })
+					S.show("smoke", P + UP * 0.5, { c = Color3.new(1, 1, 1), n = 6 })
+					S.shake(P, 0.4)
+					S.hit(u, P, 3.5, 8 * k, { knock = 12, up = 14, fx = item.fx, bag = bag })
 				end)
 			end },
-			{ 1.9, function()
-				if not u.alive then
-					return
-				end
-				S.show("label", P + UP * 8, { tx = "GIRAVOLTA!", c = cL, size = 1.2 })
-				S.show("ring", P + UP * 1, { c = SMOKE, r = 4 })
-				S.hit(u, P, 4, 9 * k, { knock = 6, up = 26, stun = 0.7, fx = item.fx, bag = bag })
-				S.status(e, "confuse", 1.2)
-				for i = 1, #puffs do
-					S.fade(puffs[i], 0.4)
-				end
+			{ 1.4, function()
+				st.flap = 0.2
+				S.anim(0.45, function(a)
+					st.pos = (P + UP * 0.9):Lerp(END + UP * 0.9, S.ease.out(a))
+				end, function()
+					S.show("label", END + UP * 4, { tx = "ATTERRATO!", c = cL, size = 1.2 })
+				end)
 			end },
-			{ 2.3, function()
+			{ 2.2, function()
+				st.flap = 1
 				S.show("sparkle", st.pos, { c = cG, n = 6 })
 				local p0 = st.pos
 				S.anim(0.7, function(a)
 					local home = u.alive and (G.pos(u) + UP * 3) or p0
-					st.pos = p0:Lerp(home, S.ease.inOut(a))
-					local dv = home - p0
+					st.pos = p0:Lerp(home, S.ease.inOut(a)) + UP * 4 * math.sin(a * math.pi)
+					local dv = Vector3.new(home.X - p0.X, 0, home.Z - p0.Z)
 					if dv.Magnitude > 0.1 then
-						st.fwd = Vector3.new(dv.X, 0, dv.Z).Magnitude > 0.1 and Vector3.new(dv.X, 0, dv.Z).Unit or st.fwd
+						st.fwd = dv.Unit
 					end
 				end, function()
 					for i = 1, 2 do
@@ -139,7 +153,7 @@ return function(G, S)
 				return
 			end
 			G.after(0.15, function()
-				loop(ps, item)
+				land(ps, item)
 			end, "occhiali_da_aviatore")
 		end,
 	}

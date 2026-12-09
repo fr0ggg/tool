@@ -1,8 +1,8 @@
 -- BENTO (stella S, buff): il pranzo al sacco che cura te e gli alleati vicini resta. In piu' sotto il nemico
--- si apre una SCATOLA DEL PRANZO gigante tutta srotolata a croce, con una pallina di riso, una frittatina,
--- un broccolo e un pomodorino sulle quattro ante: "PRANZO PRONTO!". Le ante si richiudono di scatto
--- attorno a lui (il cerchio e' l'avviso), il coperchio cade sopra, "IMPACCHETTATO!", e la scatola trema.
--- Poi "BUON APPETITO!": il coperchio salta via, le ante si spalancano e lui schizza in aria col pranzo.
+-- si apre un VASSOIO DEL PRANZO gigante a nove scomparti, con riso, frittatina, broccoli e pomodorini:
+-- "PRANZO IN ORDINE!". Ma gli scomparti si mettono a scorrere come le tessere di un gioco del quindici,
+-- "CLAC! CLAC!": a ogni mossa la fila dove sta lui scivola e se lo porta dietro (il cerchio avvisa). All'ultima
+-- mossa la fila parte di scatto e lo sbalza fuori dal vassoio: "SERVITO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local RED = Color3.fromRGB(200, 40, 40)
@@ -13,7 +13,7 @@ return function(G, S)
 		{ Color3.fromRGB(70, 160, 60), "Ball" },
 		{ Color3.fromRGB(230, 60, 50), "Ball" },
 	}
-	local SZ = 6
+	local TS = 3
 
 	local function go(ps, item)
 		local u = ps.unit
@@ -35,101 +35,126 @@ return function(G, S)
 			d = Vector3.new(0, 0, -1)
 		end
 		local side = Vector3.new(-d.Z, 0, d.X)
-		local N = { d, side, -d, -side }
-		local L = 3.1
-		local bottom = S.part({ size = Vector3.new(SZ, 0.4, SZ), color = cB, life = L, cf = CFrame.fromMatrix(P + UP * 0.2, side, UP) })
-		local lid = S.part({ size = Vector3.new(SZ + 0.4, 0.5, SZ + 0.4), color = cR, life = L, transp = 1 })
-		local flaps, food = {}, {}
-		for i = 1, 4 do
-			flaps[i] = S.part({ size = Vector3.new(SZ, 0.4, SZ), color = (i % 2 == 0) and cR or cB, life = L })
-			food[i] = S.part({ shape = FOOD[i][2], size = Vector3.new(1.4, 1.4, 1.4), color = FOOD[i][1], life = L })
+		local L = 3
+		local tiles = {}
+		local n = 0
+		for gx = -1, 1 do
+			for gz = -1, 1 do
+				n = n + 1
+				local t = { gx = gx, gz = gz }
+				t.p = S.part({ size = Vector3.new(TS - 0.25, 0.4, TS - 0.25), color = (n % 2 == 0) and cR or cB, life = L })
+				if not (gx == 0 and gz == 0) then
+					local fd = FOOD[(n % 4) + 1]
+					t.f = S.part({ shape = fd[2], size = Vector3.new(1.2, 1, 1.2), color = fd[1], life = L })
+				end
+				tiles[#tiles + 1] = t
+			end
 		end
-		-- ang = apertura delle ante (0 a terra, 1 dritte), grow = crescita, fy = cibo in volo (nil = sull'anta)
-		local st = { ang = 0, grow = 0, fy = {}, lid = nil }
+		local rim = S.part({ size = Vector3.new(TS * 3 + 1, 0.3, TS * 3 + 1), color = cB, life = L })
+		local st = { grow = 0 }
+		local function where(gx, gz)
+			return P + side * (gx * TS) + d * (gz * TS)
+		end
 		S.loop(function(dt, t)
-			if not bottom.Parent then
+			if not rim.Parent then
 				return false
 			end
-			local s = SZ * st.grow
-			for i = 1, 4 do
-				local n = N[i]
-				local th = st.ang * math.pi / 2
-				local hinge = P + n * (s / 2) + UP * 0.2
-				local pos = hinge + n * math.cos(th) * (s / 2) + UP * math.sin(th) * (s / 2)
-				local nrm = UP * math.cos(th) - n * math.sin(th)
-				flaps[i].Size = Vector3.new(math.max(0.1, s), 0.4, math.max(0.1, s))
-				flaps[i].CFrame = CFrame.fromMatrix(pos, n:Cross(UP), nrm)
-				if not st.free then
-					food[i].CFrame = CFrame.new(st.fy[i] or (pos + nrm * 0.9)) * CFrame.Angles(t * 2, t * 3, 0)
+			local g = st.grow
+			rim.CFrame = CFrame.fromMatrix(P + UP * 0.1, side, UP)
+			rim.Size = Vector3.new((TS * 3 + 1) * g + 0.1, 0.3, (TS * 3 + 1) * g + 0.1)
+			for i = 1, #tiles do
+				local tl = tiles[i]
+				local q = P:Lerp(where(tl.gx, tl.gz), g) + UP * 0.35
+				tl.p.CFrame = CFrame.fromMatrix(q, side, UP)
+				if tl.f then
+					tl.f.CFrame = CFrame.new(q + UP * 0.7) * CFrame.Angles(0, t * 2 + i, 0)
 				end
-			end
-			if st.lid then
-				lid.CFrame = CFrame.fromMatrix(st.lid, side, UP)
 			end
 			return u.alive
 		end, L)
 		S.anim(0.3, function(a)
 			st.grow = S.ease.back(a)
 		end)
-		S.say(P + UP * 5, "PRANZO PRONTO!", cR, 0.7)
-		S.warn(P, 3.6, 1.05, c)
+		S.say(P + UP * 5, "PRANZO IN ORDINE!", cR, 0.7)
+		-- una mossa: la fila (o colonna) dove sta Q scorre di una casella
+		local function slide(Q, alongSide, sg, dmg, big)
+			local rel = Q - P
+			local gx = math.clamp(math.floor(rel:Dot(side) / TS + 0.5), -1, 1)
+			local gz = math.clamp(math.floor(rel:Dot(d) / TS + 0.5), -1, 1)
+			local moving = {}
+			for i = 1, #tiles do
+				local tl = tiles[i]
+				if (alongSide and tl.gz == gz) or (not alongSide and tl.gx == gx) then
+					moving[#moving + 1] = { tl, alongSide and tl.gx or tl.gz }
+				end
+			end
+			S.anim(big and 0.12 or 0.2, function(a)
+				for j = 1, #moving do
+					local tl, g0 = moving[j][1], moving[j][2]
+					local g = g0 + sg * a * (big and 2 or 1)
+					if alongSide then
+						tl.gx = g
+					else
+						tl.gz = g
+					end
+				end
+			end, function()
+				-- le tessere uscite dal vassoio rientrano dall'altra parte
+				for j = 1, #moving do
+					local tl = moving[j][1]
+					local function wrap(v)
+						v = math.floor(v + 0.5)
+						while v > 1 do
+							v = v - 3
+						end
+						while v < -1 do
+							v = v + 3
+						end
+						return v
+					end
+					tl.gx = wrap(tl.gx)
+					tl.gz = wrap(tl.gz)
+				end
+			end)
+			if not u.alive then
+				return
+			end
+			local push = (alongSide and side or d) * sg
+			S.show("label", Q + UP * 5, { tx = big and "SERVITO!" or "CLAC!", c = cR, size = big and 1.4 or 1 })
+			S.hit(u, Q - push * 1.2, 3, dmg * k, { knock = big and 30 or 12, up = big and 14 or 2, stun = big and 0.5 or 0.3, fx = item.fx, bag = bag })
+		end
+		local lock = {}
+		local function aim(i, t)
+			lock[i] = S.ground(e.alive and G.pos(e) or P)
+			S.warn(lock[i], 3, t, c)
+		end
+		aim(1, 0.6)
 		S.seq({
-			{ 1.0, function()
-				S.anim(0.25, function(a)
-					st.ang = a * a
-				end)
-				for i = 1, 4 do
-					local from = food[i].Position
-					S.anim(0.4, function(a)
-						st.fy[i] = from:Lerp(P + UP * (SZ + 1.5) + N[i] * 1.2, a) + UP * (3 * math.sin(a * math.pi))
-					end)
-				end
+			{ 0.6, function()
+				slide(lock[1], true, -1, 3)
 			end },
-			{ 1.25, function()
-				if not u.alive then
-					return
-				end
-				S.show("label", P + UP * 8, { tx = "IMPACCHETTATO!", c = cR, size = 1.2 })
-				S.hit(u, P, 3.6, 8 * k, { knock = 0, stun = 0.9, fx = item.fx, bag = bag })
-				lid.Transparency = 0
-				S.anim(0.2, function(a)
-					st.lid = P + UP * (SZ + 6 - 6 * a * a)
-				end, function()
-					S.shake(P, 0.4)
-				end)
+			{ 0.75, function()
+				aim(2, 0.55)
 			end },
-			{ 1.5, function()
-				S.warn(P, 3.6, 0.6, c)
-				S.anim(0.6, function(a)
-					st.lid = P + UP * (SZ + 0.2 + math.abs(math.sin(a * math.pi * 6)) * 0.4)
-				end)
+			{ 1.3, function()
+				slide(lock[2], false, 1, 3)
 			end },
-			{ 2.1, function()
-				if not u.alive then
-					return
-				end
-				S.show("label", P + UP * 8, { tx = "BUON APPETITO!", c = Color3.fromRGB(255, 220, 90), size = 1.2 })
-				S.show("confetti", P + UP * 4, { c = cR, n = 12 })
-				S.hit(u, P, 3.6, 5 * k, { knock = 8, up = 30, fx = item.fx, bag = bag })
-				local from = st.lid
-				S.anim(0.5, function(a)
-					st.lid = from + UP * 10 * S.ease.out(a) + d * 3 * a
-				end)
-				S.anim(0.15, function(a)
-					st.ang = 1 - a
-				end)
-				st.free = true
-				for i = 1, 4 do
-					S.fly(food[i], food[i].Position, S.ground(P + N[i] * 7) + UP * 0.7, 0.5, 4)
-				end
+			{ 1.45, function()
+				aim(3, 0.6)
+				S.say(P + UP * 6, "ULTIMA MOSSA...", cR, 0.5)
 			end },
-			{ 2.65, function()
-				for i = 1, 4 do
-					S.fade(flaps[i], 0.35)
-					S.fade(food[i], 0.35)
+			{ 2.05, function()
+				slide(lock[3], true, 1, 8, true)
+				S.show("confetti", lock[3] + UP * 3, { c = cR, c2 = Color3.fromRGB(250, 215, 80), n = 12 })
+			end },
+			{ 2.55, function()
+				for i = 1, #tiles do
+					S.fade(tiles[i].p, 0.35)
+					if tiles[i].f then
+						S.fade(tiles[i].f, 0.35)
+					end
 				end
-				S.fade(bottom, 0.35)
-				S.fade(lid, 0.35)
+				S.fade(rim, 0.35)
 			end },
 		})
 	end

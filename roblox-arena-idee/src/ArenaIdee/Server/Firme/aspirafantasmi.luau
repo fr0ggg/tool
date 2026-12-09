@@ -1,19 +1,14 @@
 -- ASPIRAFANTASMI (stella I, force): il risucchio a cono resta. Al primo colpo e poi ogni tre, dal nemico
--- salta fuori il suo fantasmino della paura ("UUUH!") e l'aspiratore lo tira via lungo il tubo, insieme a
--- lui: "GLOMP!", la boccia di vetro sulla tua schiena si gonfia e si illumina. Troppo pieno! Sul prato
--- compare la striscia verde, la boccia tossisce "BLEAH!" e risputa un fantasmone che travolge chi trova.
+-- salta fuori il suo fantasmino della paura ("UUUH!") e l'aspiratore lo tira dentro la boccia di vetro
+-- che hai sulla schiena. La boccia si accende come una LANTERNA MAGICA, "CLIC!": un fascio di luce verde
+-- disegna per terra davanti al nemico l'ombra di un fantasmone (il cerchio e' l'avviso). L'ombra si alza
+-- in piedi tutta d'un colpo e gli salta addosso: "BU!", e lui scappa via spaventato e confuso.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local GREEN = Color3.fromRGB(120, 255, 140)
 	local GHOST = Color3.fromRGB(245, 250, 255)
 	local EYE = Color3.fromRGB(20, 20, 30)
-
-	local function ghostAt(g, cf, s)
-		g[1].Size = Vector3.new(1.6, 1.8, 1.6) * s
-		g[1].CFrame = cf
-		g[2].CFrame = cf * CFrame.new(-0.3 * s, 0.25 * s, -0.75 * s)
-		g[3].CFrame = cf * CFrame.new(0.3 * s, 0.25 * s, -0.75 * s)
-	end
+	local SHADOW = Color3.fromRGB(25, 45, 35)
 
 	local function catch(ps, item, w)
 		local u = ps.unit
@@ -27,101 +22,120 @@ return function(G, S)
 		local k = S.mul(item)
 		local c = G.fxColor(item.fx, item.colors[2] or GREEN)
 		local P = S.ground(G.pos(e))
-		local st = { s = 1, tank = 1.3 }
-		local tank = S.part({ shape = "Ball", size = Vector3.new(1.3, 1.3, 1.3), color = c, mat = "Glass", transp = 0.4, life = 2.8 })
-		local g = {
-			S.part({ shape = "Ball", size = Vector3.new(1.6, 1.8, 1.6), color = GHOST, neon = true, transp = 0.2, life = 2.8 }),
-			S.part({ shape = "Ball", size = Vector3.new(0.3, 0.4, 0.3), color = EYE, life = 2.8 }),
-			S.part({ shape = "Ball", size = Vector3.new(0.3, 0.4, 0.3), color = EYE, life = 2.8 }),
+		local L = 2.8
+		local st = { tank = 1.3 }
+		local tank = S.part({ shape = "Ball", size = Vector3.new(1.3, 1.3, 1.3), color = c, mat = "Glass", transp = 0.4, life = L })
+		local ghost = S.part({ shape = "Ball", size = Vector3.new(1.6, 1.8, 1.6), color = GHOST, neon = true, transp = 0.2, life = L })
+		local beam = S.part({ size = Vector3.new(0.6, 0.6, 1), color = c, neon = true, transp = 1, life = L })
+		local shade = S.part({ shape = "Ball", size = Vector3.new(5, 0.2, 6), color = SHADOW, transp = 1, life = L })
+		local eyes = {
+			S.part({ shape = "Ball", size = Vector3.new(0.9, 0.3, 1.2), color = c, neon = true, transp = 1, life = L }),
+			S.part({ shape = "Ball", size = Vector3.new(0.9, 0.3, 1.2), color = c, neon = true, transp = 1, life = L }),
 		}
+		local function back()
+			return u.root.Position - u.root.CFrame.LookVector * (0.8 + st.tank / 2) + UP * 1
+		end
 		local function nozzle()
 			return u.root.Position + u.root.CFrame.LookVector * 2.2 + UP * 0.6
 		end
-		ghostAt(g, CFrame.lookAt(P + UP * 3, G.pos(u) + UP * 3), 1)
+		ghost.CFrame = CFrame.new(P + UP * 3)
 		S.loop(function()
 			if not (tank.Parent and u.alive and u.root) then
 				return false
 			end
 			tank.Size = Vector3.new(st.tank, st.tank, st.tank)
-			tank.CFrame = CFrame.new(u.root.Position - u.root.CFrame.LookVector * (0.8 + st.tank / 2) + UP * 1)
+			tank.CFrame = CFrame.new(back())
 			return true
-		end, 2.8)
-		S.say(P + UP * 6, "UUUH!", GHOST, 0.7)
+		end, L)
+		S.say(P + UP * 6, "UUUH!", GHOST, 0.6)
 		S.warn(P, 3, 0.6, c)
-		-- risucchio del fantasmino (e un po' del nemico)
-		G.after(0.6, function()
-			if not u.alive then
-				return
-			end
-			local n, list = S.hit(u, P, 3.2, 3 * k, { knock = 0, fx = item.fx, bag = w })
-			for j = 1, #list do
-				local t = list[j].u
-				if t.alive then
-					G.knock(t, G.flatDir(G.pos(t), G.pos(u)) * 22)
+		S.seq({
+			{ 0.6, function()
+				if not (u.alive and u.root) then
+					return
 				end
-			end
-			local from = P + UP * 3
-			S.anim(0.45, function(a)
-				if u.alive and u.root and g[1].Parent then
-					local p = from:Lerp(nozzle(), a * a) + UP * math.sin(a * 12) * 0.6
-					ghostAt(g, CFrame.lookAt(p, nozzle() + u.root.CFrame.LookVector), 1 - a * 0.7)
-				end
-			end, function()
-				for i = 1, 3 do
-					g[i].Transparency = 1
-				end
-				S.show("label", nozzle() + UP * 2, { tx = "GLOMP!", c = c, size = 0.8 })
-				S.anim(0.3, function(a)
-					st.tank = 1.3 + 1.1 * S.ease.back(a)
+				S.hit(u, P, 3, 3 * k, { knock = 0, fx = item.fx, bag = w })
+				local from = P + UP * 3
+				S.anim(0.4, function(a)
+					if u.alive and u.root and ghost.Parent then
+						local p = from:Lerp(nozzle(), a * a) + UP * math.sin(a * 12) * 0.6
+						ghost.Size = Vector3.new(1.6, 1.8, 1.6) * (1 - a * 0.7)
+						ghost.CFrame = CFrame.new(p)
+					end
+				end, function()
+					ghost.Transparency = 1
+					S.anim(0.25, function(a)
+						st.tank = 1.3 + 0.8 * S.ease.back(a)
+					end)
 				end)
+			end },
+			{ 1.05, function()
+				if not (u.alive and u.root) then
+					return
+				end
+				-- la lanterna magica: il fascio e l'ombra del fantasmone per terra
+				local en = S.enemy(u, 40)
+				local Q = S.ground(en and G.pos(en) or P)
+				local d = G.flatDir(G.pos(u), Q)
+				if d.Magnitude < 0.1 then
+					d = S.dir(u, ps.aim)
+				end
+				st.Q = Q
+				st.d = d
 				tank.Material = Enum.Material.Neon
-			end)
-		end, "aspirafantasmi")
-		-- troppo pieno: striscia d'avviso, poi BLEAH!
-		local A, B
-		G.after(1.35, function()
-			if not (u.alive and u.root) then
-				return
-			end
-			S.say(tank, "TROPPO PIENO!", c, 0.6)
-			local d = S.dir(u, ps.aim)
-			local en = S.enemy(u, 40)
-			if en then
-				d = G.flatDir(G.pos(u), G.pos(en))
-			end
-			A = S.ground(G.pos(u)) + d * 2
-			B = A + d * 24
-			S.part({ size = Vector3.new(5, 0.1, 24), cf = S.face((A + B) / 2 + UP * 0.08, d), color = c, neon = true, transp = 0.6, life = 0.7 })
-			S.warn(B - d * 10, 3, 0.55, c)
-		end, "aspirafantasmi")
-		G.after(1.9, function()
-			if not (u.alive and A) then
-				return
-			end
-			st.tank = 1.3
-			tank.Material = Enum.Material.Glass
-			S.show("label", A + UP * 4, { tx = "BLEAH!", c = c, size = 1.1 })
-			for i = 1, 3 do
-				g[i].Transparency = (i == 1) and 0.15 or 0
-			end
-			local seen = {}
-			local last = A + UP * 2.5
-			S.anim(0.4, function(a)
-				local p = A:Lerp(B, a) + UP * 2.5
-				ghostAt(g, CFrame.lookAt(p, p + (B - A).Unit), 2.2)
-				local hit = S.sweep(u, last, p, 2.6, 7 * k, { knock = 30, up = 10, fx = item.fx, bag = w }, seen)
-				for j = 1, #hit do
-					S.status(hit[j], "confuse", 1, 1, u)
-					S.show("label", G.pos(hit[j]) + UP * 4, { tx = "BUUU!", c = GHOST, size = 0.9 })
+				S.show("label", back() + UP * 2, { tx = "CLIC!", c = c, size = 0.8 })
+				local from = back()
+				local to = Q + UP * 0.1
+				beam.Size = Vector3.new(0.6, 0.6, (to - from).Magnitude)
+				beam.CFrame = CFrame.lookAt((from + to) / 2, to)
+				beam.Transparency = 0.6
+				shade.Transparency = 0.25
+				eyes[1].Transparency = 0
+				eyes[2].Transparency = 0
+				S.anim(0.35, function(a)
+					local s = 0.3 + 0.7 * S.ease.back(a)
+					local cf = S.face(Q + UP * 0.12, d)
+					shade.Size = Vector3.new(5, 0.2, 6) * s
+					shade.CFrame = cf
+					eyes[1].CFrame = cf * CFrame.new(-0.9 * s, 0.1, -1.2 * s)
+					eyes[2].CFrame = cf * CFrame.new(0.9 * s, 0.1, -1.2 * s)
+				end)
+				S.warn(Q, 4, 0.75, c)
+			end },
+			{ 1.8, function()
+				local Q = st.Q
+				if not (Q and u.alive) then
+					return
 				end
-				last = p
-			end, function()
-				for i = 1, 3 do
-					S.fade(g[i], 0.3)
-				end
+				S.fade(beam, 0.2)
+				local d = st.d
+				-- l'ombra si alza in piedi e balza in avanti
+				S.anim(0.25, function(a)
+					local cf = S.face(Q + UP * 3 * a + d * a, d) * CFrame.Angles(math.pi / 2 * a, 0, 0)
+					shade.CFrame = cf
+					eyes[1].CFrame = cf * CFrame.new(-0.9, 0.3, -1.2)
+					eyes[2].CFrame = cf * CFrame.new(0.9, 0.3, -1.2)
+				end, function()
+					if not u.alive then
+						return
+					end
+					S.show("label", Q + UP * 7, { tx = "BU!", c = GHOST, size = 1.5 })
+					local _, list = S.hit(u, Q, 4, 8 * k, { knock = 26, up = 8, fx = item.fx, bag = w })
+					for j = 1, #(list or {}) do
+						S.status(list[j].u, "confuse", 1, 1, u)
+					end
+					st.tank = 1.3
+					tank.Material = Enum.Material.Glass
+					S.fade(shade, 0.4)
+					S.fade(eyes[1], 0.4)
+					S.fade(eyes[2], 0.4)
+				end)
+			end },
+			{ 2.5, function()
 				S.fade(tank, 0.3)
-			end)
-		end, "aspirafantasmi")
+				S.remove(ghost)
+			end },
+		})
 	end
 
 	return {

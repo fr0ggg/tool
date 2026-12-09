@@ -1,7 +1,7 @@
 -- LUMACA (stella D, trappola): la lumaca striscia verso il nemico con calma ("CHE FRETTA C'E'?") e
--- lascia dietro di se' una scia di bava luccicante: chi ci mette i piedi pattina fuori controllo
--- ("WHEEE!"), confuso. Poi la lumaca si chiude nel guscio ("TOC TOC... CHIUSO!") e rimbalza come un
--- sasso piatto sull'acqua: tre rimbalzi verso il nemico, ognuno col suo cerchio d'avviso.
+-- lascia una scia di bava luccicante dove si pattina ("WHEEE!"). Poi tira un filo di bava e gli scrive
+-- attorno, una lettera alla volta, L... E... N... T... (ogni lettera si accende prima e poi incolla). L'ultima
+-- e' la O: un anello di bava tutto attorno a lui (il cerchio e' l'avviso), che scoppia in bolle: "PLOP!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local SLIME = Color3.fromRGB(190, 255, 220)
@@ -12,8 +12,8 @@ return function(G, S)
 			local u = S.owner(rec)
 			local item = rec.item
 			local k = S.mul(item)
-			rec.life = 9
-			rec.expires = G.now() + 9
+			rec.life = 5
+			rec.expires = G.now() + 5
 			dir = dir or S.dir(u)
 			local c = G.fxColor(item.fx, SLIME)
 			local snail = S.model(item, { height = 1.8 * math.clamp(item.size or 1, 0.8, 1.6) })
@@ -34,7 +34,7 @@ return function(G, S)
 				if t > 0.2 and not (target and target.alive) then
 					target = S.enemy(u, 60)
 				end
-				if t < 3.6 and target then
+				if t < 1.4 and target then
 					local flat = Vector3.new(G.pos(target).X - pos.X, 0, G.pos(target).Z - pos.Z)
 					if flat.Magnitude > 2 then
 						face = flat.Unit
@@ -44,7 +44,7 @@ return function(G, S)
 					S.place(snail, S.face(pos, face) * CFrame.new(0, 0, wob))
 					if (pos - lastDrop).Magnitude > 1.6 and #trail < 12 then
 						lastDrop = pos
-						trail[#trail + 1] = { at = pos, born = t, p = S.part({ shape = "Cylinder", size = Vector3.new(0.12, 2.4, 2.4), cf = CFrame.new(pos + UP * 0.06) * CFrame.Angles(0, 0, math.pi / 2), color = c, mat = "Glass", transp = 0.35, life = 8 }) }
+						trail[#trail + 1] = { at = pos, born = t, p = S.part({ shape = "Cylinder", size = Vector3.new(0.12, 2.4, 2.4), cf = CFrame.new(pos + UP * 0.06) * CFrame.Angles(0, 0, math.pi / 2), color = c, mat = "Glass", transp = 0.35, life = 4.6 }) }
 					end
 				end
 				-- chi pesta la bava (vecchia almeno 0,5 s) pattina via
@@ -65,39 +65,75 @@ return function(G, S)
 						end
 					end
 				end
-				return t < 8
-			end, 8.5)
+				return t < 4.6
+			end, 4.8)
 
-			-- chiusa nel guscio: rimbalzi come un sasso piatto
-			local function skip(n)
-				if not (S.alive(rec) and snail.Parent and u.alive) or n > 3 then
-					if snail.Parent then
-						S.say(snail, "...ZZZ", c, 0.8)
-						S.fade(snail, 1)
-					end
+			-- scrive L E N T O attorno al nemico col filo di bava
+			local LET = { "L", "E", "N", "T" }
+			local function letter(i)
+				if not (S.alive(rec) and snail.Parent and u.alive and target and target.alive) then
 					return
 				end
-				local goal = (target and target.alive) and S.ground(G.pos(target)) or S.ground(pos + face * 8)
-				local R = 3.5 * math.clamp(item.size or 1, 0.8, 1.5)
-				S.warn(goal, R, 0.6, c)
-				local from = pos
-				pos = goal
-				S.fly(snail, from + UP * 0.5, goal + UP * 0.5, 0.6, 5 - n, function()
-					S.fx("pop", { pos = goal, r = R, c = c })
-					S.say(goal + UP * 2, n == 3 and "PLOC!" or "TOC!", c, 0.4)
-					S.hit(u, goal, R, 6 * k, { fx = item.fx, knock = 25, bag = rec })
-					skip(n + 1)
-				end, 2)
+				local an = i * math.pi * 2 / 5
+				local q = S.ground(G.pos(target) + Vector3.new(math.cos(an), 0, math.sin(an)) * 3.2)
+				S.fx("line", { from = pos + UP * 1.2, to = q + UP * 0.3, c = c, w = 0.15 })
+				S.warn(q, 1.9, 0.5, c)
+				G.after(0.5, function()
+					if not (S.alive(rec) and u.alive) then
+						return
+					end
+					S.part({ shape = "Cylinder", size = Vector3.new(0.12, 2.6, 2.6), cf = CFrame.new(q + UP * 0.07) * CFrame.Angles(0, 0, math.pi / 2), color = c, mat = "Glass", transp = 0.3, life = 2.2 })
+					S.show("label", q + UP * 2.5, { tx = LET[i], c = c, size = 0.9 })
+					S.show("sparkle", q + UP, { c = c, n = 4 })
+					S.hit(u, q, 1.9, 2 * k, { knock = 0, slow = 1.2, fx = item.fx, bag = rec })
+				end, "lumaca lettera")
 			end
+			local P
 			S.seq({
-				{ 3.7, function()
+				{ 0.9, function()
 					if snail.Parent then
-						S.say(snail, "TOC TOC... CHIUSO!", c, 0.8)
-						S.spin(snail, 1, 0.5)
+						S.say(snail, "TI SCRIVO UNA COSA...", c, 0.9)
+					end
+					letter(1)
+				end },
+				{ 1.12, function()
+					letter(2)
+				end },
+				{ 1.34, function()
+					letter(3)
+				end },
+				{ 1.56, function()
+					letter(4)
+				end },
+				{ 1.85, function()
+					if not (S.alive(rec) and u.alive) then
+						return
+					end
+					P = (target and target.alive) and S.ground(G.pos(target)) or S.ground(pos + face * 6)
+					S.warn(P, 3.6, 0.7, c)
+					S.fx("line", { from = pos + UP * 1.2, to = P + UP * 0.3, c = c, w = 0.15 })
+					for j = 1, 8 do
+						local an = j * math.pi / 4
+						S.part({ shape = "Ball", size = Vector3.new(1.2, 0.8, 1.2), cf = CFrame.new(P + Vector3.new(math.cos(an), 0.3, math.sin(an)) * 3), color = c, mat = "Glass", transp = 0.25, life = 0.8 })
+					end
+					S.show("label", P + UP * 3, { tx = "O", c = c, size = 1.2 })
+				end },
+				{ 2.6, function()
+					if not (P and S.alive(rec) and u.alive) then
+						return
+					end
+					S.show("label", P + UP * 6, { tx = "PLOP!", c = c, size = 1.4 })
+					S.show("props", P + UP * 2, { c = c, n = 12, mode = "ball", dur = 0.7 })
+					S.fx("pop", { pos = P, r = 3.6, c = c })
+					S.hit(u, P, 3.6, 8 * k, { knock = 14, up = 10, slow = 2, fx = item.fx, bag = rec })
+					if snail.Parent then
+						S.say(snail, "LENTO... MA PRECISO!", c, 1)
 					end
 				end },
-				{ 4.3, function()
-					skip(1)
+				{ 4.2, function()
+					if snail.Parent then
+						S.fade(snail, 0.6)
+					end
 				end },
 			})
 		end,

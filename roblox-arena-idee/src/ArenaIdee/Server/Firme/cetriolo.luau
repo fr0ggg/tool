@@ -1,21 +1,16 @@
--- CETRIOLO (stella F, arma): le fette normali restano. Al primo colpo e poi ogni sei arriva la
--- MASCHERA DI BELLEZZA: due fette giganti girano attorno alla testa del nemico (cerchio verde d'avviso)
--- e gli si piazzano sugli occhi, "RELAAAX...": si addormenta un attimo tra le "zzz". Poi sopra di lui
--- compare un secchio d'acqua gelata (secondo cerchio), si rovescia: "SVEGLIA!", SPLASH, e resta rallentato.
+-- CETRIOLO (stella F, arma): le fette normali restano. Al primo colpo e poi ogni sei, accanto al nemico
+-- spunta dal terreno un CETRIOLO SCHIZZINO selvatico: una pianta rampicante con un cetriolino peloso appeso
+-- che punta dritto su di lui (cerchio verde d'avviso). Il cetriolino si gonfia e trema, "GONFIA...
+-- GONFIA...", poi "POP!": si stacca dal gambo e schizza indietro, sparando un ventaglio di semi
+-- appiccicosi in faccia al nemico: "SCHIZZA!". Resta rallentato tra i semi.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local DARK = Color3.fromRGB(40, 110, 40)
 	local LIGHT = Color3.fromRGB(190, 235, 150)
-	local WATER = Color3.fromRGB(120, 200, 255)
+	local STEM = Color3.fromRGB(80, 140, 50)
+	local SEED = Color3.fromRGB(240, 235, 190)
 
-	local function slice(c1, c2)
-		return {
-			S.part({ shape = "Cylinder", size = Vector3.new(0.2, 1.8, 1.8), color = c1, life = 2.6 }),
-			S.part({ shape = "Cylinder", size = Vector3.new(0.24, 1.45, 1.45), color = c2, life = 2.6 }),
-		}
-	end
-
-	local function spa(ps, item, w)
+	local function squirt(ps, item, w)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
@@ -28,78 +23,80 @@ return function(G, S)
 		local c1 = item.colors[1] or DARK
 		local c2 = item.colors[2] or LIGHT
 		local fxc = G.fxColor(item.fx, c2)
-		local spot = S.ground(G.pos(foe))
-		local dir = G.flatDir(G.pos(u), spot)
-		local side = Vector3.new(-dir.Z, 0, dir.X)
-		local sl = { slice(c1, c2), slice(c1, c2) }
-		local onEyes = false
-		S.warn(spot, 3, 0.7, fxc)
-		S.say(spot + UP * 6, "MASCHERA!", c2, 0.7)
+		local P = S.ground(G.pos(foe))
+		local f = G.flatDir(G.pos(u), P)
+		if f.Magnitude < 0.1 then
+			f = Vector3.new(0, 0, -1)
+		end
+		local side = Vector3.new(-f.Z, 0, f.X)
+		local Q = P + side * 4
+		local aimDir = (P - Q).Unit
+		local L = 2.4
+		local stem = S.part({ size = Vector3.new(0.35, 0.2, 0.35), color = STEM, mat = "Grass", life = L })
+		local leaves = {
+			S.part({ size = Vector3.new(1.6, 0.1, 1.2), color = STEM, mat = "Grass", life = L }),
+			S.part({ size = Vector3.new(1.4, 0.1, 1.1), color = STEM, mat = "Grass", life = L }),
+		}
+		local cuke = S.part({ shape = "Ball", size = Vector3.new(1, 1, 2), color = c1, life = L })
+		local tip = S.part({ shape = "Ball", size = Vector3.new(0.5, 0.5, 0.5), color = c2, life = L })
+		-- grow = pianta che sale, sw = gonfiore, shot = cetriolino partito (spostamento all'indietro)
+		local st = { grow = 0, sw = 0, shot = 0, wob = 0 }
 		S.loop(function(dt, t)
-			if t > 2.4 or not foe.alive then
-				for i = 1, 2 do
-					S.fade(sl[i][1], 0.3)
-					S.fade(sl[i][2], 0.3)
-				end
+			if not stem.Parent then
 				return false
 			end
-			local head = G.pos(foe) + UP * 1.6
-			for i = 1, 2 do
-				local cf
-				if onEyes then
-					-- sugli occhi, girate verso chi ha sparato
-					cf = CFrame.lookAt(head - dir * 0.9 + side * (i == 1 and 0.5 or -0.5), head - dir * 2) * CFrame.Angles(0, math.pi / 2, 0)
-				else
-					local ang = t * 9 + i * math.pi
-					local p = head + Vector3.new(math.cos(ang), 0, math.sin(ang)) * 2.2
-					cf = CFrame.new(p) * CFrame.Angles(0, ang, 0)
-				end
-				sl[i][1].CFrame = cf
-				sl[i][2].CFrame = cf
-			end
-			return true
-		end, 3)
+			local h = 3.2 * st.grow
+			stem.Size = Vector3.new(0.35, math.max(0.2, h), 0.35)
+			stem.CFrame = CFrame.new(Q + UP * (h / 2))
+			leaves[1].CFrame = CFrame.new(Q + UP * (h * 0.5) + side * 0.6) * CFrame.Angles(0, 0.5, 0.4)
+			leaves[2].CFrame = CFrame.new(Q + UP * (h * 0.75) - side * 0.6) * CFrame.Angles(0, -0.4, -0.4)
+			local s = 1 + 0.7 * st.sw
+			local jig = Vector3.new(math.sin(t * 45), 0, math.cos(t * 41)) * 0.12 * st.wob
+			local cp = Q + UP * math.max(0.6, h - 0.6) + aimDir * (0.8 - st.shot * 6) + UP * (st.shot * 3) + jig
+			cuke.Size = Vector3.new(s, s, 2 * s * st.grow + 0.1)
+			cuke.CFrame = CFrame.lookAt(cp, cp + aimDir) * CFrame.Angles(st.shot * 6, 0, 0)
+			tip.CFrame = CFrame.lookAt(cp, cp + aimDir) * CFrame.new(0, 0, -s * st.grow)
+			return t < L
+		end, L)
+		S.anim(0.3, function(a)
+			st.grow = S.ease.back(a)
+		end)
+		S.warn(P, 3.2, 0.95, fxc)
+		S.say(Q + UP * 5, "CETRIOLO SCHIZZINO!", c2, 0.7)
 		S.seq({
-			{ 0.7, function()
-				if not (foe.alive and u.alive) then
-					return
-				end
-				local q = G.pos(foe)
-				if Vector3.new(q.X - spot.X, 0, q.Z - spot.Z).Magnitude > 4.5 then
-					return
-				end
-				onEyes = true
-				S.hitOne(u, foe, 4 * k, { knock = 0, fx = item.fx, bag = w })
-				S.status(foe, "sleep", 1.3, 1, u)
-				S.show("label", q + UP * 4, { tx = "RELAAAX...", c = c2, size = 0.8 })
-				S.show("glyphs", foe, { tx = "zzz", c = Color3.new(1, 1, 1), n = 4, mode = "rise", dur = 1.2 })
-			end },
-			{ 1.2, function()
-				if not (foe.alive and u.alive) then
-					return
-				end
-				-- il secchio d'acqua gelata (mira bloccata qui)
-				local at = S.ground(G.pos(foe))
-				local pail = S.part({ shape = "Cylinder", size = Vector3.new(1.6, 1.6, 1.6), color = Color3.fromRGB(160, 165, 175), mat = "Metal", life = 1.5 })
-				local top = at + UP * 8
-				pail.CFrame = CFrame.new(top) * CFrame.Angles(0, 0, math.pi / 2)
-				S.warn(at, 3.2, 0.7, WATER)
-				S.anim(0.7, function(a)
-					if pail.Parent then
-						local tip = a > 0.6 and (a - 0.6) / 0.4 * math.pi * 0.9 or math.sin(a * 30) * 0.08
-						pail.CFrame = CFrame.new(top) * CFrame.Angles(tip, 0, math.pi / 2)
-					end
-				end, function()
-					S.fade(pail, 0.4)
-					if not u.alive then
-						return
-					end
-					onEyes = false
-					S.fx("blast", { c = WATER, pos = at + UP, r = 3 })
-					S.fx("geyser", { c = WATER, pos = at, r = 2 })
-					S.show("label", at + UP * 5, { tx = "SVEGLIA!", c = WATER, size = 1.2 })
-					S.hit(u, at, 3.2, 7 * k, { knock = 12, slow = 2, fx = item.fx, bag = w })
+			{ 0.35, function()
+				st.wob = 1
+				S.say(Q + UP * 4.5, "GONFIA... GONFIA...", c2, 0.5)
+				S.anim(0.55, function(a)
+					st.sw = a
 				end)
+			end },
+			{ 0.95, function()
+				st.wob = 0
+				st.sw = 0.3
+				if not u.alive then
+					return
+				end
+				local from = Q + UP * 2.6
+				S.show("label", from + UP * 2, { tx = "POP!", c = c2, size = 1 })
+				S.show("label", P + UP * 5, { tx = "SCHIZZA!", c = fxc, size = 1.3 })
+				S.anim(0.4, function(a)
+					st.shot = a
+				end)
+				for i = 1, 8 do
+					local seed = S.part({ shape = "Ball", size = Vector3.new(0.35, 0.35, 0.5), color = SEED, life = 0.6 })
+					local spread = side * ((i - 4.5) * 0.35) + UP * ((i % 3) * 0.6)
+					S.fly(seed, from, P + UP * 2 + spread + aimDir * 2, 0.22, 0.5)
+				end
+				S.fx("cone", { c = c2, dir = aimDir, from = from, range = 8 })
+				S.hit(u, P, 3.2, 9 * k, { knock = 18, up = 6, slow = 2, fx = item.fx, bag = w })
+			end },
+			{ 1.5, function()
+				S.fade(stem, 0.4)
+				S.fade(leaves[1], 0.4)
+				S.fade(leaves[2], 0.4)
+				S.fade(cuke, 0.3)
+				S.fade(tip, 0.3)
 			end },
 		})
 	end
@@ -110,7 +107,7 @@ return function(G, S)
 			if not w or (w.n or 1) % 6 ~= 1 then
 				return
 			end
-			spa(ps, item, w)
+			squirt(ps, item, w)
 		end,
 	}
 end

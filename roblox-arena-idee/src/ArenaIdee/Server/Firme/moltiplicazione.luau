@@ -67,7 +67,7 @@ return function(G, S)
 				S.fx("poof", { c = cW, pos = spots[1] + UP, r = 1.5 })
 				S.say(bun[1].body, "UNO...", cW, 0.5)
 				-- raddoppia: ogni coniglio i ne fa saltare fuori uno nuovo i + n
-				local steps = { { 0.45, 1, "PER DUE!" }, { 1.05, 2, "PER QUATTRO!" }, { 1.65, 4, "PER OTTO!" } }
+				local steps = { { 0.4, 1, "PER DUE!" }, { 0.9, 2, "PER QUATTRO!" }, { 1.4, 4, "PER OTTO!" } }
 				for s = 1, #steps do
 					local sp = steps[s]
 					G.after(sp[1] - 0.15, function()
@@ -100,7 +100,7 @@ return function(G, S)
 					end, "molt zampe")
 				end
 				-- finale: tutti accucciati, poi TUTUM
-				G.after(2.25, function()
+				G.after(1.85, function()
 					if not S.alive(rec) then
 						return
 					end
@@ -112,7 +112,7 @@ return function(G, S)
 						end
 					end)
 				end, "molt accucciati")
-				G.after(3.05, function()
+				G.after(2.65, function()
 					if not (S.alive(rec) and u.alive) then
 						return
 					end
@@ -127,7 +127,7 @@ return function(G, S)
 					S.shake(P, 1.2)
 					S.hit(u, P, 6, 9 * k, { knock = 14, up = 14, stun = 0.4, fx = item.fx, bag = rec })
 				end, "molt tutum")
-				G.after(3.45, function()
+				G.after(3.05, function()
 					for i = 1, N do
 						local b = bun[i]
 						S.fx("poof", { c = cW, pos = b.pos + UP, r = 1 })

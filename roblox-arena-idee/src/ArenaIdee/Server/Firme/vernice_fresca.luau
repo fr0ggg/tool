@@ -1,8 +1,8 @@
 -- VERNICE FRESCA (stella Q, trap): le pozze che incollano i piedi restano. In piu' accanto al nemico
 -- spunta il cartello "VERNICE FRESCA"... e nessuno lo legge. Allora salta e CRESCE: "VERNICE FRESCA!",
--- poi "VERNICE FRESCA!!!", sempre piu' grande e lampeggiante (il cerchio e' l'avviso). Alla fine perde la
--- pazienza e gli cade addosso di faccia: "SPLAT!". Il cartello si rialza bello pulito, il nemico resta
--- incollato e a strisce bianche e rosse: "TE L'AVEVO DETTO!".
+-- poi "VERNICE FRESCA!!!", sempre piu' grande. Alla fine perde la pazienza: "TE LO SCRIVO ADDOSSO!" e
+-- lancia le sue lettere una per una, V-E-R-N-I-C-E, che gli si appiccicano sopra come macchie di pittura
+-- (il cerchio avvisa). Per ultima spara la parola grossa: "FRESCA!", SPLAT, e lui resta incollato.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WHITE = Color3.fromRGB(245, 245, 240)
@@ -10,12 +10,13 @@ return function(G, S)
 	local POLE = Color3.fromRGB(120, 90, 60)
 	local SIZES = { 1, 1.5, 2.1 }
 	local TEXTS = { "VERNICE FRESCA", "VERNICE FRESCA!", "VERNICE FRESCA!!!" }
+	local WORD = { "V", "E", "R", "N", "I", "C", "E" }
 
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
-			rec.life = 4
-			rec.expires = G.now() + 4
+			rec.life = 4.2
+			rec.expires = G.now() + 4.2
 			local u = S.owner(rec)
 			if not (u and u.alive) then
 				return
@@ -37,21 +38,21 @@ return function(G, S)
 					d = dir
 				end
 				local side = Vector3.new(-d.Z, 0, d.X)
-				-- il cartello cade verso -side: la sua base sta a una distanza pari al centro del pannello grande
-				local Q = P + side * (3 + 1.4) * SIZES[3]
-				local L = 3.6
+				-- il cartello sta di lato, a qualche passo dal nemico
+				local Q = P + side * 7
+				local L = 3.8
 				local pole = S.part({ size = Vector3.new(0.4, 3, 0.4), color = POLE, mat = "Wood", life = L })
 				local border = S.part({ size = Vector3.new(3.6, 2.4, 0.2), color = cR, life = L })
 				local board = S.part({ size = Vector3.new(3.2, 2, 0.3), color = cW, life = L })
-				local st = { s = 0.1, hop = 0, fall = 0 }
-				-- il pannello guarda verso il nemico: cadendo in avanti (attorno alla base) gli finisce addosso di faccia
+				local st = { s = 0.1, hop = 0 }
+				-- il pannello guarda verso il nemico
 				local base = CFrame.lookAt(Q, Q - side)
 				S.loop(function()
 					if not board.Parent then
 						return false
 					end
 					local s = st.s
-					local cf = base * CFrame.new(0, st.hop, 0) * CFrame.Angles(-st.fall * math.pi / 2, 0, 0)
+					local cf = base * CFrame.new(0, st.hop, 0)
 					pole.Size = Vector3.new(0.4 * s, 3 * s, 0.4 * s)
 					pole.CFrame = cf * CFrame.new(0, 1.5 * s, 0)
 					border.Size = Vector3.new(3.6 * s, 2.4 * s, 0.2 * s)
@@ -80,29 +81,57 @@ return function(G, S)
 						S.show("label", Q + UP * 9, { tx = "!!!", c = cR, size = 1.2 })
 					end },
 					{ 1.5, function()
-						S.anim(0.35, function(a)
-							st.fall = a * a
-						end, function()
+						if not (S.alive(rec) and u.alive and board.Parent) then
+							return
+						end
+						S.say(Q + UP * 10, "TE LO SCRIVO ADDOSSO!", cR, 0.8)
+						S.warn(P, 4, 0.65, c)
+						for i = 1, #WORD do
+							G.after((i - 1) * 0.08, function()
+								if not (S.alive(rec) and u.alive and board.Parent) then
+									return
+								end
+								local a = i * 0.9
+								local to = P + Vector3.new(math.cos(a), 0, math.sin(a)) * 1.2 + UP * 2.5
+								local from = board.Position
+								local blk = S.part({ size = Vector3.new(1.2, 1.4, 0.3), color = cR, life = 1.6, cf = CFrame.new(from) })
+								S.say(blk, WORD[i], cW, 0.8)
+								S.fly(blk, from, to, 0.55, 4, function()
+									S.fade(blk, 0.5)
+									if not (S.alive(rec) and u.alive) then
+										return
+									end
+									S.show("props", to, { mode = "cube", c = cR, c2 = cW, n = 2, size = 0.3 })
+									S.hit(u, P, 2.6, 1.2 * k, { knock = 0, slow = 1, fx = item.fx, bag = rec })
+								end, 1)
+							end, "vernice lettera")
+						end
+					end },
+					{ 2.3, function()
+						if not (S.alive(rec) and u.alive and board.Parent) then
+							return
+						end
+						S.warn(P, 4.2, 0.6, c)
+						local from = board.Position
+						local blob = S.part({ size = Vector3.new(3.4, 1.4, 0.4), color = cR, life = 1, cf = CFrame.new(from) })
+						S.say(blob, "FRESCA!", cW, 0.7)
+						S.fly(blob, from, P + UP * 2.5, 0.6, 5, function()
+							S.remove(blob)
 							if not (S.alive(rec) and u.alive) then
 								return
 							end
 							S.show("label", P + UP * 5, { tx = "SPLAT!", c = cR, size = 1.4 })
 							S.show("props", P + UP, { mode = "cube", c = cW, c2 = cR, n = 10, size = 0.4 })
 							S.shake(P, 0.5)
-							local _, list = S.hit(u, P, 4.2, 9 * k, { knock = 4, stun = 0.6, slow = 2, fx = item.fx, bag = rec })
+							local _, list = S.hit(u, P, 4.2, 8 * k, { knock = 6, stun = 0.6, slow = 2, fx = item.fx, bag = rec })
 							for i = 1, #list do
 								S.status(list[i].u, "glue", 1.5)
 								S.show("tint", list[i].u, { c = cR, c2 = cW, dur = 1.6 })
 							end
+							S.say(Q + UP * 8, "TE L'AVEVO DETTO!", cR, 0.9)
 						end)
 					end },
-					{ 2.35, function()
-						S.anim(0.35, function(a)
-							st.fall = 1 - S.ease.out(a)
-						end)
-						S.say(Q + UP * 8, "TE L'AVEVO DETTO!", cR, 0.9)
-					end },
-					{ 3.1, function()
+					{ 3.3, function()
 						S.fade(pole, 0.4)
 						S.fade(border, 0.4)
 						S.fade(board, 0.4)

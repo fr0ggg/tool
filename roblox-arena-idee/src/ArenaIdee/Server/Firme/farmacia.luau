@@ -1,13 +1,15 @@
--- FARMACIA (stella J, buff): una corsa in farmacia e torni come nuovo, come sempre. In piu' l'INSEGNA
--- VERDE a croce si stacca dal negozio, "APERTO!", e vola sopra il nemico: si mette in piano e lampeggia
--- sempre piu' in fretta (il cerchio a terra avvisa). "DI TURNO!": cala giu' come un timbro gigante, poi i
--- quattro bracci della croce sparano lungo il pavimento quattro strisce di luce verde: "SALUTE!".
+-- FARMACIA (stella J, buff): una corsa in farmacia e ti rimetti in forma, come sempre. In piu' dal retro
+-- dell'erboristeria arriva il MORTAIO DI PIETRA gigante: spunta da terra tutto attorno al nemico e ci
+-- piovono dentro foglie e fiori di camomilla, "UN PIZZICO DI ERBE...". Il pestello cala due volte (il
+-- cerchio e' l'avviso): "TUM!" "TUM!". Poi si inclina e gira lungo il bordo, "MACINA... MACINA...", e
+-- l'ultimo giro fa schizzare via tutto in una nuvola verde: "MACINATO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
-	local GREEN = Color3.fromRGB(40, 210, 90)
-	local WHITE = Color3.fromRGB(245, 255, 245)
+	local STONE = Color3.fromRGB(200, 195, 185)
+	local GREEN = Color3.fromRGB(70, 190, 90)
+	local DAISY = Color3.fromRGB(250, 240, 200)
 
-	local function sign(ps, item)
+	local function mortar(ps, item)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
@@ -18,85 +20,107 @@ return function(G, S)
 		end
 		local k = S.mul(item)
 		local bag = { item = item }
+		local cS = item.colors[2] or STONE
 		local cG = item.colors[1] or GREEN
 		local c = G.fxColor(item.fx, cG)
-		local L = 4.2
-		local bars = {
-			S.part({ size = Vector3.new(L, 0.5, 1.4), color = cG, neon = true, life = 3.4 }),
-			S.part({ size = Vector3.new(1.4, 0.5, L), color = cG, neon = true, life = 3.4 }),
-			S.part({ size = Vector3.new(L + 0.6, 0.3, L + 0.6), color = WHITE, transp = 0.4, life = 3.4 }),
-		}
-		local function put(cf)
-			bars[1].CFrame = cf
-			bars[2].CFrame = cf
-			bars[3].CFrame = cf * CFrame.new(0, 0.3, 0)
-		end
-		local A = G.pos(u) + UP * 6
-		-- in piedi sopra di te, poi vola sul nemico e si mette in piano
-		put(CFrame.new(A) * CFrame.Angles(math.pi / 2, 0, 0))
-		S.say(bars[1], "APERTO!", WHITE, 0.7)
 		local P = S.ground(G.pos(e))
-		local H = P + UP * 8
-		S.warn(P, 4, 1.4, c)
-		S.anim(0.55, function(a)
-			local p = A:Lerp(H, S.ease.out(a))
-			put(CFrame.new(p) * CFrame.Angles(math.pi / 2 * (1 - a), a * math.pi, 0))
+		local T = 3.2
+		local R = 4.6
+		-- il bordo del mortaio: otto blocchi di pietra in cerchio, piu' il fondo
+		local wall = {}
+		for i = 1, 8 do
+			wall[i] = S.part({ size = Vector3.new(3.9, 1.8, 0.9), color = cS, mat = "Slate", life = T })
+		end
+		local floor = S.part({ shape = "Cylinder", size = Vector3.new(0.3, R * 2, R * 2), color = cS, mat = "Slate", life = T })
+		local function setBowl(y)
+			for i = 1, 8 do
+				local a = i * math.pi / 4
+				local at = P + Vector3.new(math.cos(a), 0, math.sin(a)) * R + UP * (0.9 + y)
+				wall[i].CFrame = CFrame.lookAt(at, P + UP * (0.9 + y))
+			end
+			floor.CFrame = CFrame.new(P + UP * (0.1 + y)) * CFrame.Angles(0, 0, math.pi / 2)
+		end
+		setBowl(-2)
+		S.anim(0.3, function(a)
+			setBowl(-2 + 2 * S.ease.back(a))
 		end)
-		-- lampeggia sempre piu' in fretta
-		S.anim(0.85, function(a)
-			local on = math.sin(a * a * 60) > 0
-			bars[1].Transparency = on and 0 or 0.7
-			bars[2].Transparency = on and 0 or 0.7
-		end)
+		-- il pestello: manico + testa tonda; st.pos = punta, st.tilt = inclinazione verso il bordo
+		local stick = S.part({ shape = "Cylinder", size = Vector3.new(6, 1, 1), color = cS, mat = "Slate", life = T })
+		local knob = S.part({ shape = "Ball", size = Vector3.new(1.9, 1.9, 1.9), color = cS, mat = "Slate", life = T })
+		local st = { pos = P + UP * 10, ang = 0, tilt = 0 }
+		S.loop(function()
+			if not stick.Parent then
+				return false
+			end
+			local out = Vector3.new(math.cos(st.ang), 0, math.sin(st.ang))
+			local ax = (UP * math.cos(st.tilt) - out * math.sin(st.tilt)).Unit
+			knob.CFrame = CFrame.new(st.pos)
+			stick.CFrame = CFrame.lookAt(st.pos + ax * 3.4, st.pos + ax * 6) * CFrame.Angles(0, math.pi / 2, 0)
+			return true
+		end, T)
+		S.say(P + UP * 9, "UN PIZZICO DI ERBE...", cG, 0.8)
+		S.show("props", P + UP * 8, { mode = "wedge", c = cG, c2 = DAISY, n = 8, size = 0.5 })
+		S.warn(P, 3.6, 1.65, c)
+		local function pound(at, n)
+			S.seq({
+				{ at, function()
+					S.anim(0.25, function(a)
+						st.pos = (P + UP * 10):Lerp(P + UP * 9, a)
+					end)
+				end },
+				{ at + 0.25, function()
+					S.anim(0.12, function(a)
+						st.pos = (P + UP * 9):Lerp(P + UP * 1.2, a * a)
+					end, function()
+						if not u.alive then
+							return
+						end
+						S.show("label", P + UP * 6, { tx = "TUM!", c = cS, size = 0.9 + n * 0.2 })
+						S.fx("thud", { pos = P, r = 3 })
+						S.show("props", P + UP * 1.5, { mode = "wedge", c = cG, n = 4, size = 0.4 })
+						S.hit(u, P, 3.6, 4 * k, { knock = 4, stun = 0.3, fx = item.fx, bag = bag })
+						S.anim(0.2, function(a)
+							st.pos = (P + UP * 1.2):Lerp(P + UP * 10, S.ease.out(a))
+						end)
+					end)
+				end },
+			})
+		end
+		pound(0.5, 1)
+		pound(1.0, 2)
 		S.seq({
-			{ 1.15, function()
-				S.anim(0.25, function(a)
-					put(CFrame.new(H:Lerp(P + UP * 0.4, a * a)))
+			{ 1.6, function()
+				if not u.alive then
+					return
+				end
+				S.warn(P, R, 0.85, c)
+				S.say(P + UP * 9, "MACINA... MACINA...", cG, 0.7)
+				local p0 = st.pos
+				-- si inclina e gira lungo il bordo del mortaio
+				S.anim(0.85, function(a)
+					st.ang = a * math.pi * 4
+					st.tilt = 0.5 * math.min(1, a * 4)
+					local out = Vector3.new(math.cos(st.ang), 0, math.sin(st.ang))
+					local goal = P + out * (R - 1.6) + UP * 1.2
+					st.pos = p0:Lerp(goal, math.min(1, a * 4))
 				end)
 			end },
-			{ 1.4, function()
-				for i = 1, 2 do
-					bars[i].Transparency = 0
-				end
+			{ 2.45, function()
 				if not u.alive then
 					return
 				end
-				S.show("label", P + UP * 5, { tx = "DI TURNO!", c = c, size = 1.3 })
-				S.shake(P, 0.8)
-				S.fx("thud", { pos = P, r = 4 })
-				S.hit(u, P, 3.8, 8 * k, { knock = 10, stun = 0.5, fx = item.fx, bag = bag })
-				-- le quattro corsie dei bracci (avviso)
-				for i = 0, 3 do
-					local d = CFrame.Angles(0, i * math.pi / 2, 0):VectorToWorldSpace(Vector3.new(1, 0, 0))
-					S.part({ size = Vector3.new(1.2, 0.05, 12), cf = S.face(P + d * 8 + UP * 0.08, d), color = c, neon = true, transp = 0.65, life = 0.7 })
-				end
+				S.show("label", P + UP * 7, { tx = "MACINATO!", c = cG, size = 1.4 })
+				S.show("smoke", P + UP * 1.5, { c = cG, n = 10, r = R })
+				S.show("props", P + UP * 2, { mode = "wedge", c = cG, c2 = DAISY, n = 10, size = 0.5 })
+				S.shake(P, 0.6)
+				S.hit(u, P, R, 9 * k, { knock = 22, up = 10, fx = item.fx, bag = bag })
 			end },
-			{ 2.05, function()
-				if not u.alive then
-					return
-				end
-				local seen = {}
-				for i = 0, 3 do
-					local d = CFrame.Angles(0, i * math.pi / 2, 0):VectorToWorldSpace(Vector3.new(1, 0, 0))
-					local beam = S.part({ size = Vector3.new(1.4, 1, 1), color = c, neon = true, transp = 0.2, life = 0.8 })
-					local last = P + d * 2 + UP * 1
-					S.anim(0.3, function(a)
-						local tip = P + d * (2 + 12 * a) + UP * 1
-						if beam.Parent then
-							local l = (tip - (P + d * 2 + UP)).Magnitude + 0.1
-							beam.Size = Vector3.new(1.4, 1, l)
-							beam.CFrame = S.face(P + d * 2 + UP + d * l / 2, d)
-						end
-						S.sweep(u, last, tip, 1.3, 6 * k, { knock = 25, fx = item.fx, bag = bag }, seen)
-						last = tip
-					end, function()
-						S.fade(beam, 0.3)
-					end)
-				end
-				S.show("label", P + UP * 7, { tx = "SALUTE!", c = WHITE, size = 1.2 })
-				S.show("sparkle", P + UP * 2, { c = c, n = 10 })
-				for i = 1, 3 do
-					S.fade(bars[i], 0.5)
+			{ 2.7, function()
+				S.fade(stick, 0.4)
+				S.fade(knob, 0.4)
+				S.fade(floor, 0.4)
+				for i = 1, 8 do
+					S.fade(wall[i], 0.4)
 				end
 			end },
 		})
@@ -108,7 +132,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			sign(ps, item)
+			mortar(ps, item)
 		end,
 	}
 end

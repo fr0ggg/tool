@@ -1,14 +1,17 @@
 -- PINZA AUTOBLOCCANTE (stella Q, summon): la pinza corre da sola e si aggancia come sempre. Ogni tanto
--- pero' si ferma, addenta un DADO gigante e gira la sua vitina: "CRIC... CRIC... CLAC!", bloccata.
--- Poi tira la levetta di sgancio, "SGANCIO!", e la molla scaglia il dado come una fionda: rimbalza
--- "TONG!" sul nemico, poi "TONG!" piu' in la' (ogni rimbalzo ha il suo cerchio), e alla fine gira su se'
--- stesso come una moneta, "DLIN DLIN DLIN...", e crolla di piatto: "DLONG!".
+-- pero' davanti a lei compare un BARATTOLONE di marmellata col coperchio a quadretti che non si apre mai.
+-- La pinza ci si blocca sopra e gira: "CRIC... CRIC... NON SI APRE!" (sotto il nemico si accende il cerchio).
+-- All'ultimo scatto, "STAP!", il coperchio salta via e vola girando come un disco dritto sul nemico, "TONK!";
+-- poi il barattolo si rovescia e gli spedisce addosso una cucchiaiata di marmellata appiccicosa: "SPLOT!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
-	local NUT = Color3.fromRGB(175, 180, 190)
 	local BLUE = Color3.fromRGB(40, 90, 200)
+	local JAM = Color3.fromRGB(190, 40, 70)
+	local GLASS = Color3.fromRGB(220, 235, 245)
+	local LID = Color3.fromRGB(230, 60, 60)
+	local ROT = CFrame.Angles(0, 0, math.pi / 2)
 
-	local function sling(me, t, rec)
+	local function jar(me, t, rec)
 		local model = me.model
 		if not (model and model.Parent and t and t.alive and S.alive(rec)) then
 			return false
@@ -16,7 +19,6 @@ return function(G, S)
 		local item = rec.item
 		local k = S.mul(item)
 		local cB = item.colors[1] or BLUE
-		local cN = item.colors[2] or NUT
 		local c = G.fxColor(item.fx, cB)
 		S.hold(me, 2.4)
 		local M = G.pos(me)
@@ -24,100 +26,108 @@ return function(G, S)
 		if d.Magnitude < 0.1 then
 			d = Vector3.new(0, 0, -1)
 		end
-		local life = 3.4
-		local nut = S.part({ shape = "Cylinder", size = Vector3.new(1, 2.6, 2.6), color = cN, mat = "Metal", life = life })
-		local hole = S.part({ shape = "Cylinder", size = Vector3.new(1.05, 1.1, 1.1), color = Color3.fromRGB(40, 40, 45), life = life })
-		local screw = S.part({ shape = "Cylinder", size = Vector3.new(1.4, 0.6, 0.6), color = cB, mat = "Metal", life = 1.5 })
-		local lever = S.part({ size = Vector3.new(0.3, 0.3, 1.8), color = Color3.fromRGB(230, 60, 50), life = 1.5 })
-		local st = { at = M + d * 2.4 + UP * 1.5, roll = 0, tilt = 0, flat = false, screwA = 0, lever = 0 }
+		local J = S.ground(M + d * 3)
+		local L = 3.2
+		local glass = S.part({ shape = "Cylinder", size = Vector3.new(3.2, 2.6, 2.6), color = GLASS, mat = "Glass", transp = 0.45, life = L })
+		local jam = S.part({ shape = "Cylinder", size = Vector3.new(2.4, 2.3, 2.3), color = JAM, life = L })
+		local lid = S.part({ shape = "Cylinder", size = Vector3.new(0.6, 2.9, 2.9), color = LID, life = L })
+		local band = S.part({ shape = "Cylinder", size = Vector3.new(0.65, 1.6, 1.6), color = Color3.new(1, 1, 1), life = L })
+		-- st.tw = giro del coperchio, st.tip = barattolo rovesciato, st.lp = coperchio in volo
+		local st = { tw = 0, tip = 0, lp = nil, spin = 0, y = -3.4 }
 		S.loop(function(dt)
-			if not nut.Parent then
+			if not glass.Parent then
 				return false
 			end
-			local cf = S.face(st.at, d) * CFrame.Angles(0, st.roll, 0) * CFrame.Angles(0, 0, st.tilt)
-			if st.flat then
-				cf = CFrame.new(st.at) * CFrame.Angles(0, 0, math.pi / 2)
+			local base = S.face(J + UP * st.y, d) * CFrame.new(0, 0, 0) * CFrame.Angles(-st.tip, 0, 0)
+			glass.CFrame = base * CFrame.new(0, 1.6, 0) * ROT
+			jam.CFrame = base * CFrame.new(0, 1.3, 0) * ROT
+			local lcf
+			if st.lp then
+				st.spin = st.spin + dt * 25
+				lcf = CFrame.new(st.lp) * CFrame.Angles(0, st.spin, 0) * ROT
+			else
+				lcf = base * CFrame.new(0, 3.4, 0) * CFrame.Angles(0, st.tw, 0) * ROT
 			end
-			nut.CFrame = cf
-			hole.CFrame = cf
-			if screw.Parent then
-				local back = M - d * 2.2 + UP * 1.5
-				screw.CFrame = S.face(back, d) * CFrame.Angles(0, math.pi / 2, 0) * CFrame.Angles(st.screwA, 0, 0)
-				lever.CFrame = S.face(M - d * 1.2 + UP * 2.4, d) * CFrame.Angles(st.lever, 0, 0)
-			end
+			lid.CFrame = lcf
+			band.CFrame = lcf
 			return true
-		end, life)
-		local function toss(a, b, time, arc)
-			S.anim(time, function(x, dt)
-				st.at = a:Lerp(b, x) + UP * arc * 4 * x * (1 - x)
-				st.roll = st.roll + dt * 12
-			end)
-		end
-		S.say(model, "DADO DA QUARANTA!", cB, 0.6)
-		local clicks = { { 0.2, "CRIC..." }, { 0.45, "CRIC..." }, { 0.7, "CLAC!" } }
+		end, L)
+		S.anim(0.3, function(a)
+			st.y = -3.4 * (1 - S.ease.back(a))
+		end)
+		S.say(J + UP * 5, "MARMELLATA!", JAM, 0.5)
+		local clicks = { { 0.35, "CRIC..." }, { 0.65, "CRIC..." }, { 0.95, "NON SI APRE!" } }
 		for i = 1, 3 do
 			S.seq({ { clicks[i][1], function()
-				st.screwA = st.screwA + 1.6
-				S.show("label", M + UP * (4 + i * 0.4), { tx = clicks[i][2], c = cB, size = 0.6 + i * 0.1 })
+				local t0 = st.tw
+				S.anim(0.15, function(a)
+					st.tw = t0 + 0.5 * a
+				end)
+				S.show("label", J + UP * (5 + i * 0.4), { tx = clicks[i][2], c = cB, size = 0.6 + i * 0.12 })
 			end } })
 		end
-		local P1, P2, dir2
+		local P
 		S.seq({
-			{ 0.75, function()
+			{ 0.85, function()
 				if not (t.alive and S.alive(rec)) then
 					return
 				end
-				P1 = S.ground(G.pos(t))
-				S.warn(P1, 3, 0.6, c)
+				P = S.ground(G.pos(t))
+				S.warn(P, 3, 0.75, c)
 			end },
-			{ 1.05, function()
-				if not P1 then
+			{ 1.3, function()
+				if not (P and S.alive(rec)) then
 					return
 				end
-				st.lever = -0.9
-				S.say(model, "SGANCIO!", cB, 0.5)
-				toss(st.at, P1 + UP * 1.3, 0.3, 3)
-			end },
-			{ 1.35, function()
-				if not (P1 and S.alive(rec)) then
-					return
-				end
-				S.show("label", P1 + UP * 5, { tx = "TONG!", c = cN, size = 0.9 })
-				S.hit(me, P1, 3, 4 * k, { knock = 6, stun = 0.3, fx = item.fx, bag = rec })
-				dir2 = G.flatDir(M, P1)
-				if dir2.Magnitude < 0.1 then
-					dir2 = d
-				end
-				P2 = S.ground((t.alive and G.pos(t) or P1) + dir2 * 1.5)
-				S.warn(P2, 4.5, 0.6, c)
-				toss(P1 + UP * 1.3, P2 + UP * 1.3, 0.55, 4)
-			end },
-			{ 1.95, function()
-				if not (P2 and S.alive(rec)) then
-					return
-				end
-				S.show("label", P2 + UP * 5, { tx = "TONG!", c = cN, size = 1 })
-				S.hit(me, P2, 4.5, 5 * k, { knock = 8, stun = 0.3, fx = item.fx, bag = rec })
-				S.warn(P2, 4.5, 0.75, c)
-				S.say(P2 + UP * 4, "DLIN DLIN DLIN...", cN, 0.7)
-				S.anim(0.7, function(a, dt)
-					st.roll = st.roll + dt * 18
-					st.tilt = 0.9 * a
-					st.at = P2 + UP * (1.3 - 0.6 * a) + Vector3.new(math.cos(st.roll * 0.4), 0, math.sin(st.roll * 0.4)) * 1.6 * (1 - a)
+				S.say(model, "STAP!", cB, 0.4)
+				local from = J + UP * 3.4
+				st.lp = from
+				S.anim(0.3, function(a)
+					st.lp = from:Lerp(P + UP * 1.6, a) + UP * 1.5 * math.sin(a * math.pi)
 				end)
 			end },
-			{ 2.7, function()
-				if not (P2 and S.alive(rec)) then
+			{ 1.6, function()
+				if not (P and S.alive(rec)) then
 					return
 				end
-				st.flat = true
-				st.at = P2 + UP * 0.5
-				S.show("label", P2 + UP * 5, { tx = "DLONG!", c = cB, size = 1.3 })
-				S.fx("thud", { pos = P2, r = 4.5 })
-				S.show("ring", P2 + UP * 0.5, { c = cN, c2 = cB, r = 5, n = 2 })
-				S.hit(me, P2, 4.5, 6 * k, { knock = 16, up = 8, fx = item.fx, bag = rec })
-				S.fade(nut, 0.5)
-				S.fade(hole, 0.5)
+				S.show("label", P + UP * 5, { tx = "TONK!", c = LID, size = 1.1 })
+				S.hit(me, P, 3, 6 * k, { knock = 14, stun = 0.4, fx = item.fx, bag = rec })
+				local l0 = st.lp
+				S.anim(0.5, function(a)
+					st.lp = l0 + d * 6 * a + UP * 4 * math.sin(a * math.pi)
+				end, function()
+					S.fade(lid, 0.2)
+					S.fade(band, 0.2)
+				end)
+				S.warn(P, 3.5, 0.65, JAM)
+				S.anim(0.3, function(a)
+					st.tip = 1.1 * S.ease.out(a)
+				end)
+			end },
+			{ 1.85, function()
+				if not (P and S.alive(rec)) then
+					return
+				end
+				local blob = S.part({ shape = "Ball", size = Vector3.new(1.8, 1.8, 1.8), color = JAM, life = 0.6 })
+				S.fly(blob, J + UP * 3, P + UP * 1, 0.4, 5, function()
+					S.remove(blob)
+				end)
+			end },
+			{ 2.25, function()
+				if not (P and S.alive(rec)) then
+					return
+				end
+				S.show("label", P + UP * 6, { tx = "SPLOT!", c = JAM, size = 1.3 })
+				local puddle = S.part({ shape = "Cylinder", size = Vector3.new(0.1, 5, 5), cf = CFrame.new(P + UP * 0.08) * ROT, color = JAM, transp = 0.2, life = 1.8 })
+				S.fade(puddle, 1.8)
+				local _, list = S.hit(me, P, 3.5, 5 * k, { knock = 4, slow = 2, fx = item.fx, bag = rec })
+				for i = 1, #(list or {}) do
+					S.status(list[i].u, "glue", 1.2)
+				end
+			end },
+			{ 2.7, function()
+				S.fade(glass, 0.4)
+				S.fade(jam, 0.4)
 			end },
 		})
 		return true
@@ -130,7 +140,7 @@ return function(G, S)
 				range = 26,
 				pause = 2.4,
 				fn = function(me, t)
-					return sling(me, t, rec)
+					return jar(me, t, rec)
 				end,
 			}
 		end,

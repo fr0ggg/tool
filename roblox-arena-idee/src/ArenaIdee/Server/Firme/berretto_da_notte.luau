@@ -1,8 +1,9 @@
 -- BERRETTO DA NOTTE (stella Q, throw): lanci il berretto e chi lo prende in testa si addormenta, come
--- sempre. In piu' un berretto da notte gigante a righe col pompon gli cade in testa, "NANNA!" (il cerchio e'
--- l'avviso), e sopra di lui si gonfia la nuvoletta dei sogni: dentro le pecorelle saltano lo steccato e si
--- contano, "UNA... DUE...". Al "TRE..." arriva un pecorone enorme che non ce la fa: sbatte sullo steccato,
--- cade fuori dalla nuvoletta e gli rotola addosso, "BEEE!", e lui si sveglia di soprassalto: "EH?! CHI?!".
+-- sempre. In piu' a TE spunta in testa un berretto da notte gigante a righe, e il suo pompon si accende come
+-- la lampada-proiettore della cameretta: un raggio morbido arriva al nemico (il cerchio e' l'avviso), lo fa
+-- ciondolare lento e gli proietta sopra una nuvoletta con lo steccato. Le pecorelle saltano e si contano,
+-- "UNA... DUE...". Al "TRE..." arriva un pecorone che non ce la fa: sbatte sullo steccato e gli rotola
+-- addosso, "BEEE!", poi si scusa: "HO SBAGLIATO SALTO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local NIGHT = Color3.fromRGB(40, 50, 120)
@@ -47,13 +48,16 @@ return function(G, S)
 				for i = 1, 4 do
 					cap[i] = S.part({ shape = "Cylinder", size = Vector3.new(1.3, sizes[i], sizes[i]), color = (i % 2 == 1) and cN or cW, mat = "Fabric", life = L })
 				end
-				local pom = S.part({ shape = "Ball", size = Vector3.new(1.2, 1.2, 1.2), color = cW, mat = "Fabric", life = L })
-				local st = { y = 12, droop = 0 }
+				local pom = S.part({ shape = "Ball", size = Vector3.new(1.3, 1.3, 1.3), color = Color3.fromRGB(255, 240, 160), neon = true, life = L })
+				local st = { y = 0, droop = 0.1 }
 				S.loop(function(dt, t)
 					if not pom.Parent then
 						return false
 					end
-					local head = (e.alive and G.pos(e) or P) + UP * (2.3 + st.y)
+					if not u.alive then
+						return false
+					end
+					local head = G.pos(u) + UP * (2.6 + st.y)
 					local cf = CFrame.new(head)
 					for i = 1, 4 do
 						local bend = (i - 1) * (0.25 + st.droop) + math.sin(t * 2 + i) * 0.05
@@ -64,9 +68,8 @@ return function(G, S)
 					return S.alive(rec)
 				end, L)
 				S.warn(P, 3, 0.6, c)
-				S.anim(0.5, function(a)
-					st.y = 12 * (1 - a * a)
-				end)
+				S.say(pom, "LUCINA DELLA NANNA!", cW, 0.6)
+				S.fx("line", { from = G.pos(u) + UP * 6, to = P + UP * 2, c = Color3.fromRGB(255, 240, 160), w = 0.3 })
 				local cloud = {}
 				local C = P + UP * 10
 				local sheep = {}
@@ -75,9 +78,10 @@ return function(G, S)
 						if not (S.alive(rec) and u.alive and e.alive) then
 							return
 						end
-						S.show("label", P + UP * 6, { tx = "NANNA!", c = cW, size = 1 })
+						S.show("label", P + UP * 6, { tx = "CHE SONNO...", c = cW, size = 1 })
+						S.fx("line", { from = G.pos(u) + UP * 6, to = C, c = Color3.fromRGB(255, 240, 160), w = 0.4 })
 						S.hitOne(u, e, 3 * k, { knock = 0, fx = item.fx, bag = rec })
-						S.status(e, "sleep", 1.9)
+						S.status(e, "slow", 1.9)
 						st.droop = 0.3
 						for i = 1, 4 do
 							local off = side * ((i - 2.5) * 2.4) + UP * ((i % 2 == 0) and 0.8 or 0)
@@ -85,7 +89,7 @@ return function(G, S)
 						end
 						cloud[5] = S.part({ size = Vector3.new(0.3, 1.2, 0.3), color = FENCE, cf = CFrame.new(C - d * 2.4 - UP * 0.4), life = L - 0.6 })
 						cloud[6] = S.part({ size = Vector3.new(0.2, 0.25, 2.2), color = FENCE, cf = CFrame.lookAt(C - d * 2.4, C - d * 2.4 + side), life = L - 0.6 })
-						S.say(P + UP * 4, "ZZZ...", cW, 1.4)
+						S.show("glyphs", C, { tx = "*", c = Color3.fromRGB(255, 240, 160), n = 6, dur = 1.2 })
 					end },
 					{ 0.8, function()
 						for i = 1, 2 do
@@ -140,16 +144,13 @@ return function(G, S)
 						S.show("label", P + UP * 6, { tx = "BEEE!", c = WOOL, size = 1.3 })
 						S.show("smoke", P + UP * 2, { c = WOOL, n = 6 })
 						S.hit(u, P, 3.8, 9 * k, { knock = 14, up = 8, fx = item.fx, bag = rec })
-						S.say(P + UP * 4, "EH?! CHI?!", cW, 0.8)
+						S.say(P + UP * 4, "HO SBAGLIATO SALTO!", WOOL, 0.9)
 						for i = 1, 6 do
 							if cloud[i] then
 								S.fade(cloud[i], 0.4)
 							end
 						end
-						st.droop = 0
-						S.anim(0.6, function(a)
-							st.y = 10 * a
-						end)
+						st.droop = 0.1
 					end },
 					{ 3.3, function()
 						for i = 1, 4 do

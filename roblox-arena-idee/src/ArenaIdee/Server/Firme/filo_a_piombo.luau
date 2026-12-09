@@ -1,18 +1,19 @@
 -- FILO A PIOMBO (stella T, strike): il piombino che cade perfettamente in verticale resta. In piu' sopra
--- il nemico resta appeso un PIOMBINO gigante che non vuole saperne di stare fermo: "DOV'E' LA VERTICALE?".
--- Comincia a girargli attorno in tondo, sempre piu' stretto, e il filo gli si avvolge addosso come un
--- lazo (il cerchio e' l'avviso): "GIRA... GIRA...", e lui resta legato come un salame. Poi "TROVATA!":
--- il filo si riavvolge di scatto verso l'alto come uno yo-yo e lo tira su in aria: "ZIIIP!".
+-- il nemico resta appeso un PIOMBINO gigante con il filo elastico: "DOV'E' LA TESTA GIUSTA?". Cade a picco
+-- e rimbalza su come un elastico, ma sbaglia di un passo: "QUASI...". Si sposta, riprova, sbaglia di
+-- poco: "QUASI!". Al terzo tentativo prende la mira (cerchio d'avviso ogni volta) e cade dritto
+-- dritto nel mezzo: "CENTRO!", e per terra resta la crocetta del muratore.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local BRASS = Color3.fromRGB(205, 165, 70)
 	local LINE = Color3.fromRGB(240, 235, 215)
+	local H = 16
 
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
-			rec.life = 3.9
-			rec.expires = G.now() + 3.9
+			rec.life = 4
+			rec.expires = G.now() + 4
 			local u = S.owner(rec)
 			if not (u and u.alive) then
 				return
@@ -28,92 +29,83 @@ return function(G, S)
 				local cL = item.colors[2] or LINE
 				local c = G.fxColor(item.fx, Color3.fromRGB(255, 220, 90))
 				local e = S.enemy(u, 55)
-				local P = S.ground(e and G.pos(e) or spot)
+				local function aimAt()
+					local t = e and e.alive and G.pos(e) or spot
+					return S.ground(t)
+				end
+				local P = aimAt()
 				local d = G.flatDir(G.pos(u), P)
 				if d.Magnitude < 0.1 then
 					d = dir or Vector3.new(0, 0, -1)
 				end
 				local side = Vector3.new(-d.Z, 0, d.X)
-				local A = P + UP * 18
-				local L = 3.4
-				local bob = S.part({ shape = "Ball", size = Vector3.new(1.8, 1.8, 1.8), color = cB, mat = "Metal", life = L })
-				local tip = S.part({ shape = "Ball", size = Vector3.new(0.7, 0.7, 0.7), color = cB, mat = "Metal", life = L })
+				local L = 3.5
+				local bob = S.part({ shape = "Ball", size = Vector3.new(2, 2, 2), color = cB, mat = "Metal", life = L })
+				local tip = S.part({ shape = "Wedge", size = Vector3.new(1, 1.2, 1), color = cB, mat = "Metal", life = L })
 				local rope = S.part({ size = Vector3.new(0.14, 0.14, 1), color = cL, mat = "Fabric", life = L })
-				local st = { pos = A }
-				S.loop(function()
+				-- top = punto d'aggancio in cielo; len = lunghezza del filo
+				local st = { top = P + UP * H, len = 0.5 }
+				S.loop(function(dt, t)
 					if not bob.Parent then
 						return false
 					end
-					bob.CFrame = CFrame.new(st.pos)
-					tip.CFrame = CFrame.new(st.pos - UP * 1.05)
-					local top = A
-					local v = st.pos - top
-					if v.Magnitude > 0.2 then
-						rope.Size = Vector3.new(0.14, 0.14, v.Magnitude)
-						rope.CFrame = CFrame.lookAt(top + v / 2, st.pos)
-					end
+					local p = st.top - UP * st.len
+					bob.CFrame = CFrame.new(p)
+					tip.CFrame = CFrame.new(p - UP * 1.2) * CFrame.Angles(math.pi, 0, 0)
+					rope.Size = Vector3.new(0.14, 0.14, math.max(0.2, st.len - 1))
+					rope.CFrame = CFrame.new(st.top - UP * (st.len - 1) / 2) * CFrame.Angles(math.pi / 2, 0, 0)
 					return S.alive(rec)
 				end, L)
-				local start = P + side * 7 + UP * 3
-				S.say(A - UP * 4, "DOV'E' LA VERTICALE?", cB, 0.8)
-				S.anim(0.4, function(a)
-					st.pos = A:Lerp(start, S.ease.out(a))
+				S.say(st.top - UP * 2, "DOV'E' LA TESTA GIUSTA?", cB, 0.8)
+				S.anim(0.25, function(a)
+					st.len = 0.5 + 4 * S.ease.out(a)
 				end)
-				S.warn(P, 3, 1.6, c)
-				local coils = {}
+				-- un tentativo: si sposta sopra "at", avviso, cade, colpisce e rimbalza su
+				local function try(t0, off, r, dmg, tx, opts)
+					local at = P
+					S.seq({
+						{ t0, function()
+							if not S.alive(rec) then
+								return
+							end
+							at = aimAt() + side * off
+							local from = st.top
+							S.anim(0.2, function(a)
+								st.top = from:Lerp(at + UP * H, S.ease.out(a))
+							end)
+							S.warn(at, r, 0.6, c)
+						end },
+						{ t0 + 0.42, function()
+							S.anim(0.18, function(a)
+								st.len = 4.5 + (H - 2.4 - 4.5) * a * a
+							end, function()
+								if not (S.alive(rec) and u.alive) then
+									return
+								end
+								S.show("label", at + UP * 5, { tx = tx, c = cB, size = 0.8 + dmg * 0.04 })
+								S.fx("thud", { pos = at, r = r })
+								S.hit(u, at, r, dmg * k, opts)
+								S.anim(0.3, function(a)
+									st.len = (H - 2.4) + (4.5 - (H - 2.4)) * S.ease.out(a)
+								end)
+							end)
+						end },
+					})
+				end
+				try(0.25, 3.6, 2.2, 3, "QUASI...", { knock = 6, fx = item.fx, bag = rec })
+				try(1.1, -1.6, 2.4, 3, "QUASI!", { knock = 6, fx = item.fx, bag = rec })
+				try(1.95, 0, 3.2, 12, "CENTRO!", { knock = 10, up = 8, stun = 1, fx = item.fx, bag = rec })
 				S.seq({
-					{ 0.4, function()
-						S.show("label", P + UP * 7, { tx = "GIRA... GIRA...", c = cL, size = 0.9 })
-						S.anim(1.15, function(a)
-							local ang = a * math.pi * 6
-							local r = 7 - 5.1 * a
-							local off = side * math.cos(ang) + d * math.sin(ang)
-							st.pos = P + off * r + UP * (3 + 1.4 * a)
-						end)
-					end },
-					{ 1.6, function()
+					{ 2.6, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						-- le spire del filo: due esagoni attorno al nemico
-						for h = 1, 2 do
-							for j = 1, 6 do
-								local a1 = (j - 1) * math.pi / 3
-								local a2 = j * math.pi / 3
-								local p1 = P + UP * (1.6 + h * 1.3) + (side * math.cos(a1) + d * math.sin(a1)) * 1.9
-								local p2 = P + UP * (1.6 + h * 1.3) + (side * math.cos(a2) + d * math.sin(a2)) * 1.9
-								local seg = S.part({ size = Vector3.new(0.18, 0.18, (p2 - p1).Magnitude), color = cL, mat = "Fabric", life = 1.6 })
-								seg.CFrame = CFrame.lookAt((p1 + p2) / 2, p2)
-								coils[#coils + 1] = seg
-							end
-						end
-						S.show("label", P + UP * 6, { tx = "LEGATO!", c = cB, size = 1 })
-						local _, list = S.hit(u, P, 3, 5 * k, { knock = 0, bag = rec })
-						for i = 1, #(list or {}) do
-							S.status(list[i].u, "glue", 1, 1, u)
-						end
-					end },
-					{ 1.75, function()
-						S.say(bob, "TROVATA!", cB, 0.6)
-						S.warn(P, 3.2, 0.7, c)
-					end },
-					{ 2.45, function()
-						if not (S.alive(rec) and u.alive) then
-							return
-						end
-						local from = st.pos
-						S.anim(0.25, function(a)
-							st.pos = from:Lerp(A - UP * 2, S.ease.out(a))
-						end)
-						for i = 1, #coils do
-							local s = coils[i]
-							if s.Parent then
-								S.fly(s, s.Position, s.Position + UP * 12, 0.3, 0)
-								S.fade(s, 0.3)
-							end
-						end
-						S.show("label", P + UP * 8, { tx = "ZIIIP!", c = cL, size = 1.3 })
-						S.hit(u, P, 3.5, 9 * k, { knock = 2, up = 40, fx = item.fx, bag = rec })
+						local at = st.top - UP * H
+						S.shake(at, 0.6)
+						S.show("ring", at + UP * 0.3, { c = c, r = 4 })
+						-- la crocetta del muratore per terra
+						S.part({ size = Vector3.new(5, 0.08, 0.35), color = c, neon = true, life = 0.9, cf = S.face(at + UP * 0.06, d) })
+						S.part({ size = Vector3.new(0.35, 0.08, 5), color = c, neon = true, life = 0.9, cf = S.face(at + UP * 0.06, d) })
 					end },
 					{ 3.0, function()
 						S.fade(bob, 0.3)

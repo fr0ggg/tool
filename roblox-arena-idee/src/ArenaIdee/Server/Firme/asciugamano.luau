@@ -1,14 +1,15 @@
 -- ASCIUGAMANO (stella J, melee): le frustate con l'asciugamano bagnato restano. Al primo colpo e poi ogni
--- quarto lanci l'asciugamano in alto: si apre come un lenzuolo e plana piano sul nemico (cerchio d'avviso),
--- lo avvolge fino ai piedi come un fagotto: "MMMF!". Poi lo tiri via di scatto per un capo, "ZIIIP!":
--- lui gira come una trottola spruzzando gocce dappertutto e resta tutto confuso.
+-- quarto lanci il TELO DA MARE: si stende per terra davanti al nemico, con il mare disegnato sopra a
+-- righe azzurre. "C'E' IL MARE!": le righe cominciano a ondeggiare (il cerchio e' l'avviso), poi l'onda
+-- disegnata si stacca dalla stoffa, si alza vera con la schiuma in cima e gli si rovescia addosso:
+-- "SPLAAASH!". Lui resta fradicio e lento, e il telo torna piatto e asciutto.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WHITE = Color3.fromRGB(245, 245, 245)
 	local AZURE = Color3.fromRGB(110, 190, 240)
-	local DROP = Color3.fromRGB(150, 210, 255)
+	local SEA = Color3.fromRGB(60, 150, 230)
 
-	local function wrap(ps, item, w)
+	local function sea(ps, item, w)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
@@ -20,84 +21,93 @@ return function(G, S)
 		local k = S.mul(item)
 		local cA = item.colors[1] or WHITE
 		local cB = item.colors[2] or AZURE
-		local c = G.fxColor(item.fx, cB)
+		local c = G.fxColor(item.fx, SEA)
 		local P = S.ground(G.pos(e))
 		local d = G.flatDir(G.pos(u), P)
 		if d.Magnitude < 0.1 then
 			d = S.dir(u, ps.aim)
 		end
-		local L = 2.6
-		local towel = S.part({ size = Vector3.new(5, 0.15, 5), color = cA, mat = "Fabric", life = L })
-		local s1 = S.part({ size = Vector3.new(5.05, 0.17, 0.6), color = cB, mat = "Fabric", life = L })
-		local s2 = S.part({ size = Vector3.new(5.05, 0.17, 0.6), color = cB, mat = "Fabric", life = L })
-		local st = { cf = S.face(u.root.Position + UP * 2, d), wrapped = false }
+		local T = P - d * 5
+		local L = 2.8
+		local towel = S.part({ size = Vector3.new(7, 0.15, 3.6), color = cA, mat = "Fabric", life = L })
+		local stripes = {}
+		for i = 1, 3 do
+			stripes[i] = S.part({ size = Vector3.new(6.8, 0.18, 0.4), color = cB, mat = "Fabric", life = L })
+		end
+		local wave = S.part({ size = Vector3.new(7, 0.2, 1.6), color = c, transp = 0.2, life = L })
+		local foam = S.part({ shape = "Cylinder", size = Vector3.new(7.2, 1, 1), color = WHITE, transp = 1, life = L })
+		-- pos: dove sta il telo; wob: quanto ondeggiano le righe; h/z: altezza e avanzata dell'onda
+		local st = { pos = u.root.Position + UP * 2, wob = 0, h = 0, z = 0 }
+		local base = S.face(T, d)
 		S.loop(function(dt, t)
 			if not towel.Parent then
 				return false
 			end
-			if not st.wrapped then
-				towel.CFrame = st.cf
-				s1.CFrame = st.cf * CFrame.new(0, 0, -1.6)
-				s2.CFrame = st.cf * CFrame.new(0, 0, 1.6)
+			local cf = CFrame.new(st.pos) * (base - base.Position)
+			towel.CFrame = cf
+			for i = 1, 3 do
+				local off = math.sin(t * 10 + i * 1.3) * 0.35 * st.wob
+				stripes[i].CFrame = cf * CFrame.new(0, 0.05 + math.max(0, off) * 0.5, (i - 2) * 1.1 + off)
 			end
+			local wc = base * CFrame.new(0, st.h / 2 + 0.1, -st.z)
+			wave.Size = Vector3.new(7, math.max(0.2, st.h), 1.6)
+			wave.CFrame = wc
+			foam.CFrame = wc * CFrame.new(0, st.h / 2, -0.5) * CFrame.Angles(0, math.pi / 2, 0)
+			foam.Transparency = st.h > 1 and 0.1 or 1
 			return true
 		end, L)
-		S.say(u.model, "OPLA'!", cB, 0.6)
-		S.warn(P, 3.2, 0.9, c)
-		-- vola in alto aperto, poi plana dondolando sul nemico
-		local from = u.root.Position + UP * 2
-		S.anim(0.9, function(a)
-			local p = from:Lerp(P + UP * 5.5, a) + UP * (7 * a * (1 - a))
-			local roll = math.sin(a * 12) * 0.25 * (1 - a)
-			st.cf = S.face(p, d) * CFrame.Angles(roll, 0, roll * 0.6)
-		end, function()
-			if not u.alive then
-				return
-			end
-			-- il fagotto: l'asciugamano diventa un rotolo verticale attorno a lui
-			st.wrapped = true
-			towel.Shape = Enum.PartType.Cylinder
-			towel.Size = Vector3.new(4.6, 3.4, 3.4)
-			towel.CFrame = CFrame.new(P + UP * 2.4) * CFrame.Angles(0, 0, math.pi / 2)
-			s1.CFrame = CFrame.new(P + UP * 3.9) * CFrame.Angles(0, 0, math.pi / 2)
-			s1.Shape = Enum.PartType.Cylinder
-			s1.Size = Vector3.new(0.5, 3.5, 3.5)
-			s2.CFrame = CFrame.new(P + UP * 0.9) * CFrame.Angles(0, 0, math.pi / 2)
-			s2.Shape = Enum.PartType.Cylinder
-			s2.Size = Vector3.new(0.5, 3.5, 3.5)
-			S.show("label", P + UP * 6.5, { tx = "MMMF!", c = cA, size = 1.1 })
-			S.hit(u, P, 3.2, 3 * k, { knock = 0, stun = 0.9, fx = item.fx, bag = w })
-			S.warn(P, 3.2, 0.6, cB)
+		S.say(u.model, "C'E' IL MARE!", cB, 0.6)
+		local from = st.pos
+		S.anim(0.4, function(a)
+			st.pos = from:Lerp(T + UP * 0.1, a) + UP * (5 * a * (1 - a))
 		end)
+		S.warn(P, 3.5, 1.15, c)
+		local seen = {}
 		S.seq({
-			{ 1.2, function()
-				if towel.Parent then
-					S.say(u.model, "PRONTO...?", cB, 0.5)
-				end
+			{ 0.4, function()
+				S.anim(0.5, function(a)
+					st.wob = a
+				end)
+				S.show("glyphs", T + UP * 2, { tx = "~", c = cB, n = 5 })
 			end },
-			{ 1.55, function()
-				if not (u.alive and towel.Parent and st.wrapped) then
+			{ 0.9, function()
+				if not u.alive then
 					return
 				end
-				S.show("label", P + UP * 7, { tx = "ZIIIP!", c = c, size = 1.4 })
-				S.fx("vortex", { c = DROP, pos = P, r = 3, time = 0.8 })
-				S.show("glyphs", P + UP * 3, { tx = "@", c = DROP, n = 6 })
-				local _, list = S.hit(u, P, 3.2, 8 * k, { knock = 6, slow = 1.5, fx = item.fx, bag = w })
-				for i = 1, #(list or {}) do
-					S.status(list[i].u, "confuse", 1.8)
-				end
-				-- il rotolo si srotola e torna da te come una frusta
-				local back = u.root and (u.root.Position + UP * 2) or P
-				local p0 = towel.Position
-				S.anim(0.35, function(a)
-					if towel.Parent then
-						towel.CFrame = CFrame.new(p0:Lerp(back, a)) * CFrame.Angles(0, a * 12, math.pi / 2)
-					end
-				end, function()
-					S.fade(towel, 0.2)
+				S.anim(0.25, function(a)
+					st.h = 4.5 * S.ease.out(a)
 				end)
-				S.fade(s1, 0.25)
-				S.fade(s2, 0.25)
+			end },
+			{ 1.15, function()
+				if not u.alive then
+					return
+				end
+				local last = T + UP * 2
+				S.anim(0.35, function(a)
+					st.z = 7 * a
+					st.h = 4.5 - 2 * a
+					local now = T + d * st.z + UP * 2
+					S.sweep(u, last, now, 3.2, 8 * k, { knock = 22, slow = 1.6, fx = item.fx, bag = w }, seen)
+					last = now
+				end, function()
+					S.show("label", P + UP * 6, { tx = "SPLAAASH!", c = c, size = 1.3 })
+					S.show("props", P + UP * 2, { mode = "ball", c = c, c2 = WHITE, n = 12, size = 0.4 })
+					S.anim(0.3, function(a)
+						st.h = 2.5 * (1 - a)
+					end)
+				end)
+			end },
+			{ 1.9, function()
+				st.wob = 0
+				S.say(towel, "...ASCIUTTO!", cA, 0.5)
+			end },
+			{ 2.3, function()
+				S.fade(towel, 0.4)
+				S.fade(wave, 0.3)
+				S.fade(foam, 0.3)
+				for i = 1, 3 do
+					S.fade(stripes[i], 0.4)
+				end
 			end },
 		})
 	end
@@ -105,11 +115,11 @@ return function(G, S)
 	return {
 		route = "weapon",
 		onUse = function(ps, item, w)
-			if not w or (w.n or 1) % 4 ~= 1 or G.now() < (w.fagottoBusy or 0) then
+			if not w or (w.n or 1) % 4 ~= 1 or G.now() < (w.mareBusy or 0) then
 				return
 			end
-			w.fagottoBusy = G.now() + 2.4
-			wrap(ps, item, w)
+			w.mareBusy = G.now() + 2.6
+			sea(ps, item, w)
 		end,
 	}
 end

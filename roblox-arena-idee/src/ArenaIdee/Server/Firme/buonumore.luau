@@ -1,8 +1,8 @@
 -- BUONUMORE (stella K, aura): il tuo buonumore contagioso cura chi ti sta vicino, come sempre. In piu' ti
 -- salta fuori SORRISINO, una pallina gialla tutta sorriso: "CHE BELLA GIORNATA!". Saltella fino al nemico,
--- gli balla il girotondo attorno fischiettando ("FIU FIU!") e gli fa girare la testa. Poi e' cosi' contento
--- che fa il SALTO DI GIOIA: "CHE GIOIA!", vola altissimo facendo capriole ("YUPPI!") mentre sotto il nemico
--- si accende il cerchio, e ricade a bomba in mezzo ai coriandoli: "EVVIVA!".
+-- gli si mette accanto e lo vuole tirare su di morale: "PAT PAT", due pacchette leggere sulla spalla. Poi
+-- "SU CON LA VITA!": il suo braccino diventa lunghissimo, si carica all'indietro (cerchio = avviso) e gli
+-- molla una PACCA SULLA SPALLA cosi' affettuosa che lo spedisce in aria tra i coriandoli: "PAT!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local YELLOW = Color3.fromRGB(255, 215, 50)
@@ -19,7 +19,7 @@ return function(G, S)
 		local cY = item.colors[1] or YELLOW
 		local cO = item.colors[2] or ORANGE
 		local c = G.fxColor(item.fx, cO)
-		local life = 3.2
+		local life = 3
 		G.after(0.2, function()
 			if not (u.alive and u.root) then
 				return
@@ -35,7 +35,6 @@ return function(G, S)
 				spec.life = life
 				return S.part(spec)
 			end
-			-- Sorrisino: corpo, occhi, sorriso in tre pezzi, braccine
 			local body = mk({ shape = "Ball", size = Vector3.new(2.2, 2.2, 2.2), color = cY })
 			local bits = {
 				{ mk({ shape = "Ball", size = Vector3.new(0.35, 0.35, 0.35), color = BLACK }), CFrame.new(-0.4, 0.35, -1) },
@@ -46,103 +45,96 @@ return function(G, S)
 			}
 			local armL = mk({ size = Vector3.new(0.3, 1.2, 0.3), color = cO })
 			local armR = mk({ size = Vector3.new(0.3, 1.2, 0.3), color = cO })
-			-- st.at = dove sta Sorrisino, st.look = verso dove guarda, st.wave = braccia in alto
-			local st = { at = G.pos(u) + side * 2.5, look = d, wave = 0, spin = 0, s = 1 }
+			local hand = mk({ shape = "Ball", size = Vector3.new(0.6, 0.6, 0.6), color = cO })
+			-- st.len = lunghezza del braccio destro, st.ang = angolo del braccio (negativo = in avanti verso il nemico)
+			local spotS = S.ground(P + side * 3)
+			local st = { at = G.pos(u) + side * 2.5, look = d, len = 1.2, ang = -0.4 }
 			S.loop(function(dt, t)
 				if not body.Parent then
 					return false
 				end
-				local cf = S.face(st.at + UP * 1.3, st.look) * CFrame.Angles(st.spin, 0, 0)
-				body.Size = Vector3.new(2.2, 2.2, 2.2) * st.s
+				local cf = S.face(st.at + UP * 1.3, st.look)
 				body.CFrame = cf
 				for i = 1, #bits do
 					bits[i][1].CFrame = cf * bits[i][2]
 				end
-				local sw = math.sin(t * 10) * 0.4
-				armL.CFrame = cf * CFrame.new(-1.15, 0, 0) * CFrame.Angles(0, 0, -0.6 - st.wave * 1.8 + sw) * CFrame.new(0, 0.5, 0)
-				armR.CFrame = cf * CFrame.new(1.15, 0, 0) * CFrame.Angles(0, 0, 0.6 + st.wave * 1.8 - sw) * CFrame.new(0, 0.5, 0)
+				local wig = math.sin(t * 10) * 0.3
+				armL.CFrame = cf * CFrame.new(-1.15, 0, 0) * CFrame.Angles(0, 0, -0.6 + wig) * CFrame.new(0, 0.5, 0)
+				-- braccio destro: ruota attorno alla spalla verso il nemico
+				local sh = cf * CFrame.new(1.15, 0.3, 0)
+				local arm = CFrame.lookAt(sh.Position, sh.Position + st.look) * CFrame.Angles(st.ang, 0, 0)
+				armR.Size = Vector3.new(0.3, st.len, 0.3)
+				armR.CFrame = arm * CFrame.new(0, st.len / 2, 0)
+				hand.Size = Vector3.new(0.6, 0.6, 0.6) * (0.6 + st.len * 0.25)
+				hand.CFrame = arm * CFrame.new(0, st.len, 0)
 				return t < life
 			end, life)
-			S.say(body, "CHE BELLA GIORNATA!", cY, 0.9)
-			-- saltella fino al nemico
+			S.say(body, "CHE BELLA GIORNATA!", cY, 0.8)
+			-- saltella fino al fianco del nemico
 			local from = st.at
-			local stop = S.ground(P - d * 3.2)
 			S.anim(0.6, function(a)
 				local hop = math.abs(math.sin(a * math.pi * 3)) * 1.8
-				st.at = from:Lerp(stop, a) + UP * hop
+				st.at = from:Lerp(spotS, a) + UP * hop
+			end, function()
+				st.look = G.flatDir(spotS, P).Magnitude > 0.1 and G.flatDir(spotS, P) or d
 			end)
-			S.warn(P, 3.5, 0.95, c)
+			S.warn(P, 3.2, 0.9, c)
 			S.seq({
-				{ 0.6, function()
-					S.say(body, "FIU FIU!", cO, 0.6)
-					S.show("glyphs", P + UP * 3, { tx = "~", c = cY, n = 6, mode = "spin", dur = 0.6 })
-					S.anim(0.55, function(a)
-						local ang = a * math.pi * 2
-						local off = -d * math.cos(ang) * 3.2 + side * math.sin(ang) * 3.2
-						st.at = P + off + UP * math.abs(math.sin(a * math.pi * 4)) * 0.8
-						st.look = G.flatDir(st.at, P)
-						if st.look.Magnitude < 0.1 then
-							st.look = d
-						end
-					end)
+				{ 0.65, function()
+					S.say(body, "TUTTO BENE?", cO, 0.4)
+					for i = 1, 2 do
+						G.after(0.12 + (i - 1) * 0.12, function()
+							S.anim(0.1, function(a)
+								st.ang = -0.4 - 0.8 * math.sin(a * math.pi)
+							end)
+						end, "buonumore pat pat")
+					end
 				end },
-				{ 0.95, function()
+				{ 0.9, function()
 					if not u.alive then
 						return
 					end
-					S.show("label", P + UP * 6, { tx = "GIROTONDO!", c = cY, size = 0.9 })
-					local _, list = S.hit(u, P, 3.5, 3 * k, { knock = 0, fx = item.fx, bag = bag })
-					for i = 1, #(list or {}) do
-						S.status(list[i].u, "confuse", 1)
-					end
+					S.show("label", P + UP * 5, { tx = "PAT PAT", c = cY, size = 0.8 })
+					S.hit(u, P, 3.2, 2 * k, { knock = 0, fx = item.fx, bag = bag })
 				end },
-				{ 1.2, function()
-					-- SALTO DI GIOIA: Sorrisino e' cosi' contento che salta altissimo sopra il nemico
-					st.wave = 1
-					S.say(body, "CHE GIOIA!", cO, 0.6)
-					S.warn(P, 4, 0.8, c)
-					local a0 = st.at
-					local top = P + UP * 11
-					S.anim(0.45, function(a)
-						st.at = a0:Lerp(top, S.ease.out(a))
-						st.spin = a * math.pi * 4
-						st.s = 1 + a * 0.8
-					end, function()
-						S.show("sparkle", body, { c = cY, n = 10 })
-						S.say(body, "YUPPI!", cY, 0.4)
-						S.anim(0.25, function(a)
-							st.at = top:Lerp(P, a * a)
-							st.spin = math.pi * 4 + a * math.pi
-						end)
+				{ 1.1, function()
+					S.say(body, "SU CON LA VITA!", cO, 0.7)
+					S.warn(P, 4, 0.75, c)
+					S.anim(0.55, function(a)
+						st.len = 1.2 + 2.8 * S.ease.out(a)
+						st.ang = -0.4 + 1.8 * S.ease.out(a)
 					end)
-					G.after(0.8, function()
-						if not u.alive then
-							return
-						end
-						st.spin = 0
-						S.show("label", P + UP * 6, { tx = "EVVIVA!", c = cO, size = 1.4 })
-						S.show("ring", P + UP * 0.5, { c = cY, r = 4, n = 2, dur = 0.4 })
-						S.show("confetti", P + UP * 3, { c = cY, c2 = cO, n = 14 })
-						S.shake(P, 0.6)
-						S.hit(u, P, 4, 7 * k, { knock = 20, up = 14, fx = item.fx, bag = bag })
-						-- rimbalzo felice
-						S.anim(0.4, function(a)
-							st.at = P - d * 2 * a + UP * math.sin(a * math.pi) * 3
-							st.s = 1.8 - 0.8 * a
-						end)
-					end, "buonumore salto")
+				end },
+				{ 1.7, function()
+					S.anim(0.15, function(a)
+						st.ang = 1.4 - 3.4 * a
+					end)
+				end },
+				{ 1.85, function()
+					if not u.alive then
+						return
+					end
+					S.show("label", P + UP * 6, { tx = "PAT!", c = cO, size = 1.5 })
+					S.show("confetti", P + UP * 3, { c = cY, c2 = cO, n = 14 })
+					S.shake(P, 0.5)
+					S.hit(u, P, 4, 9 * k, { knock = 20, up = 16, fx = item.fx, bag = bag })
+					S.anim(0.4, function(a)
+						st.len = 4 - 2.8 * a
+						st.ang = -2 + 1.6 * a
+					end)
 				end },
 				{ 2.3, function()
-					S.say(body, "CHE BELLO!", cY, 0.6)
+					S.say(body, "VISTO? GIA' MEGLIO!", cY, 0.5)
 					S.show("sparkle", body, { c = cY, n = 10 })
 				end },
-				{ 2.8, function()
-					S.fade(body, 0.3)
+				{ 2.7, function()
+					S.fade(body, 0.25)
 					for i = 1, #bits do
-						S.fade(bits[i][1], 0.3)
+						S.fade(bits[i][1], 0.25)
 					end
-					S.fade(armL, 0.3)
-					S.fade(armR, 0.3)
+					S.fade(armL, 0.25)
+					S.fade(armR, 0.25)
+					S.fade(hand, 0.25)
 				end },
 			})
 		end, "buonumore")

@@ -1,146 +1,124 @@
--- IENA (stella F, evocazione): le iene mordono e sghignazzano come sempre. Ogni tanto il branco si
--- arrampica una sull'altra e forma una TORRE traballante che ride a crepapelle ("IH IH IH!"). Davanti a
--- loro a terra si accende una fila di cerchi: la torre crolla in avanti come un albero tagliato e ogni
--- iena atterra di pancia sul suo cerchio. Chi viene preso resta confuso dal gran ridere ("AH AH AH!").
+-- IENA (stella F, evocazione): le iene mordono e sghignazzano come sempre. Ogni tanto la capobranco
+-- racconta una BARZELLETTA: "SAPETE QUELLA DEL...?". Le altre corrono attorno al nemico e cercano di non
+-- ridere: tremano tutte, "MMPF...", "PFF...", mentre sotto di lui si accende il cerchio. Poi arriva la
+-- battuta e scoppiano a ridere tutte insieme: "AH AH AH!", ogni risata e' un'onda che lo investe da un
+-- lato diverso, e lui resta confuso dal gran ridere.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
-	local LAUGH = { "IH IH!", "AH AH!", "UH UH!", "EH EH!", "OH OH!", "IH!" }
 	local OCHRE = Color3.fromRGB(225, 175, 80)
+	local HOLD = { "MMPF...", "PFF...", "IH...", "HMPF..." }
 
-	local function tower(rec, leader, t)
+	local function joke(rec, leader, t)
 		local item = rec.item
 		local k = S.mul(item)
 		local c = G.fxColor(item.fx, item.colors[1] or OCHRE)
 		local pack = { leader }
 		for _, r in ipairs(rec.units) do
-			if r ~= leader and r.alive and r.model and r.model.Parent and not r.busy and #pack < 5 then
+			if r ~= leader and r.alive and r.model and r.model.Parent and not r.busy and #pack < 4 then
 				pack[#pack + 1] = r
 			end
 		end
 		local n = #pack
-		local hh = math.clamp((leader.height or 3) * 0.75, 1.6, 4)
-		local tp = S.ground(G.pos(t))
-		local dir = G.flatDir(leader.pos, tp)
-		if dir.Magnitude < 0.1 then
-			dir = Vector3.new(0, 0, -1)
+		local P = S.ground(G.pos(t))
+		local d0 = G.flatDir(P, leader.pos)
+		if d0.Magnitude < 0.1 then
+			d0 = Vector3.new(0, 0, 1)
 		end
-		local reach = n * hh * 1.1
-		-- la base della torre: abbastanza vicina perche' l'ultima iena cada sul nemico
-		local dist = (Vector3.new(tp.X, 0, tp.Z) - Vector3.new(leader.pos.X, 0, leader.pos.Z)).Magnitude
-		local P = S.ground(tp - dir * math.min(dist, reach))
-		local side = Vector3.new(-dir.Z, 0, dir.X)
-		local starts = {}
+		local a0 = math.atan2(d0.Z, d0.X)
+		local starts, spots = {}, {}
 		for i = 1, n do
 			local r = pack[i]
 			r.busy = true
-			S.hold(r, 3.2)
+			S.hold(r, 2.8)
 			starts[i] = r.pos
-			S.say(r.model, LAUGH[(i - 1) % #LAUGH + 1], c, 0.6)
+			local a = a0 + (i - 1) * (math.pi * 2 / math.max(n, 3)) * 0.8
+			spots[i] = S.ground(P + Vector3.new(math.cos(a), 0, math.sin(a)) * 7)
 		end
 		local function free()
 			for i = 1, n do
-				local r = pack[i]
-				r.busy = nil
-				r.hover = 0
-				S.release(r)
+				pack[i].busy = nil
+				pack[i].hover = 0
+				S.release(pack[i])
 			end
 		end
-		-- 1) corrono alla base e si arrampicano una sull'altra
-		S.anim(0.9, function(a)
+		S.say(leader.model, "SAPETE QUELLA DEL...?", c, 0.9)
+		-- 1) prendono posto attorno a lui (senza girotondo: ognuna corre al suo posto e si ferma)
+		S.anim(0.5, function(a)
 			for i = 1, n do
 				local r = pack[i]
 				if r.alive then
-					local run = math.min(1, a / 0.55)
-					local climb = math.clamp((a - 0.4 - (i - 1) * 0.08) / 0.3, 0, 1)
-					r.pos = S.ground(starts[i]:Lerp(P, S.ease.out(run)))
-					r.hover = (i - 1) * hh * S.ease.back(climb)
-					r.facing = dir
+					r.pos = S.ground(starts[i]:Lerp(spots[i], S.ease.out(a)))
+					r.facing = G.flatDir(r.pos, P)
 				end
 			end
 		end)
-		local lands = {}
-		for i = 1, n do
-			lands[i] = S.ground(P + dir * (i * hh * 1.1))
-		end
-		local wobbling = true
+		-- 2) trattengono le risate tremando
+		local shaking = true
 		S.seq({
-			{ 0.9, function()
+			{ 0.5, function()
 				if not S.alive(rec) then
-					wobbling = false
+					shaking = false
 					return
 				end
-				-- l'avviso: i cerchi dove atterreranno, finche' crollano
+				S.warn(P, 4, 1.1, c)
 				for i = 1, n do
-					S.warn(lands[i], 3, 1.35, c)
+					local r = pack[i]
+					if r.alive and r.model then
+						S.say(r.model, HOLD[(i - 1) % #HOLD + 1], c, 0.5)
+					end
 				end
-				S.show("label", P + UP * (n * hh + 4), { tx = "IH IH IH!", c = c })
-				-- traballa sempre di piu'
 				S.loop(function(dt, tt)
-					if not wobbling then
+					if not shaking then
 						return false
 					end
 					for i = 1, n do
 						local r = pack[i]
 						if r.alive then
-							r.pos = S.ground(P + side * math.sin(tt * 9) * 0.25 * (i - 1) * (0.5 + tt))
+							r.hover = math.abs(math.sin(tt * 30 + i)) * 0.25 * (1 + tt)
 						end
 					end
 					return true
-				end, 1)
-				for i = 2, n do
-					G.after(0.12 * i, function()
-						local r = pack[i]
-						if r.alive and r.model then
-							S.say(r.model, LAUGH[(i + 1) % #LAUGH + 1], c, 0.5)
-						end
-					end, "iena")
+				end, 1.1)
+			end },
+			{ 1.0, function()
+				if leader.alive and leader.model then
+					S.show("bubble", leader.model, { tx = "...E IL PINGUINO DICE: CHE FREDDO!", c = c })
 				end
 			end },
-			-- 2) la torre crolla in avanti come un albero
-			{ 1.8, function()
-				wobbling = false
+			-- 3) la risata: un'onda da ogni iena verso di lui
+			{ 1.6, function()
+				shaking = false
 				if not S.alive(rec) then
 					free()
 					return
 				end
-				S.say(P + UP * (n * hh + 2), "UOOOH!", Color3.new(1, 1, 1), 0.5)
-				S.anim(0.45, function(a)
-					local ang = (math.pi / 2) * a * a
-					for i = 1, n do
-						local r = pack[i]
-						if r.alive then
-							local along = i * hh * 1.1 * math.sin(ang)
-							r.pos = S.ground(P + dir * along)
-							r.hover = math.max(0, (i - 1) * hh * math.cos(ang))
-						end
-					end
-				end, function()
-					if not S.alive(rec) then
-						free()
-						return
-					end
-					local seen = {}
-					for i = 1, n do
-						local r = pack[i]
-						if r.alive then
-							r.hover = 0
-							S.fx("thud", { pos = lands[i], r = 3 })
-							local _, list = S.hit(r, lands[i], 3, 4 * k, { knock = 25, up = 15, fx = item.fx, bag = rec })
-							for j = 1, #(list or {}) do
-								local v = list[j].u
-								if not seen[v] then
-									seen[v] = true
-									S.status(v, "confuse", 2, 1, r)
-									S.say(v.model, "AH AH AH!", c, 1)
-								end
+				local seen = {}
+				for i = 1, n do
+					local r = pack[i]
+					if r.alive then
+						r.hover = 0.6
+						local dir = G.flatDir(r.pos, P)
+						S.fx("cone", { c = c, dir = dir, from = r.pos + UP * 1.5, range = 10 })
+						S.say(r.model, "AH AH AH!", c, 0.7)
+						local _, list = S.hit(r, P - dir * 1.2, 4, 4 * k, { knock = 10, fx = item.fx, bag = rec })
+						for j = 1, #(list or {}) do
+							local v = list[j].u
+							if not seen[v] then
+								seen[v] = true
+								S.status(v, "confuse", 2, 1, r)
 							end
 						end
 					end
-					S.shake(lands[n], 1)
-					S.show("glyphs", lands[n] + UP * 3, { tx = "HA", c = c, n = 10, mode = "burst" })
-				end)
+				end
+				S.show("glyphs", P + UP * 3, { tx = "HA", c = c, n = 12, mode = "burst" })
+				S.shake(P, 0.5)
 			end },
-			{ 2.9, function()
+			{ 2.2, function()
+				for i = 1, n do
+					pack[i].hover = 0
+				end
+			end },
+			{ 2.6, function()
 				free()
 			end },
 		})
@@ -152,18 +130,18 @@ return function(G, S)
 			u.special = {
 				every = 6,
 				range = 26,
-				pause = 3,
+				pause = 2.6,
 				next = G.now() + 0.4,
 				fn = function(me, t)
 					if me.busy or not (t and t.alive) then
 						return false
 					end
 					local now = G.now()
-					if rec.torreUntil and now < rec.torreUntil then
+					if rec.battutaUntil and now < rec.battutaUntil then
 						return false
 					end
-					rec.torreUntil = now + 6
-					return tower(rec, me, t)
+					rec.battutaUntil = now + 6
+					return joke(rec, me, t)
 				end,
 			}
 		end,

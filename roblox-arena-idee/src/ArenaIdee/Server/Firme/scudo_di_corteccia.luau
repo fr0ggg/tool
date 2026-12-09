@@ -1,118 +1,134 @@
--- SCUDO DI CORTECCIA (stella M, shield): ti avvolgi di corteccia dura come sempre. In piu' nella tua corteccia
--- spunta un rubinetto di legno con un secchiello appeso, come sugli alberi della linfa dolce: "GLUG... GLUG...",
--- lo sciroppo dorato gocciola dentro. Quando e' pieno, "PRONTO!", il secchiello vola ad arco sul nemico (il
--- cerchio e' l'avviso) e gli si rovescia in testa: "SPLAT!", tutto appiccicoso e col secchio come cappello.
--- Il secchio trema... e salta via con un "PLONK!" che lo fa sobbalzare.
+-- SCUDO DI CORTECCIA (stella M, shield): ti avvolgi di corteccia dura come sempre. In piu' dai tuoi piedi
+-- corre sottoterra una RADICE fino al nemico e sotto di lui spunta un vecchio CEPPO, "CRAC!", che cola un po'
+-- di linfa appiccicosa. Sul ceppo si accendono gli anelli dell'eta', dal centro in fuori, e ognuno da' una
+-- scossa piu' larga: "10 ANNI...", "50 ANNI...", e l'ultimo, enorme: "CENTO ANNI!" (il cerchio e' l'avviso).
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
-	local WOOD = Color3.fromRGB(130, 85, 50)
-	local SYRUP = Color3.fromRGB(215, 140, 40)
-	local PAIL = Color3.fromRGB(170, 175, 185)
+	local BARK = Color3.fromRGB(110, 75, 45)
+	local WOOD = Color3.fromRGB(225, 190, 140)
+	local SAP = Color3.fromRGB(215, 140, 40)
 	local ROT = CFrame.Angles(0, 0, math.pi / 2)
+	local RINGS = {
+		{ r = 2.2, tx = "10 ANNI..." },
+		{ r = 3.6, tx = "50 ANNI..." },
+		{ r = 5, tx = "CENTO ANNI!" },
+	}
 
-	local function tap(ps, item)
+	local function stump(ps, item)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
-		end
-		local k = S.mul(item)
-		local bag = { item = item }
-		local cW = item.colors[1] or WOOD
-		local c = G.fxColor(item.fx, SYRUP)
-		local spigot = S.part({ size = Vector3.new(0.4, 0.4, 1.2), color = cW, mat = "Wood", life = 3.4 })
-		local pail = S.part({ shape = "Cylinder", size = Vector3.new(1.3, 1.3, 1.3), color = PAIL, mat = "Metal", life = 3.4 })
-		local fill = S.part({ shape = "Cylinder", size = Vector3.new(0.15, 1.1, 1.1), color = c, life = 3.4, transp = 1 })
-		local st = { follow = true, lvl = 0 }
-		local function front()
-			local cf = u.root.CFrame
-			local look = Vector3.new(cf.LookVector.X, 0, cf.LookVector.Z)
-			if look.Magnitude < 0.1 then
-				look = Vector3.new(0, 0, -1)
-			end
-			return u.root.Position + look.Unit * 2 + cf.RightVector * 0.8, look.Unit
-		end
-		S.loop(function()
-			if not (u.alive and u.root and spigot.Parent) then
-				S.remove(spigot)
-				S.remove(pail)
-				S.remove(fill)
-				return false
-			end
-			local p, look = front()
-			spigot.CFrame = S.face(p + UP * 0.5, look)
-			if st.follow then
-				pail.CFrame = CFrame.new(p + look * 0.5 - UP * 0.6) * ROT
-				fill.CFrame = CFrame.new(p + look * 0.5 - UP * (1.2 - st.lvl)) * ROT
-			end
-			return true
-		end, 3.4)
-		S.say(u.model, "GLUG... GLUG...", c, 0.8)
-		for i = 1, 4 do
-			G.after(i * 0.15, function()
-				if spigot.Parent then
-					local p, look = front()
-					local drop = S.part({ shape = "Ball", size = Vector3.new(0.3, 0.3, 0.3), color = c, life = 0.3, cf = CFrame.new(p + look * 0.6 + UP * 0.2) })
-					S.fly(drop, drop.Position, p + look * 0.5 - UP * 0.5, 0.25, 0)
-					fill.Transparency = 0
-					st.lvl = i * 0.2
-				end
-			end, "corteccia goccia")
 		end
 		local e = S.enemy(u, 45)
 		if not e then
 			return
 		end
+		local k = S.mul(item)
+		local bag = { item = item }
+		local cB = item.colors[1] or BARK
+		local cL = item.colors[2] or Color3.fromRGB(110, 170, 70)
+		local c = G.fxColor(item.fx, SAP)
+		local A = S.ground(G.pos(u))
 		local P = S.ground(G.pos(e))
+		local L = 3
+		-- la radice che corre fino al nemico
+		local root = S.part({ size = Vector3.new(0.6, 0.25, 0.2), color = cB, mat = "Wood", life = 1.6 })
+		local leaf = S.part({ shape = "Ball", size = Vector3.new(0.9, 0.5, 0.9), color = cL, mat = "Grass", life = 1.6 })
+		S.anim(0.4, function(a)
+			local tip = A:Lerp(P, a)
+			local len = math.max(0.2, (tip - A).Magnitude)
+			root.Size = Vector3.new(0.6, 0.25, len)
+			root.CFrame = CFrame.lookAt((A + tip) / 2 + UP * 0.1, tip + UP * 0.1)
+			leaf.CFrame = CFrame.new(tip + UP * 0.3)
+		end, function()
+			S.fade(root, 0.8)
+			S.fade(leaf, 0.8)
+		end)
+		S.say(u.model, "SCRICCH...", cB, 0.5)
+		S.warn(P, 5, 0.9, c)
+		local log = S.part({ shape = "Cylinder", size = Vector3.new(1.4, 6, 6), color = cB, mat = "Wood", life = L })
+		local top = S.part({ shape = "Cylinder", size = Vector3.new(0.12, 5.6, 5.6), color = WOOD, mat = "Wood", life = L })
+		local rings = {}
+		for i = 1, 3 do
+			local dia = RINGS[i].r * 1.05
+			rings[i] = S.part({ shape = "Cylinder", size = Vector3.new(0.14, dia, dia), color = Color3.fromRGB(170, 120, 75), mat = "Wood", life = L })
+		end
+		local drips = {}
+		for i = 1, 3 do
+			drips[i] = S.part({ shape = "Ball", size = Vector3.new(0.6, 0.6, 0.6), color = SAP, mat = "Glass", transp = 0.15, life = L })
+		end
+		local st = { y = -1.6, lit = 0 }
+		S.loop(function(dt, t)
+			if not log.Parent then
+				return false
+			end
+			local base = P + UP * st.y
+			log.CFrame = CFrame.new(base + UP * 0.7) * ROT
+			top.CFrame = CFrame.new(base + UP * 1.42) * ROT
+			for i = 1, 3 do
+				rings[i].CFrame = CFrame.new(base + UP * (1.46 + i * 0.02)) * ROT
+				local a = i * 2.1
+				drips[i].CFrame = CFrame.new(base + Vector3.new(math.cos(a), 0, math.sin(a)) * 3 + UP * (1.1 - (t * 0.6 + i * 0.3) % 1))
+			end
+			return true
+		end, L)
+		G.after(0.4, function()
+			S.show("label", P + UP * 4, { tx = "CRAC!", c = cB, size = 0.9 })
+			S.fx("uproot", { pos = P, r = 3 })
+			S.anim(0.25, function(a)
+				st.y = -1.6 + 1.6 * S.ease.back(a)
+			end)
+		end, "corteccia ceppo")
+		local function ring(i)
+			if not (u.alive and log.Parent) then
+				return
+			end
+			local R = RINGS[i]
+			rings[i].Color = c
+			rings[i].Material = Enum.Material.Neon
+			S.show("label", P + UP * (5 + i * 0.5), { tx = R.tx, c = (i == 3) and c or cB, size = (i == 3) and 1.4 or 0.9 })
+			S.show("ring", P + UP * 1.5, { c = c, r = R.r, n = 1, dur = 0.35 })
+			if i == 1 then
+				local _, list = S.hit(u, P, R.r, 2 * k, { knock = 0, fx = item.fx, bag = bag })
+				for j = 1, #(list or {}) do
+					S.status(list[j].u, "glue", 0.8)
+				end
+			elseif i == 2 then
+				S.hit(u, P, R.r, 3 * k, { knock = 6, slow = 1.5, fx = item.fx, bag = bag })
+			else
+				S.shake(P, 0.6)
+				S.show("props", P + UP * 2, { mode = "cube", c = WOOD, c2 = cL, n = 8, size = 0.5 })
+				S.hit(u, P, R.r, 8 * k, { knock = 18, up = 14, fx = item.fx, bag = bag })
+			end
+		end
 		S.seq({
-			{ 0.75, function()
-				if not (u.alive and pail.Parent) then
-					return
+			{ 0.85, function()
+				if u.alive then
+					S.warn(P, 3.6, 0.5, c)
 				end
-				st.follow = false
-				S.show("label", pail.Position + UP * 3, { tx = "PRONTO!", c = c, size = 0.9 })
-				S.warn(P, 3.4, 0.8, c)
-				S.fly(pail, pail.Position, P + UP * 4.5, 0.6, 5, nil, 1)
-				S.fly(fill, fill.Position, P + UP * 4.5, 0.6, 5, nil, 1)
 			end },
-			{ 1.55, function()
-				if not u.alive then
-					return
+			{ 0.9, function()
+				ring(1)
+			end },
+			{ 1.35, function()
+				ring(2)
+			end },
+			{ 1.4, function()
+				if u.alive then
+					S.warn(P, 5.2, 0.6, c)
 				end
-				S.remove(fill)
-				S.show("label", P + UP * 7, { tx = "SPLAT!", c = c, size = 1.3 })
-				local puddle = S.part({ shape = "Cylinder", size = Vector3.new(0.1, 5, 5), cf = CFrame.new(P + UP * 0.08) * ROT, color = c, transp = 0.2, life = 2 })
-				S.fade(puddle, 2)
-				local n, list = S.hit(u, P, 3.4, 7 * k, { knock = 2, slow = 2.5, fx = item.fx, bag = bag })
-				for i = 1, #(list or {}) do
-					S.status(list[i].u, "glue", 1.5)
-				end
-				-- il secchio resta in testa come un cappello
-				S.loop(function(dt, t)
-					if not (pail.Parent and e.alive) then
-						return false
+			end },
+			{ 2.0, function()
+				ring(3)
+			end },
+			{ 2.4, function()
+				S.anim(0.4, function(a)
+					st.y = -1.8 * a
+				end, function()
+					for _, p in ipairs({ log, top, rings[1], rings[2], rings[3], drips[1], drips[2], drips[3] }) do
+						S.fade(p, 0.15)
 					end
-					pail.CFrame = CFrame.new(G.pos(e) + UP * 3.2 + Vector3.new(math.sin(t * 40) * 0.08 * t, 0, 0)) * CFrame.Angles(math.pi, 0, 0) * ROT
-					return t < 0.9
-				end, 1)
-			end },
-			{ 1.9, function()
-				if e.alive then
-					S.warn(S.ground(G.pos(e)), 3, 0.6, c)
-					S.say(G.pos(e) + UP * 5, "TRRR...", PAIL, 0.5)
-				end
-			end },
-			{ 2.5, function()
-				if not (u.alive and e.alive) then
-					return
-				end
-				local ep = G.pos(e)
-				S.show("label", ep + UP * 6, { tx = "PLONK!", c = PAIL, size = 1.1 })
-				S.hitOne(u, e, 4 * k, { knock = 6, up = 12, fx = item.fx, bag = bag })
-				if pail.Parent then
-					S.fly(pail, pail.Position, S.ground(ep + Vector3.new(4, 0, 3)), 0.6, 4, function()
-						S.fade(pail, 0.3)
-					end, 3)
-				end
+				end)
 			end },
 		})
 	end
@@ -123,7 +139,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			tap(ps, item)
+			stump(ps, item)
 		end,
 	}
 end

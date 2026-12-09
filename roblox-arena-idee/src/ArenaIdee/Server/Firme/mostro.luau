@@ -1,10 +1,11 @@
--- MOSTRO (stella A): un armadio spunta davanti a te, trema ("TOC TOC..."), le ante si spalancano
--- e ne salta fuori il mostro pieno di denti (cinematica). Poi la sua combo: rimbalza addosso al
--- nemico, lo ingoia in un boccone, fa un rutto che spinge via gli altri e risputa il malcapitato.
+-- MOSTRO (stella A, summon): un armadio spunta davanti a te, trema ("TOC TOC..."), le ante si spalancano
+-- e ne salta fuori il mostro pieno di denti (cinematica). Ma il mostrone ha un segreto: ai piedi del
+-- nemico spunta un TOPOLINO, "SQUIT!", e lui va nel panico: "AIUTO! UN TOPOLINO!". Saltella di qua e di la'
+-- attorno al nemico pestando i piedi (ogni salto ha il suo cerchio), e l'ultimo balzo, a occhi chiusi,
+-- gli piomba proprio addosso. Il topolino scappa via tranquillo: "...ERA COSI' PICCOLO."
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WOOD = Color3.fromRGB(120, 80, 50)
-	local BURP = Color3.fromRGB(150, 230, 90)
 
 	local function live(rec, me)
 		return S.alive(rec) and me.alive and me.model and me.model.Parent
@@ -122,7 +123,31 @@ return function(G, S)
 		rec.box = box
 	end
 
-	-- combo: rimbalzo addosso, boccone, rutto e sputo
+
+	-- il topolino: corpo, orecchie, coda
+	local function mouse(at, look, life)
+		local GREY = Color3.fromRGB(165, 160, 170)
+		local m = {
+			{ S.part({ shape = "Ball", size = Vector3.new(1.2, 1.2, 1.2), color = GREY, life = life }), CFrame.new(0, 0.5, 0) },
+			{ S.part({ shape = "Ball", size = Vector3.new(0.6, 0.6, 0.6), color = Color3.fromRGB(255, 170, 190), life = life }), CFrame.new(-0.35, 1.05, -0.2) },
+			{ S.part({ shape = "Ball", size = Vector3.new(0.6, 0.6, 0.6), color = Color3.fromRGB(255, 170, 190), life = life }), CFrame.new(0.35, 1.05, -0.2) },
+			{ S.part({ size = Vector3.new(0.12, 0.12, 1.4), color = GREY, life = life }), CFrame.new(0, 0.35, 1.2) },
+		}
+		local st = { at = at, look = look }
+		S.loop(function(dt, t)
+			if not m[1][1].Parent then
+				return false
+			end
+			local cf = S.face(st.at + UP * math.abs(math.sin(t * 20)) * 0.2, st.look)
+			for i = 1, #m do
+				m[i][1].CFrame = cf * m[i][2]
+			end
+			return true
+		end, life)
+		return st, m
+	end
+
+	-- combo: il topolino e il panico
 	local function combo(me, t, rec)
 		local item = rec.item
 		local k = S.mul(item)
@@ -130,96 +155,83 @@ return function(G, S)
 		local h = math.clamp(me.height or 5, 3, 20)
 		local speed = me.speed
 		me.speed = 0
-		local start = me.pos
+		S.hold(me, 3)
 		local tp = S.ground(G.pos(t))
-		local dir = G.flatDir(start, tp)
-		local land = tp - dir * ((me.radius or 1.5) + 1)
-		S.warn(tp, 5, 0.6, item.colors[1])
-		S.say(model, "GRRR!", Color3.fromRGB(220, 160, 255), 0.6)
-		S.pose(model, "Jaw", CFrame.Angles(math.rad(20), 0, 0), 0.2)
-		local swallowed = nil
-		local spot = tp
-		S.seq({
-			-- 1) rimbalzo addosso
-			{ 0.6, function()
+		local dir = G.flatDir(me.pos, tp)
+		if dir.Magnitude < 0.1 then
+			dir = me.facing or Vector3.new(0, 0, -1)
+		end
+		local side = Vector3.new(-dir.Z, 0, dir.X)
+		local ms, mparts = mouse(tp + side * 1.5, -dir, 3.4)
+		S.say(tp + side * 1.5 + UP * 2, "SQUIT!", Color3.new(1, 1, 1), 0.6)
+		S.pose(model, "Jaw", CFrame.Angles(math.rad(50), 0, 0), 0.15)
+		S.say(model, "AIUTO! UN TOPOLINO!", Color3.fromRGB(220, 160, 255), 0.9)
+		S.show("glyphs", me.pos + UP * h, { tx = "!", c = Color3.fromRGB(255, 230, 120), n = 4 })
+		-- tre balzi: due attorno al nemico e l'ultimo addosso
+		local spots = { tp - dir * 3 + side * 2.5, tp - dir * 3 - side * 2.5, tp }
+		local times = { 0.75, 1.4, 2.1 }
+		local last = me.pos
+		for i = 1, 3 do
+			G.after(times[i] - 0.6, function()
 				if not live(rec, me) then
 					return
 				end
-				S.anim(0.45, function(a)
+				S.warn(S.ground(spots[i]), i == 3 and 4.5 or 3.5, 0.6, item.colors[1])
+			end, "mostro avviso")
+			G.after(times[i] - 0.35, function()
+				if not live(rec, me) then
+					return
+				end
+				local from = last
+				local to = S.ground(spots[i])
+				last = to
+				S.say(model, i == 3 and "AAAAH!" or "IIIH!", Color3.new(1, 1, 1), 0.35)
+				S.anim(0.35, function(a)
 					if me.alive then
-						me.pos = start:Lerp(land, a)
-						me.hover = h * 1.2 * 4 * a * (1 - a)
+						me.pos = from:Lerp(to, a)
+						me.hover = h * (i == 3 and 1.4 or 0.8) * 4 * a * (1 - a)
 					end
 				end, function()
-					if not me.alive then
+					if not live(rec, me) then
 						return
 					end
 					me.hover = 0
-					S.fx("thud", { pos = tp, r = 5 })
-					S.hit(me, tp, 4, 5 * k, { knock = 15, fx = item.fx, bag = rec })
+					S.fx("thud", { pos = to, r = i == 3 and 5 or 3.5 })
+					if i == 3 then
+						S.show("label", to + UP * h, { tx = "PATAPUNF!", c = Color3.fromRGB(220, 160, 255), size = 1.3 })
+						S.shake(to, 0.7)
+						S.hit(me, to, 4.5, 9 * k, { knock = 26, up = 14, fx = item.fx, bag = rec })
+					else
+						S.show("label", to + UP * h, { tx = "TUMP!", c = Color3.fromRGB(220, 160, 255), size = 0.9 })
+						S.hit(me, to, 3.5, 4 * k, { knock = 12, fx = item.fx, bag = rec })
+					end
 				end)
-			end },
-			-- 2) fauci spalancate: avviso del boccone
-			{ 1.15, function()
-				if not live(rec, me) then
-					return
+				-- il topolino si sposta, tranquillo
+				local m0 = ms.at
+				local m1 = S.ground(tp + side * ((i % 2 == 0) and 2 or -2) + dir * 1.5)
+				S.anim(0.3, function(a)
+					ms.at = m0:Lerp(m1, a)
+					ms.look = G.flatDir(m0, m1).Magnitude > 0.1 and G.flatDir(m0, m1) or ms.look
+				end)
+			end, "mostro balzo")
+		end
+		G.after(2.6, function()
+			if model.Parent then
+				S.pose(model, "Jaw", CFrame.new(), 0.25)
+				S.say(model, "...ERA COSI' PICCOLO.", Color3.fromRGB(220, 160, 255), 0.8)
+			end
+			local m0 = ms.at
+			local m1 = m0 + dir * 10
+			ms.look = dir
+			S.anim(0.6, function(a)
+				ms.at = m0:Lerp(m1, a)
+			end, function()
+				for i = 1, #mparts do
+					S.fade(mparts[i][1], 0.2)
 				end
-				spot = S.ground(G.pos(t))
-				S.warn(spot, 3.5, 0.6, Color3.fromRGB(255, 80, 80))
-				S.pose(model, "Jaw", CFrame.Angles(math.rad(55), 0, 0), 0.25)
-				S.say(model, "AAAAAM...", Color3.new(1, 1, 1), 0.7)
-			end },
-			{ 1.75, function()
-				if not live(rec, me) then
-					return
-				end
-				S.pose(model, "Jaw", CFrame.new(), 0.08)
-				local list = G.targets(me.team, spot, 3.5)
-				local o = list[1] and list[1].u
-				if o then
-					swallowed = o
-					S.fx("bite", { model = model, pos = G.pos(o) })
-					S.hit(me, G.pos(o), 0.5, 10 * k, { knock = 0, fx = item.fx, bag = rec })
-					S.status(o, "grab", 1.2, 1, me)
-					S.say(model, "GNAM!", Color3.fromRGB(255, 200, 120), 0.8)
-				else
-					S.say(model, "MANCATO?!", Color3.new(1, 1, 1), 0.8)
-				end
-			end },
-			-- 3) rutto: anello d'avviso, poi spinta verde
-			{ 2.3, function()
-				if not live(rec, me) then
-					return
-				end
-				S.warn(me.pos, 10, 0.55, BURP)
-				S.say(model, "HIC!", BURP, 0.5)
-			end },
-			{ 2.85, function()
-				if not live(rec, me) then
-					return
-				end
-				S.pose(model, "Jaw", CFrame.Angles(math.rad(45), 0, 0), 0.1)
-				S.say(model, "BUUUURP!", BURP, 1.1)
-				S.fx("nova", { pos = me.pos + UP * h * 0.4, r = 10, c = BURP })
-				S.fx("cloud", { pos = me.pos + UP * 1, r = 6, time = 1.2, c = BURP })
-				local skip = {}
-				if swallowed then
-					skip[swallowed] = true
-				end
-				S.hit(me, me.pos, 10, 4 * k, { knock = 70, skip = skip, bag = rec })
-				if swallowed and swallowed.alive then
-					local f = me.facing or dir
-					G.knock(swallowed, f * 60 + UP * 30)
-					S.say(G.pos(swallowed) + UP * 2, "PTUH!", Color3.new(1, 1, 1), 0.8)
-				end
-			end },
-			{ 3.4, function()
-				if model.Parent then
-					S.pose(model, "Jaw", CFrame.new(), 0.25)
-				end
-				me.speed = speed
-			end },
-		})
+			end)
+			me.speed = speed
+		end, "mostro fine")
 		return true
 	end
 

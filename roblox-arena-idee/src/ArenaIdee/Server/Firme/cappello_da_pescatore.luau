@@ -1,8 +1,8 @@
 -- CAPPELLO DA PESCATORE (stella Q, throw): lanci il cappello come un amo e tiri a te chi prende, come
 -- sempre. In piu' arriva la solita storia del pescatore: ai lati del nemico spuntano due MANONE coi guanti di
--- gomma, con il metro giallo teso in mezzo: "ERA LUNGO COSI'!" (il cerchio e' l'avviso). Ci ripensano e si
--- allargano ancora: "...ANZI, COSI'!". Poi "CIAF!": si chiudono di colpo su di lui battendo le mani, e il
--- cappello gigante gli cade in testa con la tesa sugli occhi: "ABBOCCATO!".
+-- gomma, col metro giallo teso in mezzo: "ERA LUNGO COSI'!", "...ANZI, COSI'!", "...ANZI, COSIII'!" e si
+-- allargano sempre di piu' (il cerchio e' l'avviso). Poi "CIAF!": si chiudono di colpo su di lui, il metro
+-- dice la verita', "3 CM!", e le manone lo ributtano lontano: "SOTTOMISURA!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local BEIGE = Color3.fromRGB(215, 195, 150)
@@ -35,7 +35,7 @@ return function(G, S)
 					d = dir
 				end
 				local side = Vector3.new(-d.Z, 0, d.X)
-				local L = 3.7
+				local L = 3.5
 				local hands = {}
 				for i = 1, 2 do
 					hands[i] = {
@@ -45,9 +45,9 @@ return function(G, S)
 					}
 				end
 				local tape = S.part({ size = Vector3.new(0.6, 0.12, 1), color = TAPE, life = L })
-				-- w: mezza apertura delle mani; y: altezza
-				local st = { w = 0.5, y = 4 }
-				S.loop(function(dt, t)
+				-- w: mezza apertura delle mani; y: altezza; tip: inclinazione delle mani (per ributtarlo)
+				local st = { w = 0.5, y = 4, tip = 0 }
+				S.loop(function()
 					if not tape.Parent then
 						return false
 					end
@@ -55,74 +55,72 @@ return function(G, S)
 						local s = (i == 1) and 1 or -1
 						local h = hands[i]
 						local p = P + UP * st.y + side * s * st.w
-						local cf = CFrame.lookAt(p, p - side * s)
+						local cf = CFrame.lookAt(p, p - side * s) * CFrame.Angles(st.tip, 0, 0)
 						h.palm.CFrame = cf
 						h.thumb.CFrame = cf * CFrame.new(-1.7, 0.4, -0.2) * CFrame.Angles(0, 0, 0.4)
 						h.cuff.CFrame = cf * CFrame.new(0, -2.4, 0.2) * CFrame.Angles(0, 0, math.pi / 2)
 					end
-					local wide = math.max(0.2, st.w * 2 - 1)
-					tape.Size = Vector3.new(wide, 0.12, 0.9)
+					tape.Size = Vector3.new(math.max(0.2, st.w * 2 - 1), 0.12, 0.9)
 					local T = P + UP * (st.y - 1.4)
 					tape.CFrame = CFrame.lookAt(T, T + d)
 					return S.alive(rec)
 				end, L)
-				S.anim(0.3, function(a)
-					st.w = 0.5 + 5 * S.ease.back(a)
-				end)
-				S.say(P + UP * 8, "ERA LUNGO COSI'!", cB, 0.7)
-				S.warn(P, 3.6, 1.45, c)
+				-- tre esagerazioni, sempre piu' larghe
+				local tales = { { 0, "ERA LUNGO COSI'!", 4.5 }, { 0.45, "...ANZI, COSI'!", 7 }, { 0.9, "...ANZI, COSIII'!", 10 } }
+				for i = 1, #tales do
+					local t = tales[i]
+					G.after(t[1] + 0.01, function()
+						local from = st.w
+						S.say(P + UP * (8 + i), t[2], cB, 0.5)
+						S.anim(0.3, function(a)
+							st.w = from + (t[3] - from) * S.ease.back(a)
+						end)
+					end, "pescatore")
+				end
+				S.warn(P, 3.6, 1.55, c)
 				S.seq({
-					{ 0.7, function()
-						S.say(P + UP * 9, "...ANZI, COSI'!", cB, 0.7)
-						S.anim(0.35, function(a)
-							st.w = 5.5 + 3 * S.ease.back(a)
-						end)
-					end },
-					{ 1.3, function()
+					{ 1.4, function()
 						S.anim(0.15, function(a)
-							st.w = 8.5 - 7.6 * a * a
+							st.w = 10 - 9.1 * a * a
 						end)
 					end },
-					{ 1.45, function()
+					{ 1.55, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
 						S.show("label", P + UP * 7, { tx = "CIAF!", c = cG, size = 1.4 })
 						S.shake(P, 0.3)
 						S.hit(u, P, 3.6, 9 * k, { knock = 0, stun = 1, fx = item.fx, bag = rec })
-						S.warn(P, 3.2, 0.7, c)
+						tape.Size = Vector3.new(0.2, 0.12, 0.9)
+						S.show("label", P + UP * 4.5, { tx = "3 CM!", c = TAPE, size = 0.9 })
+						-- le mani si girano per ributtarlo: avviso davanti a te
+						S.warn(P, 4, 0.7, c)
+						S.say(u.model, "SOTTOMISURA!", cB, 0.7)
 					end },
-					{ 1.6, function()
-						S.anim(0.3, function(a)
-							st.w = 0.9 + 4 * a
-							st.y = 4 - 3 * a
+					{ 2.0, function()
+						S.anim(0.25, function(a)
+							st.tip = -0.9 * a
+							st.w = 0.9 + 0.6 * a
 						end)
+					end },
+					{ 2.25, function()
+						if not (S.alive(rec) and u.alive) then
+							return
+						end
+						S.show("label", P + UP * 6, { tx = "SPLASH!", c = Color3.fromRGB(90, 170, 230), size = 1.1 })
+						S.show("props", P + UP, { mode = "ball", c = Color3.fromRGB(90, 170, 230), n = 8, size = 0.4 })
+						S.hit(u, P - d * 1.5, 4, 5 * k, { knock = 40, up = 12, slow = 1.5, fx = item.fx, bag = rec })
+					end },
+					{ 2.6, function()
 						for i = 1, 2 do
 							S.fade(hands[i].palm, 0.4)
 							S.fade(hands[i].thumb, 0.4)
 							S.fade(hands[i].cuff, 0.4)
 						end
 						S.fade(tape, 0.4)
-					end },
-					{ 1.65, function()
-						local brim = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 5.2, 5.2), color = cB, mat = "Fabric", life = 2 })
-						local crown = S.part({ shape = "Cylinder", size = Vector3.new(1.8, 3.4, 3.4), color = cB, mat = "Fabric", life = 2 })
-						local band = S.part({ shape = "Cylinder", size = Vector3.new(0.5, 3.5, 3.5), color = cG, life = 2 })
-						S.anim(0.5, function(a)
-							local head = (e and e.alive and G.pos(e) or P) + UP * (2.3 + 9 * (1 - a * a))
-							local cf = CFrame.new(head) * CFrame.Angles(0, a * 8, 0.2 * (1 - a))
-							brim.CFrame = cf * CFrame.Angles(0, 0, math.pi / 2)
-							crown.CFrame = cf * CFrame.new(0, 0.9, 0) * CFrame.Angles(0, 0, math.pi / 2)
-							band.CFrame = cf * CFrame.new(0, 0.4, 0) * CFrame.Angles(0, 0, math.pi / 2)
-						end, function()
-							if S.alive(rec) and u.alive then
-								S.show("label", P + UP * 7, { tx = "ABBOCCATO!", c = cB, size = 1.1 })
-								S.hit(u, P, 3.2, 4 * k, { knock = 0, slow = 1.5, fx = item.fx, bag = rec })
-							end
-							S.fade(brim, 0.8)
-							S.fade(crown, 0.8)
-							S.fade(band, 0.8)
-						end)
+						if u.alive then
+							S.say(u.model, "PAROLA DI PESCATORE!", cB, 0.7)
+						end
 					end },
 				})
 			end, "cappello_da_pescatore")

@@ -1,20 +1,16 @@
--- PORRO (stella J, melee): le girate a 360 gradi restano. Al primo colpo e poi ogni quarto pianti il porro
--- per terra davanti a te ("PIANTATO!"): spuntano le radici pelose e il porro cresce GIGANTE, alto come un
--- albero, ondeggiando. A terra si segna la sua corsia fino al nemico, "OCCHIO SOTTO!"... e il porro crolla
--- lungo disteso come un tronco tagliato: "TONF!". Le sue foglie si aprono a ventaglio e restano a terra.
+-- PORRO (stella J, melee): le girate a 360 gradi restano. Al primo colpo e poi ogni quarto alzi davanti a
+-- te il porro gigante e, come col filo d'erba tra i pollici, ci soffi dentro: la foglia verde trema
+-- ("FFFF...") e davanti si accende il ventaglio d'avviso... poi il fischio piu' acuto del mondo: "FIIIIII!"
+-- spinge via e stordisce chi c'e' davanti. Per finire un fischiettino in piu': "FI-FI!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WHITE = Color3.fromRGB(240, 245, 225)
 	local GREEN = Color3.fromRGB(110, 190, 70)
-	local ROOT = Color3.fromRGB(215, 200, 160)
+	local SKIN = Color3.fromRGB(245, 205, 165)
 
-	local function timber(ps, item, w)
+	local function whistle(ps, item, w)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
-			return
-		end
-		local e = S.enemy(u, 40)
-		if not e then
 			return
 		end
 		local k = S.mul(item)
@@ -22,91 +18,73 @@ return function(G, S)
 		local cG = item.colors[1] or GREEN
 		local cW = item.colors[2] or WHITE
 		local c = G.fxColor(item.fx, cG)
-		local d = G.flatDir(G.pos(u), G.pos(e))
+		local e = S.enemy(u, 40)
+		local d = e and G.flatDir(G.pos(u), G.pos(e)) or S.dir(u, ps.aim)
 		if d.Magnitude < 0.1 then
 			d = S.dir(u, ps.aim)
 		end
-		local base = S.ground(G.pos(u) + d * 2.5)
-		local L = 17 * sz
-		local W = 2.2 * sz
-		local stalk = S.part({ shape = "Cylinder", size = Vector3.new(1, W, W), color = cW, mat = "SmoothPlastic", life = 3.4 })
-		local top = S.part({ shape = "Cylinder", size = Vector3.new(1, W * 0.9, W * 0.9), color = cG, mat = "SmoothPlastic", life = 3.4 })
-		local leaf = {}
-		for i = 1, 3 do
-			leaf[i] = S.part({ size = Vector3.new(0.25, W * 0.8, 1), color = cG, life = 3.4 })
-		end
-		-- radici pelose
-		for i = 1, 5 do
-			local a = i * math.pi * 2 / 5
-			local off = Vector3.new(math.cos(a), 0, math.sin(a)) * W * 0.6
-			S.part({ size = Vector3.new(0.15, 0.15, 1.4), color = ROOT, life = 3.2, cf = CFrame.lookAt(base + off + UP * 0.1, base + off * 2 + UP * 0.1) })
-		end
-		local st = { grow = 0, th = 0, sway = 0, fan = 0.2 }
+		local M = G.pos(u) + d * 2 + UP * 1.5
+		local L = 2.4
+		local stalk = S.part({ shape = "Cylinder", size = Vector3.new(4 * sz, 1.2 * sz, 1.2 * sz), color = cW, life = L })
+		local top = S.part({ shape = "Cylinder", size = Vector3.new(3 * sz, 1.1 * sz, 1.1 * sz), color = cG, life = L })
+		local leaf = S.part({ size = Vector3.new(2.6 * sz, 2.4 * sz, 0.12), color = cG, life = L })
+		local th1 = S.part({ shape = "Ball", size = Vector3.new(1.1, 1.6, 1.1), color = SKIN, life = L })
+		local th2 = S.part({ shape = "Ball", size = Vector3.new(1.1, 1.6, 1.1), color = SKIN, life = L })
+		local st = { buzz = 0, puff = 0 }
 		S.loop(function(dt, t)
 			if not stalk.Parent then
 				return false
 			end
-			local th = st.th + math.sin(t * 5) * 0.05 * st.sway
-			local v = UP * math.cos(th) + d * math.sin(th)
-			local len = L * st.grow
-			local wl = len * 0.4
-			local gl = len * 0.6
-			local rot = CFrame.Angles(0, math.pi / 2, 0)
-			local m1 = base + v * (wl / 2)
-			stalk.Size = Vector3.new(math.max(wl, 0.1), W, W)
-			stalk.CFrame = CFrame.lookAt(m1, m1 + v) * rot
-			local m2 = base + v * (wl + gl / 2)
-			top.Size = Vector3.new(math.max(gl, 0.1), W * 0.9, W * 0.9)
-			top.CFrame = CFrame.lookAt(m2, m2 + v) * rot
-			local tip = base + v * len
-			for i = 1, 3 do
-				local ll = 4 * sz * st.grow
-				leaf[i].Size = Vector3.new(0.25, W * 0.8, math.max(ll, 0.1))
-				local side = (i - 2) * st.fan
-				leaf[i].CFrame = CFrame.lookAt(tip, tip + v) * CFrame.Angles(0, side, 0) * CFrame.new(0, 0, -ll / 2)
-			end
+			local cf = CFrame.lookAt(M, M + d)
+			stalk.CFrame = cf * CFrame.new(0, -2.2 * sz, 0) * CFrame.Angles(0, 0, math.pi / 2)
+			top.CFrame = cf * CFrame.new(0, 1.2 * sz, 0) * CFrame.Angles(0, 0, math.pi / 2)
+			local j = math.sin(t * 90) * 0.12 * st.buzz
+			leaf.CFrame = cf * CFrame.new(0, 3.6 * sz, 0) * CFrame.Angles(j, 0, 0) * CFrame.new(0, 0, -st.puff * 0.4)
+			th1.CFrame = cf * CFrame.new(-0.75, 3.4 * sz, 0)
+			th2.CFrame = cf * CFrame.new(0.75, 3.4 * sz, 0)
 			return true
-		end, 3.4)
-		S.say(base + UP * 3, "PIANTATO!", cG, 0.6)
-		S.fx("uproot", { pos = base, r = 2 })
-		local tip0
+		end, L)
+		local from = M + UP * 2
+		local range = 18 * sz
+		S.say(top, "FFFF...", cG, 0.6)
+		st.buzz = 0.4
+		for i = 1, 3 do
+			S.warn(S.ground(from + d * (range * i / 3.6)), 1.6 + i * 0.9, 0.65, c)
+		end
 		S.seq({
-			{ 0, function()
-				S.anim(0.45, function(a)
-					st.grow = S.ease.back(a)
-				end)
+			{ 0.35, function()
+				st.buzz = 1
 			end },
-			{ 0.45, function()
-				st.sway = 1
-				tip0 = S.ground(base + d * L)
-				S.fx("line", { from = base + UP * 0.2, to = tip0 + UP * 0.2, c = c, w = W })
-				S.warn(base:Lerp(tip0, 0.55), 3, 0.95, c)
-				S.warn(tip0, 3, 0.95, c)
-				S.say(base + UP * (L + 2), "OCCHIO SOTTO!", cG, 0.8)
+			{ 0.65, function()
+				if not u.alive then
+					return
+				end
+				st.puff = 1
+				S.show("label", from + d * 5 + UP * 2, { tx = "FIIIIII!", c = c, size = 1.4 })
+				S.show("glyphs", from + d * 4, { tx = "~", c = cG, n = 8, mode = "swirl", dur = 0.8 })
+				S.fx("cone", { c = c, dir = d, from = from, range = range })
+				S.show("ring", from, { c = cG, r = 5 })
+				S.cone(u, from, d, range, 50, 10 * k, { knock = 22, stun = 0.6, fx = item.fx, bag = w })
 			end },
-			{ 1.0, function()
-				st.sway = 0
-				S.anim(0.4, function(a)
-					st.th = a * a * (math.pi / 2 - 0.08)
-				end, function()
-					if not u.alive then
-						return
-					end
-					S.show("label", base:Lerp(tip0, 0.6) + UP * 5, { tx = "TONF!", c = cG, size = 1.4 })
-					S.fx("quake", { pos = base:Lerp(tip0, 0.6), r = 6 })
-					S.shake(base:Lerp(tip0, 0.6), 0.8)
-					S.line(u, base + UP, tip0 + UP, W + 0.8, 11 * k, { knock = 18, up = 10, stun = 0.6, fx = item.fx, bag = w })
-					S.anim(0.25, function(a)
-						st.fan = 0.2 + 0.6 * S.ease.back(a)
-					end)
-					S.show("props", tip0 + UP, { c = cG, n = 5, mode = "wedge" })
-				end)
+			{ 1.1, function()
+				st.puff = 0
+				st.buzz = 0.5
+				S.warn(S.ground(from + d * (range * 0.55)), 3.2, 0.55, c)
 			end },
-			{ 2.6, function()
-				S.fade(stalk, 0.5)
-				S.fade(top, 0.5)
-				for i = 1, 3 do
-					S.fade(leaf[i], 0.5)
+			{ 1.65, function()
+				if not u.alive then
+					return
+				end
+				st.buzz = 1
+				S.show("label", from + d * 8 + UP * 2, { tx = "FI-FI!", c = cW, size = 0.9 })
+				local _, list = S.hit(u, S.ground(from + d * (range * 0.55)), 3.2, 4 * k, { knock = 10, fx = item.fx, bag = w })
+				for i = 1, #list do
+					S.status(list[i].u, "confuse", 1.2, 1, u)
+				end
+			end },
+			{ 1.9, function()
+				for _, p in ipairs({ stalk, top, leaf, th1, th2 }) do
+					S.fade(p, 0.4)
 				end
 			end },
 		})
@@ -119,7 +97,7 @@ return function(G, S)
 				return
 			end
 			w.porroT = G.now()
-			timber(ps, item, w)
+			whistle(ps, item, w)
 		end,
 	}
 end

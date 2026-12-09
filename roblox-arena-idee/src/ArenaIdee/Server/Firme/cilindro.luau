@@ -1,11 +1,12 @@
 -- CILINDRO (stella L, summon): dal cilindro saltano fuori i conigli e mordicchiano come sempre. Ogni tanto
--- un coniglio si ferma, ai suoi piedi spunta un cilindretto e lui ne tira fuori la catena INFINITA di
--- fazzoletti colorati annodati: "E UNO... E DUE... E TRE...". La catena vola dal nemico e gli gira attorno
--- (il cerchio e' l'avviso), poi si stringe come un lazo, "PRESO!", e lo tira su in aria: "TA-DAAAN!".
+-- un coniglio si ferma, ai suoi piedi spunta un cilindretto e lui ne tira fuori la catena di fazzoletti
+-- colorati, che vola sotto il nemico e gira come un tappetino magico: "LEVITAZIONE!", il nemico si stacca da
+-- terra e resta sospeso. Il coniglio fa passare un CERCHIO d'oro tutto attorno ("NESSUN TRUCCO!")... "OPLA'!", giu'.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local BLACK = Color3.fromRGB(30, 30, 35)
-	local N = 8
+	local GOLD = Color3.fromRGB(255, 210, 70)
+	local N, NH = 8, 10
 	local HANKY = {
 		Color3.fromRGB(255, 70, 70), Color3.fromRGB(255, 170, 40), Color3.fromRGB(255, 230, 60), Color3.fromRGB(90, 210, 100),
 		Color3.fromRGB(70, 160, 255), Color3.fromRGB(170, 100, 255), Color3.fromRGB(255, 110, 190), Color3.fromRGB(240, 240, 240),
@@ -35,80 +36,85 @@ return function(G, S)
 		local Hp = M + side * 1.8 + d * 0.5
 		local hat = S.part({ shape = "Cylinder", size = Vector3.new(1.8, 1.6, 1.6), color = BLACK, life = 3.2, cf = CFrame.new(Hp + UP * 0.9) * CFrame.Angles(0, 0, math.pi / 2) })
 		local brim = S.part({ shape = "Cylinder", size = Vector3.new(0.15, 2.6, 2.6), color = BLACK, life = 3.2, cf = CFrame.new(Hp + UP * 0.1) * CFrame.Angles(0, 0, math.pi / 2) })
-		local top = Hp + UP * 1.9
-		local hk = {}
+		local topP = Hp + UP * 1.9
+		local hk, hoop = {}, {}
 		for i = 1, N do
-			hk[i] = S.part({ size = Vector3.new(1.1, 1.1, 0.1), color = HANKY[i], mat = "Fabric", life = 3.2, transp = 1 })
+			hk[i] = S.part({ size = Vector3.new(1.2, 0.1, 1.2), color = HANKY[i], mat = "Fabric", life = 3.2, transp = 1 })
 		end
-		local st = { s = 0, r = 4, lift = 0 }
-		-- il percorso: un arco dal cappello al nemico, poi un giro attorno a lui
-		local function path(s)
-			if s <= 0.45 then
-				local a = s / 0.45
-				local to = P + side * st.r + UP * 2
-				return top:Lerp(to, a) + UP * (6 * 4 * a * (1 - a))
-			end
-			local a = (s - 0.45) / 0.55
-			local ang = a * math.pi * 2 * 0.95
-			local v = side * math.cos(ang) + d * math.sin(ang)
-			return P + v * st.r + UP * (2 + st.lift)
+		for i = 1, NH do
+			hoop[i] = S.part({ shape = "Ball", size = Vector3.new(0.5, 0.5, 0.5), color = GOLD, neon = true, life = 3.2, transp = 1 })
 		end
+		-- s = volo dei fazzoletti (arco dal cappello, poi tappeto che gira), lift = quota del tappeto, hy = quota del cerchio
+		local st = { s = 0, lift = 0.3, spin = 0, hy = -1 }
 		S.loop(function(dt, tt)
 			if not hk[1].Parent then
 				return false
 			end
+			st.spin = st.spin + dt * 2.5
 			for i = 1, N do
-				local s = st.s - (i - 1) * 0.07
+				local a = st.spin + i * math.pi * 2 / N
+				local ring = P + Vector3.new(math.cos(a), 0, math.sin(a)) * 1.6 + UP * st.lift
+				local s = math.clamp(st.s * 1.6 - (i - 1) * 0.08, 0, 1)
 				if s <= 0 then
 					hk[i].Transparency = 1
 				else
 					hk[i].Transparency = 0
-					local p = path(math.min(1, s))
-					local q = path(math.min(1, s + 0.02))
-					if (q - p).Magnitude < 0.01 then
-						q = p + d
-					end
-					hk[i].CFrame = CFrame.lookAt(p, q) * CFrame.Angles(0, 0, math.sin(tt * 12 + i) * 0.5)
+					local p = topP:Lerp(ring, s) + UP * (6 * 4 * s * (1 - s))
+					hk[i].CFrame = CFrame.new(p) * CFrame.Angles(math.sin(tt * 10 + i) * 0.3, a, 0)
 				end
+			end
+			for i = 1, NH do
+				local a = i * math.pi * 2 / NH
+				hoop[i].Transparency = st.hy < 0 and 1 or 0
+				hoop[i].CFrame = CFrame.new(P + Vector3.new(math.cos(a), 0, math.sin(a)) * 2.8 + UP * st.hy)
 			end
 			return S.alive(rec)
 		end, 3.2)
-		S.say(model, "E UNO... E DUE... E TRE...", c, 1)
-		S.show("sparkle", top, { c = c, n = 8 })
-		S.warn(P, 4, 1.5, c)
-		S.anim(1.2, function(a)
-			st.s = (1 + (N - 1) * 0.07) * a
+		S.say(model, "LEVITAZIONE!", c, 0.9)
+		S.show("sparkle", topP, { c = c, n = 8 })
+		S.warn(P, 3.5, 1.3, c)
+		S.anim(0.8, function(a)
+			st.s = a
 		end)
 		S.seq({
-			{ 1.25, function()
-				S.anim(0.25, function(a)
-					st.r = 4 - 2.8 * a
-				end)
-			end },
-			{ 1.5, function()
+			{ 1.3, function()
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
-				S.show("label", P + UP * 6, { tx = "PRESO!", c = c, size = 1.1 })
-				S.hit(me, P, 4, 4 * k, { knock = 0, stun = 0.8, fx = item.fx, bag = rec })
-				S.warn(P, 3.5, 0.7, c)
+				S.anim(0.3, function(a)
+					st.lift = 0.3 + 2 * a
+				end)
+				S.show("label", P + UP * 6, { tx = "SI ALZA...", c = c, size = 0.9 })
+				local _, list = S.hit(me, P, 3.5, 4 * k, { knock = 0, up = 16, fx = item.fx, bag = rec })
+				for i = 1, #list do
+					S.status(list[i].u, "lift", 1.2, 1, me)
+				end
 			end },
-			{ 1.9, function()
-				S.anim(0.4, function(a)
-					st.lift = 7 * S.ease.out(a)
+			{ 1.6, function()
+				S.say(model, "NESSUN TRUCCO!", GOLD, 0.8)
+				S.warn(P, 3.5, 0.75, GOLD)
+				S.anim(0.6, function(a)
+					st.hy = 10 - 9.5 * math.sin(a * math.pi)
+				end, function()
+					st.hy = -1
 				end)
 			end },
-			{ 2.2, function()
+			{ 2.35, function()
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
-				S.show("label", P + UP * 9, { tx = "TA-DAAAN!", c = Color3.fromRGB(255, 230, 90), size = 1.4 })
+				S.show("label", P + UP * 8, { tx = "OPLA'! TA-DAAAN!", c = GOLD, size = 1.3 })
 				S.show("confetti", P + UP * 5, { c = HANKY[1], c2 = HANKY[5], n = 16 })
-				S.hit(me, P, 3.5, 6 * k, { knock = 6, up = 24, fx = item.fx, bag = rec })
+				st.lift = 0.2
+				S.fx("thud", { pos = P, r = 3 })
+				S.hit(me, P, 3.5, 7 * k, { knock = 10, stun = 0.8, fx = item.fx, bag = rec })
 			end },
 			{ 2.6, function()
 				for i = 1, N do
 					S.fade(hk[i], 0.5)
+				end
+				for i = 1, NH do
+					S.remove(hoop[i])
 				end
 				S.fade(hat, 0.4)
 				S.fade(brim, 0.4)

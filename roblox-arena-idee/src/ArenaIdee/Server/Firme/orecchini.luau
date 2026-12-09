@@ -1,12 +1,13 @@
--- ORECCHINI (stella L, throw): i cerchi che rotolano restano. In piu' un ORECCHINO A CERCHIO gigante
--- d'oro atterra in piedi attorno al nemico e comincia a girare sul bordo come una moneta: "VRRR...".
--- Si inclina sempre di piu' e gira sempre piu' veloce (il cerchio dorato a terra e' l'avviso), finche'
--- crolla piatto con un "CLANG!" che lo stordisce, e poi trilla ancora due volte: "DRIIIN!".
+-- ORECCHINI (stella L, throw): i cerchi che rotolano restano. In piu' un ORECCHINO A CERCHIO gigante d'oro,
+-- con la sua pietrina, arriva rotolando dritto verso il nemico (il cerchio a terra e' l'avviso) e lo
+-- raccoglie dentro di se': "DENTRO!". Ora lui e' chiuso nell'orecchino come in una RUOTA DA CRICETO: il cerchio
+-- gira sul posto sempre piu' forte, "GIRA GIRA!", e lui ci ruzzola dentro tutto confuso. Alla fine
+-- l'orecchino da' uno scatto in avanti e lo scodella fuori: "FUORI!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local GOLD = Color3.fromRGB(245, 200, 70)
 	local NS = 12
-	local R = 4.2
+	local R = 3.6
 
 	return {
 		route = "custom",
@@ -28,81 +29,87 @@ return function(G, S)
 				end
 				local e = S.enemy(u, 50)
 				local P = S.ground(e and G.pos(e) or spot)
-				local T = 3.2
+				local d = G.flatDir(G.pos(u), P)
+				if d.Magnitude < 0.1 then
+					d = dir or Vector3.new(0, 0, -1)
+				end
+				local side = Vector3.new(-d.Z, 0, d.X)
+				local T = 3.4
 				local segs = {}
 				local len = 2 * math.pi * R / NS + 0.35
 				for i = 1, NS do
 					segs[i] = S.part({ size = Vector3.new(0.7, 0.7, len), color = cG, mat = "Metal", life = T })
 				end
 				local gem = S.part({ shape = "Ball", size = Vector3.new(1.1, 1.1, 1.1), color = item.colors[2] or Color3.fromRGB(255, 80, 120), neon = true, life = T })
-				local st = { tilt = math.rad(84), phi = 0, spin = 0, drop = 14, buzz = 0 }
+				local st = { x = -12, spin = 0, w = 6, hop = 0, tilt = 0 }
 				S.loop(function(dt, t)
 					if not (segs[1].Parent and S.alive(rec)) then
 						return false
 					end
-					local w = 3 + 16 * (1 - st.tilt / math.rad(84))
-					st.phi = st.phi + w * dt
-					st.spin = st.spin + w * 0.5 * dt
-					local h = Vector3.new(math.cos(st.phi), 0, math.sin(st.phi))
-					local n = UP * math.cos(st.tilt) + h * math.sin(st.tilt)
-					local e1 = Vector3.new(-h.Z, 0, h.X)
-					local e2 = n:Cross(e1)
-					local C = P + UP * (R * math.sin(st.tilt) + 0.35 + st.drop + math.sin(t * 60) * 0.06 * st.buzz)
+					st.spin = st.spin + st.w * dt
+					local C = P + d * st.x + UP * (R + 0.35 + st.hop)
+					-- il cerchio sta in piedi nel piano verticale che contiene d
 					for i = 1, NS do
-						local b = st.spin + i * 2 * math.pi / NS
-						local q = C + (e1 * math.cos(b) + e2 * math.sin(b)) * R
-						local tg = e2 * math.cos(b) - e1 * math.sin(b)
-						segs[i].CFrame = CFrame.lookAt(q, q + tg, n)
+						local b = -st.spin + i * 2 * math.pi / NS
+						local q = C + (d * math.cos(b) + UP * math.sin(b)) * R
+						local tg = UP * math.cos(b) - d * math.sin(b)
+						segs[i].CFrame = CFrame.lookAt(q, q + tg, side)
 					end
-					local g = C + (e1 * math.cos(st.spin) + e2 * math.sin(st.spin)) * R
-					gem.CFrame = CFrame.new(g - e2 * 0.6)
+					local g = C + (d * math.cos(-st.spin) + UP * math.sin(-st.spin)) * (R - 0.6)
+					gem.CFrame = CFrame.new(g)
 					return true
 				end, T)
-				S.anim(0.3, function(a)
-					st.drop = 14 * (1 - a) * (1 - a)
-				end, function()
-					S.fx("thud", { pos = P, r = 3 })
-					S.say(P + UP * 10, "VRRR...", cG, 0.9)
+				S.warn(P, R, 1, c)
+				S.say(P + UP * (R * 2 + 2), "ARRIVO ROTOLANDO!", cG, 0.7)
+				S.anim(0.8, function(a)
+					st.x = -12 * (1 - a)
 				end)
-				S.warn(P, R + 0.8, 1.4, c)
-				S.anim(1.3, function(a)
-					st.tilt = math.rad(84) * (1 - a * a)
-				end, function()
-					st.tilt = 0
-					if not (S.alive(rec) and u.alive) then
-						return
-					end
-					st.buzz = 1
-					S.show("label", P + UP * 6, { tx = "CLANG!", c = cG, size = 1.3 })
-					S.show("ring", P + UP * 0.5, { c = cG, r = R + 1 })
-					S.shake(P, 0.9)
-					S.hit(u, P, R + 0.6, 9 * k, { knock = 6, stun = 0.5, fx = item.fx, bag = rec })
-					S.warn(P, R + 0.8, 0.9, c)
-				end)
-				for i = 1, 2 do
-					G.after(1.6 + 0.5 * i, function()
+				S.seq({
+					{ 0.95, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.say(P + UP * (6 + i), "DRIIIN!", cG, 0.5)
-						S.show("ring", P + UP * 0.5, { c = cG, r = R + 2 * i })
-						S.hit(u, P, R + 0.6, 3 * k, { knock = 10 + 8 * i, up = 4 * i, fx = item.fx, bag = rec })
-						st.buzz = 1 - 0.5 * i
-						if i == 1 then
-							S.warn(P, R + 0.8, 0.5, c)
+						S.show("label", P + UP * (R * 2 + 1), { tx = "DENTRO!", c = cG, size = 1.2 })
+						local _, list = S.hit(u, P, R, 4 * k, { knock = 0, stun = 1.4, fx = item.fx, bag = rec })
+						for j = 1, #list do
+							S.status(list[j].u, "confuse", 2, 1, u)
 						end
-					end, "orecchini trillo")
-				end
-				G.after(2.8, function()
-					for i = 1, NS do
-						if segs[i].Parent then
-							S.fade(segs[i], 0.3)
+						S.anim(1.1, function(a)
+							st.w = 6 + 18 * a
+							st.hop = math.abs(math.sin(a * math.pi * 6)) * 0.3
+						end)
+						S.say(P + UP * (R * 2 + 3), "GIRA GIRA!", cG, 0.8)
+						S.show("glyphs", P + UP * 2, { tx = "@", c = cG, n = 4, mode = "swirl" })
+					end },
+					{ 1.55, function()
+						if S.alive(rec) and u.alive then
+							S.hit(u, P, R, 2 * k, { knock = 0, fx = item.fx, bag = rec })
 						end
-					end
-					if gem.Parent then
-						S.fade(gem, 0.3)
-					end
-				end, "orecchini fine")
+						S.warn(P + d * 2, R + 0.8, 0.6, c)
+					end },
+					{ 2.15, function()
+						if not (S.alive(rec) and u.alive) then
+							return
+						end
+						local x0 = st.x
+						S.anim(0.25, function(a)
+							st.x = x0 + 5 * S.ease.out(a)
+						end)
+						S.show("label", P + d * 3 + UP * 5, { tx = "FUORI!", c = c, size = 1.3 })
+						S.show("ring", P + UP * 0.5, { c = cG, r = R + 1 })
+						S.hit(u, P + d * 1, R + 0.8, 6 * k, { knock = 22, up = 10, fx = item.fx, bag = rec })
+					end },
+					{ 2.5, function()
+						local x0 = st.x
+						S.anim(0.6, function(a)
+							st.x = x0 + 10 * a
+						end)
+						for i = 1, NS do
+							S.fade(segs[i], 0.6)
+						end
+						S.fade(gem, 0.6)
+					end },
+				})
 			end, "orecchini")
 		end,
 	}

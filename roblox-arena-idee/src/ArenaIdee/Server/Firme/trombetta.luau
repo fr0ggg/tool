@@ -1,12 +1,13 @@
--- TROMBETTA (stella L, strike): l'onda di rumore che stordisce resta. In piu' accanto a te spunta una
--- TROMBETTA DA FESTA gigante puntata sul nemico che si scalda con tre soffiate: "PE!"... "RE!"... e a ogni
--- nota la campana si allarga come un grammofono (il cerchio e' l'avviso). Alla terza: "PEREPEPEEE!", un
--- muro di note e anelli che lo stordisce e lo spinge via. Per finire gli piove in testa un CAPPELLINO DA
--- FESTA a righe con il pompon: "AUGURI!".
+-- TROMBETTA (stella L, strike): l'onda di rumore che stordisce resta. In piu' parte la SFIDA DI TROMBETTE:
+-- davanti al nemico spunta una trombettina grigia tutta sua che fa un timido "pi'...". La tua trombetta
+-- gigante risponde "PE!", la piccola ci riprova "pi'?", la tua "RE!" e la campana si allarga sempre di piu'
+-- (il cerchio e' l'avviso). Alla terza: "PEREPEPEEE!", un muro di note che spazza via il nemico insieme
+-- alla trombettina sconfitta. "HO VINTO IO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local FUCHSIA = Color3.fromRGB(240, 60, 170)
 	local YELLOW = Color3.fromRGB(255, 220, 50)
+	local GREY = Color3.fromRGB(150, 150, 160)
 
 	return {
 		route = "custom",
@@ -40,6 +41,11 @@ return function(G, S)
 				S.part({ shape = "Cylinder", size = Vector3.new(0.6, 0.5, 0.5), color = cY, life = L, cf = hcf * CFrame.new(-1.6, 0, 0) })
 				S.part({ shape = "Cylinder", size = Vector3.new(2.8, 0.8, 0.8), color = cF, life = L, cf = hcf })
 				local bell = S.part({ shape = "Cylinder", size = Vector3.new(0.5, 1.6, 1.6), color = cY, life = L, cf = hcf * CFrame.new(1.5, 0, 0) })
+				-- la trombettina grigia dell'avversario, puntata verso di te
+				local Q = P - side0 * 2.4 + UP * 2.2
+				local qcf = CFrame.lookAt(Q, Q - side0) * CFrame.Angles(0, math.pi / 2, 0)
+				local tiny = S.part({ shape = "Cylinder", size = Vector3.new(1.1, 0.25, 0.25), color = GREY, life = L, cf = qcf })
+				local tBell = S.part({ shape = "Cylinder", size = Vector3.new(0.2, 0.55, 0.55), color = GREY, life = L, cf = qcf * CFrame.new(0.6, 0, 0) })
 				local function toot(scale, txt, last)
 					if not bell.Parent then
 						return
@@ -53,15 +59,39 @@ return function(G, S)
 					S.show("ring", O + D * 2, { c = cY, r = 1.5 * scale, dur = 0.3 })
 					S.show("glyphs", O + D * 2, { tx = "♪♫", c = cF, n = last and 10 or 3, mode = "burst" })
 				end
-				S.warn(P, 4.5, 1.4, c)
+				local function peep(txt)
+					if not tBell.Parent then
+						return
+					end
+					S.say(tBell, txt, GREY, 0.35)
+					S.show("ring", Q - side0 * 0.6, { c = GREY, r = 0.5, dur = 0.25 })
+					-- trema di paura
+					S.anim(0.3, function(a)
+						if tiny.Parent then
+							local j = CFrame.new(0, math.sin(a * 40) * 0.08, 0)
+							tiny.CFrame = qcf * j
+							tBell.CFrame = qcf * j * CFrame.new(0.6, 0, 0)
+						end
+					end)
+				end
+				S.warn(P, 4.5, 1.5, c)
 				S.seq({
-					{ 0.3, function()
+					{ 0.1, function()
+						peep("pi'...")
+					end },
+					{ 0.45, function()
 						toot(1.4, "PE!")
 					end },
 					{ 0.8, function()
+						peep("pi'?")
+					end },
+					{ 1.05, function()
 						toot(2, "RE!")
 					end },
-					{ 1.4, function()
+					{ 1.3, function()
+						peep("...")
+					end },
+					{ 1.55, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -69,40 +99,24 @@ return function(G, S)
 						S.fx("cone", { c = cY, dir = D, from = O + D * 2, range = (P - O).Magnitude + 3 })
 						S.show("label", P + UP * 7, { tx = "PEREPEPEEE!", c = cF, size = 1.4 })
 						S.shake(P, 1)
-						local _, list = S.hit(u, P, 4.5, 12 * k, { knock = 26, stun = 0.8, fx = item.fx, bag = rec })
-						local t = list and list[1] and list[1].u
-						if not t then
-							return
+						S.hit(u, P, 4.5, 12 * k, { knock = 26, stun = 0.8, fx = item.fx, bag = rec })
+						-- la trombettina vola via sconfitta
+						local far = Q + side0 * 14 + UP * 6
+						if tiny.Parent then
+							S.fly(tiny, Q, far, 0.6, 3)
+							S.fly(tBell, Q, far, 0.6, 3)
+							S.spin(tiny, 3, 0.6)
+							S.fade(tiny, 0.6)
+							S.fade(tBell, 0.6)
 						end
-						-- il cappellino da festa cade in testa al primo colpito
-						local hat = {}
-						for i = 1, 3 do
-							hat[i] = S.part({ shape = "Cylinder", size = Vector3.new(0.5, 1.5 - i * 0.4, 1.5 - i * 0.4), color = (i % 2 == 1) and cF or cY, life = 1.8 })
-						end
-						hat[4] = S.part({ shape = "Ball", size = Vector3.new(0.5, 0.5, 0.5), color = Color3.new(1, 1, 1), life = 1.8 })
-						local drop = 6
-						S.anim(0.3, function(a)
-							drop = 6 * (1 - S.ease.bounce(a))
-						end, function()
-							S.say(hat[4], "AUGURI!", cY, 0.7)
-							S.show("confetti", G.pos(t) + UP * 3, { c = cF, c2 = cY, n = 12 })
-						end)
-						S.loop(function()
-							if not (hat[1].Parent and t.alive) then
-								for i = 1, 4 do
-									S.remove(hat[i])
-								end
-								return false
-							end
-							local top = G.pos(t) + UP * ((t.height or 4) * 0.5 + 0.6 + drop)
-							for i = 1, 3 do
-								hat[i].CFrame = CFrame.new(top + UP * (i - 1) * 0.45) * CFrame.Angles(0, 0, math.pi / 2)
-							end
-							hat[4].CFrame = CFrame.new(top + UP * 1.4)
-							return true
-						end, 1.8)
 					end },
-					{ 2.1, function()
+					{ 1.95, function()
+						if bell.Parent then
+							S.say(bell, "HO VINTO IO!", cY, 0.6)
+							S.show("confetti", O + D * 2, { c = cF, c2 = cY, n = 10 })
+						end
+					end },
+					{ 2.3, function()
 						S.fade(bell, 0.3)
 					end },
 				})

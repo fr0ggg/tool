@@ -84,6 +84,9 @@ return function(G, S)
 					st.wpos = from + UP * 2.5 * S.ease.out(a)
 				end)
 				S.say(O + UP * 5, "E QUESTA ROTELLA DOVE VA?", cS, 0.8)
+				if not (e and e.alive) then
+					e = S.enemy(u, 50)
+				end
 				if e and e.alive then
 					P = S.ground(G.pos(e))
 				end
@@ -117,7 +120,7 @@ return function(G, S)
 				S.show("label", P + UP * 6, { tx = "ROTELLA!", c = cS, size = 1.2 })
 				S.show("glyphs", P + UP * 3, { tx = "WHEEE!", c = GREEN, n = 2, mode = "rise", dur = 0.6 })
 				S.warn(B, 3.5, 0.6, c)
-				local _, got = S.hit(u, P - d * 2, 4, 6 * k, { knock = 26, fx = item.fx, bag = bag })
+				local _, got = S.hit(u, P - d * 2, 4, 8 * k, { knock = 26, fx = item.fx, bag = bag })
 				for i = 1, #got do
 					S.status(got[i].u, "confuse", 1, 1, u)
 				end

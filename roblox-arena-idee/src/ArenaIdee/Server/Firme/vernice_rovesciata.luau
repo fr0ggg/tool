@@ -1,20 +1,20 @@
 -- VERNICE ROVESCIATA (stella N, trap): le pozze che confondono restano. In piu' tra te e il nemico un
--- barattolo si rovescia, "OPS!", e la vernice scorre in un lungo TAPPETO a righe arcobaleno che arriva fin
--- sotto di lui (il cerchio e' l'avviso). Poi la pozza si ARROTOLA da sola come un tappeto, "ROTOLA
--- ROTOLA!", sempre piu' grossa, e lo impacchetta dentro il rotolo colorato. Il rotolo trema... e si
--- srotola di scatto in avanti, "SROTOLONE!", sparandolo via tutto colorato e confuso.
+-- barattolo si rovescia, "OPS!", e la vernice scorre in tre strisce arcobaleno fino a una pozza sotto di
+-- lui. Nella pittura spunta una pinna... "C'E' QUALCOSA LI' DENTRO!": un DELFINO DI VERNICE salta fuori ad
+-- arco e si tuffa proprio nella pozza del nemico (il cerchio avvisa), "SPLASH!", schizzandolo di colori.
+-- Poi rispunta e da' un colpo di coda sulla pittura: "SCIAF!", e via tutto colorato e confuso.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local RAIN = { Color3.fromRGB(235, 60, 70), Color3.fromRGB(250, 210, 50), Color3.fromRGB(60, 140, 235) }
 	local CAN = Color3.fromRGB(200, 205, 210)
-	local LEN = 11
-	local AT = 9
+	local FLAT = CFrame.Angles(0, 0, math.pi / 2)
+	local LEN = 9
 
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
-			rec.life = 3.7
-			rec.expires = G.now() + 3.7
+			rec.life = 3.9
+			rec.expires = G.now() + 3.9
 			local u = S.owner(rec)
 			if not (u and u.alive and u.root) then
 				return
@@ -35,104 +35,113 @@ return function(G, S)
 					d = dir
 				end
 				local side = Vector3.new(-d.Z, 0, d.X)
-				local A = S.ground(P - d * AT)
-				local L = 3.4
-				local st = { s0 = 0, s1 = 0, r = -1, D = 1, ang = 0, shake = 0, tip = 0 }
-				local can = S.part({ shape = "Cylinder", size = Vector3.new(2.2, 2, 2), color = item.colors[2] or CAN, mat = "Metal", life = L })
-				local strip, roll = {}, {}
-				for i = 1, 3 do
-					strip[i] = S.part({ size = Vector3.new(1.4, 0.12, 0.1), color = cols[i], transp = 1, life = L })
-					roll[i] = S.part({ shape = "Cylinder", size = Vector3.new(4 + i * 0.1, 1, 1), color = cols[i], transp = 1, life = L })
-				end
-				S.loop(function(dt, t)
-					if st.done or not strip[1].Parent then
-						return false
-					end
-					if can.Parent then
-						can.CFrame = CFrame.lookAt(A - d * 1.2 + UP * 1, A + UP * 1) * CFrame.Angles(-st.tip, 0, 0) * CFrame.new(0, 0.1, 0) * CFrame.Angles(0, 0, math.pi / 2)
-					end
-					local len = st.s1 - st.s0
-					for i = 1, 3 do
-						local mid = A + d * ((st.s0 + st.s1) / 2) + side * ((i - 2) * 1.4) + UP * 0.08
-						strip[i].Size = Vector3.new(1.4, 0.12, math.max(0.1, len))
-						strip[i].CFrame = CFrame.lookAt(mid, mid + d)
-						strip[i].Transparency = (len > 0.15) and 0 or 1
-						local dia = st.D * (1.1 - i * 0.25)
-						roll[i].Size = Vector3.new(4 + i * 0.1, dia, dia)
-						local rp = A + d * st.r + UP * (st.D / 2) + side * (math.sin(t * 40) * 0.25 * st.shake)
-						roll[i].CFrame = CFrame.lookAt(rp, rp + d) * CFrame.Angles(-st.ang, 0, 0)
-						roll[i].Transparency = (st.r >= 0) and 0 or 1
-					end
-					return S.alive(rec)
-				end, L)
-				-- il barattolo si rovescia e la vernice scorre
-				S.say(A + UP * 4, "OPS!", c, 0.5)
+				local A = S.ground(P - d * LEN)
+				local L = 3.6
+				local can = S.part({ shape = "Cylinder", size = Vector3.new(2.2, 2, 2), color = item.colors[2] or CAN, mat = "Metal", life = 1.4 })
 				S.anim(0.3, function(a)
-					st.tip = 1.5 * S.ease.bounce(a)
+					if can.Parent then
+						can.CFrame = CFrame.lookAt(A - d * 1.2 + UP * 1, A + UP * 1) * CFrame.Angles(-1.5 * S.ease.bounce(a), 0, 0) * CFrame.new(0, 0.1, 0) * FLAT
+					end
 				end)
-				G.after(0.3, function()
-					if not S.alive(rec) then
-						return
+				S.say(A + UP * 4, "OPS!", c, 0.5)
+				local strip = {}
+				for i = 1, 3 do
+					strip[i] = S.part({ size = Vector3.new(1.3, 0.12, 0.1), color = cols[i], life = L })
+				end
+				local pool = S.part({ shape = "Cylinder", size = Vector3.new(0.14, 1, 1), color = cols[3], life = L, cf = CFrame.new(P + UP * 0.07) * FLAT })
+				S.warn(P, 4.5, 1.2, c)
+				S.anim(0.5, function(a)
+					for i = 1, 3 do
+						local len = LEN * a
+						local mid = A + d * (len / 2) + side * ((i - 2) * 1.3) + UP * 0.08
+						strip[i].Size = Vector3.new(1.3, 0.12, math.max(0.1, len))
+						strip[i].CFrame = CFrame.lookAt(mid, mid + d)
 					end
-					S.warn(P, 4.5, 1.4, c)
-					S.anim(0.5, function(a)
-						st.s1 = LEN * a
-					end)
-				end, "vernice scorre")
-				-- si arrotola fino a lui
-				G.after(0.9, function()
-					if not S.alive(rec) then
-						return
-					end
-					S.say(A + UP * 5, "ROTOLA ROTOLA!", cols[2], 0.6)
-					S.fade(can, 0.4)
-					S.anim(0.8, function(a)
-						st.r = AT * a
-						st.s0 = st.r
-						st.D = 1 + 4 * a
-						st.ang = st.r / 1.2
-					end)
-				end, "vernice arrotola")
-				G.after(1.7, function()
-					if not (S.alive(rec) and u.alive) then
-						return
-					end
-					S.show("label", P + UP * 7, { tx = "IMPACCHETTATO!", c = cols[3], size = 1.1 })
-					S.hit(u, P, 4.5, 5 * k, { knock = 0, stun = 1.2, fx = item.fx, bag = rec })
-					st.shake = 1
-				end, "vernice pacco")
-				G.after(1.8, function()
-					if S.alive(rec) and u.alive then
-						S.warn(P, 5, 0.6, c)
-					end
-				end, "vernice avviso")
-				-- srotolone
-				G.after(2.4, function()
-					if not (S.alive(rec) and u.alive) then
-						return
-					end
-					st.shake = 0
-					S.show("label", P + UP * 7, { tx = "SROTOLONE!", c = c, size = 1.3 })
-					S.show("props", P + UP * 2, { c = cols[2], n = 10, mode = "ball", size = 0.5 })
-					local _, list = S.hit(u, P, 5, 8 * k, { knock = 30, up = 12, fx = item.fx, bag = rec })
-					for i = 1, #(list or {}) do
-						S.status(list[i].u, "confuse", 2.2, 1, u)
-					end
-					st.s0 = AT
-					S.anim(0.4, function(a)
-						st.r = AT + 8 * a
-						st.s1 = st.r
-						st.D = 5 - 4.4 * a
-						st.ang = st.r / 1.2
-					end, function()
-						st.done = true
+					local r = 0.5 + 8.5 * a * a
+					pool.Size = Vector3.new(0.14, r, r)
+				end)
+				-- il delfino: corpo, testa, muso, pinna, coda (a colori)
+				local body = S.part({ shape = "Cylinder", size = Vector3.new(4, 1.6, 1.6), color = cols[1], life = L, cf = CFrame.new(A - UP * 10) })
+				local head = S.part({ shape = "Ball", size = Vector3.new(1.7, 1.7, 1.7), color = cols[2], life = L, cf = CFrame.new(A - UP * 10) })
+				local nose = S.part({ shape = "Cylinder", size = Vector3.new(0.9, 0.6, 0.6), color = cols[2], life = L, cf = CFrame.new(A - UP * 10) })
+				local fin = S.part({ shape = "Wedge", size = Vector3.new(0.3, 1.2, 1.4), color = cols[3], life = L, cf = CFrame.new(A - UP * 10) })
+				local tail = S.part({ size = Vector3.new(2.4, 0.25, 0.9), color = cols[3], life = L, cf = CFrame.new(A - UP * 10) })
+				local function place(p, look)
+					local F = CFrame.lookAt(p, p + look)
+					body.CFrame = F * CFrame.Angles(0, math.pi / 2, 0)
+					head.CFrame = F * CFrame.new(0, 0, -2.2)
+					nose.CFrame = F * CFrame.new(0, -0.2, -3.2) * CFrame.Angles(0, math.pi / 2, 0)
+					fin.CFrame = F * CFrame.new(0, 1.2, 0.2)
+					tail.CFrame = F * CFrame.new(0, 0, 2.4)
+				end
+				local function leap(from, to, h, t, done)
+					S.anim(t, function(a)
+						local p = from:Lerp(to, a) + UP * (h * 4 * a * (1 - a) - 1.5)
+						local dy = h * 4 * (1 - 2 * a)
+						local look = (to - from) + UP * dy
+						if look.Magnitude < 0.01 then
+							look = d
+						end
+						place(p, look.Unit)
+					end, done)
+				end
+				S.seq({
+					{ 0.75, function()
+						-- prima si vede solo la pinna che gira nella pittura
+						S.say(A + d * 3 + UP * 4, "C'E' QUALCOSA LI' DENTRO!", cols[2], 0.7)
+						local M = A + d * 2
+						S.anim(0.6, function(a)
+							if fin.Parent then
+								fin.CFrame = S.face(M + d * 3 * a + side * math.sin(a * 6) * 1.2 + UP * 0.5, d)
+							end
+						end)
+					end },
+					{ 1.4, function()
+						if not (S.alive(rec) and u.alive) then
+							return
+						end
+						S.warn(P, 4.5, 0.65, c)
+						leap(A + d * 4, P, 9, 0.65, function()
+							if not (S.alive(rec) and u.alive) then
+								return
+							end
+							S.show("label", P + UP * 7, { tx = "SPLASH!", c = cols[2], size = 1.3 })
+							S.show("props", P + UP * 2, { c = cols[1], c2 = cols[3], n = 10, mode = "ball", size = 0.5 })
+							local _, list = S.hit(u, P, 4.5, 7 * k, { knock = 6, stun = 0.6, fx = item.fx, bag = rec })
+							for i = 1, #list do
+								S.status(list[i].u, "confuse", 2.2, 1, u)
+								S.show("tint", list[i].u, { c = cols[1], c2 = cols[3], dur = 1.8 })
+							end
+							S.warn(P, 5, 0.65, c)
+						end)
+					end },
+					{ 2.15, function()
+						if not (S.alive(rec) and u.alive) then
+							return
+						end
+						leap(P - d * 1.5, P + d * 1.5, 5, 0.6, function()
+							if not (S.alive(rec) and u.alive) then
+								return
+							end
+							S.show("label", P + UP * 7, { tx = "SCIAF!", c = cols[3], size = 1.3 })
+							S.shake(P, 0.6)
+							S.hit(u, P, 5, 6 * k, { knock = 26, up = 10, fx = item.fx, bag = rec })
+							S.say(P + d * 3 + UP * 3, "IIIH IIIH!", cols[2], 0.6)
+						end)
+					end },
+					{ 3.0, function()
 						for i = 1, 3 do
 							S.fade(strip[i], 0.5)
-							S.fade(roll[i], 0.3)
 						end
-					end)
-				end, "vernice srotolone")
-			end, "vernice")
+						S.fade(pool, 0.5)
+						S.fade(body, 0.3)
+						S.fade(head, 0.3)
+						S.fade(nose, 0.3)
+						S.fade(fin, 0.3)
+						S.fade(tail, 0.3)
+					end },
+				})
+			end, "vernice delfino")
 		end,
 	}
 end

@@ -1,16 +1,18 @@
 -- RAGGI DALLE MANI (stella Q, beam): il raggione largo che respinge resta. Al primo colpo e poi ogni terzo
--- le tue mani diventano due pennelli di luce colorata e DISEGNANO IN ARIA sopra il nemico, tratto dopo
--- tratto, una gigantesca faccina sorridente: cerchio, occhi, sorriso. "TA-DAN!": la faccina fa l'occhiolino,
--- poi cade di piatto sul nemico come un timbro, "SMACK!", rimbalza ("BOING!") e svanisce in coriandoli.
+-- le tue mani diventano due pennelli di luce e fanno il gioco della CASETTA SENZA STACCARE LA PENNA, per
+-- terra attorno al nemico (il cerchio e' l'avviso): base, diagonale, tetto... otto tratti di fila, e le due
+-- diagonali gli passano proprio sopra, "ZIP!". Finito il disegno, "LA CASETTA!": tutte le righe si
+-- accendono insieme e la casetta di luce salta in aria in coriandoli, sbalzandolo via.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local PINK = Color3.fromRGB(255, 90, 200)
 	local CYAN = Color3.fromRGB(80, 230, 255)
 	local GOLD = Color3.fromRGB(255, 220, 70)
-	local SEG = 12
-	local R = 4
+	-- vertici in coordinate (lato, avanti): quadrato centrato sul nemico, tetto in fondo
+	local V = { BL = { -1, -1 }, BR = { 1, -1 }, TL = { -1, 1 }, TR = { 1, 1 }, R = { 0, 2 } }
+	local ORDER = { "BL", "BR", "TL", "TR", "BL", "TL", "R", "TR", "BR" }
 
-	local function doodle(ps, item, w)
+	local function house(ps, item, w)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
@@ -29,98 +31,79 @@ return function(G, S)
 		if d.Magnitude < 0.1 then
 			d = S.dir(u, ps.aim)
 		end
-		-- i pezzi del disegno, in coordinate della faccina (piano X/Y)
-		local rel, parts = {}, {}
-		local segL = 2 * math.pi * R / SEG + 0.2
-		for i = 1, SEG do
-			local a = (i - 0.5) * math.pi * 2 / SEG
-			rel[i] = CFrame.new(math.cos(a) * R, math.sin(a) * R, 0) * CFrame.Angles(0, 0, a)
-			parts[i] = S.part({ size = Vector3.new(0.5, segL, 0.5), color = (i % 2 == 0) and c1 or c2, neon = true, transp = 1, life = 2.8 })
+		local side = Vector3.new(-d.Z, 0, d.X)
+		local SC = 3
+		local function at(name)
+			local v = V[name]
+			return P + side * (v[1] * SC) + d * (v[2] * SC) + UP * 0.2
 		end
-		rel[SEG + 1] = CFrame.new(-1.4, 1.2, 0)
-		parts[SEG + 1] = S.part({ shape = "Ball", size = Vector3.new(1, 1.4, 0.5), color = c1, neon = true, transp = 1, life = 2.8 })
-		rel[SEG + 2] = CFrame.new(1.4, 1.2, 0)
-		parts[SEG + 2] = S.part({ shape = "Ball", size = Vector3.new(1, 1.4, 0.5), color = c2, neon = true, transp = 1, life = 2.8 })
-		for j = 0, 2 do
-			local a = -math.pi / 2 + (j - 1) * 0.6
-			rel[SEG + 3 + j] = CFrame.new(math.cos(a) * 2.2, math.sin(a) * 2.2 + 0.2, 0) * CFrame.Angles(0, 0, a + math.pi / 2)
-			parts[SEG + 3 + j] = S.part({ size = Vector3.new(1.5, 0.45, 0.5), color = GOLD, neon = true, transp = 1, life = 2.8 })
+		local segs = {}
+		local pen = S.part({ shape = "Ball", size = Vector3.new(0.9, 0.9, 0.9), color = GOLD, neon = true, life = 2.6 })
+		pen.CFrame = CFrame.new(at("BL"))
+		local function lay(p, a, b)
+			local m = (a + b) / 2
+			p.Size = Vector3.new(0.45, 0.2, math.max(0.2, (b - a).Magnitude + 0.3))
+			p.CFrame = CFrame.lookAt(m, b + Vector3.new(0.001, 0, 0.001))
 		end
-		local st = { h = 10, flat = 0, wink = 1 }
-		S.loop(function()
-			if not parts[1].Parent then
-				return false
-			end
-			local C = P + UP * (st.h + 0.3)
-			local pv = CFrame.lookAt(C, C + d) * CFrame.Angles(-math.pi / 2 * st.flat, 0, 0)
-			for i = 1, #parts do
-				local r = rel[i]
-				if i == SEG + 2 then
-					-- l'occhio destro fa l'occhiolino
-					parts[i].Size = Vector3.new(1, 1.4 * st.wink + 0.15, 0.5)
-				end
-				parts[i].CFrame = pv * r
-			end
-			return true
-		end, 2.8)
-		-- le mani disegnano: un tratto alla volta, coi due raggi colorati
-		local function hand(sx)
-			return u.root.CFrame * CFrame.new(sx, 0.6, -1.2)
+		S.say(u.model, "SENZA STACCARE LA PENNA!", c2, 0.9)
+		S.warn(P, 3.6, 1.3, c)
+		local hand = function(i)
+			return (u.root.CFrame * CFrame.new((i % 2 == 0) and -1.2 or 1.2, 0.6, -1.2)).Position
 		end
-		for i = 1, #parts do
-			G.after(0.06 * i, function()
-				if not (u.alive and parts[i].Parent) then
+		for i = 1, #ORDER - 1 do
+			G.after(0.5 + (i - 1) * 0.14, function()
+				if not (u.alive and pen.Parent) then
 					return
 				end
-				parts[i].Transparency = 0
-				S.fx("line", { c = (i % 2 == 0) and c1 or c2, from = hand(i % 2 == 0 and -1.2 or 1.2).Position, to = parts[i].Position, w = 0.3 })
-			end, "raggi disegno")
+				local a, b = at(ORDER[i]), at(ORDER[i + 1])
+				local sg = S.part({ size = Vector3.new(0.45, 0.2, 0.3), color = (i % 2 == 0) and c1 or c2, neon = true, life = 2.6 - 0.14 * i })
+				segs[i] = sg
+				local seen = {}
+				local diag = (math.abs(V[ORDER[i]][1] - V[ORDER[i + 1]][1]) == 2) and (math.abs(V[ORDER[i]][2] - V[ORDER[i + 1]][2]) == 2)
+				local prev = a
+				S.anim(0.12, function(t)
+					local p = a:Lerp(b, t)
+					lay(sg, a, p)
+					pen.CFrame = CFrame.new(p + UP * 0.4)
+					if diag then
+						S.sweep(u, prev, p, 1.2, 4 * k, { knock = 3, fx = item.fx, bag = w }, seen)
+					end
+					prev = p
+				end)
+				S.fx("line", { c = (i % 2 == 0) and c1 or c2, from = hand(i), to = a, w = 0.25 })
+				if diag then
+					S.show("label", P + UP * 4, { tx = "ZIP!", c = c1, size = 0.8 })
+				end
+			end, "raggi casetta")
 		end
-		S.say(u.model, "DISEGNO DI LUCE!", c2, 0.8)
-		S.warn(P, R + 0.5, 1.4, c)
 		S.seq({
-			{ 1.0, function()
-				if not u.alive then
-					return
-				end
-				S.show("label", P + UP * 16, { tx = "TA-DAN!", c = GOLD, size = 1.2 })
-				S.anim(0.3, function(a)
-					st.wink = 1 - math.sin(a * math.pi) * 0.9
-				end)
-			end },
-			-- giu' di piatto come un timbro
-			{ 1.4, function()
-				if not u.alive then
-					return
-				end
-				S.anim(0.22, function(a)
-					st.h = 10 * (1 - a * a)
-					st.flat = a
-				end, function()
-					if not u.alive then
-						return
-					end
-					S.show("label", P + UP * 5, { tx = "SMACK!", c = c1, size = 1.4 })
-					S.shake(P, 0.4)
-					S.hit(u, P, R + 0.5, 6 * k, { knock = 8, up = 14, stun = 0.4, fx = item.fx, bag = w })
-					S.warn(P, R + 1.5, 0.55, c)
-				end)
-			end },
-			-- rimbalza e ricade
 			{ 1.7, function()
-				S.anim(0.6, function(a)
-					st.h = math.sin(a * math.pi) * 4
-				end, function()
-					if not u.alive then
-						return
+				if not u.alive then
+					return
+				end
+				S.show("label", P + UP * 7, { tx = "LA CASETTA!", c = GOLD, size = 1.2 })
+				S.warn(P, 4.2, 0.6, c)
+				S.remove(pen)
+				for i = 1, #segs do
+					if segs[i] and segs[i].Parent then
+						segs[i].Color = GOLD
 					end
-					S.show("label", P + UP * 6, { tx = "BOING!", c = c2, size = 1.2 })
-					S.show("confetti", P + UP * 2, { c = c1, c2 = c2, n = 16 })
-					S.hit(u, P, R + 1.5, 6 * k, { knock = 26, up = 8, fx = item.fx, bag = w })
-					for i = 1, #parts do
-						S.fade(parts[i], 0.35)
+				end
+			end },
+			{ 2.3, function()
+				if not u.alive then
+					return
+				end
+				S.show("confetti", P + UP * 2, { c = c1, c2 = c2, n = 18 })
+				S.show("flash", P + UP * 2, { c = GOLD, r = 5 })
+				S.hit(u, P, 4.2, 7 * k, { knock = 22, up = 10, stun = 0.3, fx = item.fx, bag = w })
+				for i = 1, #segs do
+					local sg = segs[i]
+					if sg and sg.Parent then
+						S.fly(sg, sg.Position, sg.Position + UP * 6, 0.3, 0)
+						S.fade(sg, 0.3)
 					end
-				end)
+				end
 			end },
 		})
 	end
@@ -131,7 +114,7 @@ return function(G, S)
 			if not w or (w.n or 1) % 3 ~= 1 or G.now() < (w.doodleBusy or 0) then
 				return
 			end
-			doodle(ps, item, w)
+			house(ps, item, w)
 		end,
 	}
 end

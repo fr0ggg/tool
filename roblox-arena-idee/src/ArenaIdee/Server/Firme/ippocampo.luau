@@ -1,14 +1,15 @@
 -- IPPOCAMPO (stella I, cavalcatura): il cavallo con la coda di pesce galoppa e spruzza come sempre, ma ogni
--- tanto si impenna ("HIIII-BLUB!") e apre il CONCORSO DI SALTO: fra lui e il nemico si alzano due onde
--- come ostacoli. Le salta una dopo l'altra ("HOP!") e ogni onda, appena superata, si infrange in avanti;
--- l'ultimo salto finisce di zoccoli sul nemico (cerchio blu = avviso): "SPLASH!" e la giuria alza un "10!".
+-- tanto si impenna, "HIIII-BLUB!", e da una grossa bolla escono i suoi CAVALLUCCINI, cinque piccoli
+-- ippocampi col codino arricciato. Nuotano nell'aria in fila indiana fino al nemico (cerchio = avviso) e uno
+-- dopo l'altro gli danno un colpetto di muso, "PIC! PIC! PIC!". Poi arriva papa' con un gran balzo:
+-- "SPLASH!". I piccoli tornano da lui tutti contenti: "BRAVI, PICCOLI!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WATER = Color3.fromRGB(60, 170, 230)
 	local FOAM = Color3.fromRGB(230, 250, 255)
-	local GOLD = Color3.fromRGB(255, 210, 70)
+	local NB = 5
 
-	local function show(me, t, rec)
+	local function family(me, t, rec)
 		local model = me.model
 		if me.jumping or not (model and model.Parent and t and t.alive and S.alive(rec)) then
 			return false
@@ -16,6 +17,8 @@ return function(G, S)
 		local item = rec.item
 		local k = S.mul(item)
 		local c = G.fxColor(item.fx, WATER)
+		local cB = item.colors[1] or Color3.fromRGB(70, 210, 200)
+		local cB2 = item.colors[2] or Color3.fromRGB(120, 230, 190)
 		me.jumping = true
 		S.hold(me, 3)
 		local O = S.ground(me.pos)
@@ -24,95 +27,116 @@ return function(G, S)
 		if d.Magnitude < 0.1 then
 			d = me.facing or Vector3.new(0, 0, -1)
 		end
-		local L = P - d * 1.5
+		local side = Vector3.new(-d.Z, 0, d.X)
+		local Ld = P - d * 1.5
 		me.facing = d
-		local W = { O:Lerp(L, 0.33), O:Lerp(L, 0.66) }
-		local waves = {}
-		for i = 1, 2 do
-			local w = S.part({ shape = "Cylinder", size = Vector3.new(7, 3.4, 3.4), color = c, mat = "Glass", transp = 0.35, life = 3,
-				cf = S.face(W[i] - UP * 2, d) })
-			local f = S.part({ size = Vector3.new(7.2, 0.4, 0.8), color = FOAM, neon = true, life = 3, cf = S.face(W[i] - UP * 2, d) })
-			waves[i] = { w = w, f = f, tip = 0 }
+		local L = 2.8
+		local bubble = S.part({ shape = "Ball", size = Vector3.new(3, 3, 3), color = FOAM, mat = "Glass", transp = 0.5, life = 0.8,
+			cf = CFrame.new(O + UP * 5) })
+		S.fade(bubble, 0.7)
+		-- i piccoli: testa, corpo e codino
+		local babies = {}
+		for i = 1, NB do
+			local col = (i % 2 == 0) and cB2 or cB
+			babies[i] = {
+				h = S.part({ shape = "Ball", size = Vector3.new(0.6, 0.6, 0.6), color = col, life = L }),
+				b = S.part({ size = Vector3.new(0.4, 0.9, 0.4), color = col, life = L }),
+				t = S.part({ shape = "Ball", size = Vector3.new(0.35, 0.35, 0.35), color = col, life = L }),
+				pos = O + UP * 5, look = d,
+			}
 		end
-		local function putWave(i, rise)
-			local wv = waves[i]
-			if wv.w.Parent then
-				local base = S.face(W[i] + UP * (-2 + 2.2 * rise), d) * CFrame.Angles(-wv.tip, 0, 0)
-				wv.w.CFrame = base
-				wv.f.CFrame = base * CFrame.new(0, 1.7, 0)
+		S.loop(function(dt, tt)
+			if not babies[1].h.Parent then
+				return false
 			end
-		end
+			for i = 1, NB do
+				local b = babies[i]
+				local cf = S.face(b.pos, b.look) * CFrame.Angles(math.sin(tt * 12 + i) * 0.25, 0, 0)
+				b.h.CFrame = cf * CFrame.new(0, 0.6, -0.25)
+				b.b.CFrame = cf
+				b.t.CFrame = cf * CFrame.new(0, -0.55, 0.25)
+			end
+			return true
+		end, L)
 		-- si impenna
 		S.pose(model, "LegFL", CFrame.Angles(math.rad(-70), 0, 0), 0.25)
 		S.pose(model, "LegFR", CFrame.Angles(math.rad(-70), 0, 0), 0.25)
 		S.pose(model, "Tail", CFrame.Angles(math.rad(40), 0, 0), 0.25)
-		S.say(model, "HIIII-BLUB!", FOAM, 0.8)
-		S.anim(0.35, function(a)
-			putWave(1, S.ease.back(a))
-			putWave(2, S.ease.back(a))
-		end)
-		G.after(0.5, function()
+		S.say(model, "HIIII-BLUB!", FOAM, 0.6)
+		G.after(0.45, function()
 			S.pose(model, "LegFL", CFrame.new(), 0.2)
 			S.pose(model, "LegFR", CFrame.new(), 0.2)
 			S.pose(model, "Tail", CFrame.new(), 0.2)
-			if me.alive and S.alive(rec) then
-				S.fx("line", { c = c, from = O + UP * 0.2, to = L + UP * 0.2, w = 0.5 })
-				S.warn(L, 4, 1.75, c)
-				S.warn(W[1] + d * 3, 3.5, 0.6, FOAM)
-				S.warn(W[2] + d * 3, 3.5, 1.15, FOAM)
-				S.say(L + UP * 6, "CONCORSO DI SALTO!", GOLD, 0.9)
-			end
 		end, "ippocampo impennata")
-		-- tre salti: due onde e poi il nemico
-		local pts = { O, W[1] + d * 2.5, W[2] + d * 2.5, L }
-		local hop = 0
-		local function crash(i)
-			local wv = waves[i]
-			local at = W[i] + d * 3
-			S.anim(0.25, function(a)
-				wv.tip = a * 1.4
-				putWave(i, 1 - a * 0.6)
-			end, function()
-				S.fade(wv.w, 0.3)
-				S.fade(wv.f, 0.3)
-			end)
-			S.fx("geyser", { c = c, pos = at, r = 3 })
-			S.show("label", at + UP * 5, { tx = "HOP!", c = FOAM, size = 0.9 })
-			S.hit(me, at, 3.5, 4 * k, { knock = 20, fx = item.fx, bag = rec })
+		S.warn(P, 3.2, 0.9, c)
+		S.say(O + UP * 7, "CAVALLUCCINI, ANDATE!", FOAM, 0.6)
+		-- fila indiana fino al nemico, ondeggiando
+		for i = 1, NB do
+			G.after(0.15 + 0.1 * (i - 1), function()
+				local b = babies[i]
+				local from = b.pos
+				local to = P + UP * 2.2 - d * 0.6 + side * ((i - 3) * 0.5)
+				S.anim(0.6, function(a)
+					b.pos = from:Lerp(to, a) + side * math.sin(a * math.pi * 3) * 1.2 + UP * math.sin(a * math.pi) * 1.5
+					b.look = d
+				end, function()
+					if not (me.alive and S.alive(rec)) then
+						return
+					end
+					S.show("label", P + UP * (4 + i * 0.3), { tx = "PIC!", c = FOAM, size = 0.6 })
+					S.hit(me, P, 3.2, 1.5 * k, { knock = 2, fx = item.fx, bag = rec })
+					local p0 = b.pos
+					S.anim(0.25, function(a)
+						b.pos = p0 - d * 1.5 * a + UP * a
+					end)
+				end)
+			end, "ippocampo piccoli")
 		end
-		G.after(0.6, function()
+		G.after(1.15, function()
+			if me.alive and S.alive(rec) then
+				S.warn(Ld, 4, 0.75, c)
+				S.say(model, "ORA TOCCA A PAPA'!", FOAM, 0.5)
+			end
+		end, "ippocampo avviso")
+		G.after(1.4, function()
 			if not (me.alive and S.alive(rec)) then
 				return
 			end
-			S.anim(1.65, function(a)
+			S.anim(0.5, function(a)
 				if not me.alive then
 					return
 				end
-				local h = math.min(2, math.floor(a * 3))
-				local f = a * 3 - h
-				if h > hop then
-					hop = h
-					crash(h)
-				end
-				me.pos = S.ground(pts[h + 1]:Lerp(pts[h + 2], f))
+				me.pos = S.ground(O:Lerp(Ld, a))
 				me.facing = d
-				me.hover = 6 * 4 * f * (1 - f)
+				me.hover = 7 * 4 * a * (1 - a)
 			end, function()
 				me.hover = 0
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
-				S.fx("geyser", { c = c, pos = L, r = 4 })
-				S.shake(L, 1)
-				S.show("label", L + UP * 5, { tx = "SPLASH!", c = FOAM, size = 1.3 })
-				S.show("props", L + UP, { mode = "ball", c = c, c2 = FOAM, n = 10, size = 0.5 })
-				S.hit(me, L, 4, 9 * k, { knock = 28, up = 12, fx = item.fx, bag = rec })
-				G.after(0.35, function()
-					S.show("label", L + UP * 9, { tx = "10!", c = GOLD, size = 1.4 })
-					S.show("confetti", L + UP * 6, { c = GOLD, c2 = FOAM, n = 10 })
-				end, "ippocampo giuria")
+				S.fx("geyser", { c = c, pos = Ld, r = 4 })
+				S.shake(Ld, 0.8)
+				S.show("label", Ld + UP * 5, { tx = "SPLASH!", c = FOAM, size = 1.3 })
+				S.show("props", Ld + UP, { mode = "ball", c = c, c2 = FOAM, n = 10, size = 0.5 })
+				S.hit(me, Ld, 4, 9 * k, { knock = 28, up = 12, fx = item.fx, bag = rec })
+				-- i piccoli tornano dal papa'
+				for i = 1, NB do
+					local b = babies[i]
+					local p0 = b.pos
+					S.anim(0.5, function(a)
+						b.pos = p0:Lerp(Ld + UP * 4, a)
+					end)
+				end
+				S.say(Ld + UP * 6, "BRAVI, PICCOLI!", FOAM, 0.6)
 			end)
-		end, "ippocampo salti")
+		end, "ippocampo balzo")
+		G.after(2.5, function()
+			for i = 1, NB do
+				S.fade(babies[i].h, 0.25)
+				S.fade(babies[i].b, 0.25)
+				S.fade(babies[i].t, 0.25)
+			end
+		end, "ippocampo via")
 		G.after(3, function()
 			me.jumping = nil
 		end, "ippocampo fine")
@@ -127,7 +151,7 @@ return function(G, S)
 				pause = 3,
 				next = G.now() + 0.6,
 				fn = function(me, t)
-					return show(me, t, rec)
+					return family(me, t, rec)
 				end,
 			}
 		end,

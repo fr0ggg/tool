@@ -1,12 +1,13 @@
--- TOSSE (stella K, strike): il "coff coff" che spinge via e frastorna resta. In piu' sopra il nemico
--- compare una NUVOLETTA buffa con due occhietti (cerchio = avviso): "EHM EHM...", si schiarisce la voce
--- e a ogni colpetto si gonfia di piu', "coff", "COFF", "COFF!!". Poi il colpone: "COFFFF!", lo sbuffo lo
--- spinge via e la nuvoletta parte a zig zag come un palloncino che si sgonfia, finche' resta un "pff... SCUSATE!".
+-- TOSSE (stella K, strike): il "coff coff" che spinge via e frastorna resta. In piu' sopra il nemico compare
+-- una NUVOLETTA buffa con due occhietti e ai suoi lati spuntano due pareti di roccia (cerchio = avviso).
+-- "EHM EHM...": il colpetto di tosse rimbalza tra le rocce come un'ECO, "coff... coff... coff...", e il
+-- nemico viene sballottato di qua e di la'. Poi il colpone "COFFFF!" lo spinge via e le rocce tornano giu'.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local GREY = Color3.fromRGB(215, 220, 215)
 	local MINT = Color3.fromRGB(170, 230, 180)
 	local EYE = Color3.fromRGB(30, 30, 35)
+	local ROCK = Color3.fromRGB(140, 130, 120)
 
 	return {
 		route = "custom",
@@ -32,44 +33,69 @@ return function(G, S)
 				if look.Magnitude < 0.1 then
 					look = -dir
 				end
+				local side = Vector3.new(-look.Z, 0, look.X)
+				local L = 2.9
 				local puffs = {
-					S.part({ shape = "Ball", size = Vector3.new(2.6, 2.2, 2.2), color = cG, life = 3 }),
-					S.part({ shape = "Ball", size = Vector3.new(1.8, 1.6, 1.6), color = cG, life = 3 }),
-					S.part({ shape = "Ball", size = Vector3.new(1.8, 1.6, 1.6), color = c, life = 3 }),
+					S.part({ shape = "Ball", size = Vector3.new(2.6, 2.2, 2.2), color = cG, life = L }),
+					S.part({ shape = "Ball", size = Vector3.new(1.8, 1.6, 1.6), color = cG, life = L }),
+					S.part({ shape = "Ball", size = Vector3.new(1.8, 1.6, 1.6), color = c, life = L }),
 				}
 				local eyes = {
-					S.part({ shape = "Ball", size = Vector3.new(0.35, 0.5, 0.35), color = EYE, life = 3 }),
-					S.part({ shape = "Ball", size = Vector3.new(0.35, 0.5, 0.35), color = EYE, life = 3 }),
+					S.part({ shape = "Ball", size = Vector3.new(0.35, 0.5, 0.35), color = EYE, life = L }),
+					S.part({ shape = "Ball", size = Vector3.new(0.35, 0.5, 0.35), color = EYE, life = L }),
 				}
-				local st = { pos = P + UP * 6, s = 0.2, wob = 0 }
+				local rocks = {}
+				for i = 1, 2 do
+					rocks[i] = {
+						S.part({ size = Vector3.new(1.6, 7, 4), color = ROCK, mat = "Slate", life = L }),
+						S.part({ size = Vector3.new(1.2, 3, 2.6), color = ROCK, mat = "Slate", life = L }),
+					}
+				end
+				local st = { pos = P + UP * 7, s = 0.2, rise = 0 }
 				local OFF = { Vector3.new(0, 0, 0), Vector3.new(-1.4, -0.3, 0.2), Vector3.new(1.4, -0.2, -0.2) }
 				S.loop(function(dt, t)
 					if not puffs[1].Parent then
 						return false
 					end
-					local cf = CFrame.lookAt(st.pos, st.pos + look) * CFrame.Angles(0, 0, math.sin(t * 9) * st.wob)
+					local cf = CFrame.lookAt(st.pos, st.pos + look)
 					for i = 1, 3 do
 						puffs[i].CFrame = cf * CFrame.new(OFF[i] * st.s)
 					end
 					eyes[1].CFrame = cf * CFrame.new(Vector3.new(-0.5, 0.2, -1.05) * st.s)
 					eyes[2].CFrame = cf * CFrame.new(Vector3.new(0.5, 0.2, -1.05) * st.s)
+					for i = 1, 2 do
+						local sgn = (i == 1) and 1 or -1
+						local g = P + side * sgn * 6 + UP * (7 * st.rise - 7)
+						local rc = CFrame.lookAt(g + UP * 3.5, g + UP * 3.5 - side * sgn)
+						rocks[i][1].CFrame = rc * CFrame.Angles(0, math.pi / 2, 0)
+						rocks[i][2].CFrame = rc * CFrame.new(0, 3.5, 0.3) * CFrame.Angles(0.3, math.pi / 2, 0.2)
+					end
 					return true
-				end, 3)
+				end, L)
 				S.anim(0.3, function(a)
 					st.s = 0.2 + 0.8 * S.ease.back(a)
+					st.rise = S.ease.out(a)
 				end)
 				S.warn(P, 4, 1.35, c)
 				S.say(st.pos + UP * 2, "EHM EHM...", cG, 0.6)
-				local small = { { 0.45, "coff", 1.15 }, { 0.75, "COFF", 1.3 }, { 1.05, "COFF!!", 1.5 } }
+				-- l'eco: ogni colpetto parte da una roccia e spinge verso l'altra
+				local ECHO = { { 0.6, "coff...", 1 }, { 0.9, "coff..", -1 }, { 1.2, "coff.", 1 } }
 				for i = 1, 3 do
-					G.after(small[i][1], function()
-						S.say(st.pos + UP * 2.5, small[i][2], c, 0.3)
-						S.show("smoke", st.pos - UP, { c = cG, n = 2 + i })
+					G.after(ECHO[i][1], function()
+						if not (S.alive(rec) and u.alive) then
+							return
+						end
+						local sgn = ECHO[i][3]
+						local from = P + side * sgn * 5
+						S.show("label", from + UP * (4 - i * 0.4), { tx = ECHO[i][2], c = c, size = 1.1 - i * 0.2 })
+						S.show("ring", from + UP * 2, { c = cG, r = 3 })
+						S.fx("line", { c = cG, from = from + UP * 2, to = P - side * sgn * 5 + UP * 2, w = 0.6 })
+						S.sweep(u, from, P - side * sgn * 5, 2.5, 2 * k, { knock = 12, fx = item.fx, bag = rec }, {})
 						local s0 = st.s
 						S.anim(0.15, function(a)
-							st.s = s0 + (small[i][3] - s0) * a
+							st.s = s0 + 0.15 * a
 						end)
-					end, "tosse")
+					end, "tosse eco")
 				end
 				G.after(1.6, function()
 					if not (S.alive(rec) and u.alive) then
@@ -81,15 +107,11 @@ return function(G, S)
 					for i = 1, #list do
 						S.status(list[i].u, "confuse", 1.5, 1, u)
 					end
-					-- si sgonfia a zig zag
-					st.wob = 0.5
-					local from = st.pos
-					S.anim(0.9, function(a)
-						local zig = Vector3.new(-look.Z, 0, look.X) * math.sin(a * math.pi * 5) * 3
-						st.pos = from + zig + UP * (4 * a) - look * (6 * a)
-						st.s = 1.5 - 1.3 * a
+					S.anim(0.6, function(a)
+						st.rise = 1 - a
+						st.s = 1.45 - 1.2 * a
 					end, function()
-						S.say(st.pos, "pff... SCUSATE!", cG, 0.7)
+						S.say(st.pos, "...SCUSATE!", cG, 0.6)
 						S.show("sparkle", st.pos, { c = c, n = 6 })
 						for i = 1, 3 do
 							S.fade(puffs[i], 0.3)

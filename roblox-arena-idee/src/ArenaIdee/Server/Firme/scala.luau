@@ -1,7 +1,8 @@
 -- SCALA (stella J, build): la scala per salire dove nessuno ti raggiunge resta. In piu' accanto al nemico
 -- passa una lunghissima scala a pioli portata in spalla... da nessuno: "PERMESSO, PERMESSO!". Si gira di
 -- colpo e spazza tutto attorno (l'anello e' l'avviso), poi si rigira dall'altra parte, "OPS, SCUSI!".
--- Alla fine si drizza in piedi, traballa... e cade lunga distesa sul nemico come un ponte: "TOC!".
+-- Alla fine si tuffa a punta in giu' nel terreno sotto il nemico e risale dritta attraverso di lui: ogni
+-- piolo che passa lo alza un po' di piu', "PRIMO PIOLO!", "SECONDO!", "TERZO!"... "IN CIMA!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WOOD = Color3.fromRGB(190, 145, 90)
@@ -10,8 +11,8 @@ return function(G, S)
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
-			rec.life = 3.8
-			rec.expires = G.now() + 3.8
+			rec.life = 4.9
+			rec.expires = G.now() + 4.9
 			local u = S.owner(rec)
 			if not (u and u.alive) then
 				return
@@ -60,10 +61,10 @@ return function(G, S)
 					st.Qg = S.ground(P - d * 5)
 					st.Q = st.Qg + UP * ((e and (G.pos(e) - P).Y) or 3)
 					st.yaw = CFrame.lookAt(Vector3.new(), Vector3.new(-d.Z, 0, d.X))
-					parts[1] = S.part({ size = Vector3.new(0.35, 0.35, HALF * 2), color = cW, mat = "Wood", life = 3.6 })
-					parts[2] = S.part({ size = Vector3.new(0.35, 0.35, HALF * 2), color = cW, mat = "Wood", life = 3.6 })
+					parts[1] = S.part({ size = Vector3.new(0.35, 0.35, HALF * 2), color = cW, mat = "Wood", life = 4.8 })
+					parts[2] = S.part({ size = Vector3.new(0.35, 0.35, HALF * 2), color = cW, mat = "Wood", life = 4.8 })
 					for i = 1, 6 do
-						parts[2 + i] = S.part({ size = Vector3.new(0.25, 1.4, 0.25), color = item.colors[2] or cW, mat = "Wood", life = 3.6 })
+						parts[2 + i] = S.part({ size = Vector3.new(0.25, 1.4, 0.25), color = item.colors[2] or cW, mat = "Wood", life = 4.8 })
 					end
 					place(CFrame.new(st.Q) * st.yaw)
 					S.fx("spawn", { c = cW, pos = st.Qg, r = 3 })
@@ -89,34 +90,55 @@ return function(G, S)
 					if not (S.alive(rec) and u.alive and st.Q) then
 						return
 					end
-					-- si drizza in piedi sulla base, poi cade verso il nemico
+					-- si drizza a punta in giu' sopra il nemico
 					local from = st.cf
-					local up = S.face(st.Qg, st.d) * CFrame.Angles(math.pi / 2, 0, 0) * CFrame.new(0, 0, -HALF)
+					local P = S.ground(st.Qg + st.d * 5)
+					st.P = P
+					local down = S.face(P + UP * (HALF + 3), st.d) * CFrame.Angles(math.pi / 2, 0, 0)
 					S.anim(0.3, function(a)
-						place(from:Lerp(up, S.ease.out(a)))
+						place(from:Lerp(down, S.ease.out(a)))
 					end)
-					S.warn(S.ground(st.Qg + st.d * HALF), 3, 0.75, c)
-					S.say(st.Qg + UP * 15, "TRABALLO...", cW, 0.7)
+					S.warn(P, 2.6, 1.4, c)
+					S.say(P + UP * (HALF * 2 + 4), "SOTTO SOTTO...", cW, 0.6)
 				end },
-				{ 2.75, function()
-					if not (S.alive(rec) and u.alive and st.Q) then
+				{ 2.65, function()
+					if not (S.alive(rec) and st.P) then
 						return
 					end
-					S.anim(0.3, function(a)
-						local p = (math.pi / 2) * (1 - a * a)
-						place(S.face(st.Qg + UP * 0.4, st.d) * CFrame.Angles(p, 0, 0) * CFrame.new(0, 0, -HALF))
+					local P = st.P
+					S.anim(0.15, function(a)
+						place(S.face(P + UP * (HALF + 3 - (HALF * 2 + 4) * a), st.d) * CFrame.Angles(math.pi / 2, 0, 0))
 					end, function()
-						if not u.alive then
-							return
-						end
-						local tip = S.ground(st.Qg + st.d * HALF)
-						S.show("label", tip + UP * 5, { tx = "TOC!", c = c, size = 1.4 })
-						S.fx("thud", { pos = tip, r = 4 })
-						S.shake(tip, 0.6)
-						S.line(u, st.Qg, st.Qg + st.d * HALF * 2, 1.8, 9 * k, { knock = 10, stun = 0.7, fx = item.fx, bag = rec })
+						S.fx("crater", { pos = P, r = 2 })
+						S.show("smoke", P, { c = cW, n = 4 })
 					end)
 				end },
-				{ 3.3, function()
+				{ 3.35, function()
+					if not (S.alive(rec) and u.alive and st.P) then
+						return
+					end
+					local P = st.P
+					local names = { "PRIMO PIOLO!", "SECONDO!", "TERZO!" }
+					S.anim(0.9, function(a)
+						place(S.face(P + UP * (-HALF - 1 + (HALF * 1.6) * a), st.d) * CFrame.Angles(math.pi / 2, 0, 0))
+					end)
+					for i = 1, 3 do
+						G.after(0.18 + (i - 1) * 0.22, function()
+							if S.alive(rec) and u.alive then
+								S.show("label", P + UP * (4 + i * 1.5), { tx = names[i], c = (i == 2) and c or cW, size = 0.8 + i * 0.1 })
+								S.hit(u, P, 2.6, 3 * k, { knock = 0, up = 9, fx = item.fx, bag = rec })
+							end
+						end, "scala piolo")
+					end
+					G.after(0.9, function()
+						if S.alive(rec) and u.alive then
+							S.show("label", P + UP * 11, { tx = "IN CIMA!", c = c, size = 1.3 })
+							S.show("ring", P + UP * 6, { c = cW, r = 3 })
+							S.hit(u, P, 2.8, 5 * k, { knock = 12, up = 18, stun = 0.5, fx = item.fx, bag = rec })
+						end
+					end, "scala cima")
+				end },
+				{ 4.4, function()
 					for i = 1, #parts do
 						S.fade(parts[i], 0.3)
 					end

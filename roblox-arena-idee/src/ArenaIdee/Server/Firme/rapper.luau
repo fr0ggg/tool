@@ -1,13 +1,20 @@
--- RAPPER (stella G, arma): le rime a raffica restano. Al primo colpo e poi ogni 15 fai il MICROFONO A
--- LAZO: tieni il filo e fai roteare il microfono sopra la testa ("YO! YO!") mentre sotto il nemico si
--- accende il cerchio dorato. Poi lo lanci: il microfono lo colpisce in pieno ("TUNK!"), il filo gli si
--- avvolge attorno in tre anelli e lo blocca, e con uno strattone ("VIENI QUA!") lo tiri verso di te.
+-- RAPPER (stella G, arma): le rime a raffica restano. Al primo colpo e poi ogni 15 fai la RIMA BACIATA: "YO,
+-- ASCOLTA!", sotto il nemico si accende il cerchio dorato e due mattoni di parole volano ai suoi lati, prima
+-- uno ("CUORE...") e poi l'altro che fa rima ("...AMORE!"). Quando la rima e' completa i due mattoni si
+-- chiudono di colpo su di lui come due piatti della batteria, "RIMA BACIATA!", e lo lasciano stordito.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local GOLD = Color3.fromRGB(255, 200, 60)
-	local CORD = Color3.fromRGB(30, 30, 35)
+	local INK = Color3.fromRGB(25, 25, 30)
+	local RHYMES = {
+		{ "CUORE...", "...AMORE!" },
+		{ "GATTO...", "...MATTO!" },
+		{ "SOLE...", "...PAROLE!" },
+		{ "PIZZA...", "...STIZZA!" },
+		{ "RIMA...", "...PRIMA!" },
+	}
 
-	local function lasso(ps, item, w)
+	local function kiss(ps, item, w)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return false
@@ -16,97 +23,71 @@ return function(G, S)
 		if not e then
 			return false
 		end
+		w.rk = ((w.rk or 0) % #RHYMES) + 1
+		local pair = RHYMES[w.rk]
 		local k = S.mul(item)
-		local c = G.fxColor(item.fx, item.colors[1] or GOLD)
-		local mic = S.model(item, { height = 1.5 })
-		local cord = S.part({ size = Vector3.new(0.12, 0.12, 1), color = CORD, life = 2.6 })
-		local mode, micPos, caught, rings = "spin", G.pos(u) + UP * 4, {}, {}
-		S.remove(mic, 2.6)
-		S.say(u.model, "YO! YO!", c, 0.8)
-		S.loop(function(dt, t)
-			if not (u.alive and u.root and mic.Parent) or t > 2.5 then
-				S.remove(cord)
-				for i = 1, #rings do
-					S.remove(rings[i])
-				end
-				return false
-			end
-			local hand = G.pos(u) + UP * 2.5
-			if mode == "spin" then
-				micPos = hand + UP * 1.5 + Vector3.new(math.cos(t * 16), 0, math.sin(t * 16)) * 3.5
-			elseif mode == "wrap" then
-				local o = caught[1]
-				if o and o.alive then
-					micPos = G.pos(o) + UP * 1.5
-					for i = 1, #rings do
-						rings[i].CFrame = CFrame.new(G.pos(o) + UP * (i - 1.5)) * CFrame.Angles(0, t * 9 * (i % 2 == 0 and 1 or -1), math.pi / 2)
-					end
-				end
-			end
-			if mode == "spin" or mode == "wrap" then
-				S.place(mic, CFrame.new(micPos))
-			end
-			local mp = S.cf(mic).Position
-			cord.Size = Vector3.new(0.12, 0.12, math.max(0.2, (mp - hand).Magnitude))
-			cord.CFrame = CFrame.lookAt((hand + mp) / 2, mp)
-			return true
-		end, 2.6)
-		local P
-		G.after(0.15, function()
-			if not (u.alive and e.alive) then
-				return
-			end
-			P = S.ground(G.pos(e))
-			S.warn(P, 3.5, 0.75, c)
-		end, "rapper avviso")
-		G.after(0.9, function()
-			if not (u.alive and P and mic.Parent) then
-				return
-			end
-			mode = "throw"
-			S.fly(mic, micPos, P + UP * 2, 0.22, 1, function()
-				micPos = P + UP * 2
-				if not u.alive then
+		local cA = G.fxColor(item.fx, item.colors[1] or GOLD)
+		local cB = item.colors[2] or INK
+		local P = S.ground(G.pos(e))
+		local d = G.flatDir(G.pos(u), P)
+		if d.Magnitude < 0.1 then
+			d = S.dir(u, ps.aim)
+		end
+		local sd = Vector3.new(-d.Z, 0, d.X)
+		local L = 2
+		local blocks = {
+			S.part({ size = Vector3.new(0.9, 2.6, 3.4), color = cA, neon = true, life = L }),
+			S.part({ size = Vector3.new(0.9, 2.6, 3.4), color = cB, life = L }),
+		}
+		local hand = G.pos(u) + UP * 2.5
+		S.say(u.model, "YO, ASCOLTA!", cA, 0.7)
+		S.warn(P, 3.5, 1.1, cA)
+		local spots = { P - sd * 5 + UP * 2, P + sd * 5 + UP * 2 }
+		for i = 1, 2 do
+			local b = blocks[i]
+			b.CFrame = CFrame.lookAt(hand, hand + sd)
+			G.after(0.1 + (i - 1) * 0.4, function()
+				if not (u.alive and b.Parent) then
 					return
 				end
-				local n, list = S.hit(u, P, 3.5, 6 * k, { knock = 0, stun = 0.9, fx = item.fx, bag = w })
-				S.show("label", P + UP * 5, { tx = n > 0 and "TUNK!" or "MANCATO!", c = c, size = 1.1 })
-				for i = 1, #list do
-					caught[#caught + 1] = list[i].u
-				end
-				if n > 0 then
-					mode = "wrap"
-					for i = 1, 3 do
-						rings[i] = S.part({ shape = "Cylinder", size = Vector3.new(0.2, 3, 3), color = CORD, life = 1.4 })
+				S.fly(b, hand, spots[i], 0.3, 3)
+				G.after(0.3, function()
+					if b.Parent then
+						b.CFrame = CFrame.lookAt(spots[i], spots[i] + sd)
+						S.show("label", spots[i] + UP * 3, { tx = pair[i], c = (i == 1) and cA or Color3.new(1, 1, 1), size = 0.9 })
+					end
+				end, "rapper parola")
+			end, "rapper mattone")
+		end
+		G.after(0.9, function()
+			S.anim(0.2, function(a)
+				local q = a * a
+				for i = 1, 2 do
+					local b = blocks[i]
+					if b.Parent then
+						local p = spots[i]:Lerp(P + UP * 2 + sd * ((i == 1) and -0.5 or 0.5), q)
+						b.CFrame = CFrame.lookAt(p, p + sd)
 					end
 				end
 			end)
-		end, "rapper lancio")
-		G.after(1.75, function()
-			mode = "back"
-			for i = 1, #rings do
-				S.remove(rings[i])
-			end
+		end, "rapper chiusura")
+		G.after(1.12, function()
 			if not u.alive then
 				return
 			end
-			if #caught > 0 then
-				S.say(u.model, "VIENI QUA!", c, 0.7)
-			end
-			for i = 1, #caught do
-				local o = caught[i]
-				if o.alive then
-					G.knock(o, G.flatDir(G.pos(o), G.pos(u)) * 55 + UP * 18)
-					S.hitOne(u, o, 4 * k, { knock = 0, fx = item.fx, bag = w })
-					S.show("sparkle", o, { c = c, n = 8 })
+			S.show("label", P + UP * 6, { tx = "RIMA BACIATA!", c = cA, size = 1.2 })
+			S.show("ring", P + UP * 2, { c = cA, r = 5 })
+			S.shake(P, 0.4)
+			S.hit(u, P, 3.5, 7 * k, { knock = 6, stun = 0.7, fx = item.fx, bag = w })
+			for i = 1, 2 do
+				local b = blocks[i]
+				if b.Parent then
+					local out = (i == 1) and -sd or sd
+					S.fly(b, b.Position, S.ground(P + out * 4) + UP * 0.5, 0.35, 3)
+					S.fade(b, 0.5)
 				end
 			end
-			if mic.Parent then
-				S.fly(mic, micPos, G.pos(u) + UP * 2.5, 0.25, 1, function()
-					S.remove(mic)
-				end)
-			end
-		end, "rapper strattone")
+		end, "rapper rima")
 		return true
 	end
 
@@ -116,7 +97,7 @@ return function(G, S)
 			if not w or (w.n or 1) % 15 ~= 1 then
 				return false
 			end
-			return lasso(ps, item, w)
+			return kiss(ps, item, w)
 		end,
 	}
 end

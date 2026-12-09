@@ -1,113 +1,126 @@
 -- MAUSOLEO (stella J, evocazione): accanto a te sale un vecchio mausoleo di pietra coperto di muschio; la
 -- pesante lastra del tetto scivola di lato, "SCRRRR...", esce una nebbiolina e saltano fuori i tre
--- scheletri come sempre. Ogni tanto uno scheletro si stacca la TESTA e la tira a bowling: per terra si
--- accende la corsia, "OCCHIO ALLA TESTA!", e il teschio rotola travolgendo chi trova ("BIRILLI!").
--- Poi lo scheletro senza testa brancola, "DOV'E' LA MIA TESTA?", e il teschio torna rotolando da lui.
+-- scheletri come sempre. Ogni tanto uno scheletro apre la sua GABBIA DELLE COSTOLE come l'anta di un vecchio
+-- armadio, "CRIIIK...", e ne esce una nuvoletta di TARME impolverate che svolazza dal nemico (il cerchio e'
+-- l'avviso): "FRRR FRRR!", e lo confonde. Poi le tarme tornano a casa e lo scheletro richiude: "CHIUSO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local BONE = Color3.fromRGB(240, 232, 210)
 	local STONE = Color3.fromRGB(130, 130, 125)
 	local MOSS = Color3.fromRGB(90, 130, 70)
 	local BLACK = Color3.fromRGB(15, 15, 20)
+	local MOTH = Color3.fromRGB(185, 170, 145)
 
-	-- le parti della testa (saldate al giunto Head o Jaw) da nascondere
-	local function headParts(model)
-		local joints, out, at = {}, {}, nil
-		for _, d in ipairs(model:GetDescendants()) do
-			if d:IsA("Motor6D") and (d.Name == "Head" or d.Name == "Jaw") and d.Part1 then
-				joints[d.Part1] = true
-				if d.Name == "Head" then
-					at = d.Part1.Position
-				end
-			end
-		end
-		for _, d in ipairs(model:GetDescendants()) do
-			if d:IsA("Weld") and d.Part0 and joints[d.Part0] and d.Part1 and d.Part1.Transparency < 1 then
-				out[#out + 1] = { d.Part1, d.Part1.Transparency }
-			end
-		end
-		return out, at
-	end
-	local function setHead(list, on)
-		for i = 1, #list do
-			if list[i][1].Parent then
-				list[i][1].Transparency = on and list[i][2] or 1
-			end
-		end
-	end
-
-	local function bowl(me, t, rec)
+	local function moths(me, t, rec)
 		local model = me.model
-		if me.bowling or not (model and model.Parent and t and t.alive and S.alive(rec)) then
+		if me.wardrobe or not (model and model.Parent and t and t.alive and S.alive(rec)) then
 			return false
 		end
-		me.bowling = true
+		me.wardrobe = true
 		local item = rec.item
 		local k = S.mul(item)
-		local c = G.fxColor(item.fx, Color3.fromRGB(160, 255, 190))
-		S.hold(me, 2.6)
-		local O = S.ground(G.pos(me))
-		local d = G.flatDir(O, G.pos(t))
-		me.facing = d
-		local L = 18
-		local hp, at = headParts(model)
-		setHead(hp, false)
-		local skull = S.part({ shape = "Ball", size = Vector3.new(1.3, 1.3, 1.3), color = item.colors[1] or BONE, life = 2.6, cf = CFrame.new(at or (O + UP * 4)) })
-		local eye = S.part({ size = Vector3.new(0.7, 0.25, 0.1), color = BLACK, life = 2.6 })
-		local function put(p, roll)
-			if skull.Parent then
-				skull.CFrame = S.face(p, d) * CFrame.Angles(-roll, 0, 0)
-				eye.CFrame = skull.CFrame * CFrame.new(0, 0.15, -0.62)
-			end
+		local bone = item.colors[1] or BONE
+		local c = G.fxColor(item.fx, Color3.fromRGB(200, 190, 230))
+		S.hold(me, 2.4)
+		local O = G.pos(me)
+		local T = S.ground(G.pos(t))
+		local d = G.flatDir(O, T)
+		if d.Magnitude < 0.1 then
+			d = Vector3.new(0, 0, -1)
 		end
-		local A = O + d * 1.5 + UP * 0.65
+		me.facing = d
+		local side = Vector3.new(-d.Z, 0, d.X)
+		local h = math.clamp(me.height or 4, 3, 7)
+		local chest = O + UP * (h * 0.15) + d * 0.55
+		local door = S.part({ size = Vector3.new(1.4, 1.5, 0.15), color = bone, life = 2.4 })
+		local slits = {}
+		for i = 1, 3 do
+			slits[i] = S.part({ size = Vector3.new(1.1, 0.12, 0.05), color = BLACK, life = 2.4 })
+		end
+		local hole = S.part({ size = Vector3.new(1.3, 1.4, 0.05), color = BLACK, life = 2.4, cf = S.face(chest, d) })
+		local st = { open = 0 }
+		local hinge = S.face(chest - side * 0.7, d)
+		S.loop(function()
+			if not door.Parent then
+				return false
+			end
+			local cf = hinge * CFrame.Angles(0, -st.open * 1.9, 0) * CFrame.new(0.7, 0, -0.1)
+			door.CFrame = cf
+			for i = 1, 3 do
+				slits[i].CFrame = cf * CFrame.new(0, (i - 2) * 0.4, -0.1)
+			end
+			return me.alive
+		end, 2.4)
+		S.show("label", chest + UP * 3, { tx = "CRIIIK...", c = bone, size = 0.8 })
 		S.anim(0.3, function(a)
-			put((at or (O + UP * 4)):Lerp(A, a), 0)
+			st.open = S.ease.out(a)
 		end)
-		local lane = S.part({ size = Vector3.new(3, 0.1, L), color = c, neon = true, transp = 0.55, life = 0.75,
-			cf = S.face(O + d * (L / 2 + 1.5) + UP * 0.08, d), shadow = false })
-		S.fade(lane, 0.7)
-		S.say(model, "OCCHIO ALLA TESTA!", c, 0.7)
+		local flock = {}
+		local fly = { mode = "out", t0 = G.now() }
+		for i = 1, 5 do
+			flock[i] = S.part({ size = Vector3.new(0.7, 0.08, 0.45), color = (i % 2 == 0) and MOTH or bone, life = 2.1 })
+		end
+		S.loop(function(dt, tt)
+			if not flock[1].Parent then
+				return false
+			end
+			for i = 1, 5 do
+				local p
+				local j = Vector3.new(math.sin(tt * 7 + i * 2.1) * 1.6, 2.5 + math.sin(tt * 11 + i) * 0.9, math.cos(tt * 6 + i * 1.3) * 1.6)
+				if fly.mode == "out" then
+					local a = math.min(1, (G.now() - fly.t0) / 0.5)
+					p = chest:Lerp(T + j, a)
+				elseif fly.mode == "home" then
+					local a = math.min(1, (G.now() - fly.t0) / 0.4)
+					p = (T + j):Lerp(chest, a)
+				else
+					p = T + j
+				end
+				if flock[i].Parent then
+					flock[i].CFrame = CFrame.new(p) * CFrame.Angles(math.sin(tt * 30 + i) * 0.8, tt * 3 + i, 0)
+				end
+			end
+			return me.alive and S.alive(rec)
+		end, 2.1)
 		S.seq({
-			{ 0.7, function()
+			{ 0.3, function()
+				fly.mode = "out"
+				fly.t0 = G.now()
+				S.say(model, "UN PO' DI POLVERE...", bone, 0.6)
+				S.warn(T, 3.8, 0.7, c)
+			end },
+			{ 0.8, function()
+				fly.mode = "stay"
+			end },
+			{ 1.0, function()
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
-				local seen, last, got = {}, A, 0
-				S.anim(0.6, function(a)
-					local p = A + d * (L * a)
-					put(p, a * 14)
-					got = got + #S.sweep(me, last, p, 1.8, 8 * k, { knock = 20, up = 6, fx = item.fx, bag = rec }, seen)
-					last = p
-				end, function()
-					if got > 0 then
-						S.show("label", A + d * L + UP * 4, { tx = "BIRILLI!", c = c, size = 1.2 })
-					end
-				end)
-			end },
-			{ 1.35, function()
-				if not me.alive then
-					return
+				S.show("label", T + UP * 6, { tx = "FRRR FRRR!", c = c, size = 1 })
+				S.show("smoke", T + UP * 2, { c = Color3.fromRGB(200, 195, 180), n = 6, r = 2.5 })
+				local _, list = S.hit(me, T, 3.8, 7 * k, { knock = 4, fx = item.fx, bag = rec })
+				for i = 1, #(list or {}) do
+					S.status(list[i].u, "confuse", 1.2)
 				end
-				S.say(model, "DOV'E' LA MIA TESTA?", BONE, 0.8)
-				S.pose(model, "ArmL", CFrame.Angles(math.rad(-90), 0, math.rad(20)), 0.2)
-				S.pose(model, "ArmR", CFrame.Angles(math.rad(-90), 0, math.rad(-20)), 0.2)
 			end },
-			{ 1.7, function()
-				S.anim(0.6, function(a)
-					put(A + d * (L * (1 - a)), (1 - a) * 14)
+			{ 1.6, function()
+				fly.mode = "home"
+				fly.t0 = G.now()
+			end },
+			{ 2.0, function()
+				for i = 1, 5 do
+					S.remove(flock[i])
+				end
+				S.anim(0.2, function(a)
+					st.open = 1 - a
 				end)
+				if me.alive and model.Parent then
+					S.say(model, "CHIUSO!", bone, 0.5)
+				end
 			end },
 			{ 2.35, function()
-				S.remove(skull)
-				S.remove(eye)
-				setHead(hp, true)
-				if me.alive and model.Parent then
-					S.pose(model, "ArmL", CFrame.new(), 0.2)
-					S.pose(model, "ArmR", CFrame.new(), 0.2)
-					S.say(model, "ECCOLA!", BONE, 0.6)
-				end
-				me.bowling = false
+				S.remove(hole)
+				me.wardrobe = false
 			end },
 		})
 		return true
@@ -169,7 +182,7 @@ return function(G, S)
 				pause = 2.6,
 				next = G.now() + 0.8 + (rec.mauN - 1) * 2.5,
 				fn = function(me, t)
-					return bowl(me, t, rec)
+					return moths(me, t, rec)
 				end,
 			}
 		end,

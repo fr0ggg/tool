@@ -1,17 +1,19 @@
--- FIBBIONE (stella Q, throw): il fibbione che vola in curva e fa TONK resta. In piu' un secondo fibbione
--- d'oro atterra in piedi accanto al nemico e comincia a ROTOLARE attorno a lui sul bordo, come una moneta
--- lanciata sul tavolo: gira in tondo sempre piu' stretto e sempre piu' inclinato, "TONK... TONK.. TONK.",
--- finche' non si affloscia piatto proprio sopra di lui: "TONKTONKTONK-TONK!" (i cerchi sono l'avviso).
+-- FIBBIONE (stella Q, throw): il fibbione che vola in curva e fa TONK resta. In piu' ai due lati del nemico
+-- spuntano due PASSANTI di cuoio giganti, quelli dove passa la cintura, e in mezzo si accende la striscia
+-- d'avviso. Un fibbione d'oro ci rimbalza dentro avanti e indietro, sempre piu' veloce, "TONK! TONK! TONK!",
+-- passandogli attraverso ogni volta; poi si infila nel passante, "INFILATO!", e la cintura fa "SCHIOC!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local GOLD = Color3.fromRGB(240, 195, 60)
 	local LEATHER = Color3.fromRGB(120, 75, 40)
+	local DARK = Color3.fromRGB(60, 35, 20)
+	local PASS = { 0.45, 0.36, 0.28, 0.22 }
 
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
-			rec.life = 3.6
-			rec.expires = G.now() + 3.6
+			rec.life = 3.8
+			rec.expires = G.now() + 3.8
 			local u = S.owner(rec)
 			if not (u and u.alive) then
 				return
@@ -33,78 +35,82 @@ return function(G, S)
 					d = dir
 				end
 				local side = Vector3.new(-d.Z, 0, d.X)
-				local R0, D = 5, 3.6
-				local L = 3
+				local W = 5.5
+				local L = 3.1
+				local ends = { P + side * W + UP * 2, P - side * W + UP * 2 }
+				local loops = {}
+				for i = 1, 2 do
+					local cf = CFrame.lookAt(ends[i], ends[i] + side)
+					loops[i] = {
+						S.part({ size = Vector3.new(2.6, 4, 0.6), color = cL, mat = "Fabric", life = L, cf = cf }),
+						S.part({ size = Vector3.new(1.6, 2.8, 0.7), color = DARK, mat = "Fabric", life = L, cf = cf }),
+					}
+				end
+				local strip = S.part({ size = Vector3.new(2.6, 0.1, W * 2), color = c, neon = true, transp = 0.6, life = L, cf = CFrame.lookAt(P + UP * 0.1, P + UP * 0.1 + side) })
+				local D = 2.6
 				local disc = S.part({ shape = "Cylinder", size = Vector3.new(0.5, D, D), color = cG, mat = "Metal", life = L })
 				local hole = S.part({ shape = "Cylinder", size = Vector3.new(0.6, D * 0.55, D * 0.55), color = cL, mat = "Fabric", life = L })
-				local prong = S.part({ size = Vector3.new(0.7, D * 0.5, 0.3), color = cG, mat = "Metal", life = L })
-				-- th = angolo attorno al nemico, r = raggio, lean = inclinazione verso il centro
-				local st = { th = 0, r = R0, lean = 0.1, roll = 0, flying = true, at = G.pos(u) + UP * 3 }
-				S.loop(function(dt, t)
+				local st = { at = G.pos(u) + UP * 3, roll = 0 }
+				S.loop(function(dt)
 					if not disc.Parent then
 						return false
 					end
-					local cf
-					if st.flying then
-						cf = CFrame.new(st.at) * CFrame.Angles(0, t * 12, 0)
-					else
-						local rad = side * math.cos(st.th) + d * math.sin(st.th)
-						local tan = -side * math.sin(st.th) + d * math.cos(st.th)
-						local hgt = (D / 2) * math.cos(st.lean) + 0.1
-						local pos = P + rad * st.r + UP * hgt
-						cf = CFrame.lookAt(pos, pos + tan) * CFrame.Angles(0, 0, st.lean) * CFrame.Angles(-st.roll, 0, 0)
-					end
+					st.roll = st.roll + dt * 14
+					local cf = CFrame.lookAt(st.at, st.at + side) * CFrame.Angles(st.roll, 0, 0)
 					disc.CFrame = cf
 					hole.CFrame = cf
-					prong.CFrame = cf * CFrame.new(0, 0, 0)
 					return true
 				end, L)
-				local start = P + side * R0 + UP * (D / 2)
+				S.warn(P, 3, 0.7, c)
+				S.say(P + UP * 6, "PASSANTI PRONTI!", cL, 0.6)
+				-- arriva al primo passante
 				S.anim(0.45, function(a)
-					st.at = (G.pos(u) + UP * 3):Lerp(start, a) + UP * (6 * 4 * a * (1 - a))
-				end, function()
-					st.flying = false
+					st.at = (G.pos(u) + UP * 3):Lerp(ends[1], a) + UP * (5 * 4 * a * (1 - a))
 				end)
-				S.warn(P, R0 + 1.2, 1.1, c)
-				S.say(P + UP * 6, "TONK...", cG, 0.5)
-				local seen = {}
-				local last = start
-				G.after(0.45, function()
-					S.anim(1.5, function(a, dt)
-						st.th = st.th + (4 + 14 * a) * (dt or 0.03)
-						st.r = R0 * (1 - a)
-						st.lean = 0.1 + 1.35 * a * a
-						st.roll = st.roll + 0.3
-						local now = P + (side * math.cos(st.th) + d * math.sin(st.th)) * st.r + UP
-						if a < 0.7 and S.alive(rec) and u.alive then
-							S.sweep(u, last, now, 1.6, 3 * k, { knock = 8, bag = rec }, seen)
-						end
-						last = now
-					end)
-				end, "fibbione rotola")
-				S.seq({
-					{ 1.0, function()
-						S.say(P + UP * 6, "TONK.. TONK.", cG, 0.5)
-						S.warn(P, 3, 0.9, c)
-					end },
-					{ 1.95, function()
-						st.lean = math.pi / 2
-						st.r = 0
+				local t0 = 0.7
+				for i = 1, #PASS do
+					local A, B = ends[((i - 1) % 2) + 1], ends[(i % 2) + 1]
+					local seen = {}
+					G.after(t0, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.show("label", P + UP * 5, { tx = "TONKTONKTONK-TONK!", c = cG, size = 1.2 })
-						S.show("ring", P + UP * 0.2, { c = cG, r = 3, n = 3 })
-						S.fx("thud", { pos = P, r = 3 })
-						S.hit(u, P, 3, 8 * k, { knock = 10, up = 6, stun = 0.6, fx = item.fx, bag = rec })
-					end },
-					{ 2.5, function()
-						S.fade(disc, 0.3)
-						S.fade(hole, 0.3)
-						S.fade(prong, 0.3)
-					end },
-				})
-			end, "fibbione moneta")
+						local last = A
+						S.anim(PASS[i], function(a)
+							st.at = A:Lerp(B, a)
+							S.sweep(u, last, st.at, 1.8, 3 * k, { knock = 6, fx = item.fx, bag = rec }, seen)
+							last = st.at
+						end, function()
+							S.show("label", B + UP * 3, { tx = "TONK!", c = cG, size = 0.6 + i * 0.15 })
+							S.fx("thud", { pos = S.ground(B), r = 1.5 })
+						end)
+					end, "fibbione rimbalzo")
+					t0 = t0 + PASS[i]
+				end
+				-- t0 ~ 2.0: infilato nel passante, poi la cintura schiocca lungo la striscia
+				G.after(t0 - 0.6, function()
+					if S.alive(rec) then
+						S.warn(P, 3.5, 0.75, c)
+					end
+				end, "fibbione avviso")
+				G.after(t0, function()
+					S.say(ends[1] + UP * 3, "INFILATO!", cG, 0.6)
+				end, "fibbione infilato")
+				G.after(t0 + 0.2, function()
+					if not (S.alive(rec) and u.alive) then
+						return
+					end
+					strip.Transparency = 0.1
+					S.show("label", P + UP * 5, { tx = "SCHIOC!", c = cL, size = 1.3 })
+					S.fx("line", { c = c, from = ends[1] - UP * 1.5, to = ends[2] - UP * 1.5, w = 1.5 })
+					S.line(u, ends[1] - UP * 1.5, ends[2] - UP * 1.5, 2, 8 * k, { knock = 14, up = 6, stun = 0.6, fx = item.fx, bag = rec })
+				end, "fibbione schiocco")
+				G.after(t0 + 0.6, function()
+					for _, p in ipairs({ disc, hole, strip, loops[1][1], loops[1][2], loops[2][1], loops[2][2] }) do
+						S.fade(p, 0.3)
+					end
+				end, "fibbione fine")
+			end, "fibbione passanti")
 		end,
 	}
 end

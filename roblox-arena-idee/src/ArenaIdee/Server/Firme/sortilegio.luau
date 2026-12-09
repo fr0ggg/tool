@@ -1,13 +1,15 @@
 -- SORTILEGIO (stella J, strike): la fattura che rimpicciolisce colpisce come sempre. In piu' "ABRA-CRA-
--- DABRA!": sopra il nemico scende girando una CORONCINA d'oro da principe-ranocchio e gli si posa in testa
--- ("PLINK!"): diventa piccolo piccolo. Da quel momento salta come un ranocchio: sotto di lui spunta una
--- ninfea (l'avviso) e "CRA!" lo fa rimbalzare in aria, poi un'altra, "CRA!", e l'ultima, grandissima:
--- "CRAAA!". Alla fine la coroncina vola via in uno sbuffo di stelline verdi.
+-- DABRA!": sotto il nemico si apre uno STAGNO MAGICO verde e sopra galleggia la stella dell'incantesimo.
+-- Le onde vanno al contrario: tre cerchi d'acqua partono dalla riva e si stringono verso di lui, "CRA!",
+-- "CRA!", "CRAAA!", e ogni volta lui diventa piu' piccolo. Alla fine la stella cade nello stagno, "PLIC!",
+-- e uno spruzzo tondo spinge via tutti.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
-	local GOLD = Color3.fromRGB(255, 205, 50)
-	local PAD = Color3.fromRGB(70, 170, 70)
+	local POND = Color3.fromRGB(60, 150, 110)
 	local LIME = Color3.fromRGB(170, 255, 90)
+	local FLAT = CFrame.Angles(0, 0, math.pi / 2)
+	local NR = 10
+	local R = 7
 
 	return {
 		route = "custom",
@@ -21,7 +23,7 @@ return function(G, S)
 			end
 			S.base(u, item, { pos = spot }, rec.ps)
 			local k = S.mul(item)
-			local green = item.colors[1] or PAD
+			local cP = item.colors[1] or POND
 			local c = G.fxColor(item.fx, item.colors[2] or LIME)
 			S.say(u.model, "ABRA-CRA-DABRA!", c, 0.8)
 			G.after(0.2, function()
@@ -30,94 +32,83 @@ return function(G, S)
 				end
 				local e = S.enemy(u, 60)
 				local P = S.ground(e and G.pos(e) or (G.pos(u) + dir * 14))
-				-- la coroncina: un anello e cinque punte
-				local crown = { S.part({ shape = "Cylinder", size = Vector3.new(0.6, 2.2, 2.2), color = GOLD, mat = "Metal", life = 3.4 }) }
-				for i = 1, 5 do
-					crown[i + 1] = S.part({ shape = "Wedge", size = Vector3.new(0.2, 0.8, 0.5), color = GOLD, mat = "Metal", life = 3.4 })
+				local pond = S.part({ shape = "Cylinder", size = Vector3.new(0.1, 0.5, 0.5), color = cP, transp = 0.25, life = 3.4, cf = CFrame.new(P + UP * 0.05) * FLAT })
+				local star = S.part({ shape = "Ball", size = Vector3.new(1.4, 1.4, 1.4), color = c, neon = true, life = 3.4 })
+				local drops = {}
+				for i = 1, NR do
+					drops[i] = S.part({ shape = "Ball", size = Vector3.new(0.7, 0.35, 0.7), color = Color3.fromRGB(200, 255, 230), neon = true, transp = 1, life = 3.4 })
 				end
-				local st = { at = P + UP * 10, spin = 0, ride = nil }
-				S.loop(function(dt, tt)
-					if not crown[1].Parent then
+				-- r = raggio del cerchio d'onda (0 = spento), sy = altezza della stella
+				local st = { r = 0, sy = 9 }
+				S.loop(function(dt, t)
+					if not star.Parent then
 						return false
 					end
-					if st.ride and st.ride.alive then
-						st.at = G.pos(st.ride) + UP * 2.6
+					star.CFrame = CFrame.new(P + UP * (st.sy + math.sin(t * 4) * 0.3)) * CFrame.Angles(0, t * 3, 0)
+					for i = 1, NR do
+						local a = i / NR * math.pi * 2
+						drops[i].Transparency = st.r > 0.3 and 0.1 or 1
+						drops[i].CFrame = CFrame.new(P + Vector3.new(math.cos(a), 0, math.sin(a)) * st.r + UP * 0.25)
 					end
-					st.spin = st.spin + dt * 3
-					local base = CFrame.new(st.at) * CFrame.Angles(0, st.spin, 0)
-					crown[1].CFrame = base * CFrame.Angles(0, 0, math.pi / 2)
-					for i = 1, 5 do
-						local a = (i - 1) / 5 * math.pi * 2
-						crown[i + 1].CFrame = base * CFrame.Angles(0, a, 0) * CFrame.new(0, 0.65, -1) * CFrame.Angles(0, math.pi / 2, 0)
-					end
-					return true
+					return S.alive(rec)
 				end, 3.4)
-				S.warn(P, 3, 0.6, c)
-				local from = st.at
-				S.anim(0.6, function(a)
-					st.at = from:Lerp(P + UP * 5.5, S.ease.out(a))
+				S.anim(0.3, function(a)
+					local d = 0.5 + R * 2 * S.ease.out(a)
+					pond.Size = Vector3.new(0.1, d, d)
 				end)
-				local pads = {}
-				S.seq({
-					-- PLINK! in testa, e diventa piccolo
-					{ 0.6, function()
-						if not (S.alive(rec) and u.alive) then
-							return
-						end
-						S.show("label", P + UP * 7, { tx = "PLINK!", c = GOLD, size = 0.9 })
-						local _, list = S.hit(u, P, 3, 4 * k, { knock = 0, fx = item.fx, bag = rec })
-						if list and list[1] then
-							st.ride = list[1].u
-							for j = 1, #list do
-								S.status(list[j].u, "shrink", 3, 1, u)
-							end
-						end
-					end },
-				})
-				-- tre ninfee: ognuna sotto il nemico 0,6 s prima del salto
-				local hops = { { 0.6, 2.8, 4, 26, "CRA!" }, { 1.2, 2.8, 4, 30, "CRA!" }, { 1.8, 3.4, 6, 40, "CRAAA!" } }
-				for i = 1, #hops do
-					local h = hops[i]
+				local words = { "CRA!", "CRA!", "CRAAA!" }
+				for i = 1, 3 do
+					local t0 = 0.3 + (i - 1) * 0.6
 					S.seq({
-						{ h[1], function()
+						{ t0, function()
+							if not S.alive(rec) then
+								return
+							end
+							S.warn(P, 3, 0.6, c)
+							S.anim(0.6, function(a)
+								st.r = R * (1 - a)
+							end)
+						end },
+						{ t0 + 0.6, function()
+							st.r = 0
 							if not (S.alive(rec) and u.alive) then
 								return
 							end
-							local tgt = (st.ride and st.ride.alive) and st.ride or S.enemy(u, 60)
-							local L = S.ground(tgt and G.pos(tgt) or P)
-							pads[i] = L
-							local pad = S.part({ shape = "Cylinder", size = Vector3.new(0.2, 0.5, 0.5), color = green, life = 1.4, cf = CFrame.new(L + UP * 0.1) * CFrame.Angles(0, 0, math.pi / 2) })
-							S.anim(0.25, function(a)
-								local r = 0.5 + h[2] * 2 * S.ease.back(a)
-								pad.Size = Vector3.new(0.2, r, r)
-							end)
-							S.warn(L, h[2], 0.6, c)
-						end },
-						{ h[1] + 0.6, function()
-							local L = pads[i]
-							if not (L and S.alive(rec) and u.alive) then
-								return
+							S.show("label", P + UP * 5, { tx = words[i], c = c, size = 0.8 + i * 0.2 })
+							S.fx("pop", { c = cP, pos = P + UP * 0.5, r = 2 })
+							local _, list = S.hit(u, P, 3, (i == 3 and 5 or 3) * k, { knock = 0, slow = 1, fx = item.fx, bag = rec })
+							for j = 1, #(list or {}) do
+								S.status(list[j].u, "shrink", 1.2 + i * 0.4, 1, u)
 							end
-							S.show("label", L + UP * 5, { tx = h[5], c = c, size = 0.8 + i * 0.2 })
-							S.hit(u, L, h[2], h[3] * k, { knock = 8, up = h[4], fx = item.fx, bag = rec })
-							S.fx("pop", { c = green, pos = L + UP * 0.5, r = h[2] })
 						end },
 					})
 				end
-				-- la coroncina vola via
-				S.seq({ { 2.8, function()
-					st.ride = nil
-					S.show("sparkle", st.at, { c = c, c2 = GOLD, n = 10 })
-					S.show("smoke", st.at, { c = c, n = 3 })
-					local p0 = st.at
-					S.anim(0.4, function(a)
-						st.at = p0 + UP * 8 * a
-					end, function()
-						for i = 1, #crown do
-							S.remove(crown[i])
+				-- la stella cade nello stagno: spruzzo verso fuori
+				S.seq({
+					{ 2.1, function()
+						S.warn(P, 5, 0.6, c)
+						local y0 = st.sy
+						S.anim(0.55, function(a)
+							st.sy = y0 * (1 - a * a)
+						end)
+					end },
+					{ 2.7, function()
+						if not (S.alive(rec) and u.alive) then
+							return
 						end
-					end)
-				end } })
+						S.show("label", P + UP * 6, { tx = "PLIC!", c = c, size = 1.2 })
+						S.show("ring", P + UP * 0.3, { c = cP, r = 5 })
+						S.show("props", P + UP, { mode = "ball", c = cP, c2 = c, n = 10, size = 0.4 })
+						S.hit(u, P, 5, 6 * k, { knock = 22, up = 10, fx = item.fx, bag = rec })
+						S.remove(star)
+					end },
+					{ 3.0, function()
+						S.fade(pond, 0.4)
+						for i = 1, NR do
+							S.remove(drops[i])
+						end
+					end },
+				})
 			end, "sortilegio")
 		end,
 	}

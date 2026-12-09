@@ -1,13 +1,14 @@
 -- TRAMONTO (stella J, movimento): sparisci nella luce del crepuscolo e ricompari piu' in la' come sempre.
--- In piu' il sole tramonta... proprio sul nemico! Una grossa palla arancione scende dal cielo alle sue
--- spalle e affonda nel terreno sotto i suoi piedi come una moneta rovente nell'acqua: "SFRIIII!". Cala la
--- sera viola, "ORA DI NANNA...", e lui si addormenta un attimo. Poi dal cielo gli cade in testa una
--- sveglia che squilla: "DRIIIN!", buongiorno a calci.
+-- In piu' il sole tramonta proprio alle TUE spalle: "CHE BEL TRAMONTO...". Piu' scende, piu' la tua ombra
+-- si allunga per terra fino al nemico, e chi ci sta dentro rallenta: "CHE OMBRA LUNGA...". Nell'ultimo
+-- istante, quando il sole sparisce, lungo l'ombra corre il lampo verde del tramonto (la striscia si
+-- illumina prima): "RAGGIO VERDE!", e il nemico viene spinto via mentre spuntano le prime stelle.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local SUN = Color3.fromRGB(255, 130, 40)
 	local DUSK = Color3.fromRGB(150, 80, 200)
-	local BELL = Color3.fromRGB(220, 50, 50)
+	local SHADOW = Color3.fromRGB(35, 25, 55)
+	local GREEN = Color3.fromRGB(90, 255, 140)
 
 	local function sera(ps, item)
 		local u = ps.unit
@@ -20,88 +21,65 @@ return function(G, S)
 		end
 		local k = S.mul(item)
 		local bag = { item = item }
-		local c = G.fxColor(item.fx, item.colors[1] or SUN)
+		local cS = item.colors[1] or SUN
 		local violet = item.colors[2] or DUSK
+		local cG = G.fxColor(item.fx, GREEN)
 		local R = 3.5 * math.clamp(item.size or 1, 0.8, 1.4)
+		local O = S.ground(G.pos(u))
 		local P = S.ground(G.pos(e))
-		local d = G.flatDir(G.pos(u), P)
-		local sun = S.part({ shape = "Ball", size = Vector3.new(R * 2, R * 2, R * 2), color = c, neon = true, life = 2 })
-		local st = { lock = false }
-		S.say(u.model, "CHE BEL TRAMONTO...", c, 0.9)
-		-- il sole scende alle sue spalle seguendolo; a meta' discesa si ferma la mira (cerchio) e affonda li'
-		S.anim(1.0, function(a)
-			if not st.lock then
-				if e.alive then
-					P = S.ground(G.pos(e))
-				end
-				if a >= 0.42 then
-					st.lock = true
-					S.warn(P, 5, 0.58, c)
-				end
+		local d = G.flatDir(O, P)
+		if d.Magnitude < 0.1 then
+			d = S.dir(u)
+		end
+		local LEN = math.min(40, (P - O).Magnitude + 5)
+		local sun = S.part({ shape = "Ball", size = Vector3.new(R * 2, R * 2, R * 2), color = cS, neon = true, life = 2.4 })
+		local shade = S.part({ size = Vector3.new(2.6, 0.1, 0.1), color = SHADOW, transp = 0.25, life = 2.8 })
+		local st = { len = 0.1 }
+		S.say(u.model, "CHE BEL TRAMONTO...", cS, 0.9)
+		S.loop(function()
+			if not shade.Parent then
+				return false
 			end
-			local from = P + d * 8 + UP * 20
+			shade.Size = Vector3.new(2.6, 0.1, st.len)
+			shade.CFrame = S.face(O + d * (st.len / 2) + UP * 0.06, d)
+			return true
+		end, 2.8)
+		-- il sole scende dietro di te, l'ombra si allunga verso il nemico
+		local top = O - d * 16 + UP * 18
+		S.anim(1.8, function(a)
 			if sun.Parent then
-				sun.CFrame = CFrame.new(from:Lerp(P + UP * R * 0.6, S.ease.inOut(a)))
+				sun.CFrame = CFrame.new(top:Lerp(O - d * 16 + UP * (R * 0.2), S.ease.inOut(a)))
 			end
+			st.len = 0.1 + LEN * math.min(1, a * 1.6)
 		end)
-		local hitList = {}
+		S.warn(P, 3, 0.7, violet)
 		S.seq({
-			{ 1.0, function()
+			{ 0.75, function()
 				if not u.alive then
 					return
 				end
-				S.show("label", P + UP * 7, { tx = "SFRIIII!", c = c, size = 1.2 })
-				S.show("smoke", P + UP * 1, { c = Color3.fromRGB(240, 240, 240), n = 8 })
-				local n, list = S.hit(u, P, 5, 6 * k, { knock = 6, up = 4, burn = 1.5, fx = item.fx, bag = bag })
-				hitList = list
-				-- il sole affonda nel terreno
-				local p0 = P + UP * R * 0.6
-				S.anim(0.6, function(a)
-					if sun.Parent then
-						sun.CFrame = CFrame.new(p0 - UP * (R * 1.8 * a))
-					end
-				end, function()
-					S.remove(sun)
-				end)
-				S.part({ shape = "Cylinder", size = Vector3.new(0.12, R * 2.4, R * 2.4), color = violet, neon = true, transp = 0.5, life = 1.6,
-					cf = CFrame.new(P + UP * 0.07) * CFrame.Angles(0, 0, math.pi / 2) })
+				S.say(P + UP * 6, "CHE OMBRA LUNGA...", violet, 0.8)
+				S.line(u, O + UP, O + d * LEN + UP, 2.6, 2 * k, { knock = 0, slow = 1.8, fx = item.fx, bag = bag })
 			end },
-			{ 1.4, function()
+			{ 1.3, function()
 				if not u.alive then
 					return
 				end
-				S.say(P + UP * 6, "ORA DI NANNA...", violet, 0.9)
-				for i = 1, #hitList do
-					local t = hitList[i].u
-					if t.alive then
-						S.status(t, "sleep", 1)
-						S.show("tint", t, { c = violet, dur = 1 })
-						S.show("glyphs", t, { tx = "Z", c = violet, n = 4 })
-					end
-				end
-				S.show("sparkle", P + UP * 8, { c = Color3.fromRGB(255, 250, 200), n = 6 })
+				S.say(sun, "ULTIMO RAGGIO...", cS, 0.6)
+				S.warn(P, 4, 0.6, cG)
+				shade.Color = Color3.fromRGB(40, 110, 70)
 			end },
-			-- la sveglia cade dal cielo (avviso)
 			{ 1.9, function()
-				if not (u.alive and e.alive) then
+				if not u.alive then
 					return
 				end
-				local Q = S.ground(G.pos(e))
-				S.warn(Q, 5, 0.6, BELL)
-				local clock = S.prop("clock", "alarm", { BELL, Color3.fromRGB(250, 240, 220) }, 2.2)
-				S.remove(clock, 1.6)
-				S.fly(clock, Q + UP * 14, Q + UP * 3.2, 0.6, 0, function()
-					if not u.alive then
-						return
-					end
-					S.show("label", Q + UP * 7, { tx = "DRIIIN!", c = BELL, size = 1.3 })
-					S.shake(Q, 0.7)
-					S.hit(u, Q, 5, 6 * k, { knock = 26, up = 10, fx = item.fx, bag = bag })
-					if clock.Parent then
-						S.spin(clock, 3, 0.5, "z")
-						S.fade(clock, 0.7)
-					end
-				end)
+				S.remove(sun)
+				S.fx("line", { big = true, c = cG, from = O + UP * 1.5, to = O + d * LEN + UP * 1.5, w = 1.5 })
+				S.flash(P + UP * 2, cG, 6)
+				S.show("label", P + UP * 7, { tx = "RAGGIO VERDE!", c = cG, size = 1.4 })
+				S.line(u, O + UP, O + d * LEN + UP, 3.5, 9 * k, { knock = 22, up = 6, stun = 0.4, fx = item.fx, bag = bag })
+				S.show("sparkle", P + UP * 8, { c = Color3.fromRGB(255, 250, 200), c2 = violet, n = 8 })
+				S.fade(shade, 0.6)
 			end },
 		})
 	end

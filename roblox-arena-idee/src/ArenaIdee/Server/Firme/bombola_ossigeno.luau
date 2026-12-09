@@ -1,15 +1,28 @@
--- BOMBOLA D'OSSIGENO (stella L, buff): l'aria fresca ti fa recuperare vita come sempre. In piu' la bombola
--- ti salta giu' dalla schiena e la valvola si allenta: "PSSSHT!". Il tubo impazzisce e frusta tutto
--- attorno mentre la bombola gira come una trottola; per terra si accende la corsia fino al nemico. Poi
--- parte come un palloncino sgonfiato: "FIUUUU!", BONK sul nemico, rimbalza in aria e ricade floscia: "PFFF...".
+-- BOMBOLA D'OSSIGENO (stella L, buff): l'aria fresca ti fa recuperare vita come sempre. In piu' la bombola ti
+-- salta giu' dalla schiena e col suo tubo gonfia un lungo PALLONCINO: "FSSSS!". Il palloncino si attorciglia
+-- da solo, "SQUIIK! SQUIIK!", e diventa un CAGNOLINO DI PALLONCINO che trotterella fino al nemico (il cerchio
+-- e' l'avviso) e gli salta addosso: "BOING!". Poi la bombola gli soffia dentro ancora un po' d'aria... troppa:
+-- il cagnolino si gonfia, si gonfia e scoppia in coriandoli: "POP!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WHITE = Color3.fromRGB(240, 245, 250)
 	local SKY = Color3.fromRGB(120, 200, 255)
 	local HOSE = Color3.fromRGB(40, 40, 45)
-	local N = 6
+	-- forma del cagnolino: { dimensioni, posizione locale, piega }
+	local DOG = {
+		{ Vector3.new(1, 1, 2.4), Vector3.new(0, 1.6, 0), 0 },
+		{ Vector3.new(1.1, 1.1, 1.1), Vector3.new(0, 2.5, -1.4), 0 },
+		{ Vector3.new(0.6, 0.6, 1), Vector3.new(0, 2.4, -2.2), 0 },
+		{ Vector3.new(0.4, 1, 0.4), Vector3.new(-0.35, 3.2, -1.3), 0 },
+		{ Vector3.new(0.4, 1, 0.4), Vector3.new(0.35, 3.2, -1.3), 0 },
+		{ Vector3.new(0.5, 1.4, 0.5), Vector3.new(-0.45, 0.7, -0.8), 0 },
+		{ Vector3.new(0.5, 1.4, 0.5), Vector3.new(0.45, 0.7, -0.8), 0 },
+		{ Vector3.new(0.5, 1.4, 0.5), Vector3.new(-0.45, 0.7, 0.8), 0 },
+		{ Vector3.new(0.5, 1.4, 0.5), Vector3.new(0.45, 0.7, 0.8), 0 },
+		{ Vector3.new(0.4, 1.2, 0.4), Vector3.new(0, 2.3, 1.4), -0.6 },
+	}
 
-	local function tank(ps, item)
+	local function dog(ps, item)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
@@ -26,105 +39,104 @@ return function(G, S)
 		end
 		local side = Vector3.new(-d.Z, 0, d.X)
 		local O = O0 + side * 3
+		local L = 3.4
 		local ok, m = pcall(S.model, item, { height = 2.4 })
-		local body = ok and m or S.part({ shape = "Cylinder", size = Vector3.new(2.4, 1.3, 1.3), color = WHITE })
-		S.remove(body, 3.4)
+		local tank = ok and m or S.part({ shape = "Cylinder", size = Vector3.new(2.4, 1.3, 1.3), color = WHITE })
+		S.remove(tank, L)
+		S.place(tank, CFrame.new(O + UP * 1.2))
+		local valve = O + UP * 2.6
 		local hose = {}
-		for i = 1, N do
-			hose[i] = S.part({ shape = "Ball", size = Vector3.new(0.45, 0.45, 0.45), color = (i == N) and cA or HOSE, neon = i == N, life = 3.4 })
+		for i = 1, 4 do
+			hose[i] = S.part({ shape = "Ball", size = Vector3.new(0.4, 0.4, 0.4), color = HOSE, life = L, cf = CFrame.new(valve + side * (i * 0.4) + UP * (i * 0.15)) })
 		end
-		-- st.mode: "sit" (in piedi), "spin" (trottola col tubo che frusta), "fly" (sdraiata in volo)
-		local st = { pos = G.pos(u) + UP * 2, ang = 0, mode = "sit", tilt = 0 }
+		local parts = {}
+		for i = 1, #DOG do
+			parts[i] = S.part({ shape = "Ball", size = DOG[i][1], color = cA, mat = "SmoothPlastic", transp = 1, life = L })
+		end
+		-- twist: 0 = palloncino dritto, 1 = cagnolino; pos: dove sta il cane; hop: saltello; scale: gonfiaggio
+		local st = { twist = 0, pos = O + side * 2.2, hop = 0, scale = 1, wob = 0 }
 		S.loop(function(dt, t)
-			if not body.Parent then
+			if not parts[1].Parent then
 				return false
 			end
-			if st.mode == "spin" then
-				st.ang = st.ang + dt * 14
-			end
-			local base = CFrame.new(st.pos) * CFrame.Angles(0, st.ang, 0) * CFrame.Angles(st.tilt, 0, 0)
-			S.place(body, base)
-			local top = (base * CFrame.new(0, 1.3, 0)).Position
-			for i = 1, N do
-				local f = i / N
-				local p
-				if st.mode == "spin" then
-					local r = f * 5.5
-					p = top + Vector3.new(math.cos(st.ang * 1.3 + f), 0, math.sin(st.ang * 1.3 + f)) * r + UP * (math.sin(t * 25 + i) * 0.6 - f * 0.8)
-				elseif st.mode == "fly" then
-					p = st.pos - st.look * (1.3 + f * 2.5) + UP * math.sin(t * 30 + i) * 0.4 * f
-				else
-					p = top + UP * (f * 0.6) + side * (math.sin(t * 6 + i) * 0.3 * f)
-				end
-				if hose[i].Parent then
-					hose[i].CFrame = CFrame.new(p)
+			local base = S.face(st.pos + UP * st.hop, d)
+			local line = valve + side * 2
+			for i = 1, #DOG do
+				local q = DOG[i]
+				local dogCf = base * CFrame.new(q[2] * st.scale) * CFrame.Angles(q[3], 0, math.sin(t * 20 + i) * 0.08 * st.wob)
+				local straight = CFrame.new(line + UP * (i * 0.55)) * CFrame.Angles(0, 0, math.pi / 2)
+				if parts[i].Parent then
+					parts[i].Size = q[1] * st.scale
+					parts[i].CFrame = straight:Lerp(dogCf, st.twist)
 				end
 			end
 			return true
-		end, 3.4)
-		S.say(body, "PSST?", WHITE, 0.5)
-		local from = st.pos
-		S.anim(0.4, function(a)
-			st.pos = from:Lerp(O + UP * 1.2, a) + UP * (12 * a * (1 - a))
-		end)
+		end, L)
+		S.say(tank, "FSSSS!", WHITE, 0.6)
+		for i = 1, #DOG do
+			G.after(0.04 * i, function()
+				if parts[i].Parent then
+					parts[i].Transparency = 0
+				end
+			end, "bombola palloncino")
+		end
 		S.seq({
-			{ 0.45, function()
-				if not u.alive then
-					return
-				end
-				st.mode = "spin"
-				S.say(body, "PSSSHT! VALVOLA ALLENTATA!", cA, 0.9)
-				S.show("smoke", O + UP, { c = WHITE, n = 6, r = 2 })
-				local len = (P - O).Magnitude
-				local mid = (O + P) / 2
-				S.part({ size = Vector3.new(2.4, 0.1, len), cf = CFrame.lookAt(mid + UP * 0.08, P + UP * 0.08), color = cA, neon = true, transp = 0.5, life = 1.2 })
-				S.warn(P, 3.6, 1.15, cA)
-			end },
-			{ 1.6, function()
-				if not u.alive then
-					return
-				end
-				st.mode = "fly"
-				st.look = G.flatDir(O, P)
-				if st.look.Magnitude < 0.1 then
-					st.look = d
-				end
-				st.ang = math.atan2(-st.look.X, -st.look.Z)
-				st.tilt = -math.pi / 2
-				S.say(body, "FIUUUU!", cA, 0.5)
-				local seen = {}
-				local a0 = O + UP * 1.2
-				local prev = a0
-				S.anim(0.3, function(a)
-					st.pos = a0:Lerp(P + UP * 2, a)
-					S.sweep(u, prev, st.pos, 1.6, 2 * k, { knock = 6, fx = item.fx, bag = bag }, seen)
-					prev = st.pos
+			{ 0.5, function()
+				S.show("label", O + side * 2 + UP * 6, { tx = "SQUIIK! SQUIIK!", c = cA, size = 0.9 })
+				S.anim(0.45, function(a)
+					st.twist = S.ease.inOut(a)
 				end)
 			end },
-			{ 1.95, function()
+			{ 1.0, function()
 				if not u.alive then
 					return
 				end
-				S.show("label", P + UP * 6, { tx = "BONK!", c = cA, size = 1.4 })
-				S.fx("blast", { c = WHITE, pos = P + UP, r = 3.6 })
-				S.hit(u, P, 3.6, 9 * k, { knock = 22, up = 8, fx = item.fx, bag = bag })
-				st.mode = "spin"
-				st.tilt = 0.6
-				local p0 = st.pos
-				S.anim(0.9, function(a)
-					st.pos = p0:Lerp(P - st.look * 3, a) + UP * (14 * a * (1 - a))
+				S.say(parts[2], "BAU! (SQUIIK)", cA, 0.5)
+				S.warn(P, 3.6, 0.9, cA)
+				local from = st.pos
+				local to = P - d * 1.5
+				S.anim(0.7, function(a)
+					st.pos = from:Lerp(to, a)
+					st.hop = math.abs(math.sin(a * math.pi * 4)) * 1.2
+				end)
+			end },
+			{ 1.9, function()
+				if not u.alive then
+					return
+				end
+				local from = st.pos
+				S.anim(0.25, function(a)
+					st.pos = from:Lerp(P, a)
+					st.hop = math.sin(a * math.pi) * 3
+				end)
+				S.show("label", P + UP * 6, { tx = "BOING!", c = cA, size = 1.1 })
+				S.hit(u, P, 3.6, 4 * k, { knock = 4, up = 6, fx = item.fx, bag = bag })
+			end },
+			{ 2.2, function()
+				S.say(tank, "ANCORA UN PO' D'ARIA...", WHITE, 0.6)
+				S.warn(P, 4.6, 0.7, cA)
+				st.wob = 1
+				S.anim(0.65, function(a)
+					st.scale = 1 + 0.7 * a
 				end)
 			end },
 			{ 2.9, function()
-				st.mode = "sit"
-				st.tilt = 1.4
-				S.say(body, "PFFF...", WHITE, 0.6)
-				if u.alive then
-					S.show("sparkle", u.model, { c = cA, n = 8 })
+				for i = 1, #DOG do
+					S.remove(parts[i])
 				end
-				S.fade(body, 0.4)
-				for i = 1, N do
-					S.fade(hose[i], 0.4)
+				if not u.alive then
+					return
+				end
+				S.show("label", P + UP * 6, { tx = "POP!", c = cA, size = 1.5 })
+				S.show("confetti", P + UP * 2, { c = cA, c2 = WHITE, n = 16 })
+				S.fx("pop", { c = cA, pos = P + UP * 2, r = 4.6 })
+				S.hit(u, P, 4.6, 8 * k, { knock = 18, up = 6, stun = 0.4, fx = item.fx, bag = bag })
+				S.show("sparkle", u.model, { c = cA, n = 8 })
+			end },
+			{ 3.0, function()
+				S.fade(tank, 0.3)
+				for i = 1, 4 do
+					S.fade(hose[i], 0.3)
 				end
 			end },
 		})
@@ -137,7 +149,7 @@ return function(G, S)
 				return
 			end
 			G.after(0.1, function()
-				tank(ps, item)
+				dog(ps, item)
 			end, "bombola ossigeno")
 		end,
 	}

@@ -1,16 +1,19 @@
--- PONTEGGIO (stella I, costruzione): accanto al nemico si monta da solo un ponteggio a tre piani, "TUM!
--- TUM! TUM!". In cima ci sono tre secchi di vernice: "OPS... OPS... OPS!", uno alla volta si rovesciano e
--- volano giu' sul nemico (ogni secchio ha il suo cerchio colorato): "SPLAT!" e chi e' sotto resta
--- appiccicoso e lento. Per finire l'impalcatura traballa e crolla tutta in avanti: "CROLLA TUTTO!".
+-- PONTEGGIO (stella I, costruzione): tra te e il nemico si monta da solo un ponteggio a tre piani, "TUM!
+-- TUM! TUM!", con le assi messe a zig-zag come una pista. In cima compare una CARRIOLA piena di sabbia che si
+-- lancia in discesa: giu' per la prima asse, "TATATA!", poi la seconda, poi la terza, sempre piu' veloce.
+-- Dall'ultima asse spicca il volo verso il nemico (il cerchio e' l'avviso) e gli rovescia addosso tutto il
+-- carico: "SABBIA IN CONSEGNA!", e chi resta nel mucchio va lento.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local PLANK = Color3.fromRGB(170, 125, 70)
+	local SAND = Color3.fromRGB(225, 195, 130)
+	local TUB = Color3.fromRGB(70, 140, 80)
 
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
-			rec.life = 4.4
-			rec.expires = G.now() + 4.4
+			rec.life = 4.2
+			rec.expires = G.now() + 4.2
 			local u = S.owner(rec)
 			if not (u and u.alive and u.root) then
 				return
@@ -20,7 +23,6 @@ return function(G, S)
 			local steel = item.colors[1] or Color3.fromRGB(190, 195, 200)
 			local orange = item.colors[2] or Color3.fromRGB(240, 130, 30)
 			local c = G.fxColor(item.fx, orange)
-			local PAINT = { orange, Color3.fromRGB(60, 140, 230), Color3.fromRGB(120, 200, 70) }
 			local H = 12
 			local P, d, side, B
 			local parts = {}
@@ -39,7 +41,7 @@ return function(G, S)
 						d = dir
 					end
 					side = Vector3.new(-d.Z, 0, d.X)
-					B = P + d * 6
+					B = P - d * 8
 					-- quattro pali che crescono da terra
 					local poles = {}
 					for i = 1, 4 do
@@ -62,77 +64,108 @@ return function(G, S)
 							if not ok() then
 								return
 							end
-							local pl = S.part({ size = Vector3.new(5, 0.4, 4.6), color = PLANK, mat = "Wood", life = 4 - lv * 0.2,
-								cf = S.face(B + UP * (lv * 4), d) })
+							local tilt = (lv % 2 == 1) and 0.5 or -0.5
+							local pl = S.part({ size = Vector3.new(7, 0.4, 3), color = PLANK, mat = "Wood", life = 4 - lv * 0.2,
+								cf = S.face(B + UP * (lv * 4), d) * CFrame.Angles(0, 0, tilt) })
 							parts[#parts + 1] = pl
 							S.show("label", B + UP * (lv * 4 + 1.5), { tx = "TUM!", c = steel, size = 0.7 })
 						end, "ponteggio")
 					end
 				end },
 			})
-			-- i tre secchi in cima, poi giu' uno alla volta
-			for i = 1, 3 do
-				local t0 = 0.85 + (i - 1) * 0.4
-				G.after(t0, function()
-					if not ok() then
-						return
-					end
-					local e = S.enemy(u, 50)
-					local T = S.ground(e and G.pos(e) or P) + side * ((i - 2) * 2.5)
-					local col = PAINT[i]
-					local top = B + UP * (H + 1) + side * ((i - 2) * 1.5)
-					local pail = S.part({ shape = "Cylinder", size = Vector3.new(1.4, 1.3, 1.3), color = col, mat = "Metal", life = 1.4,
-						cf = CFrame.new(top) * CFrame.Angles(0, 0, math.rad(90)) })
-					S.say(pail, "OPS!", col, 0.5)
-					S.warn(T, 3, 0.6, col)
-					S.fly(pail, top, T + UP * 0.7, 0.6, 3, function()
-						S.remove(pail)
-						if not ok() then
-							return
-						end
-						S.show("label", T + UP * 4, { tx = "SPLAT!", c = col, size = 0.9 })
-						S.fx("pop", { c = col, pos = T, r = 3 })
-						S.part({ shape = "Cylinder", size = Vector3.new(0.15, 5, 5), color = col, life = 1.6,
-							cf = CFrame.new(T + UP * 0.08) * CFrame.Angles(0, 0, math.rad(90)) })
-						local _, list = S.hit(u, T, 3, 4 * k, { knock = 8, slow = 1.2, fx = item.fx, bag = rec })
-						for j = 1, #(list or {}) do
-							S.status(list[j].u, "sticky", 1, 1, u)
-						end
-					end, 1.5)
-				end, "ponteggio secchio")
+			-- la carriola: vasca, sabbia e ruota
+			local barrow = {}
+			local st = { pos = nil, spin = 0, tip = 0 }
+			local function lane(lv, a)
+				-- punto sull'asse del piano lv (a = 0 lato alto, 1 lato basso)
+				local tilt = (lv % 2 == 1) and 0.5 or -0.5
+				local x = ((tilt > 0) and 1 or -1) * 3.2 * (1 - 2 * a)
+				return (S.face(B + UP * (lv * 4), d) * CFrame.Angles(0, 0, tilt) * CFrame.new(x, 0.9, 0)).Position
 			end
-			-- finale: l'impalcatura crolla in avanti sul nemico
-			S.seq({
-				{ 2.2, function()
-					if not ok() then
+			G.after(0.9, function()
+				if not ok() then
+					return
+				end
+				barrow.tub = S.part({ size = Vector3.new(2.4, 1.2, 3.2), color = TUB, mat = "Metal", life = 2.6 })
+				barrow.sand = S.part({ shape = "Ball", size = Vector3.new(2.2, 1, 3), color = SAND, mat = "Sand", life = 2.6 })
+				barrow.wheel = S.part({ shape = "Cylinder", size = Vector3.new(0.5, 1.4, 1.4), color = Color3.fromRGB(40, 40, 45), life = 2.6 })
+				st.pos = lane(3, 0)
+				S.loop(function(dt, t)
+					if not (barrow.tub.Parent and st.pos) then
+						return false
+					end
+					local cf = CFrame.lookAt(st.pos, st.pos + d) * CFrame.Angles(st.tip, 0, math.sin(t * 30) * 0.05)
+					barrow.tub.CFrame = cf
+					barrow.sand.CFrame = cf * CFrame.new(0, 0.6, 0)
+					barrow.wheel.CFrame = cf * CFrame.new(0, -0.6, -1.8) * CFrame.Angles(st.spin, 0, 0) * CFrame.Angles(0, 0, math.pi / 2)
+					return true
+				end, 2.6)
+				S.say(barrow.tub, "CARRIOLA IN DISCESA!", c, 0.7)
+			end, "ponteggio carriola")
+			-- tre discese, una per asse, sempre piu' veloci
+			local DUR = { 0.34, 0.28, 0.22 }
+			local t0 = 1.0
+			for n = 1, 3 do
+				local lv = 4 - n
+				local tt = t0
+				G.after(tt, function()
+					if not (ok() and barrow.tub and barrow.tub.Parent) then
 						return
 					end
-					S.say(B + UP * (H + 2), "TRABALLA...", c, 0.6)
-					S.show("shake", B + UP * 6, { n = 3 })
-					S.warn(P, 5, 1, c)
-				end },
-				{ 2.85, function()
-					if not ok() then
-						return
-					end
-					for i = 1, #parts do
-						local p = parts[i]
-						if p.Parent then
-							local land = S.ground(P + side * ((i % 3) - 1) * 2 + d * ((i % 2) * 2 - 1)) + UP * 0.3
-							S.fly(p, p.Position, land, 0.35, 2, nil, (i % 2 == 0) and 0.5 or -0.5)
-							S.remove(p, 1)
+					local from = st.pos
+					S.anim(DUR[n], function(a)
+						if a < 0.25 and n > 1 then
+							st.pos = from:Lerp(lane(lv, 0), a / 0.25)
+						else
+							st.pos = lane(lv, (n > 1) and ((a - 0.25) / 0.75) or a)
 						end
-					end
-				end },
-				{ 3.2, function()
+						st.spin = st.spin + 0.5
+					end)
+					S.show("label", lane(lv, 0.5) + UP * 2, { tx = "TATATA!", c = steel, size = 0.7 })
+				end, "ponteggio discesa")
+				t0 = t0 + DUR[n]
+			end
+			local T
+			G.after(t0 - 0.35, function()
+				if not ok() then
+					return
+				end
+				local e = S.enemy(u, 50)
+				T = S.ground(e and G.pos(e) or P)
+				S.warn(T, 3.8, 0.8, c)
+			end, "ponteggio mira")
+			G.after(t0, function()
+				if not (T and ok() and barrow.tub and barrow.tub.Parent) then
+					return
+				end
+				local from = st.pos
+				S.say(barrow.tub, "HOPLA'!", c, 0.4)
+				S.anim(0.4, function(a)
+					st.pos = from:Lerp(T + UP * 2.5, a) + UP * (5 * 4 * a * (1 - a))
+					st.tip = a * 1.6
+				end, function()
 					if not ok() then
 						return
 					end
-					S.show("label", P + UP * 6, { tx = "CROLLA TUTTO!", c = c, size = 1.2 })
-					S.fx("quake", { pos = P, r = 6 })
-					S.hit(u, P, 5, 7 * k, { knock = 30, up = 10, stun = 0.4, fx = item.fx, bag = rec })
-				end },
-			})
+					S.show("label", T + UP * 6, { tx = "SABBIA IN CONSEGNA!", c = SAND, size = 1.2 })
+					S.fx("poof", { c = SAND, pos = T + UP, r = 4 })
+					S.part({ shape = "Ball", size = Vector3.new(6, 1.6, 6), color = SAND, mat = "Sand", life = 1.6, cf = CFrame.new(T + UP * 0.3) })
+					local _, list = S.hit(u, T, 3.8, 9 * k, { knock = 12, up = 6, slow = 1.5, fx = item.fx, bag = rec })
+					for j = 1, #(list or {}) do
+						S.status(list[j].u, "sticky", 1, 1, u)
+					end
+					for _, p in pairs(barrow) do
+						S.fade(p, 0.5)
+					end
+				end)
+			end, "ponteggio volo")
+			G.after(3.6, function()
+				for i = 1, #parts do
+					if parts[i].Parent then
+						S.fade(parts[i], 0.4)
+					end
+				end
+			end, "ponteggio via")
 		end,
 	}
 end

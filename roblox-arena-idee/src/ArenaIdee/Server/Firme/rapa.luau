@@ -1,13 +1,14 @@
 -- RAPA (stella Q, uproot): tira, tira, tira... la rapa esce e la scagli, come sempre. In piu' accanto al
--- nemico spunta una seconda RAPA gigante che si mette in piedi sulla punta della radice e gira come una
--- TROTTOLA: "SI BALLA!". Le foglie si aprono a gonnellina e lei gli gira attorno sempre piu' vicino (il
--- cerchio e' l'avviso) finche' gli passa in mezzo: "VRRRUM!", e lui resta tutto confuso. Poi rallenta,
--- traballa, "UH... OH...", e cade lunga distesa lungo la striscia: "TUNF!".
+-- nemico spunta una seconda RAPA gigante che si mette in punta sulla radice e gira come una trottola, con le
+-- foglie aperte a gonnellina: gli gira attorno sempre piu' vicino e gli passa in mezzo, "VRRRUM!". Poi la
+-- rapa ne ha abbastanza: "SI RIPIANTA!", fa un salto e si rituffa nella terra di punta proprio sul nemico
+-- (cerchio d'avviso), in una fontana di zolle. Restano fuori solo le foglie: "QUI STO BENE!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WHITE = Color3.fromRGB(245, 240, 230)
 	local PURPLE = Color3.fromRGB(150, 60, 160)
 	local LEAF = Color3.fromRGB(70, 160, 60)
+	local SOIL = Color3.fromRGB(120, 85, 55)
 
 	return {
 		route = "custom",
@@ -43,7 +44,7 @@ return function(G, S)
 				for i = 1, 3 do
 					leaves[i] = S.part({ size = Vector3.new(1, 0.15, 3.4), color = LEAF, mat = "Grass", life = L })
 				end
-				local st = { pos = S.ground(P + side * 5), y = -7, spin = 0, spd = 0, open = 0, tilt = 0, fall = side, wob = 0 }
+				local st = { pos = S.ground(P + side * 5), y = -7, spin = 0, spd = 0, open = 0, wob = 0 }
 				S.loop(function(dt, t)
 					if not bulb.Parent then
 						return false
@@ -51,9 +52,6 @@ return function(G, S)
 					st.spin = st.spin + st.spd * dt
 					local wf = Vector3.new(math.cos(t * 6), 0, math.sin(t * 6))
 					local F = CFrame.new(st.pos + UP * st.y)
-					if st.tilt > 0.001 then
-						F = F * CFrame.fromAxisAngle(UP:Cross(st.fall).Unit, st.tilt)
-					end
 					if st.wob > 0.001 then
 						F = F * CFrame.fromAxisAngle(UP:Cross(wf).Unit, st.wob)
 					end
@@ -71,6 +69,7 @@ return function(G, S)
 					st.y = -7 * (1 - S.ease.back(a))
 				end)
 				S.say(st.pos + UP * 9, "SI BALLA!", cV, 0.6)
+				local Q = P
 				S.seq({
 					{ 0.35, function()
 						S.anim(0.5, function(a)
@@ -78,7 +77,6 @@ return function(G, S)
 							st.open = a
 						end)
 						S.warn(P, 4, 1.25, c)
-						-- gira attorno al nemico e poi gli passa in mezzo
 						local a0 = math.atan2(side.Z, side.X)
 						S.anim(1.25, function(a)
 							local ang = a0 + a * math.pi * 2.2
@@ -93,43 +91,50 @@ return function(G, S)
 						end
 						S.show("label", P + UP * 8, { tx = "VRRRUM!", c = cV, size = 1.2 })
 						S.show("ring", P + UP, { c = LEAF, r = 4, n = 2 })
-						local _, list = S.hit(u, P, 4, 7 * k, { knock = 14, fx = item.fx, bag = rec })
+						local _, list = S.hit(u, P, 4, 6 * k, { knock = 14, fx = item.fx, bag = rec })
 						for i = 1, #(list or {}) do
 							S.status(list[i].u, "confuse", 1.2)
 						end
 					end },
 					{ 1.75, function()
-						st.fall = d
-						S.say(st.pos + UP * 9, "UH... OH...", cW, 0.7)
-						local tip = st.pos + d * 7
-						local mid = (st.pos + tip) / 2 + UP * 0.1
-						S.part({ size = Vector3.new(3, 0.1, 7), cf = CFrame.lookAt(mid, tip + UP * 0.1), color = c, neon = true, transp = 0.55, life = 0.75 })
-						S.anim(0.75, function(a)
-							st.spd = 25 * (1 - a) + 4
-							st.wob = 0.08 + 0.3 * a
+						local t = S.enemy(u, 60)
+						Q = S.ground(t and G.pos(t) or P)
+						S.say(st.pos + UP * 9, "SI RIPIANTA!", cW, 0.7)
+						S.warn(Q, 4.5, 0.8, c)
+						st.wob = 0
+						local from = st.pos
+						S.anim(0.45, function(a)
+							st.pos = from:Lerp(Q, a)
+							st.y = 10 * 4 * a * (1 - a) + 4 * a
+							st.spd = 25 + 25 * a
+							st.open = 1 - a
 						end)
 					end },
-					{ 2.5, function()
+					{ 2.2, function()
+						S.anim(0.2, function(a)
+							st.y = 4 - 9.6 * a * a
+						end)
+					end },
+					{ 2.55, function()
+						st.spd = 0
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						local B = st.pos
-						st.wob = 0
-						S.anim(0.25, function(a)
-							st.tilt = (math.pi / 2 - 0.15) * a * a
-						end)
-						G.after(0.22, function()
-							if not (S.alive(rec) and u.alive) then
-								return
-							end
-							S.show("label", B + d * 4 + UP * 5, { tx = "TUNF!", c = cW, size = 1.3 })
-							S.fx("thud", { pos = B + d * 4, r = 4 })
-							S.line(u, B, B + d * 7, 3, 9 * k, { knock = 18, up = 6, fx = item.fx, bag = rec })
-						end, "rapa tunf")
+						S.show("label", Q + UP * 6, { tx = "PIANTATA!", c = cW, size = 1.3 })
+						S.show("props", Q + UP, { mode = "cube", c = SOIL, c2 = LEAF, n = 12, r = 7, size = 0.5 })
+						S.fx("uproot", { pos = Q, r = 4.5 })
+						S.shake(Q, 0.5)
+						S.hit(u, Q, 4.5, 9 * k, { knock = 18, up = 14, fx = item.fx, bag = rec })
 					end },
-					{ 3.2, function()
+					{ 2.75, function()
+						S.say(Q + UP * 3, "QUI STO BENE!", LEAF, 0.6)
+						S.anim(0.5, function(a)
+							st.open = 0.5 + 0.5 * math.sin(a * math.pi * 4)
+						end)
+					end },
+					{ 3.3, function()
 						for _, p in ipairs({ root, bulb, cap, leaves[1], leaves[2], leaves[3] }) do
-							S.fade(p, 0.4)
+							S.fade(p, 0.35)
 						end
 					end },
 				})

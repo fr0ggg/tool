@@ -1,8 +1,8 @@
 -- ROBOT MONORUOTA (stella N, mount): il robot su una ruota sola carica e lascia la scia d'olio come sempre.
 -- Ogni tanto pero' fa "GIRO GIRO!": sfreccia in tondo attorno al nemico e sgocciola un ANELLO D'OLIO
--- tutto intorno (il cerchio e' l'avviso). Quando l'anello e' chiuso il prato diventa una pista di
--- pattinaggio: "SCIVOLONE!", chi c'e' dentro slitta e rallenta. Poi il robot si mette in posa, ruota
--- sola e braccia larghe, "EQUILIBRIO PERFETTO!", e taglia dritto per il centro come una palla da bowling.
+-- (il cerchio e' l'avviso): "SCIVOLONE!", chi c'e' dentro slitta e rallenta. Ma sull'olio scivola anche la
+-- sua ruota di scorta, che scappa: "LA MIA RUOTA!". Rotola in tondo dentro l'anello colpendo il nemico e il
+-- robot la insegue ("ASPETTA!"), finche' lei taglia per il centro e lui la riacchiappa: "PRESA! CLIC!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local OIL = Color3.fromRGB(25, 22, 30)
@@ -17,7 +17,7 @@ return function(G, S)
 		local k = S.mul(item)
 		local cS = item.colors[2] or SHINE
 		local c = G.fxColor(item.fx, cS)
-		S.hold(me, 2.7)
+		S.hold(me, 3.1)
 		local T = S.ground(G.pos(t))
 		local R = 5.5
 		local O = me.pos
@@ -52,6 +52,25 @@ return function(G, S)
 				end
 			end)
 		end, "monoruota giro")
+		local cW = item.colors[1] or Color3.fromRGB(190, 195, 205)
+		local tire = S.part({ shape = "Cylinder", size = Vector3.new(0.7, 2.4, 2.4), color = Color3.fromRGB(35, 35, 40), life = 3.2, transp = 1 })
+		local hub = S.part({ shape = "Cylinder", size = Vector3.new(0.8, 1, 1), color = cS, neon = true, life = 3.2, transp = 1 })
+		-- la ruota di scorta: wa = angolo sull'anello, wr = raggio, on = visibile
+		local ws = { wa = a0, wr = 2.8, on = false, roll = 0, at = nil }
+		S.loop(function(dt)
+			if not tire.Parent then
+				return false
+			end
+			if ws.on then
+				ws.roll = ws.roll + dt * 18
+				local p = ws.at or (T + Vector3.new(math.cos(ws.wa), 0, math.sin(ws.wa)) * ws.wr)
+				local tan = Vector3.new(-math.sin(ws.wa), 0, math.cos(ws.wa))
+				local cf = CFrame.lookAt(p + UP * 1.2, p + UP * 1.2 + tan) * CFrame.Angles(ws.roll, 0, 0)
+				tire.CFrame = cf
+				hub.CFrame = cf
+			end
+			return true
+		end, 3.2)
 		S.seq({
 			{ 1.1, function()
 				if not (me.alive and S.alive(rec)) then
@@ -63,36 +82,70 @@ return function(G, S)
 				for i = 1, #(list or {}) do
 					S.status(list[i].u, "slow", 1.8)
 				end
-				S.say(model, "EQUILIBRIO PERFETTO!", cS, 0.7)
-				S.warn(T, 3.5, 0.65, c)
+				-- la ruota di scorta sulla schiena scivola sull'olio e scappa
+				ws.on = true
+				ws.at = me.pos
+				tire.Transparency = 0
+				hub.Transparency = 0
+				S.say(model, "LA MIA RUOTA!", cS, 0.8)
+				S.warn(T, 3.5, 1.2, c)
+				local from = me.pos
+				local to = T + Vector3.new(math.cos(a0), 0, math.sin(a0)) * ws.wr
+				S.anim(0.3, function(a)
+					ws.at = from:Lerp(to, a) + UP * math.sin(a * math.pi) * 2
+				end, function()
+					ws.at = nil
+				end)
 			end },
-			{ 1.75, function()
+			{ 1.65, function()
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
-				local A = me.pos
-				local d = G.flatDir(A, T)
-				local B = S.ground(T + d * R)
-				me.facing = d
-				local seen = {}
-				local last = A + UP * 1.5
-				S.anim(0.3, function(a)
+				-- due giri dentro l'anello: la ruota rotola, il robot la insegue saltellando
+				local seen1, seen2 = {}, {}
+				local last = T + Vector3.new(math.cos(ws.wa), 0, math.sin(ws.wa)) * ws.wr + UP
+				S.say(model, "ASPETTA! TORNA QUI!", cS, 0.7)
+				S.anim(0.9, function(a)
 					if not me.alive then
 						return
 					end
-					me.pos = S.ground(A:Lerp(B, a))
-					local now = me.pos + UP * 1.5
-					S.sweep(me, last, now, 2.2, 7 * k, { knock = 18, up = 8, fx = item.fx, bag = rec }, seen)
+					ws.wa = a0 + a * math.pi * 4
+					local now = T + Vector3.new(math.cos(ws.wa), 0, math.sin(ws.wa)) * ws.wr + UP
+					S.sweep(me, last, now, 1.6, 3 * k, { knock = 8, fx = item.fx, bag = rec }, a < 0.5 and seen1 or seen2)
 					last = now
-				end, function()
-					S.show("label", T + UP * 7, { tx = "STRIKE D'OLIO!", c = cS, size = 1.1 })
-					S.show("props", T + UP, { mode = "ball", c = OIL, c2 = cS, n = 8, size = 0.4 })
+					local ra = ws.wa - 0.9
+					me.pos = S.ground(T + Vector3.new(math.cos(ra), 0, math.sin(ra)) * (R - 0.5))
+					me.facing = Vector3.new(-math.sin(ra), 0, math.cos(ra))
 				end)
 			end },
-			{ 2.4, function()
+			{ 1.95, function()
+				S.warn(T, 3.5, 0.7, c)
+			end },
+			{ 2.6, function()
+				if not (me.alive and S.alive(rec)) then
+					return
+				end
+				-- la ruota taglia per il centro e il robot la riacchiappa: PRESA!
+				local from = T + Vector3.new(math.cos(ws.wa), 0, math.sin(ws.wa)) * ws.wr
+				local goal = me.pos
+				S.anim(0.25, function(a)
+					ws.at = from:Lerp(goal, a)
+				end, function()
+					ws.on = false
+					tire.Transparency = 1
+					hub.Transparency = 1
+					S.say(model, "PRESA! CLIC!", cS, 0.6)
+				end)
+				S.show("label", T + UP * 7, { tx = "TONF-TONF!", c = cW, size = 1.1 })
+				S.show("props", T + UP, { mode = "ball", c = OIL, c2 = cS, n = 8, size = 0.4 })
+				S.hit(me, T, 3.5, 7 * k, { knock = 18, up = 8, fx = item.fx, bag = rec })
+			end },
+			{ 2.9, function()
 				for i = 1, #drops do
 					S.fade(drops[i], 0.4)
 				end
+				S.remove(tire)
+				S.remove(hub)
 			end },
 		})
 		return true
@@ -103,7 +156,7 @@ return function(G, S)
 			if not u.model then
 				return
 			end
-			u.special = { every = 6, range = 26, pause = 2.7, next = G.now() + 0.4, fn = function(me, t)
+			u.special = { every = 6, range = 26, pause = 3.1, next = G.now() + 0.4, fn = function(me, t)
 				return ring(me, t, rec)
 			end }
 		end,
