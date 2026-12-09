@@ -26,6 +26,8 @@ return function(G, S)
 			local cG = item.colors[2] or GREY
 			local c = G.fxColor(item.fx, PINK)
 			local L = 4
+			print("DBGSTART", rec.expires - G.now())
+			G.after(0.5, function() print("DBGHALF", S.alive(rec), rec.expires - G.now(), u.alive) end, "dbg")
 			G.after(0.25, function()
 				if not (S.alive(rec) and u.alive) then
 					return

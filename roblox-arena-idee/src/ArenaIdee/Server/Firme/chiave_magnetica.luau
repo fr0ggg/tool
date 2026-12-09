@@ -23,7 +23,7 @@ return function(G, S)
 			local cW = item.colors[1] or WHITE
 			local cG = item.colors[2] or GOLD
 			local c = G.fxColor(item.fx, cG)
-			G.after(0.25, function()
+			G.after(0.2, function()
 				if not u.alive then
 					return
 				end
@@ -85,17 +85,17 @@ return function(G, S)
 						end)
 					end, "chiave passata")
 				end
-				swipe(0.65, Q1, Q2, 0.35, false, "BIP... ROSSO")
-				G.after(0.75, function()
-					lane(0.6)
+				swipe(0.6, Q1, Q2, 0.35, false, "BIP... ROSSO")
+				G.after(0.65, function()
+					lane(0.55)
 				end, "chiave avviso")
-				swipe(1.4, Q2, Q1, 0.35, false, "BIP... ROSSO!")
-				G.after(1.8, function()
+				swipe(1.2, Q2, Q1, 0.35, false, "BIP... ROSSO!")
+				G.after(1.25, function()
 					S.say(post, "CON CALMA...", cG, 0.8)
 					lane(0.9)
 				end, "chiave avviso")
-				swipe(2.1, Q1, Q2, 0.7, true, "BIP! VERDE!")
-				G.after(3.2, function()
+				swipe(1.75, Q1, Q2, 0.5, true, "BIP! VERDE!")
+				G.after(2.9, function()
 					S.fade(slot, 0.4)
 					S.fade(post, 0.4)
 					S.fade(lamp, 0.4)

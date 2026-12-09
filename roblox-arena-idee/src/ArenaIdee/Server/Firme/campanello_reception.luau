@@ -94,14 +94,14 @@ return function(G, S)
 				S.show("ring", P + UP, { c = c, r = 7 })
 				S.hit(u, P, 4, 8 * k, { knock = 6, up = 10, stun = 0.8, fx = item.fx, bag = bag })
 			end, "campanello gigante")
-			G.after(1.9, function()
+			G.after(1.65, function()
 				S.say(P + UP * 7, "TUTTI INSIEME!", cG, 0.7)
 				for i = 1, N do
-					S.warn(bells[i].pos, 2.6, 0.75, c)
+					S.warn(bells[i].pos, 2.6, 0.65, c)
 				end
-				S.warn(P, 4, 0.75, c)
+				S.warn(P, 4, 0.65, c)
 			end, "campanello avviso")
-			G.after(2.65, function()
+			G.after(2.3, function()
 				if not u.alive then
 					return
 				end
@@ -116,7 +116,7 @@ return function(G, S)
 					end
 				end
 			end, "campanello coro")
-			G.after(3.2, function()
+			G.after(2.9, function()
 				for i = 1, N + 1 do
 					local b = bells[i]
 					S.fade(b.base, 0.4)
