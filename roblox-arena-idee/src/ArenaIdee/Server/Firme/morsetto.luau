@@ -17,7 +17,6 @@ return function(G, S)
 			rec.life = 3.6
 			rec.expires = G.now() + 3.6
 			local u = S.owner(rec)
-			warn("[ArenaIdee] DBG start", u ~= nil, u and u.alive, u and u.root ~= nil)
 			if not (u and u.alive and u.root) then
 				return
 			end
@@ -31,7 +30,7 @@ return function(G, S)
 				if not (S.alive(rec) and u.alive) then
 					return
 				end
-				local e = S.enemy(u, 55); warn("[ArenaIdee] DBG enemy", e ~= nil, rec.item.id)
+				local e = S.enemy(u, 55)
 				local P = S.ground(e and G.pos(e) or (G.pos(u) + dir * 14))
 				local d = G.flatDir(G.pos(u), P)
 				if d.Magnitude < 0.1 then
@@ -63,43 +62,47 @@ return function(G, S)
 					return S.alive(rec)
 				end, L)
 				-- cala dall'alto
-				S.warn(P, 4, 1.25, c)
-				S.anim(0.4, function(a)
+				S.warn(P, 4, 0.6, c)
+				S.anim(0.6, function(a)
 					st.y = 14 * (1 - a * a)
 				end, function()
+					if not (S.alive(rec) and u.alive) then
+						return
+					end
 					S.fx("thud", { pos = P, r = 4 })
 					S.say(P + UP * (H + 3), "FERMO LI'!", c, 0.6)
+					S.hit(u, P, 4, 3 * k, { knock = 0, stun = 1.5, fx = item.fx, bag = rec })
 				end)
 				-- la vite gira e scende
-				G.after(0.5, function()
+				G.after(0.65, function()
 					if not S.alive(rec) then
 						return
 					end
-					S.anim(0.95, function(a)
+					S.anim(0.7, function(a)
 						st.pad = 8 - 4.8 * a
 						st.rot = a * 12
 					end)
 				end, "morsetto vite")
 				for n = 1, 2 do
-					G.after(0.55 + (n - 1) * 0.45, function()
+					G.after(0.7 + (n - 1) * 0.35, function()
 						if S.alive(rec) then
 							S.say(P + UP * (H + 4) + d * 2, "CRIC...", STEEL, 0.4)
 						end
 					end, "morsetto cric")
 				end
-				G.after(1.45, function()
+				G.after(1.35, function()
 					if not (S.alive(rec) and u.alive) then
 						return
 					end
 					S.show("label", P + UP * 7, { tx = "SCHIACCIATO!", c = c, size = 1.1 })
 					S.shake(P, 1)
-					warn("[ArenaIdee] DBG schiaccia", P, e and G.pos(e), G.pos(u)); local _, list = S.hit(u, P, 3.5, 6 * k, { knock = 0, stun = 1, fx = item.fx, bag = rec })
+					local _, list = S.hit(u, P, 3.5, 6 * k, { knock = 0, stun = 0.8, fx = item.fx, bag = rec })
 					for i = 1, #(list or {}) do
 						S.status(list[i].u, "shrink", 1.6, 1, u)
 					end
 				end, "morsetto schiaccia")
 				-- troppo stretto: la C trema
-				G.after(1.75, function()
+				G.after(1.6, function()
 					if not (S.alive(rec) and u.alive) then
 						return
 					end
@@ -111,7 +114,7 @@ return function(G, S)
 						st.pad = 3.2 - 0.3 * a
 					end)
 				end, "morsetto trema")
-				G.after(2.35, function()
+				G.after(2.2, function()
 					if not (S.alive(rec) and u.alive) then
 						return
 					end

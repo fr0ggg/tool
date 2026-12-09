@@ -53,19 +53,19 @@ return function(G, S)
 		S.anim(0.3, function(a)
 			st.at = from:Lerp(P, S.ease.out(a))
 		end)
-		S.anim(2.4, function(a)
+		S.anim(2.1, function(a)
 			st.temp = a
 		end)
-		S.warn(P, 3.8, 2.4, c)
+		S.warn(P, 3.8, 2.1, c)
 		S.say(chip, "40°", c, 0.5)
-		local temps = { { 0.6, "70°" }, { 1.3, "85°" }, { 1.9, "99°!" } }
+		local temps = { { 0.5, "70°" }, { 1.1, "85°" }, { 1.65, "99°!" } }
 		for i = 1, 3 do
 			G.after(temps[i][1], function()
 				S.show("label", T + UP * 5.5, { tx = temps[i][2], c = c, size = 0.7 + i * 0.15 })
 			end, "surriscaldamento gradi")
 		end
 		for i = 1, 2 do
-			G.after(0.7 + (i - 1) * 0.8, function()
+			G.after(0.7 + (i - 1) * 0.7, function()
 				if u.alive then
 					S.show("label", P + UP * 5, { tx = "SCOTTA!", c = c, size = 0.8 })
 					S.hit(u, P, 3.8, 3 * k, { knock = 0, fx = item.fx, bag = bag })
@@ -88,7 +88,7 @@ return function(G, S)
 				S.say(y, "SFRIIIII!", YOLK, 0.9)
 				S.show("smoke", spot, { c = WHITE, n = 5, r = 1 })
 			end },
-			{ 2.4, function()
+			{ 2.1, function()
 				if not u.alive then
 					return
 				end
@@ -104,7 +104,7 @@ return function(G, S)
 				S.remove(liquid)
 			end },
 		})
-		G.after(1.9, function()
+		G.after(1.65, function()
 			S.say(T + UP * 4, "BIIIP! BIIIP!", Color3.fromRGB(255, 60, 60), 0.6)
 		end, "surriscaldamento allarme")
 	end

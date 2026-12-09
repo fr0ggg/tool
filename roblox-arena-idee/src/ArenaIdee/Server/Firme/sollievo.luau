@@ -52,7 +52,7 @@ return function(G, S)
 				end
 				S.say(u.model, "FIUUU!", cM, 0.7)
 				S.fx("poof", { c = cM, pos = G.pos(u) + UP * 2, r = 2 })
-				S.fx("heal", { amt = 0, pos = G.pos(u) + UP * 3 })
+				S.show("sparkle", G.pos(u) + UP * 3, { c = cM, n = 6 })
 				local drop = S.part({ shape = "Ball", size = Vector3.new(0.5, 0.7, 0.5), color = SWEAT, mat = "Glass", life = 0.6 })
 				S.fly(drop, G.pos(u) + UP * 2.2, G.pos(u) + u.root.CFrame.RightVector * 3, 0.5, 2)
 				st.ride = false
@@ -91,7 +91,6 @@ return function(G, S)
 				-- rimbalza di lato e ricade
 				local Q = P + G.flatDir(G.pos(u), P) * 3
 				S.warn(Q, 3, 0.55, c)
-				S.fly(body, P + UP * 1.4, Q + UP * 1.4, 0.55, 4)
 				local from = st.pos
 				S.anim(0.55, function(a)
 					st.pos = from:Lerp(Q + UP * 1.4, a) + UP * (4 * 4 * a * (1 - a))

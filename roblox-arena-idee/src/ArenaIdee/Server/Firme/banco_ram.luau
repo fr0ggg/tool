@@ -81,11 +81,11 @@ return function(G, S)
 					S.hit(u, P, 4, 10 * k, { knock = 8, stun = 0.8, fx = item.fx, bag = bag })
 				end)
 			end },
-			{ 2.05, function()
+			{ 1.8, function()
 				S.say(P + UP * 7, "MEMORIA PIENA!", c, 0.8)
 				S.warn(P, 6, 0.65, c)
 			end },
-			{ 2.7, function()
+			{ 2.45, function()
 				if not (u.alive and board.Parent) then
 					return
 				end

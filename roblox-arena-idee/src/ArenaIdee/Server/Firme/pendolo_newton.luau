@@ -70,7 +70,7 @@ return function(G, S)
 				if not (u.alive and balls[1].Parent) then
 					return
 				end
-				S.warn(P, 3, 0.9, c)
+				S.warn(P, 3, 1.1, c)
 				S.say(balls[1], n == 1 and "CLIC..." or "E ORA DUE!", cS, 0.7)
 				S.anim(0.45, function(a)
 					for i = 1, n do
