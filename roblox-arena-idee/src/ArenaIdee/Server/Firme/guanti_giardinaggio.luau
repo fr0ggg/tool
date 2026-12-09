@@ -80,7 +80,6 @@ return function(G, S)
 			end
 			return u.alive
 		end, L)
-		S.fly(gloves[1].palm, G.pos(u) + UP * 3, W + UP * 2, 0.5, 4)
 		S.anim(0.5, function(a)
 			st.g = (G.pos(u) + UP * 3):Lerp(W + UP * 2, a) + UP * (16 * a * (1 - a))
 		end)

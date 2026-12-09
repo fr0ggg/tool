@@ -566,3 +566,15 @@ generico, attrezzi e fai da te, giardino, moda e vestiti, città, mestieri.
 - Gli attrezzi non fanno male in modo realistico (solo botte da cartone, niente utensili elettrici puntati su qualcuno).
 - Mestieri e persone sono mostrati con simpatia, mai presi in giro; la moda non prende in giro corpi o aspetto.
 - Niente cose pericolose da imitare (fuoco, elettricità, sostanze chimiche).
+
+## Lista 16 (3101-3300)
+
+Altre 200 parole in `tools/stelle/stelle16.tsv`, **fascia R**: cibo italiano, dolci e bibite, giochi
+da cortile e feste, sport, parti del corpo, verbi d'azione, robot di casa e animali meccanici, spazio,
+scuola, insetti, musica, emozioni, preistoria, accessori, viaggi e turisti, mestieri, pulizie.
+
+- Le parti del corpo e gli insetti fanno ridere senza puzze, sporco o battute da bagno.
+- Il cibo non diventa un'arma vera (niente manganelli): solo gag da cartone; niente cibo bollente che ustiona.
+- Le emozioni sono mostrate con gentilezza, la tristezza non viene derisa.
+- Turisti, lingue e paesi non vengono presi in giro; niente monumenti veri derisi.
+- Niente soldi, niente ipnosi o controllo della mente, niente fuoco, elettricità o sostanze chimiche.

@@ -44,10 +44,7 @@ return function(G, S)
 			local Gc = S.face(st.gun + wob, d)
 			body.CFrame = Gc
 			grip.CFrame = Gc * CFrame.new(0, -1.8, 0.8)
-			roll.CFrame = Gc * CFrame.new(0, 1.3, 0.3) * CFrame.Angles(t * -8, 0, 0)
-			roll.CFrame = roll.CFrame * CFrame.Angles(0, 0, 0)
-			roll.CFrame = Gc * CFrame.new(0, 1.3, 0.3) * CFrame.Angles(0, 0, 0) * CFrame.new(0, 0, 0)
-			roll.CFrame = CFrame.new(roll.Position) * Gc.Rotation * CFrame.Angles(0, math.pi / 2, 0) * CFrame.Angles(t * 6, 0, 0)
+			roll.CFrame = Gc * CFrame.new(0, 1.3, 0.3) * CFrame.Angles(t * 6, 0, 0)
 			blade.CFrame = Gc * CFrame.new(0, -0.6, -1.7)
 			local mouth = (Gc * CFrame.new(0, -0.6, -1.9)).Position
 			local tip

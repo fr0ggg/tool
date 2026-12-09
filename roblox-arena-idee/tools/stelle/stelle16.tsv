@@ -1,0 +1,201 @@
+tier	id	nome	k	idea
+R	pane	pane	throw	-
+R	salame	salame	melee	-
+R	insalata	insalata	buff	-
+R	porchetta	porchetta	summon	-
+R	scatola_pizza	scatola della pizza	throw	-
+R	costine	costine	melee	-
+R	zampone	zampone	melee	-
+R	nduja	nduja	throw	-
+R	cuoppo	cuoppo	strike	-
+R	ossobuco	ossobuco	melee	-
+R	latte	latte	buff	-
+R	succo	succo	buff	-
+R	bibita	bibita	shoot	-
+R	acqua_frizzante	acqua frizzante	bomb	-
+R	te	tè	buff	-
+R	caramellina	caramellina	shoot	-
+R	mais_candito	mais candito	shoot	-
+R	scatola_cioccolatini	scatola di cioccolatini	buff	-
+R	mirtillo	mirtillo	shoot	-
+R	torta_di_zucca	torta di zucca	throw	-
+R	un_due_tre_stella	un due tre stella	aura	-
+R	mosca_cieca	mosca cieca	strike	-
+R	sasso_carta_forbice	sasso carta forbice	shoot	-
+R	braccio_di_ferro	braccio di ferro	melee	-
+R	battaglia_di_cuscini	battaglia di cuscini	melee	-
+R	sedie_musicali	gioco delle sedie	strike	-
+R	palloncini_elio	palloncino a elio	move	-
+R	sorpresa_festa	festa a sorpresa	trap	-
+R	biglietto_auguri	biglietto d'auguri	shoot	-
+R	spray_filante	spray filante	shoot	-
+R	palla_football	palla da football	throw	-
+R	racchetta_tennis	racchetta da tennis	shoot	-
+R	lancio_peso	lancio del peso	throw	-
+R	asta	salto con l'asta	move	-
+R	guanti_portiere	guanti da portiere	shield	-
+R	cestista	cestista	strike	-
+R	golfista	golfista	shoot	-
+R	tifoso	tifoso	aura	-
+R	trampolino_sci	trampolino da sci	move	-
+R	cintura_nera	cintura nera	melee	-
+R	pancia	pancia	melee	-
+R	piede	piede	strike	-
+R	gomitata	gomitata	melee	-
+R	capelli	capelli	melee	-
+R	unghie	unghie	shoot	-
+R	naso	naso	force	-
+R	occhio	occhio	beam	-
+R	mano	mano	trap	-
+R	dente	dente	summon	-
+R	sorriso	sorriso	beam	-
+R	correre	correre	buff	-
+R	saltare	saltare	buff	-
+R	nuotare	nuotare	move	-
+R	arrampicarsi	arrampicarsi	move	-
+R	scivolata	scivolata	melee	-
+R	piroetta	piroetta	melee	-
+R	cadere	cadere	move	-
+R	tuffo	tuffo	strike	-
+R	tirare	tirare	force	-
+R	lanciare	lanciare	throw	-
+R	robot_da_cucina	robot da cucina	aura	-
+R	robot_lavapiatti	robot lavapiatti	shoot	-
+R	robot_vigile	robot vigile	build	-
+R	robot_distributore	robot distributore	summon	-
+R	robot_frigorifero	robot frigorifero	summon	-
+R	robot_lavatrice	lavatrice robot	force	-
+R	robot_professore	robot professore	beam	-
+R	robot_cantante	robot cantante	aura	-
+R	robot_chitarrista	robot chitarrista	melee	-
+R	ballo_robot	ballo del robot	aura	-
+R	gorilla_robot	gorilla robot	summon	-
+R	granchio_robot	granchio robot	summon	-
+R	mucca_robot	mucca robot	summon	-
+R	toro_meccanico	toro meccanico	mount	-
+R	elefante_meccanico	elefante meccanico	mount	-
+R	cavallo_meccanico	cavallo meccanico	mount	-
+R	usignolo_meccanico	usignolo meccanico	summon	-
+R	dinosauro_a_carica	dinosauro a carica	summon	-
+R	robot_telecomandato	robot telecomandato	summon	-
+R	robot_sosia	robot sosia	summon	-
+R	polvere_lunare	polvere lunare	aura	-
+R	bandiera_lunare	bandiera lunare	build	-
+R	lancio_in_orbita	spedire in orbita	melee	-
+R	encelado	encelado	strike	-
+R	cibo_alieno	cibo alieno	throw	-
+R	ibernazione	ibernazione	shoot	-
+R	teletrasportatore	teletrasportatore	trap	-
+R	antigravita	antigravita	force	-
+R	scudo_deflettore	scudo deflettore	shield	-
+R	laser_arcobaleno	laser arcobaleno	beam	-
+R	banco_scuola	banco di scuola	build	-
+R	compagno_di_banco	compagno di banco	summon	-
+R	lezione	lezione	aura	-
+R	studente	studente	shoot	-
+R	bidello	bidello	trap	-
+R	mappa	mappa	strike	-
+R	raccoglitore	raccoglitore	shield	-
+R	foglietti_adesivi	foglietti adesivi	shoot	-
+R	fumetto	fumetto	strike	-
+R	bibliotecario	bibliotecario	strike	-
+R	coccinella_sette_punti	coccinella sette punti	shoot	-
+R	formica_del_miele	formica del miele	buff	-
+R	tettigonia	tettigonia	summon	-
+R	scarafaggio_volante	scarafaggio volante	throw	-
+R	zanzara_tigre	zanzara tigre	summon	-
+R	ali_di_farfalla	ali di farfalla	buff	-
+R	guscio_di_lumaca	guscio di lumaca	shield	-
+R	falena_atlante	falena atlante	shield	-
+R	ragno_lanciarete	ragno lanciarete	shoot	-
+R	cimice	cimice	aura	-
+R	basso	basso	aura	-
+R	tastiera	tastiera	shoot	-
+R	organo	organo	aura	-
+R	subwoofer	subwoofer	aura	-
+R	orchestra	orchestra	summon	-
+R	nota_musicale	nota musicale	strike	-
+R	cassa_audio	cassa audio	force	-
+R	liuto	liuto	shoot	-
+R	soprano	soprano	force	-
+R	pianola_meccanica	pianola meccanica	shoot	-
+R	felicita	felicita	aura	-
+R	tristezza	tristezza	aura	-
+R	fame	fame	force	-
+R	sete	sete	beam	-
+R	amicizia	amicizia	summon	-
+R	pace	pace	aura	-
+R	gentilezza	gentilezza	shoot	-
+R	idea	idea	strike	-
+R	immaginazione	immaginazione	summon	-
+R	desiderio	desiderio	buff	-
+R	orso_delle_caverne	orso delle caverne	summon	-
+R	rinoceronte_lanoso	rinoceronte lanoso	mount	-
+R	alce_gigante	alce gigante	mount	-
+R	zanna_di_mammut	zanna di mammut	melee	-
+R	pelliccia	pelliccia	buff	-
+R	ruota_di_pietra	ruota di pietra	throw	-
+R	pittura_rupestre	pittura rupestre	summon	-
+R	fossa_del_mammut	fossa del mammut	trap	-
+R	ammonite_fossile	ammonite	throw	-
+R	estinzione	estinzione	strike	-
+R	orologio_polso	orologio da polso	buff	-
+R	elastico_per_capelli	elastico per capelli	shoot	-
+R	cravatta	cravatta	melee	-
+R	parrucca	parrucca	transform	-
+R	occhiali_a_stella	occhiali a stella	shoot	-
+R	scaldamuscoli	scaldamuscoli	aura	-
+R	abito_da_ballo	vestito da principessa	aura	-
+R	leopardato	leopardato	summon	-
+R	spalline	spalline	move	-
+R	borsetta	borsetta	melee	-
+R	aeroporto	aeroporto	build	-
+R	carrello_portabagagli	carrello portabagagli	mount	-
+R	bus_turistico	bus turistico	mount	-
+R	mongolfiera_panoramica	giro in mongolfiera	mount	-
+R	vagone_letto	vagone letto	mount	-
+R	borsone	borsone	throw	-
+R	area_di_servizio	area di servizio	buff	-
+R	ricalcolo_percorso	ricalcolo del percorso	move	-
+R	esodo_estivo	esodo estivo	summon	-
+R	sirena_della_nave	sirena della nave	force	-
+R	turista_perso	turista perso	summon	-
+R	diario_di_viaggio	diario di viaggio	buff	-
+R	selfie_col_monumento	selfie col monumento	strike	-
+R	giro_del_mondo	giro del mondo	strike	-
+R	coda_al_museo	coda al museo	trap	-
+R	calamita_da_frigo	calamita da frigo	force	-
+R	maglietta_souvenir	maglietta souvenir	buff	-
+R	audioguida	audioguida	buff	-
+R	overbooking	overbooking	force	-
+R	guida_tascabile	guida tascabile	throw	-
+R	pasticcere	pasticcere	throw	-
+R	fornaio	fornaio	melee	-
+R	gelataio	gelataio	shoot	-
+R	pescivendolo	pescivendolo	melee	-
+R	fruttivendolo	fruttivendolo	shoot	-
+R	barista	barista	buff	-
+R	parrucchiere	parrucchiere	force	-
+R	dog_sitter	dog sitter	summon	-
+R	corriere	corriere	throw	-
+R	spazzino	spazzino	force	-
+R	giardiniere	giardiniere	strike	-
+R	boscaiolo	boscaiolo	strike	-
+R	apicoltore	apicoltore	summon	-
+R	guardiano_zoo	guardiano dello zoo	summon	-
+R	marinaio	marinaio	throw	-
+R	paracadutista	paracadutista	move	-
+R	macchinista	macchinista	mount	-
+R	archeologo	archeologo	throw	-
+R	imbianchino	imbianchino	trap	-
+R	tassista	tassista	mount	-
+R	pulire	pulire	buff	-
+R	paletta_polvere	paletta della polvere	melee	-
+R	panno_microfibra	panno in microfibra	shield	-
+R	scovolino	scovolino	move	-
+R	aspiraliquidi	aspiraliquidi	force	-
+R	sapone_liquido	sapone liquido	shoot	-
+R	tinozza	tinozza	trap	-
+R	pavimento_bagnato	pavimento bagnato	trap	-
+R	schiuma	schiuma	aura	-
+R	pelucchi	pelucchi	aura	-
