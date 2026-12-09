@@ -82,10 +82,10 @@ return function(G, S)
 							S.remove(bulb)
 						end)
 						st.quiver = 1
-						S.warn(P, R, 1.3, c)
-						S.show("count", P + UP * 2, { n = 3, tx = "SBOCCIA!", c = cP, dur = 1.6 })
+						S.warn(P, R, 1.15, c)
+						S.show("count", P + UP * 2, { n = 3, tx = "SBOCCIA!", c = cP, dur = 1.45 })
 					end },
-					{ 1.8, function()
+					{ 1.65, function()
 						st.quiver = 0
 						if not (S.alive(rec) and u.alive) then
 							return
@@ -100,11 +100,11 @@ return function(G, S)
 							st.open = S.ease.out(a)
 						end)
 					end },
-					{ 2.3, function()
+					{ 2.05, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.warn(P, 3.2 * sz, 0.8, cP)
+						S.warn(P, 3.2 * sz, 0.75, cP)
 						for i = 1, 3 do
 							local p = petals[i]
 							if p.Parent then
@@ -112,7 +112,7 @@ return function(G, S)
 								local a0 = i * 2 * math.pi / 3
 								local start = p.Position
 								local goal = P + Vector3.new(math.cos(a0), 0, math.sin(a0)) * 1.4 + UP * 0.4
-								S.anim(0.8, function(a)
+								S.anim(0.75, function(a)
 									if p.Parent then
 										local r = (1 - a) * 2.5
 										local ang = a0 + a * 10
@@ -123,7 +123,7 @@ return function(G, S)
 							end
 						end
 					end },
-					{ 3.1, function()
+					{ 2.8, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -131,7 +131,7 @@ return function(G, S)
 						S.fx("pop", { c = cP, pos = P + UP, r = 3 })
 						S.hit(u, P, 3.2 * sz, 4 * k, { knock = 8, slow = 1.2, fx = item.fx, bag = rec })
 					end },
-					{ 3.4, function()
+					{ 3.2, function()
 						S.fade(stem, 0.5)
 						S.fade(core, 0.5)
 						S.fade(mound, 0.5)

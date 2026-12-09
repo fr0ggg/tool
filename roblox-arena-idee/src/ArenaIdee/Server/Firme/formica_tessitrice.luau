@@ -47,7 +47,7 @@ return function(G, S)
 				for i = 1, 4 do
 					stitch[i] = S.part({ size = Vector3.new(0.25, 0.25, 1.4), color = SILK, neon = true, transp = 1, life = L })
 				end
-				-- ang = quanto sono chiuse le foglie (0 piatte, 1.35 tenda), chain = quanto e' lunga la catena
+				-- ang = quanto sono chiuse le foglie (0 piatte, 0.95 tenda chiusa), chain = quanto e' lunga la catena
 				local st = { ang = 0, chain = 0 }
 				S.loop(function(dt, t)
 					if not leaves[1].Parent then
@@ -78,7 +78,7 @@ return function(G, S)
 				S.seq({
 					{ 0.4, function()
 						S.anim(0.7, function(a)
-							st.ang = 1.35 * S.ease.inOut(a)
+							st.ang = 0.95 * S.ease.inOut(a)
 						end)
 					end },
 					{ 1.1, function()
@@ -87,7 +87,7 @@ return function(G, S)
 						end
 						for i = 1, 4 do
 							stitch[i].Transparency = 0
-							stitch[i].CFrame = CFrame.new(P + UP * 5.4 + d * (i - 2.5) * 1.5) * CFrame.Angles(0, (i % 2 == 0) and 0.7 or -0.7, 0)
+							stitch[i].CFrame = S.face(P + UP * 4.3 + d * (i - 2.5) * 1.5, side) * CFrame.Angles(0, (i % 2 == 0) and 0.7 or -0.7, 0)
 						end
 						S.show("label", P + UP * 8, { tx = "CUCITO!", c = SILK, size = 1.1 })
 						S.hit(u, P, 3.5, 5 * k, { knock = 0, stun = 1.3, fx = item.fx, bag = rec })
@@ -96,7 +96,7 @@ return function(G, S)
 					{ 1.5, function()
 						S.say(P + UP * 7, "...CRIC... CRAC...", SILK, 0.5)
 						S.anim(0.3, function(a)
-							st.ang = 1.35 + math.sin(a * 30) * 0.05
+							st.ang = 0.95 + math.sin(a * 30) * 0.05
 						end)
 					end },
 					{ 1.8, function()
@@ -111,7 +111,7 @@ return function(G, S)
 						S.show("props", P + UP * 2, { mode = "wedge", c = cL, c2 = cL2, n = 8 })
 						S.hit(u, P, 4.5, 9 * k, { knock = 14, up = 28, fx = item.fx, bag = rec })
 						S.anim(0.5, function(a)
-							st.ang = 1.35 * (1 - S.ease.elastic(a)) - 0.1 * a
+							st.ang = 0.95 * (1 - S.ease.elastic(a)) - 0.1 * a
 						end)
 						S.anim(0.5, function(a)
 							st.chain = 1 - a
