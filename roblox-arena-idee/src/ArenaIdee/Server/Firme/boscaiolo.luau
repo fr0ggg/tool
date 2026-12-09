@@ -51,22 +51,21 @@ return function(G, S)
 					add(S.part({ shape = "Ball", size = Vector3.new(s, s * 0.8, s), color = cP, mat = "Grass", life = L }), CFrame.new(0, H * 0.35 + i * 2.3, 0))
 				end
 				for j = -1, 1, 2 do
-					add(S.part({ shape = "Ball", size = Vector3.new(1.1, 1.1, 1.1), color = WHITE, life = L }), CFrame.new(j * 0.7, H * 0.4, -1.2))
-					add(S.part({ shape = "Ball", size = Vector3.new(0.5, 0.5, 0.5), color = BLACK, life = L }), CFrame.new(j * 0.7, H * 0.4, -1.65))
+					add(S.part({ shape = "Ball", size = Vector3.new(1.1, 1.1, 1.1), color = WHITE, life = L }), CFrame.new(j * 0.8, H * 0.35 + 2.3, 2.4))
+					add(S.part({ shape = "Ball", size = Vector3.new(0.5, 0.5, 0.5), color = BLACK, life = L }), CFrame.new(j * 0.8, H * 0.35 + 2.3, 2.85))
 				end
 				add(S.part({ shape = "Cylinder", size = Vector3.new(0.6, 1.8, 1.8), color = cB, mat = "Wood", life = L }), CFrame.new(0, H * 0.35 + 8, 0) * CFrame.Angles(0, 0, math.pi / 2))
 				local fall = -side
-				local axis = fall:Cross(UP)
+				local axis = UP:Cross(fall)
 				local st = { rise = 0, tilt = 0, shiver = 0, bounce = 0 }
 				S.loop(function(dt, t)
 					if not parts[1].p.Parent then
 						return false
 					end
 					local wob = math.sin(t * 40) * st.shiver
-					local F = CFrame.fromMatrix(B - UP * H * (1 - st.rise), -fall, UP) * CFrame.Angles(0, 0, -(st.tilt * math.pi / 2 - st.bounce) + wob)
-					F = CFrame.fromMatrix(F.Position, F.XVector, F.YVector)
+					local F = CFrame.fromMatrix(B - UP * H * (1 - st.rise), axis, UP) * CFrame.Angles(st.tilt * math.pi / 2 - st.bounce + wob, 0, 0)
 					for i = 1, #parts do
-						parts[i].p.CFrame = CFrame.fromMatrix(B - UP * H * (1 - st.rise), axis, UP) * CFrame.Angles(-(st.tilt * math.pi / 2 - st.bounce) + wob, 0, 0) * CFrame.fromMatrix(Vector3.new(), side, UP) * parts[i].off
+						parts[i].p.CFrame = F * parts[i].off
 					end
 					return true
 				end, L)

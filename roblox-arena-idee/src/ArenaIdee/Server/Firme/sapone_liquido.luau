@@ -40,7 +40,8 @@ return function(G, S)
 			if not body.Parent then
 				return false
 			end
-			local cf = CFrame.lookAt(st.pos, st.pos + look) * CFrame.Angles(0, 0, math.sin(t * 40) * st.shake * 0.12) * CFrame.Angles(st.flip * math.pi, 0, 0)
+			local bp = st.pos + UP * (6.6 * st.flip)
+			local cf = CFrame.lookAt(bp, bp + look) * CFrame.Angles(0, 0, math.sin(t * 40) * st.shake * 0.12) * CFrame.Angles(st.flip * math.pi, 0, 0)
 			local h = 5 * st.rise
 			body.CFrame = cf * CFrame.new(0, h / 2, 0) * V
 			body.Size = Vector3.new(h + 0.1, 3.6, 3.6)

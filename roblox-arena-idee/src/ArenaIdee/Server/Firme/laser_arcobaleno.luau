@@ -66,7 +66,7 @@ return function(G, S)
 		local cloud = { body, puffL, puffR, eyes[1], eyes[2] }
 		local st = { t = 0, on = false }
 		S.loop(function(dt, tt)
-			if not body.Parent then
+			if st.stop or not body.Parent then
 				return false
 			end
 			local p = curve(st.t) + UP * 1.6
@@ -112,6 +112,7 @@ return function(G, S)
 				end)
 			end },
 			{ 1.9, function()
+				st.stop = true
 				for i = 1, #cloud do
 					S.fade(cloud[i], 0.4)
 				end

@@ -1,8 +1,8 @@
 -- SETE (stella R, beam): hai cosi' sete che succhi la vita ai nemici con la cannuccia, come sempre. Al primo
--- colpo e poi ogni tre, accanto al nemico spunta un GIRASOLE tutto APPASSITO, con la testa ciondoloni sopra
+-- colpo e poi ogni tre, accanto al nemico spunta un FIORONE tutto APPASSITO, con la testa ciondoloni sopra
 -- di lui e i petali grigi: "SETE...". Le radici bevono dal terreno a grandi sorsi, "GLU! GLU!", e ogni
 -- sorso tira il nemico verso il gambo (i cerchi sono l'avviso). Il fiore si riprende, i petali tornano
--- gialli e... "AAAH, CHE FRESCO!": si raddrizza di scatto come una molla e lo sbalza in aria.
+-- colorati e... "AAAH, CHE FRESCO!": si raddrizza di scatto come una molla e lo sbalza in aria.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local GREEN = Color3.fromRGB(90, 160, 70)
@@ -18,7 +18,7 @@ return function(G, S)
 		end
 		w.seteT = G.now() + 3.4
 		local k = S.mul(item)
-		local cY = item.colors[1] == Color3.fromRGB(255, 255, 255) and YELLOW or YELLOW
+		local cY = item.colors[1] or YELLOW
 		local c = G.fxColor(item.fx, Color3.fromRGB(90, 170, 255))
 		G.after(0.15, function()
 			if not u.alive then
@@ -83,7 +83,13 @@ return function(G, S)
 					end
 					S.show("label", R + UP * 3, { tx = "GLU!", c = c, size = 1 })
 					S.show("ring", R, { c = c, r = 4 })
-					S.hit(u, P, 3.6, 4 * k, { knock = -16, slow = 1, fx = item.fx, bag = w })
+					local n, list = S.hit(u, P, 3.6, 4 * k, { knock = 0, slow = 1, fx = item.fx, bag = w })
+					for j = 1, #list do
+						local t = list[j].u
+						if t.alive then
+							G.knock(t, G.flatDir(G.pos(t), R) * 18 + UP * 4)
+						end
+					end
 					S.anim(0.35, function(a)
 						st.fresh = math.min(1, (i - 1 + a) * 0.45)
 						st.bend = 2.3 - 0.35 * (i - 1 + a)
