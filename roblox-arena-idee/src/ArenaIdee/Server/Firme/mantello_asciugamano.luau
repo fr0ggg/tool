@@ -104,12 +104,14 @@ return function(G, S)
 					return
 				end
 				st.rs = 3
+				if st.tgt and st.tgt.alive then
+					P = st.pos
+				end
 				S.show("label", P + UP * 7, { tx = "SROTOLA!", c = c2, size = 1.3 })
 				S.show("smoke", P + UP, { c = c2, n = 5 })
 				S.shake(P, 0.4)
 				local opts = { knock = 20, up = 8, fx = item.fx, bag = bag }
 				if st.tgt and st.tgt.alive then
-					P = st.pos
 					S.hitOne(u, st.tgt, 8 * k, opts)
 					S.status(st.tgt, "confuse", 1.2)
 				else
