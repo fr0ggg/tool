@@ -12,7 +12,7 @@ return function(G, S)
 		local u = ps.unit
 		local e = u and u.alive and S.enemy(u, 45)
 		if not e then
-			return
+			return false
 		end
 		w.gettoneT = G.now() + 3
 		local k = S.mul(item)
@@ -20,7 +20,7 @@ return function(G, S)
 		local cG = item.colors[2] or GOLD
 		local c = G.fxColor(item.fx, cG)
 		local L = 2.8
-		local P = S.ground(G.pos(e)); print("DBG start", (G.pos(e)-G.pos(u)).Magnitude)
+		local P = S.ground(G.pos(e))
 		local from = S.ground(S.front(u, 3))
 		local d = G.flatDir(from, P)
 		if d.Magnitude < 0.1 then
@@ -86,15 +86,23 @@ return function(G, S)
 				end, "gettone_arcade fine")
 			end)
 		end)
+		return true
 	end
 
 	return {
 		route = "weapon",
 		onUse = function(ps, item, w)
-			if not w or (w.n or 1) % 5 ~= 1 or G.now() < (w.gettoneT or 0) then
+			if not w then
 				return
 			end
-			roll(ps, item, w)
+			-- il primo colpo con un nemico a tiro, poi uno ogni cinque
+			w.gettoneN = (w.gettoneN or 4) + 1
+			if w.gettoneN < 5 or G.now() < (w.gettoneT or 0) then
+				return
+			end
+			if roll(ps, item, w) then
+				w.gettoneN = 0
+			end
 		end,
 	}
 end
