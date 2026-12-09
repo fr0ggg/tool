@@ -1,7 +1,7 @@
--- SMOKING (stella Q, buff): la giacca elegante che fa colpire fortissimo senza stropicciarsi resta. In piu'
--- un GUANTO BIANCO gigante ti raddrizza il papillon storto ("UN ATTIMO...") e poi nota un granello di polvere
--- sulla tua spalla: "TSK!", lo fa schizzare via con un colpetto del dito. Il granello vola verso il nemico
--- gonfiandosi come una palla di polvere grigia (il cerchio avvisa): "PUFF!", e nella nuvola lui starnutisce.
+-- SMOKING (stella Q, buff): la giacca elegante che fa colpire fortissimo resta. In piu' un GUANTO BIANCO gigante
+-- ti raddrizza il papillon ("UN ATTIMO...") e con un colpetto del dito fa schizzare via un granello di polvere
+-- dalla tua spalla: "TSK!". Il granello si gonfia in volo e piomba sul nemico (il cerchio avvisa): "PUFF!". Poi
+-- il guanto lo raggiunge, fa un inchino, "PERMESSO!", e lo scosta con una spinta educata. "IMPECCABILE."
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local BLACK = Color3.fromRGB(25, 25, 32)
@@ -23,13 +23,13 @@ return function(G, S)
 		local c1 = item.colors[1] or BLACK
 		local c2 = item.colors[2] or WHITE
 		local cd = G.fxColor(item.fx, DUST)
-		local L = 2.4
+		local L = 3.1
 		local knot = S.part({ size = Vector3.new(0.4, 0.4, 0.3), color = c1, mat = "Fabric", life = L })
 		local bl = S.part({ size = Vector3.new(0.8, 0.6, 0.2), color = c1, mat = "Fabric", life = L })
 		local br = S.part({ size = Vector3.new(0.8, 0.6, 0.2), color = c1, mat = "Fabric", life = L })
 		local glove = S.part({ size = Vector3.new(1.3, 1.5, 0.6) * sz, color = c2, mat = "Fabric", life = L })
 		local finger = S.part({ size = Vector3.new(0.35, 1, 0.35) * sz, color = c2, mat = "Fabric", life = L })
-		local st = { tilt = 0.7, gp = Vector3.new(3, 2, -3), flick = 0 }
+		local st = { tilt = 0.7, gp = Vector3.new(3, 2, -3), flick = 0, world = nil, look = nil, bow = 0 }
 		S.loop(function()
 			if not (knot.Parent and u.alive and u.root) then
 				return false
@@ -40,6 +40,9 @@ return function(G, S)
 			bl.CFrame = n * CFrame.new(-0.45, 0, 0) * CFrame.Angles(0, 0, 0.35)
 			br.CFrame = n * CFrame.new(0.45, 0, 0) * CFrame.Angles(0, 0, -0.35)
 			local g = r * CFrame.new(st.gp)
+			if st.world then
+				g = CFrame.lookAt(st.world, st.look) * CFrame.Angles(-st.bow, 0, 0)
+			end
 			glove.CFrame = g
 			finger.CFrame = g * CFrame.new(-0.4 * sz, 0.9 * sz, 0) * CFrame.Angles(0, 0, 0.5 + st.flick * 1.2) * CFrame.new(0, 0.4 * sz, 0)
 			return true
@@ -85,19 +88,38 @@ return function(G, S)
 						if not u.alive then
 							return
 						end
-						S.show("label", P + UP * 7, { tx = "ETCIU'!", c = c2, size = 1.1 })
-						S.hit(u, P, 4.5, 4 * k, { knock = 30, up = 6, fx = item.fx, bag = bag })
-						S.say(u.root, "IMPECCABILE.", c2, 1)
-					end, "smoking starnuto")
+						S.anim(0.2, function(a)
+							st.bow = 0.7 * math.sin(a * math.pi)
+						end)
+						S.show("label", P + UP * 7, { tx = "PERMESSO!", c = c2, size = 1.1 })
+						S.hit(u, P, 4.5, 4 * k, { knock = 34, up = 4, fx = item.fx, bag = bag })
+						G.after(0.3, function()
+							if u.alive and u.root then
+								S.say(u.root, "IMPECCABILE.", c2, 1)
+							end
+						end, "smoking chiusa")
+					end, "smoking permesso")
 				end)
 			end },
 			{ 1.3, function()
 				st.flick = 0
-				S.anim(0.3, function(a)
-					st.gp = Vector3.new(1.6, 2.3, 0):Lerp(Vector3.new(3, 3, 1), a)
+				if not (u.alive and u.root and e.alive) then
+					return
+				end
+				-- il guanto va dal nemico per l'inchino
+				local A = glove.Position
+				local T = G.pos(e) + UP * 2
+				local d = G.flatDir(T, G.pos(u))
+				if d.Magnitude < 0.1 then
+					d = Vector3.new(0, 0, 1)
+				end
+				local B = S.ground(T) + d * 2.5 + UP * 3
+				S.anim(0.8, function(a)
+					st.world = A:Lerp(B, S.ease.inOut(a))
+					st.look = st.world - d
 				end)
 			end },
-			{ 2.0, function()
+			{ 2.6, function()
 				for _, p in ipairs({ knot, bl, br, glove, finger }) do
 					if p.Parent then
 						S.fade(p, 0.3)

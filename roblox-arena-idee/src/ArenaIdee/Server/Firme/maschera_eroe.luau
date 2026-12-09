@@ -1,8 +1,8 @@
 -- MASCHERA DA SUPEREROE (stella Q, buff): con la mascherina corri e salti agile come sempre. In piu'
 -- l'identita' segreta va protetta: attorno al nemico spuntano da terra quattro SAGOME DI CARTONE di eroi
--- mascherati, tutte uguali: "CHI E' QUELLO VERO?". Gli girano attorno come al gioco delle tre carte, sempre
--- piu' veloci (il cerchio e' l'avviso), poi si fermano di colpo e cadono in avanti una dopo l'altra, di
--- faccia su di lui: "PLAF! PLAF! PLAF! PLAF!". Si rialzano, si inchinano e spariscono: "IDENTITA' SALVA!".
+-- mascherati, tutte uguali: "CHI E' QUELLO VERO?". Marciano in parata attorno a lui saltellando a tempo,
+-- "UNO-DUE! UNO-DUE!" (il cerchio e' l'avviso), poi "ALT!": si fermano di colpo e cadono in avanti una dopo
+-- l'altra, di faccia su di lui: "PLAF! PLAF! PLAF! PLAF!". Si rialzano, si inchinano e spariscono: "IDENTITA' SALVA!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local CARD = Color3.fromRGB(205, 170, 120)
@@ -37,7 +37,7 @@ return function(G, S)
 				tilt = 0,
 			}
 		end
-		local st = { ang = 0, spd = 0, y = -H, bow = 0 }
+		local st = { ang = 0, spd = 0, y = -H, bow = 0, march = 0 }
 		S.loop(function(dt, t)
 			if not cuts[1].body.Parent then
 				return false
@@ -46,10 +46,12 @@ return function(G, S)
 			for i = 1, 4 do
 				local cu = cuts[i]
 				local a = st.ang + (i - 1) * math.pi / 2
-				local base = P + Vector3.new(math.cos(a), 0, math.sin(a)) * R + UP * st.y
+				-- passo di marcia: saltello a tempo e dondolio a destra e sinistra
+				local step = math.abs(math.sin(t * 9)) * 0.6 * st.march
+				local base = P + Vector3.new(math.cos(a), 0, math.sin(a)) * R + UP * (st.y + step)
 				local look = Vector3.new(P.X, base.Y, P.Z)
-				local wob = math.sin(t * 9 + i) * 0.06 * st.spd / 6
-				local cf = CFrame.lookAt(base, look) * CFrame.Angles(-(cu.tilt + st.bow) + wob, 0, 0)
+				local wob = math.sin(t * 9) * 0.18 * st.march
+				local cf = CFrame.lookAt(base, look) * CFrame.Angles(-(cu.tilt + st.bow), 0, wob)
 				cu.body.CFrame = cf * CFrame.new(0, (H - 1.4) / 2, 0)
 				cu.head.CFrame = cf * CFrame.new(0, H - 0.7, 0)
 				cu.mask.CFrame = cf * CFrame.new(0, H - 0.55, 0)
@@ -62,11 +64,16 @@ return function(G, S)
 		end)
 		S.say(P + UP * 7, "CHI E' QUELLO VERO?", GOLD, 0.9)
 		S.warn(P, R + 0.5, 1.3, c)
-		S.anim(1.3, function(a)
-			st.spd = 2 + 10 * a
-		end, function()
+		st.spd = 2.2
+		st.march = 1
+		G.after(0.5, function()
+			S.show("label", P + UP * 8, { tx = "UNO-DUE! UNO-DUE!", c = cBody, size = 0.9 })
+		end, "maschera marcia")
+		G.after(1.45, function()
 			st.spd = 0
-		end)
+			st.march = 0
+			S.show("label", P + UP * 8, { tx = "ALT!", c = GOLD, size = 1.1 })
+		end, "maschera alt")
 		-- cadono di faccia, una dopo l'altra
 		for i = 1, 4 do
 			G.after(1.6 + (i - 1) * 0.12, function()
