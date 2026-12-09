@@ -68,26 +68,26 @@ return function(G, S)
 		end
 		S.say(P + UP * 7, "I TUOI FUTURI...", cV, 0.6)
 		S.seq({
-			{ 0.35, function()
+			{ 0.25, function()
 				S.say(copies[1].head, "FORSE COSI'?", cG, 0.5)
-				S.anim(0.35, function(a)
+				S.anim(0.3, function(a)
 					copies[1].tilt = 1.5 * a * a
 				end)
 			end },
-			{ 0.75, function()
+			{ 0.55, function()
 				S.say(copies[2].head, "O COSI'?", cG, 0.5)
-				S.anim(0.4, function(a)
+				S.anim(0.3, function(a)
 					copies[2].spin = a * math.pi * 4
 				end)
 			end },
-			{ 1.15, function()
+			{ 0.85, function()
 				S.say(copies[3].head, "O COSI'!", cG, 0.5)
-				S.anim(0.35, function(a)
+				S.anim(0.3, function(a)
 					copies[3].rise = 3.5 * math.sin(a * math.pi)
 				end)
 			end },
 			-- la stellina sceglie
-			{ 1.5, function()
+			{ 1.15, function()
 				star.Transparency = 0
 				for i = 1, 3 do
 					G.after((i - 1) * 0.15, function()
@@ -97,9 +97,9 @@ return function(G, S)
 						end)
 					end, "destino stella")
 				end
-				S.warn(P, 4, 1.05, c)
+				S.warn(P, 4, 0.85, c)
 			end },
-			{ 1.9, function()
+			{ 1.5, function()
 				S.show("label", copies[3].base + UP * 7, { tx = "SARA' QUESTO!", c = cG, size = 1.1 })
 				S.show("sparkle", copies[3].base + UP * 3, { c = cG, n = 6 })
 				for i = 1, 2 do
@@ -109,12 +109,12 @@ return function(G, S)
 				local cp = copies[3]
 				local b0 = cp.base
 				local s0 = st.star
-				S.anim(0.4, function(a)
+				S.anim(0.35, function(a)
 					cp.base = b0:Lerp(P, a)
 					st.star = s0:Lerp(P + UP * 5, a)
 				end)
 			end },
-			{ 2.55, function()
+			{ 2.0, function()
 				S.fade(copies[3].body, 0.15)
 				S.fade(copies[3].head, 0.15)
 				if not u.alive then
@@ -129,7 +129,7 @@ return function(G, S)
 				end
 				S.warn(P, 4, 0.6, c)
 			end },
-			{ 3.15, function()
+			{ 2.6, function()
 				S.fade(star, 0.3)
 				if not u.alive then
 					return
