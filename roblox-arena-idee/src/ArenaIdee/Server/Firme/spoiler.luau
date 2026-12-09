@@ -59,7 +59,7 @@ return function(G, S)
 					if ahead.Magnitude > 8 then
 						ahead = ahead.Unit * 8
 					end
-					at = S.ground(p2 + ahead)
+					at = S.ground(p2 + ahead); print("DBG", p1, p2, at, G.pos(S.owner(rec)))
 				end
 				-- la copia grigia gia' stesa, con la scritta FINE
 				local lie = S.face(at + UP * 0.6, face) * CFrame.Angles(math.rad(-90), 0, 0)
@@ -94,7 +94,7 @@ return function(G, S)
 					end)
 					S.show("label", at + UP * 9.5, { tx = "SIPARIO!", c = Color3.fromRGB(255, 215, 80), size = 1.4 })
 					S.fx("thud", { pos = at, r = R })
-					local _, list = S.hit(u, at, R, 10 * k, { knock = 20, stun = 1, fx = item.fx, bag = rec })
+					print("DBG2", e and G.pos(e), at); local _, list = S.hit(u, at, R, 10 * k, { knock = 20, stun = 1, fx = item.fx, bag = rec })
 					for i = 1, #(list or {}) do
 						S.show("bubble", list[i].u, { tx = "NOOO!", c = dark })
 					end

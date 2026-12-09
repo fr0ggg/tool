@@ -45,10 +45,10 @@ return function(G, S)
 				S.remove(deck[i])
 			end
 		end)
-		-- tre carte, una ogni mezzo secondo, sempre dove si trova il nemico
+		-- tre carte, una ogni mezzo secondo circa, sempre dove si trova il nemico
 		for i = 1, 3 do
 			local spec = CARDS[i]
-			S.seq({ { 0.6 + (i - 1) * 0.5, function()
+			S.seq({ { 0.5 + (i - 1) * 0.45, function()
 				if not (u.alive and u.root) then
 					return
 				end
