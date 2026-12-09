@@ -71,19 +71,22 @@ return function(G, S)
 						end)
 					end, "baklava foglio")
 				end
+				local lk = { Q = P, Z = P }
 				S.seq({
 					{ 0.4, function()
 						S.show("label", P + UP * 6, { tx = "FRUSC... FRUSC...", c = c1, size = 0.7 })
 					end },
 					{ 0.9, function()
-						S.warn(P, 3.4, 1.0, c)
+						-- il miele punta dove il nemico e' adesso (e li' resta)
+						lk.Q = (e and e.alive) and S.ground(G.pos(e)) or P
+						S.warn(lk.Q, 3.4, 1.0, c)
 						for i = 1, 7 do
 							local drop = S.part({ shape = "Ball", size = Vector3.new(0.7, 0.7, 0.7), color = HONEY, neon = true, transp = 0.1, life = 1.4 })
 							S.anim(0.9, function(a)
 								local aa = math.clamp(a * 1.3 - i * 0.04, 0, 1)
 								local an = aa * math.pi * 6 + i * 0.3
 								local r = 2.6 * (1 - aa) + 0.4
-								drop.CFrame = CFrame.new(H + (P + UP * 2 - H) * aa + Vector3.new(math.cos(an) * r, 0, math.sin(an) * r))
+								drop.CFrame = CFrame.new(H + (lk.Q + UP * 2 - H) * aa + Vector3.new(math.cos(an) * r, 0, math.sin(an) * r))
 							end)
 							S.fade(drop, 1.3)
 						end
@@ -92,12 +95,16 @@ return function(G, S)
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.show("label", P + UP * 6, { tx = "MIELE!", c = HONEY, size = 1.2 })
-						print("MIELE", G.now(), (e and e.alive) and (G.pos(e) - P).Magnitude); local n, list = S.hit(u, P, 3.4, 6 * k, { knock = 0, slow = 2, fx = item.fx, bag = rec })
+						S.show("label", lk.Q + UP * 6, { tx = "MIELE!", c = HONEY, size = 1.2 })
+						local n, list = S.hit(u, lk.Q, 3.4, 6 * k, { knock = 0, slow = 2, fx = item.fx, bag = rec })
 						for i = 1, n do
 							S.status(list[i].u, "glue", 1.2)
 						end
-						S.warn(P, 3, 0.65, c)
+						lk.Z = lk.Q
+						if e and e.alive and (S.ground(G.pos(e)) - lk.Q).Magnitude < 6 then
+							lk.Z = S.ground(G.pos(e))
+						end
+						S.warn(lk.Z, 3.4, 0.65, c)
 						S.anim(0.6, function(a)
 							st.coreY = -6.5 * S.ease.inOut(a)
 							st.spin = a * 3
@@ -108,9 +115,9 @@ return function(G, S)
 							return
 						end
 						S.remove(core)
-						S.show("props", P + UP * 4, { mode = "ball", c = c2, n = 12, size = 0.3 })
-						S.show("label", P + UP * 7, { tx = "CRUNCH!", c = c2, size = 1.3 })
-						print("CRUNCH", G.now(), (e and e.alive) and (G.pos(e) - P).Magnitude); S.hit(u, P, 3, 7 * k, { knock = 20, up = 8, fx = item.fx, bag = rec })
+						S.show("props", lk.Z + UP * 4, { mode = "ball", c = c2, n = 12, size = 0.3 })
+						S.show("label", lk.Z + UP * 7, { tx = "CRUNCH!", c = c2, size = 1.3 })
+						S.hit(u, lk.Z, 3.4, 7 * k, { knock = 20, up = 8, fx = item.fx, bag = rec })
 					end },
 					{ 3.0, function()
 						for i = 1, N do

@@ -62,7 +62,7 @@ return function(G, S)
 			S.show("sparkle", u, { c = cG, n = 6 })
 		end, "gel cresta")
 		local P
-		G.after(0.85, function()
+		G.after(0.7, function()
 			if not u.alive then
 				return
 			end
@@ -72,9 +72,9 @@ return function(G, S)
 			end
 			P = S.ground(G.pos(e))
 			S.show("count", u, { n = 3, tx = "VIA!", c = cG })
-			S.warn(P, 4, 1.15, c)
+			S.warn(P, 4, 1.1, c)
 		end, "gel mira")
-		G.after(1.5, function()
+		G.after(1.3, function()
 			if not (u.alive and P and u.root) then
 				return
 			end
@@ -84,7 +84,7 @@ return function(G, S)
 			S.show("label", from + UP * 2, { tx = "FIUUU!", c = cG, size = 0.8 })
 		end, "gel lancio")
 		local pool
-		G.after(2.0, function()
+		G.after(1.8, function()
 			if not (u.alive and P) then
 				return
 			end
@@ -98,16 +98,16 @@ return function(G, S)
 			for i = 1, #list do
 				S.status(list[i].u, "glue", 1.2, 1, u)
 			end
-			S.warn(P, 4, 0.75, c)
+			S.warn(P, 4, 0.7, c)
 		end, "gel splotch")
-		G.after(2.35, function()
+		G.after(2.1, function()
 			if pool and pool.Parent then
 				pool.Color = Color3.fromRGB(200, 235, 255)
 				pool.Material = Enum.Material.Ice
 				S.say(P + UP * 4, "FISSATO!", cJ, 0.6)
 			end
 		end, "gel indurito")
-		G.after(2.75, function()
+		G.after(2.5, function()
 			if not (u.alive and P) then
 				return
 			end
@@ -118,7 +118,7 @@ return function(G, S)
 				S.fade(pool, 0.3)
 			end
 		end, "gel crack")
-		G.after(3.2, function()
+		G.after(3.0, function()
 			for i = 1, 3 do
 				if spikes[i].Parent then
 					S.fade(spikes[i], 0.3)

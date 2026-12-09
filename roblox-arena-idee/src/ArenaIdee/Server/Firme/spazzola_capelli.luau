@@ -76,10 +76,10 @@ return function(G, S)
 				S.show("glyphs", e, { tx = "?!", c = cP, n = 4, mode = "burst" })
 			end
 		end, "spazzola nodo")
-		tug(0.55, 1, "TIRA!")
-		tug(1.3, -1, "TIRA!")
+		tug(0.5, 1, "TIRA!")
+		tug(1.15, -1, "TIRA!")
 		local lock
-		G.after(2.05, function()
+		G.after(1.8, function()
 			if not (u.alive and e.alive) then
 				return
 			end
@@ -90,7 +90,7 @@ return function(G, S)
 			S.warn(lock, 4, 0.6, c)
 			S.say(lock + UP * 7, "UN ULTIMO STRATTONE...", cP, 0.6)
 		end, "spazzola carica")
-		G.after(2.65, function()
+		G.after(2.4, function()
 			if not (u.alive and lock) then
 				return
 			end
