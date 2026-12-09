@@ -133,7 +133,7 @@ return function(G, S)
 					end, "buonumore salto")
 				end },
 				{ 2.3, function()
-					S.say(body, "EVVIVA!", cY, 0.6)
+					S.say(body, "CHE BELLO!", cY, 0.6)
 					S.show("sparkle", body, { c = cY, n = 10 })
 				end },
 				{ 2.8, function()
