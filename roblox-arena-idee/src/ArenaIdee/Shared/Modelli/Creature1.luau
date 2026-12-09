@@ -2711,19 +2711,18 @@ local BG = {
 			end
 		end },
 	tarantula = { y = 0.8, hs = 0.5, ts = 0.75, ad = 1.2, al = 1.2, ay = 0.12, legs = 8, span = 1.7, knee = 0.7, lt = 0.16, ant = "none", eyec = 2, mand = true, mat = "Fabric", legc = 1, amat = "Fabric" },
-	-- insetto alieno: cranio lungo all'indietro, nero lucido, tubi sul dorso, coda a segmenti con la lama
-	xeno = { y = 0.6, hs = 0.42, ts = 0.5, ad = 0.6, al = 1.1, atilt = 0.2, hy = 0.2, ant = "none", span = 0.85, knee = 0.45, lt = 0.06, legc = 1, amat = "Metal", eye = 0.09, eyec = 2, mand = true, mandc = 3,
+	-- insetto alieno: testone a bulbo, antenne con le palline luminose, codina a ricciolo con la pallina neon
+	xeno = { y = 0.6, hs = 0.5, ts = 0.5, ad = 0.6, al = 1.0, atilt = 0.1, hy = 0.2, ant = "none", span = 0.85, knee = 0.45, lt = 0.07, legc = 1, amat = "Metal", eye = 0.13, eyec = 2, cute = true,
 		x = function(k, C)
-			capsule(C.hk, { 0, 0.08, 0.05 }, { 0, 0.5, 0.95 }, 0.38, 1, "Metal")
-			C.hk:box({ 0.24, 0.16, 0.36 }, { 0, -0.12, -0.3 }, nil, 1, "Metal")
-			C.hk:box({ 0.2, 0.05, 0.05 }, { 0, -0.19, -0.47 }, nil, "bianco")
+			C.hk:ball(0.62, { 0, 0.22, 0.02 }, 1, "Metal")
 			for s = -1, 1, 2 do
-				seg(k, add(C.T, { s * 0.12, 0.18, 0.05 }), add(C.T, { s * 0.22, 0.62, 0.35 }), 0.08, 1, "Metal")
+				seg(C.hk, { s * 0.12, 0.45, 0 }, { s * 0.3, 0.85, -0.12 }, 0.04, 1, "Metal")
+				C.hk:ball(0.14, { s * 0.3, 0.88, -0.12 }, 2, "Neon")
 			end
 			local j = k:joint("Tail", add(C.A2, { 0, 0, C.ad * 0.4 }))
-			local pts = { { 0, 0, 0 }, { 0, 0.18, 0.45 }, { 0, 0.5, 0.85 }, { 0, 0.88, 1.0 }, { 0, 1.18, 0.85 } }
-			chain(j, pts, 0.16, 0.07, 1, "Metal", true)
-			j:box({ 0.04, 0.3, 0.3 }, { 0, 1.32, 0.72 }, { 45, 0, 0 }, 2, "Neon")
+			local pts = { { 0, 0, 0 }, { 0, 0.15, 0.3 }, { 0, 0.38, 0.38 }, { 0, 0.5, 0.2 } }
+			chain(j, pts, 0.12, 0.07, 1, "Metal", true)
+			j:ball(0.16, { 0, 0.5, 0.2 }, 2, "Neon")
 		end },
 	wasp = { y = 0.75, hs = 0.42, ts = 0.5, ad = 0.55, al = 1.1, waist = 0.18, atilt = -0.05, stripes = 3, sting = 0.25, wings = "clear", wl = 0.95, ant = "elbow", antl = 0.5, span = 0.9, legc = 1, mand = true, eyec = "nero" },
 	-- cervo volante: scarabeo con le mandibole enormi a corna di cervo
