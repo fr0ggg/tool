@@ -1,0 +1,201 @@
+tier	id	nome	k	idea
+L	oblo	oblò	shield	-
+L	portapacchi	portapacchi	throw	-
+L	souvenir	souvenir	throw	-
+L	portachiavi	portachiavi	melee	-
+L	pipetta	pipetta	shoot	-
+L	molecola	molecola	throw	-
+L	elettrone	elettrone	shoot	-
+L	fotone	fotone	shoot	-
+L	grafene	grafene	buff	-
+L	crogiolo	crogiolo	strike	-
+L	camice	camice	buff	-
+L	inerzia	inerzia	move	-
+L	attrito	attrito	aura	-
+L	condensatore	condensatore	bomb	-
+L	risonanza	risonanza	strike	-
+L	ebollizione	ebollizione	aura	-
+L	quark	quark	summon	-
+L	germi	germe	shoot	-
+L	anticorpi	anticorpi	summon	-
+L	neurone	neurone	beam	-
+L	fotosintesi	fotosintesi	buff	-
+L	ingranaggio	ingranaggio	throw	-
+L	pistone	pistone	melee	-
+L	ornitottero	ornitottero	mount	-
+L	eolipila	eolipila	shoot	-
+L	floppy	floppy	throw	-
+L	webcam	webcam	build	-
+L	touchscreen	touchscreen	strike	-
+L	cursore	cursore	strike	-
+L	router	router	build	-
+L	download	download	strike	-
+L	algoritmo	algoritmo	shoot	-
+L	email	email	shoot	-
+L	videochiamata	videochiamata	build	-
+L	hashtag	hashtag	trap	-
+L	pixelato	pixelato	strike	-
+L	standby	standby	aura	-
+L	zoccoli	zoccoli	throw	-
+L	babbucce	babbucce	move	-
+L	bretelle	bretelle	melee	-
+L	paraorecchie	paraorecchie	buff	-
+L	basco	basco	throw	-
+L	impermeabile	impermeabile	buff	-
+L	jeans	jeans	throw	-
+L	maglione	maglione	aura	-
+L	vestaglia	vestaglia	buff	-
+L	crinolina	crinolina	shield	-
+L	gorgiera	gorgiera	force	-
+L	borchie	borchie	aura	-
+L	paillettes	paillettes	aura	-
+L	bandana	bandana	buff	-
+L	spilla	spilla	throw	-
+L	bottoni	bottone	shoot	-
+L	cerniera	cerniera	strike	-
+L	orecchini	orecchini	throw	-
+L	braccialetto	braccialetto	buff	-
+L	rossetto	rossetto	shoot	-
+L	smalto	smalto	shoot	-
+L	forcine	forcina	shoot	-
+L	ditale	ditale	melee	-
+L	puntaspilli	puntaspilli	trap	-
+L	uncinetto	uncinetto	shoot	-
+L	toppa	toppa	buff	-
+L	fiocco	fiocco	strike	-
+L	sfilata	sfilata	move	-
+L	pianeta_lava	pianeta di lava	strike	-
+L	pianeta_oceano	pianeta oceano	strike	-
+L	luna_vulcanica	luna vulcanica	trap	-
+L	fascia_asteroidi	fascia di asteroidi	aura	-
+L	roccia_lunare	roccia lunare	throw	-
+L	nana_bianca	nana bianca	throw	-
+L	gigante_rossa	gigante rossa	aura	-
+L	stella_binaria	stella binaria	summon	-
+L	orizzonte_eventi	orizzonte degli eventi	trap	-
+L	anomalia_spaziale	anomalia spaziale	trap	-
+L	raggi_cosmici	raggi cosmici	strike	-
+L	vento_solare	vento solare	force	-
+L	sole_artificiale	sole artificiale	build	-
+L	bolla_temporale	bolla temporale	aura	-
+L	paradosso_temporale	paradosso temporale	aura	-
+L	universo_parallelo	universo parallelo	transform	-
+L	casco_spaziale	casco spaziale	buff	-
+L	bombola_ossigeno	bombola d'ossigeno	buff	-
+L	stivali_lunari	stivali lunari	buff	-
+L	cibo_spaziale	cibo liofilizzato	buff	-
+L	modulo_lunare	modulo lunare	strike	-
+L	vela_solare	vela solare	move	-
+L	ascensore_spaziale	ascensore spaziale	move	-
+L	caccia_stellare	caccia stellare	mount	-
+L	nave_madre	nave madre	strike	-
+L	cargo_spaziale	cargo spaziale	mount	-
+L	capsula_salvataggio	capsula di salvataggio	shield	-
+L	sonda_spaziale	sonda spaziale	summon	-
+L	base_lunare	base lunare	shield	-
+L	spazzatura_spaziale	spazzatura spaziale	strike	-
+L	motore_curvatura	motore a curvatura	move	-
+L	moto_volante	moto volante	mount	-
+L	balena_spaziale	balena spaziale	mount	-
+L	alieno_tentacolare	alieno tentacolare	summon	-
+L	insetto_alieno	insetto alieno	summon	-
+L	regina_aliena	regina aliena	summon	-
+L	verme_spaziale	verme spaziale	strike	-
+L	alieno_cristallo	alieno di cristallo	summon	-
+L	pianta_aliena	pianta aliena	trap	-
+L	cucciolo_alieno	cucciolo alieno	summon	-
+L	alieno_mutaforma	alieno mutaforma	transform	-
+L	medusa_spaziale	medusa spaziale	summon	-
+L	scimmia_spaziale	scimmia spaziale	summon	-
+L	robot_medico	robot medico	summon	-
+L	robot_spazzino	robot spazzino	summon	-
+L	colosso_meccanico	colosso meccanico	summon	-
+L	braccio_bionico	braccio bionico	melee	-
+L	occhio_bionico	occhio bionico	shoot	-
+L	granata_gravitazionale	granata gravitazionale	bomb	-
+L	cannone_ioni	cannone a ioni	shoot	-
+L	frusta_plasma	frusta al plasma	melee	-
+L	ascia_laser	ascia laser	melee	-
+L	lancia_plasma	lancia al plasma	throw	-
+L	disco_laser	disco laser	throw	-
+L	muro_energia	muro di energia	build	-
+L	esca_olografica	esca olografica	summon	-
+L	occultamento	dispositivo di occultamento	buff	-
+L	capsula_criogenica	capsula criogenica	trap	-
+L	traduttore_universale	traduttore universale	aura	-
+L	cristallo_energetico	cristallo di energia	buff	-
+L	frutto_alieno	frutto alieno	buff	-
+L	zuccone_rotolante	zucca rotolante	throw	-
+L	semi_di_zucca	semi di zucca	shoot	-
+L	campo_di_zucche	campo di zucche	trap	-
+L	mela_caramellata	mela caramellata	throw	-
+L	vermi_gommosi	vermi gommosi	summon	-
+L	budino_cervello	budino a cervello	trap	-
+L	specchio_infestato	specchio infestato	summon	-
+L	sedia_posseduta	sedia posseduta	summon	-
+L	carillon_maledetto	carillon maledetto	build	-
+L	quadro_infestato	quadro infestato	strike	-
+L	pianoforte_fantasma	pianoforte fantasma	build	-
+L	armatura_infestata	armatura infestata	summon	-
+L	libro_maledetto	libro maledetto	summon	-
+L	altalena_infestata	altalena infestata	trap	-
+L	orsacchiotto_rattoppato	orsacchiotto rattoppato	summon	-
+L	catene_cigolanti	catene cigolanti	trap	-
+L	lanterna_spettrale	lanterna del cimitero	aura	-
+L	scheletro_ballerino	scheletro ballerino	aura	-
+L	ragno_appeso	ragno appeso	strike	-
+L	mostro_palude	mostro della palude	summon	-
+L	costume_fantasma	costume da fantasma	buff	-
+L	scopa_da_corsa	scopa da corsa	mount	-
+L	pozione_ribollente	pozione ribollente	bomb	-
+L	gufo_della_strega	civetta della strega	summon	-
+L	lucine_di_natale	lucine di natale	trap	-
+L	agrifoglio	agrifoglio	trap	-
+L	ghirlanda_natale	ghirlanda di natale	throw	-
+L	birillo	birillo	trap	-
+L	pallone_spiaggia	pallone da spiaggia	throw	-
+L	disco_hockey	disco da hockey	throw	-
+L	bocce	boccia	throw	-
+L	racchetta_ping_pong	racchetta da ping pong	shoot	-
+L	bersaglio_freccette	bersaglio	shield	-
+L	pattini_ghiaccio	pattini da ghiaccio	mount	-
+L	tiro_fune	tiro alla fune	force	-
+L	ukulele	ukulele	shoot	-
+L	tamburello	tamburello	throw	-
+L	bonghi	bonghi	aura	-
+L	tuba	tuba	strike	-
+L	clarinetto	clarinetto	shoot	-
+L	triangolo	triangolo	strike	-
+L	diapason	diapason	aura	-
+L	tavolozza	tavolozza	shoot	-
+L	cavalletto	cavalletto	build	-
+L	secchio_vernice	secchio di vernice	bomb	-
+L	lampada_plasma	lampada al plasma	beam	-
+L	pannello_solare	pannello solare	build	-
+L	braccio_robotico	braccio robotico	move	-
+L	ragno_robot	ragno robot	summon	-
+L	stampante_3d	stampante 3d	build	-
+L	molla_arcobaleno	molla arcobaleno	throw	-
+L	trombetta	trombetta	strike	-
+L	pentolaccia	pentolaccia	summon	-
+L	cane_palloncini	cane di palloncini	summon	-
+L	sonaglio	sonaglio	melee	-
+L	figurine	figurine	shoot	-
+L	messaggio_bottiglia	messaggio in bottiglia	summon	-
+L	pneumatico	pneumatico	throw	-
+L	tubo_da_giardino	tubo dell acqua	beam	-
+L	cassetta_attrezzi	cassetta degli attrezzi	build	-
+L	calcolatrice	calcolatrice	buff	-
+L	timbro	timbro	strike	-
+L	cilindro	cilindro	summon	-
+L	cappellino_festa	cappellino da festa	buff	-
+L	muffole	guanti di lana	melee	-
+L	ventaglio	ventaglio	melee	-
+L	tavolino	tavolino	trap	-
+L	cassetto	cassetto	throw	-
+L	vaso_di_fiori	vaso di fiori	strike	-
+L	borraccia	borraccia	shoot	-
+L	quaderno	quaderno	shoot	-
+L	penna	penna	shoot	-
+L	occhiali	occhiali	beam	-
+L	sciarpa	sciarpa	melee	-
