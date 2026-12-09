@@ -2,7 +2,7 @@
 -- attorno al nemico spuntano quattro PON PON saltellanti che tengono tesa una coperta rotonda sotto i suoi
 -- piedi: lo festeggiano come un campione, anche se non ha vinto niente! "HIP HIP... URRA'!": tre lanci
 -- in aria, ognuno piu' alto (il cerchio e' l'avviso). All'ultimo coriandoli e razzetti, e i pon pon fanno
--- l'inchino: "GRAZIE, GRAZIE!".
+-- l'inchino: "CHE TIFO, RAGAZZI!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local ORANGE = Color3.fromRGB(255, 150, 40)
@@ -97,7 +97,7 @@ return function(G, S)
 			if not blanket.Parent then
 				return
 			end
-			S.say(st.P + UP * 6, "GRAZIE, GRAZIE!", c2, 0.5)
+			S.say(st.P + UP * 6, "CHE TIFO, RAGAZZI!", c2, 0.5)
 			S.anim(0.3, function(a)
 				st.bow = a
 			end)

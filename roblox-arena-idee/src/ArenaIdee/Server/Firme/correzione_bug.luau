@@ -3,7 +3,7 @@
 -- insetto con gli occhioni che le fa diventare rosse: "BZZ! IO SONO IL BUG!". Dall'alto arriva una TOPPA
 -- gigante a forma di cerotto per sistemarlo, ma il bug scappa e si nasconde sulla testa del nemico: "QUI NON
 -- MI TROVATE!". La toppa lo segue (il cerchio e' l'avviso) e si appiccica sul nemico, "TOPPA APPLICATA!":
--- lui resta incollato, e il bug fa ciao con la zampetta e vola via fuori dal codice: "CIAO CIAO!".
+-- lui resta incollato, e il bug fa ciao con la zampetta e vola via fuori dal codice: "ALLA PROSSIMA VERSIONE!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local NAVY = Color3.fromRGB(25, 35, 60)
@@ -131,7 +131,7 @@ return function(G, S)
 					st.bp = from + UP * 12 * a + side * 6 * a
 					st.look = side
 				end)
-				S.say(P + UP * 11, "CIAO CIAO!", BUGC, 0.8)
+				S.say(P + UP * 11, "ALLA PROSSIMA VERSIONE!", BUGC, 0.8)
 				S.anim(0.15, function(a)
 					st.pp = (P + UP * 9):Lerp(P + UP * 0.4, a)
 				end)

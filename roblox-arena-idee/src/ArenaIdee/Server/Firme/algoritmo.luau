@@ -1,6 +1,6 @@
 -- ALGORITMO (stella L, shoot): i tre colpi che cercano da soli il bersaglio restano. Al primo colpo e poi
 -- ogni quattro un anello viola sale e scende sul nemico: "ANALISI...". Poi il verdetto, "TI PIACCIONO LE
--- BOTTE!", e attorno a lui si accendono tre schede luminose: "CONSIGLIATO PER TE!" (il cerchio e' l'avviso).
+-- BOTTE!", e attorno a lui si accendono tre schede luminose: "TI POTREBBE PIACERE!" (il cerchio e' l'avviso).
 -- Le schede gli piombano addosso una dopo l'altra, e l'ultima lo spinge via: "NE VUOI ANCORA?".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
@@ -68,7 +68,7 @@ return function(G, S)
 					draw(i)
 				end
 			end)
-			S.show("label", P + UP * 10, { tx = "CONSIGLIATO PER TE!", c = cN, size = 1 })
+			S.show("label", P + UP * 10, { tx = "TI POTREBBE PIACERE!", c = cN, size = 1 })
 			for i = 1, 3 do
 				G.after(0.6 + (i - 1) * 0.25, function()
 					if not u.alive then

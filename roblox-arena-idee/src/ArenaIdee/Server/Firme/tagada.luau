@@ -1,5 +1,5 @@
 -- TAGADA (stella I, force): il vortice normale resta. In piu' sotto il nemico spunta la pedana rotonda
--- della giostra che sobbalza, con le lucine sul bordo che corrono: "TUTTI A BORDO!". Ogni volta che le
+-- della giostra che sobbalza, con le lucine sul bordo che corrono: "TUTTI IN PEDANA!". Ogni volta che le
 -- luci diventano rosse e la pedana si abbassa, arriva il sobbalzo: "HOP!", "HOP!", "PIU' FORTE!" e chi
 -- c'e' sopra salta in aria. Alla fine la pedana si inclina e gira come una trottola impazzita: "GIRO
 -- FINALE!" e chi e' rimasto sopra viene scaraventato fuori tutto confuso.
@@ -51,7 +51,7 @@ return function(G, S)
 				end
 			end
 		end
-		S.say(P + UP * 6, "TUTTI A BORDO!", yellow, 0.9)
+		S.say(P + UP * 6, "TUTTI IN PEDANA!", yellow, 0.9)
 		S.warn(P, R, 0.9, c)
 		S.loop(function(dt, t)
 			if not (u.alive and disc.Parent) or st.done then

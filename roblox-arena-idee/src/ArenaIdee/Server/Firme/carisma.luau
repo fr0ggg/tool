@@ -1,7 +1,7 @@
 -- CARISMA (stella D, forza): al posto della calamita normale fai l'occhiolino. Dai denti parte una
 -- scintilla dorata "TING!" e i nemici vicini restano a bocca aperta, con i cuoricini sopra la testa,
 -- e ti vengono dietro come fan. Fra te e loro si allarga un cerchio rosa: una pozza di lucidalabbra.
--- Tu fai un passetto indietro con stile ("CIAO CIAO!") e i fan ci scivolano dentro: "SPLASH!".
+-- Tu fai un passetto indietro con stile ("CON STILE, PREGO!") e i fan ci scivolano dentro: "SPLASH!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local PINK = Color3.fromRGB(255, 80, 190)
@@ -68,7 +68,7 @@ return function(G, S)
 		S.seq({
 			{ 1.0, function()
 				if u.alive then
-					S.say(u.model, "CIAO CIAO!", GOLD, 0.9)
+					S.say(u.model, "CON STILE, PREGO!", GOLD, 0.9)
 					G.knock(u, -dir * 28 + UP * 8)
 				end
 			end },

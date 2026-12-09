@@ -1,6 +1,6 @@
 -- SATELLITE (stella F, colpo dal cielo): il satellite compare in alto sopra il nemico e apre i pannelli
 -- solari. A terra quattro angoli luminosi lo inquadrano come un mirino e si stringono su di lui ("BIP...
--- BIP..."). Quando si fermano e diventano rossi e' l'avviso: "AGGANCIATO!". Giu' cade un raggio
+-- BIP..."). Quando si fermano e diventano rossi e' l'avviso: "INQUADRATO DALLO SPAZIO!". Giu' cade un raggio
 -- rovente e a terra resta un cerchio bruciato che scotta ancora per un attimo. Poi il satellite
 -- richiude i pannelli e se ne va.
 return function(G, S)
@@ -103,7 +103,7 @@ return function(G, S)
 							corners[i][1].Color = RED
 							corners[i][2].Color = RED
 						end
-						S.say(lock + UP * 4, "AGGANCIATO!", RED, 0.7)
+						S.say(lock + UP * 4, "INQUADRATO DALLO SPAZIO!", RED, 0.7)
 						S.warn(lock, R, 0.75, RED)
 					end },
 					{ 1.65, function()

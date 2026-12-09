@@ -101,7 +101,7 @@ return function(G, S)
 					S.anim(0.25, function(a)
 						open = 1.4 * a
 					end)
-					S.say(model, "CIAO CIAO!", Color3.new(1, 1, 1), 0.8)
+					S.say(model, "COCCOLA CONSEGNATA!", Color3.new(1, 1, 1), 0.8)
 				end
 			end },
 			-- 5) torna piccolo

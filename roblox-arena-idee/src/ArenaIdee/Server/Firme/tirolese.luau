@@ -69,7 +69,7 @@ return function(G, S)
 		S.anim(0.3, function(a)
 			st.g = S.ease.back(a)
 		end)
-		S.say(trolley, "AGGANCIATO!", c, 0.7)
+		S.say(trolley, "CARRUCOLA PRONTA!", c, 0.7)
 		-- la striscia a terra sotto il cavo: l'avviso (vale per tutti e due i passaggi)
 		for i = 1, 3 do
 			S.warn(S.ground(Ab:Lerp(Bb, 0.35 + i * 0.17)), 3.2, 2.3, c)

@@ -90,7 +90,7 @@ return function(G, S)
 					local n, list = S.hit(me, spot, 3, 6 * k, { knock = 0, fx = item.fx, bag = rec })
 					local caught = list[1] and list[1].u
 					if caught then
-						S.show("label", spot + UP * 4, { tx = "AGGANCIATO!", c = STEEL })
+						S.show("label", spot + UP * 4, { tx = "TI RIMORCHIO!", c = STEEL })
 						G.knock(caught, G.flatDir(spot, me.pos) * 55 + UP * 14)
 					end
 					-- la corda si riavvolge

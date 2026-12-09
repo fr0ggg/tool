@@ -1,7 +1,7 @@
 -- DIRIGIBILE (stella F, cavalcatura): il dirigibile avanza piano come sempre. Ogni tanto si mette sopra
 -- un nemico e dalla cabina srotola una scaletta di corda ("SCALETTA GIU'!") col cerchio d'avviso sotto.
 -- Poi la scaletta dondola come un pendolo: passa rasoterra avanti e indietro e chi viene preso vola via
--- ("SWOOSH!"). Alla fine la scaletta si riarrotola e dalla cabina si sente "TUTTI A BORDO!".
+-- ("SWOOSH!"). Alla fine la scaletta si riarrotola e dalla cabina si sente "SCALETTA RITIRATA!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local ROPE = Color3.fromRGB(170, 130, 80)
@@ -116,7 +116,7 @@ return function(G, S)
 						state.len = math.max(0.1, state.len * (1 - a))
 					end)
 					if model.Parent then
-						S.say(model, "TUTTI A BORDO!", c, 1)
+						S.say(model, "SCALETTA RITIRATA!", c, 1)
 					end
 				end)
 			end },

@@ -2,7 +2,7 @@
 -- al nemico si posa una CIOTOLA gigante e si compone da sola, spicchio per spicchio: riso, salmone, avocado,
 -- edamame, mango... ogni ingrediente piomba nel suo spicchio con un "PLOP!" e lui resta li' in mezzo come
 -- ospite d'onore (il cerchio e' l'avviso). A ciotola completa, "PRONTA!", piove il sesamo che lo rallenta, e
--- poi la ciotola fa un saltello allegro che lo lancia in aria: "BUON APPETITO!".
+-- poi la ciotola fa un saltello allegro che lo lancia in aria: "POKE SERVITO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local BOWL = Color3.fromRGB(245, 245, 240)
@@ -99,7 +99,7 @@ return function(G, S)
 				S.anim(0.4, function(a)
 					st.y = 2.5 * math.sin(math.pi * a)
 				end)
-				S.show("label", P + UP * 8, { tx = "BUON APPETITO!", c = ING[5][2], size = 1.3 })
+				S.show("label", P + UP * 8, { tx = "POKE SERVITO!", c = ING[5][2], size = 1.3 })
 				S.hit(u, P, R, 9 * k, { knock = 6, up = 24, fx = item.fx, bag = bag })
 			end },
 			{ 2.75, function()

@@ -2,7 +2,7 @@
 -- nemico spunta un ramo con un FIORE di magnolia enorme, grande come una vasca. I petali della magnolia sono
 -- spessi e curvi come slittini... e tre coleotteri, i suoi amici piu' antichi, ci saltano sopra: "WIII!".
 -- Si accende una corsia alla volta e gli slittini-petalo scendono dal fiore a tutta velocita' fino al
--- nemico. Per finire i tre coleotteri salgono insieme sul petalo piu' grande: "TUTTI A BORDO!", e l'ultimo
+-- nemico. Per finire i tre coleotteri salgono insieme sul petalo piu' grande: "TUTTI SUL PETALO!", e l'ultimo
 -- slittino lo travolge.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
@@ -109,7 +109,7 @@ return function(G, S)
 									ride[i] = sl
 								end)
 							end
-							S.say(TOP + UP * 3, "TUTTI A BORDO!", BUG, 0.8)
+							S.say(TOP + UP * 3, "TUTTI SUL PETALO!", BUG, 0.8)
 						else
 							ride[who] = sl
 							S.show("label", TOP + UP * 3, { tx = "WIII!", c = BUG, size = 0.7 })

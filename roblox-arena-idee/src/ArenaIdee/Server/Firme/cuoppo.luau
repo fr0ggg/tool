@@ -2,7 +2,7 @@
 -- piu' accanto al nemico si pianta a terra un CUOPPO di carta gigante, "CRICCHE CROCCHE!": trema, e a uno a
 -- uno ne saltano fuori una crocchetta, un arancino e una zeppolina che gli ricadono addosso rimbalzando
 -- ("POP!", "PLOP!", "PAF!", ognuno col suo cerchio). Alla fine il cuoppo vuoto si gira di lato e diventa
--- un MEGAFONO puntato su di lui: "BUON APPETITO!", e l'onda dell'urlo lo spinge via.
+-- un MEGAFONO puntato su di lui: "FRITTO CALDO CALDO!", e l'onda dell'urlo lo spinge via.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local PAPER = Color3.fromRGB(240, 230, 205)
@@ -139,7 +139,7 @@ return function(G, S)
 							st.wob = 0.08
 							S.fx("cone", { c = cP, dir = dT, from = mouth, range = 9 })
 							S.show("ring", T + UP, { c = cF, n = 3 })
-							S.show("label", Q + UP * 7, { tx = "BUON APPETITO!", c = cF, size = 1.3 })
+							S.show("label", Q + UP * 7, { tx = "FRITTO CALDO CALDO!", c = cF, size = 1.3 })
 							S.shake(T, 0.4)
 							S.hit(u, T, 3.5, 6 * k, { knock = 20, up = 6, fx = item.fx, bag = rec })
 							G.after(0.4, function()

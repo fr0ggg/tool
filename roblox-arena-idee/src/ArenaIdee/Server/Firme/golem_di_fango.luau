@@ -114,7 +114,7 @@ return function(G, S)
 					S.fade(parts[i], 0.5)
 				end
 				S.fly(worm, worm.Position, P + UP * 0.8, 0.3, 1)
-				S.say(P + UP * 3, "BUON APPETITO!", WORM, 0.8)
+				S.say(P + UP * 3, "AUGURI DI FANGO!", WORM, 0.8)
 			end },
 			{ 2.6, function()
 				S.fade(worm, 0.4)

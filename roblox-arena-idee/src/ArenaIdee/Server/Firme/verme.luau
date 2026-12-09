@@ -1,7 +1,7 @@
 -- VERME (stella G, colpo): il verme spunta da un buco proprio sotto i piedi del nemico e si dimena
 -- facendo "CUCU'!": e' un'esca. Dal cielo arriva un uccellaccio che gli gira sopra (cerchio d'avviso) e
 -- poi picchia giu' a becco aperto... ma il verme si ritira nel buco all'ultimo ("IIH!") e il becco si
--- pianta sul nemico: "BECCATO!", e vola in aria. Il verme risbuca, fa "CIAO CIAO!" e sputa una zolla.
+-- pianta sul nemico: "BECCATO!", e vola in aria. Il verme risbuca, fa "MANCATO, UCCELLACCIO!" e sputa una zolla.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local PINK = Color3.fromRGB(235, 140, 150)
@@ -104,7 +104,7 @@ return function(G, S)
 					end },
 					{ 1.7, function()
 						S.anim(0.25, function(a) out = a end)
-						S.say(at + UP * 4, "CIAO CIAO!", c, 0.8)
+						S.say(at + UP * 4, "MANCATO, UCCELLACCIO!", c, 0.8)
 						S.warn(at, R * 0.8, 0.6, DIRT)
 					end },
 					{ 2.3, function()

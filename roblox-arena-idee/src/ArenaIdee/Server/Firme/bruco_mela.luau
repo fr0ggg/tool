@@ -1,5 +1,5 @@
 -- BRUCO MELA (stella O, mount): il bruchetto delle giostre dei piccoli ti porta in giro come sempre. Ogni
--- tanto pero' si ferma, "TUTTI A BORDO!", e i suoi vagoncini verdi si staccano e fanno un giro di giostra
+-- tanto pero' si ferma, "VAGONCINI, SI PARTE!", e i suoi vagoncini verdi si staccano e fanno un giro di giostra
 -- tutto attorno al nemico (il cerchio e' l'avviso): "UIII!". Poi dal cielo cade la grande MELA ROSSA della
 -- giostra, "MELA!", dritta su di lui, e dal buco in cima spunta la testa del bruco: "CUCU'! GNAM!".
 return function(G, S)
@@ -64,7 +64,7 @@ return function(G, S)
 			leaf.CFrame = CFrame.new(st.apple + UP * 3.1 + Vector3.new(0.8, 0, 0)) * CFrame.Angles(0, 0, -0.4)
 			return true
 		end, L)
-		S.say(model, "TUTTI A BORDO!", cG, 0.7)
+		S.say(model, "VAGONCINI, SI PARTE!", cG, 0.7)
 		S.warn(P, 5.5, 1.1, c)
 		S.anim(0.5, function(a)
 			st.mix = S.ease.out(a)

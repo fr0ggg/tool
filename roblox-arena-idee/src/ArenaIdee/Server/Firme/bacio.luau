@@ -1,8 +1,8 @@
 -- BACIO (stella C, arma): i bacetti normali restano. Al primo lancio e poi ogni 3, il CUORE GIGANTE: un
 -- grosso cuore rosa si gonfia davanti a te ("MUAH!"), batte due volte e poi vola dondolando sul nemico
 -- (cerchio rosa sotto di lui). Chi lo prende resta incantato: cuoricini che gli girano attorno, "CHE
--- CARINO!" e per un po' non attacca. E combatte per te: dal suo petto partono tre onde di cuori ("PER
--- TE!") che spingono via i suoi compagni vicini.
+-- CARINO!" e per un po' non attacca. E combatte per te: dal suo petto partono tre onde di cuori ("AMORE A
+-- ONDATE!") che spingono via i suoi compagni vicini.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local PINK = Color3.fromRGB(255, 110, 180)
@@ -91,7 +91,7 @@ return function(G, S)
 									return
 								end
 								S.show("ring", at, { c = c, n = 2, r = 6 })
-								S.say(at + UP * 2, "PER TE!", c, 0.6)
+								S.say(at + UP * 2, "AMORE A ONDATE!", c, 0.6)
 								S.hit(u, at, 6, 4 * k, { knock = 30, skip = { [t] = true }, fx = item.fx, bag = w })
 							end },
 						})

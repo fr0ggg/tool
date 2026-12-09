@@ -114,7 +114,7 @@ return function(G, S)
 					local hit = S.sweep(me, prev + UP, p + UP, 2.4, 7 * k, { knock = 55, stun = 0.5, fx = item.fx, bag = rec }, seen)
 					for i = 1, #hit do
 						local o = hit[i]
-						S.show("label", G.pos(o) + UP * 3, { tx = "STRIKE!", c = c })
+						S.show("label", G.pos(o) + UP * 3, { tx = "OINK! TUTTI GIU'!", c = c })
 						-- birilli: chi e' vicino viene travolto
 						local at = G.pos(o)
 						S.seq({

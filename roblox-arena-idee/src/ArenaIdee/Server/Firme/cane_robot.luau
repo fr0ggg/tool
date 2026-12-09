@@ -2,7 +2,7 @@
 -- voce metallica "BAU. BAU.", la coda diventa un'elica che gira sempre piu' forte e lo solleva da terra.
 -- Gli occhi si accendono di rosso e due mirini laser seguono il nemico ("SCANSIONE..."); quando il
 -- bersaglio e' agganciato compare il cerchio d'avviso, poi "PEW PEW!": due raggi rossi dagli occhi.
--- Infine l'elica rallenta, il cane riatterra e scodinzola: "BAU. MISSIONE COMPIUTA."
+-- Infine l'elica rallenta, il cane riatterra e scodinzola: "BAU. BISCOTTO, PREGO."
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local RED = Color3.fromRGB(255, 40, 40)
@@ -96,7 +96,7 @@ return function(G, S)
 			end },
 			{ 2.8, function()
 				if me.alive and model.Parent then
-					S.say(model, "BAU. MISSIONE COMPIUTA.", STEEL, 1)
+					S.say(model, "BAU. BISCOTTO, PREGO.", STEEL, 1)
 					S.pose(model, "Tail", CFrame.Angles(0, 0.6, 0), 0.15)
 				end
 			end },

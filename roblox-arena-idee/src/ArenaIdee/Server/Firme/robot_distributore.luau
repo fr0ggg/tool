@@ -90,7 +90,7 @@ return function(G, S)
 						S.fly(p, mouth, G.pos(u) + UP, 0.45, 4, function()
 							if u.alive then
 								G.heal(u, 8 * k, me)
-								S.say(u.model or G.pos(u), "SPUNTINO PER TE!", s[3], 0.6)
+								S.say(u.model or G.pos(u), "MERENDA SBLOCCATA!", s[3], 0.6)
 							end
 							S.fade(p, 0.3)
 						end, 1)

@@ -119,7 +119,7 @@ return function(G, S)
 			end },
 			{ 3.0, function()
 				if sk and sk.Parent then
-					S.say(sk, "GRAZIE, GRAZIE!", cB, 0.6)
+					S.say(sk, "MUSICA DA BRIVIDI!", cB, 0.6)
 					S.pose(sk, "ArmR", CFrame.new(), 0.2)
 					S.fade(sk, 0.35)
 				end

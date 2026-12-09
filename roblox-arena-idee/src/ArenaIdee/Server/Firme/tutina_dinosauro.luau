@@ -1,12 +1,13 @@
 -- TUTINA DA DINOSAURO (stella Q, transform): chiudi la zip e diventi un dinosauro che morde, come sempre.
--- In piu' sopra il nemico cala il CAPPUCCIO della tutina, gigante e morbido, con gli occhi a bottone e i
--- dentini di feltro: "CAPPUCCIO SU!" (il cerchio avvisa). "GNAM!": si chiude su di lui come una bocca di
--- peluche e lo masticchia tutto confuso, "GNAM GNAM...", poi "PTUI!": lo sputa via in una nuvola di imbottitura.
+-- In piu' accanto al nemico cade dal cielo un UOVO DI PELUCHE gigante, a pois, "PUF!" (il cerchio avvisa).
+-- L'uovo dondola, "CRIC... CRIC...", si apre e salta fuori un dinosauro cucciolo con la sua tutina in
+-- miniatura: "ECCOMI!". Prova a ruggire ma gli esce un "rawr..." piccolino. Prende fiato (il cerchio
+-- grande avvisa)... e "RAAAWR!": un ruggito enorme che spinge via tutti.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local GREEN = Color3.fromRGB(90, 190, 90)
 	local YELLOW = Color3.fromRGB(255, 220, 70)
-	local WHITE = Color3.fromRGB(255, 255, 255)
+	local SHELL = Color3.fromRGB(250, 245, 230)
 	local DARK = Color3.fromRGB(30, 30, 30)
 
 	local function go(ps, item)
@@ -28,100 +29,90 @@ return function(G, S)
 		if d.Magnitude < 0.1 then
 			d = Vector3.new(0, 0, -1)
 		end
-		local L = 2.8
-		local parts = {}
-		local function mk(shape, size, color, mat)
-			local p = S.part({ shape = shape, size = size, color = color, mat = mat or "Fabric", life = L })
-			parts[#parts + 1] = p
-			return p
-		end
-		local top = mk("Ball", Vector3.new(6.5, 4.5, 6.5), cG)
-		local jaw = mk("Cylinder", Vector3.new(0.8, 6.5, 6.5), cG)
-		local eyes, pupils, teeth, spikes = {}, {}, {}, {}
-		for i = 1, 2 do
-			eyes[i] = mk("Ball", Vector3.new(1.4, 1.4, 1.4), WHITE, "SmoothPlastic")
-			pupils[i] = mk("Ball", Vector3.new(0.7, 0.7, 0.7), DARK, "SmoothPlastic")
-		end
-		for i = 1, 4 do
-			teeth[i] = mk("Wedge", Vector3.new(0.6, 0.9, 0.6), WHITE)
-		end
+		local side = Vector3.new(-d.Z, 0, d.X)
+		local E = P + side * 3
+		local L = 3.1
+		local egg = S.part({ shape = "Ball", size = Vector3.new(4.4, 4.4, 4.4), color = SHELL, mat = "Fabric", life = L })
+		local dots = {}
 		for i = 1, 3 do
-			spikes[i] = mk("Wedge", Vector3.new(0.4, 1.4, 1.6), cY)
+			dots[i] = S.part({ shape = "Ball", size = Vector3.new(1, 1, 1), color = cG, mat = "Fabric", life = L })
 		end
-		local st = { y = 14, open = 0.9, wob = 0 }
-		local F = CFrame.lookAt(P, P - d)
+		-- st.y = altezza dell'uovo, st.rock = dondolio, st.egg = uovo intero (true) o schiuso
+		local st = { y = 16, rock = 0, egg = true }
 		S.loop(function()
-			if not top.Parent then
+			if not (egg.Parent and st.egg) then
 				return false
 			end
-			local base = CFrame.new(P + UP * (0.4 + st.y)) * (F - F.Position) * CFrame.Angles(0, 0, st.wob)
-			jaw.CFrame = base * CFrame.Angles(0, 0, math.pi / 2)
-			-- la parte di sopra si apre come una bocca (cerniera dietro)
-			local hinge = base * CFrame.new(0, 0.4, 3) * CFrame.Angles(st.open, 0, 0)
-			local cf = hinge * CFrame.new(0, 0.6, -3)
-			top.CFrame = cf
-			for i = 1, 2 do
-				local sx = (i == 1) and -1.4 or 1.4
-				eyes[i].CFrame = cf * CFrame.new(sx, 1.9, -2)
-				pupils[i].CFrame = cf * CFrame.new(sx, 2, -2.6)
-			end
-			for i = 1, 4 do
-				local a = (i - 2.5) * 0.45
-				teeth[i].CFrame = cf * CFrame.new(math.sin(a) * 2.6, -0.5, -math.cos(a) * 2.6) * CFrame.Angles(math.pi, 0, 0)
-			end
+			local cf = CFrame.new(E + UP * (2.2 + st.y)) * CFrame.fromAxisAngle(d, st.rock)
+			egg.CFrame = cf
 			for i = 1, 3 do
-				spikes[i].CFrame = cf * CFrame.new(0, 2.4 - math.abs(i - 2) * 0.3, (i - 2) * 1.6)
+				local a = i * 2.1
+				dots[i].CFrame = cf * CFrame.new(math.cos(a) * 2, (i - 2) * 0.9, math.sin(a) * 2)
 			end
 			return true
 		end, L)
-		S.say(G.pos(u) + UP * 5, "CAPPUCCIO SU!", cY, 0.8)
-		S.warn(P, 4, 0.9, c)
-		S.anim(0.8, function(a)
-			st.y = 14 * (1 - S.ease.out(a))
+		S.say(G.pos(u) + UP * 5, "UOVO IN ARRIVO!", cY, 0.6)
+		S.warn(E, 3.5, 0.55, c)
+		S.anim(0.55, function(a)
+			st.y = 16 * (1 - a * a)
+		end, function()
+			if not u.alive then
+				return
+			end
+			S.show("label", E + UP * 6, { tx = "PUF!", c = SHELL, size = 1 })
+			S.fx("poof", { c = SHELL, pos = E, r = 3 })
+			S.hit(u, E, 3.5, 3 * k, { knock = 6, fx = item.fx, bag = bag })
 		end)
 		S.seq({
-			{ 0.9, function()
-				if not u.alive then
-					return
-				end
-				S.anim(0.12, function(a)
-					st.open = 0.9 * (1 - a)
-				end)
-				S.show("label", P + UP * 7, { tx = "GNAM!", c = cG, size = 1.3 })
-				local _, list = S.hit(u, P, 4, 6 * k, { knock = 0, stun = 1.1, fx = item.fx, bag = bag })
-				for i = 1, #list do
-					S.status(list[i].u, "confuse", 1.6)
-				end
-				S.warn(P, 4, 1.2, c)
-				S.anim(1, function(a)
-					st.wob = math.sin(a * math.pi * 6) * 0.12
-					st.open = 0.15 * math.abs(math.sin(a * math.pi * 4))
+			{ 0.6, function()
+				S.say(E + UP * 6, "CRIC... CRIC...", cY, 0.7)
+				S.anim(0.75, function(a)
+					st.rock = math.sin(a * math.pi * 6) * 0.35 * a
 				end)
 			end },
 			{ 1.4, function()
-				if not u.alive then
+				if not (u.alive and egg.Parent) then
 					return
 				end
-				S.say(top, "GNAM GNAM...", cY, 0.7)
-				S.hit(u, P, 4, 2 * k, { knock = 0, fx = item.fx, bag = bag })
-			end },
-			{ 2.1, function()
-				if not u.alive then
-					return
+				st.egg = false
+				for i = 1, 3 do
+					S.remove(dots[i])
 				end
-				S.anim(0.15, function(a)
-					st.open = 1.1 * a
-				end)
-				S.show("label", P + UP * 8, { tx = "PTUI!", c = cY, size = 1.3 })
-				S.show("props", P + UP * 2, { c = WHITE, n = 10, mode = "ball" })
-				S.fx("poof", { c = WHITE, pos = P + UP * 2, r = 4 })
-				S.hit(u, P, 4.5, 8 * k, { knock = 40, up = 18, fx = item.fx, bag = bag })
-			end },
-			{ 2.35, function()
-				for i = 1, #parts do
-					if parts[i].Parent then
-						S.fade(parts[i], 0.35)
+				S.remove(egg)
+				S.show("props", E + UP * 2, { mode = "wedge", c = SHELL, c2 = cG, n = 8 })
+				-- il cucciolo con la tutina in miniatura
+				local base = S.face(E, -side)
+				local bits = {
+					S.part({ shape = "Ball", size = Vector3.new(2.2, 2.2, 2.2), color = cG, mat = "Fabric", life = 1.7, cf = base * CFrame.new(0, 1.1, 0) }),
+					S.part({ shape = "Ball", size = Vector3.new(1.6, 1.6, 1.6), color = cG, mat = "Fabric", life = 1.7, cf = base * CFrame.new(0, 2.6, -0.4) }),
+					S.part({ size = Vector3.new(0.9, 0.6, 0.9), color = cG, mat = "Fabric", life = 1.7, cf = base * CFrame.new(0, 2.4, -1.2) }),
+					S.part({ shape = "Ball", size = Vector3.new(0.35, 0.35, 0.35), color = DARK, life = 1.7, cf = base * CFrame.new(0.4, 2.9, -1.1) }),
+					S.part({ shape = "Ball", size = Vector3.new(0.35, 0.35, 0.35), color = DARK, life = 1.7, cf = base * CFrame.new(-0.4, 2.9, -1.1) }),
+					S.part({ shape = "Wedge", size = Vector3.new(0.3, 0.8, 1), color = cY, life = 1.7, cf = base * CFrame.new(0, 3.5, 0) }),
+				}
+				S.say(bits[2], "ECCOMI!", cY, 0.5)
+				G.after(0.4, function()
+					S.say(bits[2], "rawr...", cY, 0.4)
+					S.warn(E, 7, 0.65, c)
+				end, "tutina rawr")
+				G.after(1.3, function()
+					for i = 1, #bits do
+						if bits[i].Parent then
+							S.fade(bits[i], 0.35)
+						end
 					end
+				end, "tutina via")
+			end },
+			{ 2.45, function()
+				if not u.alive then
+					return
+				end
+				S.show("label", E + UP * 8, { tx = "RAAAWR!", c = cG, size = 1.6 })
+				S.show("ring", E + UP * 2, { c = cY, r = 8 })
+				S.shake(E, 1)
+				local _, list = S.hit(u, E, 7, 10 * k, { knock = 32, up = 8, fx = item.fx, bag = bag })
+				for i = 1, #list do
+					S.status(list[i].u, "confuse", 1.4, 1, u)
 				end
 			end },
 		})

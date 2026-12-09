@@ -98,7 +98,7 @@ return function(G, S)
 			S.anim(0.6, function(a)
 				st.pop = a
 			end, function()
-				S.say(sticks[1], "CIAO CIAO!", c1, 0.5)
+				S.say(sticks[1], "TORNO A FARE IL RAMETTO!", c1, 0.5)
 				for i = 1, NS do
 					S.fade(sticks[i], 0.4)
 				end

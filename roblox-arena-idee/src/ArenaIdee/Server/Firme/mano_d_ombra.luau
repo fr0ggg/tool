@@ -125,7 +125,7 @@ return function(G, S)
 					end },
 					{ 3.3, function()
 						if bits[1].p.Parent then
-							S.say(bits[1].p, "CIAO CIAO!", c, 0.7)
+							S.say(bits[1].p, "CHI E' STATO? IO!", c, 0.7)
 						end
 						S.anim(0.9, function(a)
 							st.cf = S.face(back + UP * (2 - 7 * a * a), -d) * CFrame.Angles(0, 0, 0.4 * math.sin(a * 12))

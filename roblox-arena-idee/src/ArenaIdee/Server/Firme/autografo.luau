@@ -1,7 +1,8 @@
 -- AUTOGRAFO (stella K, throw): la foto firmata vola come sempre. In piu' "FIRMA QUI!": una penna d'oro
--- gigante scende accanto al nemico e gli scarabocchia attorno, per terra, una FIRMA enorme tutta riccioli
--- (il cerchio e' l'avviso). Finito lo svolazzo, la firma si stacca da terra e gli si stringe attorno come
--- un lazo: "AUTOGRAFATO!", cuoricini e nemico che diventa tuo fan per un attimo.
+-- gigante scende accanto al nemico e gli scarabocchia attorno, per terra, una FIRMA enorme tutta riccioli.
+-- Finito lo svolazzo la penna si ferma: "MANCA QUALCOSA...". Vola in alto sopra di lui e mette il PUNTINO
+-- SULLA I: una goccia d'inchiostro gigante gli cade addosso (il cerchio e' l'avviso), "PUNTINO!", schizzi di
+-- inchiostro, cuoricini e nemico che diventa tuo fan per un attimo.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local INK = Color3.fromRGB(25, 25, 35)
@@ -44,7 +45,7 @@ return function(G, S)
 				local pen = S.part({ shape = "Cylinder", size = Vector3.new(4, 0.6, 0.6), color = GOLD, mat = "Metal", life = 3.4 })
 				local nib = S.part({ shape = "Ball", size = Vector3.new(0.7, 0.7, 0.7), color = cI, life = 3.4 })
 				local segs = {}
-				local st = { tip = pts[0] + UP * 6, wrap = 0 }
+				local st = { tip = pts[0] + UP * 6 }
 				local function place(p, a, b)
 					local m = (a + b) / 2
 					if (b - a).Magnitude < 0.05 then
@@ -53,27 +54,15 @@ return function(G, S)
 					p.Size = Vector3.new(0.45, 0.2, (b - a).Magnitude + 0.3)
 					p.CFrame = CFrame.lookAt(m, b)
 				end
-				local function at(i)
-					local q = P + UP * 2.5 + G.flatDir(P, pts[i]) * 1.6
-					return pts[i]:Lerp(q, st.wrap) + UP * math.sin(st.wrap * math.pi) * 2
-				end
 				S.loop(function(dt, t)
 					if not pen.Parent then
 						return false
 					end
 					pen.CFrame = CFrame.new(st.tip + UP * 2) * CFrame.Angles(0, 0, math.pi / 2 - 0.4)
 					nib.CFrame = CFrame.new(st.tip)
-					if st.wrap > 0 then
-						for i = 1, #segs do
-							if segs[i].Parent then
-								place(segs[i], at(i - 1), at(i))
-							end
-						end
-					end
 					return S.alive(rec)
 				end, 3.4)
 				S.say(pts[0] + UP * 5, "FIRMA QUI!", GOLD, 0.8)
-				S.warn(P, 4, 1.6, c)
 				-- la penna scrive un tratto alla volta
 				S.anim(1.1, function(a)
 					local f = a * N
@@ -90,23 +79,45 @@ return function(G, S)
 					place(p, pts[N - 1], pts[N])
 					segs[N] = p
 					S.show("label", pts[N] + UP * 4, { tx = "SVOLAZZO!", c = GOLD, size = 0.9 })
-					S.fade(pen, 0.4)
-					S.fade(nib, 0.4)
+					S.say(pen, "MANCA QUALCOSA...", GOLD, 0.5)
 				end)
+				local dot
 				S.seq({
-					{ 1.35, function()
-						S.anim(0.35, function(a)
-							st.wrap = S.ease.back(a)
+					{ 1.2, function()
+						local t0 = st.tip
+						S.anim(0.3, function(a)
+							st.tip = t0:Lerp(P + UP * 12, S.ease.out(a))
 						end)
+						S.warn(P, 4, 0.75, c)
+						S.say(P + UP * 15, "IL PUNTINO SULLA I!", GOLD, 0.6)
 					end },
-					{ 1.7, function()
+					{ 1.5, function()
+						dot = S.part({ shape = "Ball", size = Vector3.new(3.2, 3.2, 3.2), color = cI, life = 1.4, cf = CFrame.new(P + UP * 10) })
+						S.fade(pen, 0.4)
+						S.fade(nib, 0.4)
+					end },
+					{ 1.75, function()
+						if dot then
+							S.anim(0.2, function(a)
+								if dot.Parent then
+									dot.CFrame = CFrame.new(P + UP * (10 - 8.4 * a * a))
+								end
+							end)
+						end
+					end },
+					{ 1.95, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.show("label", P + UP * 7, { tx = "AUTOGRAFATO!", c = c, size = 1.2 })
+						if dot and dot.Parent then
+							dot.Size = Vector3.new(5, 0.4, 5)
+							dot.CFrame = CFrame.new(P + UP * 0.25)
+						end
+						S.show("label", P + UP * 7, { tx = "PUNTINO!", c = c, size = 1.3 })
+						S.show("props", P + UP, { mode = "ball", c = cI, n = 10, r = 5, size = 0.4 })
 						S.show("sparkle", P + UP * 3, { c = GOLD, n = 10 })
-						local _, list = S.hit(u, P, 4, 9 * k, { knock = 6, up = 6, stun = 0.4, fx = item.fx, bag = rec })
-						for i = 1, #list do
+						local _, list = S.hit(u, P, 4, 9 * k, { knock = 8, stun = 0.5, fx = item.fx, bag = rec })
+						for i = 1, #(list or {}) do
 							S.status(list[i].u, "charm", 1.5, 1, u)
 							S.show("glyphs", list[i].u, { tx = "♥", c = PINK, n = 6 })
 						end

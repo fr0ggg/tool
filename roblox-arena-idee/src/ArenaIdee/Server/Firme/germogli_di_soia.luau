@@ -1,6 +1,6 @@
 -- GERMOGLI DI SOIA (stella T, trap): i germogli che si attorcigliano alle caviglie restano. In piu' attorno al
 -- nemico spuntano uno dopo l'altro otto germoglietti bianchi con la testolina gialla, "SPUNTA! SPUNTA!", che
--- si girano tutti verso di lui e annuiscono curiosi: "CIAO CIAO!". Poi si allungano e si chinano su di lui,
+-- si girano tutti verso di lui e annuiscono curiosi: "PIACERE, SOIA!". Poi si allungano e si chinano su di lui,
 -- intrecciandosi alle caviglie (il cerchio avvisa). Le testoline tremano... e "POP POP POP!": i semini
 -- saltano via tutti insieme come tappi e lo bersagliano da ogni lato.
 return function(G, S)
@@ -64,7 +64,7 @@ return function(G, S)
 		S.seq({
 			{ 0.6, function()
 				st.nod = 1
-				S.say(P + UP * 6, "CIAO CIAO!", cB, 0.5)
+				S.say(P + UP * 6, "PIACERE, SOIA!", cB, 0.5)
 			end },
 			{ 0.85, function()
 				st.nod = 0

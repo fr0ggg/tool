@@ -5,7 +5,7 @@
 --  2. il FIORE all'occhiello: "ANNUSA!", una riga azzurra e poi lo spruzzo d'acqua che spinge via;
 --  3. il gran finale: gonfia un PALLONCINO A FORMA DI CANE enorme che vola sopra il nemico (cerchio
 --     grande) e scoppia in coriandoli e fuochi d'artificio: "POP!".
--- Poi l'inchino ("GRAZIE, GRAZIE!") e rientra nella scatola.
+-- Poi l'inchino ("CHE PUBBLICO MERAVIGLIOSO!") e rientra nella scatola.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local CREAM = Color3.fromRGB(255, 250, 235)
@@ -107,7 +107,7 @@ return function(G, S)
 				if not ok() then
 					return
 				end
-				S.say(clown, "UNA TORTA PER TE!", CREAM, 0.9)
+				S.say(clown, "ASSAGGIA LA PANNA!", CREAM, 0.9)
 				S.pose(clown, "ArmL", CFrame.new(), 0.2)
 				for i = 1, 2 do
 					G.after((i - 1) * 0.45, function()
@@ -238,7 +238,7 @@ return function(G, S)
 				S.pose(clown, "Head", CFrame.Angles(math.rad(-45), 0, 0), 0.3)
 				S.pose(clown, "ArmL", CFrame.Angles(math.rad(-30), 0, 0), 0.3)
 				S.pose(clown, "ArmR", CFrame.Angles(math.rad(90), 0, 0), 0.3)
-				S.say(clown, "GRAZIE, GRAZIE!", c2, 1.1)
+				S.say(clown, "CHE PUBBLICO MERAVIGLIOSO!", c2, 1.1)
 				S.show("sparkle", clown, { c = YEL, n = 8 })
 			end },
 			{ 8.0, function()

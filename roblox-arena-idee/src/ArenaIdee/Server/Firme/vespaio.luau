@@ -1,19 +1,18 @@
--- VESPAIO (stella N, build): il vespaio appeso che spara pungiglioni a raffica resta. In piu' sopra il
--- nemico spunta un ramo con un secondo nido di carta che dondola ("BZZ? BZZ?", il cerchio e' l'avviso).
--- "TIC!": il filo si spezza e il nido gli cade in testa come un CAPPELLO NUOVO, che lo stordisce e lo
--- incolla. Dentro le vespe si arrabbiano: il nido trema e si gonfia ("BZZZZZ!!", secondo cerchio) finche'
--- "POP!" scoppia e le vespe schizzano fuori in tutte le direzioni, sbalzandolo via.
+-- VESPAIO (stella N, build): il vespaio appeso che spara pungiglioni a raffica resta. In piu' tre vespe
+-- escono dal nido ronzando e si mettono IN FILA, attaccate una dietro l'altra, puntate sul nemico come
+-- un unico PUNGIGLIONE GIGANTE (la corsia gialla per terra e' l'avviso). "PRONTI..." "ZIIING!": il
+-- pungiglione sfreccia lungo la corsia e lo punge di passaggio, poi le vespe si sparpagliano e tornano a casa.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
-	local PAPER = Color3.fromRGB(215, 200, 170)
-	local BARK = Color3.fromRGB(110, 80, 50)
 	local WASP = Color3.fromRGB(255, 200, 40)
+	local BLACK = Color3.fromRGB(30, 28, 25)
+	local WING = Color3.fromRGB(230, 240, 255)
 
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
-			rec.life = 4.5
-			rec.expires = G.now() + 4.5
+			rec.life = 4
+			rec.expires = G.now() + 4
 			local u = S.owner(rec)
 			if not (u and u.alive) then
 				return
@@ -21,114 +20,97 @@ return function(G, S)
 			local item = rec.item
 			S.base(u, item, { pos = spot }, rec.ps)
 			local k = S.mul(item)
-			local cP = item.colors[1] or PAPER
-			local cG = item.colors[2] or Color3.fromRGB(150, 150, 150)
+			local cY = item.colors[3] or WASP
 			local c = G.fxColor(item.fx, WASP)
-			G.after(0.2, function()
+			local L = 3.4
+			local nest = S.ground(spot) + UP * 5
+			local body, band, wing = {}, {}, {}
+			for i = 1, 3 do
+				body[i] = S.part({ shape = "Ball", size = Vector3.new(1.1, 1.1, 1.8), color = cY, life = L })
+				band[i] = S.part({ shape = "Cylinder", size = Vector3.new(0.35, 1.15, 1.15), color = BLACK, life = L })
+				wing[i] = S.part({ size = Vector3.new(2, 0.08, 0.7), color = WING, transp = 0.5, life = L })
+			end
+			local tip = S.part({ size = Vector3.new(0.3, 0.3, 1.8), color = BLACK, transp = 1, life = L })
+			-- f: 0 = ronzano liberi attorno al nido, 1 = in fila; at = punta della fila mentre vola
+			local st = { f = 0, A = nest, d = dir, at = nil }
+			S.loop(function(dt, t)
+				if not body[1].Parent then
+					return false
+				end
+				local head = st.at or st.A
+				for i = 1, 3 do
+					local a = t * 8 + i * 2.1
+					local free = nest + Vector3.new(math.cos(a) * 2.2, math.sin(a * 1.3) * 0.7, math.sin(a) * 2.2)
+					local p = free:Lerp(head - st.d * ((i - 1) * 1.7), st.f)
+					local ahead = (st.f > 0.5) and st.d or Vector3.new(-math.sin(a), 0, math.cos(a))
+					local cf = CFrame.lookAt(p, p + ahead)
+					body[i].CFrame = cf
+					band[i].CFrame = cf * CFrame.Angles(0, math.pi / 2, 0)
+					wing[i].CFrame = cf * CFrame.new(0, 0.6, 0.1) * CFrame.Angles(0, 0, math.sin(t * 60) * 0.4)
+				end
+				tip.Transparency = (st.f > 0.9) and 0 or 1
+				tip.CFrame = CFrame.lookAt(head + st.d * 1.6, head + st.d * 3)
+				return true
+			end, L)
+			G.after(0.25, function()
 				if not (S.alive(rec) and u.alive) then
 					return
 				end
 				local e = S.enemy(u, 50)
-				local P = S.ground(e and G.pos(e) or spot)
-				local hook = P + UP * 14
-				local L = 3.6
-				local branch = S.part({ shape = "Cylinder", size = Vector3.new(9, 0.8, 0.8), color = BARK, mat = "Wood", life = 1.4, cf = CFrame.new(hook) })
-				local str = S.part({ size = Vector3.new(0.1, 3, 0.1), color = cG, life = L })
-				local nest = S.part({ shape = "Ball", size = Vector3.new(2.8, 3.6, 2.8), color = cP, mat = "Fabric", life = L })
-				local bands = {
-					S.part({ shape = "Cylinder", size = Vector3.new(0.3, 2.9, 2.9), color = cG, life = L }),
-					S.part({ shape = "Cylinder", size = Vector3.new(0.3, 2.6, 2.6), color = cG, life = L }),
-				}
-				local hole = S.part({ shape = "Ball", size = Vector3.new(0.8, 0.8, 0.8), color = Color3.fromRGB(30, 25, 20), life = L })
-				local wasps = {}
-				for i = 1, 3 do
-					wasps[i] = S.part({ shape = "Ball", size = Vector3.new(0.6, 0.6, 0.9), color = WASP, neon = true, life = L })
+				local P = S.ground(e and G.pos(e) or (spot + dir * 12))
+				local d = G.flatDir(nest, P)
+				if d.Magnitude < 0.1 then
+					d = dir
 				end
-				local st = { pos = hook - UP * 4, swing = true, sc = 1, shake = 0, follow = nil, orbit = 1.8 }
-				S.loop(function(dt, t)
-					if not nest.Parent then
-						return false
-					end
-					if st.swing then
-						local a = math.sin(t * 5) * 0.35
-						st.pos = hook + Vector3.new(math.sin(a), -math.cos(a), 0) * 4
-						str.CFrame = CFrame.lookAt((hook + st.pos) / 2, st.pos) * CFrame.Angles(math.pi / 2, 0, 0)
-					elseif st.follow and st.follow.alive then
-						st.pos = G.pos(st.follow) + UP * 3.4
-					end
-					local jit = Vector3.new(math.sin(t * 50), 0, math.cos(t * 47)) * 0.15 * st.shake
-					local cf = CFrame.new(st.pos + jit)
-					nest.Size = Vector3.new(2.8, 3.6, 2.8) * st.sc
-					nest.CFrame = cf
-					bands[1].CFrame = cf * CFrame.new(0, 0.5 * st.sc, 0) * CFrame.Angles(0, 0, math.pi / 2)
-					bands[2].CFrame = cf * CFrame.new(0, -0.6 * st.sc, 0) * CFrame.Angles(0, 0, math.pi / 2)
-					bands[1].Size = Vector3.new(0.3, 2.9, 2.9) * st.sc
-					bands[2].Size = Vector3.new(0.3, 2.6, 2.6) * st.sc
-					hole.CFrame = cf * CFrame.new(0, -1.5 * st.sc, 0)
-					for i = 1, 3 do
-						local a = t * 9 + i * 2.1
-						if wasps[i].Parent and not st.burst then
-							wasps[i].CFrame = CFrame.new(st.pos + Vector3.new(math.cos(a), math.sin(a * 0.7) * 0.6, math.sin(a)) * st.orbit * st.sc)
-						end
-					end
-					return true
-				end, L)
-				S.say(nest, "BZZ? BZZ?", WASP, 0.7)
-				S.warn(P, 3.5, 0.95, c)
+				local A = S.ground(spot) + d * 1.5 + UP * 1.6
+				local B = S.ground(P) + d * 6 + UP * 1.6
+				st.d = d
+				st.A = A
+				S.say(body[1], "IN FILA!", cY, 0.6)
+				S.anim(0.4, function(a)
+					st.f = S.ease.out(a)
+				end)
+				local len = (Vector3.new(B.X, 0, B.Z) - Vector3.new(A.X, 0, A.Z)).Magnitude
+				local lane = S.part({ size = Vector3.new(2.6, 0.1, math.max(1, len)), color = c, neon = true, transp = 0.6, life = 1.1, cf = S.face(S.ground(A:Lerp(B, 0.5)) + UP * 0.08, d) })
+				S.fade(lane, 1)
+				S.warn(P, 3, 0.95, c)
 				S.seq({
-					{ 0.6, function()
-						st.swing = false
-						S.show("label", hook + UP * 1.5, { tx = "TIC!", c = cG, size = 0.9 })
-						S.fade(str, 0.1)
-						S.fade(branch, 0.6)
-						local from = st.pos
-						S.anim(0.35, function(a)
-							st.pos = from:Lerp(P + UP * 3.4, a * a)
-						end)
+					{ 0.5, function()
+						S.say(A + UP * 3, "PRONTI...", c, 0.5)
 					end },
 					{ 0.95, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.show("label", P + UP * 7, { tx = "CAPPELLO NUOVO!", c = cP, size = 1.2 })
-						local _, list = S.hit(u, P, 3.5, 6 * k, { knock = 0, stun = 0.5, fx = item.fx, bag = rec })
-						if list[1] then
-							st.follow = list[1].u
-							S.status(list[1].u, "glue", 1.4)
-						end
-					end },
-					{ 1.35, function()
-						local Q = S.ground(st.pos)
-						st.follow = nil
-						S.say(nest, "BZZZZZ!!", WASP, 0.7)
-						S.warn(Q, 5.5, 0.75, c)
-						st.Q = Q
-						S.anim(0.75, function(a)
-							st.shake = a * 4
-							st.sc = 1 + 0.45 * a
-							st.orbit = 1.8 - 0.8 * a
+						S.show("label", P + UP * 6, { tx = "ZIIING!", c = cY, size = 1.3 })
+						local seen = {}
+						local prev = A
+						S.anim(0.3, function(a)
+							local p = A:Lerp(B, a)
+							st.at = p
+							local hit = S.sweep(u, prev, p, 2.6, 10 * k, { knock = 18, up = 6, slow = 1, fx = item.fx, bag = rec }, seen)
+							for j = 1, #hit do
+								S.show("label", G.pos(hit[j]) + UP * 4, { tx = "PUNTO!", c = c, size = 0.9 })
+							end
+							prev = p
 						end)
 					end },
-					{ 2.1, function()
-						if not (S.alive(rec) and u.alive) then
-							return
-						end
-						local Q = st.Q or P
-						st.burst = true
-						S.show("label", Q + UP * 8, { tx = "POP!", c = WASP, size = 1.4 })
-						S.show("props", st.pos, { c = cP, c2 = cG, n = 12, mode = "wedge" })
-						S.fx("pop", { c = WASP, pos = st.pos, r = 4 })
-						S.hit(u, Q, 5.5, 8 * k, { knock = 20, up = 10, fx = item.fx, bag = rec })
-						S.fade(nest, 0.1)
-						S.fade(hole, 0.1)
-						S.fade(bands[1], 0.1)
-						S.fade(bands[2], 0.1)
+					{ 1.45, function()
+						-- le vespe si sparpagliano e tornano al nido
+						st.A = st.at or B
+						st.at = nil
+						S.say(st.A + UP * 2, "BZZ BZZ!", cY, 0.6)
+						S.anim(0.7, function(a)
+							st.f = 1 - a
+						end)
+					end },
+					{ 2.6, function()
 						for i = 1, 3 do
-							local a = i * math.pi * 2 / 3
-							S.fly(wasps[i], st.pos, st.pos + Vector3.new(math.cos(a), 0.5, math.sin(a)) * 14, 0.6, 2, function()
-								S.fade(wasps[i], 0.2)
-							end)
+							S.fade(body[i], 0.3)
+							S.fade(band[i], 0.3)
+							S.fade(wing[i], 0.3)
 						end
+						S.fade(tip, 0.3)
 					end },
 				})
 			end, "vespaio")

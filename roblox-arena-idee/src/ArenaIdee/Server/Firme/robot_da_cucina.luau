@@ -125,7 +125,7 @@ return function(G, S)
 			end },
 			{ 3.3, function()
 				spin.on = false
-				S.say(bot, "BUON APPETITO!", DOUGH, 0.5)
+				S.say(bot, "RAVIOLO PRONTO!", DOUGH, 0.5)
 				S.fade(sheet, 0.3)
 				S.fade(fill, 0.3)
 				S.fade(whisk, 0.3)

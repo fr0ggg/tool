@@ -91,7 +91,7 @@ return function(G, S)
 					S.fly(bagp, body.Position, spot + Vector3.new(i * 1.2 - 1.8, 0.6, 0), 0.6, 5, function()
 						S.fx("thud", { pos = spot, r = 2 })
 						if i == 2 and u.alive then
-							S.show("label", spot + UP * 4, { tx = "BUON VIAGGIO!", c = red, size = 0.8 })
+							S.show("label", spot + UP * 4, { tx = "BAGAGLIO CONSEGNATO!", c = red, size = 0.8 })
 							S.hit(u, spot, 3, 4 * k, { knock = 15, fx = item.fx, bag = bag })
 						end
 						S.fade(bagp, 0.5)

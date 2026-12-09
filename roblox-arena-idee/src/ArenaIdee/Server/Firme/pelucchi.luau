@@ -1,14 +1,13 @@
--- PELUCCHI (stella R, aura): la nuvola di lanugine che rallenta e confonde resta. In piu' accanto al nemico
--- sale dal pavimento il FILTRO DELL'ASCIUGATRICE gigante, tutto ricoperto da uno strato di pelucchi:
--- "TROPPI PELUCCHI!". Lo strato si stacca come una coperta (il cerchio avvisa) e lo avvolge stretto stretto:
--- "INFAGOTTATO!". Lui fa "CHE CALDINO..." tra i fiocchetti, poi la coperta si srotola di colpo e lo fa girare come una
--- trottola fuori dal rotolo: "SROTOLA!".
+-- PELUCCHI (stella R, aura): la nuvola di lanugine che rallenta e confonde resta. In piu' i pelucchi si
+-- appallottolano in un BRUCO GEOMETRA tutto soffice, grigio con la testolina lilla, che avanza verso il
+-- nemico a gobba, misurando: "UNA SPANNA... DUE SPANNE...". Arrivato da lui si allunga e gli fa un ponte
+-- sopra, "E TRE: TROPPO ALTO!" (il cerchio avvisa), poi si richiude di colpo addosso a lui: "PLAF!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
-	local FRAME = Color3.fromRGB(110, 110, 120)
-	local MESH = Color3.fromRGB(60, 60, 68)
+	local INK = Color3.fromRGB(40, 35, 50)
+	local NS = 7
 
-	local function lint(ps, item)
+	local function worm(ps, item)
 		local u = ps.unit
 		local e = u and u.alive and S.enemy(u, 50)
 		if not (e and u.root) then
@@ -24,100 +23,97 @@ return function(G, S)
 		if d.Magnitude < 0.1 then
 			d = Vector3.new(0, 0, -1)
 		end
-		local F = P + d * 5
-		local L = 3.6
-		local V = CFrame.Angles(0, 0, math.pi / 2)
-		local frame = S.part({ size = Vector3.new(5.2, 0.1, 0.5), color = FRAME, mat = "Metal", life = L })
-		local mesh = S.part({ size = Vector3.new(4.4, 0.1, 0.3), color = MESH, mat = "DiamondPlate", life = L })
-		local felt = S.part({ size = Vector3.new(4.2, 0.1, 0.4), color = cL, mat = "Fabric", life = L })
-		local roll = S.part({ shape = "Cylinder", size = Vector3.new(5, 4.4, 4.4), color = cL, mat = "Fabric", transp = 1, life = L })
-		local band = S.part({ shape = "Cylinder", size = Vector3.new(0.8, 4.6, 4.6), color = cV, mat = "Fabric", transp = 1, life = L })
-		local tail = S.part({ size = Vector3.new(4.2, 0.3, 0.1), color = cL, mat = "Fabric", transp = 1, life = L })
-		-- st.rise: il filtro sale; st.spin: giro del rotolo; st.out: quanto si e' srotolato
-		local st = { rise = 0, spin = 0, spd = 0, out = 0 }
+		local L = 2.9
+		local segs = {}
+		for i = 1, NS do
+			local head = (i == NS)
+			local s = head and 1.5 or 1.2
+			segs[i] = S.part({ shape = "Ball", size = Vector3.new(s, s, s), color = head and cV or cL, mat = "Fabric", life = L })
+		end
+		local eyes = {
+			S.part({ shape = "Ball", size = Vector3.new(0.3, 0.3, 0.3), color = INK, life = L }),
+			S.part({ shape = "Ball", size = Vector3.new(0.3, 0.3, 0.3), color = INK, life = L }),
+		}
+		local side = Vector3.new(-d.Z, 0, d.X)
+		-- A = coda, B = testa, h = altezza della gobba
+		local st = { A = P - d * 9, B = P - d * 6, h = 0.4 }
 		S.loop(function(dt, t)
-			if not frame.Parent then
+			if not segs[1].Parent then
 				return false
 			end
-			local h = 7 * st.rise
-			local cf = CFrame.lookAt(F + UP * (h / 2), F + UP * (h / 2) - d)
-			frame.Size = Vector3.new(5.2, h + 0.1, 0.5)
-			frame.CFrame = cf
-			mesh.Size = Vector3.new(4.4, math.max(0.1, h - 0.8), 0.3)
-			mesh.CFrame = cf * CFrame.new(0, 0, -0.15)
-			if felt.Transparency < 1 then
-				felt.Size = Vector3.new(4.2, math.max(0.1, h - 1), 0.4)
-				felt.CFrame = cf * CFrame.new(0, 0, -0.4)
+			for i = 1, NS do
+				local s = (i - 1) / (NS - 1)
+				local p = st.A:Lerp(st.B, s) + UP * (0.6 + st.h * math.sin(s * math.pi))
+				segs[i].CFrame = CFrame.new(p)
 			end
-			st.spin = st.spin + st.spd * dt
-			local rc = CFrame.new(P + UP * 2.5) * CFrame.Angles(0, st.spin, 0)
-			local s = 1 - 0.6 * st.out
-			roll.Size = Vector3.new(5 * s, 4.4 * s, 4.4 * s)
-			roll.CFrame = rc * V
-			band.CFrame = rc * CFrame.new(0, 0.6, 0) * V
-			if st.out > 0 then
-				local len = 12 * st.out
-				tail.Size = Vector3.new(4.2, 0.3, len)
-				tail.CFrame = CFrame.lookAt(P + UP * 0.2, P + UP * 0.2 + d) * CFrame.new(0, 0, -len / 2)
-			end
-			return true
+			local hp = segs[NS].Position
+			eyes[1].CFrame = CFrame.new(hp + d * 0.65 + side * 0.35 + UP * 0.3)
+			eyes[2].CFrame = CFrame.new(hp + d * 0.65 - side * 0.35 + UP * 0.3)
+			return t < L
 		end, L)
-		S.anim(0.35, function(a)
-			st.rise = S.ease.back(a)
-		end)
-		S.say(F + UP * 9, "TROPPI PELUCCHI!", cV, 0.7)
-		S.warn(P, 3.4, 0.7, c)
-		S.seq({
-			-- lo strato di pelucchi si stacca e vola sul nemico
-			{ 0.45, function()
-				felt.Transparency = 1
-				local sheet = S.part({ size = Vector3.new(4.2, 5.5, 0.4), color = cL, mat = "Fabric", life = 0.5 })
-				S.fly(sheet, F + UP * 3.5, P + UP * 2.5, 0.3, 3, function()
-					S.remove(sheet)
-				end, 1)
-			end },
-			{ 0.75, function()
-				roll.Transparency = 0
-				band.Transparency = 0
-				S.show("label", P + UP * 6.5, { tx = "INFAGOTTATO!", c = cV, size = 1 })
-				if u.alive then
-					S.hit(u, P, 3.4, 4 * k, { knock = 0, stun = 1.5, fx = item.fx, bag = bag })
-				end
-			end },
-			{ 1.3, function()
-				S.say(P + UP * 6, "CHE CALDINO...", cV, 0.6)
-				S.show("smoke", P + UP * 4.5, { c = cL, n = 6 })
-				st.spd = 3
-				if u.alive then
-					local n, list = S.hit(u, P, 3.4, 2 * k, { knock = 0, fx = item.fx, bag = bag })
-					for i = 1, n do
-						S.status(list[i].u, "confuse", 1.6)
-					end
-				end
-			end },
-			{ 1.6, function()
-				S.warn(P, 3.6, 0.7, c)
-				S.say(P + UP * 7, "E ORA...", cL, 0.5)
-			end },
-			{ 2.3, function()
-				tail.Transparency = 0
-				S.anim(0.35, function(a)
-					st.out = S.ease.out(a)
-					st.spd = 3 + 30 * (1 - a)
+		local function step(n, tx)
+			local A0, B0 = st.A, st.B
+			-- la coda raggiunge la testa (gobba alta), poi la testa va avanti
+			S.anim(0.18, function(a)
+				st.A = A0:Lerp(B0 - d * 0.8, a)
+				st.h = 0.4 + 2.2 * math.sin(a * math.pi * 0.5)
+			end, function()
+				S.anim(0.18, function(a)
+					st.B = B0 + d * (n * a)
+					st.h = 2.6 - 2.2 * a
 				end)
-				S.show("label", P + UP * 6, { tx = "SROTOLA!", c = cV, size = 1.3 })
-				S.show("smoke", P + UP * 2, { c = cL, n = 5 })
-				if u.alive then
-					local n, list = S.hit(u, P, 3.6, 8 * k, { knock = 34, up = 10, fx = item.fx, bag = bag })
-					for i = 1, n do
-						S.status(list[i].u, "confuse", 1)
-					end
+			end)
+			S.say(st.B + UP * 3, tx, cV, 0.4)
+		end
+		S.seq({
+			{ 0.1, function()
+				step(3, "UNA SPANNA...")
+			end },
+			{ 0.5, function()
+				step(3, "DUE SPANNE...")
+				local list = S.targets(u.team, P, 6)
+				for i = 1, #list do
+					S.status(list[i].u, "confuse", 1, 1, u)
 				end
 			end },
-			{ 2.9, function()
-				for _, p in ipairs({ frame, mesh, felt, roll, band, tail }) do
-					S.fade(p, 0.4)
+			-- arrivato: ponte sopra il nemico (bersaglio bloccato qui)
+			{ 0.95, function()
+				if not u.alive then
+					return
 				end
+				if e.alive then
+					P = S.ground(G.pos(e))
+				end
+				S.warn(P, 3.6, 0.8, c)
+				local A0, B0 = st.A, st.B
+				S.anim(0.35, function(a)
+					st.A = A0:Lerp(P - d * 3.2, a)
+					st.B = B0:Lerp(P + d * 3.2, a)
+					st.h = 0.4 + 5.6 * S.ease.out(a)
+				end)
+				S.say(P + UP * 8, "E TRE: TROPPO ALTO!", cV, 0.6)
+			end },
+			{ 1.75, function()
+				if not u.alive then
+					return
+				end
+				S.anim(0.1, function(a)
+					st.h = 6 * (1 - a)
+				end)
+				S.show("label", P + UP * 5, { tx = "PLAF!", c = cV, size = 1.4 })
+				S.show("smoke", P + UP * 1.5, { c = cL, n = 6 })
+				local _, list = S.hit(u, P, 3.6, 12 * k, { knock = 16, up = 4, stun = 0.5, slow = 1.5, fx = item.fx, bag = bag })
+				for i = 1, #list do
+					S.status(list[i].u, "confuse", 1.2, 1, u)
+				end
+			end },
+			{ 2.4, function()
+				S.say(P + UP * 3, "MORBIDO, EH?", cL, 0.5)
+				for i = 1, NS do
+					S.fade(segs[i], 0.4)
+				end
+				S.fade(eyes[1], 0.3)
+				S.fade(eyes[2], 0.3)
 			end },
 		})
 	end
@@ -129,7 +125,7 @@ return function(G, S)
 				return
 			end
 			G.after(0.15, function()
-				lint(ps, item)
+				worm(ps, item)
 			end, "pelucchi")
 		end,
 	}

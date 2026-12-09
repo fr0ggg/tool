@@ -99,7 +99,7 @@ return function(G, S)
 				local pole = S.part({ size = Vector3.new(0.15, 3, 0.15), color = SILVER, mat = "Metal", life = 1.8, cf = CFrame.new(P + UP * 1.5) })
 				S.part({ size = Vector3.new(1.4, 0.9, 0.05), color = Color3.new(1, 1, 1), life = 1.8, cf = CFrame.new(P + UP * 2.6) * CFrame.new(0.75, 0, 0) })
 				S.fx("jump", { pos = pole.Position, c = c })
-				S.say(rover, "MISSIONE COMPIUTA!", c, 0.7)
+				S.say(rover, "BANDIERINA PIANTATA!", c, 0.7)
 				local from = st.pos
 				local back = S.ground(G.pos(u))
 				st.d = G.flatDir(back, from)

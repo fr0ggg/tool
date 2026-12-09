@@ -1,6 +1,6 @@
 -- BIGFOOT (stella D): il grosso peloso carica come sempre, ma ogni tanto sparisce in uno sbuffo e
 -- riappare di lato, color seppia e sfarfallante come in una vecchia foto: attraversa di corsa la
--- strada del nemico lasciando sei impronte giganti. Poi si gira e saluta con la mano ("CIAO CIAO!"),
+-- strada del nemico lasciando sei impronte giganti. Poi si gira e saluta con la mano ("NIENTE FOTO, GRAZIE!"),
 -- le impronte si accendono (cerchi), "CLICK!" scatta il flash e chi ci sta sopra inciampa.
 -- Spuntano due abeti, uno sbuffo, e lui e' gia' tornato al suo posto.
 return function(G, S)
@@ -52,7 +52,7 @@ return function(G, S)
 				end
 				me.facing = G.flatDir(me.pos, G.pos(t))
 				S.pose(model, "ArmR", CFrame.Angles(0, 0, math.rad(150)), 0.2)
-				S.say(model, "CIAO CIAO!", Color3.new(1, 1, 1), 1)
+				S.say(model, "NIENTE FOTO, GRAZIE!", Color3.new(1, 1, 1), 1)
 				for i = 1, #prints do
 					local p = prints[i]
 					p.part.Color = GLOW

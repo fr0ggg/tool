@@ -2,7 +2,7 @@
 -- accanto a te si accende lo SCHERMO DEL KARAOKE con la canzone del robot, "LA - LA - LA - LAAA", e la
 -- PALLINA che segna le parole rimbalza sillaba dopo sillaba... poi salta giu' dallo schermo e continua a
 -- rimbalzare fino in testa al nemico (il cerchio e' l'avviso): "LA!", "LA!", e sull'ultima nota si gonfia
--- enorme, "LAAAA!", e scoppia in un'onda di suono. Il robot si inchina: "GRAZIE, GRAZIE!".
+-- enorme, "LAAAA!", e scoppia in un'onda di suono. Il robot si inchina: "BIS! BIS! BIP!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local PINK = Color3.fromRGB(255, 90, 200)
@@ -89,7 +89,7 @@ return function(G, S)
 				end)
 			end },
 			{ 2.6, function()
-				S.say(bot, "GRAZIE, GRAZIE!", c, 0.6)
+				S.say(bot, "BIS! BIS! BIP!", c, 0.6)
 				S.show("confetti", bot, { c = cP, c2 = c, n = 10 })
 				S.fade(scr, 0.4)
 			end },

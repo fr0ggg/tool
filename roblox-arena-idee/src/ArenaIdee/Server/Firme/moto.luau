@@ -165,7 +165,7 @@ return function(G, S)
 							if not bike.Parent then
 								return
 							end
-							S.say(bike, "CIAO CIAO!", Color3.new(1, 1, 1), 0.8)
+							S.say(bike, "ALLA PROSSIMA CURVA!", Color3.new(1, 1, 1), 0.8)
 							local p0 = S.cf(bike).Position
 							local away = -side
 							S.anim(0.6, function(a)

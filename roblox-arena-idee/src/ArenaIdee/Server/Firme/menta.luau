@@ -1,13 +1,13 @@
 -- MENTA (stella Q, aura): il tuo alito fresco alla menta gela chi ti sta attorno, come sempre. In piu'
--- sopra il nemico compare una MENTINA gigante ancora nella carta: "UNA MENTINA?". Le codine della carta
--- girano, "CRIC CRAC!", la carta vola via e la caramella bianca a righe verdi gli cade addosso piatta,
--- girando come una moneta (il cerchio e' l'avviso): "TUNC!". A terra comincia a frizzare e sbuffa un anello
--- di freschezza che gela tutto attorno: "FRESCHEZZAAA!". Poi si scioglie piano piano: "SCIOLTA...".
+-- davanti al nemico spunta un rametto di menta e le sue foglie si aprono a VENTAGLIO gigante: "UN PO' D'ARIA?".
+-- Prima sventolata, "FFFRESCO!": una crosta di brina gli sale dai piedi e lo gela (il cerchio avvisa).
+-- Seconda sventolata, "CRIIIC!": la brina si spacca in mille foglioline e lo spinge via.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
-	local WHITE = Color3.fromRGB(245, 250, 248)
+	local WHITE = Color3.fromRGB(235, 250, 255)
 	local MINT = Color3.fromRGB(90, 220, 170)
-	local FOIL = Color3.fromRGB(200, 240, 230)
+	local STEM = Color3.fromRGB(60, 140, 80)
+	local NF = 5
 
 	return {
 		route = "power",
@@ -29,98 +29,95 @@ return function(G, S)
 					return
 				end
 				local P = S.ground(G.pos(e))
-				local L = 3.2
-				local disc = S.part({ shape = "Cylinder", size = Vector3.new(1.2, 6, 6), color = WHITE, mat = "SmoothPlastic", life = L })
-				local stripes = {}
-				for i = 1, 3 do
-					stripes[i] = S.part({ size = Vector3.new(5.6, 1.25, 0.45), color = cM, life = L })
+				local d = G.flatDir(G.pos(u), P)
+				if d.Magnitude < 0.1 then
+					d = S.dir(u, ps.aim)
 				end
-				local wrap = S.part({ shape = "Cylinder", size = Vector3.new(1.5, 6.4, 6.4), color = FOIL, mat = "Glass", transp = 0.55, life = L })
-				local tails = {}
-				for i = 1, 2 do
-					tails[i] = S.part({ shape = "Wedge", size = Vector3.new(1.2, 1.6, 2.2), color = FOIL, mat = "Glass", transp = 0.4, life = L })
+				local Q = P - d * 5.5
+				local L = 3
+				local stem = S.part({ size = Vector3.new(0.4, 1, 0.4), color = STEM, life = L })
+				local leaves = {}
+				for i = 1, NF do
+					leaves[i] = S.part({ size = Vector3.new(1.6, 3.6, 0.2), color = (i % 2 == 0) and (item.colors[2] or STEM) or cM, mat = "Grass", life = L })
 				end
-				local st = { y = 15, spin = 0, wob = 0, s = 1, twist = 0, wrapped = true }
+				local frost = S.part({ shape = "Cylinder", size = Vector3.new(0.1, 3.2, 3.2), color = WHITE, mat = "Ice", transp = 0.35, life = L })
+				-- h: altezza del rametto; open: foglie aperte; wave: inclinazione verso il nemico; fr: altezza della brina
+				local st = { h = 0.2, open = 0, wave = 0, fr = 0, frOn = true }
 				S.loop(function(dt, t)
-					if not disc.Parent then
+					if not stem.Parent then
 						return false
 					end
-					local F = CFrame.new(P + UP * st.y) * CFrame.Angles(st.wob * math.sin(t * 25), st.spin, st.wob * math.cos(t * 25))
-					disc.Size = Vector3.new(1.2 * st.s, 6 * st.s, 6 * st.s)
-					disc.CFrame = F * CFrame.Angles(0, 0, math.pi / 2)
-					for i = 1, 3 do
-						stripes[i].Size = Vector3.new(5.6 * st.s, 1.25 * st.s, 0.45)
-						stripes[i].CFrame = F * CFrame.Angles(0, i * math.pi / 3, 0) * CFrame.new(0, 0.45 * st.s, 0) * CFrame.Angles(math.pi / 2, 0, 0)
+					stem.Size = Vector3.new(0.4, 3 * st.h + 0.1, 0.4)
+					local F = CFrame.lookAt(Q + UP * 3 * st.h, Q + UP * 3 * st.h + d) * CFrame.Angles(-st.wave, 0, 0)
+					stem.CFrame = CFrame.lookAt(Q + UP * 1.5 * st.h, Q + UP * 1.5 * st.h + d)
+					for i = 1, NF do
+						local a = ((i - 1) / (NF - 1) - 0.5) * 2 * 1.1 * st.open
+						leaves[i].CFrame = F * CFrame.Angles(0, 0, a) * CFrame.new(0, 2 * st.h, 0)
 					end
-					if st.wrapped then
-						wrap.CFrame = F * CFrame.Angles(0, 0, math.pi / 2)
-						for i = 1, 2 do
-							local sgn = (i == 1) and 1 or -1
-							tails[i].CFrame = F * CFrame.new(sgn * 4, 0, 0) * CFrame.Angles(st.twist * sgn, 0, 0) * CFrame.Angles(0, sgn * math.pi / 2, 0)
-						end
+					if st.frOn then
+						frost.Size = Vector3.new(st.fr * 6 + 0.1, 3.4, 3.4)
+						frost.CFrame = CFrame.new(P + UP * (st.fr * 3)) * CFrame.Angles(0, 0, math.pi / 2)
 					end
 					return u.alive
 				end, L)
-				S.say(P + UP * 18, "UNA MENTINA?", cM, 0.6)
-				S.warn(P, 3.8, 1.2, c)
+				S.anim(0.4, function(a)
+					st.h = 0.2 + 0.8 * S.ease.back(a)
+					st.open = a
+				end)
+				S.say(Q + UP * 6, "UN PO' D'ARIA?", cM, 0.6)
+				S.warn(P, 4, 0.85, c)
 				S.seq({
-					{ 0.3, function()
-						S.show("label", P + UP * 18, { tx = "CRIC CRAC!", c = FOIL, size = 0.9 })
-						S.anim(0.25, function(a)
-							st.twist = a * 6
-						end, function()
-							st.wrapped = false
-							S.fly(wrap, wrap.Position, wrap.Position + UP * 4 + Vector3.new(3, 0, 2), 0.4, 2)
-							S.fly(tails[1], tails[1].Position, tails[1].Position + Vector3.new(6, 2, 0), 0.4, 2)
-							S.fly(tails[2], tails[2].Position, tails[2].Position + Vector3.new(-6, 2, 0), 0.4, 2)
-							S.fade(wrap, 0.4)
-							S.fade(tails[1], 0.4)
-							S.fade(tails[2], 0.4)
+					{ 0.5, function()
+						S.anim(0.4, function(a)
+							st.wave = -0.5 * a
 						end)
 					end },
-					{ 0.6, function()
-						S.anim(0.6, function(a)
-							st.y = 15 - 14.4 * a * a
-							st.spin = st.spin + 0.4
+					{ 0.9, function()
+						S.anim(0.18, function(a)
+							st.wave = -0.5 + 1.2 * a
 						end)
 					end },
-					{ 1.2, function()
+					{ 1.05, function()
 						if not u.alive then
 							return
 						end
-						st.wob = 0.12
-						S.show("label", P + UP * 6, { tx = "TUNC!", c = cM, size = 1.2 })
-						S.fx("thud", { pos = P, r = 4 })
-						S.hit(u, P, 3.8, 6 * k, { stun = 0.5, fx = item.fx, bag = bag })
-						S.warn(P, 8, 0.7, c)
-						S.show("smoke", P + UP, { c = WHITE, n = 5 })
-						S.anim(0.7, function(a)
-							st.wob = 0.12 * (1 - a)
+						S.show("label", P + UP * 7, { tx = "FFFRESCO!", c = cM, size = 1.1 })
+						S.fx("cone", { c = c, dir = d, from = Q + UP * 2, range = 8 })
+						S.anim(0.35, function(a)
+							st.fr = a
+						end)
+						S.hit(u, P, 4, 5 * k, { knock = 0, freeze = 1, fx = item.fx, bag = bag })
+						S.warn(P, 5, 0.75, c)
+						S.say(P + UP * 7.5, "BRRR...", WHITE, 0.6)
+						S.anim(0.5, function(a)
+							st.wave = 0.7 - 1.2 * a
 						end)
 					end },
-					{ 1.9, function()
+					{ 1.6, function()
+						S.anim(0.2, function(a)
+							st.wave = -0.5 + 1.3 * a
+						end)
+					end },
+					{ 1.8, function()
 						if not u.alive then
 							return
 						end
-						S.say(P + UP * 6, "FRESCHEZZAAA!", cM, 0.7)
-						S.show("ring", P + UP, { c = cM, r = 8, n = 3 })
-						S.fx("nova", { c = c, pos = P, r = 8 })
-						local _, list = S.hit(u, P, 8, 6 * k, { knock = 14, fx = item.fx, bag = bag })
+						st.frOn = false
+						S.remove(frost)
+						S.show("label", P + UP * 7, { tx = "CRIIIC!", c = WHITE, size = 1.3 })
+						S.show("confetti", P + UP * 3, { c = cM, c2 = WHITE, n = 18 })
+						S.show("props", P + UP * 2, { mode = "cube", c = WHITE, n = 8, size = 0.4 })
+						local _, list = S.hit(u, P, 5, 8 * k, { knock = 22, up = 6, fx = item.fx, bag = bag })
 						for i = 1, #(list or {}) do
 							S.status(list[i].u, "slow", 1.5)
 						end
 					end },
-					{ 2.2, function()
-						S.say(P + UP * 4, "SCIOLTA...", WHITE, 0.6)
-						S.anim(0.8, function(a)
-							st.s = 1 - 0.85 * a
-							st.y = 0.6 - 0.4 * a
-						end, function()
-							S.remove(disc)
-							for i = 1, 3 do
-								S.remove(stripes[i])
-							end
-						end)
+					{ 2.3, function()
+						S.say(Q + UP * 6, "CHE FRESCHEZZA!", cM, 0.6)
+						S.fade(stem, 0.5)
+						for i = 1, NF do
+							S.fade(leaves[i], 0.5)
+						end
 					end },
 				})
 			end, "menta")

@@ -2,7 +2,7 @@
 -- In piu' sopra di lui scende il berretto del capotreno e davanti alla sua pancia compare un biglietto
 -- gigante. Arriva la PINZA del controllore a bocca aperta (il cerchio e' l'avviso): "CLAC!" e "CLAC!", due
 -- buchi nel biglietto (e una pizzicata al nemico). "TUTTO IN REGOLA!": il dischetto di carta bucato diventa
--- una ruota gigante che gli rotola addosso. Il berretto saluta: "BUON VIAGGIO!".
+-- una ruota gigante che gli rotola addosso. Il berretto saluta: "BIGLIETTO BUCATO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local GREEN = Color3.fromRGB(40, 140, 80)
@@ -131,7 +131,7 @@ return function(G, S)
 						end, "controllore ruota")
 					end },
 					{ 2.8, function()
-						S.say(crown, "BUON VIAGGIO!", cG, 0.6)
+						S.say(crown, "BIGLIETTO BUCATO!", cG, 0.6)
 						S.anim(0.25, function(a)
 							st.tip = -0.5 * math.sin(a * math.pi)
 						end)

@@ -1,6 +1,6 @@
 -- SQUALO ROBOT (stella G, mount): carica e spara come sempre, ma ogni tanto si ferma e accende il SONAR:
 -- tre anelli azzurri "PING... PING... PING!" si allargano finche' un mirino rosso aggancia il nemico
--- ("BERSAGLIO AGGANCIATO"). Il portellone sul dorso si apre e partono tre siluri-giocattolo che volano ad
+-- ("SONAR: TI HO TROVATO!"). Il portellone sul dorso si apre e partono tre siluri-giocattolo che volano ad
 -- arco e piombano attorno a lui (tre cerchi d'avviso): "SPLASH!", tre colonne d'acqua lo fanno saltare.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
@@ -46,7 +46,7 @@ return function(G, S)
 				local a = (i == 1) and 2.1 or -2.1
 				spots[i + 1] = S.ground(P + CFrame.Angles(0, a, 0):VectorToWorldSpace(d) * 3.5)
 			end
-			S.say(model, "BERSAGLIO AGGANCIATO", LOCK, 0.8)
+			S.say(model, "SONAR: TI HO TROVATO!", LOCK, 0.8)
 			S.show("spot", P, { c = LOCK, r = 3, dur = 1 })
 			hatch:open(0.25, 100)
 			for i = 1, 3 do

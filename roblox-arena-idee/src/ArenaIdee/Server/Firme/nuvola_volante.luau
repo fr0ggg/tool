@@ -1,7 +1,7 @@
 -- NUVOLA VOLANTE (stella G, cavalcatura): la nuvoletta carica come sempre. Ogni tanto si ferma e chiede
 -- gentile "VUOI UN PASSAGGIO?": una nuvoletta piccola si stacca e scivola sotto i piedi del nemico (cerchio
 -- bianco a terra). "SALI A BORDO!": lo solleva in alto e lo porta a spasso... poi "OPS!", si sfa in vapore
--- e lui cade giu' con un bel "PLOF!". La nuvola grande intanto ride: "AH AH! BUON VIAGGIO!".
+-- e lui cade giu' con un bel "PLOF!". La nuvola grande intanto ride: "AH AH! PASSAGGIO FINITO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WHITE = Color3.fromRGB(250, 250, 255)
@@ -56,7 +56,7 @@ return function(G, S)
 					S.status(list[i].u, "lift", 0.8, 1, me)
 				end
 				if #st.carried > 0 then
-					S.say(model, "AH AH! BUON VIAGGIO!", cw, 1.2)
+					S.say(model, "AH AH! PASSAGGIO FINITO!", cw, 1.2)
 				end
 			end },
 			{ 1.6, function()

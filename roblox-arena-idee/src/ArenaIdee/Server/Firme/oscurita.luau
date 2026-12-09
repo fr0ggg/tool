@@ -76,7 +76,7 @@ return function(G, S)
 			for j = 1, #(hit or {}) do
 				local v = hit[j].u
 				S.show("tint", v, { c = Color3.fromRGB(10, 0, 20), dur = 1 })
-				S.say(v.model or G.pos(v), "NON VEDO!", cv, 0.8)
+				S.say(v.model or G.pos(v), "CHI HA SOFFIATO?", cv, 0.8)
 				-- due occhi viola che si aprono nel buio davanti a lui
 				local vp = G.pos(v) + UP * 3 + G.flatDir(C, G.pos(v)) * 2.5
 				for e = -1, 1, 2 do

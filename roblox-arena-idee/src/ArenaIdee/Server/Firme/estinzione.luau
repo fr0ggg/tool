@@ -1,6 +1,6 @@
 -- ESTINZIONE (stella R, strike): dal cielo scende piano piano un METEORITE gigante... con una faccia
 -- imbarazzata: "OPS!". Sotto, attorno al nemico, tre dinosauri cuccioli alzano la testa, "?!", si guardano,
--- salutano tutti insieme, "CIAO CIAO!", e se ne vanno saltellando fuori dal grande cerchio d'avviso.
+-- salutano tutti insieme, "NOI NON CI ESTINGUIAMO!", e se ne vanno saltellando fuori dal grande cerchio d'avviso.
 -- Il meteorite atterra sul nemico come una palla di gomma, "BOING!", rimbalza ancora una volta poco piu'
 -- in la' ("BOING!", altro cerchio), poi arrossisce, "OPS! SCUSATE!", e torna su in cielo tutto mortificato.
 return function(G, S)
@@ -87,7 +87,7 @@ return function(G, S)
 							S.say(dino, "?!", WHITE, 0.4)
 						end },
 						{ 0.55 + i * 0.05, function()
-							S.say(dino, "CIAO CIAO!", DINOS[i][2], 0.7)
+							S.say(dino, "NOI NON CI ESTINGUIAMO!", DINOS[i][2], 0.7)
 							S.pose(dino, "Tail", CFrame.Angles(0, 0.6, 0), 0.15)
 						end },
 						{ 0.95, function()

@@ -91,7 +91,7 @@ return function(G, S)
 						S.hitOne(u, o, 4 * k, { knock = 5, fx = item.fx, bag = w })
 						S.status(o, "blind", 2, 1, u)
 						if j == 2 then
-							S.show("label", o, { tx = "NON VEDO!", c = c })
+							S.show("label", o, { tx = "VEDO TUTTO VERDE!", c = c })
 						end
 					end
 				end)

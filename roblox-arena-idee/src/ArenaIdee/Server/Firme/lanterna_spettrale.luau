@@ -1,7 +1,7 @@
 -- LANTERNA DEL CIMITERO (stella L, aura): la luce verde che scaccia i mostri e rallenta resta. In piu' la
 -- lanterna si stacca dalla tua mano e vola a mettersi sopra il nemico, ondeggiando come un lumino da
 -- passeggio ("TI FACCIO LUCE!", il cerchio e' l'avviso). Il gancio del manico scende e lo acchiappa per il
--- colletto: "AGGANCIATO!", e la lanterna sale come una lanterna di carta portandoselo su. Poi la fiammella
+-- colletto: "PRESO PER IL COLLETTO!", e la lanterna sale come una lanterna di carta portandoselo su. Poi la fiammella
 -- fa "FFFU..." e si spegne: giu' tutti e due, "PUF!", in uno sbuffo di luce verde.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
@@ -63,7 +63,7 @@ return function(G, S)
 				if not u.alive then
 					return
 				end
-				S.show("label", P + UP * 7, { tx = "AGGANCIATO!", c = cG, size = 1.1 })
+				S.show("label", P + UP * 7, { tx = "PRESO PER IL COLLETTO!", c = cG, size = 1.1 })
 				local _, list = S.hit(u, P, 4, 4 * k, { knock = 0, up = 16, fx = item.fx, bag = bag })
 				for i = 1, #(list or {}) do
 					S.status(list[i].u, "lift", 1.1, 1, u)

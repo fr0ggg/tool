@@ -2,7 +2,7 @@
 -- atterra una seconda palma, quella a bordo piscina con la ciambella rosa attorno al tronco: "STONC!". Le
 -- foglie cominciano a girare come un ventilatore, "CHE ARIETTA..." (il cerchio e' l'avviso), sempre piu'
 -- veloci finche' "TROPPA ARIA!": il vortice lo solleva e gli fa girare la testa. Poi la palma decolla come
--- un elicottero e se ne va, e la folata lo butta lontano: "BUON VIAGGIO!".
+-- un elicottero e se ne va, e la folata lo butta lontano: "ARIA DI VACANZA!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local BARK = Color3.fromRGB(150, 105, 60)
@@ -99,7 +99,7 @@ return function(G, S)
 						S.warn(B, 7, 0.9, c)
 					end },
 					{ 1.9, function()
-						S.say(B + UP * 14, "BUON VIAGGIO!", PINK, 0.8)
+						S.say(B + UP * 14, "ARIA DI VACANZA!", PINK, 0.8)
 						S.anim(1.4, function(a)
 							st.h = 18 * a * a
 							st.spd = 22 + 10 * a

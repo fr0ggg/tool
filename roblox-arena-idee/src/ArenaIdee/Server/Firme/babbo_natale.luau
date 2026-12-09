@@ -171,7 +171,7 @@ return function(G, S)
 				S.warn(drop, 6, 0.6, RED)
 				local g = gift(RED, 2)
 				local start = p - UP
-				S.say(p + UP * 3, "UN REGALO PER TE!", GOLD, 1)
+				S.say(p + UP * 3, "OH OH OH, PRENDI!", GOLD, 1)
 				S.anim(0.6, function(b)
 					putGift(g, CFrame.new(start:Lerp(drop + UP * 1.4, b * b)) * CFrame.Angles(0, b * 5, 0))
 				end, function()

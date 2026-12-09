@@ -198,7 +198,7 @@ return function(G, S)
 									S.shake(land, 1.5)
 									local n = S.hit(u, land, R, 7 * k, { knock = 60, fx = item.fx, bag = rec })
 									if n > 0 then
-										S.say(land + UP * 4, "STRIKE!", c, 0.8)
+										S.say(land + UP * 4, "BIRILLI SUI BINARI!", c, 0.8)
 									end
 									if wg.body.Parent then
 										S.fade(wg.body, 0.6)

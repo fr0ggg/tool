@@ -1,17 +1,16 @@
 -- CHAT DI GRUPPO (stella O, summon): arriva tutto il gruppo ad aiutarti, come sempre. Ogni tanto uno
--- grida "TUTTI NEL GRUPPO!": tutti alzano il braccio e dalle loro teste volano fumetti di messaggi ("CIAO!",
--- "CHI C'E'?", "AHAHAH", "OK", "COMPITI?") che si impilano uno sull'altro dietro al nemico, in una torre
--- che traballa (striscia d'avviso). "TROPPI MESSAGGI!": la torre crolla in avanti come un domino e gli
--- frana addosso: "200 NON LETTI!".
+-- grida "CATENA!": un messaggio piegato ad aeroplanino passa di mano in mano tra quelli del gruppo,
+-- "INOLTRA!", e ogni volta vola piu' veloce: "x2!", "x4!", "x8!". Poi sotto il nemico si accende il
+-- cerchio e l'ultimo lo inoltra dritto a lui, a tutta velocita': "INOLTRATO A TE!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local GREEN = Color3.fromRGB(90, 200, 120)
 	local WHITE = Color3.fromRGB(245, 248, 250)
 	local AZURE = Color3.fromRGB(120, 190, 255)
-	local TEXTS = { "CIAO!", "CHI C'E'?", "AHAHAH", "OK", "COMPITI?", "?!?" }
-	local NB = 6
+	local TAGS = { "INOLTRA!", "x2!", "x4!", "x8!" }
+	local DUR = { 0.36, 0.28, 0.2, 0.14 }
 
-	local function flood(me, t, rec)
+	local function chain(me, t, rec)
 		if not (t and t.alive and me.alive and S.alive(rec)) then
 			return false
 		end
@@ -23,11 +22,6 @@ return function(G, S)
 		local k = S.mul(item)
 		local cols = { item.colors[1] or GREEN, item.colors[2] or WHITE, item.colors[3] or AZURE }
 		local c = G.fxColor(item.fx, cols[1])
-		local P = S.ground(G.pos(t))
-		local d = G.flatDir(G.pos(me), P)
-		local T = P + d * 3.5
-		local f = -d
-		local base = CFrame.lookAt(T, T + f)
 		local mates = {}
 		for i = 1, #(rec.units or {}) do
 			local m = rec.units[i]
@@ -38,82 +32,78 @@ return function(G, S)
 		if #mates == 0 then
 			mates[1] = me
 		end
-		S.hold(me, 2.6)
-		S.say(me.model, "TUTTI NEL GRUPPO!", cols[1], 0.8)
-		for i = 1, #mates do
-			S.pose(mates[i].model, "ArmR", CFrame.Angles(math.rad(-160), 0, 0), 0.25)
-		end
-		-- land[i] = volo del fumetto (0..1), tilt = quanto pende la torre (0 = dritta, 1 = per terra)
-		local L = 3.2
-		local bubbles, from = {}, {}
-		local st = { tilt = 0, wob = 0, land = {} }
-		for i = 1, NB do
-			bubbles[i] = S.part({ size = Vector3.new(4.2, 1.35, 0.9), color = cols[(i - 1) % 3 + 1], life = L })
+		local function hand(i)
 			local m = mates[(i - 1) % #mates + 1]
-			from[i] = G.pos(m) + UP * 3
-			st.land[i] = 0
+			local p = (m and m.alive) and G.pos(m) or G.pos(me)
+			if #mates == 1 and i % 2 == 0 then
+				p = p + Vector3.new(4, 0, 0)
+			end
+			return p + UP * 3.5
 		end
+		S.hold(me, 2.2)
+		S.say(me.model, "CATENA!", cols[1], 0.7)
+		local L = 2.6
+		local plane = S.part({ size = Vector3.new(1.8, 0.2, 2.4), color = cols[2], life = L })
+		local fold = S.part({ shape = "Wedge", size = Vector3.new(0.3, 0.6, 2.4), color = cols[3], life = L })
+		local st = { pos = hand(1), dir = Vector3.new(0, 0, -1), roll = 0 }
 		S.loop(function(dt, tt)
-			if not bubbles[1].Parent then
+			if not (plane.Parent and me.alive) then
 				return false
 			end
-			local ang = st.tilt * math.pi / 2 + math.sin(tt * 11) * 0.06 * st.wob
-			local tower = base * CFrame.Angles(-ang, 0, 0)
-			for i = 1, NB do
-				local slot = tower * CFrame.new(0, 0.75 + (i - 1) * 1.45, 0)
-				local a = st.land[i]
-				if a < 1 then
-					local p = from[i]:Lerp(slot.Position, a) + UP * (4 * a * (1 - a) * 3)
-					bubbles[i].CFrame = CFrame.lookAt(p, p + f)
-				else
-					bubbles[i].CFrame = slot
-				end
-			end
+			local cf = CFrame.lookAt(st.pos, st.pos + st.dir) * CFrame.Angles(0, 0, st.roll + math.sin(tt * 14) * 0.15)
+			plane.CFrame = cf
+			fold.CFrame = cf * CFrame.new(0, -0.35, 0) * CFrame.Angles(0, 0, math.pi)
 			return true
 		end, L)
-		for i = 1, NB do
-			G.after(0.15 + i * 0.13, function()
-				if not bubbles[i].Parent then
+		-- un passaggio da una mano all'altra, ad arco
+		local function pass(a0, b0, dur, fin)
+			local dd = b0 - a0
+			if dd.Magnitude > 0.1 then
+				st.dir = dd.Unit
+			end
+			S.anim(dur, function(a)
+				st.pos = a0:Lerp(b0, a) + UP * (2.5 * 4 * a * (1 - a))
+				st.roll = a * math.pi * 2
+			end, fin)
+		end
+		local tt = 0.2
+		for i = 1, 4 do
+			local n = i
+			G.after(tt, function()
+				if not (plane.Parent and me.alive) then
 					return
 				end
-				S.anim(0.35, function(a)
-					st.land[i] = a
-				end, function()
-					S.say(bubbles[i], TEXTS[i], cols[(i % 3) + 1], 0.9)
+				pass(hand(n), hand(n + 1), DUR[n], function()
+					S.say(hand(n + 1) + UP * 1.5, TAGS[n], cols[(n % 3) + 1], 0.45)
 				end)
-			end, "chat bolla")
+			end, "chat passaggio")
+			tt = tt + DUR[i] + 0.05
 		end
-		S.seq({
-			{ 1.1, function()
-				st.wob = 1
-				S.say(T + UP * 9, "TROPPI MESSAGGI!", c, 0.8)
-				S.warn(P, 4, 1.05, c)
-				S.warn(T + f * 7, 3, 1.05, c)
-				for i = 1, #mates do
-					if mates[i].model and mates[i].model.Parent then
-						S.pose(mates[i].model, "ArmR", CFrame.new(), 0.3)
-					end
-				end
-			end },
-			{ 1.75, function()
-				S.anim(0.4, function(a)
-					st.tilt = a * a
-					st.wob = 1 - a
-				end)
-			end },
-			{ 2.15, function()
+		local P
+		G.after(tt - 0.5, function()
+			if not (me.alive and t.alive) then
+				return
+			end
+			P = S.ground(G.pos(t))
+			S.warn(P, 3.6, 0.65, c)
+			S.say(P + UP * 6, "NUOVO MESSAGGIO...", cols[3], 0.6)
+		end, "chat mira")
+		G.after(tt + 0.15, function()
+			if not (P and plane.Parent and me.alive and S.alive(rec)) then
+				return
+			end
+			pass(st.pos, P + UP * 1.2, 0.12, function()
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
-				S.show("label", P + UP * 5, { tx = "200 NON LETTI!", c = c, size = 1.3 })
-				S.show("props", P + UP * 2, { mode = "cube", c = cols[1], c2 = cols[2], n = 12, size = 0.5 })
-				S.shake(P, 1)
-				S.line(me, T, T + f * 9, 2.6, 9 * k, { knock = 18, stun = 0.5, fx = item.fx, bag = rec })
-				for i = 1, NB do
-					S.fade(bubbles[i], 0.6)
-				end
-			end },
-		})
+				S.show("label", P + UP * 5, { tx = "INOLTRATO A TE!", c = c, size = 1.3 })
+				S.show("props", P + UP * 2, { mode = "cube", c = cols[2], c2 = cols[3], n = 10, size = 0.4 })
+				S.fx("pop", { c = cols[3], pos = P + UP, r = 4 })
+				S.hit(me, P, 3.6, 9 * k, { knock = 16, stun = 0.5, fx = item.fx, bag = rec })
+				S.fade(plane, 0.3)
+				S.fade(fold, 0.3)
+			end)
+		end, "chat inoltra")
 		return true
 	end
 
@@ -124,7 +114,7 @@ return function(G, S)
 				range = 30,
 				pause = 2.4,
 				fn = function(me, t)
-					return flood(me, t, rec)
+					return chain(me, t, rec)
 				end,
 			}
 		end,

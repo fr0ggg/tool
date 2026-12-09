@@ -56,7 +56,7 @@ return function(G, S)
 			return u.alive
 		end, L)
 		local from = st.pos
-		S.say(u.model, "UNA BALLATA PER TE!", PINK, 0.7)
+		S.say(u.model, "UNA SERENATA... STONATA!", PINK, 0.7)
 		S.anim(0.45, function(a)
 			st.pos = from:Lerp(P + UP * 0.2, a) + UP * math.sin(a * math.pi) * 4
 		end)

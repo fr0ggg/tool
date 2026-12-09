@@ -2,7 +2,7 @@
 -- SCODELLA gigante ("SPLASH!", il cerchio e' l'avviso) e lui si ritrova a mollo nel brodo. Dentro una
 -- mosca con la cuffietta nuota a dorso tutta felice: "CHE BEL BRODINO!". "CAMERIERE!!": din din, dal cielo
 -- cala la CAMPANA d'argento dei ristoranti eleganti e si chiude sulla scodella, "CLONK!". Quando si rialza,
--- la mosca e' seduta sul pomello: "BUON APPETITO!".
+-- la mosca e' seduta sul pomello: "IL BRODO E' MIO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local CHINA = Color3.fromRGB(245, 245, 240)
@@ -112,7 +112,7 @@ return function(G, S)
 						S.anim(0.4, function(a)
 							st.dy = 5 * S.ease.out(a)
 						end)
-						S.say(fly, "BUON APPETITO!", CAP, 0.9)
+						S.say(fly, "IL BRODO E' MIO!", CAP, 0.9)
 					end },
 					{ 3.3, function()
 						for _, p in ipairs({ bowl, soup, band, fly, cap, wings[1], wings[2], dome, knob }) do

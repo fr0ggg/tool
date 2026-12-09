@@ -1,7 +1,7 @@
 -- CALZINO (stella D, potere): la puzza normale resta. In piu' un calzino sporco si sfila da solo, punta
 -- il nemico piu' vicino (cerchio verdognolo sotto di lui) e gli si infila sulla mano come un burattino
 -- con due occhi a bottone. La mano parla da sola con una vocina "CIAO!" e poi lo prende a schiaffi:
--- ogni schiaffo si vede caricare (il calzino si tira indietro). Alla fine "CIAO CIAO!" e cade puzzando.
+-- ogni schiaffo si vede caricare (il calzino si tira indietro). Alla fine "TI LASCIO IL PROFUMINO!" e cade puzzando.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local OLIVE = Color3.fromRGB(150, 160, 80)
@@ -89,7 +89,7 @@ return function(G, S)
 		end
 		steps[#steps + 1] = { 3.8, function()
 			if sock.Parent then
-				S.say(sock, "CIAO CIAO!", cs, 0.8)
+				S.say(sock, "TI LASCIO IL PROFUMINO!", cs, 0.8)
 				S.show("smoke", sock.Position, { c = cg, n = 5 })
 			end
 		end }

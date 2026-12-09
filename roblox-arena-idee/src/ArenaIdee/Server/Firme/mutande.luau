@@ -1,31 +1,43 @@
--- MUTANDE (stella C): davanti a te spuntano due paletti con l'elastico delle mutande teso in mezzo:
--- una fionda di biancheria! L'elastico si tira indietro ("TIRA..."), sul nemico compare il cerchio, e
--- "BOING!": le mutande volano ad arco e si infilano sulla testa del nemico, che gira a vuoto senza
--- vedere niente ("NON VEDO!"). Due tiri, poi l'ultimo colpo: i MUTANDONI a pois, grandi il doppio.
+-- MUTANDE (stella C, throw): davanti a te spuntano due paletti con l'elastico delle mutande teso in mezzo:
+-- una fionda di biancheria! "TIRA...", e le mutande volano ad arco e si spiaccicano per terra sul nemico
+-- ("CIAF!"), che non capisce piu' niente. All'ultimo tiro arrivano i MUTANDONI a pois: atterrano in piedi,
+-- si gonfiano tremando e "POIS IN LIBERTA'!": tutti i pallini saltano via e rimbalzano addosso al nemico.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WOOD = Color3.fromRGB(150, 100, 60)
 	local BAND = Color3.fromRGB(255, 120, 170)
+	local DOTS = { Vector3.new(-0.6, 0.15, -0.3), Vector3.new(0, -0.15, -0.3), Vector3.new(0.6, 0.15, -0.3), Vector3.new(-0.3, -0.3, 0.3), Vector3.new(0.3, 0.2, 0.3), Vector3.new(0.65, -0.3, 0.3) }
 
-	-- le mutande: corpo, elastico in vita e due buchi per le gambe (posizionate rispetto a un CFrame)
-	local function pants(c1, c2, s)
+	-- le mutande: corpo, elastico, due buchi per le gambe e (se servono) i pois
+	local function pants(c1, c2, s, dotC)
 		local ps = {
 			{ S.part({ size = Vector3.new(2, 1.1, 0.5) * s, color = c1, mat = "Fabric", life = 9 }), CFrame.new() },
 			{ S.part({ size = Vector3.new(2.1, 0.3, 0.6) * s, color = c2, mat = "Fabric", life = 9 }), CFrame.new(0, 0.6 * s, 0) },
 			{ S.part({ size = Vector3.new(0.6, 0.6, 0.6) * s, shape = "Ball", color = c2, life = 9 }), CFrame.new(-0.55 * s, -0.45 * s, 0) },
 			{ S.part({ size = Vector3.new(0.6, 0.6, 0.6) * s, shape = "Ball", color = c2, life = 9 }), CFrame.new(0.55 * s, -0.45 * s, 0) },
 		}
-		local o = { parts = ps }
+		local o = { parts = ps, dots = {} }
+		if dotC then
+			for i = 1, #DOTS do
+				local d = S.part({ size = Vector3.new(0.45, 0.45, 0.45) * s, shape = "Ball", color = dotC, neon = true, life = 9 })
+				o.dots[i] = { d, CFrame.new(DOTS[i] * s) }
+			end
+		end
 		function o:at(cf)
 			for i = 1, #ps do
 				if ps[i][1].Parent then
 					ps[i][1].CFrame = cf * ps[i][2]
 				end
 			end
+			if not o.free then
+				for i = 1, #o.dots do
+					o.dots[i][1].CFrame = cf * o.dots[i][2]
+				end
+			end
 		end
-		function o:gone()
+		function o:gone(t)
 			for i = 1, #ps do
-				S.remove(ps[i][1])
+				S.fade(ps[i][1], t or 0.3)
 			end
 		end
 		return o
@@ -47,21 +59,22 @@ return function(G, S)
 			local band = G.fxColor(item.fx, BAND)
 			local side = Vector3.new(-dir.Z, 0, dir.X)
 			local fork = spot + UP * 2.6
-			local posts = {}
+			local posts, elastic = {}, {}
 			for i = 1, 2 do
-				local g = spot + side * (i == 1 and 1.6 or -1.6)
-				posts[i] = S.part({ size = Vector3.new(0.4, 3, 0.4), cf = CFrame.new(g + UP * 1.5), color = WOOD, mat = "Wood", life = 8.5 })
+				posts[i] = S.part({ size = Vector3.new(0.4, 3, 0.4), cf = CFrame.new(spot + side * (i == 1 and 1.6 or -1.6) + UP * 1.5), color = WOOD, mat = "Wood", life = 8.5 })
+				elastic[i] = S.part({ size = Vector3.new(0.15, 0.15, 1), color = band, neon = true, life = 8.5 })
 			end
 			S.fx("uproot", { pos = spot, r = 3 })
-			local elastic = { S.part({ size = Vector3.new(0.15, 0.15, 1), color = band, neon = true, life = 8.5 }), S.part({ size = Vector3.new(0.15, 0.15, 1), color = band, neon = true, life = 8.5 }) }
-			local function stretch(i, a, b)
-				local p = elastic[i]
-				if p.Parent then
-					p.Size = Vector3.new(0.15, 0.15, math.max(0.1, (b - a).Magnitude))
-					p.CFrame = CFrame.lookAt((a + b) / 2, b)
+			local function stretch(at)
+				for i = 1, 2 do
+					local a = posts[i].Position + UP * 1.4
+					if elastic[i].Parent then
+						elastic[i].Size = Vector3.new(0.15, 0.15, math.max(0.1, (at - a).Magnitude))
+						elastic[i].CFrame = CFrame.lookAt((a + at) / 2, at)
+					end
 				end
 			end
-
+			stretch(fork)
 			local shots = math.clamp(2 + (item.count or 1), 3, 4)
 			local function shoot(n)
 				if not (S.alive(rec) and u.alive) or n > shots then
@@ -69,85 +82,89 @@ return function(G, S)
 				end
 				local big = n == shots
 				local s = (big and 2 or 1) * math.clamp(item.size or 1, 0.8, 1.5)
-				local p = pants(c1, big and band or c2, s)
+				local p = pants(c1, big and band or c2, s, big and c2 or nil)
 				local e = S.enemy(u, 50)
-				local goal = e and G.pos(e) or (spot + dir * 20)
-				local aimDir = G.flatDir(spot, goal)
+				local P = S.ground(e and G.pos(e) or (spot + dir * 20))
+				local aimDir = G.flatDir(spot, P)
 				S.say(fork, big and "MUTANDONI!" or "TIRA...", band, 0.8)
-				S.warn(S.ground(goal), big and 4.5 or 3, 0.8, band)
+				S.warn(P, big and 4.5 or 3, 0.8, band)
 				S.anim(0.8, function(a)
-					local back = fork - aimDir * (0.5 + 4 * S.ease.out(a)) + UP * math.sin(a * 30) * 0.1
+					local back = fork - aimDir * (0.5 + 4 * S.ease.out(a))
 					p:at(CFrame.lookAt(back, back + aimDir))
-					stretch(1, posts[1].Position + UP * 1.4, back)
-					stretch(2, posts[2].Position + UP * 1.4, back)
+					stretch(back)
 				end, function()
-					stretch(1, posts[1].Position + UP * 1.4, fork)
-					stretch(2, posts[2].Position + UP * 1.4, fork)
+					stretch(fork)
 					if not (S.alive(rec) and u.alive) then
 						p:gone()
 						return
 					end
-					S.say(fork, big and "BOING-OING!" or "BOING!", band, 0.6)
+					S.say(fork, "BOING!", band, 0.5)
 					local from = fork - aimDir * 4.5
-					local to = S.ground(goal) + UP * 4.5
-					local fly = p.parts[1][1]
-					local flying = true
-					S.fly(fly, from, to, 0.5, 6, function()
-						flying = false
-						local hitR = big and 4.5 or 3
-						local landed = nil
-						local list = G.targets(u.team, S.ground(goal), hitR + 1)
-						if list[1] then
-							landed = list[1].u
+					local stand = big and (P + UP * 1.1 * s) or (P + UP * 0.3)
+					S.anim(0.5, function(a)
+						local q = from:Lerp(stand, a) + UP * (6 * 4 * a * (1 - a))
+						p:at(CFrame.lookAt(q, q + aimDir) * CFrame.Angles(a * 6, 0, 0))
+					end, function()
+						if not big then
+							-- spiaccicate per terra: CIAF!
+							p:at(CFrame.new(P + UP * 0.3) * CFrame.Angles(-math.pi / 2, 0, 0))
+							p:gone(0.8)
+							S.show("label", P + UP * 4, { tx = "CIAF!", c = band })
+							local _, list = S.hit(u, P, 3, 5 * k, { knock = 10, fx = item.fx, bag = rec })
+							for j = 1, #list do
+								S.status(list[j].u, "confuse", 1.6, 1, u)
+								S.show("glyphs", list[j].u, { tx = "?!", c = band, n = 6, mode = "orbit", dur = 1.4 })
+							end
+							G.after(0.6, function()
+								shoot(n + 1)
+							end, "mutande")
+							return
 						end
-						if landed then
-							S.show("label", G.pos(landed) + UP * 4, { tx = big and "CIAFF!!" or "CIAF!", c = band })
-							S.hit(u, S.ground(goal), hitR, (big and 9 or 5) * k, { knock = 10, fx = item.fx, bag = rec })
-							S.status(landed, "confuse", big and 2.5 or 1.6, 1, u)
-							S.say(G.pos(landed) + UP * 5, "NON VEDO!", Color3.new(1, 1, 1), 1.2)
-							S.show("glyphs", landed, { tx = "?!", c = band, n = 8, mode = "orbit", dur = 1.6 })
-							-- le mutande restano infilate in testa e girano col nemico
-							local t0 = G.now()
-							S.loop(function()
-								if not (landed.alive and S.alive(rec)) or G.now() - t0 > 1.8 then
-									S.fx("poof", { pos = G.pos(landed) + UP * 3, r = 2, c = c1 })
-									p:gone()
-									return false
+						-- i mutandoni in piedi si gonfiano e i pois lampeggiano
+						local face = CFrame.lookAt(stand, stand - aimDir)
+						S.say(stand + UP * 3, "SI GONFIANO...", c2, 0.7)
+						S.warn(P, 4.5, 0.75, band)
+						S.anim(0.75, function(a)
+							p:at(face * CFrame.Angles(0, 0, math.sin(a * 40) * 0.12 * a) * CFrame.new(0, a * 0.4, 0))
+							for j = 1, #p.dots do
+								p.dots[j][1].Transparency = 0.5 * (0.5 + 0.5 * math.sin(a * 30 + j))
+							end
+						end, function()
+							if not (S.alive(rec) and u.alive) then
+								p:gone()
+								return
+							end
+							p.free = true
+							S.show("label", P + UP * 6, { tx = "POIS IN LIBERTA'!", c = c2, size = 1.2 })
+							for j = 1, #p.dots do
+								local d = p.dots[j][1]
+								local a0 = j * math.pi * 2 / #p.dots
+								local land = S.ground(P + Vector3.new(math.cos(a0), 0, math.sin(a0)) * 1.8) + UP * 0.4
+								S.fly(d, d.Position, land, 0.35, 5, function()
+									S.fly(d, land, land + Vector3.new(math.cos(a0), 0, math.sin(a0)) * 3, 0.3, 2.5, function()
+										S.fade(d, 0.3)
+									end)
+								end)
+							end
+							G.after(0.35, function()
+								if not (S.alive(rec) and u.alive) then
+									return
 								end
-								local hp = G.pos(landed) + UP * ((landed.height or 5) * 0.55 + 0.4 * s)
-								p:at(CFrame.new(hp) * CFrame.Angles(0, (G.now() - t0) * 4, 0) * CFrame.Angles(-math.pi / 2, 0, 0))
-								return true
-							end, 2.5)
-						else
-							S.say(S.ground(goal) + UP * 2, "FLOP", c1, 0.6)
-							p:at(CFrame.new(S.ground(goal) + UP * 0.3) * CFrame.Angles(-math.pi / 2, 0, 0))
-							for i = 1, #p.parts do
-								S.fade(p.parts[i][1], 0.8)
-							end
-						end
-						G.after(0.6, function()
-							shoot(n + 1)
-						end, "mutande")
-					end, 1.5)
-					-- gli altri pezzi seguono il corpo che vola
-					S.loop(function()
-						if not (flying and fly.Parent) then
-							return false
-						end
-						for i = 2, #p.parts do
-							local q = p.parts[i]
-							if q[1].Parent then
-								q[1].CFrame = fly.CFrame * q[2]
-							end
-						end
-						return true
-					end, 0.7)
+								S.show("props", P + UP, { mode = "ball", c = c2, c2 = c1, n = 10, r = 4, size = 0.5 })
+								local _, list = S.hit(u, P, 4.5, 9 * k, { knock = 14, up = 6, fx = item.fx, bag = rec })
+								for j = 1, #list do
+									S.status(list[j].u, "confuse", 2.5, 1, u)
+									S.say(G.pos(list[j].u) + UP * 5, "TUTTO A POIS!", c2, 1)
+								end
+								p:gone(0.6)
+							end, "mutande pois")
+						end)
+					end)
 				end)
 			end
 			G.after(0.5, function()
 				shoot(1)
 			end, "mutande")
-			-- alla fine i paletti tornano sotto terra
 			G.after(7.8, function()
 				for i = 1, 2 do
 					S.fade(posts[i], 0.4)

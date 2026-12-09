@@ -2,7 +2,7 @@
 -- stende un TAPPETO DI SEGATURA soffice: ogni passo che fa ci lascia un'impronta. "LE TUE ORME TI
 -- SEGUONO!": le impronte si accendono una alla volta (ognuna col suo cerchietto) e, nell'ordine in cui le ha
 -- lasciate, sbuffano su una dopo l'altra rincorrendolo, "PUF! PUF! PUF!". Poi tutte le impronte saltellano
--- fino ai suoi piedi, "TIP TAP", e scoppiano insieme in un polverone che lo rallenta: "NON VEDO PIU' NIENTE!".
+-- fino ai suoi piedi, "TIP TAP", e scoppiano insieme in un polverone che lo rallenta: "TRUCIOLI DAPPERTUTTO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local DUST = Color3.fromRGB(230, 200, 150)
@@ -103,7 +103,7 @@ return function(G, S)
 					S.fade(prints[i], 0.1)
 				end
 				S.show("smoke", T, { c = cD, c2 = cB, n = 16, r = 5 })
-				S.say(T + UP * 6, "NON VEDO PIU' NIENTE!", cB, 0.8)
+				S.say(T + UP * 6, "TRUCIOLI DAPPERTUTTO!", cB, 0.8)
 				if u.alive then
 					S.hit(u, T, 4, 7 * k, { knock = 14, slow = 2.5, stun = 0.4, fx = item.fx, bag = bag })
 				end

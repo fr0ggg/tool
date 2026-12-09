@@ -2,7 +2,7 @@
 -- tanto si ferma e chiama la sua NIDIATA: "UUUOOOMMM~". Attorno al nemico arrivano nuotando tre balenottere
 -- trasparenti che gli girano in tondo (l'anello e' l'avviso) e cantano una nota ciascuna: "DO~", "MI~",
 -- "SOL~". Poi si tuffano tutte insieme al centro e l'ACCORDO esplode in un'onda di suono che sbalza in
--- aria chi c'e' sotto. Le piccole salutano e tornano tra le stelle: "CIAO CIAO!".
+-- aria chi c'e' sotto. Le piccole salutano e tornano tra le stelle: "ALLA PROSSIMA COMETA!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local NIGHT = Color3.fromRGB(40, 60, 140)
@@ -88,7 +88,7 @@ return function(G, S)
 				if not S.alive(rec) then
 					return
 				end
-				S.say(T + UP * 5, "CIAO CIAO!", cG, 0.7)
+				S.say(T + UP * 5, "ALLA PROSSIMA COMETA!", cG, 0.7)
 				S.anim(0.6, function(a)
 					st.r = R * 0.6 * a
 					st.y = 1 + 14 * a * a

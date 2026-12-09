@@ -1,124 +1,136 @@
 -- FUNGHETTO AMBULANTE (stella J, summon): i funghetti corrono e scoppiano in spore come sempre. Ma ogni
--- tanto uno si ferma: "HOP! HOP! HOP!", tre cuginetti gli saltano in testa e fanno la TORRE. La torre
--- traballa ("OHI OHI OHI..."), a terra si accendono la striscia dove cadra' e un cerchio alla base, poi
--- "CROLLOOO!": crolla lunga distesa sul nemico, i cappelli scoppiano in spore e uno sbuffo spazza la base.
+-- tanto uno si ferma: "CHE SETE!". Sopra di lui arriva una nuvoletta che gli piove in testa e il funghetto
+-- beve e CRESCE a scatti, "GLU... GLU... CRESCO!", finche' e' un fungone gigante piegato sul nemico, col
+-- cappello che gli fa ombra (l'avviso). "SCROLLATA!": il cappello trema e gli scarica addosso una pioggia
+-- di spore, poi il fungone si sgonfia e torna piccolo con un "PUF!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local STEM = Color3.fromRGB(245, 235, 215)
 	local CAP = Color3.fromRGB(240, 120, 40)
+	local CLOUD = Color3.fromRGB(225, 230, 240)
+	local DROP = Color3.fromRGB(110, 170, 255)
 
-	local function tower(me, t, rec)
-		if me.torre or not (me.model and me.model.Parent and t and t.alive and S.alive(rec)) then
+	local function grow(me, t, rec)
+		if me.cresce or not (me.model and me.model.Parent and t and t.alive and S.alive(rec)) then
 			return false
 		end
 		local item = rec.item
 		local k = S.mul(item)
 		local capC = item.colors[1] or CAP
+		local stemC = item.colors[2] or STEM
 		local c = G.fxColor(item.fx, capC)
-		me.torre = true
-		S.hold(me, 2.3)
+		me.cresce = true
+		S.hold(me, 2.6)
 		local B = S.ground(me.pos)
 		local d = G.flatDir(B, G.pos(t))
 		if d.Magnitude < 0.1 then
 			d = Vector3.new(0, 0, -1)
 		end
-		local axis = UP:Cross(d).Unit
-		local base = S.height(me.model)
-		local N = 3
-		local shrooms = {}
-		for i = 1, N do
-			shrooms[i] = {
-				stem = S.part({ shape = "Cylinder", size = Vector3.new(2, 1, 1), color = item.colors[2] or STEM, life = 2.6, transp = 1 }),
-				cap = S.part({ shape = "Ball", size = Vector3.new(2.8, 1.4, 2.8), color = capC, life = 2.6, transp = 1 }),
-				h = base + (i - 1) * 3,
-			}
+		local lean = math.clamp((S.ground(G.pos(t)) - B).Magnitude, 3, 9)
+		local P = B + d * lean
+		local L = 2.8
+		local stem = S.part({ size = Vector3.new(1, 1, 1), color = stemC, life = L })
+		local cap = S.part({ shape = "Ball", size = Vector3.new(1, 1, 1), color = capC, life = L })
+		local dots = {}
+		for i = 1, 3 do
+			dots[i] = S.part({ shape = "Ball", size = Vector3.new(0.9, 0.5, 0.9), color = stemC, life = L })
 		end
-		local st = { ang = 0, wob = 0, shown = 0 }
-		local function draw()
-			local rot = CFrame.new(B) * CFrame.fromAxisAngle(axis, st.ang + math.sin(G.now() * 14) * st.wob)
-			for i = 1, st.shown do
-				local m = shrooms[i]
-				if m.stem.Parent then
-					m.stem.CFrame = rot * CFrame.new(0, m.h + 1, 0) * CFrame.Angles(0, 0, math.pi / 2)
-					m.cap.CFrame = rot * CFrame.new(0, m.h + 2.2, 0)
-				end
-			end
+		local cloud, drops = {}, {}
+		for i = 1, 3 do
+			cloud[i] = S.part({ shape = "Ball", size = Vector3.new(2.6, 1.8, 2.6), color = CLOUD, life = 1.4 })
+			drops[i] = S.part({ shape = "Ball", size = Vector3.new(0.3, 0.6, 0.3), color = DROP, neon = true, life = 1.4 })
 		end
-		S.say(me.model, "CUGINI, TORRE!", c, 0.7)
-		-- i funghetti saltano in cima uno alla volta
-		for i = 1, N do
-			G.after(0.15 + (i - 1) * 0.2, function()
-				local m = shrooms[i]
-				if not (me.alive and m.stem.Parent) then
-					return
-				end
-				m.stem.Transparency = 0
-				m.cap.Transparency = 0
-				st.shown = i
-				S.show("label", B + UP * (m.h + 3), { tx = "HOP!", c = capC, size = 0.7 })
-			end, "funghetto")
-		end
-		local len = base + N * 3 + 1
-		S.loop(function()
-			if not (me.alive and shrooms[1].stem.Parent) or st.ang >= math.pi / 2 then
+		-- g = quanto e' cresciuto (0..1), wob = tremolio del cappello
+		local st = { g = 0, wob = 0 }
+		S.loop(function(dt, tt)
+			if not stem.Parent then
 				return false
 			end
-			draw()
-			return true
-		end, 2.4)
-		G.after(0.8, function()
-			if not me.alive then
-				return
+			local h = 1.5 + 8 * st.g
+			local top = B + UP * h + d * lean * st.g + Vector3.new(math.sin(tt * 40), 0, math.cos(tt * 37)) * 0.25 * st.wob
+			local mid = (B + top) / 2
+			local w = 0.9 + 1.4 * st.g
+			stem.Size = Vector3.new(w, (top - B).Magnitude, w)
+			stem.CFrame = CFrame.lookAt(mid, top) * CFrame.Angles(-math.pi / 2, 0, 0)
+			local cw = 2.4 + 8.5 * st.g
+			cap.Size = Vector3.new(cw, cw * 0.45, cw)
+			cap.CFrame = CFrame.new(top + UP * cw * 0.12)
+			for i = 1, 3 do
+				local a = i * 2.1
+				dots[i].CFrame = CFrame.new(top + UP * cw * 0.3 + Vector3.new(math.cos(a), 0, math.sin(a)) * cw * 0.25)
 			end
-			st.wob = 0.12
-			S.say(B + UP * (len + 1), "OHI OHI OHI...", c, 0.8)
-			S.warn(B, 5, 1.2, c)
-			S.part({ size = Vector3.new(2.6, 0.1, len), color = c, neon = true, transp = 0.5, life = 1.2, cf = CFrame.lookAt(B + d * (len / 2) + UP * 0.08, B + d * len + UP * 0.08) })
+			for i = 1, 3 do
+				if cloud[i].Parent then
+					cloud[i].CFrame = CFrame.new(B + UP * 9 + Vector3.new((i - 2) * 1.8, math.sin(tt * 3 + i) * 0.2, 0))
+					local y = 8 - ((tt * 14 + i * 2.7) % 7)
+					drops[i].CFrame = CFrame.new(B + UP * y + Vector3.new((i - 2) * 1.2, 0, 0.4))
+				end
+			end
+			return true
+		end, L)
+		S.say(me.model, "CHE SETE!", c, 0.6)
+		-- cresce a scatti: tre sorsi
+		local words = { "GLU...", "GLU...", "CRESCO!" }
+		for i = 1, 3 do
+			G.after(0.2 + (i - 1) * 0.3, function()
+				if not stem.Parent then
+					return
+				end
+				local g0 = st.g
+				S.anim(0.18, function(a)
+					st.g = g0 + (i / 3 - g0) * S.ease.back(a)
+				end)
+				S.show("label", B + UP * (3 + i * 2.5), { tx = words[i], c = DROP, size = 0.6 + i * 0.15 })
+			end, "funghetto")
+		end
+		G.after(1.0, function()
+			for i = 1, 3 do
+				S.fade(cloud[i], 0.3)
+				S.fade(drops[i], 0.2)
+			end
+			S.warn(P, 5, 0.85, c)
+			st.wob = 1
 		end, "funghetto")
-		G.after(1.7, function()
+		G.after(1.85, function()
+			st.wob = 0
 			if not (me.alive and S.alive(rec)) then
 				return
 			end
-			st.wob = 0
-			S.show("label", B + d * (len / 2) + UP * 5, { tx = "CROLLOOO!", c = c, size = 1.2 })
-			S.anim(0.3, function(a)
-				st.ang = (math.pi / 2) * a * a
-				draw()
+			S.show("label", P + UP * 11, { tx = "SCROLLATA!", c = c, size = 1.2 })
+			S.show("smoke", P + UP * 4, { c = c, n = 10, r = 4 })
+			S.fx("cloud", { c = c, pos = P + UP * 1.5, r = 5, time = 1 })
+			S.hit(me, P, 5, 9 * k, { knock = 6, slow = 1.2, fx = item.fx, bag = rec })
+		end, "funghetto")
+		G.after(2.25, function()
+			S.anim(0.25, function(a)
+				st.g = 1 - a
 			end, function()
-				st.ang = math.pi / 2
-				S.fx("thud", { pos = B + d * (len / 2), r = 4 })
-				-- la torre lunga distesa, poi lo sbuffo di spore attorno ai piedi del funghetto
-				local seen = {}
-				S.sweep(me, B + d * 1.5, B + d * len, 1.6, 6 * k, { knock = 14, fx = item.fx, bag = rec }, seen)
-				S.hit(me, B, 5, 4 * k, { knock = 8, skip = seen, fx = item.fx, bag = rec })
-				S.show("ring", B + UP * 0.3, { c = c, r = 5, dur = 0.4 })
-				for i = 1, N do
-					local m = shrooms[i]
-					local q = B + d * (m.h + 2.2)
-					S.fx("poof", { c = c, pos = q, r = 2.5 })
-					S.remove(m.stem)
-					S.remove(m.cap)
+				S.fx("poof", { c = capC, pos = B + UP, r = 2 })
+				S.show("label", B + UP * 4, { tx = "PUF!", c = capC, size = 0.8 })
+				S.remove(stem)
+				S.remove(cap)
+				for i = 1, 3 do
+					S.remove(dots[i])
 				end
-				S.show("smoke", B + d * (len / 2), { c = c, n = 8, r = 3 })
-				me.torre = nil
+				me.cresce = nil
 			end)
 		end, "funghetto")
-		G.after(2.4, function()
-			me.torre = nil
+		G.after(2.8, function()
+			me.cresce = nil
 		end, "funghetto")
 		return true
 	end
 
 	return {
 		onUnit = function(u, rec)
-			rec.torreN = (rec.torreN or 0) + 1
+			rec.fungoN = (rec.fungoN or 0) + 1
 			u.special = {
 				every = 6,
 				range = 10,
-				pause = 2.2,
-				next = G.now() + 0.3 + (rec.torreN - 1) * 2.5,
+				pause = 2.6,
+				next = G.now() + 0.3 + (rec.fungoN - 1) * 2.5,
 				fn = function(me, target)
-					return tower(me, target, rec)
+					return grow(me, target, rec)
 				end,
 			}
 		end,

@@ -1,6 +1,6 @@
 -- FIUME (stella J, force): la corrente che trascina via i nemici resta. Al primo colpo e poi ogni quattro
 -- da te fino al nemico si srotola un ruscello azzurro con la schiuma che scorre (la corsia e' l'avviso),
--- e in cima compare una BARCHETTA DI CARTA gigante: "TUTTI A BORDO!". La barchetta parte a tutta sulla
+-- e in cima compare una BARCHETTA DI CARTA gigante: "SALPA LA BARCHETTA!". La barchetta parte a tutta sulla
 -- corrente e travolge chi trova; arrivata al nemico s'impenna, si rovescia su di lui e... "PLUF!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
@@ -61,7 +61,7 @@ return function(G, S)
 			st.len = math.max(0.2, L * S.ease.out(a))
 		end)
 		S.warn(P, 3.5, 1.1, c)
-		S.say(hull, "TUTTI A BORDO!", c, 0.7)
+		S.say(hull, "SALPA LA BARCHETTA!", c, 0.7)
 		S.seq({
 			-- la barchetta parte sulla corrente
 			{ 0.6, function()

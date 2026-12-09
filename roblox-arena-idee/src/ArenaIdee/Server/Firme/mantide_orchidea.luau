@@ -149,7 +149,7 @@ return function(G, S)
 					S.anim(0.3, function(a)
 						st.bob = 0.6 * math.sin(a * math.pi)
 					end)
-					S.say(body, "GRAZIE, GRAZIE!", cP, 0.6)
+					S.say(body, "CHE BELL'ABBRACCIO!", cP, 0.6)
 				end, "orchidea inchino")
 				G.after(3.4, function()
 					for _, p in ipairs({ body, petals[1], petals[2], petals[3], petals[4], arms[1], arms[2], eyes[1], eyes[2] }) do

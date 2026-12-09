@@ -2,7 +2,7 @@
 -- sempre. In piu' la posa e' cosi' bella che si accendono i RIFLETTORI: tre fari spuntano da terra attorno a
 -- te e ti illuminano, "OOOH!". Poi uno alla volta girano il fascio sul nemico, "E QUELLO CHI E'?", e i tre
 -- cerchi di luce gli si stringono addosso finche' resta abbagliato (l'avviso). Dal cielo scende il premio,
--- una grande STELLA DORATA che gli rimbalza in testa, "TOING!", e vola da te: "GRAZIE, GRAZIE!".
+-- una grande STELLA DORATA che gli rimbalza in testa, "TOING!", e vola da te: "LA STELLA SEI TU!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local GOLD = Color3.fromRGB(250, 205, 60)
@@ -122,7 +122,7 @@ return function(G, S)
 					end
 				end, function()
 					if u.alive then
-						S.say(G.pos(u) + UP * 6, "GRAZIE, GRAZIE!", cG, 0.8)
+						S.say(G.pos(u) + UP * 6, "LA STELLA SEI TU!", cG, 0.8)
 					end
 					S.fade(star, 0.4)
 				end)

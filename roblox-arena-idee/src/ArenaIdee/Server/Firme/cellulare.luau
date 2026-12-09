@@ -79,7 +79,7 @@ return function(G, S)
 					if G.flatDir(from, G.pos(t)):Dot(d) > 0.5 then
 						S.show("tint", t, { c = FLASH, dur = 1.2 })
 						if t.model then
-							S.say(t.model, "NON VEDO NIENTE!", FLASH, 1)
+							S.say(t.model, "FOTO MOSSA!", FLASH, 1)
 						end
 					end
 				end

@@ -227,7 +227,7 @@ return function(G, S)
 			{ 7.8, function()
 				clearWeb(rec)
 				if spider.Parent then
-					S.say(spider, "CIAO CIAO!", SILK, 0.7)
+					S.say(spider, "RISALGO IL FILO!", SILK, 0.7)
 					local from = spPos
 					S.anim(0.6, function(a)
 						put(from + UP * 20 * a * a)

@@ -132,7 +132,7 @@ return function(G, S)
 					end)
 					st.alarm = false
 					siren.Transparency = 1
-					S.say(Z + UP * 9, "MISSIONE COMPIUTA!", c, 0.7)
+					S.say(Z + UP * 9, "SEGRETO AL SICURO!", c, 0.7)
 				end },
 				{ 3.3, function()
 					if not P then

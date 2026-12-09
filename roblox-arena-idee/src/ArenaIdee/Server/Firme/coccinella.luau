@@ -94,7 +94,7 @@ return function(G, S)
 				st.done = true
 				st.open = 1
 				draw()
-				S.say(u.model, "CIAO CIAO!", cr, 0.8)
+				S.say(u.model, "TI LASCIO LA FORTUNA!", cr, 0.8)
 				G.heal(u, 6 * math.min(k, 1.5))
 				local parts = { body, head, wings[1], wings[2] }
 				for i = 1, 7 do

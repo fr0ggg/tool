@@ -157,7 +157,7 @@ return function(G, S)
 				return
 			end
 			S.status(o, "grab", 1.2, 1, me)
-			S.say(G.pos(o) + UP * 3, "AGGANCIATO!", Color3.fromRGB(255, 230, 150), 1)
+			S.say(G.pos(o) + UP * 3, "PESCATO CON L'ANCORA!", Color3.fromRGB(255, 230, 150), 1)
 			S.fx("grapple", { model = me.model, to = G.pos(o), c = IRON })
 			local lineAt = 0
 			S.anim(1.0, function(a, dt)

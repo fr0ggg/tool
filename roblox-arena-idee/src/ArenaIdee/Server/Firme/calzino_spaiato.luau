@@ -49,7 +49,7 @@ return function(G, S)
 				S.hitOne(me, v, 5 * k, { knock = 0, fx = item.fx, bag = rec })
 				S.status(v, "confuse", 2, 1, me)
 				S.show("tint", v, { c = PINK, dur = 2 })
-				S.show("label", v, { tx = "NON VEDO NIENTE!", c = PINK })
+				S.show("label", v, { tx = "IO NON HO UN GEMELLO!", c = PINK })
 				-- resta attaccato alla faccia
 				S.loop(function(dt, t)
 					if not (S.alive(rec) and me.alive and v.alive) or t > 2 then

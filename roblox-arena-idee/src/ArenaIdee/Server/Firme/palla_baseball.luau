@@ -1,14 +1,14 @@
 -- PALLA DA BASEBALL (stella G, lancio): attorno al nemico si accende il riquadro luminoso della zona di
 -- strike e tu fai tre lanci di fila, ognuno con il suo effetto: una curva a sinistra, una curva a destra
 -- (prima di ogni lancio la traiettoria si disegna a puntini per terra) e infine la palla dritta e
--- velocissima. "STRIKE 1!", "STRIKE 2!", "STRIKE 3... ELIMINATO!": l'ultima stordisce.
+-- velocissima. "UNO, A SINISTRA!", "DUE, A DESTRA!", "TRE... TUTTA AL CENTRO!": l'ultima stordisce.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WHITE = Color3.fromRGB(250, 250, 245)
 	local RED = Color3.fromRGB(215, 40, 40)
 	local ZONE = Color3.fromRGB(90, 200, 255)
 	local CURVE = { 7, -7, 0 }
-	local TAGS = { "STRIKE 1!", "STRIKE 2!", "STRIKE 3... ELIMINATO!" }
+	local TAGS = { "UNO, A SINISTRA!", "DUE, A DESTRA!", "TRE... TUTTA AL CENTRO!" }
 
 	return {
 		route = "custom",

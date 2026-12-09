@@ -2,7 +2,7 @@
 -- ogni quarto le perline di plastica si agganciano una all'altra al volo, "CLIC! CLIC! CLIC!", in un lungo
 -- SERPENTONE di perle fucsia, azzurre e gialle. Il serpentone striscia per terra a zig-zag fino al nemico,
 -- gli fa il girotondo attorno e si chiude ad anello come una collana (il cerchio e' l'avviso):
--- "AGGANCIATO!". La perla di testa si alza a guardarlo... e "POP-POP-POP!": le perle si sganciano una dopo
+-- "COLLANA ALLACCIATA!". La perla di testa si alza a guardarlo... e "POP-POP-POP!": le perle si sganciano una dopo
 -- l'altra e saltano via rimbalzando come palline matte, colpendolo da ogni parte.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
@@ -79,7 +79,7 @@ return function(G, S)
 				S.anim(0.3, function(a)
 					st.rr = R - 0.8 * a
 				end)
-				S.show("label", P + UP * 6, { tx = "AGGANCIATO!", c = cols[2], size = 1 })
+				S.show("label", P + UP * 6, { tx = "COLLANA ALLACCIATA!", c = cols[2], size = 1 })
 				local _, list = S.hit(u, P, R + 0.8, 3 * k, { knock = 0, slow = 1.2, fx = item.fx, bag = w })
 				for i = 1, #list do
 					S.status(list[i].u, "glue", 0.9, 1, u)

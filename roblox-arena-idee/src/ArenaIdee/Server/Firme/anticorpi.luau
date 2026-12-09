@@ -1,7 +1,7 @@
 -- ANTICORPI (stella L, summon): i globuli bianchi danno la caccia come sempre. Ogni tanto uno fischia
 -- "INTRUSO!" e lancia sopra il nemico una grossa etichetta gialla a forma di Y che lampeggia (il cerchio e'
 -- l'avviso). Allora tutta la squadra spara i suoi anticorpini, tante piccole Y che volano ad arco e si
--- agganciano tutt'intorno a lui: "AGGANCIATO!". Poi scoppiano insieme in scintille: "ZONA PULITA!".
+-- agganciano tutt'intorno a lui: "INTRUSO ETICHETTATO!". Poi scoppiano insieme in scintille: "ZONA PULITA!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WHITE = Color3.fromRGB(250, 250, 245)
@@ -101,7 +101,7 @@ return function(G, S)
 				if not S.alive(rec) then
 					return
 				end
-				S.show("label", P + UP * 6, { tx = "AGGANCIATO!", c = c, size = 1.1 })
+				S.show("label", P + UP * 6, { tx = "INTRUSO ETICHETTATO!", c = c, size = 1.1 })
 				S.hit(me, P, R, 7 * k, { knock = 0, stun = 0.8, fx = item.fx, bag = rec })
 				S.warn(P, R, 0.55, c)
 			end },

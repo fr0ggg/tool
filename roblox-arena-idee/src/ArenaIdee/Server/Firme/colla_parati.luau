@@ -1,8 +1,8 @@
 -- COLLA PER PARATI (stella Q, trap): il lago di colla bianca resta. In piu' accanto al nemico atterra il
 -- SECCHIO della colla con il suo bastone che gira da solo: "MESCOLA... MESCOLA...". Ma la pasta fa i grumi:
 -- "GRUMI!", tre palle bianche che saltano fuori e gli piovono addosso, "PLOF! PLOF! PLOF!" (il cerchio e'
--- l'avviso). Poi il secchio fa un salto, si gira a testa in giu' e gli cade in testa come un cappello:
--- "CLONK!", tutto appiccicoso. Quando si stacca resta un filo di colla lunghissimo: "SPLOCK!".
+-- l'avviso). "TROPPO DENSA!": il bastone salta fuori dal secchio e gli si attacca addosso, "TAC!", poi torna
+-- su tirandosi dietro un filo di colla lunghissimo che lo stira verso l'alto finche' si spezza: "SPLOCK!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local PAIL = Color3.fromRGB(160, 165, 175)
@@ -46,18 +46,22 @@ return function(G, S)
 				for i = 1, 3 do
 					lumps[i] = S.part({ shape = "Ball", size = Vector3.new(0.3, 0.3, 0.3), color = cW, transp = 1, life = L })
 				end
-				-- st.pos: fondo del secchio; st.flip: 0 dritto, 1 a testa in giu'; st.stir: il bastone gira
-				local st = { pos = B0 + UP * 14, flip = 0, stir = 0, spin = 0 }
+				-- st.pos: fondo del secchio; st.stir: il bastone gira; st.sp: il bastone staccato dal secchio
+				local st = { pos = B0 + UP * 14, stir = 0, spin = 0, sp = nil, tilt = 0 }
 				S.loop(function(dt, t)
 					if not pail.Parent then
 						return false
 					end
 					st.spin = st.spin + st.stir * dt
-					local cf = CFrame.lookAt(st.pos, st.pos + d) * CFrame.new(0, 1.5, 0) * CFrame.Angles(0, 0, st.flip * math.pi)
+					local cf = CFrame.lookAt(st.pos, st.pos + d) * CFrame.new(0, 1.5, 0)
 					pail.CFrame = cf * CFrame.Angles(0, 0, math.pi / 2)
 					top.CFrame = cf * CFrame.new(0, 1.35, 0) * CFrame.Angles(0, 0, math.pi / 2)
 					handle.CFrame = cf * CFrame.new(0, 1.9, 0)
-					stick.CFrame = cf * CFrame.new(math.cos(st.spin) * 0.8, 2.6, math.sin(st.spin) * 0.8) * CFrame.Angles(math.sin(st.spin) * 0.3, 0, -math.cos(st.spin) * 0.3)
+					if st.sp then
+						stick.CFrame = CFrame.new(st.sp) * CFrame.Angles(st.tilt, 0, 0)
+					else
+						stick.CFrame = cf * CFrame.new(math.cos(st.spin) * 0.8, 2.6, math.sin(st.spin) * 0.8) * CFrame.Angles(math.sin(st.spin) * 0.3, 0, -math.cos(st.spin) * 0.3)
+					end
 					return S.alive(rec)
 				end, L)
 				S.anim(0.35, function(a)
@@ -103,41 +107,53 @@ return function(G, S)
 				S.seq({
 					{ 2.0, function()
 						st.stir = 0
-						S.say(B0 + UP * 6, "HOP!", cP, 0.4)
+						S.say(B0 + UP * 6, "TROPPO DENSA!", cP, 0.5)
+						if e and e.alive then
+							P = S.ground(G.pos(e))
+						end
 						S.warn(P, 3, 0.75, c)
-						local from = st.pos
-						local to = P + UP * 6.2
+						-- il bastone si stacca dal secchio e vola sul nemico
+						local from = (pail.CFrame * CFrame.new(0, 2.6, 0)).Position
+						st.sp = from
 						S.anim(0.6, function(a)
-							st.pos = from:Lerp(to, a) + UP * (5 * 4 * a * (1 - a))
-							st.flip = S.ease.inOut(a)
-						end)
-					end },
-					{ 2.6, function()
-						S.anim(0.15, function(a)
-							st.pos = P + UP * (6.2 - 2.7 * a)
+							st.sp = from:Lerp(P + UP * 3, a) + UP * (4 * a * (1 - a) * 5)
+							st.tilt = a * math.pi * 2
 						end)
 					end },
 					{ 2.75, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.show("label", P + UP * 7, { tx = "CLONK!", c = cP, size = 1.3 })
-						S.fx("thud", { pos = P, r = 3 })
-						local n, list = S.hit(u, P, 3, 6 * k, { knock = 2, fx = item.fx, bag = rec })
+						st.tilt = 0
+						S.show("label", P + UP * 6, { tx = "TAC! ATTACCATO!", c = cW, size = 1.1 })
+						local _, list = S.hit(u, P, 3, 5 * k, { knock = 0, fx = item.fx, bag = rec })
 						for j = 1, #list do
-							S.status(list[j].u, "glue", 1.2)
+							S.status(list[j].u, "glue", 0.8)
 						end
-						S.say(P + UP * 8, "APPICCICATO!", cW, 0.6)
-					end },
-					{ 3.25, function()
+						S.warn(P, 3, 0.6, c)
 						thread.Transparency = 0
-						S.anim(0.4, function(a)
-							st.pos = P + UP * (3.5 + 6 * a)
-							local h = 6 * a + 0.3
-							thread.Size = Vector3.new(0.3, h, 0.3)
-							thread.CFrame = CFrame.new(P + UP * (3 + h / 2))
+					end },
+					{ 2.8, function()
+						-- il bastone torna su verso il secchio tirando un filo di colla lunghissimo
+						local A = P + UP * 3
+						local top = B0 + UP * 9
+						S.anim(0.6, function(a)
+							st.sp = A:Lerp(top, S.ease.inOut(a))
+							local foot = P + UP * (1.5 + 1.5 * a)
+							local mid = (st.sp + foot) / 2
+							thread.Size = Vector3.new(0.3 * (1 - a * 0.6), (st.sp - foot).Magnitude, 0.3 * (1 - a * 0.6))
+							thread.CFrame = CFrame.lookAt(mid, st.sp) * CFrame.Angles(math.pi / 2, 0, 0)
 						end)
-						S.show("label", P + UP * 9, { tx = "SPLOCK!", c = cW, size = 1 })
+						S.show("label", P + UP * 8, { tx = "STRAAACH...", c = cW, size = 0.8 })
+					end },
+					{ 3.35, function()
+						if not (S.alive(rec) and u.alive) then
+							return
+						end
+						S.show("label", P + UP * 9, { tx = "SPLOCK!", c = cW, size = 1.3 })
+						S.show("props", P + UP * 3, { mode = "ball", c = cW, n = 8, size = 0.4 })
+						S.hit(u, P, 3, 6 * k, { knock = 14, up = 14, stun = 0.5, fx = item.fx, bag = rec })
+						S.fade(thread, 0.2)
 					end },
 					{ 3.65, function()
 						for _, p in ipairs({ pail, top, handle, stick, thread }) do

@@ -1,15 +1,16 @@
--- ASCENSORE SPAZIALE (stella L, move): sali quasi in orbita e ricadi dove vuoi, come sempre. Ma dietro di te
--- resta il cavo blu che arriva fino alle stelle... e "TWANG!" si spezza lassu'. Il pezzo rimasto, col
--- contrappeso d'argento in cima, oscilla "OH OH..." e cade dritto come un albero lungo la corsia segnata per
--- terra fino al nemico: "SBAM!", il contrappeso gli finisce in testa. Poi "RIAVVOLGO!": il cavo si
--- arrotola e torna su nel cielo.
+-- ASCENSORE SPAZIALE (stella L, move): sali quasi in orbita e ricadi dove vuoi, come sempre. Ma sopra il
+-- nemico resta il cavo blu che arriva fino alle stelle, e giu' per il cavo scende la CABINA d'argento col
+-- display. "PIANO TERRA...?": il display impazzisce e la cabina fa su e giu' come uno yo-yo, "GIU'! SU!
+-- GIU'!", pestando il nemico (ogni volta il cerchio avvisa). All'ultimo giro fa "GUASTO!" e piomba giu'
+-- con tutto il peso. Poi il cavo la riporta su: "RIPARATO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local CABLE = Color3.fromRGB(70, 160, 255)
 	local SILVER = Color3.fromRGB(205, 210, 220)
-	local N = 8
+	local GREEN = Color3.fromRGB(90, 240, 120)
+	local REDL = Color3.fromRGB(255, 70, 70)
 
-	local function snap(ps, item)
+	local function yoyo(ps, item)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
@@ -18,90 +19,92 @@ return function(G, S)
 		local bag = { item = item }
 		local cC = G.fxColor(item.fx, item.colors[2] or CABLE)
 		local cS = item.colors[1] or SILVER
-		local O = S.ground(G.pos(u))
 		local e = S.enemy(u, 60)
-		local P = S.ground(e and G.pos(e) or (O + S.dir(u, ps.aim) * 18))
-		local d = G.flatDir(O, P)
+		local P = S.ground(e and G.pos(e) or (G.pos(u) + S.dir(u, ps.aim) * 18))
+		local d = G.flatDir(G.pos(u), P)
 		if d.Magnitude < 0.1 then
 			d = Vector3.new(0, 0, -1)
 		end
-		local L = math.clamp((P - O).Magnitude, 8, 55)
-		-- il cavo intero fino al cielo
-		local tall = S.part({ size = Vector3.new(0.5, 90, 0.5), cf = CFrame.new(O + UP * 45), color = cC, neon = true, life = 1.2 })
-		S.say(O + UP * 6, "SALITA EXPRESS!", cC, 0.6)
-		local segs = {}
-		local st = { th = 0, sway = 0, coil = 0, up = 0 }
-		local weight
-		local function tip(th)
-			return O + (UP * math.cos(th) + d * math.sin(th)) * L
+		local L = 3.8
+		local cable = S.part({ size = Vector3.new(0.45, 90, 0.45), cf = CFrame.new(P + UP * 47), color = cC, neon = true, transp = 1, life = L })
+		local cab = S.part({ size = Vector3.new(3.4, 3.4, 3.4), color = cS, mat = "Metal", life = L })
+		local door = S.part({ size = Vector3.new(2, 2.6, 0.1), color = Color3.fromRGB(150, 155, 165), mat = "Metal", life = L })
+		local disp = S.part({ size = Vector3.new(1.6, 0.6, 0.1), color = GREEN, neon = true, life = L })
+		local st = { y = 45, blink = false }
+		local face = S.face(P, -d)
+		S.loop(function(dt, t)
+			if not cab.Parent then
+				return false
+			end
+			local cf = CFrame.new(P + UP * (st.y + 1.7)) * (face - face.Position)
+			cab.CFrame = cf
+			door.CFrame = cf * CFrame.new(0, -0.3, -1.72)
+			disp.CFrame = cf * CFrame.new(0, 1.3, -1.74)
+			if st.blink then
+				disp.Color = (math.floor(t * 12) % 2 == 0) and REDL or GREEN
+			end
+			return true
+		end, L)
+		S.say(G.pos(u) + UP * 6, "SALITA EXPRESS!", cC, 0.6)
+		cable.Transparency = 0.2
+		S.anim(0.55, function(a)
+			st.y = 45 - 36 * S.ease.out(a)
+		end)
+		local function drop(at, r, y0, dmg, word, last)
+			S.seq({
+				{ at - 0.6, function()
+					S.warn(P, r, 0.6, last and REDL or cC)
+				end },
+				{ at - 0.12, function()
+					local from = st.y
+					S.anim(0.12, function(a)
+						st.y = from - (from - 0.05) * a * a
+					end)
+				end },
+				{ at, function()
+					if not u.alive then
+						return
+					end
+					S.show("label", P + UP * 6, { tx = word, c = last and REDL or cS, size = last and 1.4 or 1 })
+					S.fx(last and "quake" or "thud", { pos = P, r = r })
+					S.hit(u, P, r, dmg * k, { knock = last and 16 or 4, stun = last and 0.7 or 0.2, up = last and 8 or 0, fx = item.fx, bag = bag })
+					if not last then
+						S.anim(0.3, function(a)
+							st.y = y0 * S.ease.out(a)
+						end)
+						S.show("label", P + UP * (y0 + 5), { tx = "SU!", c = cC, size = 0.8 })
+					end
+				end },
+			})
 		end
 		S.seq({
-			{ 0.4, function()
-				if not u.alive then
-					return
-				end
-				S.show("label", O + UP * (L + 4), { tx = "TWANG!", c = cC, size = 1.2 })
-				S.fly(tall, tall.Position, tall.Position + UP * 60, 0.5, 0, function()
-					S.remove(tall)
-				end)
-				for i = 1, N do
-					segs[i] = S.part({ size = Vector3.new(0.5, L / N + 0.2, 0.5), color = cC, neon = true, life = 2.8 })
-				end
-				weight = S.part({ size = Vector3.new(2.6, 2.6, 2.6), color = cS, mat = "Metal", life = 2.8 })
-				S.loop(function(dt, t)
-					if not weight.Parent then
-						return false
-					end
-					local th = st.th + math.sin(t * 7) * st.sway
-					local axis = UP * math.cos(th) + d * math.sin(th)
-					local len = L * (1 - st.coil)
-					for i = 1, N do
-						local f = (i - 0.5) / N
-						local q = O + axis * (len * f) + UP * st.up
-						segs[i].Size = Vector3.new(0.5, len / N + 0.2, 0.5)
-						segs[i].CFrame = CFrame.lookAt(q, q + d) * CFrame.Angles(-th, 0, 0)
-					end
-					weight.CFrame = CFrame.new(O + axis * len + UP * st.up) * CFrame.Angles(0, t * 2, 0)
-					return true
-				end, 2.8)
-				-- la corsia dove cadra'
-				local mid = O + d * (L / 2)
-				S.part({ size = Vector3.new(2.6, 0.1, L), cf = CFrame.lookAt(mid + UP * 0.08, mid + UP * 0.08 + d), color = cC, neon = true, transp = 0.5, life = 1.05 })
-				S.warn(tip(math.pi / 2), 3.6, 1.05, cC)
-				st.sway = 0.12
-				S.say(weight, "OH OH...", cS, 0.6)
+			{ 0.6, function()
+				S.say(cab, "PIANO TERRA...?", GREEN, 0.6)
+				st.blink = true
 			end },
-			{ 1.0, function()
-				st.sway = 0
-				S.anim(0.45, function(a)
-					st.th = (math.pi / 2) * a * a
-				end)
-			end },
-			{ 1.45, function()
-				if not u.alive then
-					return
-				end
-				local T = tip(math.pi / 2)
-				S.show("label", T + UP * 6, { tx = "SBAM!", c = cS, size = 1.4 })
-				S.fx("quake", { pos = T, r = 5 })
-				S.fx("line", { c = cC, from = O + UP * 0.5, to = T + UP * 0.5, w = 1 })
-				S.sweep(u, O + UP, T - d * 2 + UP, 1.8, 3 * k, { knock = 8, up = 6, fx = item.fx, bag = bag }, {})
-				S.hit(u, T, 3.6, 8 * k, { knock = 18, up = 10, stun = 0.6, fx = item.fx, bag = bag })
-				S.show("glyphs", T + UP * 3, { tx = "*", c = cS, n = 5 })
-			end },
-			{ 2.0, function()
-				if not weight then
-					return
-				end
-				S.say(weight, "RIAVVOLGO!", cC, 0.6)
+		})
+		drop(1.25, 3.6, 7, 3, "GIU'!", false)
+		drop(1.95, 3.6, 10, 3, "GIU'!", false)
+		G.after(2.05, function()
+			if cab.Parent then
+				S.say(cab, "GUASTO!", REDL, 0.6)
+				S.shake(P, 0.5)
+			end
+		end, "ascensore guasto")
+		drop(2.75, 4.6, 0, 8, "SBADABAM!", true)
+		S.seq({
+			{ 3.0, function()
+				st.blink = false
+				disp.Color = GREEN
+				S.say(cab, "RIPARATO!", GREEN, 0.5)
+				S.show("smoke", P + UP, { c = Color3.fromRGB(220, 220, 230), n = 6, r = 3 })
 				S.anim(0.7, function(a)
-					st.coil = a * 0.9
-					st.up = a * a * 40
+					st.y = 50 * a * a
 				end, function()
-					for i = 1, N do
-						S.remove(segs[i])
-					end
-					S.remove(weight)
+					S.remove(cab)
+					S.remove(door)
+					S.remove(disp)
+					S.fade(cable, 0.2)
 				end)
 			end },
 		})
@@ -114,7 +117,7 @@ return function(G, S)
 				return
 			end
 			G.after(0.1, function()
-				snap(ps, item)
+				yoyo(ps, item)
 			end, "ascensore spaziale")
 		end,
 	}

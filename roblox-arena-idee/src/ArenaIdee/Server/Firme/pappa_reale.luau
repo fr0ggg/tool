@@ -1,6 +1,6 @@
 -- PAPPA REALE (stella N, buff): il cibo delle regine ti rende fortissimo e ti cura come sempre, e ti spunta
 -- una coroncina in testa. In piu' accanto a te il barattolo si apre e un cucchiaione fa la catapulta:
--- "UNA CUCCHIAIATA PER TE!". La goccia dorata vola sul nemico (il cerchio e' l'avviso), "SPLOT!", e
+-- "PAPPA DA RE!". La goccia dorata vola sul nemico (il cerchio e' l'avviso), "SPLOT!", e
 -- diventa una GELATINA REALE tremolante con la corona in cima che lo tiene dentro, appiccicato. La gelatina
 -- trema sempre di piu' ("BLOB... BLOB...", secondo cerchio) e poi "BOING!": lo sputa in aria.
 return function(G, S)
@@ -60,7 +60,7 @@ return function(G, S)
 			top.CFrame = CFrame.new(P + UP * (0.5 + 6.5 * h * st.grow)) * CFrame.Angles(0, 0, math.pi / 2)
 			return true
 		end, L)
-		S.say(jar, "UNA CUCCHIAIATA PER TE!", cG, 0.9)
+		S.say(jar, "PAPPA DA RE!", cG, 0.9)
 		S.anim(0.5, function(a)
 			st.tilt = 0.9 * a
 		end)

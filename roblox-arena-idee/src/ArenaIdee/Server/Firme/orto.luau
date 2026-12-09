@@ -85,7 +85,7 @@ return function(G, S)
 			S.fx("uproot", { pos = P, r = 4 })
 			local first = rec.units and rec.units[1]
 			if first and first.alive and first.model then
-				S.say(first.model, "BUON APPETITO!", LEAF, 0.8)
+				S.say(first.model, "VERDURA FRESCA!", LEAF, 0.8)
 			end
 			S.hit(u, P, 4.4, 9 * k, { knock = 10, up = 22, fx = item.fx, bag = rec })
 			S.anim(0.5, function(a)

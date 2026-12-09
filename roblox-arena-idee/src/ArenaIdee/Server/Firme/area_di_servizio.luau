@@ -1,7 +1,7 @@
 -- AREA DI SERVIZIO (stella R, buff): caffe' e panino al volo, riparti con la vita e il pieno, come sempre. In
 -- piu' da te fino al nemico spunta da terra un BANCONE del bar lunghissimo: "UN CAFFE' AL VOLO!". La tazzina
 -- scivola sul piano girando sul piattino, salta giu' dall'ultimo pezzo e lo centra, "TOC!". Poi "E IL
--- PANINO!": arriva un panino enorme che scivola, vola e gli piomba addosso, "SBAM! BUON VIAGGIO!".
+-- PANINO!": arriva un panino enorme che scivola, vola e gli piomba addosso, "SBAM! PANINO SERVITO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local MARBLE = Color3.fromRGB(240, 238, 232)
@@ -114,7 +114,7 @@ return function(G, S)
 				if not u.alive then
 					return
 				end
-				S.show("label", P + UP * 7, { tx = "SBAM! BUON VIAGGIO!", c = BREAD, size = 1.2 })
+				S.show("label", P + UP * 7, { tx = "SBAM! PANINO SERVITO!", c = BREAD, size = 1.2 })
 				S.shake(P, 0.4)
 				S.hit(u, P, 4, 10 * k, { knock = 36, up = 8, fx = item.fx, bag = bag })
 			end },

@@ -1,4 +1,4 @@
--- TASTO ESC (stella O, move): esci da qualsiasi guaio con un balzo istantaneo, come sempre ("CIAO CIAO!").
+-- TASTO ESC (stella O, move): esci da qualsiasi guaio con un balzo istantaneo, come sempre ("ME NE ESCO!").
 -- Ma chi resta li' non e' cosi' fortunato: sotto i piedi del nemico spunta dal pavimento un TASTO ESC
 -- gigante, rosso, con la scritta "PREMI ESC PER USCIRE" (il cerchio e' l'avviso). Il suo peso lo preme,
 -- "CLIC...", poi la molla sotto il tasto scatta: "USCITA!" e il nemico viene sparato fuori dal gioco...
@@ -19,7 +19,7 @@ return function(G, S)
 			local cK = item.colors[2] or Color3.fromRGB(230, 50, 50)
 			local cL = item.colors[1] or Color3.fromRGB(235, 235, 240)
 			local c = G.fxColor(item.fx, cK)
-			S.say(u.model or G.pos(u), "CIAO CIAO!", cL, 0.6)
+			S.say(u.model or G.pos(u), "ME NE ESCO!", cL, 0.6)
 			local L = 3.2
 			local cap = S.part({ size = Vector3.new(5, 1, 5), color = cK, life = L })
 			local top = S.part({ size = Vector3.new(4, 0.2, 4), color = cL, life = L })

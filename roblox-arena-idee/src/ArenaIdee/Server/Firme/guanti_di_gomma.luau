@@ -1,6 +1,6 @@
 -- GUANTI DI GOMMA (stella N, bomb): ci soffi dentro, "FFFFH!", e il guanto giallo si gonfia come un
 -- palloncino con le cinque dita dritte. Lo lanci: rimbalza verso il nemico cigolando "SQUIIK! SQUIIK!"
--- (i cerchi avvisano dove ricade), gli si piazza davanti e lo saluta muovendo le dita, "CIAO CIAO!",
+-- (i cerchi avvisano dove ricade), gli si piazza davanti e lo saluta muovendo le dita, "SALUTI DA CINQUE DITA!",
 -- mentre si gonfia ancora e trema. Poi "BANG!": scoppia con un botto assordante e le cinque dita
 -- volano via in cielo come palloncini.
 return function(G, S)
@@ -111,7 +111,7 @@ return function(G, S)
 							return
 						end
 						st.wave = 1
-						S.say(palm, "CIAO CIAO!", cY, 0.7)
+						S.say(palm, "SALUTI DA CINQUE DITA!", cY, 0.7)
 						S.warn(P, 7 * sz, 0.85, c)
 						S.show("count", palm, { n = 2, tx = "BANG!", c = cC })
 						S.anim(0.8, function(a)

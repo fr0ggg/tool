@@ -1,5 +1,5 @@
 -- CARRUCOLA (stella I, sparo): il gancio che tira resta. Al primo colpo e poi ogni quarto, sopra il nemico
--- si pianta un treppiede di legno con la carrucola in cima (cerchio d'avviso): il gancio cala, "AGGANCIATO!",
+-- si pianta un treppiede di legno con la carrucola in cima (cerchio d'avviso): il gancio cala, "GANCIO IN PRESA!",
 -- e "OH-ISSA!" lo tira su mentre dall'altra parte scende il sacco di contrappeso. Poi "CRIC... CRAC!":
 -- la ruota della carrucola si stacca e rimbalza tre volte in testa al nemico, l'ultima con un "DOOONG!".
 return function(G, S)
@@ -67,7 +67,7 @@ return function(G, S)
 		S.seq({
 			{ 0.7, function()
 				st.hook = 1.2
-				S.show("label", P + UP * 6, { tx = "AGGANCIATO!", c = c, size = 1 })
+				S.show("label", P + UP * 6, { tx = "GANCIO IN PRESA!", c = c, size = 1 })
 				local _, list = S.hit(u, P, 3, 3 * k, { knock = 0, fx = item.fx, bag = w })
 				for i = 1, #(list or {}) do
 					hooked[#hooked + 1] = list[i].u

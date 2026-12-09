@@ -3,7 +3,7 @@
 -- Scivola a bocca aperta sul nemico e lo raccoglie, "SCOOP!" (il cerchio e' l'avviso), poi vola su il tappo
 -- verde coi buchini, "TAC! SI RESPIRA BENE!". Il barattolo si mette in piedi e accanto spunta un fiore: e' ora
 -- di liberarlo con gentilezza. "POP!": il tappo salta, il barattolo si piega verso il prato e lo fa
--- scivolare fuori lontano: "LIBERO! CIAO CIAO!".
+-- scivolare fuori lontano: "LIBERO! SALUTA I GRILLI!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local GLASS = Color3.fromRGB(200, 230, 240)
@@ -122,7 +122,7 @@ return function(G, S)
 					return
 				end
 				S.show("label", P + UP * 6, { tx = "POP!", c = cL, size = 1 })
-				S.show("label", F + UP * 6, { tx = "LIBERO! CIAO CIAO!", c = PETAL, size = 1 })
+				S.show("label", F + UP * 6, { tx = "LIBERO! SALUTA I GRILLI!", c = PETAL, size = 1 })
 				S.show("confetti", F + UP * 3, { c = PETAL, n = 8 })
 				S.hit(u, P - d * 2, 4.5, 7 * k, { knock = 22, up = 14, fx = item.fx, bag = rec })
 			end },

@@ -1,7 +1,7 @@
 -- CALCOLATRICE (stella L, buff): i tuoi colpi fanno di piu' come sempre. In piu' sopra il nemico compare
 -- una calcolatrice gigante che "calcola il punto debole": i tasti si schiacciano da soli, "0... 7... 7...
 -- 3... 4", poi "=": la calcolatrice fa una giravolta e si mette a testa in giu', cosi' sul display si legge
--- "hELLO!" (il vecchio scherzo). E per salutare gli cade addosso col display: "CIAO CIAO!", numeri ovunque.
+-- "hELLO!" (il vecchio scherzo). E per salutare gli cade addosso col display: "RISULTATO: BERNOCCOLO!", numeri ovunque.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local BODY = Color3.fromRGB(60, 62, 70)
@@ -91,7 +91,7 @@ return function(G, S)
 			if not u.alive then
 				return
 			end
-			S.show("label", P + UP * 7, { tx = "CIAO CIAO!", c = c, size = 1.3 })
+			S.show("label", P + UP * 7, { tx = "RISULTATO: BERNOCCOLO!", c = c, size = 1.3 })
 			S.show("glyphs", P + UP * 3, { tx = "1+2=3", c = cS, n = 8 })
 			S.fx("thud", { pos = P, r = 4.5 })
 			S.shake(P, 0.4)

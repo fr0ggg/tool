@@ -2,7 +2,7 @@
 -- tanto pero' fa "CRIIIC...": si stacca dalla schiena le due GRANDI PLACCHE di cristallo, che hanno gli
 -- occhi e un'aria preoccupata ("OH NO!"). Le placche volano ai due lati del nemico, tremano e tra loro si
 -- accende un filo di luce (il cerchio e' l'avviso)... poi si richiudono di scatto come due piatti della
--- banda: "DIIIN!", il nemico resta stordito con la testa che suona e le placche tornano a casa: "COME NUOVO!".
+-- banda: "DIIIN!", il nemico resta stordito con la testa che suona e le placche tornano a casa: "PLACCHE A POSTO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local CYAN = Color3.fromRGB(110, 230, 255)
@@ -126,7 +126,7 @@ return function(G, S)
 				end)
 			end
 			if me.alive and me.model then
-				S.say(me.model, "COME NUOVO!", c, 0.8)
+				S.say(me.model, "PLACCHE A POSTO!", c, 0.8)
 			end
 		end, "cristallo ritorno")
 		return true

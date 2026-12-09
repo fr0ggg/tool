@@ -1,7 +1,7 @@
 -- DOLCETTO O SCHERZETTO (stella S, aura): corri piu' veloce e chi ti sta attorno si confonde, come sempre.
 -- In piu' accanto a te saltano fuori tre SACCHETTI DI CARTA con due occhietti, come fantasmini, e saltellano
 -- in fila fino al nemico: "BU! BU! BU!". Ognuno fa un giochetto diverso: il primo torna da te con una
--- caramella, "DOLCETTO PER TE!"; il secondo si gonfia come un palloncino e scoppia, "PAM!"; il terzo apre la
+-- caramella, "UNA CARAMELLA, CAPO!"; il secondo si gonfia come un palloncino e scoppia, "PAM!"; il terzo apre la
 -- bocca e soffia fuori un turbine di cartine di caramelle che lo fa volare via: "FIUUUU!" (prima di ogni
 -- scherzetto il cerchio avvisa). Poi si accartoccia soddisfatto: "SCHERZETTO RIUSCITO!".
 return function(G, S)
@@ -99,7 +99,7 @@ return function(G, S)
 				end
 				local b = bags[1]
 				b.look = -d
-				S.say(b.body, "DOLCETTO PER TE!", CANDY, 0.7)
+				S.say(b.body, "UNA CARAMELLA, CAPO!", CANDY, 0.7)
 				local p0 = b.pos
 				S.anim(0.45, function(a)
 					b.pos = p0:Lerp(S.ground(G.pos(u)) + d * 2, a)

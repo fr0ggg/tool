@@ -1,23 +1,15 @@
--- PENTOLA (stella E, arma): i BONG normali restano. Al primo colpo e poi ogni sesto, una pentola gigante
--- compare capovolta sopra il nemico (cerchio d'avviso) e gli suona tre volte in testa: "BONG! BONG! BONG!".
--- Ogni colpo rimbomba in anelli che si allargano e scuotono anche chi sta accanto. Al terzo BONG la pentola
--- gli resta calcata in testa: non vede piu' niente ("BUIO!") e cammina a casaccio finche' non se la toglie.
+-- PENTOLA (stella E, arma): i BONG normali restano. Al primo colpo e poi ogni sesto, attorno al nemico
+-- spunta una BATTERIA DI CUCINA: tre pentoloni a semicerchio e due mestoli giganti per bacchette. Parte
+-- l'assolo (il cerchio e' l'avviso, e la pentola che sta per suonare si illumina): "TUM!", "TUM!",
+-- "BA-DUM!", ogni colpo rimbomba fino a lui. Gran finale: un coperchio sale sul suo piedistallo come un
+-- piatto della batteria, i due mestoli lo centrano insieme e "TSSSH!": l'onda lo stordisce.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local STEEL = Color3.fromRGB(175, 180, 190)
-	local WAVE = Color3.fromRGB(255, 220, 120)
+	local DARK = Color3.fromRGB(45, 45, 55)
+	local GOLD = Color3.fromRGB(240, 200, 80)
 
-	local function ring(at, r)
-		local p = S.part({ shape = "Cylinder", size = Vector3.new(0.15, 1, 1), cf = CFrame.new(at + UP * 0.3) * CFrame.Angles(0, 0, math.pi / 2), color = WAVE, neon = true, transp = 0.4, life = 0.6 })
-		S.anim(0.5, function(a)
-			if p.Parent then
-				p.Size = Vector3.new(0.15, 1 + r * 2 * a, 1 + r * 2 * a)
-				p.Transparency = 0.4 + 0.6 * a
-			end
-		end)
-	end
-
-	local function triple(ps, item, w)
+	local function solo(ps, item, w)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return false
@@ -27,67 +19,138 @@ return function(G, S)
 			return false
 		end
 		local k = S.mul(item)
-		local c = G.fxColor(item.fx, WAVE)
-		item.ready = math.max(item.ready or 0, G.now() + 2.2)
-		local at = S.ground(G.pos(foe))
-		local H = 2.6 * math.clamp(item.size or 1, 0.8, 1.6)
-		local pot = S.model(item, { height = H })
-		S.remove(pot, 5)
-		local top = at + UP * 9
-		local function hang(y, tilt)
-			if pot.Parent then
-				S.place(pot, CFrame.new(at + UP * y) * CFrame.Angles(math.pi + tilt, 0, 0))
+		local cS = item.colors[1] or STEEL
+		local c = G.fxColor(item.fx, GOLD)
+		item.ready = math.max(item.ready or 0, G.now() + 3)
+		local P = S.ground(G.pos(foe))
+		local d = G.flatDir(G.pos(u), P)
+		if d.Magnitude < 0.1 then
+			d = S.dir(u, ps.aim)
+		end
+		local side = Vector3.new(-d.Z, 0, d.X)
+		local L = 3.4
+		local pots = {}
+		for i = 1, 3 do
+			local a = (i - 2) * 1.1
+			local at = P + (d * math.cos(a) + side * math.sin(a)) * 4.6
+			local shell = S.part({ shape = "Cylinder", size = Vector3.new(2.4, 3.4, 3.4), color = cS, mat = "Metal", life = L,
+				cf = CFrame.new(at - UP * 1.2) * CFrame.Angles(0, 0, math.pi / 2) })
+			local skin = S.part({ shape = "Cylinder", size = Vector3.new(0.15, 3, 3), color = DARK, life = L,
+				cf = CFrame.new(at + UP * 0.05) * CFrame.Angles(0, 0, math.pi / 2) })
+			pots[i] = { at = at, shell = shell, skin = skin }
+			S.anim(0.3, function(f)
+				if shell.Parent then
+					shell.CFrame = CFrame.new(at + UP * (-1.2 + 2.4 * S.ease.back(f))) * CFrame.Angles(0, 0, math.pi / 2)
+					skin.CFrame = CFrame.new(at + UP * (0.05 + 2.4 * S.ease.back(f))) * CFrame.Angles(0, 0, math.pi / 2)
+				end
+			end)
+		end
+		-- i due mestoli: manico + conca
+		local ladles = {}
+		for i = 1, 2 do
+			ladles[i] = {
+				stick = S.part({ size = Vector3.new(0.3, 0.3, 4), color = item.colors[2] or DARK, life = L }),
+				bowl = S.part({ shape = "Ball", size = Vector3.new(1.2, 1.2, 1.2), color = cS, mat = "Metal", life = L }),
+				sg = (i == 1) and 1 or -1,
+			}
+		end
+		local function putLadle(l, p)
+			if l.bowl.Parent then
+				local top = p + UP * 2.6 - d * 2 + side * l.sg * 1.2
+				l.bowl.CFrame = CFrame.new(p)
+				l.stick.CFrame = CFrame.lookAt((p + top) / 2, top)
 			end
 		end
-		hang(9, 0)
-		S.say(top + UP * 2, "DONG?", STEEL, 0.6)
-		S.warn(at, 3.5, 0.65, c)
-		S.show("ring", at, { c = WAVE, r = 7, dur = 0.6 })
-		for i = 1, 3 do
-			local t0 = 0.65 + (i - 1) * 0.45
+		putLadle(ladles[1], pots[1].at + UP * 5)
+		putLadle(ladles[2], pots[3].at + UP * 5)
+		local function strike(l, at, fn)
+			S.anim(0.15, function(f)
+				putLadle(l, at + UP * (5 - 2.4 * f * f))
+			end, function()
+				fn()
+				S.anim(0.2, function(f)
+					putLadle(l, at + UP * (2.6 + 2.4 * f))
+				end)
+			end)
+		end
+		S.say(P + UP * 7, "UN, DUE...", cS, 0.7)
+		S.warn(P, 3.6, 1.9, c)
+		local beats = { { 1, 1, "TUM!", 0.85 }, { 2, 2, "TUM!", 1.25 }, { 2, 3, "BA-DUM!", 1.65 } }
+		for b = 1, 3 do
+			local beat = beats[b]
+			local pot = pots[beat[2]]
 			S.seq({
-				{ t0 - 0.2, function()
-					S.anim(0.2, function(a)
-						hang(9 - 3.5 * a * a, 0)
-					end)
+				{ beat[4] - 0.5, function()
+					if pot.skin.Parent then
+						pot.skin.Color = c
+					end
 				end },
-				{ t0, function()
-					if not (u.alive and pot.Parent) then
+				{ beat[4] - 0.15, function()
+					if not (u.alive and pot.skin.Parent) then
 						return
 					end
-					S.show("label", at + UP * (6 + i), { tx = "BONG!", c = WAVE, size = 0.7 + i * 0.15 })
-					ring(at, 7)
-					S.shake(at, 0.6)
-					S.hit(u, at, 7, 1.5 * k, { knock = 6, stun = 0.3, fx = item.fx, bag = w })
-					local _, core = S.hit(u, at, 3.5, 4 * k, { knock = 2, fx = item.fx, bag = w })
-					if i < 3 then
-						S.anim(0.25, function(a)
-							hang(5.5 + 3.5 * a, 0.2 * (1 - a))
-						end)
-					else
-						-- la pentola resta in testa al primo colpito
-						local o = core[1] and core[1].u
-						if o and o.alive then
-							S.status(o, "blind", 2.5, 1, u)
-							S.status(o, "confuse", 1.8, 1, u)
-							S.show("label", o, { tx = "BUIO!", c = Color3.fromRGB(60, 60, 70) })
-							S.loop(function(dt, t)
-								if t > 2.5 or not (o.alive and pot.Parent) then
-									if pot.Parent then
-										S.fade(pot, 0.4)
-									end
-									return false
-								end
-								S.place(pot, CFrame.new(G.pos(o) + UP * 2.2) * CFrame.Angles(math.pi + math.sin(t * 9) * 0.15, t * 2, 0))
-								return true
-							end, 3)
-						else
-							S.fade(pot, 0.5)
-						end
-					end
+					strike(ladles[beat[1]], pot.at, function()
+						pot.skin.Color = DARK
+						S.show("label", pot.at + UP * 5, { tx = beat[3], c = c, size = 0.8 + b * 0.15 })
+						S.show("ring", pot.at + UP * 2.5, { c = c, r = 6 })
+						S.hit(u, P, 3.6, 3 * k, { knock = 4, fx = item.fx, bag = w })
+					end)
 				end },
 			})
 		end
+		-- il coperchio-piatto sul piedistallo
+		local C = P + d * 2.2
+		local stand = S.part({ size = Vector3.new(0.3, 1, 0.3), color = DARK, mat = "Metal", life = L })
+		local lid = S.part({ shape = "Cylinder", size = Vector3.new(0.25, 4.2, 4.2), color = GOLD, mat = "Metal", life = L })
+		local st = { h = 0, wob = 0 }
+		S.loop(function(dt, t)
+			if not lid.Parent then
+				return false
+			end
+			local h = 0.2 + 5.3 * st.h
+			stand.Size = Vector3.new(0.3, math.max(0.2, h), 0.3)
+			stand.CFrame = CFrame.new(C + UP * (h / 2))
+			lid.CFrame = CFrame.new(C + UP * (h + 0.2)) * CFrame.Angles(0, t * 2, math.pi / 2 + 0.25 + math.sin(t * 30) * 0.12 * st.wob)
+			return true
+		end, L)
+		S.seq({
+			{ 1.9, function()
+				S.anim(0.4, function(f)
+					st.h = S.ease.out(f)
+				end)
+				S.warn(P, 6, 0.75, c)
+				putLadle(ladles[1], C + side * 1.8 + UP * 9)
+				putLadle(ladles[2], C - side * 1.8 + UP * 9)
+			end },
+			{ 2.45, function()
+				S.anim(0.2, function(f)
+					putLadle(ladles[1], C + side * (1.8 - 0.6 * f) + UP * (9 - 3.2 * f))
+					putLadle(ladles[2], C - side * (1.8 - 0.6 * f) + UP * (9 - 3.2 * f))
+				end)
+			end },
+			{ 2.65, function()
+				if not u.alive then
+					return
+				end
+				st.wob = 1
+				S.show("label", P + UP * 8, { tx = "TSSSH!", c = GOLD, size = 1.5 })
+				S.show("ring", P + UP, { c = GOLD, r = 7, n = 3 })
+				S.shake(P, 0.8)
+				S.hit(u, P, 6, 7 * k, { knock = 14, stun = 1, fx = item.fx, bag = w })
+			end },
+			{ 3.0, function()
+				S.fade(lid, 0.35)
+				S.fade(stand, 0.35)
+				for i = 1, 3 do
+					S.fade(pots[i].shell, 0.35)
+					S.fade(pots[i].skin, 0.35)
+				end
+				for i = 1, 2 do
+					S.fade(ladles[i].stick, 0.35)
+					S.fade(ladles[i].bowl, 0.35)
+				end
+			end },
+		})
 		return true
 	end
 
@@ -97,7 +160,7 @@ return function(G, S)
 			if not w or (w.n or 1) % 6 ~= 1 then
 				return false
 			end
-			return triple(ps, item, w)
+			return solo(ps, item, w)
 		end,
 	}
 end

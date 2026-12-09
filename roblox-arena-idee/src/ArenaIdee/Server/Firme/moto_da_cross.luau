@@ -83,7 +83,7 @@ return function(G, S)
 					return
 				end
 				me.facing = d
-				S.say(model, "CIAO CIAO!", cO, 0.6)
+				S.say(model, "CI VEDIAMO AL TRAGUARDO!", cO, 0.6)
 				S.fx("dash", { c = c, model = model })
 			end },
 			{ 2.4, function()

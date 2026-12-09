@@ -2,7 +2,7 @@
 -- sopra il nemico cala la MESCOLATRICE DELLA VERNICE con un barattolo stretto tra le ganasce: "COLORE SU
 -- MISURA!". Si accende e trema come una matta, "BRRRRRR!", sempre piu' forte (il cerchio e' l'avviso),
 -- finche' il coperchio salta via, "TAPP!", e una fontana di vernice gli piove addosso: tutto colorato, lento
--- e appiccicoso. Per finire il barattolo vuoto si stacca e gli rimbalza in testa: "COME NUOVO!".
+-- e appiccicoso. Per finire il barattolo vuoto si stacca e gli rimbalza in testa: "TINTA UNITA!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local STEEL = Color3.fromRGB(150, 155, 165)
@@ -126,7 +126,7 @@ return function(G, S)
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.show("label", P + UP * 6.5, { tx = "COME NUOVO!", c = paint, size = 1.2 })
+						S.show("label", P + UP * 6.5, { tx = "TINTA UNITA!", c = paint, size = 1.2 })
 						S.hit(u, P, 4, 6 * k, { knock = 18, up = 7, fx = item.fx, bag = rec })
 						S.fly(can, P + UP * 2, S.ground(P + d * 6) + UP, 0.5, 4)
 						S.fade(can, 0.6)

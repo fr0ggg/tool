@@ -79,7 +79,7 @@ return function(G, S)
 					return
 				end
 				mode = "away"
-				S.say(ray, "CIAO CIAO!", FOAM, 0.8)
+				S.say(ray, "TORNO AL MARE!", FOAM, 0.8)
 				S.fade(ray, 0.9)
 			end },
 		})

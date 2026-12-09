@@ -1,14 +1,15 @@
 -- DIVANO DI PALLET (stella S, build): la rampa fai-da-te di bancali resta. In piu' dietro al nemico arriva
 -- rotolando sulle sue ruotine un DIVANO DI BANCALI coi cuscini azzurri: "SI ACCOMODI!" (il cerchio avvisa).
--- Gli prende le ginocchia da dietro e lui si ritrova seduto: "AH, CHE COMODO...". Poi la leva di lato si
--- tira da sola: "RECLINABILE!", lo schienale scatta all'indietro, il cuscino fa da trampolino e il nemico
--- vola via a gambe all'aria. Il divano se ne va rotolando: "FATTO IN CASA!".
+-- Gli prende le ginocchia da dietro e lui si ritrova seduto. Ma i bancali vanno spostati: arriva il
+-- TRANSPALLET giallo, infila le forche sotto il divano e pompa, "PUMP! PUMP!", lo alza... poi parte di
+-- scatto, "VIA!", e inchioda: "FRENATA!". Il divano si impenna in avanti e il nemico vola giu' dal sedile.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WOOD = Color3.fromRGB(215, 175, 120)
 	local DARK = Color3.fromRGB(120, 85, 50)
 	local CUSHION = Color3.fromRGB(120, 180, 225)
 	local BLACK = Color3.fromRGB(35, 35, 40)
+	local YELLOW = Color3.fromRGB(245, 200, 40)
 
 	return {
 		route = "custom",
@@ -35,44 +36,53 @@ return function(G, S)
 				if d.Magnitude < 0.1 then
 					d = Vector3.new(0, 0, -1)
 				end
+				local side = Vector3.new(-d.Z, 0, d.X)
 				local START = P + d * 10
 				local STOP = P + d * 1.2
 				local L = 3.6
-				local layer1 = S.part({ size = Vector3.new(6, 0.35, 3.2), color = cW, mat = "WoodPlanks", life = L })
-				local core1 = S.part({ size = Vector3.new(5.6, 0.4, 2.8), color = DARK, mat = "Wood", life = L })
-				local layer2 = S.part({ size = Vector3.new(6, 0.35, 3.2), color = cW, mat = "WoodPlanks", life = L })
-				local core2 = S.part({ size = Vector3.new(5.6, 0.4, 2.8), color = DARK, mat = "Wood", life = L })
-				local back = S.part({ size = Vector3.new(6, 3, 0.45), color = cW, mat = "WoodPlanks", life = L })
-				local seatC = S.part({ size = Vector3.new(5.6, 0.7, 2.7), color = cC, mat = "Fabric", life = L })
-				local backC = S.part({ size = Vector3.new(5.4, 2.3, 0.6), color = cC, mat = "Fabric", life = L })
-				local lever = S.part({ size = Vector3.new(0.25, 1.6, 0.25), color = BLACK, mat = "Metal", life = L })
-				local knob = S.part({ shape = "Ball", size = Vector3.new(0.6, 0.6, 0.6), color = Color3.fromRGB(220, 50, 40), life = L })
-				local wheels = {}
-				local WP = { Vector3.new(-2.6, 0.3, -1.2), Vector3.new(2.6, 0.3, -1.2), Vector3.new(-2.6, 0.3, 1.2), Vector3.new(2.6, 0.3, 1.2) }
-				for i = 1, 4 do
-					wheels[i] = S.part({ shape = "Cylinder", size = Vector3.new(0.4, 0.6, 0.6), color = BLACK, life = L })
+				local function mk(spec)
+					spec.life = L
+					return S.part(spec)
 				end
-				-- pos = dove sta il divano, roll = giro delle ruote, recl = schienale reclinato, lev = leva, pop = cuscino
-				local st = { pos = START, roll = 0, recl = 0, lev = 0, pop = 0 }
+				local sofa = {
+					{ mk({ size = Vector3.new(6, 0.35, 3.2), color = cW, mat = "WoodPlanks" }), CFrame.new(0, 0.8, 0) },
+					{ mk({ size = Vector3.new(5.6, 0.4, 2.8), color = DARK, mat = "Wood" }), CFrame.new(0, 1.15, 0) },
+					{ mk({ size = Vector3.new(6, 0.35, 3.2), color = cW, mat = "WoodPlanks" }), CFrame.new(0, 1.5, 0) },
+					{ mk({ size = Vector3.new(6, 3, 0.45), color = cW, mat = "WoodPlanks" }), CFrame.new(0, 3.2, 1.4) },
+					{ mk({ size = Vector3.new(5.6, 0.7, 2.7), color = cC, mat = "Fabric" }), CFrame.new(0, 2, -0.1) },
+					{ mk({ size = Vector3.new(5.4, 2.3, 0.6), color = cC, mat = "Fabric" }), CFrame.new(0, 3.1, 0.9) },
+				}
+				local WP = { Vector3.new(-2.6, 0.3, -1.2), Vector3.new(2.6, 0.3, -1.2), Vector3.new(-2.6, 0.3, 1.2), Vector3.new(2.6, 0.3, 1.2) }
+				local wheels = {}
+				for i = 1, 4 do
+					wheels[i] = mk({ shape = "Cylinder", size = Vector3.new(0.4, 0.6, 0.6), color = BLACK })
+				end
+				-- il transpallet: due forche, il timone e la manopola
+				local forkL = mk({ size = Vector3.new(0.6, 0.3, 4), color = YELLOW, mat = "Metal" })
+				local forkR = mk({ size = Vector3.new(0.6, 0.3, 4), color = YELLOW, mat = "Metal" })
+				local bodyJ = mk({ size = Vector3.new(2.2, 1, 0.8), color = YELLOW, mat = "Metal" })
+				local bar = mk({ size = Vector3.new(0.25, 3, 0.25), color = BLACK, mat = "Metal" })
+				local grip = mk({ size = Vector3.new(1.2, 0.3, 0.3), color = Color3.fromRGB(220, 50, 40) })
+				-- pos/roll = divano; lift = alzato; tip = impennata in avanti; jp = transpallet; pump = timone
+				local st = { pos = START, roll = 0, lift = 0, tip = 0, jp = P - side * 12 + d * 1.2, pump = 0 }
 				S.loop(function(dt)
-					if not layer1.Parent then
+					if not bodyJ.Parent then
 						return false
 					end
-					local F = CFrame.lookAt(st.pos, st.pos - d)
-					layer1.CFrame = F * CFrame.new(0, 0.8, 0)
-					core1.CFrame = F * CFrame.new(0, 1.15, 0)
-					layer2.CFrame = F * CFrame.new(0, 1.5, 0)
-					core2.CFrame = F * CFrame.new(0, 1.85, 0)
-					local hinge = F * CFrame.new(0, 2.05, 1.4) * CFrame.Angles(st.recl * 1.3, 0, 0)
-					back.CFrame = hinge * CFrame.new(0, 1.5, 0)
-					backC.CFrame = hinge * CFrame.new(0, 1.4, -0.55)
-					seatC.CFrame = F * CFrame.new(0, 2.4 + st.pop * 1.6, -0.1) * CFrame.Angles(-st.pop * 0.5, 0, 0)
-					local lv = F * CFrame.new(3.2, 1.6, 0) * CFrame.Angles(st.lev * 1.1, 0, 0)
-					lever.CFrame = lv * CFrame.new(0, 0.8, 0)
-					knob.CFrame = lv * CFrame.new(0, 1.65, 0)
+					local F = CFrame.lookAt(st.pos, st.pos - d) * CFrame.new(0, st.lift, -1.6) * CFrame.Angles(-st.tip, 0, 0) * CFrame.new(0, 0, 1.6)
+					for i = 1, #sofa do
+						sofa[i][1].CFrame = F * sofa[i][2]
+					end
 					for i = 1, 4 do
 						wheels[i].CFrame = F * CFrame.new(WP[i]) * CFrame.Angles(st.roll, 0, 0)
 					end
+					local J = CFrame.lookAt(st.jp, st.jp + side)
+					forkL.CFrame = J * CFrame.new(-0.9, 0.35 + st.lift, -2)
+					forkR.CFrame = J * CFrame.new(0.9, 0.35 + st.lift, -2)
+					bodyJ.CFrame = J * CFrame.new(0, 0.6, 0.4)
+					local hb = J * CFrame.new(0, 1, 0.6) * CFrame.Angles(0.35 + st.pump * 0.6, 0, 0)
+					bar.CFrame = hb * CFrame.new(0, 1.5, 0)
+					grip.CFrame = hb * CFrame.new(0, 3, 0)
 					return S.alive(rec)
 				end, L)
 				S.say(START + UP * 6, "SI ACCOMODI!", cC, 0.8)
@@ -85,48 +95,69 @@ return function(G, S)
 						return
 					end
 					S.show("label", P + UP * 5, { tx = "SEDUTO!", c = cW, size = 1 })
-					S.hit(u, P, 3.5, 4 * k, { knock = 2, stun = 1.1, fx = item.fx, bag = rec })
-					S.say(P + UP * 6, "AH, CHE COMODO...", cC, 0.7)
+					S.hit(u, P, 3.5, 3 * k, { knock = 2, stun = 1.6, fx = item.fx, bag = rec })
+					S.say(P + UP * 6, "AH, CHE COMODO...", cC, 0.6)
 				end)
 				S.seq({
-					{ 1.35, function()
-						S.say(STOP + UP * 6, "TIRA LA LEVA...", cW, 0.6)
-						S.warn(P, 4.2, 0.75, c)
-						S.anim(0.6, function(a)
-							st.lev = a
+					{ 0.9, function()
+						local from = st.jp
+						S.say(from + UP * 4, "BIP BIP! MERCE DA SPOSTARE!", YELLOW, 0.6)
+						S.anim(0.5, function(a)
+							st.jp = from:Lerp(STOP - side * 3.6, S.ease.out(a))
 						end)
 					end },
+					{ 1.45, function()
+						S.warn(P, 4.2, 1.05, c)
+						for i = 1, 2 do
+							G.after((i - 1) * 0.3, function()
+								S.show("label", st.jp + UP * 5, { tx = "PUMP!", c = YELLOW, size = 0.8 })
+								S.anim(0.28, function(a)
+									st.pump = math.sin(a * math.pi)
+									st.lift = 0.3 * (i - 1) + 0.3 * a
+								end)
+							end, "divano pump")
+						end
+					end },
 					{ 2.1, function()
+						S.say(st.jp + UP * 5, "VIA!", YELLOW, 0.4)
+						local a0, j0 = st.pos, st.jp
+						S.anim(0.3, function(a, dt)
+							st.pos = a0 - d * 1.5 * a * a
+							st.jp = j0 - d * 1.5 * a * a
+							st.roll = st.roll + dt * 20
+						end)
+					end },
+					{ 2.5, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.anim(0.12, function(a)
-							st.recl = a
-							st.pop = math.sin(a * math.pi / 2)
+						S.show("label", P + UP * 6, { tx = "FRENATA!", c = c, size = 1.3 })
+						S.say(st.jp + UP * 4, "IIIIH!", YELLOW, 0.4)
+						S.anim(0.15, function(a)
+							st.tip = 0.45 * a
 						end, function()
-							S.anim(0.3, function(a)
-								st.pop = 1 - a
+							S.anim(0.35, function(a)
+								st.tip = 0.45 * (1 - S.ease.bounce(a))
 							end)
 						end)
-						S.show("label", P + UP * 6, { tx = "RECLINABILE!", c = c, size = 1.3 })
-						S.shake(P, 0.3)
-						S.hit(u, P - d * 2, 5, 11 * k, { knock = 22, up = 30, fx = item.fx, bag = rec })
+						S.shake(P, 0.4)
+						S.hit(u, P + d * 2, 5, 10 * k, { knock = 24, up = 14, fx = item.fx, bag = rec })
 					end },
-					{ 2.6, function()
-						S.say(STOP + UP * 6, "FATTO IN CASA!", cW, 0.7)
-						S.anim(0.4, function(a)
-							st.recl = 1 - a
-							st.lev = 1 - a
-						end)
-						local from = st.pos
-						S.anim(0.7, function(a, dt)
-							st.pos = from:Lerp(from + d * 8, a * a)
+					{ 2.95, function()
+						S.say(st.jp + UP * 5, "FATTO IN CASA!", cW, 0.6)
+						local a0, j0 = st.pos, st.jp
+						S.anim(0.5, function(a, dt)
+							st.pos = a0 + side * 8 * a * a
+							st.jp = j0 + side * 8 * a * a
 							st.roll = st.roll - dt * 14
 						end)
 					end },
-					{ 3.1, function()
-						for _, p in ipairs({ layer1, core1, layer2, core2, back, seatC, backC, lever, knob, wheels[1], wheels[2], wheels[3], wheels[4] }) do
-							S.fade(p, 0.3)
+					{ 3.3, function()
+						for i = 1, #sofa do
+							S.fade(sofa[i][1], 0.25)
+						end
+						for _, p in ipairs({ wheels[1], wheels[2], wheels[3], wheels[4], forkL, forkR, bodyJ, bar, grip }) do
+							S.fade(p, 0.25)
 						end
 					end },
 				})

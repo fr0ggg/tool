@@ -2,7 +2,7 @@
 -- ferma e grida "SALVAGENTE!": dal ponte lancia un MAKI gigante legato a una cima, che vola come un
 -- salvagente e atterra attorno al nemico (il cerchio e' l'avviso), "PLOP!", tenendolo dentro. Poi "TIRA
 -- SU!": la cima si tende di colpo e il maki salta in alto come uno yo-yo, portandosi dietro il nemico, e
--- torna a bordo con un saltello: "TUTTI A BORDO!".
+-- torna a bordo con un saltello: "MAKI RECUPERATO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local NORI = Color3.fromRGB(35, 55, 40)
@@ -101,7 +101,7 @@ return function(G, S)
 				end)
 			end },
 			{ 2.8, function()
-				S.say(model, "TUTTI A BORDO!", RICE, 0.6)
+				S.say(model, "MAKI RECUPERATO!", RICE, 0.6)
 				for _, p in ipairs({ nori, rice, cuke, rope }) do
 					S.fade(p, 0.2)
 				end

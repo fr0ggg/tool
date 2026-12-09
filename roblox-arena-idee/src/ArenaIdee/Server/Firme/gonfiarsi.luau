@@ -69,7 +69,7 @@ return function(G, S)
 				local P = S.ground(e and e.alive and G.pos(e) or S.front(u, 14))
 				st.P = P
 				S.warn(P, 6 * sz, 1.0, c)
-				S.say(ball, "CIAO CIAO!", pink, 0.6)
+				S.say(ball, "PALLONCINO IN PARTENZA!", pink, 0.6)
 				local from = st.pos
 				S.anim(0.6, function(a)
 					st.pos = from:Lerp(P + UP * 6, S.ease.inOut(a)) + UP * math.sin(a * math.pi) * 3

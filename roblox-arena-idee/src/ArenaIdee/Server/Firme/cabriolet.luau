@@ -1,143 +1,109 @@
 -- CABRIOLET (stella J, cavalcatura): la decappottabile carica e fa volare tutti come sempre. Ogni tanto
--- inchioda e la capote si ripiega all'indietro: "CAPELLI AL VENTO!". Il vento si porta via il grande
--- cappello di paglia del passeggero, che vola a giri fino sopra il nemico (cerchio d'avviso) e gli cala in
--- testa fino al naso: "NON VEDO!". Poi l'auto suona il clacson e una folata parte dal cofano: "VUUUSH!", via tutti.
+-- pero' decide di PARCHEGGIARE: si gira e fa retromarcia verso il nemico, con i sensori che suonano sempre
+-- piu' in fretta, "BIP... BIP.. BIP. BIIIIII!" (il cerchio e' l'avviso). TOC!, il paraurti lo tampona:
+-- "OH... SCUSA!". Poi la capote si ripiega, "CAPELLI AL VENTO!", e una folata parte dal sedile: "VUUUSH!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
-	local STRAW = Color3.fromRGB(235, 205, 120)
-	local RIBBON = Color3.fromRGB(230, 70, 110)
 	local WIND = Color3.fromRGB(200, 240, 255)
+	local BEEPS = { { 0.3, "BIP...", Color3.fromRGB(90, 220, 90) }, { 0.75, "BIP..", Color3.fromRGB(180, 220, 60) },
+		{ 1.1, "BIP.", Color3.fromRGB(255, 200, 40) }, { 1.35, "BIP!", Color3.fromRGB(255, 140, 40) }, { 1.55, "BIIIIII!", Color3.fromRGB(240, 50, 40) } }
 
-	local function breeze(me, t, rec)
+	local function park(me, t, rec)
 		local model = me.model
-		if me.windy or not (model and model.Parent and t and t.alive and S.alive(rec)) then
+		if me.parking or not (model and model.Parent and t and t.alive and S.alive(rec)) then
 			return false
 		end
 		local item = rec.item
 		local k = S.mul(item)
 		local c = G.fxColor(item.fx, WIND)
 		local h = math.clamp(S.height(model), 2, 8)
-		me.windy = true
+		me.parking = true
 		me.dash = nil
-		S.hold(me, 3.3)
+		S.hold(me, 3.2)
 		local P = S.ground(G.pos(t))
-		local d = G.flatDir(me.pos, P)
+		local A0 = me.pos
+		local d = G.flatDir(A0, P)
 		if d.Magnitude < 0.1 then
 			d = me.facing or Vector3.new(0, 0, -1)
 		end
-		me.facing = d
-		-- la capote: si ripiega all'indietro sul cardine posteriore
-		local top = S.lid(model, { size = Vector3.new(h * 1.1, 0.25, h * 0.9), pos = Vector3.new(0, h * 0.95, h * 0.1),
-			hinge = Vector3.new(0, 0, h * 0.45), color = item.colors[3] or Color3.fromRGB(120, 80, 50) })
-		S.say(model, "CAPELLI AL VENTO!", c, 0.9)
-		top:open(0.35, -150)
-		-- il cappello: tesa larga, cupola e nastro
-		local brim = S.part({ shape = "Cylinder", size = Vector3.new(0.2, 4.4, 4.4), color = item.colors[2] or STRAW, mat = "Fabric", life = 3 })
-		local crown = S.part({ shape = "Cylinder", size = Vector3.new(1.4, 2.2, 2.2), color = item.colors[2] or STRAW, mat = "Fabric", life = 3 })
-		local band = S.part({ shape = "Cylinder", size = Vector3.new(0.45, 2.3, 2.3), color = RIBBON, life = 3 })
-		local st = { pos = S.cf(model).Position + UP * (h + 0.5), spin = 0, tilt = 0.3 }
-		S.loop(function(dt, tt)
-			if not brim.Parent then
-				return false
+		-- si ferma col paraurti posteriore a ridosso del nemico
+		local gap = Vector3.new(P.X - A0.X, 0, P.Z - A0.Z).Magnitude
+		local stop = 2.5 + h * 0.6
+		local A1 = S.ground(A0 + d * math.max(0, gap - stop))
+		S.say(model, "PARCHEGGIO!", c, 0.7)
+		S.warn(P, 3.5, 1.75, BEEPS[5][3])
+		S.anim(0.3, function(a)
+			if me.alive then
+				me.facing = d * math.cos(a * math.pi) + Vector3.new(-d.Z, 0, d.X) * math.sin(a * math.pi)
 			end
-			st.spin = st.spin + dt * 9
-			local cf = CFrame.new(st.pos) * CFrame.Angles(0, st.spin, st.tilt)
-			brim.CFrame = cf * CFrame.Angles(0, 0, math.pi / 2)
-			crown.CFrame = cf * CFrame.new(0, 0.75, 0) * CFrame.Angles(0, 0, math.pi / 2)
-			band.CFrame = cf * CFrame.new(0, 0.3, 0) * CFrame.Angles(0, 0, math.pi / 2)
-			return tt < 2.9
-		end, 3)
-		local over = P + UP * 9
-		local aim = { d = d, T = P, range = 26 }
-		local from = st.pos
+		end)
+		G.after(0.3, function()
+			S.anim(1.45, function(a)
+				if me.alive then
+					me.pos = S.ground(A0:Lerp(A1, a * a * (3 - 2 * a)))
+					me.facing = -d
+				end
+			end)
+		end, "cabriolet")
+		for i = 1, #BEEPS do
+			local b = BEEPS[i]
+			G.after(b[1], function()
+				if not (me.alive and S.alive(rec)) then
+					return
+				end
+				local rear = me.pos + d * (h * 0.6) + UP * 1
+				S.show("label", rear + UP * 2, { tx = b[2], c = b[3], size = (i == #BEEPS) and 1.2 or 0.8 })
+				S.show("ring", rear, { c = b[3], r = 1 + i * 0.4, dur = 0.3 })
+			end, "cabriolet bip")
+		end
+		local top
 		S.seq({
-			{ 0.35, function()
+			{ 1.8, function()
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
-				S.say(model, "IL MIO CAPPELLO!", RIBBON, 0.7)
-				S.show("smoke", from, { c = WIND, n = 3, r = 1.5 })
-				S.anim(0.6, function(a)
-					st.pos = from:Lerp(over, S.ease.inOut(a)) + UP * (4 * a * (1 - a))
-					st.tilt = 0.3 * math.sin(a * 12)
-				end)
-				S.warn(P, 3, 1.05, STRAW)
-			end },
-			{ 1.0, function()
-				if brim.Parent then
-					S.show("ring", P + UP * 0.3, { c = STRAW, r = 3, dur = 0.4 })
-				end
-			end },
-			{ 1.4, function()
-				if not (me.alive and S.alive(rec) and brim.Parent) then
-					return
-				end
-				local p0 = st.pos
-				S.anim(0.12, function(a)
-					st.pos = p0:Lerp(P + UP * 4.6, a * a)
-					st.tilt = 0
-				end, function()
-					if not me.alive then
-						return
+				S.show("label", P + UP * 5, { tx = "TOC!", c = BEEPS[5][3], size = 1.2 })
+				S.shake(P, 0.4)
+				S.hit(me, P, 3.5, 5 * k, { knock = 12, stun = 0.5, fx = item.fx, bag = rec })
+				local p0 = me.pos
+				S.anim(0.2, function(a)
+					if me.alive then
+						me.pos = S.ground(p0 - d * math.sin(a * math.pi) * 0.8)
 					end
-					S.show("label", P + UP * 7, { tx = "NON VEDO!", c = STRAW, size = 1.1 })
-					local _, list = S.hit(me, P, 3, 4 * k, { knock = 0, stun = 0.9, fx = item.fx, bag = rec })
-					aim.caught = list and list[1] and list[1].u
 				end)
 			end },
-			-- clacson e folata dal cofano
-			{ 1.6, function()
+			{ 2.0, function()
+				if not (me.alive and S.alive(rec) and model.Parent) then
+					return
+				end
+				S.say(model, "OH... SCUSA!", c, 0.5)
+				top = S.lid(model, { size = Vector3.new(h * 1.1, 0.25, h * 0.9), pos = Vector3.new(0, h * 0.95, h * 0.1),
+					hinge = Vector3.new(0, 0, h * 0.45), color = item.colors[3] or Color3.fromRGB(120, 80, 50) })
+				top:open(0.35, -150)
+				S.fx("cone", { c = c, dir = d, from = me.pos + UP * 1.5, range = 16 })
+				S.warn(S.ground(me.pos + d * 9), 4.5, 0.65, c)
+			end },
+			{ 2.4, function()
+				if model.Parent then
+					S.say(model, "CAPELLI AL VENTO!", c, 0.6)
+				end
+			end },
+			{ 2.65, function()
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
-				-- la folata punta chi ha il cappello in testa (o il nemico piu' vicino)
-				local tg = (aim.caught and aim.caught.alive) and aim.caught or S.enemy(me, 32)
-				if tg then
-					aim.T = S.ground(G.pos(tg))
-					local dd = G.flatDir(me.pos, aim.T)
-					if dd.Magnitude > 0.1 then
-						aim.d = dd
-					end
+				S.show("label", S.ground(me.pos + d * 9) + UP * 6, { tx = "VUUUSH!", c = c, size = 1.3 })
+				S.show("smoke", me.pos + d * 6 + UP, { c = WIND, n = 5, r = 3 })
+				S.cone(me, me.pos, d, 18, 55, 6 * k, { knock = 50, up = 12, fx = item.fx, bag = rec })
+				if top then
+					top:close(0.4)
 				end
-				me.facing = aim.d
-				-- se e' lontana, la cabriolet accosta un po' prima di suonare
-				local A0 = me.pos
-				local gap = Vector3.new(aim.T.X - A0.X, 0, aim.T.Z - A0.Z).Magnitude
-				if gap > 16 then
-					local A1 = S.ground(A0 + aim.d * (gap - 16))
-					S.anim(0.4, function(a)
-						if me.alive then
-							me.pos = S.ground(A0:Lerp(A1, S.ease.out(a)))
-							me.facing = aim.d
-						end
-					end)
-				end
-				aim.range = math.min(gap, 16) + 5
-				S.say(model, "PEEEP!", c, 0.6)
-				S.fx("cone", { c = c, dir = aim.d, from = me.pos + UP * 1.5, range = aim.range })
-				S.warn(aim.T, 3.6, 0.65, c)
-			end },
-			{ 2.25, function()
-				if not (me.alive and S.alive(rec)) then
-					return
-				end
-				S.show("label", aim.T + UP * 6, { tx = "VUUUSH!", c = c, size = 1.3 })
-				S.show("smoke", aim.T + UP, { c = WIND, n = 5, r = 3 })
-				S.cone(me, me.pos, aim.d, aim.range, 50, 7 * k, { knock = 55, up = 12, fx = item.fx, bag = rec })
-				local p0 = st.pos
-				S.anim(0.6, function(a)
-					st.pos = p0 + aim.d * 14 * a + UP * (6 * a)
-					st.tilt = a * 1.2
-				end, function()
-					S.fade(brim, 0.3)
-					S.fade(crown, 0.3)
-					S.fade(band, 0.3)
-				end)
-				top:close(0.4)
 			end },
 			{ 3.2, function()
-				me.windy = nil
-				S.remove(top.part)
+				me.parking = nil
+				if top then
+					S.remove(top.part)
+				end
 				S.release(me)
 			end },
 		})
@@ -152,7 +118,7 @@ return function(G, S)
 				pause = 3.2,
 				next = G.now() + 0.6,
 				fn = function(me, target)
-					return breeze(me, target, rec)
+					return park(me, target, rec)
 				end,
 			}
 		end,

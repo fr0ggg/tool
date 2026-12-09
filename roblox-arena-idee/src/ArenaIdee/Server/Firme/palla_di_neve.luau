@@ -96,7 +96,7 @@ return function(G, S)
 							head.Size = Vector3.new(s, s, s)
 						end
 					end)
-					S.say(top + UP, "CIAO CIAO!", SNOW, 1)
+					S.say(top + UP, "BRRR, PUPAZZO PRONTO!", SNOW, 1)
 					S.fx("poof", { pos = bp, r = D * 0.7, c = SNOW })
 					for i = 1, #list do
 						if list[i].alive then

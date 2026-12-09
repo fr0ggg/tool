@@ -1,8 +1,9 @@
 -- TOCCO (stella P, throw): il cappello da laureato lanciato che ricade di spigolo resta. In piu' sopra il
 -- nemico si ferma un TOCCO GIGANTE che gira piano, con la sua nappa d'oro appesa al cordino. Come alla
 -- cerimonia, la nappa si sposta "DA DESTRA..." (tirata tutta da una parte, il cerchio e' l'avviso)
--- "...A SINISTRA!": parte come un pendolo e gli passa addosso. Poi il tocco gli cala in testa piatto,
--- "DOTTORE!", tra i fuochi d'artificio: "AUGURI!".
+-- "...A SINISTRA!": parte come un pendolo e gli passa addosso. Poi il tocco scende e gira come una giostra
+-- sempre piu' in fretta: la nappa vola in orizzontale e spazza tutto il giro, "GIRO DI FESTA!". Alla fine
+-- il tocco schizza in cielo come al lancio dei laureati, tra i fuochi d'artificio: "AUGURI!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local BLACK = Color3.fromRGB(30, 30, 35)
@@ -41,18 +42,22 @@ return function(G, S)
 				local button = S.part({ shape = "Ball", size = Vector3.new(0.6, 0.6, 0.6), color = cG, life = L })
 				local cord = S.part({ size = Vector3.new(0.18, 0.18, CORD), color = cG, life = L })
 				local pom = S.part({ shape = "Ball", size = Vector3.new(1.1, 1.1, 1.1), color = cG, neon = true, life = L })
-				local st = { pos = G.pos(u) + UP * 4, spin = 0, phi = 0, len = CORD }
+				local st = { pos = G.pos(u) + UP * 4, spin = 0, rate = 1.5, phi = 0, len = CORD, whirl = false }
 				S.loop(function(dt, t)
 					if not board.Parent then
 						return false
 					end
-					st.spin = st.spin + dt * 1.5
+					st.spin = st.spin + dt * st.rate
 					local cf = CFrame.new(st.pos) * CFrame.Angles(0, st.spin, 0)
 					board.CFrame = cf
 					cap.CFrame = cf * CFrame.new(0, -0.7, 0)
 					button.CFrame = cf * CFrame.new(0, 0.3, 0)
 					local A = st.pos + UP * 0.4
-					local tip = A + (side * math.sin(st.phi) - UP * math.cos(st.phi)) * st.len
+					local sw = side
+					if st.whirl then
+						sw = CFrame.Angles(0, st.spin, 0):VectorToWorldSpace(side)
+					end
+					local tip = A + (sw * math.sin(st.phi) - UP * math.cos(st.phi)) * st.len
 					cord.Size = Vector3.new(0.18, 0.18, st.len)
 					cord.CFrame = CFrame.lookAt((A + tip) / 2, tip)
 					pom.CFrame = CFrame.new(tip)
@@ -84,24 +89,38 @@ return function(G, S)
 						S.hit(u, P, 3, 5 * k, { knock = 22, fx = item.fx, bag = rec })
 						S.warn(P, 3.6, 0.65, c)
 					end },
-					{ 1.6, function()
-						local y0 = st.pos
-						S.anim(0.2, function(a)
-							st.pos = y0:Lerp(P + UP * 2.2, a * a)
-							st.phi = math.rad(-75) * (1 - a)
-							st.len = CORD - 4 * a
-						end)
-					end },
-					{ 1.8, function()
+					{ 1.35, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.show("label", P + UP * 6, { tx = "DOTTORE!", c = cG, size = 1.4 })
-						S.shake(P, 0.3)
-						S.hit(u, P, 3.6, 8 * k, { knock = 10, stun = 0.6, fx = item.fx, bag = rec })
+						-- giostra: scende, accelera e la nappa si alza in orizzontale
+						st.whirl = true
+						S.say(P + UP * 9, "GIRO DI FESTA!", cG, 0.8)
+						S.warn(P, 6, 0.85, c)
+						local y0 = st.pos
+						local p0 = st.phi
+						S.anim(0.7, function(a)
+							st.pos = y0:Lerp(P + UP * 3.6, S.ease.out(a))
+							st.rate = 1.5 + 11 * a
+							st.phi = p0 + (math.rad(84) - p0) * a
+							st.len = CORD - 0.6 * a
+						end)
 					end },
-					{ 2.0, function()
-						S.show("firework", P + UP * 3, { c = cG, c2 = Color3.fromRGB(255, 255, 255), n = 4 })
+					{ 2.2, function()
+						if not (S.alive(rec) and u.alive) then
+							return
+						end
+						S.show("label", P + UP * 6, { tx = "WHOOSH!", c = cG, size = 1.3 })
+						S.show("ring", P + UP * 3, { c = cG, r = 6, n = 2 })
+						S.hit(u, P, 6, 8 * k, { knock = 20, stun = 0.5, fx = item.fx, bag = rec })
+					end },
+					{ 2.45, function()
+						local y0 = st.pos
+						S.anim(0.35, function(a)
+							st.pos = y0 + UP * 20 * a * a
+							st.phi = math.rad(84) * (1 - a)
+						end)
+						S.show("firework", P + UP * 6, { c = cG, c2 = Color3.fromRGB(255, 255, 255), n = 4 })
 						S.show("label", P + UP * 9, { tx = "AUGURI!", c = cG, size = 1.2 })
 					end },
 					{ 2.8, function()

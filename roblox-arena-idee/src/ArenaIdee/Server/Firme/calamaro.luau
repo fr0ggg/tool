@@ -82,7 +82,7 @@ return function(G, S)
 				for i = 1, #hits do
 					local v = hits[i]
 					S.show("tint", v, { c = INK, dur = 0.9 })
-					S.say(v.model, "NON VEDO!", WHITE, 0.8)
+					S.say(v.model, "INCHIOSTRATO!", WHITE, 0.8)
 				end
 				-- spinta a reazione: indietro, con le macchie per terra
 				G.motion(u, "dash", -dir * 55, 0.3)

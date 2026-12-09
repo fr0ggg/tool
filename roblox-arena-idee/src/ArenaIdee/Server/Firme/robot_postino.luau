@@ -1,7 +1,8 @@
 -- ROBOT POSTINO (stella N, throw): la lettera che trova sempre il destinatario resta. In piu' il robot
 -- postino decide di spedire il NEMICO: un FRANCOBOLLO gigante vola e gli si appiccica addosso, "AFFRANCATO!",
--- e un timbro a onde lo annulla, "TIMBRATO!". Poi dal cielo scende il tubo trasparente della POSTA
--- PNEUMATICA (il cerchio avvisa): "FSSSHHT!", lo risucchia su per il tubo e lo spara via. "SPEDITO!"
+-- poi il robot gli passa sopra il lettore: una riga rossa scorre su e giu', "BIP! DESTINAZIONE: LONTANO!".
+-- Dal cielo scende il tubo trasparente della POSTA PNEUMATICA (il cerchio avvisa): "FSSSHHT!", lo risucchia
+-- su per il tubo e lo spara via. "SPEDITO!"
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local YELLOW = Color3.fromRGB(255, 205, 40)
@@ -86,11 +87,19 @@ return function(G, S)
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						for i = 1, 3 do
-							S.part({ size = Vector3.new(4.4, 0.25, 0.1), color = INK, life = 1.6, cf = face * CFrame.new(0, (i - 2) * 0.9, -0.3) * CFrame.Angles(0, 0, 0.15 * ((i % 2) * 2 - 1)) })
-						end
-						S.show("label", P + UP * 8, { tx = "TIMBRATO!", c = INK })
-						S.hit(u, P, 3, 3 * k, { knock = 0, fx = item.fx, bag = rec })
+						local scan = S.part({ size = Vector3.new(4.6, 0.12, 0.12), color = Color3.fromRGB(255, 40, 40), neon = true, life = 0.7 })
+						S.anim(0.6, function(a)
+							if scan.Parent then
+								scan.CFrame = face * CFrame.new(0, math.sin(a * math.pi * 2) * 2.2, -0.35)
+							end
+						end, function()
+							if not (S.alive(rec) and u.alive) then
+								return
+							end
+							S.show("label", P + UP * 8, { tx = "BIP! DESTINAZIONE: LONTANO!", c = Color3.fromRGB(255, 60, 60), size = 0.8 })
+							S.hit(u, P, 3, 3 * k, { knock = 0, slow = 1, fx = item.fx, bag = rec })
+						end)
+						S.pose(bot, "ArmL", CFrame.Angles(math.rad(-90), 0, 0), 0.15)
 						S.say(P + UP * 9, "POSTA PNEUMATICA!", GLASS, 0.9)
 						S.warn(P, 4, 1.0, GLASS)
 						S.anim(0.6, function(a)

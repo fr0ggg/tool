@@ -1,6 +1,6 @@
 -- SKILIFT (stella K, force): l'ancora che aggancia e trascina resta. Al primo colpo e poi ogni tre, dal cielo
 -- scende un'ancora rossa appesa al suo cavo d'acciaio, "DLIN DLON!", e si abbassa dietro le ginocchia del
--- nemico (cerchio d'avviso). "AGGANCIATO!": la molla lo tira su in alto come in partenza sulla pista, lui
+-- nemico (cerchio d'avviso). "SI SALE, TIENITI!": la molla lo tira su in alto come in partenza sulla pista, lui
 -- penzola un attimo... "FINE CORSA!": l'ancora si sgancia, scatta via e lui ricade nella neve, "POF!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
@@ -60,7 +60,7 @@ return function(G, S)
 				if not u.alive then
 					return
 				end
-				S.show("label", P + UP * 7, { tx = "AGGANCIATO!", c = cR, size = 1 })
+				S.show("label", P + UP * 7, { tx = "SI SALE, TIENITI!", c = cR, size = 1 })
 				S.hit(u, P, 3.2, 3 * k, { knock = 0, up = 34, stun = 0.5, fx = item.fx, bag = w })
 				local a0 = st.pos
 				S.anim(0.5, function(a)

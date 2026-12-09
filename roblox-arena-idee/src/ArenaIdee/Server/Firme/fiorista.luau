@@ -28,7 +28,7 @@ return function(G, S)
 		local c = G.fxColor(item.fx, cP)
 		local P = S.ground(G.pos(e))
 		local L = 3
-		S.say(u.model, "UN MAZZO PER TE!", cP, 0.9)
+		S.say(u.model, "CONSEGNA FLOREALE!", cP, 0.9)
 		S.warn(P, 4, 1.2, c)
 		-- i fiori: gambo e corolla, volano da te e si piantano attorno al nemico
 		for i = 1, 5 do

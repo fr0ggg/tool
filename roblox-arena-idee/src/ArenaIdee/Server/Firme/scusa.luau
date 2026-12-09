@@ -1,7 +1,7 @@
 -- SCUSA (stella T, buff): chiedi scusa e per due secondi quasi nessun colpo ti fa male, come sempre. In piu'
 -- per farti perdonare mandi un PENSIERINO: accanto al nemico atterra un pacchetto rosa, "SCUSA...", e il
 -- coperchio si apre da solo. Ne esce un lungo NASTRO che gli sale attorno a spirale, dal basso verso l'alto
--- (il cerchio e' l'avviso): "UN PENSIERINO PER TE!", e in cima si annoda in un bel fioccone. Poi il fiocco
+-- (il cerchio e' l'avviso): "PERDONAMI COL FIOCCO!", e in cima si annoda in un bel fioccone. Poi il fiocco
 -- si scioglie con uno strattone: "SCUSA DI CUORE!", il nastro lo fa girare come una trottola e lo sbalza su.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
@@ -73,7 +73,7 @@ return function(G, S)
 				S.warn(P, 3.2, 1.7, c)
 			end },
 			{ 0.7, function()
-				S.say(P + UP * 7, "UN PENSIERINO PER TE!", RIB, 1)
+				S.say(P + UP * 7, "PERDONAMI COL FIOCCO!", RIB, 1)
 				S.anim(1.0, function(a)
 					st.n = math.floor(a * NS + 0.5)
 				end)

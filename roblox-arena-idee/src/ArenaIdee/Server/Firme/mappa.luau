@@ -120,7 +120,7 @@ return function(G, S)
 						S.hit(u, P, 3, 8 * k, { knock = 4, up = 22, fx = item.fx, bag = rec })
 					end },
 					{ 2.55, function()
-						S.say(head, "CIAO CIAO!", cM, 0.6)
+						S.say(head, "TORNO NELLA LEGENDA!", cM, 0.6)
 						S.anim(0.4, function(a)
 							st.head = -5 * a
 						end)

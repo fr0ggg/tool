@@ -1,6 +1,6 @@
 -- BEL TEMPO (stella P, aura): il sole che scalda e fa guarire te e gli amici vicini resta. In piu' le
 -- nuvole FANNO LE VALIGIE: quattro nuvolette con le gambette e una valigetta ciascuna scendono dal cielo,
--- "CIAO CIAO, CI VEDIAMO IN AUTUNNO!", e se ne vanno in fila... passando proprio sopra al nemico (la striscia
+-- "VALIGIE PRONTE, A SETTEMBRE!", e se ne vanno in fila... passando proprio sopra al nemico (la striscia
 -- per terra e' l'avviso): "PERMESSO! SCUSI!", lo calpestano una dopo l'altra, e l'ultima, di fretta, gli
 -- fa cadere la valigia in testa: "BONK!". Intanto sopra di te spunta il sole: "BUONGIORNO!".
 return function(G, S)
@@ -80,7 +80,7 @@ return function(G, S)
 				end)
 			end, "nuvola scende")
 		end
-		S.say(A + UP * 6, "CIAO CIAO, CI VEDIAMO IN AUTUNNO!", WHITE, 0.9)
+		S.say(A + UP * 6, "VALIGIE PRONTE, A SETTEMBRE!", WHITE, 0.9)
 		G.after(0.35, function()
 			local mid = A:Lerp(B, 0.5) + UP * 0.08
 			local len = (B - A).Magnitude

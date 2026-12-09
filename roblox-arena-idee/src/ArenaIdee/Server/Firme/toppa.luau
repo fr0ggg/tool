@@ -1,5 +1,5 @@
 -- TOPPA (stella L, buff): il rattoppo veloce che ti cura resta, e sul petto ti resta cucita una toppa
--- ("COME NUOVO!"). In piu' le toppe avanzate corrono sotto il nemico e, una dopo l'altra, si cuciono
+-- ("TOPPA CUCITA!"). In piu' le toppe avanzate corrono sotto il nemico e, una dopo l'altra, si cuciono
 -- insieme in una COPERTA PATCHWORK a quadri colorati ("CUCI CUCI", il cerchio e' l'avviso) che lo tiene
 -- incollato. Poi una mano invisibile prende la coperta e la sbatte come un tappeto: "FLAP!", in aria!
 return function(G, S)
@@ -31,7 +31,7 @@ return function(G, S)
 		end, function()
 			S.fade(patch, 0.2)
 		end)
-		S.say(u.model, "COME NUOVO!", c1, 0.8)
+		S.say(u.model, "TOPPA CUCITA!", c1, 0.8)
 		if not e then
 			return
 		end

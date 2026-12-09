@@ -2,7 +2,7 @@
 -- davanti a te compare un GUANTONE da ricevitore che scatta a destra e a sinistra: "PROVA A COLPIRMI!".
 -- Ogni proiettile nemico che ti arriva vicino lo acchiappa al volo ("PRESA!") e lo tiene da parte. Poi il
 -- guantone carica il braccio (cerchio d'avviso sul nemico) e gli rilancia tutto: le palline che ha preso
--- piu' due sue, una dopo l'altra, "STRIKE!".
+-- piu' due sue, una dopo l'altra, "RISPEDITE AL MITTENTE!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local LEATHER = Color3.fromRGB(170, 95, 45)
@@ -83,7 +83,7 @@ return function(G, S)
 							end
 							S.fx("pop", { c = cY, pos = P + UP, r = 1.5 })
 							local last = (i == n)
-							S.show("label", P + UP * (5 + i * 0.4), { tx = last and "STRIKE!" or "TOC!", c = last and cY or WHITE, size = last and 1.3 or 0.8 })
+							S.show("label", P + UP * (5 + i * 0.4), { tx = last and "RISPEDITE AL MITTENTE!" or "TOC!", c = last and cY or WHITE, size = last and 1.3 or 0.8 })
 							S.hit(u, P, 3.5, (last and 6 or 3) * k, { knock = last and 26 or 4, up = last and 8 or 0, fx = item.fx, bag = bag })
 						end)
 					end, "riflessi lancio")

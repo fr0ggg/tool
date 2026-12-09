@@ -1,7 +1,7 @@
 -- PALLONCINO A ELIO (stella R, move): ti attacchi ai palloncini e plani sull'arena, come sempre. In piu'
 -- tre palloncini si staccano dal tuo mazzo e volano dondolando sopra il nemico (il cerchio avvisa). I fili
 -- scendono e gli si annodano addosso: "LEGATO!", e piano piano lo sollevano da terra, "SU... SU... SU!".
--- Arrivato in alto i palloncini salutano, "CIAO CIAO!", sciolgono il nodo e se ne volano in cielo...
+-- Arrivato in alto i palloncini salutano, "NOI SALIAMO, TU SCENDI!", sciolgono il nodo e se ne volano in cielo...
 -- e lui ricade giu' dove si accende il secondo cerchio: "TUMP!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
@@ -80,7 +80,7 @@ return function(G, S)
 				local Q = S.ground(e.alive and G.pos(e) or P)
 				st.Q = Q
 				S.warn(Q, 4, 0.6, c)
-				S.say(st.C + UP * 4, "CIAO CIAO!", COLS[3], 0.8)
+				S.say(st.C + UP * 4, "NOI SALIAMO, TU SCENDI!", COLS[3], 0.8)
 				st.tied = false
 				st.free = true
 				S.anim(1.2, function(a)

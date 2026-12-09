@@ -1,5 +1,5 @@
 -- CRINOLINA (stella L, shield): la cupola della gonna enorme che ti protegge resta. In piu' da sotto la
--- gonna escono rotolando i suoi tre CERCHI ("UN CERCHIO PER TE!"): corrono per terra come ruote fino al
+-- gonna escono rotolando i suoi tre CERCHI ("ROTOLATE, CERCHIETTI!"): corrono per terra come ruote fino al
 -- nemico, saltano e gli cadono attorno uno sopra l'altro come al lancio degli anelli: "UNO!", "DUE!",
 -- "CENTRO!". Poi i tre cerchi girano a tutta velocita' e si allargano come una gonna in piroetta: "VOILA'!".
 return function(G, S)
@@ -65,7 +65,7 @@ return function(G, S)
 			end
 			return true
 		end, 3.6)
-		S.say(u.root, "UN CERCHIO PER TE!", c1, 1)
+		S.say(u.root, "ROTOLATE, CERCHIETTI!", c1, 1)
 		S.warn(P, 3.5 * sz, 1.2, c)
 		local dist = (P - O).Magnitude
 		for i = 1, 3 do

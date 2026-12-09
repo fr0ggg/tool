@@ -98,7 +98,7 @@ return function(G, S)
 					end
 				end, function()
 					fly = nil
-					S.say(body, "CIAO CIAO!", SNOUT, 0.5)
+					S.say(body, "IN SELLA, SI RIPARTE!", SNOUT, 0.5)
 				end)
 			end },
 			{ 2.75, function()

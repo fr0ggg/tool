@@ -1,6 +1,6 @@
 -- SCALETTA DELL'AEREO (stella P, build): la scaletta su cui sali a salutare dall'alto resta. In piu' dietro
 -- al nemico arriva in retromarcia una seconda scaletta, "BIP BIP BIP", coi gradini che scendono verso di
--- lui. In cima si apre la porticina ed esce la VALIGIA VIP con gli occhiali da sole: "CIAO CIAO, FANS!".
+-- lui. In cima si apre la porticina ed esce la VALIGIA VIP con gli occhiali da sole: "NIENTE AUTOGRAFI, FANS!".
 -- Saluta, si siede sul corrimano e scivola giu' "WHEEE!" (il cerchio in fondo e' l'avviso), poi salta dritta
 -- in testa al nemico: "AUTOGRAFO!", tra i flash dei fotografi.
 return function(G, S)
@@ -79,7 +79,7 @@ return function(G, S)
 						bagp.Transparency = 0
 						shades.Transparency = 0
 						handle.Transparency = 0
-						S.say(bagp, "CIAO CIAO, FANS!", c, 0.9)
+						S.say(bagp, "NIENTE AUTOGRAFI, FANS!", c, 0.9)
 						S.anim(0.6, function(a)
 							st.wave = a
 						end)

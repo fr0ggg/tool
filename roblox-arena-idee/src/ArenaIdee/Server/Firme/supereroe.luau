@@ -4,7 +4,7 @@
 --  - PUGNO VOLANTE: il pugno si accende, sulla corsia davanti a te compaiono i cerchi e parti come un
 --    proiettile a pugno teso, lasciando sagome trasparenti: chi e' sulla corsia vola via.
 --  - VENTO DEL MANTELLO: il mantello si gonfia e ti gira attorno (cerchio d'avviso); un vortice di vento
---    solleva un attimo chi ti sta vicino. "MISSIONE COMPIUTA!"
+--    solleva un attimo chi ti sta vicino. "CITTA' SALVA!"
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local RED = Color3.fromRGB(220, 40, 50)
@@ -167,7 +167,7 @@ return function(G, S)
 			end },
 			{ 4.6, function()
 				if okU(u) then
-					S.say(u.model, "MISSIONE COMPIUTA!", c3, 1.2)
+					S.say(u.model, "CITTA' SALVA!", c3, 1.2)
 					S.show("sparkle", u.model, { c = c3, n = 10 })
 				end
 			end },

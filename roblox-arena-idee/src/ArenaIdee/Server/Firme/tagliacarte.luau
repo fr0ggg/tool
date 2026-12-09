@@ -1,5 +1,5 @@
 -- TAGLIACARTE (stella K, melee): i colpi eleganti di tagliacarte restano. Al primo colpo e poi ogni
--- quattro: "POSTA PER TE!". Una BUSTA gigante cala dal cielo sul nemico (il cerchio avvisa) e lo imbusta,
+-- quattro: "POSTA PRIORITARIA!". Una BUSTA gigante cala dal cielo sul nemico (il cerchio avvisa) e lo imbusta,
 -- la linguetta si chiude e arriva il timbro di ceralacca: "IMBUSTATO!". Poi un tagliacarte enorme scorre
 -- lungo il bordo in alto, "ZAC!": la busta si apre in due, la lettera schizza fuori e lo spinge via.
 return function(G, S)
@@ -46,7 +46,7 @@ return function(G, S)
 			end
 			return true
 		end, L)
-		S.say(u.model, "POSTA PER TE!", c, 0.7)
+		S.say(u.model, "POSTA PRIORITARIA!", c, 0.7)
 		S.warn(P, 3, 0.75, c)
 		S.anim(0.75, function(a)
 			st.y = 13 * (1 - a * a)

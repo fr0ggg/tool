@@ -2,7 +2,7 @@
 -- del nemico spuntano due pezzi di muro, ognuno col suo buchetto. Da un buco sbuca un occhione curioso:
 -- "CHI C'E'?". Poi esce una manina che gli batte sulla spalla, "TOC TOC!", e quando si gira... e' l'altro buco:
 -- "DI QUA!" (lui resta tutto confuso). Alla fine le due manine escono insieme: "SPINTARELLA!" (ogni scherzo ha
--- il suo cerchio). I muretti rientrano nel pavimento salutando: "CIAO CIAO!".
+-- il suo cerchio). I muretti rientrano nel pavimento salutando: "CHIUSO PER RESTAURO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WALL = Color3.fromRGB(175, 172, 165)
@@ -117,7 +117,7 @@ return function(G, S)
 				joke("SPINTARELLA!", 8, { knock = 28, up = 7, fx = item.fx, bag = bag }, P - d * 3)
 			end },
 			{ 2.8, function()
-				S.say(P + UP * 7, "CIAO CIAO!", MITT, 0.6)
+				S.say(P + UP * 7, "CHIUSO PER RESTAURO!", MITT, 0.6)
 				poke(1, 1, 0, 0.3)
 				poke(2, 1, 0, 0.3)
 				S.anim(0.6, function(a)

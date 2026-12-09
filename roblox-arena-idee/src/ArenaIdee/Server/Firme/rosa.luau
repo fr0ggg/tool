@@ -23,7 +23,7 @@ return function(G, S)
 			S.remove(rose, 6)
 			local hand = G.pos(u) + UP * 2
 			S.place(rose, CFrame.new(hand))
-			S.say(u.model, "PER TE!", c, 0.7)
+			S.say(u.model, "UNA ROSA... SPINOSA!", c, 0.7)
 			G.after(0.2, function()
 				if not (S.alive(rec) and u.alive and rose.Parent) then
 					return

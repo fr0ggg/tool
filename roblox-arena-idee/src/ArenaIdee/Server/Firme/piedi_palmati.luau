@@ -101,7 +101,7 @@ return function(G, S)
 				st.gap = 1.2 + 3 * a
 				st.bow = 0.6 * math.sin(a * math.pi)
 			end)
-			S.say(P + UP * 7, "GRAZIE, GRAZIE", cY, 0.6)
+			S.say(P + UP * 7, "CIAF CIAF, INCHINO!", cY, 0.6)
 		end, "palmati inchino")
 		G.after(2.95, function()
 			for j = 1, 2 do

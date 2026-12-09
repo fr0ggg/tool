@@ -131,7 +131,7 @@ return function(G, S)
 							S.place(sar, cf)
 							local hits = S.sweep(u, prev, p, 2.5 * sz, 10 * k, { bag = rec, fx = item.fx, knock = 70 }, seen)
 							for i = 1, #hits do
-								S.show("label", G.pos(hits[i]), { tx = "STRIKE!", c = GOLD })
+								S.show("label", G.pos(hits[i]), { tx = "LARGO AL FARAONE!", c = GOLD })
 							end
 							prev = p
 						end, function()

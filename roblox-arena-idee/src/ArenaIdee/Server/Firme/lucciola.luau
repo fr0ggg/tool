@@ -64,7 +64,7 @@ return function(G, S)
 						local v = list[j].u
 						S.status(v, "stun", 1, 1, u)
 						S.show("tint", v, { c = Color3.new(1, 1, 0.85), dur = 1 })
-						S.say(v.model, "NON VEDO!", cg, 0.8)
+						S.say(v.model, "TROPPE LUCINE!", cg, 0.8)
 					end
 				end
 			end

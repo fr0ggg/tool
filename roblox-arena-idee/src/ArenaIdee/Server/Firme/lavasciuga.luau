@@ -2,7 +2,7 @@
 -- allarga una grossa MACCHIA DI FANGO: "CHE SPORCO!". La lavasciuga si arrabbia e la pulisce come si
 -- deve, a righe come un campo da calcio: tre passate avanti e indietro (le corsie si accendono prima),
 -- e ogni riga pulita brilla mentre chi c'e' sopra viene spazzato via. Finito, il pavimento luccica tutto:
--- "COME NUOVO!", e chi e' rimasto sulla macchia scivola e vola via in un lampo di scintille.
+-- "PAVIMENTO LUCIDATO!", e chi e' rimasto sulla macchia scivola e vola via in un lampo di scintille.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local MUD = Color3.fromRGB(110, 75, 45)
@@ -102,7 +102,7 @@ return function(G, S)
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
-				S.show("label", P + UP * 7, { tx = "COME NUOVO!", c = cB, size = 1.3 })
+				S.show("label", P + UP * 7, { tx = "PAVIMENTO LUCIDATO!", c = cB, size = 1.3 })
 				S.show("sparkle", P + UP * 2, { c = CLEAN, n = 16 })
 				S.show("ring", P + UP * 0.3, { c = CLEAN, r = 7 })
 				S.hit(me, P, 6, 6 * k, { knock = 18, up = 12, stun = 0.4, fx = item.fx, bag = rec })

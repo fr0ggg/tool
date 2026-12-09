@@ -1,17 +1,16 @@
 -- NONTISCORDARDIME (stella Q, aura): chi lo annusa si scorda chi doveva attaccare, come sempre. In piu'
 -- accanto al nemico spunta un nontiscordardime gigante che ha paura di essere dimenticato: "NON SCORDARTI
--- DI ME!". Gli lancia attorno alla vita un fazzoletto celeste e ci fa il NODO, come si fa per ricordarsi le
--- cose (il cerchio avvisa): "NODO AL FAZZOLETTO!", e lui resta legato. "TI RICORDI DI ME?"... "???".
--- Il fiore si offende, "MI HAI GIA' SCORDATO?!", e tira via il fazzoletto di colpo: lui gira come una
--- trottola e vola via, piu' confuso di prima.
+-- DI ME!". Attorno ai piedi del nemico sbuca un praticello di fiorellini celesti, uno dopo l'altro, "POP!
+-- POP!" (il cerchio e' l'avviso). Tutti girano le loro faccine verso di lui e gridano in coro "RICORDATI DI
+-- NOI!": il grido lo spinge via in una nuvola di petali, piu' confuso di prima.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local SKY = Color3.fromRGB(130, 190, 255)
 	local YELLOW = Color3.fromRGB(255, 220, 70)
 	local LEAF = Color3.fromRGB(80, 160, 80)
-	local NS = 8
+	local NF = 10
 
-	local function knot(ps, item)
+	local function chorus(ps, item)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
@@ -31,22 +30,27 @@ return function(G, S)
 			d = Vector3.new(0, 0, -1)
 		end
 		local side = Vector3.new(-d.Z, 0, d.X)
-		local F = P - d * 3 + side * 3
-		local L = 3.4
-		local st = { r = 6, wrap = 0, spin = 0, on = true }
-		local stem = S.part({ size = Vector3.new(0.4, 4, 0.4), color = LEAF, mat = "Grass", life = L, pos = F + UP * 2 })
+		local F = P - d * 3 + side * 5
+		local L = 3.2
+		local stem = S.part({ size = Vector3.new(0.4, 4, 0.4), color = LEAF, mat = "Grass", life = L, cf = CFrame.new(F + UP * 2) })
 		local eye = S.part({ shape = "Cylinder", size = Vector3.new(0.4, 1.2, 1.2), color = cY, life = L })
 		local petals = {}
 		for i = 1, 5 do
 			petals[i] = S.part({ shape = "Ball", size = Vector3.new(1.4, 1.4, 0.5), color = cS, life = L })
 		end
-		local band = {}
-		for i = 1, NS do
-			band[i] = S.part({ size = Vector3.new(1.3, 0.8, 0.15), color = cS, mat = "Fabric", transp = 1, life = L })
+		-- i fiorellini del prato: g = quanto sono cresciuti, lean = quanto si piegano verso il nemico
+		local buds = {}
+		for i = 1, NF do
+			local a = i * math.pi * 2 / NF
+			buds[i] = {
+				p = S.part({ shape = "Ball", size = Vector3.new(0.9, 0.9, 0.35), color = (i % 3 == 0) and cY or cS, neon = true, life = L }),
+				at = P + Vector3.new(math.cos(a), 0, math.sin(a)) * 3.6,
+				g = 0,
+			}
 		end
-		local bow = S.part({ shape = "Ball", size = Vector3.new(0.8, 0.8, 0.8), color = cS, mat = "Fabric", transp = 1, life = L })
+		local st = { lean = 0, shout = 0 }
 		S.loop(function(dt, t)
-			if not (st.on and eye.Parent) then
+			if not eye.Parent then
 				return false
 			end
 			local head = CFrame.lookAt(F + UP * 4.6, P + UP * 4.6) * CFrame.Angles(0, 0, math.sin(t * 3) * 0.15)
@@ -54,73 +58,61 @@ return function(G, S)
 			for i = 1, 5 do
 				petals[i].CFrame = head * CFrame.Angles(0, 0, i * math.pi * 2 / 5) * CFrame.new(0, 0.9, 0.05)
 			end
-			local C = (e.alive and not st.free) and G.pos(e) or (P + UP * 3)
-			local on = st.wrap > 0
-			for i = 1, NS do
-				local a = i * math.pi * 2 / NS + st.spin
-				local out = Vector3.new(math.cos(a), 0, math.sin(a))
-				band[i].Transparency = on and 0 or 1
-				band[i].CFrame = CFrame.lookAt(C + out * st.r, C + out * (st.r + 1))
+			for i = 1, NF do
+				local b = buds[i]
+				local h = 0.3 + 1.2 * b.g + 0.25 * st.shout * math.sin(t * 30 + i)
+				local pos = b.at + UP * h + (P - b.at) * 0.12 * st.lean
+				b.p.CFrame = CFrame.lookAt(pos, Vector3.new(P.X, pos.Y, P.Z)) * CFrame.Angles(-0.5 * st.lean, 0, math.sin(t * 4 + i) * 0.2)
 			end
-			bow.Transparency = on and 0 or 1
-			bow.CFrame = CFrame.new(C + Vector3.new(math.cos(st.spin), 0, math.sin(st.spin)) * (st.r + 0.4) + UP * 0.5)
 			return true
 		end, L)
 		S.say(F + UP * 7, "NON SCORDARTI DI ME!", cS, 0.9)
-		S.warn(P, 3, 0.8, c)
-		S.anim(0.6, function(a)
-			st.wrap = a
-			st.r = 6 - 4.6 * S.ease.out(a)
-			st.spin = a * 6
-		end)
-		S.seq({
-			{ 0.8, function()
-				if not u.alive then
-					return
-				end
-				S.show("label", P + UP * 6, { tx = "NODO AL FAZZOLETTO!", c = cS, size = 1 })
-				local _, list = S.hit(u, P, 3, 4 * k, { knock = 0, fx = item.fx, bag = bag })
-				for j = 1, #list do
-					S.status(list[j].u, "glue", 1.2)
-				end
-			end },
-			{ 1.2, function()
-				S.say(F + UP * 7, "TI RICORDI DI ME?", cY, 0.7)
-				S.show("glyphs", P + UP * 3, { tx = "???", c = cS, n = 3, mode = "rise" })
-				S.warn(P, 3.6, 0.9, c)
-			end },
-			{ 1.75, function()
-				S.say(F + UP * 7, "MI HAI GIA' SCORDATO?!", cY, 0.7)
-			end },
-			{ 2.1, function()
-				st.free = true
-				S.anim(0.4, function(a)
-					st.spin = 6 + a * 14
-					st.r = 1.4 + a * 4
-					st.wrap = 1 - a
+		S.warn(P, 4, 1.4, c)
+		for i = 1, NF do
+			S.seq({ { 0.2 + i * 0.06, function()
+				S.anim(0.2, function(a)
+					buds[i].g = S.ease.back(a)
 				end)
+				if i % 3 == 1 then
+					S.show("label", buds[i].at + UP * 2.5, { tx = "POP!", c = cS, size = 0.5 })
+				end
+			end } })
+		end
+		S.seq({
+			{ 0.95, function()
+				S.anim(0.3, function(a)
+					st.lean = a
+				end)
+				S.show("glyphs", P + UP * 4, { tx = "!", c = cY, n = 4, mode = "rise" })
+				S.say(F + UP * 7, "E NEMMENO DI LORO!", cY, 0.6)
+			end },
+			{ 1.5, function()
 				if not u.alive then
 					return
 				end
-				S.show("label", P + UP * 7, { tx = "STRAPPO!", c = cS, size = 1.3 })
-				if e.alive and e.model then
-					S.fx("swing", { arc = 360, c = cS, model = e.model, n = 1, reach = 3, spin = true })
-				end
-				local _, list = S.hit(u, P, 3.6, 8 * k, { knock = 22, up = 10, fx = item.fx, bag = bag })
+				st.shout = 1
+				S.show("label", P + UP * 6, { tx = "RICORDATI DI NOI!", c = cS, size = 1.3 })
+				S.show("ring", P + UP, { c = cS, n = 3, r = 7 })
+				S.show("confetti", P + UP * 3, { c = cS, c2 = cY, n = 18 })
+				S.shake(P, 0.3)
+				local _, list = S.hit(u, P, 4, 10 * k, { knock = 20, up = 6, fx = item.fx, bag = bag })
 				for j = 1, #list do
-					S.status(list[j].u, "confuse", 1.5)
+					S.status(list[j].u, "confuse", 1.5, 1, u)
 				end
 			end },
-			{ 2.7, function()
-				st.on = false
-				S.fade(stem, 0.4)
-				S.fade(eye, 0.4)
-				S.fade(bow, 0.2)
+			{ 2.0, function()
+				st.shout = 0
+				S.say(P + UP * 3, "CI SIAMO ANCHE NOI!", cY, 0.6)
+			end },
+			{ 2.6, function()
+				for _, p in ipairs({ stem, eye }) do
+					S.fade(p, 0.4)
+				end
 				for i = 1, 5 do
 					S.fade(petals[i], 0.4)
 				end
-				for i = 1, NS do
-					S.fade(band[i], 0.2)
+				for i = 1, NF do
+					S.fade(buds[i].p, 0.3)
 				end
 			end },
 		})
@@ -133,7 +125,7 @@ return function(G, S)
 				return
 			end
 			G.after(0.2, function()
-				knot(ps, item)
+				chorus(ps, item)
 			end, "nontiscordardime")
 		end,
 	}

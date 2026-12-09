@@ -1,5 +1,5 @@
 -- CREMA SOLARE (stella G, buff): la protezione che fa scivolare i colpi resta. In piu' il flacone ti
--- galleggia accanto, prende la mira e "PROTEZIONE 50... PER TE!": SPREMUTA! Un grosso schizzo di crema
+-- galleggia accanto, prende la mira e "PROTEZIONE 50... IN FACCIA!": SPREMUTA! Un grosso schizzo di crema
 -- vola ad arco sul nemico (cerchio d'avviso) e lo impacchetta in un bozzolo bianco tutto lucido:
 -- "SPALMATO!", resta appiccicato. Poi la crema si secca, scricchiola e scoppia: "CRAC!".
 return function(G, S)
@@ -41,7 +41,7 @@ return function(G, S)
 			end
 			local R = 3.2
 			S.warn(P, R, 0.85, c)
-			S.say(bottle, "PROTEZIONE 50... PER TE!", c, 0.9)
+			S.say(bottle, "PROTEZIONE 50... IN FACCIA!", c, 0.9)
 			S.seq({
 				{ 0.3, function()
 					if not (u.alive and bottle.Parent) then

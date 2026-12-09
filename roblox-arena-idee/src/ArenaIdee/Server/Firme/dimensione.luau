@@ -98,7 +98,7 @@ return function(G, S)
 				end)
 			end },
 			{ 2.9, function()
-				S.say(P - sd * FAR + UP * 2, "CIAO CIAO!", cC, 0.7)
+				S.say(P - sd * FAR + UP * 2, "TORNO PICCOLINO!", cC, 0.7)
 			end },
 			{ 3.2, function()
 				for _, p in ipairs({ cube, eyes[1], eyes[2], rails[1], rails[2] }) do

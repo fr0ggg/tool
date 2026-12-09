@@ -1,5 +1,5 @@
 -- RISOTTO (stella H, costruzione): il pentolone fumante compare davanti a te e cura chi gli sta vicino
--- ("BUON APPETITO!"). Dentro c'e' un mestolo di legno lunghissimo che gira da solo. Quando vede un nemico
+-- ("UN MESTOLO PER TE!"). Dentro c'e' un mestolo di legno lunghissimo che gira da solo. Quando vede un nemico
 -- si alza dritto e sotto di lui compare il cerchio crema (l'avviso), poi si abbatte "MANTECATO!": lo
 -- sbatte in aria e lo lascia appiccicoso di riso. Lo fa due volte, poi torna a mescolare.
 return function(G, S)
@@ -60,7 +60,7 @@ return function(G, S)
 				end
 				return true
 			end, 7)
-			S.say(pot, "BUON APPETITO!", c, 1)
+			S.say(pot, "UN MESTOLO PER TE!", c, 1)
 
 			local function slam(at0)
 				G.after(at0, function()

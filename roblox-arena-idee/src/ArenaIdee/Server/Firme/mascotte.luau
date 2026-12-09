@@ -2,7 +2,7 @@
 -- CANNONE SPARA-MAGLIETTE dei giorni di festa: "MAGLIETTE GRATIS!". Due magliette arrotolate volano ad arco
 -- sul nemico (ogni cerchio avvisa dove cadono), "PUF!", "PUF!". Poi carichi la TAGLIA XXL: il cannone si
 -- gonfia e trema, "POMPF!", e la maglia gigante si spiega in volo come una vela e si porta via il nemico.
--- La mascotte saluta il pubblico con le manone: "CIAO CIAO!".
+-- La mascotte saluta il pubblico con le manone: "UN APPLAUSO ALLA MASCOTTE!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local TUBE = Color3.fromRGB(70, 90, 200)
@@ -121,7 +121,7 @@ return function(G, S)
 			end },
 			{ 2.8, function()
 				if u.alive then
-					S.say(u.model, "CIAO CIAO!", cT, 0.8)
+					S.say(u.model, "UN APPLAUSO ALLA MASCOTTE!", cT, 0.8)
 					S.show("confetti", G.pos(u) + UP * 4, { c = cS, c2 = cT, n = 10 })
 				end
 				S.fade(tube, 0.3)

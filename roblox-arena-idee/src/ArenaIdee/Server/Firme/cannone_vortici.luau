@@ -2,7 +2,7 @@
 -- ogni quattro, davanti al nemico spunta un tavolino con una PIRAMIDE DI BICCHIERI di carta, come alla
 -- fiera della scienza: "TIRO AI BICCHIERI!". Il cannone spara tre anelli di fumo uno dopo l'altro: il
 -- primo fa volare il bicchiere in cima, il secondo i due di mezzo, e tutti gli piovono in testa, "TOC!"
--- (il cerchio e' l'avviso). Il terzo anello, gigante, spazza via la fila di sotto e il tavolino: "STRIKE!".
+-- (il cerchio e' l'avviso). Il terzo anello, gigante, spazza via la fila di sotto e il tavolino: "BICCHIERI A TERRA!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local SMOKE = Color3.fromRGB(235, 238, 245)
@@ -86,7 +86,7 @@ return function(G, S)
 				if not (u.alive and w.item == item) then
 					return
 				end
-				S.show("label", P + UP * (last and 7 or 5), { tx = last and "STRIKE!" or "TOC!", c = last and cR or PAPER, size = last and 1.4 or 0.9 })
+				S.show("label", P + UP * (last and 7 or 5), { tx = last and "BICCHIERI A TERRA!" or "TOC!", c = last and cR or PAPER, size = last and 1.4 or 0.9 })
 				if last then
 					S.show("props", P + UP * 2, { mode = "cyl", c = PAPER, c2 = cR, n = 10, size = 0.4 })
 					S.hit(u, P, 3.6, dmg * k, { knock = 24, up = 7, fx = item.fx, bag = w })

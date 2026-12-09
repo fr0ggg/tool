@@ -1,13 +1,15 @@
--- GIULLARE (stella J, strike): lo scherzo di corte che fa girare tutti resta. In piu' dal cielo scende un
--- enorme BERRETTO A SONAGLI a tre punte colorate (il cerchio sotto il nemico e' l'avviso) e gli si infila
--- in testa: "IL BUFFONE ADESSO SEI TU!". I tre sonagli suonano uno dopo l'altro, "DLIN!" "DLON!" "DLAN!",
--- e a ogni scampanellata lui fa una piroetta tutto confuso. All'ultimo le punte girano come un'elica,
--- lo sollevano in aria e il berretto vola via ridendo.
+-- GIULLARE (stella J, strike): lo scherzo di corte che fa girare tutti resta. In piu' accanto al nemico spunta
+-- dal prato la MAROTTA del buffone, il bastone con la testina a sonagli, e gli fa un INDOVINELLO: "COSA HA I
+-- DENTI MA NON MORDE?". Sopra di lui scoppiano le sue risposte sbagliate, "UN CANE?" "UNO SQUALO?", e ogni
+-- bolla lo confonde un po'. "SBAGLIATO! ERA IL PETTINE!": la marotta si piega e gli da' una testata a sonagli.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local COLS = { Color3.fromRGB(220, 40, 50), Color3.fromRGB(40, 170, 70), Color3.fromRGB(250, 200, 40) }
+	local SKIN = Color3.fromRGB(250, 215, 180)
+	local WOOD = Color3.fromRGB(150, 100, 55)
 	local BELL = Color3.fromRGB(255, 215, 90)
-	local WORDS = { "DLIN!", "DLON!", "DLAN!" }
+	local GUESS = { "UN CANE?", "UNO SQUALO?", "LA NONNA?" }
+	local LH = 5.4
 
 	return {
 		route = "custom",
@@ -23,33 +25,39 @@ return function(G, S)
 			local k = S.mul(item)
 			local cols = { item.colors[1] or COLS[1], item.colors[2] or COLS[2], item.colors[3] or COLS[3] }
 			local c = G.fxColor(item.fx, BELL)
-			local L = 4.1
-			local band = S.part({ shape = "Cylinder", size = Vector3.new(0.9, 2.6, 2.6), color = cols[3], life = L })
+			local L = 4
+			local stick = S.part({ shape = "Cylinder", size = Vector3.new(LH, 0.35, 0.35), color = WOOD, mat = "Wood", transp = 1, life = L })
+			local head = S.part({ shape = "Ball", size = Vector3.new(1.5, 1.5, 1.5), color = SKIN, transp = 1, life = L })
+			local nose = S.part({ shape = "Ball", size = Vector3.new(0.4, 0.4, 0.4), color = cols[1], transp = 1, life = L })
 			local tips, bells = {}, {}
 			for i = 1, 3 do
-				tips[i] = S.part({ size = Vector3.new(0.9, 3, 0.9), color = cols[i], mat = "Fabric", life = L })
-				bells[i] = S.part({ shape = "Ball", size = Vector3.new(0.7, 0.7, 0.7), color = BELL, mat = "Metal", life = L })
+				tips[i] = S.part({ size = Vector3.new(0.45, 1.4, 0.45), color = cols[i], mat = "Fabric", transp = 1, life = L })
+				bells[i] = S.part({ shape = "Ball", size = Vector3.new(0.45, 0.45, 0.45), color = BELL, mat = "Metal", transp = 1, life = L })
 			end
-			band.Transparency = 1
-			local st = { pos = nil, spin = 0, ring = { 0, 0, 0 }, on = false }
+			local all = { stick, head, nose, tips[1], tips[2], tips[3], bells[1], bells[2], bells[3] }
+			-- sw = quanto si piega verso il nemico, grow = quanto e' spuntata da terra
+			local st = { sw = 0, grow = 0, B = nil, v = nil }
 			S.loop(function(dt, t)
-				if not band.Parent then
+				if not stick.Parent then
 					return false
 				end
-				if not st.pos then
+				if not st.B then
 					return true
 				end
-				if st.who and st.who.alive and st.stick then
-					st.pos = G.pos(st.who) + UP * 2.4
-				end
-				local base = CFrame.new(st.pos) * CFrame.Angles(0, st.spin, 0)
-				band.CFrame = base * CFrame.Angles(0, 0, math.pi / 2)
+				local len = LH * st.grow
+				local wob = math.sin(t * 6) * 0.08
+				local sw = st.sw + wob
+				local axis = UP * math.cos(sw) + st.v * math.sin(sw)
+				local tip = st.B + axis * len
+				stick.CFrame = CFrame.lookAt((st.B + tip) / 2, tip) * CFrame.Angles(0, math.pi / 2, 0)
+				local hc = CFrame.lookAt(tip + axis * 0.7, tip + axis * 0.7 + (st.v - axis * st.v:Dot(axis)))
+				head.CFrame = hc
+				nose.CFrame = hc * CFrame.new(0, 0, -0.8)
 				for i = 1, 3 do
-					local wig = math.sin(t * 8 + i) * 0.15 + st.ring[i] * math.sin(t * 40) * 0.4
-					local cf = base * CFrame.Angles(0, i * math.pi * 2 / 3, 0) * CFrame.new(0, 0.4, -0.8)
-						* CFrame.Angles(-0.9 - wig, 0, 0) * CFrame.new(0, 1.5, 0)
-					tips[i].CFrame = cf
-					bells[i].CFrame = cf * CFrame.new(0, 1.7, 0)
+					local cf = CFrame.lookAt(hc.Position, hc.Position + axis) * CFrame.Angles(0, 0, i * math.pi * 2 / 3 + t)
+						* CFrame.new(0, 0.6, -0.6) * CFrame.Angles(-0.7, 0, 0)
+					tips[i].CFrame = cf * CFrame.Angles(math.pi / 2, 0, 0)
+					bells[i].CFrame = cf * CFrame.new(0, 0, -0.9)
 				end
 				return true
 			end, L)
@@ -58,70 +66,81 @@ return function(G, S)
 				{ 0.2, function()
 					local e = u.alive and S.enemy(u, 50)
 					P = S.ground(e and G.pos(e) or (G.pos(u) + dir * 12))
-					st.pos = P + UP * 15
-					band.Transparency = 0
-					S.warn(P, 3.5, 0.7, c)
-					local p0 = st.pos
-					S.anim(0.7, function(a)
-						st.pos = p0:Lerp(P + UP * 2.4, a * a)
-						st.spin = a * 6
+					local f = G.flatDir(G.pos(u), P)
+					if f.Magnitude < 0.1 then
+						f = dir
+					end
+					local side = Vector3.new(-f.Z, 0, f.X)
+					st.B = S.ground(P + side * 5)
+					st.v = G.flatDir(st.B, P)
+					for i = 1, #all do
+						all[i].Transparency = 0
+					end
+					S.fx("uproot", { pos = st.B, r = 2 })
+					S.anim(0.35, function(a)
+						st.grow = S.ease.back(a)
 					end)
+					S.say(st.B + UP * 7, "INDOVINELLO!", cols[1], 0.7)
 				end },
-				{ 0.9, function()
-					if not (P and u.alive and S.alive(rec)) then
-						return
+				{ 0.75, function()
+					if P then
+						S.show("bubble", st.B + UP * 7, { tx = "COSA HA I DENTI MA NON MORDE?", c = cols[3], dur = 1.2 })
 					end
-					local _, list = S.hit(u, P, 3.5, 5 * k, { knock = 0, stun = 0.5, fx = item.fx, bag = rec })
-					if list[1] then
-						st.who = list[1].u
-						st.stick = true
-					end
-					S.say(st.pos + UP * 3, "IL BUFFONE ADESSO SEI TU!", cols[1], 1.0)
-					S.warn(S.ground(st.pos), 3, 0.65, c)
 				end },
 			})
-			-- i tre sonagli
+			-- le tre risposte sbagliate scoppiano sopra di lui
 			for i = 1, 3 do
 				S.seq({
-					{ 1.0 + i * 0.55, function()
-						if not (st.pos and u.alive and S.alive(rec)) then
+					{ 0.9 + i * 0.4, function()
+						if not (P and u.alive and S.alive(rec)) then
 							return
 						end
-						local T = S.ground(st.pos)
-						st.ring[i] = 1
-						S.show("label", st.pos + UP * 3, { tx = WORDS[i], c = cols[i], size = 0.8 + i * 0.1 })
-						S.show("ring", T + UP * 2, { c = BELL, r = 3, n = 1 })
-						local _, list = S.hit(u, T, 3, 2 * k, { knock = 0, fx = item.fx, bag = rec })
-						for j = 1, #list do
-							S.status(list[j].u, "confuse", 0.8, 1, u)
-						end
 						if i < 3 then
-							S.warn(T, 3, 0.55, c)
-						else
-							S.warn(T, 4, 0.65, cols[2])
+							S.warn(P, 3, 0.5, cols[i])
+						end
+						S.show("label", P + UP * (5 + i * 0.6), { tx = GUESS[i], c = cols[i], size = 0.7 })
+						S.show("glyphs", P + UP * 3, { tx = "?", c = cols[i], n = 3, mode = "orbit", r = 2 })
+						if i > 1 then
+							local _, list = S.hit(u, P, 3, 2 * k, { knock = 0, fx = item.fx, bag = rec })
+							for j = 1, #list do
+								S.status(list[j].u, "confuse", 0.7, 1, u)
+							end
 						end
 					end },
 				})
 			end
 			S.seq({
-				{ 3.3, function()
-					if not (st.pos and u.alive and S.alive(rec)) then
+				{ 2.35, function()
+					if not (P and u.alive and S.alive(rec)) then
 						return
 					end
-					local T = S.ground(st.pos)
-					st.stick = false
-					S.show("label", st.pos + UP * 4, { tx = "DLIN-DLON-DLAN!", c = BELL, size = 1.2 })
-					S.show("confetti", st.pos, { c = cols[1], c2 = cols[2], n = 16 })
-					S.hit(u, T, 4, 6 * k, { knock = 5, up = 30, fx = item.fx, bag = rec })
-					local p0 = st.pos
-					S.anim(0.7, function(a)
-						st.spin = 6 + a * 25
-						st.pos = p0 + UP * (10 * a)
+					S.say(st.B + UP * 7, "SBAGLIATO! ERA IL PETTINE!", cols[2], 0.8)
+					S.warn(P, 3.6, 0.65, c)
+					S.anim(0.4, function(a)
+						st.sw = -0.35 * math.sin(a * math.pi * 0.5)
+					end)
+				end },
+				{ 2.8, function()
+					S.anim(0.2, function(a)
+						st.sw = -0.35 + (math.asin(5 / LH) + 0.35) * a * a
+					end)
+				end },
+				{ 3.0, function()
+					if not (P and u.alive and S.alive(rec)) then
+						return
+					end
+					S.show("label", P + UP * 5, { tx = "DLIN-DLON-BONK!", c = BELL, size = 1.2 })
+					S.show("confetti", P + UP * 2, { c = cols[1], c2 = cols[3], n = 14 })
+					S.shake(P, 0.4)
+					S.hit(u, P, 3.6, 7 * k, { knock = 22, up = 14, stun = 0.4, fx = item.fx, bag = rec })
+				end },
+				{ 3.35, function()
+					S.anim(0.4, function(a)
+						st.sw = math.asin(5 / LH) * (1 - a)
+						st.grow = 1 - a
 					end, function()
-						S.fade(band, 0.2)
-						for i = 1, 3 do
-							S.fade(tips[i], 0.2)
-							S.fade(bells[i], 0.2)
+						for i = 1, #all do
+							S.fade(all[i], 0.15)
 						end
 					end)
 				end },

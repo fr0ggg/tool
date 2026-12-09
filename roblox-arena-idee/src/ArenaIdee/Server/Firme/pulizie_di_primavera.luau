@@ -1,7 +1,7 @@
 -- PULIZIE DI PRIMAVERA (stella N, buff): si spalanca tutto e via ogni malanno per te e gli alleati, come
 -- sempre. In piu' sopra il nemico compare uno stendino con il TAPPETO di casa appeso ad arieggiare, e arriva
 -- il BATTIPANNI di vimini: "PAF! PAF! PAF!", a ogni botta (cerchio d'avviso) una nuvola di polvere gli piove
--- addosso. All'ultima il tappeto vola via pulito tra i fiori: "COME NUOVO!".
+-- addosso. All'ultima il tappeto vola via pulito tra i fiori: "PROFUMO DI BUCATO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local DUST = Color3.fromRGB(175, 165, 150)
@@ -100,7 +100,7 @@ return function(G, S)
 				S.anim(0.8, function(a)
 					st.fly = a
 				end)
-				S.say(rug, "COME NUOVO!", cR2, 0.8)
+				S.say(rug, "PROFUMO DI BUCATO!", cR2, 0.8)
 				S.show("confetti", P + UP * 6, { c = FLOWER, c2 = cR, n = 16 })
 				S.show("props", P + UP * 6, { mode = "ball", c = FLOWER, c2 = cR2, n = 8, size = 0.4 })
 			end, "primavera fine")

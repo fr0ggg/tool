@@ -44,7 +44,7 @@ return function(G, S)
 					S.hitOne(u, t, 6 * k, { knock = 5, fx = item.fx, bag = rec })
 					S.status(t, "confuse", 2.4, 1, u)
 					S.show("label", land + UP * 4, { tx = "PLOP!", c = c, size = 1.3 })
-					S.say(t.model or tp, "NON VEDO NIENTE!", Color3.new(1, 1, 1), 1.2)
+					S.say(t.model or tp, "VENTOSA IN FACCIA!", Color3.new(1, 1, 1), 1.2)
 					local cord = S.part({ shape = "Cylinder", size = Vector3.new(1, 0.25, 0.25), color = c, life = 3.6 })
 					local bumped = {}
 					local yanked = false

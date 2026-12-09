@@ -1,6 +1,6 @@
 -- ROBOT VOLANTE (stella S, move): il robottino a elica che ti prende per le spalle e ti porta in volo resta.
 -- In piu' un suo collega gentilissimo vola dal nemico: "PASSAGGIO GRATIS!". Gli si posa sulle spalle (il
--- cerchio avvisa), "AGGANCIATO!", e lo tira su... ma l'elica rallenta, tossisce sbuffi di fumo: "BIP?
+-- cerchio avvisa), "CINTURE ALLACCIATE!", e lo tira su... ma l'elica rallenta, tossisce sbuffi di fumo: "BIP?
 -- PESO ECCESSIVO!". Sotto si accende il cerchio dell'atterraggio e il robottino lo molla: "TONF!". Poi
 -- scende anche lui a zig-zag e si inchina tutto mortificato: "CHIEDO SCUSA!".
 return function(G, S)
@@ -72,7 +72,7 @@ return function(G, S)
 					return
 				end
 				st.open = 0
-				S.show("label", P + UP * 8, { tx = "AGGANCIATO!", c = c, size = 0.9 })
+				S.show("label", P + UP * 8, { tx = "CINTURE ALLACCIATE!", c = c, size = 0.9 })
 				S.hit(u, P, 3.2, 3 * k, { knock = 0, up = 24, fx = item.fx, bag = bag })
 				local p0 = st.pos
 				S.anim(0.5, function(a)

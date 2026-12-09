@@ -2,7 +2,7 @@
 -- batte le zampe-falce, "SILENZIO, SUDDITI!": attorno al nemico spuntano sette CELLETTE dell'alveare alieno
 -- che si accendono a spirale una dopo l'altra (il cerchio e' l'avviso). Da ogni celletta salta fuori un
 -- larvotto verde con le antennine e tutti insieme intonano il CORO REALE: "LA-LA-LAAA!", un'onda di note
--- stonate e velenose che fa saltare il nemico. La regina si inchina: "GRAZIE, GRAZIE".
+-- stonate e velenose che fa saltare il nemico. La regina si inchina: "APPLAUSI PER LA REGINA!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local CELL = Color3.fromRGB(60, 40, 70)
@@ -76,7 +76,7 @@ return function(G, S)
 		end, "regina coro")
 		G.after(2.3, function()
 			if me.alive and me.model then
-				S.say(me.model, "GRAZIE, GRAZIE", c, 0.8)
+				S.say(me.model, "APPLAUSI PER LA REGINA!", c, 0.8)
 				S.pose(me.model, "Head", CFrame.Angles(math.rad(35), 0, 0), 0.25)
 				S.pose(me.model, "ArmL", CFrame.new(), 0.3)
 				S.pose(me.model, "ArmR", CFrame.new(), 0.3)

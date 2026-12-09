@@ -1,5 +1,5 @@
 -- CATENA DI FULMINI (stella H, beam): il fulmine che salta resta. In piu' la scarica diventa una vera
--- CATENA di anelli elettrici che lega il nemico alla tua mano: "AGGANCIATO!". La catena ronza e lampeggia
+-- CATENA di anelli elettrici che lega il nemico alla tua mano: "AL GUINZAGLIO ELETTRICO!". La catena ronza e lampeggia
 -- (cerchio azzurro sotto di lui: l'avviso), poi dai lo STRATTONE: il nemico viene tirato verso di te e gli
 -- anelli scoppiano uno dopo l'altro, dal suo lato fino alla tua mano: "ZAP! ZAP! ZAP!".
 return function(G, S)
@@ -39,7 +39,7 @@ return function(G, S)
 				end
 			end
 		end
-		S.say(u.model, "AGGANCIATO!", c, 0.7)
+		S.say(u.model, "AL GUINZAGLIO ELETTRICO!", c, 0.7)
 		S.warn(S.ground(G.pos(e)), 3, 0.7, c)
 		S.loop(function(dt, t)
 			if not (u.alive and links[1].Parent) then

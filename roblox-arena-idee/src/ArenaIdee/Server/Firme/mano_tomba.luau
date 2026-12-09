@@ -2,7 +2,7 @@
 -- accanto al nemico sbuca da una montagnola di terra una mano verdognola con una paletta, e pianta un
 -- cartello giallo "LAVORI IN CORSO!". Poi scava: "SCAV! SCAV! SCAV!", le palate di terra volano via e sotto
 -- il nemico si apre il buco nero (l'avviso). "PLUFF!": ci cade dentro fino alle ginocchia, stordito.
--- La mano lo ricopre a palettate ("PAT PAT!"), lo saluta con le dita ("CIAO CIAO!") e torna sotto terra.
+-- La mano lo ricopre a palettate ("PAT PAT!"), lo saluta con le dita ("FINE DEI LAVORI!") e torna sotto terra.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local YELLOW = Color3.fromRGB(255, 210, 40)
@@ -127,7 +127,7 @@ return function(G, S)
 							return
 						end
 						st.dig = 0
-						S.say(palm, "CIAO CIAO!", skin, 0.8)
+						S.say(palm, "FINE DEI LAVORI!", skin, 0.8)
 						S.anim(0.7, function(a)
 							st.wave = math.sin(a * math.pi * 4) * 0.5
 						end, function()

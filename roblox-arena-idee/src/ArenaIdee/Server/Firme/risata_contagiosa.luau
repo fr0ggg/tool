@@ -1,12 +1,12 @@
 -- RISATA CONTAGIOSA (stella M, aura): la nuvola di risate che fa rotolare per terra resta. In piu' la tua
--- risata prende forma: dalla bocca saltano fuori delle LETTERE GIGANTI "HA" che rimbalzano fino al nemico.
--- Prima una ("HA!"), poi la risata contagia e ne arrivano due ai suoi lati ("HA HA!"), ognuna sul suo
--- cerchio. Alla fine una "HA" enorme si pianta dietro di lui, trema dal ridere "AHAHAHA!"... e gli crolla
--- addosso lunga distesa: "TONF!", e lui si rotola per terra dalle risate.
+-- risata prende forma: dalla bocca saltano fuori delle LETTERE "HA" che rimbalzano fino al nemico, prima una
+-- e poi due ("HA HA!"), ognuna sul suo cerchio. Poi ti scappa la risata lunga: dalla bocca si srotola una
+-- LINGUA DI SUOCERA a strisce, "AHAHAHAH!", lunga fino a lui (la striscia avvisa), che lo colpisce: "BOP!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local YELLOW = Color3.fromRGB(255, 220, 50)
 	local PINK = Color3.fromRGB(255, 120, 180)
+	local NT = 10
 
 	-- una scritta "HA" fatta di 6 blocchi: { parte, posizione rispetto al piede della scritta }
 	local function makeHA(s, color, life)
@@ -26,13 +26,6 @@ return function(G, S)
 		for i = 1, #bits do
 			if bits[i][1].Parent then
 				bits[i][1].CFrame = cf * bits[i][2]
-			end
-		end
-	end
-	local function fade(bits)
-		for i = 1, #bits do
-			if bits[i][1].Parent then
-				S.fade(bits[i][1], 0.3)
 			end
 		end
 	end
@@ -57,15 +50,8 @@ return function(G, S)
 			d = S.dir(u, ps.aim)
 		end
 		local side = Vector3.new(-d.Z, 0, d.X)
-		local mouth = G.pos(u) + UP * 4
-		local made = {}
-		-- una "HA" che salta dalla tua bocca fino a "to" e atterra in piedi, girata verso di te
-		local function jump(bits, to, time, arc, done)
-			S.anim(time, function(a)
-				local p = mouth:Lerp(to, a) + UP * (arc * 4 * a * (1 - a))
-				place(bits, S.face(p, -d) * CFrame.Angles(0, (1 - a) * 6, 0))
-			end, done)
-		end
+		local mouth = G.pos(u) + UP * 1.5
+		local all = {}
 		S.say(u.model, "AH... AH... AHAHAH!", cY, 0.8)
 		local small = { { 0.1, { P }, "HA!" }, { 0.6, { P + side * 2.6, P - side * 2.6 }, "HA HA!" } }
 		for w = 1, #small do
@@ -76,10 +62,15 @@ return function(G, S)
 				end
 				for j = 1, #wave[2] do
 					local to = S.ground(wave[2][j])
-					local bits = makeHA(0.8, (j == 2) and cP or cY, 3.6)
-					made[#made + 1] = bits
+					local bits = makeHA(0.8, (j == 2) and cP or cY, 2.6)
+					for b = 1, #bits do
+						all[#all + 1] = bits[b][1]
+					end
 					S.warn(to, 3, 0.7, c)
-					jump(bits, to, 0.7, 6, function()
+					S.anim(0.7, function(a)
+						local p = mouth:Lerp(to, a) + UP * (24 * a * (1 - a))
+						place(bits, S.face(p, -d) * CFrame.Angles(0, (1 - a) * 6, 0))
+					end, function()
 						if not u.alive then
 							return
 						end
@@ -90,57 +81,76 @@ return function(G, S)
 				end
 			end, "risata ondata")
 		end
-		-- la "HA" gigante: si pianta dietro di lui, ride, e gli cade addosso
-		local Q = S.ground(P + d * 4)
-		local big = makeHA(2, cY, 3.6)
-		made[#made + 1] = big
-		local st = { tip = 0, wob = 0, up = false }
-		G.after(1.3, function()
+		-- la lingua di suocera: NT tubetti a strisce, arrotolati a spirale che si stendono verso il nemico
+		local dist = (Vector3.new(P.X, 0, P.Z) - Vector3.new(mouth.X, 0, mouth.Z)).Magnitude
+		local seg = math.clamp((dist - 0.5) / NT, 0.8, 4)
+		local tube = {}
+		local st = { f = 0, on = false }
+		G.after(1.4, function()
 			if not u.alive then
 				return
 			end
-			jump(big, Q, 0.6, 9, function()
-				st.up = true
-				S.fx("thud", { pos = Q, r = 3 })
-				S.show("bubble", Q + UP * 7, { tx = "AHAHAHA!", c = cY })
-				S.warn(P + d * 1, 4.5, 0.8, c)
-			end)
-		end, "risata gigante")
-		S.loop(function(dt, t)
-			if not big[1][1].Parent then
+			for i = 1, NT do
+				tube[i] = S.part({ shape = "Cylinder", size = Vector3.new(seg + 0.1, 0.7, 0.7), color = (i % 2 == 0) and cP or cY, life = 2 })
+			end
+			tube[NT + 1] = S.part({ shape = "Ball", size = Vector3.new(1.3, 1.3, 1.3), color = cP, life = 2 })
+			st.on = true
+			S.say(u.model, "TRUUU...", cP, 0.6)
+			local m = (mouth + P) / 2
+			S.part({ size = Vector3.new(1.6, 0.1, dist), color = c, neon = true, transp = 0.55, life = 0.8, cf = CFrame.lookAt(Vector3.new(m.X, P.Y + 0.15, m.Z), Vector3.new(P.X, P.Y + 0.15, P.Z)) })
+			S.warn(P, 3.5, 0.8, c)
+		end, "risata lingua")
+		S.loop(function()
+			if not st.on then
+				return u.alive
+			end
+			if not tube[1].Parent then
 				return false
 			end
-			if st.up then
-				local cf = S.face(Q, -d) * CFrame.Angles(st.tip, 0, math.sin(t * 28) * 0.08 * st.wob)
-				place(big, cf)
+			local p, ang = G.pos(u) + UP * 1.5, 0
+			local curl = (1 - st.f) * 1.25
+			for i = 1, NT do
+				ang = ang + curl
+				local dd = d * math.cos(ang) + UP * math.sin(ang)
+				local q = p + dd * seg
+				tube[i].CFrame = CFrame.lookAt((p + q) / 2, q) * CFrame.Angles(0, math.pi / 2, 0)
+				p = q
 			end
+			tube[NT + 1].CFrame = CFrame.new(p)
 			return true
 		end, 3.6)
 		S.seq({
-			{ 1.9, function()
-				st.wob = 1
-			end },
-			{ 2.5, function()
-				st.wob = 0
-				S.anim(0.2, function(a)
-					st.tip = -a * a * math.pi / 2
-				end)
-			end },
-			{ 2.7, function()
+			{ 2.2, function()
 				if not u.alive then
 					return
 				end
-				S.show("label", P + UP * 6, { tx = "TONF!", c = cP, size = 1.4 })
+				S.anim(0.18, function(a)
+					st.f = a
+				end)
+				S.show("label", G.pos(u) + d * (dist / 2) + UP * 5, { tx = "AHAHAHAH!", c = cY, size = 1.2 })
+			end },
+			{ 2.4, function()
+				if not u.alive then
+					return
+				end
+				S.show("label", P + UP * 6, { tx = "BOP!", c = cP, size = 1.4 })
 				S.show("glyphs", P + UP * 3, { tx = "HA", c = cY, n = 6, mode = "rise" })
-				S.shake(P, 0.7)
-				local _, list = S.hit(u, P + d * 1, 4.5, 8 * k, { knock = 8, stun = 0.6, fx = item.fx, bag = bag })
+				local _, list = S.hit(u, P, 3.5, 9 * k, { knock = 22, up = 6, fx = item.fx, bag = bag })
 				for n = 1, #(list or {}) do
 					S.status(list[n].u, "confuse", 1.8, 1, u)
 				end
+				S.anim(0.4, function(a)
+					st.f = 1 - a
+				end)
 			end },
-			{ 3.2, function()
-				for i = 1, #made do
-					fade(made[i])
+			{ 3, function()
+				for i = 1, #tube do
+					S.fade(tube[i], 0.3)
+				end
+				for i = 1, #all do
+					if all[i].Parent then
+						S.fade(all[i], 0.3)
+					end
 				end
 			end },
 		})

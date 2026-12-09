@@ -3,7 +3,7 @@
 -- attorno a lui (e' l'avviso). Le forbici giganti ci corrono sopra ritagliandolo tutto intorno, "ZIG! ZAG!
 -- ZIG! ZAG!", e il bordo seghettato si accende pezzo per pezzo. Chiuso il giro: "PIEGA, PIEGA...", il
 -- dischetto ritagliato si piega da solo in un AEROPLANINO DI CARTA proprio sotto i suoi piedi e "DECOLLO!":
--- parte in salita e lo porta in aria con se'. Poi plana via da solo: "BUON VIAGGIO!".
+-- parte in salita e lo porta in aria con se'. Poi plana via da solo: "AEROPLANINO IN VOLO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local PAPER = Color3.fromRGB(245, 230, 190)
@@ -128,7 +128,7 @@ return function(G, S)
 					st.pitch = 0.5 * (1 - a)
 					st.pp = from + d * (14 * a) + UP * (8 * math.sin(a * math.pi * 0.6))
 				end, function()
-					S.say(st.pp + UP * 2, "BUON VIAGGIO!", PAPER, 0.5)
+					S.say(st.pp + UP * 2, "AEROPLANINO IN VOLO!", PAPER, 0.5)
 				end)
 			end },
 			{ 2.75, function()

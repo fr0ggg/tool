@@ -1,12 +1,11 @@
--- SCOLAPASTA (stella H, buff): in testa ti fa da elmo come sempre. In piu' ne spunta un secondo, gigante,
--- che vola sopra il nemico pieno di pasta appena cotta: si accende il cerchio a terra e "SCOLA!": dai
--- buchi piovono getti d'acqua bollente e spaghetti che lo inzuppano e lo lasciano appiccicato. Poi lo
--- scolapasta si capovolge e gli cade in testa: "DONG!", lo stordisce un attimo e rimbalza via.
+-- SCOLAPASTA (stella H, buff): in testa ti fa da elmo come sempre. In piu' accanto a te si alza uno
+-- scolapasta gigante pieno di spaghetti fumanti: "PROVA COTTURA!". Come fanno i cuochi, lancia gli spaghetti
+-- uno alla volta contro il nemico (il cerchio e' l'avviso): "SPLAT!", gli restano attaccati addosso e lo
+-- rallentano. Al terzo "AL DENTE!": e' incollato. Poi gli spaghetti si staccano tutti insieme: "E' COTTA!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
-	local WATER = Color3.fromRGB(170, 220, 255)
 	local PASTA = Color3.fromRGB(245, 215, 110)
-	local N = 6
+	local STEAM = Color3.fromRGB(240, 240, 240)
 
 	local function strain(ps, item)
 		local u = ps.unit
@@ -17,91 +16,85 @@ return function(G, S)
 		local bag = { item = item }
 		local sz = math.clamp(item.size or 1, 0.8, 1.4)
 		local cS = item.colors[1] or Color3.fromRGB(200, 200, 210)
-		local c = G.fxColor(item.fx, WATER)
+		local c = G.fxColor(item.fx, PASTA)
 		local e = S.enemy(u, 50)
 		local P = e and S.ground(G.pos(e)) or S.front(u, 14, ps.aim)
-		local Hh = 9
-		local col = S.model(item, { height = 2.6 * sz })
-		S.remove(col, 3.2)
-		local st = { p = G.pos(u) + UP * 3, flip = 0, pour = false }
-		local streams = {}
-		for i = 1, N * 2 do
-			local water = i <= N
-			streams[i] = S.part({ size = water and Vector3.new(0.35, 1, 0.35) or Vector3.new(0.18, 1.6, 0.18), color = water and c or PASTA, neon = water, transp = 1, life = 2.6 })
+		local d = G.flatDir(G.pos(u), P)
+		if d.Magnitude < 0.1 then
+			d = S.dir(u, ps.aim)
 		end
+		local side = Vector3.new(-d.Z, 0, d.X)
+		local L = 3
+		local col = S.model(item, { height = 2.6 * sz })
+		S.remove(col, L)
+		local st = { tilt = 0 }
 		S.loop(function(dt, t)
-			if not col.Parent then
+			if not (col.Parent and u.alive) then
 				return false
 			end
-			-- flip = 1: la conca in alto (piena di pasta); flip = 0: come un elmo
-			if not st.free then
-				S.place(col, CFrame.new(st.p) * CFrame.Angles(math.pi * st.flip, t * 1.5, 0))
-			end
-			for i = 1, N * 2 do
-				local s = streams[i]
-				if st.pour then
-					local a = i * 2.4 + t * 3
-					local r = 0.5 + (i % 3) * 0.7
-					local len = st.p.Y - P.Y
-					local yy = (i <= N) and len / 2 or (len * (1 - ((t * 2 + i * 0.3) % 1)))
-					s.Transparency = (i <= N) and 0.35 or 0
-					s.Size = (i <= N) and Vector3.new(0.35, len, 0.35) or Vector3.new(0.18, 1.6, 0.18)
-					s.CFrame = CFrame.new(P.X + math.cos(a) * r, P.Y + yy, P.Z + math.sin(a) * r) * CFrame.Angles(0.3 * math.sin(t * 8 + i), 0, 0)
-				else
-					s.Transparency = 1
-				end
-			end
+			local p = G.pos(u) + side * 3 + UP * (3.5 + math.sin(t * 5) * 0.3)
+			-- a conca in alto, inclinato verso il nemico quando lancia
+			S.place(col, CFrame.lookAt(p, p + d) * CFrame.Angles(math.pi - st.tilt, 0, 0))
 			return true
-		end, 3.2)
-		local from = st.p
-		S.say(u.model, "PASTA PRONTA!", PASTA, 0.7)
-		S.anim(0.5, function(a)
-			st.p = from:Lerp(P + UP * Hh, S.ease.out(a)) + UP * 4 * a * (1 - a) * 3
-			st.flip = a
-		end)
+		end, L)
+		S.say(u.model, "PROVA COTTURA!", c, 0.8)
+		S.show("smoke", G.pos(u) + side * 3 + UP * 5, { c = STEAM, n = 4 })
+		S.warn(P, 3.4, 1.7, c)
+		local stuck = {}
+		local function fling(i)
+			if not (u.alive and col.Parent) then
+				return
+			end
+			S.anim(0.12, function(a)
+				st.tilt = 0.7 * math.sin(a * math.pi)
+			end)
+			local from = G.pos(u) + side * 3 + UP * 4.5
+			local yaw = i * 1.9
+			local to = P + UP * (1.2 + i * 0.6)
+			local nd = S.part({ size = Vector3.new(0.3, 0.3, 4.6), color = PASTA, life = L })
+			stuck[i] = nd
+			S.fly(nd, from, to, 0.35, 4, function()
+				nd.CFrame = CFrame.new(to) * CFrame.Angles(0, yaw, 0.35 * (i - 2))
+				if not u.alive then
+					return
+				end
+				local big = (i == 3)
+				S.show("label", P + UP * (4 + i), { tx = big and "AL DENTE!" or "SPLAT!", c = c, size = big and 1.3 or 0.9 })
+				local _, list = S.hit(u, P, 3.4, (big and 6 or 3) * k, { knock = 0, slow = 1.5, fx = item.fx, bag = bag })
+				if big then
+					for j = 1, #list do
+						S.status(list[j].u, "glue", 1.2, 1, u)
+					end
+				end
+			end)
+		end
 		S.seq({
-			{ 0.5, function()
-				S.warn(P, 4, 1.15, c)
-				S.show("smoke", P + UP * (Hh + 1), { c = Color3.fromRGB(240, 240, 240), n = 4 })
+			{ 0.55, function()
+				fling(1)
 			end },
-			{ 1.25, function()
-				st.pour = true
-				if not u.alive then
-					return
-				end
-				S.show("label", P + UP * (Hh + 3), { tx = "SCOLA!", c = c, size = 1.2 })
-				local n, list = S.hit(u, P, 4, 6 * k, { knock = 0, burn = 1, fx = item.fx, bag = bag })
-				for i = 1, #(list or {}) do
-					S.status(list[i].u, "glue", 1.3, 1, u)
-					S.say(list[i].u.model, "SCOTTA!", PASTA, 0.6)
-				end
+			{ 0.95, function()
+				fling(2)
 			end },
-			{ 1.6, function()
+			{ 1.35, function()
+				fling(3)
+			end },
+			{ 1.75, function()
+				S.warn(P, 3, 0.6, cS)
+			end },
+			{ 2.35, function()
+				S.say(col, "E' COTTA!", cS, 0.6)
+				S.show("smoke", P + UP * 2, { c = STEAM, n = 5 })
 				if u.alive then
-					S.hit(u, P, 4, 3 * k, { knock = 0, fx = item.fx, bag = bag })
+					S.hit(u, P, 3, 3 * k, { knock = 12, fx = item.fx, bag = bag })
 				end
-				S.warn(P, 2.6, 0.7, cS)
-			end },
-			-- si capovolge e gli cade in testa
-			{ 1.9, function()
-				st.pour = false
-				local p0 = st.p
-				S.anim(0.4, function(a)
-					st.flip = 1 - a
-					st.p = p0:Lerp(P + UP * 4.6, a * a)
-				end)
-			end },
-			{ 2.3, function()
-				if not u.alive then
-					return
+				for i = 1, 3 do
+					local nd = stuck[i]
+					if nd and nd.Parent then
+						local a = i * 2.1
+						S.fly(nd, nd.Position, P + Vector3.new(math.cos(a) * 5, 0.3, math.sin(a) * 5), 0.4, 3, nil, 1)
+						S.fade(nd, 0.5)
+					end
 				end
-				S.show("label", P + UP * 8, { tx = "DONG!", c = cS, size = 1.3 })
-				S.show("ring", P + UP * 4, { c = cS, r = 4 })
-				S.hit(u, P, 2.6, 6 * k, { knock = 12, stun = 0.6, fx = item.fx, bag = bag })
-				st.free = true
-				local p0 = st.p
-				S.fly(col, p0, P + Vector3.new(4, 0.5, 3), 0.5, 5, nil, 2)
-				S.fade(col, 0.7)
 			end },
 		})
 	end

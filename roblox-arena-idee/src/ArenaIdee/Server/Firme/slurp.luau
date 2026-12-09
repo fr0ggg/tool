@@ -55,7 +55,7 @@ return function(G, S)
 		S.show("smoke", mouth + UP, { c = Color3.fromRGB(240, 240, 240), n = 4, r = 1 })
 		local lane = S.part({ size = Vector3.new(1.4, 0.15, 30), color = c, neon = true, transp = 0.45, life = 0.6 })
 		lane.CFrame = CFrame.lookAt(B + d * 15 + UP * 0.1, B + d * 16 + UP * 0.1)
-		S.say(mouth + UP * 3, "BUON APPETITO!", cN, 0.6)
+		S.say(mouth + UP * 3, "UNO SPAGHETTO SOLO!", cN, 0.6)
 		S.seq({
 			{ 0.4, function()
 				S.anim(0.2, function(a)

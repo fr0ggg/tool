@@ -84,7 +84,7 @@ return function(G, S)
 		S.seq({
 			{ 1.5, function()
 				if me.alive and me.model then
-					S.say(me.model, "AGGANCIATO!", RED, 0.7)
+					S.say(me.model, "MIRINO CHIUSO!", RED, 0.7)
 					S.warn(P, 4, 0.9, c)
 					S.show("count", P + UP * 3, { n = 3, tx = "!", c = RED })
 				end

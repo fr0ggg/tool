@@ -117,7 +117,7 @@ return function(G, S)
 				local n, list = S.hit(u, at, 7, 4 * k, { knock = 10, bag = bag })
 				for i = 1, #list do
 					S.status(list[i].u, "confuse", 2, 1, u)
-					S.show("label", list[i].u, { tx = "NON VEDO!", c = STEAM })
+					S.show("label", list[i].u, { tx = "CHE NUVOLONE CALDO!", c = STEAM })
 				end
 			end },
 			{ 3.5, function()

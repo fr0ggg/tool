@@ -1,5 +1,5 @@
 -- HUSKY (stella E, cavalcatura): l'husky carica come sempre, ma si tira dietro una slitta di legno
--- legata con due corde luminose. Chi si fa toccare dalle corde resta agganciato ("AGGANCIATO!") e
+-- legata con due corde luminose. Chi si fa toccare dalle corde resta agganciato ("SI VA IN SLITTA!") e
 -- viene trascinato dietro la slitta per un tratto come un sacco. Quando arriva addosso al nemico il
 -- cane si ferma, ulula "AUUUU!" (cerchio di neve a terra, l'avviso) e si scrolla tutto: una
 -- nuvola di neve investe chi c'e' intorno, lo spinge via e lo lascia intirizzito e lento.
@@ -49,7 +49,7 @@ return function(G, S)
 				local hit = S.sweep(me, me.pos + UP * 1.2, back + UP * 1.2, 1.4, 3 * k, { knock = 0, fx = rec.item.fx, bag = rec }, seen)
 				for i = 1, #hit do
 					drag[hit[i]] = t + 1.3
-					S.show("label", hit[i], { tx = "AGGANCIATO!", c = ROPE })
+					S.show("label", hit[i], { tx = "SI VA IN SLITTA!", c = ROPE })
 				end
 			end
 			for o, untilT in pairs(drag) do

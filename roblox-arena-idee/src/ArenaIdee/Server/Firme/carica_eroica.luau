@@ -1,13 +1,15 @@
 -- CARICA EROICA (stella Q, move): corri a testa bassa e travolgi la fila come sempre. Ma alla fine della corsa
--- il mantello si slaccia da solo: "VAI, MANTELLO!". Vola avanti sbattendo come una coperta volante e si
--- avvolge attorno al nemico (il cerchio e' l'avviso), con tanto di fiocco in cima: "IMPACCHETTATO!".
--- Poi il mantello viene tirato via di colpo verso l'alto, come il trucco della tovaglia: il nemico gira
--- su se stesso tutto confuso, "GIRAAA!", e il mantello torna svolazzando sulle tue spalle.
+-- arriva il VENTO DRAMMATICO, quello che agli eroi non manca mai: il mantello si slaccia, "VAI, MANTELLO!",
+-- si pianta davanti al nemico e si gonfia come una vela gigante. Tre folate eroiche, ognuna annunciata
+-- dalla vela che si tende (il cerchio avvisa): "FIUU!", "FIUUU!" e "VWOOOSH!", che lo spazzano via tra
+-- foglie e polvere. Poi il mantello torna svolazzando sulle tue spalle: "BENTORNATO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local RED = Color3.fromRGB(210, 35, 45)
 	local BLUE = Color3.fromRGB(40, 80, 200)
 	local GOLD = Color3.fromRGB(255, 210, 60)
+	local LEAF = Color3.fromRGB(120, 190, 70)
+	local GUSTS = { { 1.05, "FIUU!", 3, 12 }, { 1.65, "FIUUU!", 4, 16 }, { 2.3, "VWOOOSH!", 8, 34 } }
 
 	local function cape(ps, item)
 		local u = ps.unit
@@ -19,17 +21,13 @@ return function(G, S)
 		local cR = item.colors[1] or RED
 		local cB = item.colors[2] or BLUE
 		local c = G.fxColor(item.fx, GOLD)
-		local L = 3.4
+		local L = 3.6
 		local segs = {}
 		for i = 1, 3 do
-			segs[i] = S.part({ size = Vector3.new(3.4, 0.15, 1.5), color = cR, mat = "Fabric", life = L })
+			segs[i] = S.part({ size = Vector3.new(3.4, 0.15, 1.5), color = (i == 2) and cB or cR, mat = "Fabric", life = L })
 		end
-		local wrap = S.part({ shape = "Cylinder", size = Vector3.new(5, 3.6, 3.6), color = cR, mat = "Fabric", transp = 1, life = L })
-		local bowA = S.part({ shape = "Ball", size = Vector3.new(1.4, 1, 1), color = cB, transp = 1, life = L })
-		local bowB = S.part({ shape = "Ball", size = Vector3.new(1.4, 1, 1), color = cB, transp = 1, life = L })
-		-- mode: "back" sulle spalle, "fly" in volo, "wrap" avvolto, "yank" tirato via
-		local st = { mode = "back", p = G.pos(u), d = Vector3.new(0, 0, -1), spin = 0 }
-		local P
+		-- mode: "back" sulle spalle, "sail" vela piantata; st.s = grandezza, st.puff = quanto si gonfia
+		local st = { mode = "back", p = G.pos(u), d = Vector3.new(0, 0, -1), s = 1, puff = 0 }
 		S.loop(function(dt, t)
 			if not (segs[1].Parent and u.alive) then
 				return false
@@ -43,27 +41,18 @@ return function(G, S)
 			for i = 1, 3 do
 				local wave = math.sin(t * 14 - i) * 0.35
 				if st.mode == "back" then
+					segs[i].Size = Vector3.new(3.4, 0.15, 1.5)
 					segs[i].CFrame = base * CFrame.new(0, -i * 0.9, i * 0.5) * CFrame.Angles(1.1 + wave, 0, 0)
 				else
-					segs[i].CFrame = base * CFrame.new(0, wave * 1.5, (i - 2) * 1.5) * CFrame.Angles(0, st.spin, 0)
+					-- vela in piedi: le fasce si gonfiano in avanti, quella di mezzo di piu'
+					local bulge = st.puff * (2 - math.abs(i - 2)) * 1.4 + wave * 0.3
+					segs[i].Size = Vector3.new(3.4 * st.s, 0.2, 1.6 * st.s)
+					segs[i].CFrame = base * CFrame.new(0, (4 - i) * 1.5 * st.s, -bulge) * CFrame.Angles(math.pi / 2, 0, 0)
 				end
-			end
-			if st.mode == "wrap" and P then
-				wrap.CFrame = CFrame.new(P + UP * 2.6) * CFrame.Angles(0, st.spin, math.pi / 2)
-				bowA.CFrame = CFrame.new(P + UP * 5.4) * CFrame.Angles(0, st.spin, 0.5) * CFrame.new(-0.6, 0, 0)
-				bowB.CFrame = CFrame.new(P + UP * 5.4) * CFrame.Angles(0, st.spin, -0.5) * CFrame.new(0.6, 0, 0)
 			end
 			return true
 		end, L)
-		local function show(on)
-			local tr = on and 0 or 1
-			wrap.Transparency = tr
-			bowA.Transparency = tr
-			bowB.Transparency = tr
-			for i = 1, 3 do
-				segs[i].Transparency = 1 - tr
-			end
-		end
+		local P, Q, d
 		S.seq({
 			{ 0.35, function()
 				if not u.alive then
@@ -71,58 +60,65 @@ return function(G, S)
 				end
 				local e = S.enemy(u, 45)
 				P = S.ground(e and G.pos(e) or (G.pos(u) + st.d * 14))
+				d = G.flatDir(G.pos(u), P)
+				if d.Magnitude < 0.1 then
+					d = st.d
+				end
+				Q = S.ground(P - d * 6)
 				S.say(u.model, "VAI, MANTELLO!", cR, 0.7)
-				S.warn(P, 3.8, 0.75, c)
-				st.mode = "fly"
-				local from = st.p
-				st.d = G.flatDir(from, P)
-				S.anim(0.7, function(a)
-					st.p = from:Lerp(P + UP * 3, a) + UP * (3 * math.sin(a * math.pi))
-				end)
-			end },
-			{ 1.1, function()
-				if not (P and u.alive) then
-					return
-				end
-				st.mode = "wrap"
-				show(true)
-				S.show("label", P + UP * 8, { tx = "IMPACCHETTATO!", c = cB, size = 1.1 })
-				S.hit(u, P, 3.8, 6 * k, { knock = 0, stun = 1, fx = item.fx, bag = bag })
-				S.warn(P, 4.2, 0.8, Color3.fromRGB(255, 120, 60))
-			end },
-			{ 1.9, function()
-				if not (P and u.alive) then
-					return
-				end
-				show(false)
-				st.mode = "yank"
-				S.show("label", P + UP * 8, { tx = "GIRAAA!", c = c, size = 1.3 })
-				S.fx("vortex", { c = cR, pos = P, r = 4, time = 0.6 })
-				S.hit(u, P, 4.2, 9 * k, { knock = 30, up = 14, fx = item.fx, bag = bag })
-				local list = S.targets(u.team, P, 4.2)
-				for i = 1, #list do
-					S.status(list[i].u, "confuse", 1.5)
-				end
+				S.show("label", G.pos(u) + UP * 7, { tx = "VENTO DRAMMATICO!", c = c, size = 1 })
+				st.mode = "sail"
+				st.d = d
 				local from = st.p
 				S.anim(0.5, function(a)
-					st.p = from + UP * 8 * S.ease.out(a)
-					st.spin = a * math.pi * 6
+					st.p = from:Lerp(Q, a) + UP * (3 * math.sin(a * math.pi))
+					st.s = 1 + 1.2 * a
 				end)
 			end },
-			{ 2.45, function()
+		})
+		for g = 1, 3 do
+			local gu = GUSTS[g]
+			S.seq({
+				{ gu[1] - 0.55, function()
+					if not (P and u.alive) then
+						return
+					end
+					S.warn(P, 4 + g * 0.5, 0.55, c)
+					S.anim(0.5, function(a)
+						st.puff = -0.4 * a
+					end)
+				end },
+				{ gu[1], function()
+					if not (P and u.alive) then
+						return
+					end
+					S.anim(0.3, function(a)
+						st.puff = -0.4 + (1.4 + g * 0.2) * S.ease.out(a)
+					end)
+					S.show("label", P + UP * (6 + g), { tx = gu[2], c = c, size = 0.9 + g * 0.2 })
+					S.fx("cone", { c = Color3.fromRGB(230, 240, 255), dir = d, from = Q + UP * 2, range = 16 })
+					S.show("props", P + UP * 2, { mode = "wedge", c = LEAF, c2 = GOLD, n = 3 + g * 2, size = 0.4 })
+					S.cone(u, Q, d, 16, 55, gu[3] * k, { knock = gu[4], up = (g == 3) and 8 or 2, fx = item.fx, bag = bag })
+				end },
+			})
+		end
+		S.seq({
+			{ 2.75, function()
 				if not u.alive then
 					return
 				end
 				local from = st.p
+				local s0 = st.s
+				st.puff = 0
 				S.anim(0.5, function(a)
 					st.p = from:Lerp(u.root.Position + UP * 1.6, a)
+					st.s = s0 + (1 - s0) * a
 				end, function()
 					st.mode = "back"
-					st.spin = 0
 					S.say(u.model, "BENTORNATO!", cB, 0.6)
 				end)
 			end },
-			{ 3.2, function()
+			{ 3.4, function()
 				for i = 1, 3 do
 					S.fade(segs[i], 0.2)
 				end

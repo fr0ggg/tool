@@ -1,5 +1,5 @@
 -- VENDITORE DI PALLONCINI (stella Q, buff): il mazzo di palloncini in regalo che ti fa volare resta. In piu'
--- accanto a te arriva il carrettino del palloncinaio: "UN REGALO PER TE!". Dal carretto esce un palloncino
+-- accanto a te arriva il carrettino del palloncinaio: "PALLONCINI FRESCHI!". Dal carretto esce un palloncino
 -- lungo che si attorciglia da solo, "SQUIIC! SQUIIC!", e diventa una GIRAFFA di palloncini. La giraffa
 -- salta giu' e trotterella dal nemico (il cerchio e' l'avviso), abbassa il collo lunghissimo e gli da' una
 -- testata gommosa: "BOP!". Poi si gonfia, si gonfia... "POP!", in una pioggia di coriandoli.
@@ -73,7 +73,7 @@ return function(G, S)
 			head.Size = Vector3.new(1.1, 1.1, 1.1) * s
 			return true
 		end, L)
-		S.say(cart[1], "UN REGALO PER TE!", cR, 0.9)
+		S.say(cart[1], "PALLONCINI FRESCHI!", cR, 0.9)
 		for i = 1, #gr do
 			S.seq({ { 0.2 + i * 0.08, function()
 				if gr[i].Parent then

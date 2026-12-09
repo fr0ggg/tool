@@ -1,6 +1,6 @@
 -- CARROPONTE (stella N, strike): il gancio molla le sue tre casse pesantissime come sempre. In piu' sopra
 -- il nemico si monta un carroponte giallo a cavalletto: il carrello corre sulla trave "VRRR...", il gancio
--- scende (il cerchio e' l'avviso) e "AGGANCIATO!" lo solleva per la collottola. Sotto di lui cala una
+-- scende (il cerchio e' l'avviso) e "PER LA COLLOTTOLA!" lo solleva per la collottola. Sotto di lui cala una
 -- cassa aperta con scritto FRAGILE, il gancio molla la presa, lui ci cade dentro e il coperchio si chiude
 -- di colpo: "SPEDITO!".
 return function(G, S)
@@ -70,7 +70,7 @@ return function(G, S)
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.show("label", P + UP * 7, { tx = "AGGANCIATO!", c = cY, size = 1.1 })
+						S.show("label", P + UP * 7, { tx = "PER LA COLLOTTOLA!", c = cY, size = 1.1 })
 						S.hit(u, P, 3, 3 * k, { knock = 0, stun = 1.6, up = 10, fx = item.fx, bag = rec })
 						S.anim(0.4, function(a)
 							st.drop = (H - 4) - 4 * a

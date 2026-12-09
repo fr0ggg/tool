@@ -144,7 +144,7 @@ return function(G, S)
 				for i = 1, 8 do
 					S.remove(spikes[i])
 				end
-				S.say(pos + UP * (h + 1), "CIAO CIAO!", c, 0.7)
+				S.say(pos + UP * (h + 1), "SPINE A RIPOSO!", c, 0.7)
 				S.anim(0.5, function(a)
 					if cactus.Parent then
 						S.place(cactus, cf - UP * (h * a))

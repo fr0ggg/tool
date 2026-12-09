@@ -1,6 +1,6 @@
 -- SABBIA (stella F, colpo): soffi sul palmo della mano, "FFFU!", e una scia di granelli dorati vola
 -- fino al nemico e gli gira attorno alla testa come un piccolo mulinello (cerchio color sabbia a terra).
--- Poi il mulinello gli scoppia negli occhi: "NON VEDO!", lampo bianco, due toppe di sabbia sugli occhi
+-- Poi il mulinello gli scoppia negli occhi: "GRANELLI OVUNQUE!", lampo bianco, due toppe di sabbia sugli occhi
 -- e una duna che gli cresce sotto i piedi e lo rallenta. Quando la duna frana, "FRANA!", lo sbilancia.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
@@ -65,7 +65,7 @@ return function(G, S)
 					local _, list = S.hit(u, at, R, 10 * k, { knock = 6, stun = 0.8, slow = 2.2, fx = item.fx, bag = rec })
 					for i = 1, math.min(#list, 3) do
 						local o = list[i].u
-						S.show("label", G.pos(o) + UP * 5, { tx = "NON VEDO!", c = glow })
+						S.show("label", G.pos(o) + UP * 5, { tx = "GRANELLI OVUNQUE!", c = glow })
 						S.show("flash", G.pos(o), { c = Color3.new(1, 1, 1), r = 4 })
 						-- due toppe di sabbia sugli occhi che lo seguono
 						local eyes = {}

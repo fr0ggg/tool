@@ -1,94 +1,112 @@
--- AVATAR (stella G, trasformazione): entri nel tuo eroe digitale come sempre. Appena dentro, sopra di te
--- si accende una MANO-OLOGRAMMA gigante che saluta tutti ("CIAO CIAO!"), poi chiude il pugno e alza il
--- pollice: "+1". Vola sopra il nemico piu' vicino (cerchio d'avviso) e scende come un timbro: "MI PIACE!",
--- con una pioggia di cuoricini. Chi e' preso resta li' intontito a fissare il pollice.
+-- AVATAR (stella G, trasformazione): entri nel tuo eroe digitale come sempre. Appena dentro, sopra il nemico
+-- si apre il pannello olografico dell'EDITOR DEL PERSONAGGIO, con tre cursori. "MODIFICA PERSONAGGIO!": il
+-- primo cursore scende a zero, "VELOCITA': 0", e lui rallenta; il secondo, "PESO: 0", e lui si mette a
+-- galleggiare in aria; poi il terzo scatta in fondo, "GRAVITA': MAX!", e giu' a terra: "TUNF!" (cerchio d'avviso).
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local HOLO = Color3.fromRGB(80, 200, 255)
-	local HEART = Color3.fromRGB(255, 90, 140)
+	local KNOB = Color3.fromRGB(255, 240, 120)
 
-	local function emote(ps, item)
+	local function editor(ps, item)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
+			return
+		end
+		local e = S.enemy(u, 45)
+		if not e then
 			return
 		end
 		local k = S.mul(item)
 		local bag = { item = item }
 		local c = G.fxColor(item.fx, item.colors[2] or HOLO)
-		local hand = {}
-		hand.palm = S.part({ size = Vector3.new(3, 3.2, 0.9), color = c, neon = true, transp = 0.35, life = 3.2 })
-		for i = 1, 4 do
-			hand[i] = S.part({ size = Vector3.new(0.62, 2, 0.62), color = c, neon = true, transp = 0.35, life = 3.2 })
+		local P = S.ground(G.pos(e))
+		local d = G.flatDir(G.pos(u), P)
+		if d.Magnitude < 0.1 then
+			d = S.dir(u, ps.aim)
 		end
-		hand.thumb = S.part({ size = Vector3.new(0.75, 1.8, 0.75), color = c, neon = true, transp = 0.35, life = 3.2 })
-		-- cf = posizione del palmo, roll = saluto, fist = 0 aperta / 1 pugno col pollice su
-		local function pose(cf, roll, fist)
-			if not hand.palm.Parent then
-				return
-			end
-			local base = cf * CFrame.Angles(0, 0, roll)
-			hand.palm.CFrame = base
-			for i = 1, 4 do
-				local knuckle = base * CFrame.new(-1.15 + (i - 1) * 0.77, 1.6, 0)
-				hand[i].CFrame = knuckle * CFrame.Angles(math.rad(-160) * fist, 0, 0) * CFrame.new(0, 1, 0)
-			end
-			hand.thumb.CFrame = base * CFrame.new(-1.9, -0.2 + 1.2 * fist, 0) * CFrame.Angles(0, 0, math.rad(40) * (1 - fist)) * CFrame.new(0, 0.6, 0)
+		local L = 3.2
+		local panel = S.part({ size = Vector3.new(7, 5, 0.2), color = c, neon = true, transp = 0.75, life = L })
+		local rails, knobs = {}, {}
+		for i = 1, 3 do
+			rails[i] = S.part({ size = Vector3.new(5.4, 0.25, 0.25), color = c, neon = true, transp = 0.3, life = L })
+			knobs[i] = S.part({ shape = "Ball", size = Vector3.new(0.9, 0.9, 0.9), color = KNOB, neon = true, life = L })
 		end
-		local face = S.dir(u, ps.aim)
-		local function above()
-			return S.face(G.pos(u) + UP * 7 - face * 0.5, face)
-		end
-		S.say(u.model, "CIAO CIAO!", c, 0.9)
-		S.anim(0.9, function(a)
-			if u.alive then
-				pose(above(), math.sin(a * math.pi * 4) * 0.45, math.max(0, a - 0.7) / 0.3)
+		-- v[i]: posizione del cursore i (0 = sinistra, 1 = destra); y: altezza del pannello
+		local st = { v = { 0.7, 0.6, 0.3 }, y = -6 }
+		S.loop(function(dt, t)
+			if not panel.Parent then
+				return false
 			end
+			local C = P + UP * (9 + st.y) + UP * math.sin(t * 2) * 0.15
+			local F = CFrame.lookAt(C, C - d)
+			panel.CFrame = F
+			for i = 1, 3 do
+				local row = F * CFrame.new(0, 1.5 - (i - 1) * 1.5, -0.2)
+				rails[i].CFrame = row
+				knobs[i].CFrame = row * CFrame.new(-2.7 + 5.4 * st.v[i], 0, 0)
+			end
+			return u.alive
+		end, L)
+		S.anim(0.3, function(a)
+			st.y = -6 * (1 - S.ease.out(a))
 		end)
-		local e = S.enemy(u, 45)
-		if not e then
-			S.seq({ { 0.9, function()
-				for _, p in pairs(hand) do
-					S.fade(p, 0.4)
-				end
-			end } })
-			return
+		S.say(u.model, "MODIFICA PERSONAGGIO!", c, 0.8)
+		S.show("beamto", P + UP * 9, { c = c, from = G.pos(u) + UP * 3, dur = 0.5 })
+		S.warn(P, 4, 0.7, c)
+		local function slide(i, to, time)
+			local from = st.v[i]
+			S.anim(time, function(a)
+				st.v[i] = from + (to - from) * a
+			end)
 		end
-		local P
 		S.seq({
-			{ 0.9, function()
+			{ 0.4, function()
+				slide(1, 0, 0.3)
+				S.show("label", P + UP * 12.5, { tx = "VELOCITA': 0", c = KNOB, size = 0.8 })
+			end },
+			{ 0.7, function()
 				if not (u.alive and e.alive) then
 					return
 				end
-				P = S.ground(G.pos(e))
-				S.show("label", G.pos(u) + UP * 10, { tx = "+1", c = c })
-				S.warn(P, 4.5, 0.9, c)
-				local from = above()
-				S.anim(0.6, function(a)
-					local p = from.Position:Lerp(P + UP * 9, S.ease.inOut(a))
-					pose(S.face(p, face), 0, 1)
-				end)
+				S.hit(u, P, 4, 3 * k, { knock = 0, slow = 2.5, fx = item.fx, bag = bag })
+				S.show("glyphs", P + UP * 2, { tx = "...", c = c, n = 3, mode = "rise" })
+				S.warn(P, 4, 0.6, c)
 			end },
-			{ 1.6, function()
-				if not P then
+			{ 1.0, function()
+				slide(2, 0, 0.3)
+				S.show("label", P + UP * 12, { tx = "PESO: 0", c = KNOB, size = 0.9 })
+			end },
+			{ 1.3, function()
+				if not u.alive then
 					return
 				end
-				S.anim(0.2, function(a)
-					pose(S.face(P + UP * (9 - 6 * a * a), face), 0, 1)
-				end)
+				S.hit(u, P, 4, 3 * k, { knock = 0, up = 26, fx = item.fx, bag = bag })
+				S.show("sparkle", P + UP * 3, { c = c, n = 8 })
+				S.warn(P, 4.5, 0.65, c)
 			end },
-			{ 1.8, function()
-				if not (P and u.alive) then
+			{ 1.75, function()
+				S.say(P + UP * 13, "E ADESSO...", c, 0.5)
+			end },
+			{ 1.95, function()
+				if not u.alive then
 					return
 				end
-				S.shake(P, 1)
-				S.show("label", P + UP * 6, { tx = "MI PIACE!", c = HEART })
-				S.show("glyphs", P + UP * 2, { tx = "<3", c = HEART, n = 6, mode = "burst", dur = 0.9 })
-				local _, list = S.hit(u, P, 4.5, 12 * k, { knock = 30, up = 12, stun = 0.5, fx = item.fx, bag = bag })
-				for i = 1, #list do
+				slide(3, 1, 0.08)
+				S.show("label", P + UP * 12, { tx = "GRAVITA': MAX!", c = KNOB, size = 1.1 })
+				S.shake(P, 1.2)
+				S.show("label", P + UP * 5, { tx = "TUNF!", c = c, size = 1.4 })
+				S.fx("thud", { pos = P, r = 4.5 })
+				local _, list = S.hit(u, P + UP * 4, 4.5, 10 * k, { knock = 8, stun = 0.6, fx = item.fx, bag = bag })
+				for i = 1, #(list or {}) do
 					S.show("glyphs", list[i].u, { tx = "*", c = c, n = 3, mode = "orbit", dur = 1 })
 				end
-				for _, p in pairs(hand) do
-					S.fade(p, 0.5)
+			end },
+			{ 2.5, function()
+				S.show("label", P + UP * 12, { tx = "SALVATO!", c = c, size = 0.8 })
+				S.fade(panel, 0.4)
+				for i = 1, 3 do
+					S.fade(rails[i], 0.4)
+					S.fade(knobs[i], 0.4)
 				end
 			end },
 		})
@@ -100,7 +118,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			emote(ps, item)
+			editor(ps, item)
 		end,
 	}
 end

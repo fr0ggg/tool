@@ -1,10 +1,12 @@
 -- MONTAGNA (stella D, sradicare): sotto il nemico la terra trema (cerchio d'avviso) e di colpo spunta
--- una montagna che lo spara in cima: resta aggrappato a una bandierina che trema, "AIUTOOO!". Poi la
--- montagna fa "AAAH..." (cerchio attorno alla base) e "...ETCIUUUM!": starnutisce una nuvola di polvere
--- e lui scivola giu' dal pendio, travolgendo chi c'e' sotto. Infine la montagna rientra nel terreno.
+-- una montagna che lo spara in cima: resta aggrappato a una bandierina che trema, "AIUTOOO!". Poi sulla cima
+-- nevica, ai piedi del pendio spunta un PUPAZZO DI NEVE (cerchio d'avviso) e sotto il nemico compare uno
+-- SLITTINO rosso: "WHEEE!", giu' a tutta per il pendio dritto contro il pupazzo, che scoppia in una nuvola
+-- di neve, "PUF!", travolgendo chi c'e' vicino. Infine la montagna rientra nel terreno.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
-	local DUST = Color3.fromRGB(200, 190, 170)
+	local SNOW = Color3.fromRGB(245, 248, 255)
+	local SLED = Color3.fromRGB(220, 50, 45)
 
 	return {
 		route = "custom",
@@ -17,7 +19,7 @@ return function(G, S)
 			dir = dir or S.dir(u)
 			local c = G.fxColor(item.fx, item.colors[1] or Color3.fromRGB(130, 120, 110))
 			local H = 12 * math.clamp((item.size or 1) / 0.6, 0.8, 1.4)
-			local at, target, mount, summit, flag = nil, nil, nil, nil, nil
+			local at, target, mount, summit, flag, B, sled, men = nil, nil, nil, nil, nil, nil, nil, {}
 
 			S.seq({
 				{ 0.25, function()
@@ -63,32 +65,62 @@ return function(G, S)
 						end
 					end)
 				end },
-				-- AAAH... (avviso attorno alla base)
+				-- nevicata, pupazzo di neve ai piedi del pendio e slittino sotto il nemico
 				{ 2.9, function()
-					if mount and mount.Parent then
-						S.say(mount, "AAAH...", DUST, 0.7)
-						S.warn(at, 9, 0.7, DUST)
-						S.shake(at, 1)
-					end
-				end },
-				-- ETCIUUUM!: nuvola di polvere e giu' dal pendio
-				{ 3.6, function()
-					if not (mount and mount.Parent and S.alive(rec) and u.alive) then
+					if not (mount and mount.Parent and S.alive(rec)) then
 						return
 					end
-					S.say(mount, "...ETCIUUUM!", DUST, 1)
-					S.fx("cloud", { pos = at + UP * H, r = 9, c = DUST, time = 1.8 })
-					S.show("smoke", at + UP * H, { c = DUST, n = 12, dur = 1.6 })
+					local d = G.flatDir(at, G.pos(u))
+					if d.Magnitude < 0.1 then
+						d = -dir
+					end
+					B = S.ground(at + d * 9)
+					S.show("props", at + UP * (H + 3), { mode = "ball", c = SNOW, n = 10, r = 5, size = 0.3 })
+					S.say(mount, "NEVICA...", SNOW, 0.6)
+					men[1] = S.part({ shape = "Ball", size = Vector3.new(3, 3, 3), color = SNOW, cf = CFrame.new(B + UP * 1.4), life = 2 })
+					men[2] = S.part({ shape = "Ball", size = Vector3.new(2, 2, 2), color = SNOW, cf = CFrame.new(B + UP * 3.6), life = 2 })
+					men[3] = S.part({ size = Vector3.new(0.3, 0.3, 0.9), color = Color3.fromRGB(255, 140, 40), cf = S.face(B + UP * 3.7 - d * 1.1, -d), life = 2 })
+					S.warn(B, 5, 1.0, SNOW)
+					sled = S.part({ size = Vector3.new(1.8, 0.4, 3.2), color = SLED, cf = S.face(at + UP * (H - 0.2), d), life = 2.2 })
+				end },
+				-- giu' con lo slittino contro il pupazzo
+				{ 3.4, function()
+					if not (sled and sled.Parent and S.alive(rec) and u.alive) then
+						return
+					end
+					local top = at + UP * (H - 0.2)
+					if target and target.alive then
+						S.unride(target)
+						S.ride(target, sled, 0.6)
+						S.say(target.model, "WHEEE!", SNOW, 0.6)
+					end
+					local d = G.flatDir(at, B)
+					S.anim(0.5, function(a)
+						if sled.Parent then
+							sled.CFrame = S.face(top:Lerp(B + UP * 0.6, a * a), d) * CFrame.Angles(-0.6 * (1 - a), 0, 0)
+						end
+					end)
+				end },
+				{ 3.95, function()
+					if not (B and S.alive(rec) and u.alive) then
+						return
+					end
+					for i = 1, 3 do
+						S.remove(men[i])
+					end
+					S.show("label", B + UP * 6, { tx = "PUF!", c = SNOW, size = 1.3 })
+					S.show("smoke", B + UP * 2, { c = SNOW, n = 12, r = 5 })
+					S.fx("cloud", { pos = B + UP, r = 5, c = SNOW, time = 1 })
 					local skip = {}
 					if target and target.alive then
 						skip[target] = true
 						S.unride(target)
-						local d = G.flatDir(at, G.pos(u))
-						G.knock(target, (d.Magnitude > 0.1 and d or -dir) * 55 + UP * 10)
-						S.hitOne(u, target, 8 * k, { knock = 0, fx = item.fx, bag = rec })
-						S.show("label", target, { tx = "WHEEEE!", c = DUST })
+						S.hitOne(u, target, 8 * k, { knock = 20, up = 8, fx = item.fx, bag = rec })
 					end
-					S.hit(u, at, 9, 6 * k, { fx = item.fx, knock = 45, skip = skip, bag = rec })
+					S.hit(u, B, 5, 6 * k, { fx = item.fx, knock = 25, slow = 1.5, skip = skip, bag = rec })
+					if sled then
+						S.fade(sled, 0.4)
+					end
 				end },
 				-- rientra nel terreno
 				{ 4.5, function()

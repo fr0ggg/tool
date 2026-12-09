@@ -1,7 +1,7 @@
 -- IDROPULITRICE (stella I, beam): il getto che spinge via resta. Al primo uso e poi uno si' e uno no
 -- sotto il nemico compare una chiazza di sporco marrone in tre strisce (l'avviso): "CHE SPORCO!". Il
 -- getto la pulisce a zig-zag, una striscia alla volta, come un cortile: a ogni passata lo sporco sparisce,
--- sotto il pavimento brilla e chi c'e' sopra viene sballottato. Alla fine: "COME NUOVO!" e via di schizzo.
+-- sotto il pavimento brilla e chi c'e' sopra viene sballottato. Alla fine: "PULITO A SPECCHIO!" e via di schizzo.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local DIRT = Color3.fromRGB(95, 70, 45)
@@ -91,7 +91,7 @@ return function(G, S)
 				return
 			end
 			S.show("sparkle", P + UP * 1, { c = CLEAN, n = 14 })
-			S.show("label", P + UP * 6, { tx = "COME NUOVO!", c = cW, size = 1.3 })
+			S.show("label", P + UP * 6, { tx = "PULITO A SPECCHIO!", c = cW, size = 1.3 })
 			S.hit(u, P, S2 + 0.5, 6 * k, { knock = 40, up = 7, fx = item.fx, bag = w })
 		end, "idropulitrice fine")
 	end

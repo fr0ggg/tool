@@ -1,5 +1,5 @@
 -- MONSTERA (stella Q, summon): la pianta del salotto e' cresciuta troppo e vuole uscire! Davanti a te salta
--- fuori una MONSTERA gigante nel suo vaso con gli occhietti, "CIAO CIAO!", che arriva saltellando dal nemico.
+-- fuori una MONSTERA gigante nel suo vaso con gli occhietti, "SALOTTO TROPPO STRETTO!", che arriva saltellando dal nemico.
 -- Apre le foglione sopra di lui come un ombrellone: per terra si accendono le macchie di sole che passano
 -- dai buchi delle foglie (sono l'avviso). "SCROLLATINA!": le foglie si scuotono e le gocce d'acqua gli
 -- piovono addosso. Poi un saltello di gioia proprio su di lui, "TUMP!", e saluta con una foglia: "CIAO!".
@@ -72,7 +72,7 @@ return function(G, S)
 			S.anim(0.3, function(a)
 				st.s = 0.2 + 0.8 * S.ease.back(a)
 			end)
-			S.say(st.pos + UP * 7, "CIAO CIAO!", cL, 0.6)
+			S.say(st.pos + UP * 7, "SALOTTO TROPPO STRETTO!", cL, 0.6)
 			-- saltella fino al nemico
 			G.after(0.3, function()
 				if not (S.alive(rec) and u.alive) then

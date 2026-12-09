@@ -1,5 +1,5 @@
 -- SCARAFAGGIO FINTO (stella O, summon): i cinque scarafaggi di gomma a molla corrono addosso ai nemici come
--- sempre. Ogni tanto uno si ferma e fa scivolare accanto al nemico un PACCHETTO REGALO col fiocco: "PER TE!".
+-- sempre. Ogni tanto uno si ferma e fa scivolare accanto al nemico un PACCHETTO REGALO col fiocco: "APRIMI, DAI!".
 -- Il pacco trema tutto (il cerchio avvisa), il coperchio salta e ne schizza fuori uno SCARAFAGGIONE di gomma
 -- su una molla, "IIIH!", che gli rimbalza sul naso e lo lascia confuso. Poi ciondola avanti e indietro e fa
 -- "SQUIIK!" come un giocattolo da vasca. Era solo uno scherzo!
@@ -69,7 +69,7 @@ return function(G, S)
 		S.anim(0.35, function(a)
 			st.pos = S.ground(p0:Lerp(B, a))
 		end)
-		S.say(B + UP * 4, "PER TE!", RIBBON, 0.8)
+		S.say(B + UP * 4, "APRIMI, DAI!", RIBBON, 0.8)
 		S.warn(P, 3.4, 0.95, c)
 		S.seq({
 			{ 0.4, function()

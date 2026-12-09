@@ -2,7 +2,7 @@
 -- "BATTUTA!": ti lanci una pallina in aria, a terra si accende la corsia del tiro e... TOCK! la batti
 -- dritta verso la mira. Chi viene preso dalla pallina fa un fuoricampo: vola in cielo e lassu' brilla
 -- una stellina con un "DING!", mentre sopra di te compare il tabellone "FUORICAMPO!".
--- Se la pallina non prende nessuno rotola via: "STRIKE...".
+-- Se la pallina non prende nessuno rotola via: "MANCATA... UFFA!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WHITE = Color3.fromRGB(250, 250, 245)
@@ -85,7 +85,7 @@ return function(G, S)
 							S.fade(ball, 0.5)
 						end)
 						if u.alive then
-							S.say(u.model, "STRIKE...", Color3.fromRGB(200, 200, 200), 0.8)
+							S.say(u.model, "MANCATA... UFFA!", Color3.fromRGB(200, 200, 200), 0.8)
 						end
 					end
 				end)

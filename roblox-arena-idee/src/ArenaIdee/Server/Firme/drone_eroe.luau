@@ -2,7 +2,7 @@
 -- sempre. Ogni tanto fa "BIP BIP! UN REGALO!": tre PALLONCINI colorati volano dal drone fino al nemico e gli
 -- si legano in testa col filo. Lui comincia a salire, "SU... SU...", tutto impacciato (il cerchio sotto di
 -- lui e' l'avviso). Poi il drone tira tre freccette di gomma, "POP! POP! POP!", un palloncino alla volta,
--- e il nemico ricade giu' di botto: "TUMP!". Il drone lampeggia contento: "MISSIONE COMPIUTA!".
+-- e il nemico ricade giu' di botto: "TUMP!". Il drone lampeggia contento: "BIP! TUTTO SCOPPIATO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local CYAN = Color3.fromRGB(60, 200, 255)
@@ -99,7 +99,7 @@ return function(G, S)
 			S.show("label", P + UP * 6, { tx = "TUMP!", c = CYEL, size = 1.3 })
 			S.fx("thud", { pos = P, r = 3 })
 			S.hit(me, P, 3.6, 6 * k, { knock = 10, stun = 0.5, fx = item.fx, bag = rec })
-			S.say(me.model, "MISSIONE COMPIUTA!", CYAN, 0.8)
+			S.say(me.model, "BIP! TUTTO SCOPPIATO!", CYAN, 0.8)
 			S.show("sparkle", me.model, { c = CYAN, c2 = WHITE, n = 10 })
 			S.release(me)
 		end, "drone_eroe")

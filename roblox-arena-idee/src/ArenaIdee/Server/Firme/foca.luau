@@ -2,7 +2,7 @@
 -- due pinne applaudono "OUH OUH!", un pallone a spicchi palleggia tre volte e parte con un pallonetto
 -- altissimo (cerchio sul nemico). Se lo prende in testa resta stordito a fare la foca ammaestrata: il
 -- pallone gli gira in equilibrio sulla testa con il conto alla rovescia, poi "POP!" e coriandoli.
--- Finale: un pesciolino piove dal cielo come premio e la foca ringrazia "GRAZIE, GRAZIE!".
+-- Finale: un pesciolino piove dal cielo come premio e la foca ringrazia "OUH OUH! CHE PREMIO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local BALL1 = Color3.fromRGB(255, 70, 70)
@@ -111,7 +111,7 @@ return function(G, S)
 				S.fly(fish, p + UP * 20, p + UP * 3, 0.7, 0, function()
 					S.remove(fish)
 				end, 2)
-				S.say(u.model, "GRAZIE, GRAZIE!", FISH, 1.2)
+				S.say(u.model, "OUH OUH! CHE PREMIO!", FISH, 1.2)
 			end },
 		})
 	end

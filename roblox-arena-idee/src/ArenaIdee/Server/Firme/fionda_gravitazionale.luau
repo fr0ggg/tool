@@ -2,7 +2,7 @@
 -- In piu' accanto al nemico resta sospesa una lunetta con la sua orbita tratteggiata, e da te parte una
 -- cometina col codino di luce: "AGGANCIO L'ORBITA!". Fa il giro attorno alla luna sempre piu' veloce,
 -- "x2!", "x3!", mentre il cerchio sotto il nemico avvisa... poi la gravita' la lancia via come una fionda
--- dritta su di lui: "FIONDATA!". La lunetta saluta "CIAO CIAO!" e si sgonfia.
+-- dritta su di lui: "FIONDATA!". La lunetta saluta "LUNA CALANTE!" e si sgonfia.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local MOON = Color3.fromRGB(200, 200, 215)
@@ -99,7 +99,7 @@ return function(G, S)
 			end)
 		end, "fionda orbita")
 		G.after(1.6, function()
-			S.say(moon, "CIAO CIAO!", cM, 0.6)
+			S.say(moon, "LUNA CALANTE!", cM, 0.6)
 			S.anim(0.6, function(a)
 				local s = 4 * (1 - a) + 0.1
 				moon.Size = Vector3.new(s, s, s)

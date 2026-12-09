@@ -3,7 +3,7 @@
 -- su chi va mangiato per primo: "IO PRIMA!", "NO, IO!", "MANGIA ME!". Alla fine viola e rosa si mettono
 -- d'accordo: si piazzano ai lati e allungano la loro gelatina come l'elastico di una FIONDA. Il
 -- budino verde ci salta in mezzo, l'elastico si tira indietro tremando (il cerchio e' l'avviso)... "VAI!":
--- vola sul nemico, "SPLOT!", e lo lascia tutto appiccicoso. "BUON APPETITO!"
+-- vola sul nemico, "SPLOT!", e lo lascia tutto appiccicoso. "SAPORE DI GALASSIA!"
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local COLS = {
@@ -149,7 +149,7 @@ return function(G, S)
 					end },
 					{ 2.9, function()
 						st.sling = false
-						S.say(pud[1].body, "BUON APPETITO!", cols[3], 0.5)
+						S.say(pud[1].body, "SAPORE DI GALASSIA!", cols[3], 0.5)
 					end },
 					{ 3.15, function()
 						for i = 1, 3 do

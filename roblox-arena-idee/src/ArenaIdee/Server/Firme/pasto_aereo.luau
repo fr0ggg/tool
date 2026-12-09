@@ -2,7 +2,7 @@
 -- sopra il nemico arriva in volo un VASSOIO con il coperchio di stagnola, e sopra lampeggia la grande
 -- domanda: "POLLO?" "PASTA?" "POLLO?" "PASTA?", sempre piu' veloce (il cerchio e' l'avviso). Il coperchio
 -- salta via: "NESSUNO DEI DUE!". Ne schizza fuori un panino duro come un sasso che gli cade in testa,
--- "TOC!", poi il vassoio si capovolge e gli piomba addosso, "CIAC!". Un tovagliolino scende piano: "BUON VIAGGIO!".
+-- "TOC!", poi il vassoio si capovolge e gli piomba addosso, "CIAC!". Un tovagliolino scende piano: "TOVAGLIOLO INCLUSO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local TRAY = Color3.fromRGB(170, 175, 180)
@@ -115,7 +115,7 @@ return function(G, S)
 						S.anim(1.1, function(a)
 							nap.CFrame = CFrame.new(n0 - UP * 5 * a + Vector3.new(math.sin(a * 12) * 1.2, 0, 0)) * CFrame.Angles(math.sin(a * 12) * 0.5, a * 3, 0)
 						end)
-						S.say(n0, "BUON VIAGGIO!", cO, 1)
+						S.say(n0, "TOVAGLIOLO INCLUSO!", cO, 1)
 					end },
 					{ 3.5, function()
 						S.fade(tray, 0.4)

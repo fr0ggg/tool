@@ -103,7 +103,7 @@ return function(G, S)
 			end },
 			{ 2.1, function()
 				st.look = -d
-				S.say(sun, "GRAZIE, GRAZIE!", cS, 0.7)
+				S.say(sun, "MEDAGLIA DI SOLE!", cS, 0.7)
 				S.anim(0.5, function(a)
 					st.spin = 0.6 * math.sin(a * math.pi)
 				end)

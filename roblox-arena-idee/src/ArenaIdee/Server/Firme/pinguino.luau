@@ -62,7 +62,7 @@ return function(G, S)
 					S.place(model, S.face(p + UP * h * 0.3, dir) * CFrame.Angles(math.rad(-80), 0, 0))
 					local hit = S.sweep(me, prev + UP, p + UP, 2.2, 6 * k, { knock = 50, fx = item.fx, bag = rec }, seen)
 					for i = 1, #hit do
-						S.show("label", G.pos(hit[i]) + UP * 3, { tx = "STRIKE!", c = c })
+						S.show("label", G.pos(hit[i]) + UP * 3, { tx = "SCIVOLATA DI PANCIA!", c = c })
 						local near = G.targets(me.team, G.pos(hit[i]), 5)
 						for j = 1, #near do
 							S.status(near[j].u, "slow", 1.5, 0.5, me)

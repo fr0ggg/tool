@@ -64,7 +64,7 @@ return function(G, S)
 		S.anim(0.45, function(a)
 			st.spread = S.ease.out(a)
 		end)
-		S.say(B + UP * 3, "BUON APPETITO!", cR, 0.6)
+		S.say(B + UP * 3, "TUTTI SULLA TOVAGLIA!", cR, 0.6)
 		S.warn(P, 4.5, 0.9, c)
 		S.seq({
 			{ 0.6, function()

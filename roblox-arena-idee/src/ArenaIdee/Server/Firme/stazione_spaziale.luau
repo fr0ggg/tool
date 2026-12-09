@@ -1,7 +1,7 @@
 -- STAZIONE SPAZIALE (stella E, costruzione): la stazione scende piano dal cielo e resta sospesa sopra il
 -- campo; quattro pannelli solari si aprono a croce. Uno alla volta ogni pannello gira verso un nemico e si
 -- accende d'arancione (un cerchio a terra segna il punto), poi gli spara un raggio. Due giri di pannelli,
--- poi "MISSIONE COMPIUTA": i pannelli si richiudono e la stazione risale nel cielo.
+-- poi "RIENTRO IN ORBITA": i pannelli si richiudono e la stazione risale nel cielo.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local PANEL = Color3.fromRGB(40, 90, 200)
@@ -100,7 +100,7 @@ return function(G, S)
 				if not st.Parent then
 					return
 				end
-				S.say(hover, "MISSIONE COMPIUTA", WHITE, 1.2)
+				S.say(hover, "RIENTRO IN ORBITA", WHITE, 1.2)
 				S.anim(0.4, function(a)
 					for i = 1, 4 do
 						panels[i].ext = 1 - a

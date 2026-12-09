@@ -1,5 +1,5 @@
 -- SACCHETTO DI DOLCETTI (stella T, buff): ti abbuffi di caramelle, ti curi e corri piu' veloce, come sempre.
--- In piu' dal sacchetto salta fuori una CARAMELLONA incartata che rotola fino al nemico: "UNA PER TE!". Le due
+-- In piu' dal sacchetto salta fuori una CARAMELLONA incartata che rotola fino al nemico: "DOLCETTO A ROTELLE!". Le due
 -- codine della carta si srotolano e girano come eliche, "ZZZRRR!": la caramella gli ronza attorno e lo
 -- punzecchia (il cerchio e' l'avviso), poi decolla come un elicotterino e se lo porta su: "DECOLLO!". In cima
 -- la carta si apre di colpo e piovono giu' cartine colorate: "SORPRESA!".
@@ -71,7 +71,7 @@ return function(G, S)
 		end)
 		S.seq({
 			{ 0.6, function()
-				S.say(P + UP * 6, "UNA PER TE!", cP, 0.7)
+				S.say(P + UP * 6, "DOLCETTO A ROTELLE!", cP, 0.7)
 				S.warn(P, 3.5, 0.8, c)
 			end },
 			{ 0.8, function()

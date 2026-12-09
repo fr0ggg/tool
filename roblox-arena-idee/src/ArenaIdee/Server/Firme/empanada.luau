@@ -2,7 +2,7 @@
 -- un'EMPANADA gigante col bordo a treccina e tre tagli sopra: dai tagli escono sbuffi di vapore tiepido che
 -- la sollevano come un cuscino d'aria, "FFFT!", e lei plana inseguendo il nemico. Quando gli e' sopra si
 -- ferma (il cerchio e' l'avviso) e i tagli soffiano all'ingiu', "PFF! PFF! PFF!", facendolo saltellare;
--- l'ultimo sbuffo, enorme, "PFFOOOM!", lo spara via e lei vola via contenta: "BUON VIAGGIO!".
+-- l'ultimo sbuffo, enorme, "PFFOOOM!", lo spara via e lei vola via contenta: "VOLA, FAGOTTINO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local GOLD = Color3.fromRGB(225, 165, 70)
@@ -97,7 +97,7 @@ return function(G, S)
 							S.anim(0.6, function(a)
 								st.hover = 4.5 + 14 * a * a
 							end)
-							S.say(body, "BUON VIAGGIO!", c1, 0.6)
+							S.say(body, "VOLA, FAGOTTINO!", c1, 0.6)
 						else
 							S.hit(u, lock, 3.2, 2 * k, { knock = 0, up = 9, fx = item.fx, bag = rec })
 							S.anim(0.1, function(a)

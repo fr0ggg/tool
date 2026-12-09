@@ -1,5 +1,5 @@
 -- DINOSAURO ROBOT (stella C): il T-rex di metallo si ferma con uno sbuffo di vapore e sopra la testa
--- compare lo schermo "BERSAGLIO... AGGANCIATO". Un sottile raggio rosso di puntamento spazza il
+-- compare lo schermo "PREDA... INQUADRATA". Un sottile raggio rosso di puntamento spazza il
 -- ventaglio davanti a lui da sinistra a destra (e' l'avviso): poi la mascella si spalanca e lo stesso
 -- ventaglio lo ripassa un laser enorme, da destra a sinistra, che lascia una riga di scintille.
 -- Ogni passo che fa dopo lascia una crepa elettrica che scintilla.
@@ -31,7 +31,7 @@ return function(G, S)
 
 		-- 1) vapore, schermo e raggio di puntamento (sinistra -> destra)
 		S.show("smoke", model, { c = STEAM, n = 4 })
-		S.show("screen", model, { tx = "BERSAGLIO_AGGANCIATO", c = c, dur = 1.4 })
+		S.show("screen", model, { tx = "PREDA_INQUADRATA", c = c, dur = 1.4 })
 		S.say(model, "BIP... BIP...", c, 0.9)
 		local beam = S.part({ size = Vector3.new(0.12, 0.12, range), color = c, neon = true, transp = 0.4, life = 2.6 })
 		local function aimBeam(d, w)

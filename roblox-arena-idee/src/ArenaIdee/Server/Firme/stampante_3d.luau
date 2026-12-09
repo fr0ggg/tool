@@ -1,19 +1,19 @@
--- STAMPANTE 3D (stella L, build): il fortino stampato in pochi secondi resta. In piu' sopra il nemico si monta
--- un portale con l'ugello che scalda: "STAMPA IN CORSO...". L'ugello gira tondo tondo e gli stampa attorno
--- una TORRE di plastica, uno strato dopo l'altro (il cerchio e' l'avviso, dentro si va piano). Ma a meta'
--- la torre si storce: "ERRORE DI STAMPA!" e crolla in un groviglio di SPAGHETTI DI PLASTICA che lo
--- travolgono e lo lasciano impigliato.
+-- STAMPANTE 3D (stella L, build): il fortino stampato in pochi secondi resta. In piu' l'ugello della
+-- stampante si stacca e sfreccia a zig zag sul pavimento fino al nemico, "STAMPA IN CORSO...", lasciando
+-- due file di pilastrini di plastica bianchi e arancioni alti un dito. Poi "ONDA DI STAMPA!": i pilastrini
+-- si alzano e si riabbassano uno dopo l'altro come l'ola dello stadio, l'onda corre fino al nemico (il
+-- cerchio avvisa) e lo spinge via. "STAMPA COMPLETATA!"
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WHITE = Color3.fromRGB(240, 240, 240)
 	local ORANGE = Color3.fromRGB(255, 130, 30)
-	local NL = 8
+	local N = 9
 
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
-			rec.life = 4
-			rec.expires = G.now() + 4
+			rec.life = 3.8
+			rec.expires = G.now() + 3.8
 			local u = S.owner(rec)
 			if not (u and u.alive) then
 				return
@@ -30,86 +30,94 @@ return function(G, S)
 				end
 				local e = S.enemy(u, 50)
 				local P = S.ground(e and G.pos(e) or spot)
-				local R = 3.4
-				local L = 3.4
-				local TOP = 7.5
-				-- il portale: due colonne, la trave e l'ugello
-				for s = -1, 1, 2 do
-					S.part({ size = Vector3.new(0.5, TOP, 0.5), color = cW, mat = "Metal", life = L, cf = CFrame.new(P + Vector3.new(s * (R + 1.2), TOP / 2, 0)) })
+				local f = G.flatDir(G.pos(u), P)
+				if f.Magnitude < 0.1 then
+					f = Vector3.new(0, 0, -1)
 				end
-				S.part({ size = Vector3.new(2 * R + 3, 0.5, 0.6), color = cW, mat = "Metal", life = L, cf = CFrame.new(P + UP * TOP) })
-				local nozzle = S.part({ size = Vector3.new(0.8, 1, 0.8), color = cO, life = L })
-				local hot = S.part({ shape = "Ball", size = Vector3.new(0.4, 0.4, 0.4), color = Color3.fromRGB(255, 80, 40), neon = true, life = L })
-				local layers = {}
-				local st = { ang = 0, h = 0.3, wob = 0 }
+				local side = Vector3.new(-f.Z, 0, f.X)
+				local A = S.ground(G.pos(u) + f * 3)
+				local len = math.max(4, (P - A).Magnitude)
+				local L = 3.2
+				local R = 3.4
+				local nozzle = S.part({ size = Vector3.new(0.9, 1.1, 0.9), color = cO, mat = "Metal", life = L })
+				local hot = S.part({ shape = "Ball", size = Vector3.new(0.4, 0.4, 0.4), color = Color3.fromRGB(255, 90, 40), neon = true, life = L })
+				-- pilastrini: due file lungo la strada; row = posizione 0..1, h = altezza attuale
+				local pins = {}
+				local st = { print = 0, wave = -1, np = A + UP * 2 }
 				S.loop(function(dt, t)
 					if not nozzle.Parent then
 						return false
 					end
-					local np = P + Vector3.new(math.cos(st.ang), 0, math.sin(st.ang)) * R + UP * (st.h + 0.8)
-					nozzle.CFrame = CFrame.new(np)
-					hot.CFrame = CFrame.new(np - UP * 0.6)
-					for i = 1, #layers do
-						local ly = layers[i]
-						if ly.Parent and st.wob > 0 then
-							local off = Vector3.new(math.sin(t * 9 + i * 0.7), 0, math.cos(t * 7 + i)) * st.wob * (i / NL) * 0.9
-							ly.CFrame = CFrame.new(P + UP * (0.3 + (i - 1) * 0.6) + off) * CFrame.Angles(0, 0, math.pi / 2)
+					nozzle.CFrame = CFrame.new(st.np)
+					hot.CFrame = CFrame.new(st.np - UP * 0.65)
+					for i = 1, #pins do
+						local pn = pins[i]
+						if pn.p.Parent then
+							local h = 0.4
+							local dw = math.abs(pn.row - st.wave)
+							if dw < 0.18 then
+								h = 0.4 + 4.2 * (1 - dw / 0.18)
+							end
+							pn.p.Size = Vector3.new(0.8, h, 0.8)
+							pn.p.CFrame = CFrame.new(pn.at + UP * (h / 2))
 						end
 					end
 					return S.alive(rec)
 				end, L)
-				S.say(P + UP * (TOP + 2), "STAMPA IN CORSO...", cO, 0.9)
-				S.warn(P, R + 1, 2.1, c)
-				S.anim(1.3, function(a)
-					st.ang = a * math.pi * 2 * NL
-					st.h = 0.3 + a * 0.6 * NL
+				S.say(A + UP * 4, "STAMPA IN CORSO...", cO, 0.9)
+				-- l'ugello corre a zig zag e lascia i pilastrini
+				S.anim(0.7, function(a)
+					local zig = math.sin(a * math.pi * N) * 1.2
+					st.np = A + f * (len + 1.5) * a + side * zig + UP * 1.2
 				end)
-				for i = 1, NL do
-					G.after(0.16 * i, function()
+				for i = 1, N do
+					G.after(0.7 * (i - 0.5) / N, function()
 						if not S.alive(rec) then
 							return
 						end
-						layers[i] = S.part({ shape = "Cylinder", size = Vector3.new(0.55, 2 * R, 2 * R), color = (i % 2 == 0) and cO or cW, transp = 0.35, life = L - 0.16 * i, cf = CFrame.new(P + UP * (0.3 + (i - 1) * 0.6)) * CFrame.Angles(0, 0, math.pi / 2) })
-					end, "stampante_3d strato")
-				end
-				S.seq({
-					{ 0.75, function()
-						if S.alive(rec) and u.alive then
-							S.hit(u, P, R + 0.6, 0, { knock = 0, slow = 1.2, bag = rec })
+						local row = (i - 0.5) / N
+						for s = -1, 1, 2 do
+							local at = A + f * (len + 1.5) * row + side * (s * 1.2)
+							pins[#pins + 1] = { row = row, at = at, p = S.part({ size = Vector3.new(0.8, 0.4, 0.8), color = (i % 2 == 0) and cO or cW, life = L - 0.1, cf = CFrame.new(at + UP * 0.2) }) }
 						end
-					end },
-					{ 1.45, function()
-						S.show("glitch", nozzle, { c = cO, dur = 0.6 })
-						S.show("label", P + UP * (TOP + 1), { tx = "ERRORE DI STAMPA!", c = Color3.fromRGB(255, 60, 60), size = 1.1 })
-						S.anim(0.6, function(a)
-							st.wob = a * 2.5
+					end, "stampante_3d pilastro")
+				end
+				S.warn(P, R, 1.25, c)
+				S.seq({
+					{ 0.8, function()
+						S.show("label", A + f * (len / 2) + UP * 6, { tx = "ONDA DI STAMPA!", c = cO, size = 1.2 })
+						S.fade(hot, 0.3)
+						local p0 = st.np
+						S.anim(0.4, function(a)
+							st.np = p0:Lerp(A + UP * 3, a) + UP * (2 * math.sin(a * math.pi))
 						end)
 					end },
-					{ 2.1, function()
+					{ 0.85, function()
+						if S.alive(rec) and u.alive then
+							S.hit(u, P, R, 0, { knock = 0, slow = 1, bag = rec })
+						end
+						-- l'ola corre dal tuo lato fino al nemico
+						S.anim(1, function(a)
+							st.wave = -0.1 + 1.2 * a
+						end)
+					end },
+					{ 1.25, function()
+						S.say(nozzle, "OLA!", cW, 0.4)
+					end },
+					{ 1.65, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						st.wob = 0
-						for i = 1, #layers do
-							if layers[i] and layers[i].Parent then
-								local a = i * 2.4
-								local out = P + Vector3.new(math.cos(a), 0, math.sin(a)) * (R + 2) + UP * 0.4
-								S.fly(layers[i], layers[i].Position, out, 0.35, 2)
-								S.fade(layers[i], 0.5)
-							end
+						S.show("props", P + UP * 2, { mode = "cube", c = cW, c2 = cO, n = 8, size = 0.5 })
+						S.fx("poof", { c = cW, pos = P + UP, r = R })
+						S.hit(u, P, R, 13 * k, { knock = 30, up = 10, stun = 0.4, fx = item.fx, bag = rec })
+					end },
+					{ 2.3, function()
+						S.show("label", P + UP * 5, { tx = "STAMPA COMPLETATA!", c = cO, size = 1 })
+						for i = 1, #pins do
+							S.fade(pins[i].p, 0.4)
 						end
-						-- il groviglio di spaghetti di plastica
-						for i = 1, 6 do
-							local a = i * 1.05
-							local q = P + Vector3.new(math.cos(a), 0, math.sin(a)) * (0.6 + (i % 3) * 1.1) + UP * 0.3
-							local sp = S.part({ size = Vector3.new(0.25, 0.25, 3 + (i % 2)), color = (i % 2 == 0) and cO or cW, neon = true, life = 1.6, cf = CFrame.new(q) * CFrame.Angles(0.3 * (i % 3), a * 1.7, 0.4) })
-							S.fade(sp, 1.5)
-						end
-						S.show("label", P + UP * 6, { tx = "SPAGHETTI DI PLASTICA!", c = cO, size = 1.1 })
-						S.fx("poof", { c = cW, pos = P + UP * 2, r = R + 1 })
-						S.hit(u, P, R + 1, 12 * k, { knock = 10, up = 6, slow = 2.5, fx = item.fx, bag = rec })
 						S.fade(nozzle, 0.3)
-						S.fade(hot, 0.3)
 					end },
 				})
 			end, "stampante_3d")
