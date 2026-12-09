@@ -1,6 +1,6 @@
 -- GESSETTO DA SARTA (stella S, strike): la X col gessetto e la batosta restano. In piu' un gessetto
 -- triangolare gigante corre per terra attorno al nemico e disegna il CARTAMODELLO di una maglietta, con le
--- maniche e il colletto: "SEGNO QUI... E QUI..." (il disegno e' l'avviso). "SU MISURA!": la maglietta
+-- maniche e il colletto: "SEGNO QUI... E QUI..." (il disegno e' l'avviso). "TAGLIA PERFETTA!": la maglietta
 -- disegnata si alza in piedi dal pavimento e lo sbalza su. Poi allarga le maniche, "PROVIAMOLA!", e le
 -- richiude davanti a se' con un abbraccio a sorpresa: "CLAP!". Si ripiega per terra: "TAGLIA GIUSTA!".
 return function(G, S)
@@ -102,7 +102,7 @@ return function(G, S)
 				if not (S.alive(rec) and u.alive) then
 					return
 				end
-				S.show("label", P + UP * 7, { tx = "SU MISURA!", c = cB, size = 1.2 })
+				S.show("label", P + UP * 7, { tx = "TAGLIA PERFETTA!", c = cB, size = 1.2 })
 				S.hit(u, P, 4.5, 5 * k, { knock = 8, up = 22, fx = item.fx, bag = rec })
 			end)
 		end, "gessetto maglietta")

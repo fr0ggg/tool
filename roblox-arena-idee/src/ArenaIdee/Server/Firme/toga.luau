@@ -98,7 +98,7 @@ return function(G, S)
 					for i = 1, #(list or {}) do
 						S.status(list[i].u, "confuse", 1, 1, u)
 					end
-					S.show("glyphs", P + UP * 4, { tx = "?", c = ECHO, mode = "spin", n = 6, dur = 0.8 })
+					S.show("glyphs", P + UP * 4, { tx = "?", c = ECHO, mode = "orbit", n = 6, dur = 0.8 })
 				end },
 			})
 		end

@@ -95,7 +95,7 @@ return function(G, S)
 				S.anim(0.2, function(a)
 					st.sp = s0:Lerp(st.T, a)
 				end)
-				S.warn(st.T, 3.6, 0.8, cL)
+				S.warn(st.T, 3.6, 1.3, cL)
 				S.say(st.T + UP * 8, "TUTTI ALLA LUCE!", PETAL, 0.8)
 			end },
 		})
