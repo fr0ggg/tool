@@ -126,7 +126,7 @@ return function(G, S)
 						if u.alive then
 							S.hit(u, D, 5.5, 7 * k, { knock = 8, up = 14, fx = item.fx, bag = rec })
 						end
-						S.say(ball, "TORNO NELLO SCARICO!", cH, 0.6)
+						S.say(ball, "TORNO NEL PETTINE!", cH, 0.6)
 						local from = st.pos
 						S.anim(0.4, function(a)
 							st.pos = from - UP * 2.5 * a
