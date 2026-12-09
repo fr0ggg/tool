@@ -24,8 +24,7 @@ return function(G, S)
 		if d.Magnitude < 0.1 then
 			d = Vector3.new(0, 0, -1)
 		end
-		local side = Vector3.new(-d.Z, 0, d.X)
-		local H = P + side * 4.2
+		local H = P + d * 4.2
 		local L = 3.6
 		local pane = S.part({ size = Vector3.new(6, 8, 0.3), color = GLASS, mat = "Glass", transp = 0.3, life = L })
 		local rim = S.part({ size = Vector3.new(6.4, 0.4, 0.5), color = FRAME, mat = "Metal", life = L })
@@ -41,18 +40,18 @@ return function(G, S)
 			if not pane.Parent then
 				return false
 			end
-			local hinge = CFrame.lookAt(H + UP * 0.2, H + UP * 0.2 + d) * CFrame.Angles(0, 0, -st.tilt * math.pi / 2)
+			local hinge = CFrame.lookAt(H + UP * 0.2, H + UP * 0.2 + d) * CFrame.Angles(st.tilt * math.pi / 2, 0, 0)
 			local cf = hinge * CFrame.new(0, 4 * st.rise, 0)
-			pane.CFrame = cf * CFrame.Angles(0, math.pi / 2, 0)
-			rim.CFrame = hinge * CFrame.new(0, 8 * st.rise, 0) * CFrame.Angles(0, math.pi / 2, 0)
-			local face = cf * CFrame.new(-0.25, 0, 0) * CFrame.Angles(0, math.pi / 2, 0)
+			pane.CFrame = cf
+			rim.CFrame = hinge * CFrame.new(0, 8 * st.rise, 0)
+			local face = cf * CFrame.new(0, 0, 0.25)
 			for i = 1, 4 do
 				spots[i].CFrame = face * CFrame.new(OFF[i].X, OFF[i].Y * st.rise, 0)
 			end
 			if st.wipe then
 				st.cl = st.cl + dt * 9
 			end
-			cloth.CFrame = face * CFrame.new(math.cos(st.cl) * 1.7, math.sin(st.cl) * 2.2, -0.15)
+			cloth.CFrame = face * CFrame.new(math.cos(st.cl) * 1.7, math.sin(st.cl) * 2.2, 0.15)
 			return true
 		end, L)
 		S.anim(0.3, function(a)

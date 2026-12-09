@@ -1,7 +1,7 @@
 -- ZANNA DI MAMMUT (stella R, melee): le mazzate fredde e pesanti con la zanna restano. Al primo colpo e poi
 -- ogni quattro, accanto al nemico sbuca da un mucchio di neve un MAMMUT CUCCIOLO tutto peloso: "HO PERSO IL
 -- MIO DENTINO!". Annusa in giro e fa una giravolta con la proboscide che spazza il nemico, "SPAZZ!" (il
--- cerchio e' l'avviso). Non lo trova e fa i capricci: saltella e atterra sul nemico, "UFFA!". Poi vede la
+-- cerchio e' l'avviso). Non lo trova e fa i capricci, "UFFA!": saltella e atterra sul nemico, "PUM!". Poi vede la
 -- tua zanna, "...ME LA PRESTI?", e si rituffa nella neve.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
@@ -62,7 +62,7 @@ return function(G, S)
 				S.show("label", P + UP * 6, { tx = "SPAZZ!", c = cI, size = 1.1 })
 				S.fx("cone", { c = SNOW, dir = -side, from = Q, range = 7 })
 				S.hit(u, P, 4.5, 6 * k, { knock = 18, slow = 1, fx = item.fx, bag = bag })
-				S.warn(P, 4, 0.8, c)
+				S.warn(P, 4, 1.05, c)
 			end },
 			{ 1.5, function()
 				S.say(pup, "UFFA!", Color3.fromRGB(255, 140, 140), 0.7)

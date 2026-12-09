@@ -69,18 +69,23 @@ return function(G, S)
 			end, "felicita")
 		end
 		-- il cappellino da festa gigante
-		local cone = S.part({ shape = "Wedge", size = Vector3.new(0.1, 0.1, 0.1), color = cP, transp = 1, life = L })
-		local hatC = S.part({ shape = "Cylinder", size = Vector3.new(4, 0.6, 0.6), color = cP, life = L })
+		local tiers = {}
+		for j = 1, 3 do
+			tiers[j] = S.part({ shape = "Cylinder", size = Vector3.new(1.3, 1, 1), color = (j == 2) and cS or cP, life = L })
+		end
 		local pom = S.part({ shape = "Ball", size = Vector3.new(1.4, 1.4, 1.4), color = cS, neon = true, life = L })
-		local st = { y = 30, spin = 0, w = 0.6 }
+		local st = { y = 30, spin = 0, w = 0.3 }
 		S.loop(function(dt, t)
-			if not hatC.Parent then
+			if not pom.Parent then
 				return false
 			end
 			local base = P + UP * (st.y + 3.5)
-			hatC.Size = Vector3.new(4, st.w, st.w)
-			hatC.CFrame = CFrame.new(base + UP * 2) * CFrame.Angles(0, st.spin, math.pi / 2)
-			pom.CFrame = CFrame.new(base + UP * 4.3)
+			for j = 1, 3 do
+				local d = (4.6 - j * 1.3) * st.w
+				tiers[j].Size = Vector3.new(1.3 * st.w, d, d)
+				tiers[j].CFrame = CFrame.new(base + UP * (j - 0.5) * 1.3 * st.w) * CFrame.Angles(0, st.spin, math.pi / 2)
+			end
+			pom.CFrame = CFrame.new(base + UP * (3.9 * st.w + 0.5))
 			return true
 		end, L)
 		S.seq({
@@ -88,7 +93,7 @@ return function(G, S)
 				S.say(P + UP * 9, "CHE FESTA!", cP, 1)
 				S.warn(P, 4.2, 0.85, c)
 				S.anim(0.4, function(a)
-					st.w = 0.6 + 2.6 * a
+					st.w = 0.3 + 0.7 * a
 				end)
 				S.anim(0.85, function(a)
 					st.y = 30 * (1 - a * a)
@@ -107,9 +112,10 @@ return function(G, S)
 				end)
 			end },
 			{ 2.95, function()
-				S.fade(hatC, 0.35)
+				for j = 1, 3 do
+					S.fade(tiers[j], 0.35)
+				end
 				S.fade(pom, 0.35)
-				S.remove(cone)
 			end },
 		})
 	end

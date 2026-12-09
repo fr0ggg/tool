@@ -61,6 +61,7 @@ return function(G, S)
 			d = Vector3.new(0, 0, 1)
 		end
 		local face = CFrame.lookAt(P, P + d)
+		local rot = CFrame.lookAt(Vector3.new(0, 0, 0), d)
 		local page = S.part({ size = Vector3.new(6, 0.16, 7.4), color = cP, mat = "Fabric", life = L })
 		local lines = {}
 		for i = 1, 3 do
@@ -94,7 +95,7 @@ return function(G, S)
 		-- la pagina vola dal diario fin sotto il nemico
 		S.anim(0.4, function(a)
 			local p = ps0:Lerp(P + UP * 0.1, a) + UP * 3 * math.sin(a * math.pi)
-			pst.pcf = CFrame.new(p) * (face - face.Position) * CFrame.Angles(0, (1 - a) * 6, 0)
+			pst.pcf = CFrame.new(p) * rot * CFrame.Angles(0, (1 - a) * 6, 0)
 		end)
 		S.warn(P, 3.6, 0.75, c)
 		S.seq({
@@ -113,8 +114,7 @@ return function(G, S)
 					return
 				end
 				S.show("label", P + UP * 5, { tx = "SCOTCH!", c = TAPE[2], size = 1.1 })
-				S.hit(u, P, 3.6, 4 * k, { knock = 0, fx = item.fx, bag = bag })
-				local _, list = S.hit(u, P, 3.6, 0, { knock = 0, bag = bag })
+				local _, list = S.hit(u, P, 3.6, 4 * k, { knock = 0, fx = item.fx, bag = bag })
 				for i = 1, #(list or {}) do
 					S.status(list[i].u, "glue", 1.1)
 				end
