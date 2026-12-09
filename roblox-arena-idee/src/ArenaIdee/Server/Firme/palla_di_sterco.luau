@@ -97,8 +97,8 @@ return function(G, S)
 					local L = (e and (G.pos(e) - E).Magnitude < 12) and S.ground(G.pos(e)) or E
 					S.say(bugs[hold], "PALLONETTO!", cB2, 0.6)
 					S.warn(L, 3.2, 0.7, YELLOW)
+					band.Transparency = 1
 					S.fly(ball, ball.Position, L + UP * r, 0.7, 11, function()
-						band.Transparency = 1
 						S.remove(ball)
 						S.remove(band)
 						S.show("label", L + UP * 5, { tx = "PATAPUM!", c = SOIL, size = 1.2 })

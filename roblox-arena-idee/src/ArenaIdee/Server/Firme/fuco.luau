@@ -48,6 +48,15 @@ return function(G, S)
 		local c = G.fxColor(item.fx, STRIPE)
 		local P = S.ground(G.pos(src))
 		local from = G.pos(me) + UP * 2
+		local hug = me.fucoPillow
+		if hug then
+			hug[1].Transparency = 1
+			hug[2].Transparency = 1
+			G.after(1.6, function()
+				hug[1].Transparency = 0
+				hug[2].Transparency = 0
+			end, "fuco")
+		end
 		S.say(me.model, "CHI E' CHE DISTURBA?!", Color3.fromRGB(255, 120, 90), 0.8)
 		S.warn(P, 3.5, 0.75, c)
 		local pl = S.part({ size = Vector3.new(2.4, 1, 1.6), color = PILLOW, mat = "Fabric", life = 1.2 })
@@ -74,6 +83,21 @@ return function(G, S)
 	return {
 		onUnit = function(u, rec)
 			S.say(u.model, "NON SI LAVORA...", STRIPE, 1)
+			-- il cuscino a righe che si porta dietro
+			local hug = S.part({ size = Vector3.new(1.8, 0.8, 1.2), color = PILLOW, mat = "Fabric", life = 16 })
+			local hugB = S.part({ size = Vector3.new(0.4, 0.85, 1.25), color = STRIPE, mat = "Fabric", life = 16 })
+			u.fucoPillow = { hug, hugB }
+			S.loop(function(dt, t)
+				if not (u.alive and u.model and u.model.Parent and hug.Parent) then
+					S.remove(hug)
+					S.remove(hugB)
+					return false
+				end
+				local cf = S.cf(u.model) * CFrame.new(0, -0.3, -1.2) * CFrame.Angles(0, 0, math.sin(t * 2) * 0.15)
+				hug.CFrame = cf
+				hugB.CFrame = cf
+				return true
+			end, 16)
 			S.onHurt(u, function(amount, src)
 				pillow(u, src, rec)
 			end, 15)
