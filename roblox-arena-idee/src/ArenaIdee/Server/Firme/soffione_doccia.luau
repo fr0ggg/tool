@@ -75,11 +75,11 @@ return function(G, S)
 				S.anim(0.3, function(a)
 					st.flip = math.pi * (1 - S.ease.back(a))
 				end)
-				S.anim(2.2, function(a)
+				S.anim(1.6, function(a)
 					st.sand = a
 					st.w = 1.2 + 2.6 * a
 				end)
-				S.warn(P, 3.5, 1.7, c)
+				S.warn(P, 3.5, 1.3, c)
 				local function drip(tx, dmg)
 					if not u.alive then
 						return
@@ -89,13 +89,13 @@ return function(G, S)
 					S.hit(u, P, 3.5, dmg * k, { knock = 2, slow = 1.5, fx = item.fx, bag = rec })
 				end
 				S.seq({
-					{ 0.8, function()
+					{ 0.6, function()
 						drip("SPLISH!", 3)
 					end },
-					{ 1.6, function()
+					{ 1.2, function()
 						drip("SPLASH!", 4)
 					end },
-					{ 2.2, function()
+					{ 1.6, function()
 						S.say(sand[2], "TEMPO SCADUTO!", SAND, 0.8)
 						S.warn(P, 6, 0.7, c)
 						st.w = 0.3
@@ -103,7 +103,7 @@ return function(G, S)
 							st.shake = 0.4 * a
 						end)
 					end },
-					{ 2.9, function()
+					{ 2.3, function()
 						st.shake = 0
 						if not u.alive then
 							return
@@ -115,7 +115,7 @@ return function(G, S)
 						S.hit(u, P, 6, 9 * k, { knock = 18, up = 8, slow = 2, fx = item.fx, bag = rec })
 						S.fade(jet, 0.3)
 					end },
-					{ 3.3, function()
+					{ 2.7, function()
 						S.fade(plate, 0.4)
 						S.fade(pipe, 0.4)
 						for i = 1, 2 do

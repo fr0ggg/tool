@@ -115,11 +115,11 @@ return function(G, S)
 							st.roll = st.roll + 0.35
 						end)
 					end },
-					{ 2.15, function()
+					{ 2.1, function()
 						S.say(grate, "GLU GLU...", c, 0.6)
 						S.warn(D, 5.5, 0.75, c)
 					end },
-					{ 2.9, function()
+					{ 2.8, function()
 						S.show("label", D + UP * 6, { tx = "BLOP!", c = c, size = 1.3 })
 						S.fx("geyser", { c = c, pos = D, r = 4 })
 						S.show("props", D + UP * 2, { c = c, n = 10, mode = "ball" })

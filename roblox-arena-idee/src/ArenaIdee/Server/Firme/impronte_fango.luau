@@ -51,7 +51,7 @@ return function(G, S)
 				end
 				S.say(P + UP * 7, "LEZIONE DI BALLO NEL FANGO!", cM, 0.9)
 				for i = 1, 4 do
-					local at = 1.2 + (i - 1) * 0.3
+					local at = 0.9 + (i - 1) * 0.2
 					G.after(at - 0.6, function()
 						if not S.alive(rec) then
 							return
@@ -77,7 +77,7 @@ return function(G, S)
 				end
 				local pool = S.part({ shape = "Cylinder", size = Vector3.new(0.15, 0.2, 0.2), color = cD, life = L })
 				pool.CFrame = CFrame.new(P + UP * 0.06) * CFrame.Angles(0, 0, math.pi / 2)
-				G.after(2.25, function()
+				G.after(1.5, function()
 					if not S.alive(rec) then
 						return
 					end
@@ -95,7 +95,7 @@ return function(G, S)
 						end
 					end)
 				end, "impronte pozza")
-				G.after(3.0, function()
+				G.after(2.2, function()
 					if not (S.alive(rec) and u.alive) then
 						return
 					end

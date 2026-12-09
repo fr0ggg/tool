@@ -13,8 +13,8 @@ return function(G, S)
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
-			rec.life = 4.3
-			rec.expires = G.now() + 4.3
+			rec.life = 4
+			rec.expires = G.now() + 4
 			local u = S.owner(rec)
 			if not (u and u.alive) then
 				return
@@ -37,7 +37,7 @@ return function(G, S)
 					d = dir
 				end
 				local F = S.ground(P - d * 4.5)
-				local L = 3.9
+				local L = 3.6
 				local rings = {}
 				for i = 1, 3 do
 					rings[i] = S.part({ shape = "Cylinder", size = Vector3.new(0.2, 1, 1), color = (i % 2 == 1) and cS or cD, mat = "Sand", life = L })
@@ -76,7 +76,7 @@ return function(G, S)
 				st.nip = 1
 				-- tre palle di sabbia, ognuna col suo cerchio
 				for i = 1, 3 do
-					S.seq({ { 0.2 + (i - 1) * 0.45, function()
+					S.seq({ { 0.1 + (i - 1) * 0.35, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -95,7 +95,7 @@ return function(G, S)
 					end } })
 				end
 				S.seq({
-					{ 1.6, function()
+					{ 1.25, function()
 						S.say(F + UP * 3, "GIRO GIRO!", cS, 0.7)
 						S.fx("vortex", { c = cS, pos = F, r = 6, time = 1.2 })
 						S.warn(P, 4, 0.6, c)
@@ -104,7 +104,7 @@ return function(G, S)
 							st.r = 3.5 + 2 * a
 						end)
 					end },
-					{ 2.2, function()
+					{ 1.85, function()
 						if S.alive(rec) and u.alive then
 							S.hit(u, P + d * 1.5, 2.8, 3 * k, { knock = 16, slow = 1, fx = item.fx, bag = rec })
 						end
@@ -113,7 +113,7 @@ return function(G, S)
 							st.y = 0.3 - 1.5 * a
 						end)
 					end },
-					{ 2.9, function()
+					{ 2.55, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -124,7 +124,7 @@ return function(G, S)
 						S.fx("geyser", { c = cS, pos = F, r = 4 })
 						S.hit(u, F, 5.5, 9 * k, { knock = 8, up = 30, fx = item.fx, bag = rec })
 					end },
-					{ 3.5, function()
+					{ 3.15, function()
 						S.anim(0.35, function(a)
 							st.y = 5.3 - 7 * a
 							st.r = 5.5 * (1 - a)

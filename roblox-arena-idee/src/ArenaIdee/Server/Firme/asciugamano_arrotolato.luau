@@ -14,7 +14,7 @@ return function(G, S)
 		if not (e and u.root) then
 			return
 		end
-		w.rackT = G.now() + 3.2
+		w.rackT = G.now() + 3
 		local k = S.mul(item)
 		local bag = { item = item }
 		local cols = { item.colors[1] or Color3.fromRGB(90, 180, 240), item.colors[2] or Color3.fromRGB(250, 250, 250), item.colors[3] or Color3.fromRGB(255, 160, 200) }
@@ -26,7 +26,7 @@ return function(G, S)
 		end
 		local side = Vector3.new(-d.Z, 0, d.X)
 		local R = S.ground(P + d * 4.5)
-		local L = 3.2
+		local L = 3
 		local posts = {
 			S.part({ size = Vector3.new(0.35, 6, 0.35), color = CHROME, mat = "Metal", life = L }),
 			S.part({ size = Vector3.new(0.35, 6, 0.35), color = CHROME, mat = "Metal", life = L }),
@@ -73,10 +73,10 @@ return function(G, S)
 		end)
 		S.say(R + UP * 8, "ASCIUGAMANI IN SERVIZIO!", cols[1], 0.8)
 		-- tre schiocchi: tempo del colpo, raggio, danno, testo, spinta
-		local snaps = { { 0.95, 4, 3, "SCHIOCC!", 6 }, { 1.55, 4, 3, "SCHIOCC!", 6 }, { 2.2, 5.5, 6, "SCHIOCCONE!", 22 } }
+		local snaps = { { 0.75, 4, 3, "SCHIOCC!", 6 }, { 1.3, 4.5, 3, "SCHIOCC!", 6 }, { 1.9, 5.5, 6, "SCHIOCCONE!", 22 } }
 		for i = 1, 3 do
 			local sn = snaps[i]
-			local wt = (i == 3) and 0.65 or 0.6
+			local wt = 0.55
 			S.seq({
 				{ sn[1] - wt, function()
 					if not (u.alive and bar.Parent) then
@@ -108,10 +108,10 @@ return function(G, S)
 			})
 		end
 		S.seq({
-			{ 2.6, function()
+			{ 2.3, function()
 				S.say(R + UP * 7, "PIEGATI!", CHROME, 0.5)
 			end },
-			{ 2.75, function()
+			{ 2.5, function()
 				S.anim(0.4, function(a)
 					st.sink = 6 * a
 				end)
