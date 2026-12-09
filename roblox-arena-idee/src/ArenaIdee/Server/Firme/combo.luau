@@ -1,7 +1,7 @@
 -- COMBO (stella E, arma da mischia): la raffica di pugni normale resta, ma sopra la tua testa c'e' un
 -- contatore "x1, x2, x3..." che cresce a ogni raffica (con altrettante stelline che ti girano attorno) e
--- tra una raffica e l'altra non serve riprendere fiato. Se qualcuno ti colpisce, "AZZERATO!": si riparte
--- da zero. Arrivato a x5 senza essere colpito parte il colpo finale: un cerchio dorato sul nemico (l'avviso)
+-- tra una raffica e l'altra non serve riprendere fiato. Se un altro giocatore ti colpisce, "AZZERATO!": si
+-- riparte da zero. Arrivato a x5 senza essere colpito parte il colpo finale: un cerchio dorato sul nemico (l'avviso)
 -- e poi un'esplosione di stelle che lo manda per aria.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
@@ -51,8 +51,10 @@ return function(G, S)
 				st = { n = 0, since = G.now() }
 				w.cmb = st
 			end
-			-- colpito da quando la serie e' iniziata: si riparte da zero
-			if st.n > 0 and u.lastHit and u.lastHit > st.since then
+			-- colpito da un altro combattente da quando la serie e' iniziata: si riparte da zero
+			-- (le creature evocate non contano: la serie si rompe solo nel duello)
+			local by = u.lastAttacker
+			if st.n > 0 and u.lastHit and u.lastHit > st.since and by and by.isFighter then
 				st.n = 0
 				S.say(u.model, "AZZERATO!", HEAT[5], 0.8)
 				S.show("label", G.pos(u) + UP * 6, { tx = "x0", c = HEAT[5] })
@@ -61,7 +63,6 @@ return function(G, S)
 				st.since = G.now()
 			end
 			st.n = st.n + 1
-			print("COMBODBG", st.n, G.now(), u.lastHit, st.since, item.ready)
 			if st.n >= 5 then
 				st.n = 0
 				finale(u, item, w, ps.aim)

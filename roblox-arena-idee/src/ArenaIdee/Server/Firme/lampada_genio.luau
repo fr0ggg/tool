@@ -87,9 +87,9 @@ return function(G, S)
 				elseif pick == 2 then
 					G.buff(u, "speed", 1.8, 5)
 					local from = S.ground(G.pos(u))
-					local to = S.ground(e and G.pos(e) or S.front(u, 14))
-					local d = G.flatDir(from, to)
-					to = to + d * 4
+					-- sfrecci dove miri, poco oltre il nemico se c'e'
+					local d = S.dir(u, ps.aim)
+					local to = S.ground(from + d * (e and math.clamp((G.pos(e) - from).Magnitude + 4, 8, 20) or 14))
 					for i = 1, 4 do
 						S.warn(from:Lerp(to, i / 4), 2.5, 0.6, w.c)
 					end

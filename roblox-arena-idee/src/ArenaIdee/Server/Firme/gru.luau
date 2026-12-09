@@ -57,7 +57,10 @@ return function(G, S)
 			{ 0.6, function()
 				if u.alive then
 					from = S.ground(G.pos(u) + dir * R)
-					to = S.ground(from + dir * 28)
+					-- la corsia punta sul nemico di adesso (se c'e'), poi resta ferma
+					local e = G.nearestEnemy(u.team, from, 30)
+					local d2 = e and G.flatDir(from, G.pos(e)) or dir
+					to = S.ground(from + d2 * 28)
 					S.fx("line", { from = from + UP * 0.2, to = to + UP * 0.2, c = c, w = 2.4 })
 				end
 			end },

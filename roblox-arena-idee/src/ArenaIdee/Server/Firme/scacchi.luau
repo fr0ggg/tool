@@ -8,12 +8,7 @@ return function(G, S)
 	local Q = 4
 
 	local function sgn(x)
-		if x > 0 then
-			return 1
-		elseif x < 0 then
-			return -1
-		end
-		return 0
+		return x > 0 and 1 or (x < 0 and -1 or 0)
 	end
 
 	local function run(rec, dir)

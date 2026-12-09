@@ -16,7 +16,7 @@ return function(G, S)
 		local bag = { item = item }
 		local cg = item.colors[1] or GLOW
 		local ce = G.fxColor(item.fx, cg)
-		local R = (item.x and item.x.radius or 10) * math.clamp(item.size or 1, 0.8, 1.5)
+		local R = math.max(13, item.x and item.x.radius or 10) * math.clamp(item.size or 1, 0.8, 1.5)
 		local N = 12
 		local flies = {}
 		for i = 1, N do

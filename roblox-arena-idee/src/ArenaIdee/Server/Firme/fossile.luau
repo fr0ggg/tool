@@ -61,16 +61,13 @@ return function(G, S)
 		me.fossilRibs = (me.fossilRibs or 0) + 1
 		S.hold(me, 1.1)
 		local P = S.ground(G.pos(t))
-		local ow = S.owner(rec)
-		G.report("DBG pick", tostring(G.pos(t)) .. " me " .. tostring(me.pos) .. " pl " .. tostring(ow and G.pos(ow)) .. " " .. tostring(G.now()))
 		S.say(me.model, "CRAC! UNA COSTOLA!", cb, 0.7)
-		S.warn(P, 3.5, 0.7, ce)
+		S.warn(P, 3.5, 0.6, ce)
 		local b = bone(me.pos + UP * 4, cb, 4, false)
-		S.fly(b, me.pos + UP * 4, P + UP * 0.4, 0.7, 6, function()
+		S.fly(b, me.pos + UP * 4, P + UP * 0.4, 0.6, 6, function()
 			if not (S.alive(rec) and me.alive) then
 				return
 			end
-			G.report("DBG land", tostring(G.pos(t)) .. " P " .. tostring(P) .. " pl " .. tostring(G.pos(S.owner(rec))) .. " " .. tostring(G.now()))
 			S.fx("thud", { pos = P, r = 3 })
 			S.show("label", P + UP * 3, { tx = "TONK!", c = cb })
 			S.hit(me, P, 3.5, 6 * k, { knock = 20, fx = item.fx, bag = rec })
@@ -150,7 +147,7 @@ return function(G, S)
 				hp0 = hp
 				return true
 			end, 18)
-			me.special = { every = 3.5, range = 30, pause = 1, next = G.now() + 0.9, fn = function(u, t)
+			me.special = { every = 3.5, range = 30, pause = 1, next = G.now() + 0.4, fn = function(u, t)
 				return rib(u, t, rec)
 			end }
 		end,

@@ -734,6 +734,23 @@ function S.hit(u, pos, radius, dmg, opts)
 	return n, list
 end
 
+-- proiettili nemici in volo entro r da pos (per aspirare, parare, rimbalzare): lista di tabelle con .pos, .vel, .owner
+function S.projectiles(u, pos, r)
+	local P = G.Projectiles
+	if not (P and P.near) then
+		return {}
+	end
+	return P.near(pos, r, u and u.team)
+end
+
+-- toglie un proiettile in volo senza la sua esplosione finale
+function S.absorb(p)
+	local P = G.Projectiles
+	if P and P.absorb then
+		P.absorb(p)
+	end
+end
+
 -- colpo a un solo bersaglio (stesse opzioni di S.hit)
 function S.hitOne(u, t, dmg, opts)
 	if t and t.alive then

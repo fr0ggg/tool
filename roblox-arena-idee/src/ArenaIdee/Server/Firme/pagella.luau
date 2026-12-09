@@ -19,7 +19,7 @@ return function(G, S)
 		local cp = item.colors[1] or PAPER
 		local cb = item.colors[2] or BLUE
 		local cr = G.fxColor(item.fx, RED)
-		local R = 10 * math.clamp(item.size or 1, 0.8, 1.5)
+		local R = (item.x and item.x.radius or 14) * math.clamp(item.size or 1, 0.8, 1.5)
 		-- la pagella: due pagine che si aprono sopra la testa
 		local pages = {
 			S.part({ size = Vector3.new(1.6, 0.08, 2.2), color = cp, life = 2.4 }),

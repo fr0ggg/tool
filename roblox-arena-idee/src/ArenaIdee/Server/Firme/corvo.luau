@@ -21,7 +21,7 @@ return function(G, S)
 			local boss = rec.units and rec.units[1]
 			local src = (boss and boss.model) or u.model
 			local e, lock
-			local shadows, birds = {}, {}
+			local shadows = {}
 			S.seq({
 				{ 0.3, function()
 					e = S.enemy(u, 55)
@@ -82,7 +82,6 @@ return function(G, S)
 							local start = lock + Vector3.new(math.cos(ang) * 10, 14, math.sin(ang) * 10)
 							local body = S.part({ shape = "Ball", size = Vector3.new(1.1, 0.9, 1.6), color = c, life = 1.2 })
 							local beak = S.part({ shape = "Wedge", size = Vector3.new(0.3, 0.3, 0.6), color = BEAK, life = 1.2 })
-							birds[#birds + 1] = body
 							S.anim(0.22, function(a)
 								local p = start:Lerp(lock + UP * 1.5, a * a)
 								local cf = CFrame.lookAt(p, p + (lock + UP * 1.5 - start))

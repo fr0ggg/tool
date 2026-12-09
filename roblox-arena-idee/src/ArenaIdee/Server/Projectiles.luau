@@ -132,6 +132,29 @@ function Projectiles.finish(p, pos)
 	end
 end
 
+-- proiettili vivi entro r da pos; con team: solo quelli lanciati da nemici di team (per le firme)
+function Projectiles.near(pos, r, team)
+	local out = {}
+	for i = 1, #list do
+		local p = list[i]
+		if not p.dead and p.pos and (p.pos - pos).Magnitude <= r then
+			local ot = p.owner and p.owner.team
+			if team == nil or ot ~= team then
+				out[#out + 1] = p
+			end
+		end
+	end
+	return out
+end
+
+-- toglie un proiettile in volo senza effetti finali (assorbito, aspirato, parato)
+function Projectiles.absorb(p)
+	if p and not p.dead then
+		p.onEnd = nil
+		Projectiles.finish(p, p.pos)
+	end
+end
+
 local function hitUnit(p, u, pos)
 	if p.hit[u] then
 		return false
