@@ -74,8 +74,8 @@ return function(G, S)
 						wall[i] = {
 							at = S.ground(P - d * 5 + sd * (i - 2) * 1.6),
 							d = -d,
-							p = S.part({ size = Vector3.new(1.4, 4, 0.4), color = FOAM, mat = "Foam", life = L - 0.3 }),
-							h = S.part({ shape = "Ball", size = Vector3.new(1.3, 1.3, 1.3), color = FOAM, mat = "Foam", life = L - 0.3 }),
+							p = S.part({ size = Vector3.new(1.4, 4, 0.4), color = FOAM, mat = "Fabric", life = L - 0.3 }),
+							h = S.part({ shape = "Ball", size = Vector3.new(1.3, 1.3, 1.3), color = FOAM, mat = "Fabric", life = L - 0.3 }),
 						}
 					end
 					A = R + d * 1.5 + UP * 0.8

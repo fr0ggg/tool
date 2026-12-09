@@ -60,14 +60,14 @@ return function(G, S)
 		S.say(u.root, "UH-OH!", c1, 0.6)
 		local from = st.pos
 		local head = P + UP * 5.2
-		S.anim(0.7, function(a)
+		S.anim(0.6, function(a)
 			st.pos = from:Lerp(head, a) + UP * (6 * 4 * a * (1 - a)) + Vector3.new(math.sin(a * 20), 0, 0) * 0.6
 		end, function()
 			st.flap = 0.2
 			S.say(head + UP * 3, "CHI HA SPENTO LA LUCE?", c2, 0.7)
 			S.status(e, "confuse", 2)
 		end)
-		S.warn(P, 3.4, 1.9, c)
+		S.warn(P, 3.4, 1.65, c)
 		local function boing(at, dmg, up, txt, size)
 			S.seq({
 				{ at - 0.25, function()
@@ -88,10 +88,10 @@ return function(G, S)
 				end },
 			})
 		end
-		boing(1.3, 3 * k, 14, "BOING!", 0.9)
-		boing(1.85, 3 * k, 18, "BOING!", 1)
+		boing(1.1, 3 * k, 14, "BOING!", 0.9)
+		boing(1.55, 3 * k, 18, "BOING!", 1)
 		S.seq({
-			{ 1.95, function()
+			{ 1.6, function()
 				-- la parrucca segue la testa del nemico: il cerchio dell'ultimo salto resta fermo da qui
 				if e.alive and (S.ground(G.pos(e)) - P).Magnitude < 12 then
 					P = S.ground(G.pos(e))
@@ -100,12 +100,12 @@ return function(G, S)
 						st.pos = p0:Lerp(P + UP * 5.2, a)
 					end)
 				end
-				S.warn(P, 3.8, 0.65, c)
+				S.warn(P, 3.8, 0.6, c)
 			end },
 		})
-		boing(2.6, 8 * k, 42, "SBOOOING!", 1.4)
+		boing(2.15, 8 * k, 42, "SBOOOING!", 1.4)
 		S.seq({
-			{ 2.7, function()
+			{ 2.3, function()
 				st.flap = 1
 				local p0 = st.pos
 				S.anim(0.4, function(a)

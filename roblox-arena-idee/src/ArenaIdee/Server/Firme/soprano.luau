@@ -30,6 +30,16 @@ return function(G, S)
 		local side = Vector3.new(-d.Z, 0, d.X)
 		local Q = P + side * 6
 		local L = 3.4
+		-- la scenografia sta su rotelle: prima di ogni avviso si sposta accanto al nemico
+		local function relock()
+			if e.alive and (G.pos(e) - P).Magnitude < 30 then
+				P = S.ground(G.pos(e))
+			end
+			local q0, q1 = Q, P + side * 6
+			S.anim(0.25, function(a)
+				Q = q0:Lerp(q1, a)
+			end)
+		end
 		local body = S.part({ size = Vector3.new(3.2, 7, 0.5), color = PAINT, mat = "Cardboard", life = L })
 		local win = S.part({ size = Vector3.new(1, 1.6, 0.55), color = WIN, life = L })
 		local top = S.part({ size = Vector3.new(3.8, 1.4, 0.6), color = CARD, mat = "Cardboard", life = L })
@@ -63,6 +73,7 @@ return function(G, S)
 				S.anim(1.6, function(a)
 					st.wob = a
 				end)
+				relock()
 				S.warn(P, 3, 0.6, c)
 				S.show("glyphs", G.pos(u) + UP * 4, { tx = "~", c = cG, n = 5, mode = "spin" })
 			end },
@@ -77,15 +88,15 @@ return function(G, S)
 				if not u.alive then
 					return
 				end
-				print("DBG1", (G.pos(e) - P).Magnitude)
 				S.show("label", P + UP * 7, { tx = "TOC!", c = CARD, size = 1 })
 				S.hit(u, P, 3, 3 * k, { knock = 0, stun = 0.4, fx = item.fx, bag = bag })
 				S.fade(top, 0.3)
 			end },
 			{ 1.45, function()
+				relock()
 				S.say(u.model, "IIIIIH!", cR, 0.7)
 				S.show("ring", G.pos(u) + UP * 3, { c = cG, r = 5, n = 3 })
-				local mid = Q - side * 3.5
+				local mid = P + side * 2.5
 				S.part({ size = Vector3.new(7, 0.12, 3.4), cf = CFrame.lookAt(mid + UP * 0.1, mid + UP * 0.1 + d), color = c, neon = true, transp = 0.5, life = 0.8 })
 				S.warn(P, 4, 0.8, c)
 			end },
@@ -98,7 +109,6 @@ return function(G, S)
 				if not u.alive then
 					return
 				end
-				print("DBG", u.alive, e.alive, (G.pos(e) - P).Magnitude, G.pos(e).Y - P.Y)
 				S.show("label", P + UP * 5, { tx = "PLOF!", c = CARD, size = 1.4 })
 				S.fx("thud", { pos = P, r = 4 })
 				S.show("smoke", P + UP, { c = CARD, n = 5, r = 3 })

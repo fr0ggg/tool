@@ -91,7 +91,7 @@ return function(G, S)
 					end },
 					{ 0.85, function()
 						S.say(P + UP * 10, "MODALITA' TABLET!", cS, 0.8)
-						S.warn(P + d * (L / 2), 5.5, 0.75, c)
+						S.warn(P + d * (L / 2), 5.5, 0.9, c)
 					end },
 					{ 1.6, function()
 						S.anim(0.15, function(a)

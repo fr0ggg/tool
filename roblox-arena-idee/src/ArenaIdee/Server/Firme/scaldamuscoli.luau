@@ -88,28 +88,28 @@ return function(G, S)
 				end },
 			})
 		end
-		step(1, 0.9)
-		step(2, 1.45)
+		step(1, 0.8)
+		step(2, 1.25)
 		S.seq({
-			{ 1.55, function()
+			{ 1.3, function()
 				-- il salto a stella mira dove e' il nemico adesso (cerchio fermo da qui in poi)
 				if e.alive and (S.ground(G.pos(e)) - P).Magnitude < 12 then
 					P = S.ground(G.pos(e))
 				end
 				S.say(P + UP * 11, "E... SALTELLO A STELLA!", c2, 0.8)
-				S.warn(P, 4.3, 0.95, c)
+				S.warn(P, 4.3, 0.8, c)
 				for i = 1, 2 do
 					local lg = legs[i]
 					local s = (i == 1) and 1 or -1
 					local f0 = lg.foot
-					S.anim(0.85, function(a)
+					S.anim(0.75, function(a)
 						lg.lift = 9 * math.sin(a * math.pi)
 						lg.tilt = -s * 0.45 * math.sin(a * math.pi)
 						lg.foot = f0:Lerp(P + side * s * 0.9, a)
 					end)
 				end
 			end },
-			{ 2.45, function()
+			{ 2.05, function()
 				if not u.alive then
 					return
 				end
@@ -118,7 +118,7 @@ return function(G, S)
 				S.shake(P, 0.5)
 				S.hit(u, P, 4.3, 9 * k, { knock = 12, up = 20, fx = item.fx, bag = bag })
 			end },
-			{ 2.7, function()
+			{ 2.3, function()
 				S.say(P + UP * 10, "OTTIMO RISCALDAMENTO!", c2, 0.6)
 				for i = 1, 2 do
 					S.fade(legs[i].top, 0.4)

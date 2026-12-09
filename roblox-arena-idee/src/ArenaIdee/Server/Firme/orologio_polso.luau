@@ -90,7 +90,7 @@ return function(G, S)
 					S.status(list[i].u, "glue", 1.5)
 				end
 			end },
-			{ 1, function()
+			{ 0.95, function()
 				-- il cinturino e' chiuso attorno al nemico: l'orologio lo segue, poi il cerchio resta fermo
 				if e.alive and (S.ground(G.pos(e)) - P).Magnitude < 12 then
 					P = S.ground(G.pos(e))
@@ -102,15 +102,15 @@ return function(G, S)
 				st.red = true
 				st.spin = 30
 				S.say(P + UP * 8, "SVEGLIA!", RED, 0.6)
-				S.warn(P, 4.2, 1.25, c)
-				S.anim(1.2, function(a)
+				S.warn(P, 4.2, 0.95, c)
+				S.anim(0.9, function(a)
 					st.vib = 0.05 + 0.5 * a * a
 				end)
 			end },
-			{ 1.6, function()
+			{ 1.35, function()
 				S.say(P + UP * 8, "BZZZ... BZZZ...", c1, 0.6)
 			end },
-			{ 2.25, function()
+			{ 1.9, function()
 				if not u.alive then
 					return
 				end
@@ -124,7 +124,7 @@ return function(G, S)
 					st.r = 2.4 + 3 * a
 				end)
 			end },
-			{ 2.6, function()
+			{ 2.25, function()
 				for _, p in ipairs({ bezel, face, crown, hh, mh }) do
 					S.fade(p, 0.3)
 				end
