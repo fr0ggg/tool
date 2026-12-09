@@ -1,10 +1,10 @@
 -- DIVANO (stella C): un divano cade davanti a te, gli spuntano quattro zampette e trotterella
--- verso il nemico. Si ferma, solleva il cuscino come una bocca ("SIEDITI!", avviso a terra),
--- e se ti prende ti inghiotte fra i cuscini (GNAM!) e ti tiene fermo un attimo; poi le molle
--- saltano fuori e ti sputano in aria (BOING!). Lo fa due volte, poi si siede soddisfatto.
+-- verso il nemico. Si ferma, alza il cuscino e fruga: "COSA C'E' QUI SOTTO?". E gli tira addosso
+-- tutto quello che si era perso tra i cuscini, uno alla volta (cerchio d'avviso dove cade): una
+-- macchinina, un calzino spaiato, un pezzo del puzzle... e per finire "IL BISCOTTO DI IERI!".
+-- Lo fa due volte, poi si siede soddisfatto.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
-	local SPRING = Color3.fromRGB(200, 205, 215)
 
 	local function run(rec, dir)
 		local u = S.owner(rec)
@@ -36,9 +36,17 @@ return function(G, S)
 			S.say(sofa, "CHI SI SIEDE?", cCush, 1)
 		end)
 
-		local function gulp(t0)
-			local victims = {}
-			S.seq({
+		-- le cose perse sotto i cuscini: { testo, colore, misura, forma }
+		local LOST = {
+			{ "UNA MACCHININA!", Color3.fromRGB(220, 50, 50), Vector3.new(1.4, 0.8, 2.2), nil },
+			{ "UN CALZINO SPAIATO!", Color3.fromRGB(90, 160, 230), Vector3.new(0.8, 2, 0.8), nil },
+			{ "UN PEZZO DEL PUZZLE!", Color3.fromRGB(250, 200, 60), Vector3.new(1.8, 0.4, 1.8), nil },
+			{ "UN BOTTONE!", Color3.fromRGB(240, 240, 240), Vector3.new(0.4, 1.6, 1.6), "Cylinder" },
+			{ "UNA MATITA!", Color3.fromRGB(255, 150, 40), Vector3.new(0.5, 0.5, 2.6), nil },
+			{ "IL BISCOTTO DI IERI!", Color3.fromRGB(210, 150, 80), Vector3.new(0.7, 3, 3), "Cylinder" },
+		}
+		local function rummage(t0, first)
+			local steps = {
 				-- trotterella verso il nemico
 				{ t0, function()
 					if not (S.alive(rec) and sofa.Parent and w and u.alive) then
@@ -46,10 +54,10 @@ return function(G, S)
 					end
 					local e = S.enemy(u, 40)
 					local here = S.cf(sofa).Position
-					local to = e and G.pos(e) - G.flatDir(here, G.pos(e)) * 2.5 or here + dir * 6
+					local to = e and G.pos(e) - G.flatDir(here, G.pos(e)) * 7 or here + dir * 6
 					w:go(to, 22)
 				end },
-				-- si ferma e apre la "bocca"
+				-- si ferma, alza il cuscino e fruga
 				{ t0 + 1.0, function()
 					if not (S.alive(rec) and sofa.Parent and w) then
 						return
@@ -59,31 +67,11 @@ return function(G, S)
 					if lid then
 						lid:open(0.3, 75)
 					end
-					S.warn(S.ground(S.cf(sofa).Position), 4.5, 0.7, c)
-					S.show("bubble", sofa, { tx = "SIEDITI!", c = cCush })
-				end },
-				-- GNAM: chi e' vicino finisce fra i cuscini
-				{ t0 + 1.7, function()
-					if not (S.alive(rec) and sofa.Parent) then
-						return
-					end
-					local at = S.cf(sofa).Position
-					local _, got = S.hit(u, at, 4.5, 4 * k, { fx = item.fx, knock = 0, bag = rec })
-					for i = 1, #got do
-						local t = got[i].u
-						victims[#victims + 1] = t
-						S.status(t, "grab", 1.2, 1, u)
-						local d = at - G.pos(t)
-						G.pull(t, Vector3.new(d.X, 0, d.Z))
-					end
-					if lid then
-						lid:close(0.12)
-					end
-					S.show("label", at + UP * (H + 3), { tx = #got > 0 and "GNAM!" or "MANCATO...", c = cCush })
+					S.show("bubble", sofa, { tx = "COSA C'E' QUI SOTTO?", c = cCush })
 					local base = S.cf(sofa)
-					S.anim(1.1, function(a)
+					S.anim(1.2, function(a)
 						if sofa.Parent then
-							S.place(sofa, base * CFrame.Angles(0, 0, math.sin(a * 30) * 0.08 * (1 - a)))
+							S.place(sofa, base * CFrame.Angles(0, 0, math.sin(a * 25) * 0.05))
 						end
 					end, function()
 						if sofa.Parent then
@@ -91,43 +79,48 @@ return function(G, S)
 						end
 					end)
 				end },
-				-- le molle saltano fuori e sputano in aria
-				{ t0 + 2.9, function()
-					if not (S.alive(rec) and sofa.Parent) then
+			}
+			for n = 1, 3 do
+				local it = LOST[(first and 0 or 3) + n]
+				local last = (n == 3)
+				steps[#steps + 1] = { t0 + 1.0 + n * 0.35, function()
+					if not (S.alive(rec) and sofa.Parent and u.alive) then
 						return
 					end
-					local cf = S.cf(sofa)
-					if lid then
-						lid:open(0.15, 100)
+					local e = S.enemy(u, 40)
+					if not e then
+						return
 					end
-					for j = -1, 1, 2 do
-						local sp = S.part({ size = Vector3.new(H * 0.5, 0.5, 0.5), color = SPRING, mat = "Metal", shape = "Cylinder", life = 1.2 })
-						local from = cf * CFrame.new(j * H * 0.3, H * 0.4, 0)
-						S.anim(0.25, function(a)
-							if sp.Parent then
-								sp.CFrame = from * CFrame.new(0, H * 0.6 * S.ease.back(a), 0) * CFrame.Angles(0, 0, math.pi / 2)
-							end
-						end)
-					end
-					S.show("label", cf.Position + UP * (H + 3), { tx = "BOING!", c = SPRING })
-					S.show("props", cf.Position + UP * H, { c = cCush, n = 6, mode = "cube", size = 0.5 })
-					for i = 1, #victims do
-						local t = victims[i]
-						if t.alive then
-							S.hitOne(u, t, 7 * k, { fx = item.fx, knock = 10, bag = rec })
-							G.knock(t, UP * 70 + G.flatDir(cf.Position, G.pos(t)) * 25)
+					local T = S.ground(G.pos(e))
+					local r = last and 3.6 or 2.6
+					S.warn(T, r, 0.55, c)
+					local thing = S.part({ size = it[3] * (last and 1.4 or 1), color = it[2], shape = it[4], life = 1.4 })
+					local from = S.cf(sofa).Position + UP * (H * 0.8)
+					S.fly(thing, from, T + UP * 0.6, 0.55, 5, function()
+						if not (S.alive(rec) and u.alive) then
+							return
 						end
-					end
-					S.seq({ { 0.5, function()
-						if lid then
-							lid:close(0.2)
+						S.show("label", T + UP * 4, { tx = it[1], c = it[2], size = last and 1.1 or 0.8 })
+						if last then
+							S.show("props", T + UP, { c = it[2], n = 8, mode = "cube", size = 0.3 })
+							S.hit(u, T, r, 6 * k, { fx = item.fx, knock = 22, up = 10, bag = rec })
+						else
+							S.hit(u, T, r, 3 * k, { fx = item.fx, knock = 6, bag = rec })
 						end
-					end } })
-				end },
-			})
+						S.fade(thing, 0.5)
+					end)
+					S.spin(thing, 2, 0.55)
+				end }
+			end
+			steps[#steps + 1] = { t0 + 2.6, function()
+				if lid then
+					lid:close(0.2)
+				end
+			end }
+			S.seq(steps)
 		end
-		gulp(0.7)
-		gulp(4.0)
+		rummage(0.7, true)
+		rummage(4.0, false)
 
 		S.seq({
 			{ 7.2, function()

@@ -1,20 +1,20 @@
 -- GIARDINIERE (stella R, strike): i rovi spinosi che spuntano dal terreno restano. In piu' il giardiniere
--- pianta in un lampo il suo OROLOGIO DI FIORI attorno al nemico: dodici fiori in tondo e due lancette di
--- siepe potata. "TIC... TAC...": la lancetta lunga fa un giro veloce e spazza chi trova (il cerchio e'
--- l'avviso). Poi le lancette si mettono dritte: "MEZZOGIORNO!", tutti i fiori sbocciano insieme e il
--- nemico vola in aria su una nuvola di petali. Il giardiniere soddisfatto: "PRECISO AL MINUTO!".
+-- pianta in un lampo uno STECCATO BIANCO accanto al nemico, asse dopo asse ("TOC! TOC! TOC!"), con le rose
+-- rampicanti sopra e un CANCELLETTO aperto proprio davanti a lui. Il cancelletto cigola, "CRIIIC...", si
+-- spalanca ancora un po' (il cerchio e' l'avviso)... e si richiude di colpo spazzandolo via: "SBAM!". Le
+-- rose sbocciano in una pioggia di petali e il giardiniere appende il cartello: "GIARDINO CHIUSO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
+	local WHITE = Color3.fromRGB(245, 245, 240)
 	local LEAF = Color3.fromRGB(70, 150, 60)
-	local POT = Color3.fromRGB(190, 110, 70)
-	local PETALS = { Color3.fromRGB(240, 70, 80), Color3.fromRGB(255, 210, 60), Color3.fromRGB(250, 250, 250), Color3.fromRGB(190, 110, 230) }
-	local R = 5
+	local ROSE = Color3.fromRGB(230, 60, 80)
+	local GL = 5.5
 
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
-			rec.life = 4.4
-			rec.expires = G.now() + 4.4
+			rec.life = 4
+			rec.expires = G.now() + 4
 			local u = S.owner(rec)
 			if not (u and u.alive) then
 				return
@@ -26,108 +26,93 @@ return function(G, S)
 					return
 				end
 				local k = S.mul(item)
-				local cL = item.colors[1] or LEAF
-				local c = G.fxColor(item.fx, cL)
+				local cR = item.colors[2] or ROSE
+				local c = G.fxColor(item.fx, item.colors[1] or LEAF)
 				local e = S.enemy(u, 55)
 				local P = S.ground(e and G.pos(e) or spot)
 				local d = G.flatDir(G.pos(u), P)
 				if d.Magnitude < 0.1 then
 					d = dir
 				end
-				local L = 3.9
-				local flowers = {}
-				for i = 1, 12 do
-					local a = i * math.pi / 6
-					local f = S.part({ shape = "Ball", size = Vector3.new(0.3, 0.3, 0.3), color = PETALS[(i % 4) + 1], life = L })
-					f.CFrame = CFrame.new(P + Vector3.new(math.sin(a), 0, -math.cos(a)) * R + UP * 0.4)
-					flowers[i] = f
-					G.after(i * 0.03, function()
-						if f.Parent then
-							S.anim(0.2, function(b)
-								local s = 0.3 + 1.1 * S.ease.back(b)
-								f.Size = Vector3.new(s, s * 0.7, s)
-							end)
-						end
-					end, "giardiniere fiore")
+				local side = Vector3.new(-d.Z, 0, d.X)
+				-- cardine a sinistra del nemico; lo steccato continua verso sinistra, il cancello chiuso
+				-- passerebbe proprio dove sta lui
+				local H = S.ground(P - side * 3)
+				local L = 3.5
+				local boards = {}
+				for i = 1, 5 do
+					local p = H - side * (1.1 * i)
+					boards[i] = S.part({ size = Vector3.new(0.8, 3, 0.25), color = WHITE, mat = "Wood", transp = 1, cf = CFrame.lookAt(p + UP * 1.5, p + UP * 1.5 + d), life = L })
+					S.part({ shape = "Ball", size = Vector3.new(0.7, 0.7, 0.7), color = (i % 2 == 0) and cR or LEAF, cf = CFrame.new(p + UP * 3.2), life = L, transp = 0 })
 				end
-				local pot = S.part({ shape = "Cylinder", size = Vector3.new(1.2, 1.4, 1.4), color = item.colors[2] or POT, life = L })
-				pot.CFrame = CFrame.new(P + UP * 0.6) * CFrame.Angles(0, 0, math.pi / 2)
-				local long = S.part({ size = Vector3.new(0.8, 0.9, R), color = cL, mat = "Grass", life = L })
-				local short = S.part({ size = Vector3.new(0.9, 1, R * 0.55), color = cL, mat = "Grass", life = L })
-				local st = { m = math.pi * 0.6, h = -math.pi * 0.4 }
-				local function arm(p, ang, len, y)
-					local v = Vector3.new(math.sin(ang), 0, -math.cos(ang))
-					p.CFrame = CFrame.lookAt(P + v * len / 2 + UP * y, P + v * len + UP * y)
-				end
+				local rail = S.part({ size = Vector3.new(5.8, 0.3, 0.2), color = WHITE, mat = "Wood", transp = 1, cf = CFrame.lookAt(H - side * 3.3 + UP * 2, H - side * 3.3 + UP * 2 + d), life = L })
+				local gate = S.part({ size = Vector3.new(GL, 2.6, 0.25), color = WHITE, mat = "Wood", life = L })
+				local bar = S.part({ size = Vector3.new(GL, 0.3, 0.35), color = item.colors[1] or LEAF, life = L })
+				-- ang = 0: aperto verso di te (-d); ang = 90 gradi: chiuso, in fila con lo steccato (+side)
+				local st = { ang = 0.15, rise = 0 }
 				S.loop(function()
-					if not long.Parent then
+					if not gate.Parent then
 						return false
 					end
-					arm(long, st.m, R, 0.6)
-					arm(short, st.h, R * 0.55, 1.2)
-					return true
+					local v = -d * math.cos(st.ang) + side * math.sin(st.ang)
+					local mid = H + v * (GL / 2) + UP * (1.5 - 3 * (1 - st.rise))
+					local cf = CFrame.lookAt(mid, mid + Vector3.new(-v.Z, 0, v.X))
+					gate.CFrame = cf
+					bar.CFrame = cf * CFrame.new(0, 0.6, 0)
+					return S.alive(rec)
 				end, L)
-				S.say(P + UP * 6, "IL MIO OROLOGIO DI FIORI!", cL, 0.8)
-				S.warn(P, R + 0.5, 0.9, c)
-				local seen = {}
-				S.seq({
-					{ 0.5, function()
-						S.say(P + UP * 6, "TIC... TAC...", PETALS[2], 0.5)
-					end },
-					{ 0.9, function()
-						if not (S.alive(rec) and u.alive) then
-							return
-						end
-						local m0 = st.m
-						S.anim(0.8, function(a)
-							st.m = m0 + a * math.pi * 2
-							local v = Vector3.new(math.sin(st.m), 0, -math.cos(st.m))
-							local list = S.targets(u.team, P, R + 0.5)
-							for j = 1, #list do
-								local o = list[j].u
-								local op = G.pos(o)
-								local rel = Vector3.new(op.X - P.X, 0, op.Z - P.Z)
-								if not seen[o] and (rel.Magnitude < 2 or rel.Unit:Dot(v) > 0.9) then
-									seen[o] = true
-									S.hitOne(u, o, 6 * k, { knock = 14, fx = item.fx, bag = rec })
-									S.show("label", op + UP * 4, { tx = "SWISH!", c = cL, size = 0.9 })
-								end
+				S.say(H + UP * 5, "IL MIO STECCATO!", c, 0.6)
+				for i = 1, 5 do
+					G.after(0.05 + i * 0.08, function()
+						if boards[i].Parent then
+							boards[i].Transparency = 0
+							if i % 2 == 1 then
+								S.show("label", boards[i].Position + UP * 2.5, { tx = "TOC!", c = WHITE, size = 0.6 })
 							end
+						end
+					end, "giardiniere asse")
+				end
+				S.anim(0.35, function(a)
+					st.rise = S.ease.back(a)
+				end, function()
+					rail.Transparency = 0
+				end)
+				S.warn(P, 3.2, 1.6, c)
+				S.seq({
+					{ 0.6, function()
+						S.say(gate, "CRIIIC...", WHITE, 0.6)
+						S.anim(0.6, function(a)
+							st.ang = 0.15 - 0.55 * S.ease.out(a) + math.sin(a * 30) * 0.03
 						end)
 					end },
-					{ 1.8, function()
-						local m0, h0 = st.m, st.h
-						S.anim(0.4, function(a)
-							st.m = m0 + (math.pi * 4 - m0) * S.ease.out(a)
-							st.h = h0 + (0 - h0) * S.ease.out(a)
+					{ 1.35, function()
+						S.anim(0.18, function(a)
+							st.ang = -0.4 + (math.pi / 2 + 0.4) * a * a
+						end, function()
+							if not (S.alive(rec) and u.alive) then
+								return
+							end
+							S.show("label", P + UP * 5, { tx = "SBAM!", c = WHITE, size = 1.4 })
+							S.shake(P, 0.7)
+							S.hit(u, P - d * 1.5, 3.5, 10 * k, { knock = 30, up = 10, fx = item.fx, bag = rec })
+							S.anim(0.3, function(a)
+								st.ang = math.pi / 2 - math.sin(a * math.pi) * 0.12
+							end)
 						end)
-						S.warn(P, 3.5, 0.6, c)
+					end },
+					{ 1.85, function()
+						S.show("confetti", H - side * 2.5 + UP * 3, { c = cR, c2 = Color3.fromRGB(255, 220, 230), n = 14 })
 					end },
 					{ 2.4, function()
-						if not (S.alive(rec) and u.alive) then
-							return
-						end
-						S.show("label", P + UP * 6, { tx = "MEZZOGIORNO!", c = PETALS[2], size = 1.3 })
-						for i = 1, 12 do
-							local f = flowers[i]
-							S.anim(0.25, function(a)
-								if f.Parent then
-									local s = 1.4 + 1.4 * a
-									f.Size = Vector3.new(s, s * 0.5, s)
-								end
-							end)
-						end
-						S.show("confetti", P + UP * 2, { c = PETALS[1], c2 = PETALS[4], n = 14 })
-						S.hit(u, P, 3.5, 9 * k, { knock = 6, up = 24, fx = item.fx, bag = rec })
+						S.say(gate, "GIARDINO CHIUSO!", c, 0.7)
 					end },
-					{ 3.2, function()
-						S.say(pot, "PRECISO AL MINUTO!", cL, 0.6)
-						for i = 1, 12 do
-							S.fade(flowers[i], 0.5)
+					{ 3.0, function()
+						S.fade(gate, 0.4)
+						S.fade(bar, 0.4)
+						S.fade(rail, 0.4)
+						for i = 1, 5 do
+							S.fade(boards[i], 0.4)
 						end
-						S.fade(long, 0.5)
-						S.fade(short, 0.5)
-						S.fade(pot, 0.5)
 					end },
 				})
 			end, "giardiniere")

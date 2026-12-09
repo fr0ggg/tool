@@ -99,6 +99,7 @@ return function(G, S)
 				if not hit and a >= 0.77 then
 					hit = true
 					local O = me.pos + UP * 2
+					print('DBG', me.pos, P, t.alive and G.pos(t), full, d)
 					S.show("label", P + UP * 6, { tx = "CONSEGNATA!", c = cR, size = 1.3 })
 					S.shake(P, 0.4)
 					S.line(me, O, O + d * (full + 1), 2.6, 10 * k, { knock = 20, up = 8, stun = 0.5, fx = item.fx, bag = rec })

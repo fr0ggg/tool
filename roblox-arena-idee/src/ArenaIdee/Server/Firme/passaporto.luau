@@ -39,7 +39,7 @@ return function(G, S)
 				flaps[i] = { p = S.part({ size = Vector3.new(0.9, 1.2, 0.12), color = FLAP, life = L }), free = false }
 			end
 			-- y: discesa del tabellone; spin: palette che girano
-			local st = { y = 18, spin = 0 }
+			local st = { y = 18, spin = 0, stop = false }
 			local look = -side
 			S.loop(function(dt, t)
 				if not panel.Parent then
@@ -49,13 +49,15 @@ return function(G, S)
 				panel.CFrame = bc
 				legA.CFrame = bc * CFrame.new(-2.6, -3, 0)
 				legB.CFrame = bc * CFrame.new(2.6, -3, 0)
-				st.spin = st.spin + dt * 30
+				if not st.stop then
+					st.spin = st.spin + dt * 30
+				end
 				for i = 1, NF do
 					local f = flaps[i]
 					if not f.free then
 						local col = (i - 1) % 3
 						local row = math.floor((i - 1) / 3)
-						local rot = (st.spin > 0) and (st.spin + i) or 0
+						local rot = st.stop and 0 or (st.spin + i)
 						f.p.CFrame = bc * CFrame.new((col - 1) * 1.6, 0.7 - row * 1.5, -0.35) * CFrame.Angles(rot, 0, 0)
 					end
 				end
@@ -71,7 +73,7 @@ return function(G, S)
 			local seen = {}
 			S.seq({
 				{ 0.9, function()
-					st.spin = -1
+					st.stop = true
 					S.show("label", Bp + UP * 8, { tx = "PARTENZA: ADESSO!", c = cG, size = 1 })
 				end },
 				-- le palette volano via a coppie
