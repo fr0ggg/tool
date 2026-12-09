@@ -118,6 +118,8 @@ return function(G, S)
 				end
 				last = p
 			end, function()
+				local en = S.enemy(u, 80)
+				G.report("DBG2", tostring(en and G.pos(en)) .. " d=" .. tostring(en and G.hitDist(en, A + UP * 2.5, B + UP * 2.5)) .. " me=" .. tostring(G.pos(u)))
 				for i = 1, 3 do
 					S.fade(g[i], 0.3)
 				end
