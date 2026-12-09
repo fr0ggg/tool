@@ -24,7 +24,7 @@ return function(G, S)
 			d = Vector3.new(0, 0, -1)
 		end
 		local side = Vector3.new(-d.Z, 0, d.X)
-		local L = 2.9
+		local L = 2.4
 		S.hold(me, 1.9)
 		S.say(me.model, "CRIIIC...", c, 0.7)
 		S.show("sparkle", me.model, { c = c, n = 6 })

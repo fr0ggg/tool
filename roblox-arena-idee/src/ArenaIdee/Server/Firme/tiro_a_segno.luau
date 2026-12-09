@@ -44,7 +44,6 @@ return function(G, S)
 					local cf = CFrame.new(home) * CFrame.Angles(0, 0, math.pi / 2)
 					can.CFrame = cf
 					band.CFrame = cf
-					S.grow(can, 0.1, 1, 0.3)
 				end
 				S.fx("build", { c = cR, pos = Q, r = 4 })
 				S.say(Q + UP * 9, "UN TIRO, UN PREMIO!", cR, 1)
