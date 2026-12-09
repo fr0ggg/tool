@@ -65,6 +65,7 @@ return function(G, S)
 		local lock
 		S.seq({
 			{ 1.1, function()
+				print("AFIDELOCK", t.alive, S.alive(rec))
 				if t.alive and S.alive(rec) then
 					lock = S.ground(G.pos(t))
 					S.warn(lock, 3.4, 0.6, c)
@@ -76,6 +77,7 @@ return function(G, S)
 				if not (lock and S.alive(rec)) then
 					return
 				end
+				print("AFIDEPOP", t.alive, (G.pos(t) - lock).Magnitude)
 				st.pop = true
 				local Q = t.alive and (G.pos(t) - lock).Magnitude < 4 and S.ground(G.pos(t)) or lock
 				for i = 1, N do

@@ -64,15 +64,15 @@ return function(G, S)
 			return true
 		end, L)
 		S.show("bubble", bot, { tx = "E' ORA DELLA NANNA!", c = cP, dur = 1.2 })
-		S.warn(P, 5, 0.8, NIGHT)
+		S.warn(P, 5, 0.7, NIGHT)
 		S.seq({
-			{ 0.5, function()
+			{ 0.4, function()
 				S.anim(0.15, function(a)
 					st.flip = a
 				end)
 				S.show("label", R + UP * 5, { tx = "CLIC!", c = cP, size = 0.8 })
 			end },
-			{ 0.8, function()
+			{ 0.7, function()
 				if not u.alive then
 					return
 				end
@@ -85,13 +85,13 @@ return function(G, S)
 				end
 				S.show("glyphs", P + UP * 2, { tx = "Zz", c = STAR, n = 8, r = 3, dur = 1.4, mode = "rise" })
 			end },
-			{ 1.3, function()
+			{ 1.0, function()
 				S.anim(0.35, function(a)
 					st.lamp = -2 + 2 * S.ease.back(a)
 				end)
 				S.say(bot, "LUCINA NOTTURNA: ON", cW, 0.8)
 			end },
-			{ 1.7, function()
+			{ 1.25, function()
 				if not u.alive then
 					return
 				end
@@ -101,7 +101,7 @@ return function(G, S)
 					st.glow = a * a
 				end)
 			end },
-			{ 2.5, function()
+			{ 2.05, function()
 				if not u.alive then
 					return
 				end
@@ -111,7 +111,7 @@ return function(G, S)
 				S.fade(dome, 0.2)
 				S.hit(u, P, 6, 9 * k, { knock = 35, up = 8, stun = 0.8, fx = item.fx, bag = bag })
 			end },
-			{ 2.9, function()
+			{ 2.45, function()
 				S.say(bot, "OPS... TROPPO?", cP, 0.5)
 				S.anim(0.4, function(a)
 					st.glow = 1 - a

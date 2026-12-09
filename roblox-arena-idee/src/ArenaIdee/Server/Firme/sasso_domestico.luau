@@ -15,7 +15,7 @@ return function(G, S)
 		local wr = S.part({ shape = "Ball", size = Vector3.new(0.9, 0.9, 0.4), color = WHITE, life = L })
 		local pl = S.part({ shape = "Ball", size = Vector3.new(0.4, 0.4, 0.2), color = BLACK, life = L })
 		local pr = S.part({ shape = "Ball", size = Vector3.new(0.4, 0.4, 0.2), color = BLACK, life = L })
-		u.googly = 0.1
+		u.googly = 0.35
 		S.loop(function(dt, t)
 			local m = u.model
 			if not (u.alive and m and m.Parent and wl.Parent and S.alive(rec)) then
@@ -34,13 +34,13 @@ return function(G, S)
 			end
 			local p = G.pos(u) + UP * (u.hover or 0)
 			local base = CFrame.lookAt(p, p + f.Unit)
-			local j = u.googly or 0.1
+			local j = u.googly or 0.35
 			local eL = base * CFrame.new(-0.4, h * 0.6, -r * 0.85)
 			local eR = base * CFrame.new(0.4, h * 0.6, -r * 0.85)
 			wl.CFrame = eL
 			wr.CFrame = eR
-			pl.CFrame = eL * CFrame.new(math.sin(t * 13) * 0.2 * j * 3, math.cos(t * 11) * 0.2 * j * 3 - 0.1, -0.15)
-			pr.CFrame = eR * CFrame.new(math.cos(t * 12) * 0.2 * j * 3, math.sin(t * 14) * 0.2 * j * 3 - 0.1, -0.15)
+			pl.CFrame = eL * CFrame.new(math.sin(t * 13) * 0.17 * j, math.cos(t * 11) * 0.17 * j - 0.1, -0.15)
+			pr.CFrame = eR * CFrame.new(math.cos(t * 12) * 0.17 * j, math.sin(t * 14) * 0.17 * j - 0.1, -0.15)
 			return true
 		end, L)
 	end
@@ -111,7 +111,7 @@ return function(G, S)
 				if not (S.alive(rec) and me.alive) then
 					return
 				end
-				me.googly = 0.1
+				me.googly = 0.35
 				st.ride = true
 				S.show("label", P + UP * 6, { tx = "BONK!", c = cS, size = 1.4 })
 				S.fx("quake", { pos = P, r = 4.5 })
