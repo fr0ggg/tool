@@ -60,7 +60,7 @@ return function(G, S)
 		S.anim(0.5, function(a)
 			st.r = 11 - (11 - R) * a
 		end)
-		S.warn(P, R, 1.2, c)
+		S.warn(P, R, 2.3, c)
 		-- tre giri sempre piu' veloci (1.0 s, 0.75 s, 0.55 s): a ogni giro una sberla di polvere
 		local laps = { 1.0, 0.75, 0.55 }
 		local t0 = 0.5

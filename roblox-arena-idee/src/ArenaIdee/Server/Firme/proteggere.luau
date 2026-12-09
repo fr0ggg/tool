@@ -50,7 +50,7 @@ return function(G, S)
 			st.ext = S.ease.out(a)
 		end)
 		st.spin = 5
-		S.warn(P, 3, 1.3, c)
+		S.warn(P, 3, 1.5, c)
 		local function beep(tx, i)
 			lamp.Color = REDL
 			S.show("label", P + UP * (4 + i), { tx = tx, c = REDL, size = 0.6 + i * 0.2 })

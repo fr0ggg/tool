@@ -90,7 +90,7 @@ return function(G, S)
 		S.seq({
 			{ 0.35, function()
 				S.say(home + UP * 4, "CHI SARA'?", cG, 0.8)
-				S.warn(P, 3.2, 1.0, c)
+				S.warn(P, 3.2, 1.6, c)
 			end },
 			{ 1.15, function()
 				hop(3 * k)

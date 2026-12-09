@@ -97,7 +97,7 @@ return function(G, S)
 				end
 			end
 		end
-		S.warn(P, 3.5, 1.3, c)
+		S.warn(P, 3.5, 2.0, c)
 		S.seq({
 			{ 0.5, function()
 				S.say(P + UP * 6, "PERMESSO! PERMESSO!", cR, 0.8)

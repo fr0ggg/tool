@@ -77,7 +77,7 @@ return function(G, S)
 			end, "messaggio")
 		end
 		S.say(SH + UP * 3, "MESSAGGIO IN ARRIVO!", c1, 1)
-		S.warn(P, 3.4, 1.0, c)
+		S.warn(P, 3.4, 2.1, c)
 		S.seq({
 			{ 0.8, function()
 				letter("C!", 1, 45)
