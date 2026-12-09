@@ -69,12 +69,12 @@ return function(G, S)
 				end
 			end },
 			{ 1.3, function()
-				print('DBG 1.3'); st.wob = 0.18
+				print('DBG 1.3', G.now()); st.wob = 0.18
 				S.say(base + UP * 10, "TRABALLA...", c, 0.8)
 				S.warn(P + d * 1.5, 5.5 * sz, 1.2, c)
 			end },
 			{ 2.2, function()
-				st.wob = 0
+				print('DBG 2.2', G.now()); st.wob = 0
 				S.anim(0.3, function(a)
 					st.fall = a * a
 				end)
