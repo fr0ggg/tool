@@ -499,3 +499,26 @@ mestieri, dolci italiani e del mondo, vacanze e viaggi.
 - Umori e parole del corpo restano gentili e buffi, senza prendere in giro l'aspetto di nessuno.
 - Generi musicali e mestieri non diventano stereotipi su chi li suona o li fa.
 - Scienza, tecnologia e moda sono rimaste fuori per una lista 10.
+
+## Lista 10 (1901-2100)
+
+Altre 200 parole in `tools/stelle/stelle10.tsv`, **fascia L**: viaggi, scienza, tecnologia, moda,
+spazio e alieni, Halloween, addobbi d'inverno, sport, strumenti e oggetti di casa.
+
+- Gli alieni e le astronavi hanno un aspetto nostro: niente navi, tute o creature di film famosi,
+  niente loghi di agenzie spaziali, niente bandiere.
+- Tecnologia e internet senza marche, app o siti veri.
+- La moda non prende in giro l'aspetto di nessuno, e i capi tipici restano capi generici, non
+  caricature di un paese.
+- Halloween resta da cartone: zucche, lenzuola e pipistrelli buffi, mai sangue o paura vera.
+
+## Lista 11 (2101-2300)
+
+Altre 200 parole in `tools/stelle/stelle11.tsv`, **fascia M**: incantesimi degli elementi e modi di
+dire sul tempo, giocattoli e giostre, parole generiche da videogioco, circo e teatro, scuola e
+ufficio, scherzi e qualche oggetto di città.
+
+- Giocattoli e giostre sono generici: niente marche, personaggi o parchi a tema veri.
+- Le parole da videogioco restano generiche: mai i potenziamenti, gli oggetti o i suoni famosi di un
+  gioco preciso.
+- Gli scherzi sono innocui (molle, coriandoli, schiuma), mai cattivi.
