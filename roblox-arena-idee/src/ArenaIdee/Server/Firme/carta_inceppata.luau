@@ -136,6 +136,10 @@ return function(G, S)
 						end
 						st.jit = 2
 						S.say(B + UP * 1.5, "COF... COF...", cG, 0.6)
+						-- la pallina mira dove sta il nemico adesso (nuovo avviso)
+						if e and e.alive then
+							P = S.ground(G.pos(e))
+						end
 						S.warn(P, 3, 0.65, cW)
 					end },
 					{ 2.4, function()

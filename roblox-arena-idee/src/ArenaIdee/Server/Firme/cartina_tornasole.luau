@@ -44,13 +44,13 @@ return function(G, S)
 		end
 		local arrow = S.part({ shape = "Wedge", size = Vector3.new(0.3, 0.9, 0.9), color = Color3.fromRGB(30, 30, 30), life = L, transp = 1 })
 		-- y = altezza della punta, swing = sventola di lato, chart = tabella visibile, ptr = freccia (1..5), flick = colore che cambia
-		local st = { y = 16, swing = 0, chart = 0, ptr = 1, flick = 0, done = false }
+		local st = { y = 16, swing = 0, chart = 0, ptr = 1, flick = 0, done = false, P = P, slide = Vector3.new() }
 		local B = P + side * 5 + UP * 6
 		S.loop(function(dt, t)
 			if not board.Parent then
 				return false
 			end
-			local tipP = P + UP * st.y
+			local tipP = st.P + st.slide + UP * st.y
 			local top = tipP + UP * 7.5
 			local cf = CFrame.lookAt(top, top - d) * CFrame.Angles(0, 0, st.swing * 1.6) * CFrame.new(0, -7.5, 0)
 			if pad.Parent then
@@ -110,7 +110,15 @@ return function(G, S)
 				st.flick = 0
 				st.done = true
 				S.show("label", B + UP * 2.5, { tx = acid and "ACIDO!" or "BASICO!", c = cRes, size = 1.3 })
-				S.warn(P, 5, 0.7, cRes)
+				-- secondo avviso: la cartina insegue il nemico e blocca il punto qui
+				local from = st.P
+				local goal = e.alive and S.ground(G.pos(e)) or st.P
+				st.P = goal
+				st.slide = from - goal
+				S.anim(0.3, function(a)
+					st.slide = (from - goal) * (1 - a)
+				end)
+				S.warn(goal, 5, 0.7, cRes)
 				if not acid then
 					S.anim(0.4, function(a)
 						st.swing = -0.6 * a
@@ -134,17 +142,17 @@ return function(G, S)
 					return
 				end
 				if acid then
-					S.show("label", P + UP * 6, { tx = "FRIZZ FRIZZ!", c = cRes, size = 1.3 })
-					S.show("props", P + UP, { c = cRes, n = 10, mode = "ball" })
-					S.fx("pop", { c = cRes, pos = P + UP, r = 5 })
-					local n, list = S.hit(u, P, 5, 9 * k, { knock = 6, fx = item.fx, bag = bag })
+					S.show("label", st.P + UP * 6, { tx = "FRIZZ FRIZZ!", c = cRes, size = 1.3 })
+					S.show("props", st.P + UP, { c = cRes, n = 10, mode = "ball" })
+					S.fx("pop", { c = cRes, pos = st.P + UP, r = 5 })
+					local n, list = S.hit(u, st.P, 5, 9 * k, { knock = 6, fx = item.fx, bag = bag })
 					for i = 1, #list do
 						S.status(list[i].u, "confuse", 1.6)
 					end
 				else
-					S.show("label", P + UP * 6, { tx = "SVENTOLA!", c = cRes, size = 1.3 })
-					S.fx("blast", { c = cRes, pos = P + UP * 2, r = 5 })
-					S.hit(u, P, 5, 9 * k, { knock = 34, up = 14, fx = item.fx, bag = bag })
+					S.show("label", st.P + UP * 6, { tx = "SVENTOLA!", c = cRes, size = 1.3 })
+					S.fx("blast", { c = cRes, pos = st.P + UP * 2, r = 5 })
+					S.hit(u, st.P, 5, 9 * k, { knock = 34, up = 14, fx = item.fx, bag = bag })
 				end
 			end },
 			{ 2.9, function()

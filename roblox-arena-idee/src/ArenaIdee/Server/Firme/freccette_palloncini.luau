@@ -90,7 +90,7 @@ return function(G, S)
 				end
 				S.show("label", P + UP * 6, { tx = "SU SU SU!", c = cols[3], size = 0.9 })
 				S.hit(u, P, 3.4, 2 * k, { knock = 0, up = 20, fx = item.fx, bag = bag })
-				S.warn(P, 3.4, 1.15, c)
+				S.warn(P, 3.4, 1.4, c)
 			end },
 		})
 		pop(1, 1.25, 3)

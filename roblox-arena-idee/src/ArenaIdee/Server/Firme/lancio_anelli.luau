@@ -55,7 +55,7 @@ return function(G, S)
 					return S.alive(rec)
 				end, L)
 				S.say(P + UP * 9, "IL PALETTO SEI TU!", cols[1], 0.7)
-				S.warn(P, 2.9, 0.75, c)
+				S.warn(P, 2.9, 1.6, c)
 				for i = 1, 3 do
 					local tLand = 0.75 + (i - 1) * 0.42
 					local rest = 0.6 + (i - 1) * 1.1
@@ -72,9 +72,6 @@ return function(G, S)
 							S.show("label", P + UP * (4 + i), { tx = SCORE[i], c = cols[i], size = 0.7 + i * 0.15 })
 							S.fx("thud", { pos = P, r = 2 })
 							S.hit(u, P, 2.9, 2 * k, { knock = 0, slow = 1.5, fx = item.fx, bag = rec })
-							if i < 3 then
-								S.warn(P, 2.9, 0.42, c)
-							end
 						end)
 					end, "anello giu'")
 				end

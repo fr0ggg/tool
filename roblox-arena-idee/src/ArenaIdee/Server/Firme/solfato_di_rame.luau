@@ -38,6 +38,7 @@ return function(G, S)
 					d = dir
 				end
 				local side = Vector3.new(-d.Z, 0, d.X)
+				local P2 = P
 				local Hp = 12
 				local L = 4
 				local pencil = S.part({ shape = "Cylinder", size = Vector3.new(7, 0.8, 0.8), color = YELLOW, life = L })
@@ -136,7 +137,11 @@ return function(G, S)
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.warn(P, 7, 0.65, cA)
+						-- le schegge partono verso dove sta il nemico adesso (nuovo avviso)
+						if e and e.alive then
+							P2 = S.ground(G.pos(e))
+						end
+						S.warn(P2, 7, 0.65, cA)
 						S.fade(pencil, 0.5)
 						S.fade(eraser, 0.5)
 					end },
@@ -144,9 +149,9 @@ return function(G, S)
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.show("label", P + UP * 5, { tx = "DING DING!", c = cA, size = 1.2 })
-						S.show("ring", P + UP, { c = cA, r = 7, dur = 0.4 })
-						S.hit(u, P, 7, 5 * k, { knock = 24, up = 8, fx = item.fx, bag = rec })
+						S.show("label", P2 + UP * 5, { tx = "DING DING!", c = cA, size = 1.2 })
+						S.show("ring", P2 + UP, { c = cA, r = 7, dur = 0.4 })
+						S.hit(u, P2, 7, 5 * k, { knock = 24, up = 8, fx = item.fx, bag = rec })
 						S.anim(0.4, function(a)
 							st.out = S.ease.out(a)
 						end, function()
