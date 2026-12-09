@@ -12,7 +12,6 @@ return function(G, S)
 		local item = rec.item
 		local model = me.model
 		local u = S.owner(rec)
-		print("DBGZ", model ~= nil, S.alive(rec), u and u.alive, t and t.alive)
 		if not (model and model.Parent and S.alive(rec) and u and u.alive and t and t.alive) then
 			return false
 		end
@@ -35,14 +34,15 @@ return function(G, S)
 				S.ride(u, model, 2.9)
 			end
 		end, "firma")
-		local land = S.ground(G.pos(t))
 		local sugared = {}
 		local function tuft(i)
 			if not (S.alive(rec) and me.alive and model.Parent) then
 				return
 			end
-			local p = land + Vector3.new((i - 2) * 2.2, 0, ((i % 2) * 2 - 1) * 1.5)
-			p = S.ground(p)
+			-- ogni ciuffo mira dove sta il nemico adesso (poi il cerchio resta fermo)
+			local tp = t.alive and G.pos(t) or (S.cf(model).Position + S.dir(u) * 10)
+			local p = S.ground(tp + Vector3.new((i - 2) * 1.5, 0, ((i % 2) * 2 - 1) * 1))
+			local at = Vector3.new(p.X, math.max(p.Y, tp.Y - 3), p.Z)
 			S.warn(p, 3, 0.7, candy)
 			local fluff = S.part({ shape = "Ball", size = Vector3.new(1.4, 1.2, 1.4), color = pink, mat = "Fabric", life = 1.5 })
 			S.fly(fluff, S.cf(model).Position + UP * 2, p + UP * 4, 0.7, 5, function()
@@ -52,8 +52,7 @@ return function(G, S)
 				end
 				S.show("glyphs", p + UP * 4, { tx = "*", c = candy, n = 8, mode = "rain", dur = 0.5 })
 				S.show("label", p + UP * 3, { tx = "SLURP!", c = candy })
-				print("DBGZH", tostring(p), tostring(G.pos(t)))
-				local _, list = S.hit(me, p, 3, 4 * k, { knock = 0, fx = item.fx, bag = rec })
+				local _, list = S.hit(me, at, 3, 4 * k, { knock = 0, fx = item.fx, bag = rec })
 				for j = 1, #(list or {}) do
 					local v = list[j].u
 					if not sugared[v] then

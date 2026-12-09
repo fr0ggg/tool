@@ -18,9 +18,12 @@ return function(G, S)
 		local brass = G.fxColor(item.fx, item.colors[1] or BRASS)
 		local d = S.dir(u, ps.aim)
 		local from = G.pos(u)
+		-- le note rimbalzano verso il nemico (o 14 passi avanti), l'ultima stonata un po' oltre
+		local e = S.enemy(u, 26)
+		local D = e and math.clamp((G.pos(e) - from).Magnitude, 8, 24) or 14
 		local pts = {}
 		for i = 1, 3 do
-			pts[i] = S.ground(from + d * (4 + i * 5))
+			pts[i] = S.ground(from + d * (D * (0.45 + i * 0.25)))
 			S.warn(pts[i], 3, 0.6 + i * 0.25, brass)
 		end
 		-- le guance che si gonfiano
@@ -79,7 +82,7 @@ return function(G, S)
 				if not (u.alive and u.root) then
 					return
 				end
-				local far = S.ground(from + d * 21)
+				local far = S.ground(from + d * D)
 				S.warn(far, 5, 0.7, SOUR)
 				G.after(0.7, function()
 					w.busy = false

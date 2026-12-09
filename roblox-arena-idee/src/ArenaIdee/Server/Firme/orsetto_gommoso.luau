@@ -127,7 +127,7 @@ return function(G, S)
 
 	return {
 		onSpawn = function(rec)
-			S.seq({ { 5.5, function()
+			S.seq({ { 4.5, function()
 				merge(rec)
 			end } })
 		end,
