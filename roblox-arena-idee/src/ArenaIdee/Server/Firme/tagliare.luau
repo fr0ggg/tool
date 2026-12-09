@@ -37,7 +37,7 @@ return function(G, S)
 		end
 		local bow = S.part({ shape = "Ball", size = Vector3.new(1.6, 1.2, 0.8), color = RED, life = T })
 		local blade = S.part({ size = Vector3.new(0.3, 6, 2), color = cB, mat = "Metal", life = T })
-		local grip = S.part({ size = Vector3.new(0.6, 2.4, 0.9), color = cH, mat = "Wood", transp = 0, life = T })
+		local grip = S.part({ size = Vector3.new(0.6, 2.4, 0.9), color = cH, mat = "Wood", life = T })
 		S.loop(function(dt, t)
 			if not bow.Parent then
 				return false
@@ -56,7 +56,7 @@ return function(G, S)
 				bow.CFrame = CFrame.new(P + UP * ((-H + (H + 0.3) * st.up) + H * 0.85))
 			end
 			local kp = P + UP * (H + 3 + st.kY) - d * 0.3
-			local ck = CFrame.lookAt(kp, kp + side)
+			local ck = CFrame.lookAt(kp, kp + d)
 			blade.CFrame = ck
 			grip.CFrame = ck * CFrame.new(0, 4.2, 0)
 			return t < T - 0.05
@@ -71,7 +71,7 @@ return function(G, S)
 		S.seq({
 			{ 0.9, function()
 				S.anim(0.12, function(a)
-					st.kY = 14 - 17 * a
+					st.kY = 14 - 17.5 * a
 				end)
 			end },
 			{ 1.02, function()
@@ -104,7 +104,7 @@ return function(G, S)
 					end
 				end)
 				S.anim(0.3, function(a)
-					st.kY = -3 + 17 * a
+					st.kY = -3.5 + 17.5 * a
 				end)
 			end },
 			{ 1.6, function()
