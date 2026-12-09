@@ -29,7 +29,8 @@ return function(G, S)
 		local bag = { item = item }
 		local c = G.fxColor(item.fx, item.colors[1] or TOPS[1])
 		local P = S.ground(G.pos(e))
-		local L = 3.5
+		local L = 2.9
+		local lk = { Q = P }
 		local base = S.part({ shape = "Cylinder", size = Vector3.new(0.6, R * 2, R * 2), color = STONE, mat = "Slate", life = L })
 		local rice = S.part({ shape = "Cylinder", size = Vector3.new(0.3, R * 2 - 0.8, R * 2 - 0.8), color = RICE, life = L })
 		local yolk = S.part({ shape = "Ball", size = Vector3.new(1.4, 0.8, 1.4), color = Color3.fromRGB(255, 190, 30), life = L })
@@ -69,26 +70,26 @@ return function(G, S)
 			spoonH.CFrame = CFrame.new(sp + UP * 3) * CFrame.Angles(0, 0, math.pi / 2 - 0.2)
 			return true
 		end, L)
-		S.warn(P, 4, 1.0, c)
+		S.warn(P, 4, 0.75, c)
 		S.anim(0.4, function(a)
 			st.y = -3 * (1 - S.ease.back(a))
 		end)
 		S.show("label", P + UP * 8, { tx = "CIOTOLA SERVITA!", c = TOPS[1], size = 0.9 })
 		S.seq({
-			{ 0.35, function()
+			{ 0.1, function()
 				S.say(spoonH, "MESCOLA, MESCOLA!", TOPS[2], 0.8)
-				S.anim(0.25, function(a)
+				S.anim(0.2, function(a)
 					st.spH = 9 - 8 * a
 				end)
 			end },
-			{ 0.6, function()
-				S.anim(1.0, function(a)
+			{ 0.3, function()
+				S.anim(0.75, function(a)
 					st.sp = a * math.pi * 4
 					st.spin = a * math.pi * 4
 					st.tr = 2.6 - 1.0 * a
 				end)
 			end },
-			{ 1.05, function()
+			{ 0.75, function()
 				if not u.alive then
 					return
 				end
@@ -98,27 +99,31 @@ return function(G, S)
 					S.status(list[i].u, "confuse", 1.2)
 				end
 			end },
-			{ 1.7, function()
+			{ 1.05, function()
+				lk.Q = P
+				if e.alive and (S.ground(G.pos(e)) - P).Magnitude < 8 then
+					lk.Q = S.ground(G.pos(e))
+				end
 				S.anim(0.2, function(a)
 					st.spH = 1 + 2.5 * a
 					st.sp = math.pi * 4 * (1 - a) + math.pi * 4
 				end)
-				S.warn(P, 4, 0.65, c)
+				S.warn(lk.Q, 4, 0.6, c)
 				S.show("label", P + UP * 5, { tx = "TOC!", c = STONE, size = 0.9 })
 			end },
-			{ 1.95, function()
+			{ 1.25, function()
 				st.ring = 1
 			end },
-			{ 2.35, function()
+			{ 1.65, function()
 				if not u.alive then
 					return
 				end
 				S.show("ring", P + UP * 1.5, { c = c, n = 3, r = 8 })
 				S.show("label", P + UP * 9, { tx = "DOOONG!", c = c, size = 1.4 })
 				S.shake(P, 0.5)
-				S.hit(u, P, 4, 7 * k, { knock = 10, up = 30, fx = item.fx, bag = bag })
+				S.hit(u, lk.Q, 4, 7 * k, { knock = 10, up = 30, fx = item.fx, bag = bag })
 			end },
-			{ 2.6, function()
+			{ 1.9, function()
 				st.ring = 0
 				S.show("label", P + UP * 6, { tx = "TUTTO MISTO!", c = TOPS[2], size = 0.9 })
 				S.anim(0.5, function(a)
@@ -126,7 +131,7 @@ return function(G, S)
 					st.spH = 3.5 + 8 * a
 				end)
 			end },
-			{ 3.1, function()
+			{ 2.45, function()
 				st.gone = true
 				S.remove(base)
 				S.remove(rice)
