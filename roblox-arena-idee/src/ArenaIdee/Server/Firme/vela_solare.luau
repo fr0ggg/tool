@@ -50,20 +50,20 @@ return function(G, S)
 		end)
 		local shadow
 		S.seq({
-			{ 0.45, function()
+			{ 0.35, function()
 				if not u.alive then
 					return
 				end
 				S.say(sheet, "UN SOFFIO DI LUCE!", cS, 0.7)
 				shadow = S.part({ size = Vector3.new(W, 0.1, W), cf = S.face(P + UP * 0.07, d), color = SHADE, transp = 0.45, life = 1.2 })
-				S.warn(P, 4.5, 1.05, c)
+				S.warn(P, 4.5, 0.95, c)
 				local from = st.pos
-				S.anim(0.8, function(a)
+				S.anim(0.65, function(a)
 					st.pos = from:Lerp(P + UP * 8, S.ease.inOut(a)) + UP * (3 * math.sin(a * math.pi))
 				end)
 				S.show("sparkle", sheet, { c = cG, n = 10 })
 			end },
-			{ 1.25, function()
+			{ 1.05, function()
 				local from = st.pos
 				S.anim(0.25, function(a)
 					st.pos = from:Lerp(P + UP * 2, a * a)
@@ -71,28 +71,28 @@ return function(G, S)
 					st.ripple = 1 + a * 3
 				end)
 			end },
-			{ 1.5, function()
+			{ 1.3, function()
 				st.show = false
 				if not u.alive then
 					return
 				end
-				local ball = S.part({ shape = "Ball", size = Vector3.new(4.6, 4.6, 4.6), cf = CFrame.new(P + UP * 2.3), color = cG, mat = "Foil", transp = 0.2, life = 1.1 })
+				local ball = S.part({ shape = "Ball", size = Vector3.new(4.6, 4.6, 4.6), cf = CFrame.new(P + UP * 2.3), color = cG, mat = "Foil", transp = 0.2, life = 0.8 })
 				S.show("label", P + UP * 7, { tx = "CRINCH!", c = cG, size = 1.2 })
 				S.show("glyphs", P + UP * 4, { tx = "CRINCH", c = cS, n = 3 })
 				local _, list = S.hit(u, P, 4.5, 5 * k, { knock = 0, stun = 0.9, fx = item.fx, bag = bag })
-				S.warn(P, 4.5, 0.85, c)
+				S.warn(P, 4.5, 0.6, c)
 				S.loop(function(dt, t)
 					if not ball.Parent then
 						return false
 					end
 					ball.CFrame = CFrame.new(P + UP * 2.3 + Vector3.new(math.sin(t * 50), 0, math.cos(t * 43)) * 0.25 * t)
-					return t < 0.85
+					return t < 0.6
 				end, 1.1)
 				if #list > 0 then
 					S.say(ball, "IMPACCHETTATO!", cS, 0.7)
 				end
 			end },
-			{ 2.35, function()
+			{ 1.9, function()
 				if not u.alive then
 					return
 				end

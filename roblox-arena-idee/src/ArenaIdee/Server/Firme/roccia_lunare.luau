@@ -69,7 +69,7 @@ return function(G, S)
 				local Pm = C + UP * 24
 				local moon, bite, beam
 				S.seq({
-					{ 0.7, function()
+					{ 0.6, function()
 						moon = S.part({ shape = "Ball", size = Vector3.new(6, 6, 6), color = MOON, neon = true, life = 3 })
 						bite = S.part({ shape = "Ball", size = Vector3.new(5.6, 5.6, 5.6), color = NIGHT, life = 3 })
 						moon.CFrame = CFrame.new(Pm)
@@ -77,9 +77,9 @@ return function(G, S)
 						beam = S.part({ shape = "Cylinder", size = Vector3.new(22, 8, 8), color = SILVER, neon = true, transp = 0.85, life = 2, cf = CFrame.new(C + UP * 11) * CFrame.Angles(0, 0, math.pi / 2) })
 						S.warn(C, 4.5, 0.6, c)
 					end },
-					{ 1.3, function()
+					{ 1.2, function()
 						local q0 = st.p
-						S.anim(1.0, function(a)
+						S.anim(0.8, function(a)
 							st.p = q0 + UP * (10 * S.ease.out(a))
 							st.face = math.sin(a * 12) * 0.3
 						end)
@@ -93,7 +93,7 @@ return function(G, S)
 							S.status(list[i].u, "lift", 1.2, 1, u)
 						end
 					end },
-					{ 2.3, function()
+					{ 2.0, function()
 						if moon and moon.Parent then
 							S.say(moon, "SEI TROPPO PESANTE!", MOON, 0.8)
 						end
@@ -102,7 +102,7 @@ return function(G, S)
 						end
 						S.warn(C, 4.5, 0.8, c)
 					end },
-					{ 2.9, function()
+					{ 2.6, function()
 						local q0 = st.p
 						S.anim(0.2, function(a)
 							st.p = q0:Lerp(C + UP * 1.3, a * a)
@@ -123,7 +123,7 @@ return function(G, S)
 							S.hit(u, C, 4.5, 7 * k, { knock = 14, fx = item.fx, bag = rec })
 						end, "roccia tonf")
 					end },
-					{ 3.5, function()
+					{ 3.2, function()
 						S.fade(rock, 0.3)
 						for i = 1, #bits do
 							S.fade(bits[i], 0.3)

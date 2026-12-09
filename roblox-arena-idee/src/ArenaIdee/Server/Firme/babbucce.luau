@@ -42,9 +42,21 @@ return function(G, S)
 			end
 			sl[i] = o
 		end
+		local locks = 0
 		S.loop(function(dt, t)
 			if not sl[1].body.Parent then
 				return false
+			end
+			-- le pantofole ti seguono e guardano il nemico, tranne mentre una punta prende la mira
+			if locks == 0 and u.alive then
+				O = S.ground(G.pos(u))
+				if e and e.alive then
+					local nd = G.flatDir(O, G.pos(e))
+					if nd.Magnitude > 0.1 then
+						d = nd
+						side = Vector3.new(-d.Z, 0, d.X)
+					end
+				end
 			end
 			for i = 1, 2 do
 				local o = sl[i]
@@ -69,7 +81,12 @@ return function(G, S)
 		S.say(u.model, "CIAF CIAF!", cG, 0.7)
 		local function unroll(i, dmg, big)
 			local o = sl[i]
+			locks = locks + 1
+			if e and e.alive then
+				P = S.ground(G.pos(e))
+			end
 			local A = O + side * (o.s * 2.2)
+			local dd = d
 			local lane = S.part({ size = Vector3.new(2.2, 0.06, 15), color = c, neon = true, transp = 0.55, life = 0.7, cf = S.face(A + d * 9.5 + UP * 0.08, d) })
 			S.warn(P, big and 4 or 3, 0.65, c)
 			G.after(0.6, function()
@@ -89,9 +106,12 @@ return function(G, S)
 						return
 					end
 					local from = A + UP * 0.7
-					S.sweep(u, from, from + d * 16, big and 3 or 2.5, dmg * k, { knock = big and 32 or 10, up = big and 8 or 0, fx = item.fx, bag = bag }, {})
+					local ee = S.enemy(u, 80)
+					G.report("DBG", tostring(i) .. " e " .. tostring(ee and (G.pos(ee) - from)) .. " u " .. tostring(G.pos(u) - from) .. " dd " .. tostring(dd))
+					S.sweep(u, from, from + dd * 16, big and 3 or 2.5, dmg * k, { knock = big and 32 or 10, up = big and 8 or 0, fx = item.fx, bag = bag }, {})
 					S.show("sparkle", (o.tip or P) + UP, { c = cG, n = 6 })
 					G.after(0.35, function()
+						locks = locks - 1
 						S.anim(0.3, function(a)
 							o.curl = S.ease.back(a)
 							o.len = 1.75 - (1.75 - 0.55) * a

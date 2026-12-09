@@ -26,7 +26,7 @@ return function(G, S)
 		local c = G.fxColor(item.fx, c2)
 		local P = S.ground(G.pos(e))
 		local mid = P + UP * 3
-		local st = { go = 0, flip = 0, gather = 0, drop = 0, swapped = false }
+		local st = { go = 0, flip = 0, gather = 0, drop = 0, swapped = false, locked = false }
 		local sq = {}
 		for j = 1, N do
 			local pink = (j % 2 == 0)
@@ -35,6 +35,11 @@ return function(G, S)
 		S.loop(function(dt, t)
 			if not sq[1].Parent then
 				return false
+			end
+			-- le paillettes seguono il nemico finche' l'avviso non blocca il punto
+			if not st.locked and e.alive then
+				P = S.ground(G.pos(e))
+				mid = P + UP * 3
 			end
 			local U = (u.alive and u.root) and u.root.Position or mid
 			for j = 1, N do
@@ -64,12 +69,13 @@ return function(G, S)
 		S.show("sparkle", u, { c = c1, n = 10 })
 		S.seq({
 			{ 0.45, function()
-				S.warn(P, 4 * sz, 1.15, WHITE)
 				S.anim(0.5, function(a)
 					st.go = S.ease.inOut(a)
 				end)
 			end },
-			{ 1.1, function()
+			{ 1.0, function()
+				st.locked = true
+				S.warn(P, 4 * sz, 0.6, WHITE)
 				S.say(mid + UP * 6, "SORRIDI!", c2, 0.5)
 				for j = 1, N, 3 do
 					S.show("beamto", mid, { from = sq[j].Position, c = c2 })
@@ -83,7 +89,7 @@ return function(G, S)
 				S.show("flash", P, { r = 14, c = WHITE })
 				S.fx("nova", { c = WHITE, pos = mid, r = 5 * sz })
 				S.hit(u, P, 4 * sz, 7 * k, { knock = 4, stun = 1, fx = item.fx, bag = bag })
-				S.warn(P, 4.5 * sz, 0.95, c)
+				st.locked = false
 				S.anim(0.35, function(a)
 					st.flip = a
 					if a > 0.5 and not st.swapped then
@@ -97,6 +103,8 @@ return function(G, S)
 				end)
 			end },
 			{ 2.0, function()
+				st.locked = true
+				S.warn(P, 4.5 * sz, 0.55, c)
 				S.anim(0.25, function(a)
 					st.gather = S.ease.out(a)
 				end)
