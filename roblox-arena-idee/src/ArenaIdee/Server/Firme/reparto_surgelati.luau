@@ -50,7 +50,7 @@ return function(G, S)
 				f.body.CFrame = F * CFrame.new(0, 3.5, 0)
 				f.glow.CFrame = F * CFrame.new(0, 3.5, -1.22)
 				local h = -1.4 * f.s
-				f.door.CFrame = F * CFrame.new(h, 3.5, -1.3) * CFrame.Angles(0, st.ang * f.s * -1, 0) * CFrame.new(-h, 0, 0)
+				f.door.CFrame = F * CFrame.new(h, 3.5, -1.3) * CFrame.Angles(0, st.ang * f.s, 0) * CFrame.new(-h, 0, 0)
 			end
 			return true
 		end, L)

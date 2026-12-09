@@ -105,7 +105,7 @@ return function(G, S)
 					st.bend = 0
 				end)
 				S.show("label", P + UP * 6, { tx = "SBOING!", c = cR, size = 1.3 })
-				S.fx("swing", { c = c, model = segs[N], n = 1, reach = 4 })
+				S.fx("blast", { c = c, pos = P + UP * 2, r = 3 })
 				S.hit(u, P, 4.5, 7 * k, { knock = 30, up = 10, fx = item.fx, bag = bag })
 			end },
 			{ 2.3, function()
