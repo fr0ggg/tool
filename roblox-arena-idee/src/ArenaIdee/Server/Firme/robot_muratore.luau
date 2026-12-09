@@ -1,7 +1,7 @@
 -- ROBOT MURATORE (stella S, build): il fortino tirato su mattone su mattone resta. In piu' accanto a te si
 -- pianta il robot muratore col caschetto e controlla se il nemico e' dritto col FILO A PIOMBO: il braccio
 -- telescopico si allunga sopra di lui e il piombino scende piano piano fino in testa, "TOC!" (il cerchio
--- avvisa). "STORTO DI TRE GRADI!": il robot dà una bella oscillata per raddrizzarlo, "SWISH!"... poi
+-- avvisa). "STORTO DI TRE GRADI!": il robot da' una bella oscillata per raddrizzarlo, "SWISH!"... poi
 -- "PLIN!", il filo si spezza e il piombino gli casca dritto in testa: "A PIOMBO, PERFETTO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
@@ -69,10 +69,10 @@ return function(G, S)
 						d = dir
 					end
 					sd = Vector3.new(-d.Z, 0, d.X)
-					local t0, b0 = st.tip, st.bob
+					local t0 = st.tip
 					S.anim(0.5, function(a)
 						st.tip = t0:Lerp(P + UP * 10, S.ease.out(a))
-						st.bob = st.tip - UP * (1 + 0 * b0.Y)
+						st.bob = st.tip - UP
 					end)
 				end },
 				{ 0.8, function()

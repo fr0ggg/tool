@@ -13,6 +13,7 @@ return function(G, S)
 
 	local function party(ps, item)
 		local u = ps.unit
+		print("DBGSUB", u and u.alive, u and S.enemy(u, 50) ~= nil)
 		if not (u and u.alive and u.root) then
 			return
 		end

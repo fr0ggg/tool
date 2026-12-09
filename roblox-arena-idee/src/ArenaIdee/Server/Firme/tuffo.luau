@@ -65,7 +65,6 @@ return function(G, S)
 					return S.alive(rec)
 				end, L)
 				S.say(body, "PRONTI... VIA!", cW, 0.6)
-				S.loop(function(dt, t) print("DBG u", G.now(), G.pos(u), e and G.pos(e)) return t < 2.5 end, 3)
 				local function vanish(on)
 					for i = 1, #parts do
 						parts[i].Transparency = on and 1 or 0
@@ -73,14 +72,14 @@ return function(G, S)
 				end
 				local bub = {}
 				S.seq({
-					{ 0.5, function()
+					{ 0.3, function()
 						local from = st.pos
-						S.anim(0.6, function(a)
+						S.anim(0.5, function(a)
 							st.pos = from:Lerp(A + UP * 0.6, a) + UP * (5 * 4 * a * (1 - a))
 							st.pitch = -math.pi * a
 						end)
 					end },
-					{ 1.1, function()
+					{ 0.8, function()
 						if not S.alive(rec) then
 							return
 						end
@@ -97,15 +96,14 @@ return function(G, S)
 							P = S.ground(G.pos(e))
 							pud2.CFrame = CFrame.new(P + UP * 0.06) * flat
 						end
-						S.warn(P, 4, 0.8, c)
-						print("DBG warn", P, G.pos(u), G.now())
+						S.warn(P, 4, 0.7, c)
 						S.anim(0.3, function(a)
 							pud2.Size = Vector3.new(0.12, 0.3 + 3.7 * a, 0.3 + 3.7 * a)
 						end)
 						for i = 1, 5 do
 							bub[i] = S.part({ shape = "Ball", size = Vector3.new(0.6, 0.6, 0.6), color = cW, transp = 0.3, mat = "Glass", life = 1 })
 						end
-						S.anim(0.65, function(a)
+						S.anim(0.55, function(a)
 							for i = 1, 5 do
 								local f = math.clamp(a * 1.3 - i * 0.06, 0, 1)
 								if bub[i].Parent then
@@ -114,15 +112,14 @@ return function(G, S)
 							end
 						end)
 					end },
-					{ 1.9, function()
+					{ 1.5, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
 						S.show("label", P + UP * 7, { tx = "SPLAAASH!", c = cA, size = 1.4 })
 						S.show("props", P + UP, { mode = "ball", c = cA, n = 10, size = 0.4 })
 						S.fx("geyser", { c = cA, pos = P, r = 3 })
-						local nn = S.hit(u, P, 4, 11 * k, { knock = 6, up = 40, fx = item.fx, bag = rec })
-						print("DBG hit", nn, P, e and G.pos(e), G.pos(u), G.now())
+						S.hit(u, P, 4, 11 * k, { knock = 6, up = 40, fx = item.fx, bag = rec })
 						local col = S.part({ shape = "Cylinder", size = Vector3.new(1, 3, 3), color = cA, transp = 0.35, mat = "Glass", life = 1.2 })
 						S.anim(0.35, function(a)
 							if col.Parent then
@@ -139,11 +136,11 @@ return function(G, S)
 							st.pos = P + UP * (-2 + 10 * S.ease.out(a))
 						end)
 					end },
-					{ 2.35, function()
+					{ 1.95, function()
 						S.say(body, "SORPRESA!", cW, 0.7)
 						S.show("confetti", body.Position, { c = cA, c2 = cW, n = 8 })
 					end },
-					{ 2.8, function()
+					{ 2.4, function()
 						local from = st.pos
 						S.anim(0.4, function(a)
 							st.pos = from:Lerp(P - UP * 3, a * a)
@@ -153,7 +150,7 @@ return function(G, S)
 							S.show("label", P + UP * 3, { tx = "PLOF!", c = cA, size = 0.9 })
 						end)
 					end },
-					{ 3.3, function()
+					{ 2.9, function()
 						S.fade(pud1, 0.4)
 						S.fade(pud2, 0.4)
 					end },
