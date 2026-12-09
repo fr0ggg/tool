@@ -77,7 +77,7 @@ return function(G, S)
 				end
 				return
 			end
-			local at = S.ground(G.pos(e)); print("DBG lock", G.now(), at, G.pos(u))
+			local at = S.ground(G.pos(e)); print("DBG lock", G.now(), at, G.pos(u), e.isFighter, e.item and e.item.id); S.loop(function(dt,t) print("DBG e", t, G.pos(e), G.pos(u)) return t < 1 end, 1.1)
 			local d = G.flatDir(G.pos(u), at)
 			S.warn(at - d * 2.4, 6, 0.75, fxc)
 			-- crolla: la cima cade per prima, sul nemico; le altre in fila verso di te
