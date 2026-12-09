@@ -43,6 +43,7 @@ return function(G, S)
 					end
 					local e = S.enemy(u, 55)
 					st.P = S.ground(e and G.pos(e) or spot)
+					print("DBG0", st.P, G.pos(u), e and e.name)
 					st.d = G.flatDir(G.pos(u), st.P)
 					if st.d.Magnitude < 0.1 then
 						st.d = dir
@@ -94,7 +95,7 @@ return function(G, S)
 					local p0 = kp.lid.Position
 					S.fly(kp.lid, p0, p0 + UP * 12 + st.d * 3, 0.6, 2, nil, 3)
 					local ee = S.enemy(u, 80)
-					print("DBG fornello", ee and (G.pos(ee) - st.P).Magnitude, ee and ee.alive, G.pos(u))
+					print("DBG1", G.pos(ee), ee == nil, G.pos(u), ee and ee.name)
 					S.hit(u, st.P, 4, 10 * k, { knock = 6, up = 36, burn = 1.5, fx = item.fx, bag = rec })
 					st.shake = 0.1
 				end },
