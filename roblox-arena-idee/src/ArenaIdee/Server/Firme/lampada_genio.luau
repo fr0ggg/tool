@@ -33,7 +33,7 @@ return function(G, S)
 			glyphs[i] = S.part({ shape = WISH[i].shape, size = Vector3.new(1.2, 1.2, 1.2), color = WISH[i].c, neon = true, transp = 1, life = 3.2 })
 		end
 		-- la lampada strofinata e i simboli che girano sempre piu' veloci (con SCUDO! girano ancora un po')
-		local spinT = (pick == 3) and 2.2 or 1.4
+		local spinT = (pick == 3) and 1.8 or 1.0
 		S.anim(spinT, function(a)
 			if not (u.alive and u.root) then
 				return
@@ -45,14 +45,14 @@ return function(G, S)
 			for i = 1, 3 do
 				local g = glyphs[i]
 				if g.Parent then
-					local ang = i * math.pi * 2 / 3 + t * t * 7
-					g.Transparency = 1 - math.min(1, t * 2) * 0.9
-					g.CFrame = CFrame.new(G.pos(u) + UP * (t > 1.4 and 1 or 4) + Vector3.new(math.cos(ang), 0, math.sin(ang)) * 3.5) * CFrame.Angles(0, ang, 0)
+					local ang = i * math.pi * 2 / 3 + t * t * 12
+					g.Transparency = 1 - math.min(1, t * 3) * 0.9
+					g.CFrame = CFrame.new(G.pos(u) + UP * (t > 1 and 1 or 4) + Vector3.new(math.cos(ang), 0, math.sin(ang)) * 3.5) * CFrame.Angles(0, ang, 0)
 				end
 			end
 		end)
 		S.seq({
-			{ 1.4, function()
+			{ 1.0, function()
 				if not (u.alive and u.root) then
 					return
 				end
@@ -106,7 +106,7 @@ return function(G, S)
 				end
 			end },
 			-- SCUDO!: le piastre schizzano sui nemici vicini
-			{ 2.2, function()
+			{ 1.8, function()
 				if pick ~= 3 or not (u.alive and u.root) then
 					return
 				end

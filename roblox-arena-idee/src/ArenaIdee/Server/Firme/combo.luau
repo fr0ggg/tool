@@ -61,6 +61,7 @@ return function(G, S)
 				st.since = G.now()
 			end
 			st.n = st.n + 1
+			print("COMBODBG", st.n, G.now(), u.lastHit, st.since, item.ready)
 			if st.n >= 5 then
 				st.n = 0
 				finale(u, item, w, ps.aim)

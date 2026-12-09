@@ -43,7 +43,6 @@ return function(G, S)
 				local ang = i * math.pi / 4
 				S.fly(b, P + UP * 5, S.ground(P + Vector3.new(math.cos(ang), 0, math.sin(ang)) * (1 + math.random() * (R - 1))) + UP * 0.3, 0.4, 2, nil, 1)
 			end
-			G.report("DBG collapse", tostring(G.getHp(me)) .. " " .. tostring(G.now()))
 			S.hit(me, P, R, 12 * k, { knock = 25, stun = 0.8, fx = item.fx, bag = rec })
 			if G.dismissNpc then
 				G.dismissNpc(me)
@@ -59,12 +58,11 @@ return function(G, S)
 		local k = S.mul(item)
 		local cb = item.colors[1] or BONE
 		local ce = G.fxColor(item.fx, cb)
-		G.report("DBG ribstart", tostring(G.now()))
 		me.fossilRibs = (me.fossilRibs or 0) + 1
 		S.hold(me, 1.1)
 		local P = S.ground(G.pos(t))
 		S.say(me.model, "CRAC! UNA COSTOLA!", cb, 0.7)
-		S.warn(P, 3, 0.7, ce)
+		S.warn(P, 3.5, 0.7, ce)
 		local b = bone(me.pos + UP * 4, cb, 4, false)
 		S.fly(b, me.pos + UP * 4, P + UP * 0.4, 0.7, 6, function()
 			if not (S.alive(rec) and me.alive) then
@@ -72,8 +70,7 @@ return function(G, S)
 			end
 			S.fx("thud", { pos = P, r = 3 })
 			S.show("label", P + UP * 3, { tx = "TONK!", c = cb })
-			local nn = S.hit(me, P, 3, 6 * k, { knock = 20, fx = item.fx, bag = rec })
-			G.report("DBG rib", tostring(nn) .. " " .. tostring(t.alive) .. " " .. tostring((G.pos(t) - P).Magnitude) .. " " .. tostring(G.now()))
+			S.hit(me, P, 3.5, 6 * k, { knock = 20, fx = item.fx, bag = rec })
 			if b.Parent then
 				b.CanCollide = true
 				b.CanQuery = true
@@ -96,7 +93,7 @@ return function(G, S)
 			for i = 1, #rec.units do
 				local me = rec.units[i]
 				if me.model and me.model.Parent then
-					S.hold(me, 1.3)
+					S.hold(me, 1.8)
 					local P = S.ground(me.pos)
 					S.fx("uproot", { pos = P, r = 4 })
 					local okS, sc0 = pcall(function()
@@ -122,7 +119,6 @@ return function(G, S)
 			local item = rec.item
 			local cb = item.colors[1] or BONE
 			local hp0 = G.getHp(me)
-			G.report("DBG onUnit", tostring(G.now()) .. " " .. tostring(hp0))
 			-- ogni colpo preso: un osso a terra come ostacolo
 			S.loop(function(dt, t)
 				if not (S.alive(rec) and me.alive) or me.fossilDown then
@@ -151,7 +147,7 @@ return function(G, S)
 				hp0 = hp
 				return true
 			end, 18)
-			me.special = { every = 3.5, range = 30, pause = 1, next = G.now() + 1.4, fn = function(u, t)
+			me.special = { every = 3.5, range = 30, pause = 1, next = G.now() + 0.9, fn = function(u, t)
 				return rib(u, t, rec)
 			end }
 		end,

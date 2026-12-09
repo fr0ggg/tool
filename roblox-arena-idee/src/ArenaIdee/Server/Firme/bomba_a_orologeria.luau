@@ -100,6 +100,7 @@ return function(G, S)
 					return
 				end
 				local p = st.pos
+				print("BOOMDBG", k, u.mods and u.mods.power, item.d, item.entry and item.entry.d)
 				S.remove(clock)
 				for i = 1, 3 do
 					S.remove(sticks[i])

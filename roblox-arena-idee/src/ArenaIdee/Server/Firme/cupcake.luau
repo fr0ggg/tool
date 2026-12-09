@@ -1,8 +1,8 @@
 -- CUPCAKE (stella E, potere): la cura normale resta. Dai un morso "GNAM!" e la glassa scoppia in una
--- pioggia di zuccherini colorati che ricade sul nemico vicino (cerchio rosa d'avviso) e lo punzecchia. Poi la
--- ciliegina ti spunta in testa: finche' c'e' recuperi vita piano piano. Ma se ti colpiscono forte la
--- ciliegina vola via ("PLOP!") e rotola per terra: chi la raccoglie per primo, amico o nemico, si cura
--- al posto tuo ("CHE BUONA!").
+-- pioggia di zuccherini colorati che ricade sul nemico vicino (cerchio rosa d'avviso) e lo punzecchia.
+-- Poi la ciliegina ti spunta in testa: finche' c'e' recuperi vita piano piano. Ma se ti colpiscono
+-- forte la ciliegina vola via ("PLOP!") e rotola per terra: chi la raccoglie per primo, amico o
+-- nemico, si cura al posto tuo ("CHE BUONA!").
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local PINK = Color3.fromRGB(255, 140, 190)
