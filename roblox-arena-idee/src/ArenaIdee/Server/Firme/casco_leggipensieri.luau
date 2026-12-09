@@ -46,8 +46,10 @@ return function(G, S)
 			end
 			if st.onHead and e.alive then
 				st.pos = G.pos(e) + UP * ((e.height or 5) * 0.55 + 0.6)
+				dome.CFrame = CFrame.new(st.pos)
+			else
+				st.pos = dome.Position
 			end
-			dome.CFrame = CFrame.new(st.pos)
 			for i = 1, 2 do
 				local s = i == 1 and 1 or -1
 				local lean = s * 0.4 + math.sin(t * 14 + i) * 0.25 * st.wig

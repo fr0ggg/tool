@@ -57,7 +57,7 @@ return function(G, S)
 			S.say(box, "PROVA SUONO...", cA, 0.6)
 			S.show("ring", P + UP * 4, { c = c, n = 3, r = 4 })
 		end)
-		S.warn(P, 4, 0.7, c)
+		S.warn(P, 4, 1.9, c)
 		local notes = { "DO!", "MI!", "SOL!" }
 		for i = 1, 3 do
 			G.after(1 + (i - 1) * 0.4, function()

@@ -88,8 +88,12 @@ return function(G, S)
 						end
 					end, "aquilone fiocco")
 				end
-				S.warn(P, 3.6, 0.85, c)
 				S.seq({
+					{ 1.0, function()
+						if S.alive(rec) then
+							S.warn(P, 3.6, 0.75, c)
+						end
+					end },
 					{ 1.75, function()
 						if not (S.alive(rec) and u.alive) then
 							return
