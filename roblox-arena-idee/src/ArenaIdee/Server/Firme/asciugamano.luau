@@ -38,12 +38,12 @@ return function(G, S)
 		local foam = S.part({ shape = "Cylinder", size = Vector3.new(7.2, 1, 1), color = WHITE, transp = 1, life = L })
 		-- pos: dove sta il telo; wob: quanto ondeggiano le righe; h/z: altezza e avanzata dell'onda
 		local st = { pos = u.root.Position + UP * 2, wob = 0, h = 0, z = 0 }
-		local base = S.face(T, d)
+		local base = CFrame.lookAt(T, T + d)
 		S.loop(function(dt, t)
 			if not towel.Parent then
 				return false
 			end
-			local cf = CFrame.new(st.pos) * (base - base.Position)
+			local cf = CFrame.lookAt(st.pos, st.pos + d)
 			towel.CFrame = cf
 			for i = 1, 3 do
 				local off = math.sin(t * 10 + i * 1.3) * 0.35 * st.wob
@@ -52,7 +52,7 @@ return function(G, S)
 			local wc = base * CFrame.new(0, st.h / 2 + 0.1, -st.z)
 			wave.Size = Vector3.new(7, math.max(0.2, st.h), 1.6)
 			wave.CFrame = wc
-			foam.CFrame = wc * CFrame.new(0, st.h / 2, -0.5) * CFrame.Angles(0, math.pi / 2, 0)
+			foam.CFrame = wc * CFrame.new(0, st.h / 2, -0.5)
 			foam.Transparency = st.h > 1 and 0.1 or 1
 			return true
 		end, L)

@@ -1,23 +1,21 @@
 -- CAPPELLO DI GIORNALE (stella N, buff): col cappellino di carta in testa i colpi ti scivolano via e
--- tornano indietro, come sempre. In piu' accanto al nemico spunta la scala dell'imbianchino con in cima il
--- SECCHIO DELLA VERNICE, che traballa (cerchio d'avviso): "CHI HA LASCIATO QUI IL SECCHIO?". "SPLASH!":
--- il nemico resta tutto bianco e appiccicoso, e subito dopo il secchio vuoto gli cade in testa, "CLONK!",
--- e ci resta incastrato: "NON VEDO NIENTE!". Tu, col tuo cappello di giornale: "IO HO IL CAPPELLO!".
+-- tornano indietro, come sempre. In piu' sopra il nemico un foglio di giornale gigante si piega da solo,
+-- "CRIC... CROC...", nel vecchio gioco del SCHIOCCO DI CARTA: un triangolo con la tasca nascosta. Si alza
+-- all'indietro (il cerchio e' l'avviso), "UNO... DUE...", e cala di scatto: "PAM!", la tasca si spalanca
+-- con un colpo d'aria che lo sbalza via. Poi si ripiega e fa ancora un "pam!" piu' piccolo.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local PAPER = Color3.fromRGB(225, 222, 210)
 	local INK = Color3.fromRGB(70, 70, 75)
-	local LADDER = Color3.fromRGB(190, 150, 90)
-	local TIN = Color3.fromRGB(170, 175, 185)
 
-	local function paint(ps, item)
+	local function pop(ps, item)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
 		end
 		local cP = item.colors[1] or PAPER
 		local cI = item.colors[2] or INK
-		local L = 3.6
+		local L = 3.2
 		-- il cappello di carta in testa (due triangoli e la fascia)
 		local hat = {
 			S.part({ shape = "Wedge", size = Vector3.new(0.25, 1.5, 1.3), color = cP, life = L }),
@@ -40,88 +38,94 @@ return function(G, S)
 		end
 		local k = S.mul(item)
 		local bag = { item = item }
-		local white = G.fxColor(item.fx, Color3.fromRGB(245, 245, 240))
+		local air = G.fxColor(item.fx, Color3.fromRGB(245, 245, 240))
 		local P = S.ground(G.pos(e))
 		local d = G.flatDir(G.pos(u), P)
 		if d.Magnitude < 0.1 then
 			d = Vector3.new(0, 0, -1)
 		end
-		local side = Vector3.new(-d.Z, 0, d.X)
-		local B = P + side * 3
-		local TOP = 8
-		-- scala a libretto: due gambe inclinate e il ripiano in cima
-		local legA = S.part({ size = Vector3.new(1.6, TOP + 0.6, 0.3), color = LADDER, mat = "Wood", life = L,
-			cf = CFrame.lookAt(B + UP * (TOP / 2), B + UP * (TOP / 2) + d) * CFrame.new(0, 0, -1) * CFrame.Angles(-0.2, 0, 0) })
-		local legB = S.part({ size = Vector3.new(1.6, TOP + 0.6, 0.3), color = LADDER, mat = "Wood", life = L,
-			cf = CFrame.lookAt(B + UP * (TOP / 2), B + UP * (TOP / 2) + d) * CFrame.new(0, 0, 1) * CFrame.Angles(0.2, 0, 0) })
-		local top = B + UP * TOP
-		local bucket = S.part({ shape = "Cylinder", size = Vector3.new(1.6, 1.6, 1.6), color = TIN, mat = "Metal", life = L })
-		local st = { pos = top + UP * 0.9, rock = 0, tip = 0, on = nil }
-		S.loop(function(dt, t)
-			if not bucket.Parent then
+		-- il triangolo di carta: due meta' (wedge) con le righe stampate, e la tasca che si apre sotto
+		local halves = {
+			S.part({ shape = "Wedge", size = Vector3.new(0.2, 4, 3.5), color = cP, transp = 1, life = L }),
+			S.part({ shape = "Wedge", size = Vector3.new(0.2, 4, 3.5), color = cP, transp = 1, life = L }),
+		}
+		local lines = {}
+		for i = 1, 3 do
+			lines[i] = S.part({ size = Vector3.new(0.22, 0.25, 3.6 - i * 0.9), color = cI, transp = 1, life = L })
+		end
+		local pocket = S.part({ shape = "Wedge", size = Vector3.new(0.2, 2.6, 2.4), color = Color3.fromRGB(205, 200, 185), transp = 1, life = L })
+		-- pivot: l'angolo alto del triangolo, sopra il nemico ma un po' indietro verso di te
+		local pivot = P - d * 3 + UP * 7
+		local st = { ang = 0.4, open = 0 }
+		S.loop(function()
+			if not halves[1].Parent then
 				return false
 			end
-			if st.on then
-				if not st.on.alive then
-					st.on = nil
-				else
-					st.pos = G.pos(st.on) + UP * 2.8
-				end
+			local base = CFrame.lookAt(pivot, pivot + d) * CFrame.Angles(-st.ang, 0, 0) * CFrame.new(0, -2, -2)
+			halves[1].CFrame = base * CFrame.new(0, 0, -1.75) * CFrame.Angles(0, math.pi, 0)
+			halves[2].CFrame = base * CFrame.new(0, 0, 1.75)
+			for i = 1, 3 do
+				lines[i].CFrame = base * CFrame.new(0.05, 1.5 - i * 0.9, 0)
 			end
-			bucket.CFrame = CFrame.lookAt(st.pos, st.pos + d) * CFrame.Angles(0, 0, st.tip + math.sin(t * 22) * st.rock) * CFrame.Angles(0, 0, math.pi / 2)
+			pocket.CFrame = base * CFrame.new(0, -1.3 - st.open * 1.2, 0) * CFrame.Angles(st.open * 1.2, 0, 0)
 			return true
 		end, L)
-		S.fx("spawn", { pos = B, r = 2.5, c = LADDER })
-		S.say(top + UP * 2, "CHI HA LASCIATO QUI IL SECCHIO?", LADDER, 0.9)
+		local function show()
+			for _, p in ipairs({ halves[1], halves[2], lines[1], lines[2], lines[3], pocket }) do
+				p.Transparency = 0
+			end
+		end
+		S.say(P + UP * 10, "CRIC... CROC...", cI, 0.6)
+		S.fx("poof", { c = cP, pos = pivot, r = 2 })
+		show()
+		S.warn(P, 4.2, 1.2, air)
 		S.seq({
-			{ 0.45, function()
-				st.rock = 0.18
-				S.warn(P, 3.5, 0.8, white)
+			{ 0.5, function()
+				S.say(pivot + UP * 2, "UNO... DUE...", cI, 0.6)
+				S.anim(0.6, function(a)
+					st.ang = 0.4 + 1.2 * S.ease.out(a)
+				end)
+			end },
+			{ 1.15, function()
+				S.anim(0.1, function(a)
+					st.ang = 1.6 - 2.6 * a
+				end)
 			end },
 			{ 1.25, function()
-				if not (u.alive and bucket.Parent) then
+				if not u.alive then
 					return
 				end
-				st.rock = 0
-				S.anim(0.15, function(a)
-					st.tip = 2.1 * a
-					st.pos = (top + UP * 0.9):Lerp(top - side * 1.2 + UP * 1.4, a)
+				st.open = 1
+				S.show("label", P + UP * 6, { tx = "PAM!", c = cI, size = 1.6 })
+				S.show("ring", P + UP * 1, { c = air, r = 5 })
+				S.show("props", P + UP * 2, { mode = "flat", c = cP, c2 = cI, n = 8, size = 0.5 })
+				S.shake(P, 0.6)
+				S.hit(u, P, 4.2, 9 * k, { knock = 18, up = 6, stun = 0.4, fx = item.fx, bag = bag })
+				S.warn(P, 3.6, 0.8, air)
+			end },
+			{ 1.6, function()
+				S.say(pivot, "ANCORA UNA PIEGA...", cI, 0.6)
+				st.open = 0
+				S.anim(0.4, function(a)
+					st.ang = -1 + 1.9 * a
 				end)
-				local stream = S.part({ size = Vector3.new(1.2, TOP, 1.2), color = white, life = 0.6, cf = CFrame.new(P + UP * (TOP / 2) + side * 0.6) })
-				S.fade(stream, 0.5)
-				S.part({ shape = "Cylinder", size = Vector3.new(0.15, 6, 6), color = white, life = 2.2,
-					cf = CFrame.new(P + UP * 0.08) * CFrame.Angles(0, 0, math.pi / 2) })
-				S.show("label", P + UP * 7, { tx = "SPLASH!", c = white, size = 1.3 })
-				local n, list = S.hit(u, P, 3.5, 8 * k, { knock = 2, slow = 2.5, stun = 0.4, fx = item.fx, bag = bag })
-				for i = 1, #list do
-					S.show("tint", list[i].u, { c = white, dur = 2.2 })
-				end
-				S.warn(P, 2.8, 0.6, white)
 			end },
-			{ 1.5, function()
-				S.say(u.model, "IO HO IL CAPPELLO!", cP, 0.8)
-			end },
-			{ 1.85, function()
-				if not (u.alive and bucket.Parent) then
+			{ 2.05, function()
+				if not u.alive then
 					return
 				end
-				local p0 = st.pos
-				S.anim(0.2, function(a)
-					st.pos = p0:Lerp(P + UP * 2.8, a * a)
-					st.tip = 2.1 + 1.04 * a
+				S.anim(0.08, function(a)
+					st.ang = 0.9 - 1.9 * a
 				end)
-				local n, list = S.hit(u, P, 2.8, 5 * k, { knock = 0, stun = 0.8, fx = item.fx, bag = bag })
-				S.show("label", P + UP * 6, { tx = "CLONK!", c = TIN, size = 1.1 })
-				if list[1] then
-					st.on = list[1].u
-					S.say(P + UP * 6, "NON VEDO NIENTE!", white, 0.8)
-				end
+				st.open = 0.6
+				S.show("label", P + UP * 5, { tx = "pam!", c = cI, size = 0.9 })
+				S.hit(u, P, 3.6, 4 * k, { knock = 10, fx = item.fx, bag = bag })
+				S.say(u.model, "CARTA CANTA!", cP, 0.7)
 			end },
-			{ 3.0, function()
-				st.on = nil
-				S.fade(bucket, 0.3)
-				S.fade(legA, 0.3)
-				S.fade(legB, 0.3)
+			{ 2.6, function()
+				for _, p in ipairs({ halves[1], halves[2], lines[1], lines[2], lines[3], pocket }) do
+					S.fade(p, 0.3)
+				end
 			end },
 		})
 	end
@@ -133,7 +137,7 @@ return function(G, S)
 				return
 			end
 			G.after(0.15, function()
-				paint(ps, item)
+				pop(ps, item)
 			end, "cappello di giornale")
 		end,
 	}

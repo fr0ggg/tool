@@ -1,15 +1,13 @@
 -- CERCHIONE (stella Q, throw): il copricerchio che rotola e taglia le caviglie resta. In piu' attorno al
--- nemico spuntano quattro BIRILLI stradali a quadrato e sull'asfalto si accende il percorso. Un cerchione
--- gigante scappa via come una ruota impazzita e fa la carambola da un birillo all'altro, "TOC!", "TOC!",
--- passandogli in mezzo due volte. All'ultimo colpo il birillo vola in aria e gli atterra in testa a punta in
--- su: "CONO DI TESTA!". Il cerchione intanto se ne va traballando per conto suo: "CIAO CIAO!".
+-- nemico si disegna per terra la piazzola dei box: "AI BOX!". Cala il cartello rotondo del pit stop,
+-- "FERMO!", e lui resta li' mentre quattro avvitatori gli girano attorno, "VRRRT! VRRRT!". Poi il cartello
+-- si alza, "VIA!", e dalla corsia arriva a tutta velocita' una ruota nuova col cerchione lucido che lo travolge.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local SILVER = Color3.fromRGB(205, 210, 220)
-	local DARK = Color3.fromRGB(70, 75, 85)
-	local ORANGE = Color3.fromRGB(255, 120, 30)
-	local WHITE = Color3.fromRGB(250, 250, 250)
-	local RD = 2.2 -- raggio del cerchione
+	local DARK = Color3.fromRGB(30, 30, 35)
+	local RED = Color3.fromRGB(220, 40, 40)
+	local YEL = Color3.fromRGB(255, 210, 40)
 
 	return {
 		route = "custom",
@@ -28,8 +26,7 @@ return function(G, S)
 				end
 				local k = S.mul(item)
 				local cS = item.colors[1] or SILVER
-				local cD = item.colors[2] or DARK
-				local c = G.fxColor(item.fx, ORANGE)
+				local c = G.fxColor(item.fx, YEL)
 				local e = S.enemy(u, 55)
 				local P = S.ground(e and G.pos(e) or (G.pos(u) + dir * 14))
 				local d = G.flatDir(G.pos(u), P)
@@ -37,143 +34,121 @@ return function(G, S)
 					d = dir
 				end
 				local side = Vector3.new(-d.Z, 0, d.X)
-				local L = 3.4
-				-- quattro birilli agli angoli: 1 e 3, 2 e 4 sono in diagonale (passano dal nemico)
-				local C = { P - d * 6 + side * 6, P - d * 6 - side * 6, P + d * 6 - side * 6, P + d * 6 + side * 6 }
-				local cones = {}
+				local L = 3.5
+				-- la piazzola dei box: quattro strisce gialle (l'avviso)
+				for i = -1, 1, 2 do
+					S.part({ size = Vector3.new(0.4, 0.1, 8), color = c, neon = true, transp = 0.3, cf = S.face(P + side * 3.2 * i + UP * 0.06, d), life = L })
+					S.part({ size = Vector3.new(6.8, 0.1, 0.4), color = c, neon = true, transp = 0.3, cf = S.face(P + d * 4 * i + UP * 0.06, d), life = L })
+				end
+				S.show("label", P + UP * 6, { tx = "AI BOX!", c = c, size = 1.1 })
+				S.warn(P, 3.5, 0.65, c)
+				-- il cartello del pit stop: palo e disco rosso
+				local pole = S.part({ shape = "Cylinder", size = Vector3.new(6, 0.3, 0.3), color = DARK, life = L })
+				local sign = S.part({ shape = "Cylinder", size = Vector3.new(0.2, 2.6, 2.6), color = RED, life = L })
+				local signAt = P - d * 2.2
+				local st = { h = 9 }
+				local function placeSign()
+					if pole.Parent then
+						pole.CFrame = CFrame.new(signAt + UP * (st.h + 1)) * CFrame.Angles(0, 0, math.pi / 2)
+						sign.CFrame = S.face(signAt + UP * (st.h + 4.2), d) * CFrame.Angles(0, math.pi / 2, 0)
+					end
+				end
+				placeSign()
+				-- quattro avvitatori agli angoli
+				local guns = {}
 				for i = 1, 4 do
-					local cn = { pos = S.ground(C[i]), rot = CFrame.new(), y = -3 }
-					cn.parts = {
-						{ S.part({ size = Vector3.new(2, 0.3, 2), color = Color3.fromRGB(30, 30, 30), life = L }), CFrame.new(0, 0.15, 0) },
-						{ S.part({ shape = "Cylinder", size = Vector3.new(1.4, 1.5, 1.5), color = ORANGE, life = L }), CFrame.new(0, 1, 0) * CFrame.Angles(0, 0, math.pi / 2) },
-						{ S.part({ shape = "Cylinder", size = Vector3.new(0.6, 1.1, 1.1), color = WHITE, life = L }), CFrame.new(0, 2, 0) * CFrame.Angles(0, 0, math.pi / 2) },
-						{ S.part({ shape = "Cylinder", size = Vector3.new(0.8, 0.7, 0.7), color = ORANGE, life = L }), CFrame.new(0, 2.7, 0) * CFrame.Angles(0, 0, math.pi / 2) },
+					local sx = (i <= 2) and 1 or -1
+					local sz = (i % 2 == 1) and 1 or -1
+					guns[i] = {
+						at = P + side * 2.4 * sx + d * 2.4 * sz + UP * 1.2,
+						body = S.part({ size = Vector3.new(0.8, 1.2, 1.4), color = cS, mat = "Metal", transp = 1, life = L }),
+						tip = S.part({ shape = "Cylinder", size = Vector3.new(0.9, 0.4, 0.4), color = DARK, transp = 1, life = L }),
 					}
-					cones[i] = cn
 				end
-				local rim = S.part({ shape = "Cylinder", size = Vector3.new(0.5, RD * 2, RD * 2), color = cS, mat = "Metal", life = L })
-				local inner = S.part({ shape = "Cylinder", size = Vector3.new(0.6, RD * 1.5, RD * 1.5), color = cD, mat = "Metal", life = L })
-				local hub = S.part({ shape = "Cylinder", size = Vector3.new(0.8, 1, 1), color = cS, mat = "Metal", life = L })
-				local S0 = S.ground(P - d * 13)
-				local st = { pos = S0 + UP * 12, look = d, spin = 0, wob = 0 }
-				S.loop(function(dt, t)
-					if not rim.Parent then
-						return false
-					end
-					local cf = CFrame.lookAt(st.pos, st.pos + st.look) * CFrame.Angles(0, 0, math.sin(t * 25) * st.wob) * CFrame.Angles(st.spin, 0, 0)
-					rim.CFrame = cf
-					inner.CFrame = cf
-					hub.CFrame = cf
-					for i = 1, 4 do
-						local cn = cones[i]
-						local base = CFrame.new(cn.pos + UP * cn.y) * cn.rot
-						for j = 1, #cn.parts do
-							local pp = cn.parts[j]
-							if pp[1].Parent then
-								pp[1].CFrame = base * pp[2]
-							end
-						end
-					end
-					return S.alive(rec)
-				end, L)
-				-- i birilli spuntano e il percorso si accende (l'avviso)
-				S.anim(0.3, function(a)
-					for i = 1, 4 do
-						cones[i].y = -3 * (1 - S.ease.back(a))
-					end
-				end)
-				local route = { S0, C[1], C[3], C[2], C[4] }
-				for i = 2, 4 do
-					local a, b = S.ground(route[i]), S.ground(route[i + 1])
-					S.part({ size = Vector3.new(2.2, 0.1, (b - a).Magnitude), color = c, neon = true, transp = 0.6, life = 2.2, cf = CFrame.lookAt((a + b) / 2 + UP * 0.08, b + UP * 0.08) })
+				local function buzz(g, on)
+					local look = G.flatDir(g.at, P)
+					local jit = on and CFrame.Angles(0, 0, math.random() * 0.6 - 0.3) or CFrame.new()
+					g.body.CFrame = S.face(g.at, look) * jit
+					g.tip.CFrame = S.face(g.at + look * 1.1, look) * CFrame.Angles(0, math.pi / 2, 0)
 				end
-				S.warn(P, 3, 1.1, c)
-				S.say(S0 + UP * 5, "SCAPPA LA RUOTA!", cS, 0.6)
-				S.anim(0.3, function(a)
-					st.pos = S0 + UP * (RD + 12 * (1 - a * a))
-				end)
-				-- un tratto della carambola: rotola da A a B, colpisce chi c'e' in mezzo
-				local function leg(i, t0, dur)
-					G.after(t0, function()
-						if not (S.alive(rec) and u.alive) then
-							return
-						end
-						local a = S.ground(route[i]) + UP * RD
-						local b = S.ground(route[i + 1]) + UP * RD
-						st.look = G.flatDir(a, b)
-						local seen, last = {}, a
-						S.anim(dur, function(x)
-							st.pos = a:Lerp(b, x)
-							st.spin = st.spin - 0.5
-							if i > 1 and S.alive(rec) and u.alive then
-								S.sweep(u, last, st.pos, 1.8, 4 * k, { knock = 12, fx = item.fx, bag = rec }, seen)
-							end
-							last = st.pos
-						end, function()
-							if i < 4 then
-								S.show("label", b + UP * 3, { tx = "TOC!", c = ORANGE, size = 0.9 })
-								local cn = cones[i]
-								S.anim(0.3, function(x)
-									cn.rot = CFrame.Angles(math.sin(x * 12) * 0.3 * (1 - x), 0, 0)
-								end)
-							end
-						end)
-					end, "cerchione carambola")
-				end
-				leg(1, 0.55, 0.3)
-				leg(2, 0.85, 0.35)
-				leg(3, 1.2, 0.3)
-				leg(4, 1.5, 0.35)
 				S.seq({
-					{ 1.7, function()
-						S.warn(P, 3, 0.7, c)
+					{ 0.05, function()
+						S.anim(0.6, function(a)
+							st.h = 9 * (1 - S.ease.bounce(a))
+							placeSign()
+						end)
 					end },
-					{ 1.85, function()
+					{ 0.66, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.show("label", C[4] + UP * 4, { tx = "TOC!", c = ORANGE, size = 1.1 })
-						-- l'ultimo birillo vola sulla testa del nemico
-						local cn = cones[4]
-						local from = cn.pos
-						S.anim(0.55, function(x)
-							cn.pos = from:Lerp(P, x)
-							cn.y = 9 * x * (1 - x) * 4 * 0.5 + 2.5 * x
-							cn.rot = CFrame.Angles(x * math.pi * 2, 0, 0)
-						end, function()
-							cn.rot = CFrame.new()
-							if not (S.alive(rec) and u.alive) then
-								return
-							end
-							S.show("label", P + UP * 7, { tx = "CONO DI TESTA!", c = ORANGE, size = 1.2 })
-							S.fx("thud", { pos = P, r = 3 })
-							local n, list = S.hit(u, P, 3, 7 * k, { knock = 6, stun = 0.5, fx = item.fx, bag = rec })
-							for j = 1, #(list or {}) do
-								S.status(list[j].u, "confuse", 1.2, 1, u)
-							end
-						end)
-						-- il cerchione se ne va traballando
-						st.wob = 0.25
-						local a = st.pos
-						local away = st.look
-						S.anim(1, function(x)
-							st.pos = a + away * 14 * x
-							st.spin = st.spin - 0.3
-						end, function()
-							S.say(rim, "CIAO CIAO!", cS, 0.4)
-							S.fade(rim, 0.3)
-							S.fade(inner, 0.3)
-							S.fade(hub, 0.3)
-						end)
+						S.show("label", signAt + UP * 7, { tx = "FERMO!", c = RED, size = 1.2 })
+						S.hit(u, P, 3.5, 3 * k, { knock = 0, stun = 1.3, fx = item.fx, bag = rec })
 					end },
-					{ 2.9, function()
+					{ 0.8, function()
 						for i = 1, 4 do
-							for j = 1, #cones[i].parts do
-								S.fade(cones[i].parts[j][1], 0.4)
-							end
+							guns[i].body.Transparency = 0
+							guns[i].tip.Transparency = 0
+							buzz(guns[i], false)
 						end
 					end },
 				})
+				for i = 1, 4 do
+					G.after(1 + i * 0.2, function()
+						if not (S.alive(rec) and u.alive) then
+							return
+						end
+						local g = guns[i]
+						S.anim(0.18, function()
+							buzz(g, true)
+						end)
+						S.show("label", g.at + UP * 2.5, { tx = "VRRRT!", c = cS, size = 0.7 })
+						S.hit(u, P, 3.5, 2 * k, { knock = 0, fx = item.fx, bag = rec })
+					end, "cerchione avvitatore")
+				end
+				-- la corsia della ruota nuova (l'avviso del colpo finale)
+				local S0 = S.ground(P - d * 12)
+				local far = S.ground(P + d * 9)
+				G.after(1.5, function()
+					if not S.alive(rec) then
+						return
+					end
+					S.part({ size = Vector3.new(3.4, 0.1, (far - S0).Magnitude), color = c, neon = true, transp = 0.6, cf = CFrame.lookAt((S0 + far) / 2 + UP * 0.08, far + UP * 0.08), life = 1.5 })
+					S.say(S0 + UP * 4, "GOMME NUOVE!", cS, 0.7)
+				end, "cerchione corsia")
+				local tyre = S.part({ shape = "Cylinder", size = Vector3.new(1.4, 5, 5), color = DARK, transp = 1, life = L })
+				local hub = S.part({ shape = "Cylinder", size = Vector3.new(1.6, 3.2, 3.2), color = cS, mat = "Metal", transp = 1, life = L })
+				G.after(2.2, function()
+					if not (S.alive(rec) and u.alive) then
+						return
+					end
+					S.anim(0.4, function(a)
+						st.h = 9 * a
+						placeSign()
+					end)
+					S.show("label", signAt + UP * 7, { tx = "VIA!", c = c, size = 1.3 })
+					for i = 1, 4 do
+						S.fade(guns[i].body, 0.3)
+						S.fade(guns[i].tip, 0.3)
+					end
+					tyre.Transparency = 0
+					hub.Transparency = 0
+					local seen, last = {}, S0 + UP * 2.5
+					S.anim(0.55, function(a)
+						local p = S0:Lerp(far, a) + UP * 2.5
+						local cf = S.face(p, d) * CFrame.Angles(-a * 14, 0, 0) * CFrame.Angles(0, math.pi / 2, 0)
+						tyre.CFrame = cf
+						hub.CFrame = cf
+						if S.alive(rec) and u.alive then
+							S.sweep(u, last, p, 2.6, 8 * k, { knock = 30, up = 8, fx = item.fx, bag = rec }, seen)
+						end
+						last = p
+					end, function()
+						S.fx("dash", { c = cS, model = tyre })
+						S.fade(tyre, 0.3)
+						S.fade(hub, 0.3)
+					end)
+				end, "cerchione ruota")
 			end, "cerchione")
 		end,
 	}

@@ -90,7 +90,7 @@ return function(G, S)
 						S.show("label", from + UP * (4 - i * 0.4), { tx = ECHO[i][2], c = c, size = 1.1 - i * 0.2 })
 						S.show("ring", from + UP * 2, { c = cG, r = 3 })
 						S.fx("line", { c = cG, from = from + UP * 2, to = P - side * sgn * 5 + UP * 2, w = 0.6 })
-						S.sweep(u, from, P - side * sgn * 5, 2.5, 2 * k, { knock = 12, fx = item.fx, bag = rec }, {})
+						S.sweep(u, from + UP * 2, P - side * sgn * 5 + UP * 2, 2.5, 2 * k, { knock = 12, fx = item.fx, bag = rec }, {})
 						local s0 = st.s
 						S.anim(0.15, function(a)
 							st.s = s0 + 0.15 * a
