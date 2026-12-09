@@ -1,13 +1,14 @@
 -- GIURAMENTO DELL'EROE (stella Q, buff): prometti di proteggere tutti e tu e i tuoi alleati vi curate piano
--- piano, come sempre. In piu' accanto a te spunta una penna d'oca gigante blu e bianca che mette la FIRMA
--- sulla promessa... direttamente per terra attorno al nemico! Disegna un ricciolo d'inchiostro a spirale
--- (prima trasparente: l'avviso) che lo invischia, poi sale in alto e "E... PUNTO!": giu' col pennino.
+-- piano, come sempre. Ma "TUTTI" vuol dire tutti: tra i piedi del nemico spunta un PULCINO sperduto che pigola
+-- "PIO! AIUTO!" (il cerchio e' l'avviso). Un guantone da eroe blu e bianco si tuffa in picchiata a salvarlo,
+-- "CI PENSO IO!", lo raccoglie al volo... e con la stessa planata travolge il nemico: "...OPS, SCUSA!".
+-- Poi riporta il pulcino al sicuro accanto a te: "MIO EROE!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local BLUE = Color3.fromRGB(50, 90, 210)
 	local WHITE = Color3.fromRGB(245, 248, 255)
-	local INK = Color3.fromRGB(25, 35, 110)
-	local DOTS = 10
+	local CHICK = Color3.fromRGB(255, 225, 70)
+	local BEAK = Color3.fromRGB(255, 140, 40)
 
 	local function oath(ps, item)
 		local u = ps.unit
@@ -29,104 +30,100 @@ return function(G, S)
 			d = Vector3.new(0, 0, -1)
 		end
 		local side = Vector3.new(-d.Z, 0, d.X)
-		local L = 3.6
-		-- la penna: pennino, asta, piuma
-		local nib = S.part({ shape = "Wedge", size = Vector3.new(0.4, 1.2, 0.6), color = cB, mat = "Metal", life = L })
-		local shaft = S.part({ size = Vector3.new(0.3, 5.5, 0.3), color = cW, life = L })
-		local vane = S.part({ size = Vector3.new(0.15, 4.2, 1.8), color = cW, life = L })
-		local vane2 = S.part({ size = Vector3.new(0.16, 2, 1.2), color = cB, life = L })
-		local st = { tip = G.pos(u) + side * 3 + UP * 1, tilt = 0.35 }
-		local function place()
-			local F = CFrame.new(st.tip) * CFrame.lookAt(Vector3.new(), d).Rotation * CFrame.Angles(st.tilt, 0, 0)
-			nib.CFrame = F * CFrame.new(0, 0.6, 0) * CFrame.Angles(math.pi, 0, 0)
-			shaft.CFrame = F * CFrame.new(0, 3.9, 0)
-			vane.CFrame = F * CFrame.new(0, 4.6, 0.8)
-			vane2.CFrame = F * CFrame.new(0, 5.4, 0.9)
-		end
+		local L = 3.4
+		-- il pulcino: corpo, testa, becco
+		local body = S.part({ shape = "Ball", size = Vector3.new(1, 0.9, 1.1), color = CHICK, life = L })
+		local head = S.part({ shape = "Ball", size = Vector3.new(0.7, 0.7, 0.7), color = CHICK, life = L })
+		local beak = S.part({ size = Vector3.new(0.25, 0.2, 0.35), color = BEAK, life = L })
+		-- il guantone: palmo, pollice, polsino
+		local palm = S.part({ shape = "Ball", size = Vector3.new(2.6, 2, 2.6), color = cB, life = L })
+		local thumb = S.part({ shape = "Ball", size = Vector3.new(1, 1, 1.4), color = cB, life = L })
+		local cuff = S.part({ shape = "Cylinder", size = Vector3.new(1, 2.4, 2.4), color = cW, life = L })
+		local st = { chick = P + side * 1.4 + UP * 0.45, glove = G.pos(u) + UP * 4, gdir = d, carry = false }
 		S.loop(function(dt, t)
-			if not nib.Parent then
+			if not body.Parent then
 				return false
 			end
-			place()
-			return u.alive
+			local g = st.glove
+			local gd = st.gdir
+			palm.CFrame = CFrame.lookAt(g, g + gd)
+			thumb.CFrame = CFrame.new(g + Vector3.new(-gd.Z, 0, gd.X) * 1.2 + UP * 0.5)
+			cuff.CFrame = CFrame.lookAt(g - gd * 1.5, g) * CFrame.Angles(0, math.pi / 2, 0)
+			local pc = st.carry and (g + UP * 1.4) or (st.chick + UP * math.abs(math.sin(t * 9)) * 0.35)
+			body.CFrame = CFrame.lookAt(pc, pc - d)
+			head.CFrame = CFrame.new(pc + UP * 0.6 - d * 0.25)
+			beak.CFrame = CFrame.lookAt(pc + UP * 0.55 - d * 0.65, pc + UP * 0.55 - d * 2)
+			return true
 		end, L)
-		place()
-		S.show("bubble", st.tip + UP * 6, { tx = "PROMETTO DI PROTEGGERE TUTTI!", c = cB, dur = 1.2 })
-		-- il ricciolo della firma: una spirale che finisce al centro
-		local pts = {}
-		local dots = {}
-		for i = 1, DOTS do
-			local a = i / DOTS * math.pi * 2.6
-			local r = 3.2 * (1 - (i - 1) / DOTS)
-			pts[i] = P + (side * math.cos(a) + d * math.sin(a)) * r + UP * 0.1
-			dots[i] = S.part({ shape = "Cylinder", size = Vector3.new(0.15, 1.4, 1.4), color = INK, transp = 0.75, life = L, cf = CFrame.new(pts[i]) * CFrame.Angles(0, 0, math.pi / 2) })
-		end
-		S.warn(P, 3.4, 1.35, c)
+		S.show("bubble", G.pos(u) + UP * 6, { tx = "PROMETTO DI PROTEGGERE TUTTI!", c = cB, dur = 1.1 })
+		S.say(st.chick + UP * 2, "PIO! AIUTO!", CHICK, 0.9)
+		S.warn(P, 4, 1.05, c)
 		S.seq({
-			-- la penna vola al primo punto e firma
-			{ 0.3, function()
-				local t0 = st.tip
-				S.anim(0.3, function(a)
-					st.tip = t0:Lerp(pts[1], a) + UP * math.sin(a * math.pi) * 4
-					st.tilt = 0.35 + 0.3 * a
-				end)
-			end },
-			{ 0.6, function()
-				if not u.alive then
-					return
-				end
-				S.say(P + UP * 6, "SCRIC SCRAC...", cB, 0.8)
-				S.anim(0.85, function(a)
-					local f = 1 + a * (DOTS - 1)
-					local i = math.floor(f)
-					local j = math.min(DOTS, i + 1)
-					st.tip = pts[i]:Lerp(pts[j], f - i)
-					for q = 1, i do
-						dots[q].Transparency = 0
-					end
-				end)
-			end },
-			{ 1.5, function()
-				if not u.alive then
-					return
-				end
-				S.show("label", P + UP * 6, { tx = "FIRMATO!", c = cB, size = 1.2 })
-				S.hit(u, P, 3.4, 4 * k, { knock = 0, slow = 2, fx = item.fx, bag = bag })
-				S.warn(P, 2.8, 0.8, c)
-				local t0 = st.tip
+			-- il guantone sale in alto e prende la mira
+			{ 0.1, function()
+				local from = st.glove
 				S.anim(0.5, function(a)
-					st.tip = t0:Lerp(P + UP * 9, S.ease.out(a))
-					st.tilt = 0.65 * (1 - a)
+					st.glove = from:Lerp(G.pos(u) - d * 2 + UP * 11, S.ease.out(a))
+					st.gdir = (d * (1 - a) - UP * a * 0.8 + d * 0.2).Unit
 				end)
-				S.say(P + UP * 12, "E...", cW, 0.6)
+				S.say(G.pos(u) + UP * 7, "CI PENSO IO!", cW, 0.7)
 			end },
-			{ 2.15, function()
-				local t0 = st.tip
-				S.anim(0.15, function(a)
-					st.tip = t0:Lerp(P + UP * 0.3, a * a)
+			-- picchiata radente: raccoglie il pulcino e travolge il nemico
+			{ 0.7, function()
+				if not (u.alive and palm.Parent) then
+					return
+				end
+				local A = st.glove
+				local B = P + UP * 1.4
+				local C = P + d * 7 + UP * 6
+				S.anim(0.55, function(a)
+					local p
+					if a < 0.75 then
+						local b = a / 0.75
+						p = A:Lerp(B, b * b)
+						st.gdir = (B - A).Unit
+					else
+						local b = (a - 0.75) / 0.25
+						p = B:Lerp(C, S.ease.out(b))
+						st.gdir = (C - B).Unit
+						st.carry = true
+					end
+					st.glove = p
 				end)
 			end },
-			{ 2.3, function()
+			{ 1.15, function()
 				if not u.alive then
 					return
 				end
-				S.part({ shape = "Cylinder", size = Vector3.new(0.2, 3.4, 3.4), color = INK, life = 1.2, cf = CFrame.new(P + UP * 0.12) * CFrame.Angles(0, 0, math.pi / 2) })
-				S.show("label", P + UP * 7, { tx = "PUNTO!", c = cB, size = 1.5 })
-				S.show("ring", P + UP * 0.3, { c = cB, r = 3 })
-				S.fx("thud", { pos = P, r = 3 })
-				S.hit(u, P, 2.8, 6 * k, { knock = 6, up = 24, fx = item.fx, bag = bag })
-				for i = 1, DOTS do
-					S.fade(dots[i], 0.8)
+				S.show("label", P + UP * 5, { tx = "SWOOSH!", c = cB, size = 1.2 })
+				S.show("props", P + UP, { mode = "ball", c = cW, c2 = cB, n = 8, size = 0.4 })
+				S.fx("thud", { pos = P, r = 3.5 })
+				S.hit(u, P - d * 2, 5.5, 9 * k, { knock = 26, up = 14, fx = item.fx, bag = bag })
+			end },
+			{ 1.45, function()
+				S.say(P + d * 7 + UP * 8, "...OPS, SCUSA!", cW, 0.6)
+			end },
+			-- riporta il pulcino al sicuro accanto a te
+			{ 1.8, function()
+				if not palm.Parent then
+					return
 				end
-				local t0 = st.tip
+				local from = st.glove
+				local to = (u.alive and G.pos(u) or P) + side * 2.5 + UP * 2
 				S.anim(0.6, function(a)
-					st.tip = t0 + UP * 6 * S.ease.out(a)
+					st.glove = from:Lerp(to, S.ease.inOut(a)) + UP * math.sin(a * math.pi) * 4
+					st.gdir = -d
 				end, function()
-					S.fade(nib, 0.3)
-					S.fade(shaft, 0.3)
-					S.fade(vane, 0.3)
-					S.fade(vane2, 0.3)
+					st.carry = false
+					st.chick = S.ground(to) + UP * 0.45
+					S.say(body, "MIO EROE!", CHICK, 0.8)
+					S.show("sparkle", st.chick, { c = CHICK, c2 = cB, n = 10, r = 2 })
 				end)
+			end },
+			{ 3.0, function()
+				for _, p in ipairs({ body, head, beak, palm, thumb, cuff }) do
+					S.fade(p, 0.3)
+				end
 			end },
 		})
 	end

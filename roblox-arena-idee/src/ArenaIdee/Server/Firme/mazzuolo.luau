@@ -56,13 +56,13 @@ return function(G, S)
 		S.say(u.model, "MAZZUOLO DI GOMMA!", wood, 0.7)
 		-- colpi: { quando arriva giu', raggio, danno, spinta, su, scritta, misura dopo il rimbalzo }
 		local hits = {
-			{ 0.75, 3, 3 * k, 6, 4, "TOC!", 1.3, "BOING!" },
-			{ 1.9, 3.6, 4 * k, 8, 6, "TOOC!", 1.7, "BOOOING!" },
-			{ 3.05, 4.4, 9 * k, 22, 12, "TOOOC!!", nil, nil },
+			{ 0.7, 3, 3 * k, 6, 4, "TOC!", 1.3, "BOING!" },
+			{ 1.7, 3.6, 4 * k, 8, 6, "TOOC!", 1.7, "BOOOING!" },
+			{ 2.7, 4.4, 9 * k, 22, 12, "TOOOC!!", nil, nil },
 		}
 		local function swing(i, from)
 			local h = hits[i]
-			local dur = (i == 1) and 0.15 or 0.55
+			local dur = (i == 1) and 0.15 or 0.5
 			G.after(h[1] - 0.65, function()
 				if not (head.Parent and u.alive) then
 					return
@@ -96,7 +96,7 @@ return function(G, S)
 						return
 					end
 					-- il rimbalzo: vola all'indietro sopra la tua testa e sbatte dietro di te
-					S.anim(0.45, function(a)
+					S.anim(0.4, function(a)
 						st.phi = phi0 + (back - phi0) * S.ease.out(a)
 						st.s = 1 + (h[7] - 1 - (i - 1) * 0.3) * a + (i - 1) * 0.3
 					end, function()
@@ -121,7 +121,7 @@ return function(G, S)
 			if not w or (w.n or 1) % 4 ~= 1 or G.now() < (w.tileBusy or 0) then
 				return
 			end
-			w.tileBusy = G.now() + 3.6
+			w.tileBusy = G.now() + 3.3
 			whack(ps, item, w)
 		end,
 	}

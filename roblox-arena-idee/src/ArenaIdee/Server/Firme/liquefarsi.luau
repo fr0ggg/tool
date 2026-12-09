@@ -1,16 +1,16 @@
 -- LIQUEFARSI (stella T, transform): diventi una pozza d'acqua che scivola ovunque, come sempre. In piu'
--- spuntano due VASI COMUNICANTI di vetro: uno alto accanto a te e uno basso attorno al nemico, uniti da un
--- tubo che corre per terra. Ti versi nel vaso alto, "GLU GLU GLU...", e l'acqua sale insieme in tutti e
--- due, con una barchetta di carta che galleggia su da lui (il cerchio avvisa). Ma il vaso del nemico e' piu'
--- basso: "IL PIU' BASSO TRABOCCA!", e l'acqua schizza fuori dall'orlo e lo spara in alto: "SPLASH!".
+-- davanti al nemico spunta una PORTA chiusa, "CHIUSO!". Nessun problema per chi e' liquido: un rivolo d'acqua
+-- parte da te, arriva alla porta e passa nella fessura sotto l'uscio, "SLURP!", mentre la porta trema.
+-- Dall'altra parte l'acqua si allarga sotto i piedi del nemico (il cerchio avvisa) e sale di colpo in una
+-- colonna, "TA-DAAA!", che lo lancia in alto; poi la colonna ricade tutt'attorno: "SPLASH!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WATER = Color3.fromRGB(70, 170, 240)
-	local GLASS = Color3.fromRGB(210, 235, 250)
-	local PAPER = Color3.fromRGB(250, 250, 240)
-	local HA, HB = 8, 4.5
+	local WOOD = Color3.fromRGB(150, 100, 60)
+	local FRAME = Color3.fromRGB(235, 230, 215)
+	local V = CFrame.Angles(0, 0, math.pi / 2)
 
-	local function vessels(ps, item)
+	local function door(ps, item)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then
 			return
@@ -24,103 +24,107 @@ return function(G, S)
 		local cW = item.colors[1] or WATER
 		local c = G.fxColor(item.fx, cW)
 		local P = S.ground(G.pos(e))
-		local d = G.flatDir(G.pos(u), P)
+		local O = S.ground(G.pos(u))
+		local d = G.flatDir(O, P)
 		if d.Magnitude < 0.1 then
 			d = Vector3.new(0, 0, -1)
 		end
-		local side = Vector3.new(-d.Z, 0, d.X)
-		local A = S.ground(G.pos(u) + side * 3 + d * 1)
-		local PA = P - A
-		local plen = math.max(0.5, PA.Magnitude)
-		local pd = (PA.Magnitude > 0.1) and PA.Unit or d
+		local D = P - d * 3.5
 		local L = 3.2
-		local RB = 2.8
-		local V = CFrame.Angles(0, 0, math.pi / 2)
-		local glassA = S.part({ shape = "Cylinder", size = Vector3.new(HA, 2.4, 2.4), color = GLASS, mat = "Glass", transp = 0.7, life = L })
-		local glassB = S.part({ shape = "Cylinder", size = Vector3.new(HB, RB * 2, RB * 2), color = GLASS, mat = "Glass", transp = 0.75, life = L })
-		local pipe = S.part({ size = Vector3.new(1, 0.8, plen), color = GLASS, mat = "Glass", transp = 0.6, life = L, cf = CFrame.lookAt((A + P) / 2 + UP * 0.4, P + UP * 0.4) })
-		local wA = S.part({ shape = "Cylinder", size = Vector3.new(0.1, 2.1, 2.1), color = cW, mat = "Glass", transp = 0.25, life = L })
-		local wB = S.part({ shape = "Cylinder", size = Vector3.new(0.1, RB * 2 - 0.3, RB * 2 - 0.3), color = cW, mat = "Glass", transp = 0.3, life = L })
-		local wP = S.part({ size = Vector3.new(0.7, 0.5, 0.1), color = cW, transp = 0.3, life = L })
-		local hull = S.part({ size = Vector3.new(0.9, 0.35, 1.6), color = PAPER, mat = "Fabric", life = L })
-		local sail = S.part({ shape = "Wedge", size = Vector3.new(0.1, 1, 1), color = PAPER, mat = "Fabric", life = L })
-		-- rise = vetri che salgono, lv = livello comune, flow = acqua nel tubo, over = trabocco
-		local st = { rise = 0, lv = 0.1, flow = 0, over = 0, boat = 0 }
+		local face = CFrame.lookAt(D, D + d)
+		local postL = S.part({ size = Vector3.new(0.4, 5.6, 0.5), color = FRAME, life = L })
+		local postR = S.part({ size = Vector3.new(0.4, 5.6, 0.5), color = FRAME, life = L })
+		local lintel = S.part({ size = Vector3.new(3.4, 0.4, 0.5), color = FRAME, life = L })
+		local panel = S.part({ size = Vector3.new(2.6, 5, 0.25), color = item.colors[2] or WOOD, mat = "Wood", life = L })
+		local knob = S.part({ shape = "Ball", size = Vector3.new(0.35, 0.35, 0.35), color = Color3.fromRGB(230, 190, 80), mat = "Metal", life = L })
+		local stream = S.part({ size = Vector3.new(1.2, 0.12, 0.1), color = cW, mat = "Glass", transp = 0.2, life = L })
+		local pool = S.part({ shape = "Cylinder", size = Vector3.new(0.12, 0.5, 0.5), color = cW, mat = "Glass", transp = 0.2, life = L, cf = CFrame.new(P + UP * 0.06) * V })
+		local col = S.part({ shape = "Cylinder", size = Vector3.new(0.1, 3, 3), color = cW, mat = "Glass", transp = 0.25, life = L, cf = CFrame.new(P - UP * 5) * V })
+		-- rise = porta che esce da terra; flow = rivolo da te alla porta (0..1); rattle = tremito della porta
+		local st = { rise = 0, flow = 0, rattle = 0, pool = 0, col = 0 }
+		local len = math.max(1, (D - O).Magnitude - 1)
 		S.loop(function(dt, t)
-			if not glassA.Parent then
+			if not panel.Parent then
 				return false
 			end
-			local r = st.rise
-			glassA.Size = Vector3.new(HA * r + 0.1, 2.4, 2.4)
-			glassA.CFrame = CFrame.new(A + UP * (HA * r / 2)) * V
-			glassB.Size = Vector3.new(HB * r + 0.1, RB * 2, RB * 2)
-			glassB.CFrame = CFrame.new(P + UP * (HB * r / 2)) * V
-			local lv = math.min(st.lv, HB)
-			wA.Size = Vector3.new(lv, 2.1, 2.1)
-			wA.CFrame = CFrame.new(A + UP * (lv / 2)) * V
-			local hb = (st.flow >= 1) and (lv + st.over) or 0.1
-			wB.Size = Vector3.new(hb, RB * 2 - 0.3 + st.over * 0.6, RB * 2 - 0.3 + st.over * 0.6)
-			wB.CFrame = CFrame.new(P + UP * (hb / 2)) * V
-			local pl = plen * st.flow
-			wP.Size = Vector3.new(0.7, 0.5, math.max(0.1, pl))
-			wP.CFrame = CFrame.lookAt(A + pd * (pl / 2) + UP * 0.4, A + pd * (pl + 1) + UP * 0.4)
-			st.boat = st.boat + dt * 2
-			local bp = P + Vector3.new(math.cos(st.boat), 0, math.sin(st.boat)) * 1.4 + UP * (hb + 0.2 + math.sin(t * 6) * 0.08)
-			local bcf = CFrame.lookAt(bp, bp + Vector3.new(-math.sin(st.boat), 0, math.cos(st.boat)))
-			hull.CFrame = bcf
-			sail.CFrame = bcf * CFrame.new(0, 0.6, 0)
+			local y = -5.8 * (1 - st.rise)
+			local f = face * CFrame.new(0, y, 0) * CFrame.Angles(0, math.sin(t * 40) * 0.05 * st.rattle, 0)
+			postL.CFrame = f * CFrame.new(-1.5, 2.8, 0)
+			postR.CFrame = f * CFrame.new(1.5, 2.8, 0)
+			lintel.CFrame = f * CFrame.new(0, 5.6, 0)
+			panel.CFrame = f * CFrame.new(0, 2.85, 0)
+			knob.CFrame = f * CFrame.new(0.9, 2.6, 0.2)
+			local l = len * st.flow
+			local m = O + d * (1 + l / 2) + UP * 0.06
+			stream.Size = Vector3.new(1.2 - 0.9 * st.rattle, 0.12, math.max(0.1, l))
+			stream.CFrame = CFrame.lookAt(m, m + d)
+			local r = 0.5 + 6.5 * st.pool
+			pool.Size = Vector3.new(0.12, r, r)
+			local h = math.max(0.1, 8 * st.col)
+			col.Size = Vector3.new(h, 3 + st.col, 3 + st.col)
+			col.CFrame = CFrame.new(P + UP * (h / 2)) * V
 			return u.alive
 		end, L)
 		S.anim(0.3, function(a)
 			st.rise = S.ease.back(a)
 		end)
-		S.warn(P, RB + 0.6, 1.55, c)
+		S.say(D + UP * 7, "CHIUSO!", FRAME, 0.5)
 		S.seq({
-			{ 0.3, function()
-				if not u.alive then
-					return
-				end
-				S.say(u.model, "GLU GLU GLU...", cW, 0.6)
-				S.fx("line", { c = cW, from = G.pos(u) + UP * 2, to = A + UP * (HA + 0.5), w = 0.6 })
-				S.anim(0.3, function(a)
-					st.lv = 0.1 + 0.9 * a
+			{ 0.35, function()
+				S.say(u.model, "MI SCIOLGO...", cW, 0.5)
+				S.anim(0.5, function(a)
 					st.flow = a
 				end)
 			end },
-			{ 0.65, function()
-				S.show("label", P + UP * 7, { tx = "VASI COMUNICANTI!", c = cW, size = 1.1 })
-				S.anim(0.9, function(a)
-					st.lv = 1 + (HB - 1) * a
+			{ 0.85, function()
+				-- l'acqua si infila sotto l'uscio
+				S.show("label", D + UP * 6.5, { tx = "SLURP!", c = cW, size = 1.1 })
+				S.anim(0.4, function(a)
+					st.rattle = math.sin(a * math.pi)
 				end)
-				local list = S.targets(u.team, P, RB + 0.6)
+				S.warn(P, 3.6, 1.0, c)
+			end },
+			{ 1.15, function()
+				S.anim(0.45, function(a)
+					st.pool = S.ease.out(a)
+				end)
+				local list = S.targets(u.team, P, 3.6)
 				for i = 1, #list do
-					S.status(list[i].u, "slow", 1.2, 1, u)
+					S.status(list[i].u, "slow", 1, 1, u)
 				end
 			end },
-			{ 1.3, function()
-				S.say(P + UP * 9, "IL PIU' BASSO TRABOCCA!", cW, 0.6)
-			end },
-			{ 1.55, function()
+			{ 1.85, function()
 				if not u.alive then
 					return
 				end
-				S.anim(0.3, function(a)
-					st.over = 3 * S.ease.out(a)
+				S.anim(0.2, function(a)
+					st.col = S.ease.back(a)
 				end)
-				S.show("label", P + UP * 8, { tx = "SPLASH!", c = c, size = 1.4 })
+				S.show("label", P + UP * 9, { tx = "TA-DAAA!", c = cW, size = 1.4 })
 				S.fx("geyser", { c = cW, pos = P, r = 3 })
-				S.show("props", P + UP * 5, { c = cW, c2 = PAPER, n = 8, mode = "ball", size = 0.5 })
-				S.hit(u, P, RB + 0.6, 12 * k, { knock = 10, up = 36, fx = item.fx, bag = bag })
+				S.hit(u, P, 3.6, 11 * k, { knock = 6, up = 32, fx = item.fx, bag = bag })
+				S.warn(P, 5, 0.6, c)
 			end },
-			{ 2.2, function()
-				S.anim(0.5, function(a)
-					st.over = 3 * (1 - a)
-					st.lv = HB * (1 - a) + 0.1
+			{ 2.45, function()
+				S.anim(0.25, function(a)
+					st.col = 1 - a
+					st.pool = 1 + 0.4 * a
 				end)
+				if not u.alive then
+					return
+				end
+				S.show("label", P + UP * 5, { tx = "SPLASH!", c = c, size = 1.2 })
+				S.show("ring", P + UP * 0.5, { c = cW, r = 6, dur = 0.4 })
+				S.show("props", P + UP * 3, { c = cW, c2 = Color3.new(1, 1, 1), n = 10, mode = "ball", size = 0.5 })
+				S.hit(u, P, 5, 4 * k, { knock = 18, fx = item.fx, bag = bag })
 			end },
-			{ 2.7, function()
-				for _, p in ipairs({ glassA, glassB, pipe, wA, wB, wP, hull, sail }) do
-					S.fade(p, 0.4)
+			{ 2.75, function()
+				S.anim(0.3, function(a)
+					st.rise = 1 - a
+					st.flow = 1 - a
+				end)
+				for _, p in ipairs({ stream, pool, col }) do
+					S.fade(p, 0.35)
 				end
 			end },
 		})
@@ -132,7 +136,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			vessels(ps, item)
+			door(ps, item)
 		end,
 	}
 end

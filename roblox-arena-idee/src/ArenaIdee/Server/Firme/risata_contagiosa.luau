@@ -113,7 +113,7 @@ return function(G, S)
 		local start = G.pos(u) + d * 2
 		local stop = P - d * 3.5
 		S.seq({
-			{ 1.3, function()
+			{ 0.9, function()
 				if not u.alive then
 					return
 				end
@@ -124,13 +124,13 @@ return function(G, S)
 				S.say(u.model, "ANCHE LA H RIDE!", cP, 0.7)
 				hp.sw = 1
 				-- tre passi: la H ondeggia di qua e di la' e a ogni passo ride
-				S.anim(1.2, function(a)
+				S.anim(0.9, function(a)
 					hp.pos = start:Lerp(stop, a)
 					hp.ph = a * math.pi * 3
 					hp.tilt = math.sin(hp.ph) * 0.18
 				end)
 				for s = 1, 3 do
-					G.after((s - 0.5) * 0.4, function()
+					G.after((s - 0.5) * 0.3, function()
 						if not u.alive then
 							return
 						end
@@ -140,13 +140,13 @@ return function(G, S)
 					end, "risata passo")
 				end
 			end },
-			{ 2.0, function()
+			{ 1.4, function()
 				if not u.alive then
 					return
 				end
-				S.warn(P, 3.8, 0.85, c)
+				S.warn(P, 3.8, 0.8, c)
 			end },
-			{ 2.5, function()
+			{ 1.85, function()
 				if not u.alive then
 					return
 				end
@@ -158,7 +158,7 @@ return function(G, S)
 					hp.y = 6 * 4 * a * (1 - a)
 				end)
 			end },
-			{ 2.85, function()
+			{ 2.2, function()
 				if not u.alive then
 					return
 				end
@@ -171,7 +171,7 @@ return function(G, S)
 					S.status(list[n].u, "confuse", 1.8, 1, u)
 				end
 			end },
-			{ 3.1, function()
+			{ 2.5, function()
 				for j = 1, #Hparts do
 					S.fade(Hparts[j], 0.3)
 				end

@@ -135,20 +135,20 @@ return function(G, S)
 						end)
 						st.sway = 0.08
 						S.say(B + UP * 10, "ANCORA CALDO...", cW, 0.6)
-						S.warn(P, 3.4, 0.6, c)
+						S.warn(P, 3.4, 0.8, c)
 					end },
 					{ 2.2, function()
 						st.sway = 0
 						dip("TOC!", 4 * k, { knock = 6, stun = 0.3, fx = item.fx, bag = rec }, 0.8)
 					end },
 					{ 2.35, function()
-						S.warn(P, 3.4, 0.6, c)
+						S.warn(P, 3.4, 0.8, c)
 					end },
 					{ 2.95, function()
 						dip("TOC! TOC!", 4 * k, { knock = 6, stun = 0.3, fx = item.fx, bag = rec }, 1)
 					end },
 					{ 3.05, function()
-						S.warn(P, 3.8, 0.65, c)
+						S.warn(P, 3.8, 0.8, c)
 						S.say(B + UP * 10, "ORA PER BENE!", cO, 0.5)
 						S.anim(0.5, function(a)
 							st.tilt = -0.6 * S.ease.out(a)

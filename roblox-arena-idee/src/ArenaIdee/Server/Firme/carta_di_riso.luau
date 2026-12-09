@@ -53,7 +53,7 @@ return function(G, S)
 		local from = st.pos
 		local land = P + UP * 0.12
 		local side = Vector3.new(-d.Z, 0, d.X)
-		S.anim(0.75, function(a)
+		S.anim(0.55, function(a)
 			st.pos = from:Lerp(land, a) + side * math.sin(a * math.pi * 3) * 1.5 * (1 - a)
 			st.sway = math.sin(a * math.pi * 3) * 0.5 * (1 - a)
 		end, function()
@@ -62,10 +62,10 @@ return function(G, S)
 		end)
 		local cloud, drops, sun = {}, {}, nil
 		S.seq({
-			{ 0.3, function()
-				S.warn(P, 3.2, 0.75, cC)
+			{ 0.1, function()
+				S.warn(P, 3.2, 0.7, cC)
 			end },
-			{ 0.75, function()
+			{ 0.5, function()
 				if not u.alive then
 					return
 				end
@@ -80,7 +80,7 @@ return function(G, S)
 					end)
 				end
 			end },
-			{ 1.05, function()
+			{ 0.8, function()
 				if not u.alive then
 					return
 				end
@@ -99,15 +99,15 @@ return function(G, S)
 					S.fade(cloud[i], 0.3)
 				end
 			end },
-			{ 1.45, function()
+			{ 1.05, function()
 				if not u.alive then
 					return
 				end
 				sun = S.part({ shape = "Ball", size = Vector3.new(3, 3, 3), color = SUN, neon = true, life = 1.6, cf = CFrame.new(P + UP * 11 - d * 3) })
 				S.show("label", P + UP * 14, { tx = "SOLE!", c = SUN, size = 1.1 })
-				S.warn(P, 3.8, 0.95, c)
+				S.warn(P, 3.8, 0.8, c)
 				-- si asciuga: torna opaco e color crema, sempre piu' storto
-				S.anim(0.9, function(a)
+				S.anim(0.75, function(a)
 					st.wob = 0.12 * (1 - a)
 					st.ang = 0.25 * a
 					for i = 1, 3 do
@@ -119,7 +119,7 @@ return function(G, S)
 					end
 				end)
 			end },
-			{ 2.4, function()
+			{ 1.85, function()
 				if not u.alive then
 					return
 				end
@@ -132,7 +132,7 @@ return function(G, S)
 				S.shake(P, 0.4)
 				S.hit(u, P, 3.8, 9 * k, { knock = 14, up = 18, fx = item.fx, bag = bag })
 			end },
-			{ 2.9, function()
+			{ 2.4, function()
 				for i = 1, 3 do
 					S.fade(sheet[i], 0.4)
 				end

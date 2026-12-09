@@ -25,8 +25,8 @@ return function(G, S)
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
-			rec.life = 4.5
-			rec.expires = G.now() + 4.5
+			rec.life = 4
+			rec.expires = G.now() + 4
 			local u = S.owner(rec)
 			if not (u and u.alive) then
 				return
@@ -37,7 +37,7 @@ return function(G, S)
 			local cS = item.colors[1] or STEEL
 			local cB = item.colors[2] or BLUE
 			local c = G.fxColor(item.fx, cB)
-			local L = 4.2
+			local L = 3.6
 			G.after(0.25, function()
 				if not (S.alive(rec) and u.alive) then
 					return
@@ -86,9 +86,9 @@ return function(G, S)
 						S.anim(0.5, function(a)
 							st.len = a
 						end)
-						S.warn(P, 4, 1.0, c)
+						S.warn(P, 4, 0.75, c)
 					end },
-					{ 1.35, function()
+					{ 1.1, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -99,7 +99,7 @@ return function(G, S)
 						S.shake(P, 0.5)
 						S.hit(u, P, 4.2, 6 * k, { knock = 0, stun = 0.9, fx = item.fx, bag = rec })
 					end },
-					{ 1.6, function()
+					{ 1.25, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -107,9 +107,9 @@ return function(G, S)
 						st.sling = true
 						st.cy = 0.6
 						S.show("label", P + UP * 7, { tx = "SALA VIP: PIANO DI SOPRA!", c = GOLD, size = 1 })
-						S.warn(P, 4, 1.0, GOLD)
+						S.warn(P, 4, 0.75, GOLD)
 					end },
-					{ 2.6, function()
+					{ 2.0, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -121,9 +121,9 @@ return function(G, S)
 						end)
 						S.show("label", P + UP * 5, { tx = "CLIC-CLIC-CLIC!", c = cS, size = 0.8 })
 						S.hit(u, P, 4, 4 * k, { knock = 0, up = 24, stun = 0.5, fx = item.fx, bag = rec })
-						S.warn(P, 3.6, 0.95, Color3.fromRGB(255, 70, 50))
+						S.warn(P, 3.6, 0.75, Color3.fromRGB(255, 70, 50))
 					end },
-					{ 3.15, function()
+					{ 2.4, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -133,7 +133,7 @@ return function(G, S)
 						S.show("label", P + UP * 11, { tx = "CLIC!", c = cB, size = 1.1 })
 						S.say(P + UP * 9, "...OPS!", Color3.new(1, 1, 1), 0.5)
 					end },
-					{ 3.55, function()
+					{ 2.75, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -142,7 +142,7 @@ return function(G, S)
 						S.show("ring", P, { c = cB, r = 5 })
 						S.hit(u, P, 3.6, 9 * k, { knock = 14, up = 6, fx = item.fx, bag = rec })
 					end },
-					{ 3.7, function()
+					{ 2.95, function()
 						S.anim(0.4, function(a)
 							st.h = 9.6 - 6 * a
 							st.y = -4 * a

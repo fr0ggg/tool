@@ -76,7 +76,7 @@ return function(G, S)
 			{ 1.05, function()
 				back(-5, 0.35)
 				S.say(P + UP * 6, "ANCORA! ALZA I PIEDI!", cA, 0.6)
-				S.warn(P, 3.6, 0.65, c)
+				S.warn(P, 3.6, 0.8, c)
 			end },
 			{ 1.7, function()
 				stroke(-5, 3.5, 0.28, "SWISH! SWISH!", 3 * k, { knock = 4, up = 22, fx = item.fx, bag = bag }, 1)
@@ -91,7 +91,7 @@ return function(G, S)
 					pile.CFrame = CFrame.new(P - d * 2 + UP * (r * 0.3))
 				end)
 				S.say(P + UP * 6, "E ORA... TUTTO FUORI!", cA, 0.7)
-				S.warn(P, 4, 0.75, c)
+				S.warn(P, 4, 0.9, c)
 			end },
 			{ 2.8, function()
 				if not u.alive then

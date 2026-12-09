@@ -1,12 +1,13 @@
 -- GIAVELLOTTO (stella F, lancio): per terra si disegna la pedana con le linee bianche delle misure fino
 -- al nemico e un cerchio dove cadra'. Il giavellotto parte altissimo, ricade di punta e lo pianta a
--- terra ("PICCHETTATO!", resta bloccato). Poi l'asta piantata vibra come un righello sul bordo del banco,
--- "DOIOIOIOING!", e l'onda della vibrazione si allarga per terra. Il pubblico chiede "BIS! BIS!": l'asta
--- si sfila da sola, sale dritta in cielo e ricade di nuovo sul nemico: "SECONDO LANCIO, CENTRO!".
+-- terra ("PICCHETTATO!", resta bloccato). Ma e' di legno vero: l'asta piantata mette le foglie e un ramo
+-- che gli molla due sventole, "CIAF!" e "CIAF!" (il cerchio avvisa). Il pubblico chiede "BIS! BIS!": l'asta
+-- si sfila da sola perdendo le foglie, sale dritta in cielo e ricade sul nemico: "SECONDO LANCIO, CENTRO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WHITE = Color3.fromRGB(250, 250, 250)
 	local GOLD = Color3.fromRGB(255, 210, 60)
+	local LEAF = Color3.fromRGB(90, 190, 70)
 
 	return {
 		route = "custom",
@@ -24,10 +25,28 @@ return function(G, S)
 			local L = 4.5 * math.clamp(item.size or 1, 0.7, 1.8)
 			dir = dir or S.dir(u)
 			local spear = S.model(item, { height = L })
-			S.remove(spear, 4)
+			S.remove(spear, 4.8)
 			local from = G.pos(u) + UP * 3 + dir
 			S.place(spear, CFrame.lookAt(from, from + dir) * CFrame.Angles(-math.pi / 2, 0, 0))
-			local land, target
+			local land, target, dirB, branch, br
+			local leaves = {}
+			-- una sventola del ramo: gira attorno all'asta e passa sul nemico
+			local function swat(turn, dmg, kb)
+				if not (land and br and branch and branch.Parent and S.alive(rec) and u.alive) then
+					return
+				end
+				local t0 = br.th
+				S.anim(0.25, function(a)
+					br.th = t0 + turn * S.ease.inOut(a)
+				end)
+				G.after(0.12, function()
+					if S.alive(rec) and u.alive then
+						S.show("label", land + UP * 5, { tx = "CIAF!", c = LEAF, size = 1 })
+						S.show("props", land + UP * 2.5, { mode = "wedge", c = LEAF, n = 5, size = 0.4 })
+						S.hit(u, land, 4, dmg, { knock = kb, fx = item.fx, bag = rec })
+					end
+				end, "giavellotto ramo")
+			end
 			S.seq({
 				{ 0.2, function()
 					if not (S.alive(rec) and u.alive and spear.Parent) then
@@ -38,6 +57,7 @@ return function(G, S)
 					land = S.ground(e and G.pos(e) or (from + dir * 18))
 					local d = G.flatDir(G.pos(u), land)
 					local side = Vector3.new(-d.Z, 0, d.X)
+					dirB = side
 					local dist = (land - S.ground(G.pos(u))).Magnitude
 					-- le linee delle misure sulla pedana
 					for i = 1, 4 do
@@ -66,46 +86,79 @@ return function(G, S)
 					for i = 1, #list do
 						S.status(list[i].u, "glue", 1.4, 1, u)
 					end
-					-- l'asta piantata che vibra
-					local base = S.cf(spear)
-					S.anim(0.28, function(a)
-						if spear.Parent then
-							S.place(spear, base * CFrame.Angles(math.sin(a * 60) * 0.12 * (1 - a), 0, 0))
-						end
-					end)
 				end },
-				{ 1.3, function()
-					if not (land and S.alive(rec)) then
-						return
-					end
-					-- l'asta vibra come un righello sul bordo del banco
-					S.show("label", land + UP * 6, { tx = "DOIOIOIOING!", c = c, size = 1.1 })
-					S.warn(land, 5, 0.8, cHit)
-				end },
-				{ 1.4, function()
-					if spear.Parent then
-						local base = S.cf(spear)
-						S.anim(0.8, function(a)
-							if spear.Parent then
-								S.place(spear, base * CFrame.Angles(math.sin(a * 70) * 0.3, 0, math.sin(a * 55) * 0.15))
-							end
-						end)
-					end
-				end },
-				{ 2.1, function()
+				{ 1.35, function()
 					if not (land and S.alive(rec) and u.alive) then
 						return
 					end
-					S.show("ring", land + UP * 0.3, { c = c, r = 5, n = 3 })
-					S.fx("pulse", { c = c, pos = land, r = 5 })
-					S.hit(u, land, 5, 4 * k, { knock = 10, fx = item.fx, bag = rec })
+					-- l'asta mette radici: foglioline sul fusto e un ramo che spunta di lato
+					local S0 = land + UP * 2.6
+					for i = 1, 4 do
+						local at = land + UP * (1.4 + i * 0.6) + Vector3.new(math.cos(i * 2.2), 0, math.sin(i * 2.2)) * 0.35
+						local lf = S.part({ shape = "Ball", size = Vector3.new(0.1, 0.1, 0.1), color = LEAF, life = 1.9, cf = CFrame.new(at) })
+						leaves[#leaves + 1] = lf
+						S.anim(0.25, function(a)
+							local r = 0.1 + 0.6 * S.ease.back(a)
+							lf.Size = Vector3.new(r, r * 0.5, r)
+						end)
+					end
+					branch = S.part({ size = Vector3.new(0.3, 0.3, 0.1), color = Color3.fromRGB(140, 100, 60), mat = "Wood", life = 1.9 })
+					for i = 1, 3 do
+						leaves[#leaves + 1] = S.part({ shape = "Ball", size = Vector3.new(0.9, 0.45, 0.9), color = LEAF, life = 1.9, transp = 1 })
+					end
+					local th0 = math.atan2(dirB.Z, dirB.X)
+					br = { th = th0, len = 0, S0 = S0 }
+					S.loop(function()
+						if not branch.Parent then
+							return false
+						end
+						local w = Vector3.new(math.cos(br.th), 0, math.sin(br.th))
+						branch.Size = Vector3.new(0.3, 0.3, math.max(0.1, br.len))
+						branch.CFrame = CFrame.lookAt(br.S0 + w * (br.len / 2), br.S0 + w * br.len)
+						for i = 1, 3 do
+							local lf = leaves[4 + i]
+							if lf and lf.Parent then
+								lf.CFrame = CFrame.new(br.S0 + w * (br.len * (0.4 + i * 0.2)) + UP * 0.3)
+								if br.len > 1 then
+									lf.Transparency = 0
+								end
+							end
+						end
+						return S.alive(rec)
+					end, 1.9)
+					S.anim(0.3, function(a)
+						br.len = 3.6 * S.ease.back(a)
+					end)
+					S.show("label", land + UP * 6, { tx = "MA E' LEGNO VERO!", c = LEAF, size = 1 })
+					S.warn(land, 4, 0.9, cHit)
 				end },
-				{ 2.25, function()
+				{ 2.1, function()
+					swat(math.pi, 3 * k, 8)
+				end },
+				{ 2.15, function()
+					if land then
+						S.warn(land, 4, 0.75, cHit)
+					end
+				end },
+				{ 2.75, function()
+					swat(-math.pi, 3 * k, 12)
+				end },
+				{ 3.0, function()
 					if not (land and S.alive(rec) and u.alive and spear.Parent) then
 						return
 					end
 					-- si sfila da terra e sale dritto per il bis
 					S.say(u.model, "BIS! BIS!", GOLD, 0.7)
+					for i = 1, #leaves do
+						if leaves[i].Parent then
+							local p0 = leaves[i].Position
+							S.fly(leaves[i], p0, p0 + Vector3.new(math.random() * 4 - 2, -p0.Y + land.Y + 0.2, math.random() * 4 - 2), 0.5, 1)
+							S.fade(leaves[i], 0.6)
+						end
+					end
+					if branch and branch.Parent then
+						S.fade(branch, 0.2)
+					end
 					if target and target.alive then
 						land = S.ground(G.pos(target))
 					end
@@ -126,7 +179,7 @@ return function(G, S)
 						end)
 					end)
 				end },
-				{ 3.1, function()
+				{ 3.85, function()
 					if not (land and S.alive(rec) and u.alive) then
 						return
 					end
@@ -135,7 +188,7 @@ return function(G, S)
 					S.fx("crater", { pos = land, r = 2.5 })
 					S.hit(u, land, 3.5, 7 * k, { knock = 26, up = 10, fx = item.fx, bag = rec })
 				end },
-				{ 3.6, function()
+				{ 4.35, function()
 					if spear.Parent then
 						S.fade(spear, 0.4)
 					end

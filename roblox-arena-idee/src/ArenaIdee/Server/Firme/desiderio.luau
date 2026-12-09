@@ -69,14 +69,14 @@ return function(G, S)
 			S.remove(small[i])
 		end
 		S.seq({
-			{ 0.3, function()
+			{ 0.25, function()
 				popWish(1, "UNO: VITA!")
 			end },
-			{ 0.6, function()
+			{ 0.5, function()
 				popWish(2, "DUE: FORZA!")
 				S.show("ring", G.pos(u), { c = cG, r = 3 })
 			end },
-			{ 0.85, function()
+			{ 0.7, function()
 				if not u.alive then
 					return
 				end
@@ -85,9 +85,9 @@ return function(G, S)
 				local e = S.enemy(u, 55)
 				st.P = S.ground(e and G.pos(e) or (G.pos(u) + S.dir(u, ps.aim) * 16))
 				st.top = st.P + UP * 8
-				S.fly(small[3], S.cf(small[3]).Position, st.top, 0.45, 3)
+				S.fly(small[3], S.cf(small[3]).Position, st.top, 0.35, 3)
 			end },
-			{ 1.3, function()
+			{ 1.05, function()
 				if not (st.P and u.alive) then
 					return
 				end
@@ -99,9 +99,9 @@ return function(G, S)
 					end
 				end
 				S.show("label", st.top + UP * 2, { tx = "PLIN!", c = cG, size = 0.9 })
-				S.warn(st.P, 3.8, 1.25, c)
+				S.warn(st.P, 3.8, 0.95, c)
 			end },
-			{ 1.75, function()
+			{ 1.35, function()
 				if not st.P then
 					return
 				end
@@ -112,7 +112,7 @@ return function(G, S)
 				S.show("label", st.top + UP * 2.5, { tx = "PLIN PLIN PLIN!", c = cL, size = 1 })
 				S.show("sparkle", st.top, { c = cL, n = 8 })
 			end },
-			{ 2.2, function()
+			{ 1.65, function()
 				if not (st.P and u.alive) then
 					return
 				end
@@ -121,7 +121,7 @@ return function(G, S)
 					st.fall = a
 				end)
 			end },
-			{ 2.55, function()
+			{ 2.0, function()
 				if not (st.P and u.alive) then
 					return
 				end

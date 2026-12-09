@@ -66,7 +66,7 @@ return function(G, S)
 			return t < L
 		end, L)
 		S.say(btnBox, "ATTENDERE VERDE", YELLOW, 0.6)
-		S.warn(center, 3.6, 1.0, RED)
+		S.warn(center, 3.6, 1.3, RED)
 		local function press(n)
 			S.anim(0.14, function(a)
 				st.poke = math.sin(a * math.pi)

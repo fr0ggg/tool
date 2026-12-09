@@ -124,7 +124,7 @@ return function(G, S)
 							return
 						end
 						S.say(cabin, "MANOVRA DI ATTRACCO!", WHITE, 0.6)
-						S.warn(P, 3.6, 0.7, c)
+						S.warn(P, 3.6, 0.85, c)
 						S.anim(0.25, function(a)
 							st.push = -0.8 * a
 						end)
