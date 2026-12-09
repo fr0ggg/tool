@@ -556,3 +556,13 @@ piatti e cibo, musica, scuola.
 - La musica non usa canzoni, gruppi o marche di strumenti veri.
 - Le battute sulla scuola sono gentili: non si prendono in giro insegnanti o alunni, niente voti umilianti.
 - Niente cose pericolose da imitare (fuoco, elettricità, sostanze chimiche).
+
+## Lista 15 (2901-3100)
+
+Altre 200 parole in `tools/stelle/stelle15.tsv`, **fascia Q**: attrezzatura e poteri da supereroe
+generico, attrezzi e fai da te, giardino, moda e vestiti, città, mestieri.
+
+- I supereroi sono originali e generici: niente costumi, simboli, frasi o poteri di eroi famosi.
+- Gli attrezzi non fanno male in modo realistico (solo botte da cartone, niente utensili elettrici puntati su qualcuno).
+- Mestieri e persone sono mostrati con simpatia, mai presi in giro; la moda non prende in giro corpi o aspetto.
+- Niente cose pericolose da imitare (fuoco, elettricità, sostanze chimiche).

@@ -128,7 +128,10 @@ return function(G, S)
 			if w then
 				return
 			end
-			partner(ps, item)
+			-- dopo il salto il nemico va ritrovato: si sceglie un attimo dopo
+			G.after(0.2, function()
+				partner(ps, item)
+			end, "cha_cha_cha")
 		end,
 	}
 end

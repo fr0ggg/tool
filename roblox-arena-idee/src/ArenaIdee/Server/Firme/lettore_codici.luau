@@ -54,7 +54,7 @@ return function(G, S)
 		end, L)
 		S.say(u.model, "BIP?", cR, 0.5)
 		S.warn(P, 3, 0.8, cR)
-		local tag = {}
+		local tag, xs = {}, {}
 		S.seq({
 			{ 0.8, function()
 				if not u.alive then
@@ -67,10 +67,10 @@ return function(G, S)
 				S.warn(P, 3, 0.6, WHITE)
 				-- l'etichetta col codice a barre cala dall'alto
 				tag[1] = S.part({ size = Vector3.new(4.4, 0.1, 3), color = WHITE, life = L })
-				local x = -1.9
+				local x = -1.6
 				for i = 1, #BARS do
 					tag[i + 1] = S.part({ size = Vector3.new(BARS[i], 0.12, 2.4), color = BLACK, life = L })
-					tag[i + 1]:SetAttribute("x", x + BARS[i] / 2)
+					xs[i + 1] = x + BARS[i] / 2
 					x = x + BARS[i] + 0.12
 				end
 				local F = S.face(P, d)
@@ -79,7 +79,7 @@ return function(G, S)
 					local B = F * CFrame.new(0, y, 0) * CFrame.Angles(0, (1 - a) * 6, 0)
 					tag[1].CFrame = B
 					for i = 2, #tag do
-						tag[i].CFrame = B * CFrame.new(tag[i]:GetAttribute("x") or 0, 0.02, 0)
+						tag[i].CFrame = B * CFrame.new(xs[i] or 0, 0.02, 0)
 					end
 				end)
 			end },

@@ -1,0 +1,201 @@
+tier	id	nome	k	idea
+Q	pugno_megatonico	pugno megatonico	melee	-
+Q	pugni_supersonici	pugni supersonici	melee	-
+Q	ponte_sollevatore	ponte sollevatore	trap	-
+Q	lancio_auto	lancio dell'auto	uproot	-
+Q	atterraggio_eroico	atterraggio da supereroe	move	-
+Q	carica_eroica	carica eroica	move	-
+Q	tornado_umano	tornado umano	force	-
+Q	braccio_elastico	braccio elastico	throw	-
+Q	venditore_palloncini	venditore di palloncini	buff	-
+Q	volo_supersonico	volo supersonico	move	-
+Q	sguardo_congelante	sguardo congelante	beam	-
+Q	urlo_sonico	urlo sonico	force	-
+Q	raggi_dalle_mani	raggi dalle mani	beam	-
+Q	super_udito	super udito	strike	-
+Q	super_riflessi	super riflessi	buff	-
+Q	assorbimento	assorbimento di energia	buff	-
+Q	ricarica_solare	ricarica solare	buff	-
+Q	cupola_di_forza	cupola di forza	shield	-
+Q	richiamo_animale	richiamo animale	summon	-
+Q	ingresso_trionfale	ingresso trionfale	move	-
+Q	costume_da_supereroe	costume da supereroe	transform	-
+Q	maschera_eroe	maschera da supereroe	buff	-
+Q	mantello_planante	mantello planante	move	-
+Q	stivali_magnetici	stivali magnetici	buff	-
+Q	ali_meccaniche	ali di metallo	move	-
+Q	drone_eroe	drone dell'eroe	summon	-
+Q	base_segreta	base segreta	build	-
+Q	statua_eroe	statua dell'eroe	build	-
+Q	salto_tra_i_palazzi	salto tra i palazzi	move	-
+Q	posa_eroica	posa eroica	buff	-
+Q	salvataggio_eroico	salvataggio eroico	buff	-
+Q	battuta_eroe	battuta da eroe	aura	-
+Q	giuramento_eroe	giuramento dell'eroe	buff	-
+Q	sorriso_smagliante	sorriso da eroe	aura	-
+Q	spalla_eroe	spalla dell'eroe	summon	-
+Q	eroe_principiante	eroe principiante	summon	-
+Q	cittadini_in_fuga	cittadini in fuga	summon	-
+Q	telo_salvataggio	telo di salvataggio	buff	-
+Q	scala_pompieri	scala dei pompieri	strike	-
+Q	lancia_antincendio	lancia antincendio	melee	-
+Q	giratubi	giratubi	melee	-
+Q	chiave_dinamometrica	chiave dinamometrica	melee	-
+Q	chiave_a_stella	chiave a stella	throw	-
+Q	pinza_autobloccante	pinza autobloccante	summon	-
+Q	pinza_becchi_lunghi	pinza a becchi lunghi	melee	-
+Q	raschietto	raschietto	melee	-
+Q	girabacchino	girabacchino	beam	-
+Q	squadra_falegname	squadra da falegname	melee	-
+Q	battifilo	battifilo	strike	-
+Q	metro_a_nastro	metro a nastro	melee	-
+Q	vite_avanzata	vite avanzata	trap	-
+Q	tassello	tassello	trap	-
+Q	cuneo	cuneo	trap	-
+Q	nastratrice	nastratrice	shoot	-
+Q	nastro_teflon	nastro di teflon	trap	-
+Q	colla_parati	colla per parati	trap	-
+Q	crocette_distanziatrici	crocette distanziatrici	trap	-
+Q	ventosa_sollevavetri	ventosa sollevavetri	shoot	-
+Q	cinghia_cricchetto	cinghia a cricchetto	throw	-
+Q	prendiviti	prendiviti	force	-
+Q	pennellessa	pennellessa	melee	-
+Q	vaschetta_rullo	vaschetta del rullo	throw	-
+Q	telo_protettivo	telo protettivo	throw	-
+Q	spatola_dentata	spatola dentata	melee	-
+Q	vernice_fresca	vernice fresca	trap	-
+Q	testa_martello	testa del martello	throw	-
+Q	metal_detector	metal detector	force	-
+Q	fai_da_te	fai da te	buff	-
+Q	tuttofare	tuttofare	summon	-
+Q	trapano_del_vicino	trapano del vicino	aura	-
+Q	cartongesso	cartongesso	build	-
+Q	intonaco	intonaco	transform	-
+Q	blocco_cemento	blocco di cemento	throw	-
+Q	secchio_muratore	secchio da muratore	throw	-
+Q	staggia	staggia	melee	-
+Q	miscelatore_malta	miscelatore per malta	aura	-
+Q	puntello	puntello	build	-
+Q	scivolo_macerie	scivolo per macerie	strike	-
+Q	crepa_nel_muro	crepa nel muro	strike	-
+Q	buco_nel_muro	buco nel muro	move	-
+Q	gancio_gru	gancio della gru	strike	-
+Q	cartello_lavori	cartello lavori in corso	strike	-
+Q	nastro_cantiere	nastro da cantiere	trap	-
+Q	gilet_catarifrangente	gilet catarifrangente	buff	-
+Q	piattaforma_aerea	piattaforma aerea	move	-
+Q	cuffie_antirumore	cuffie antirumore	buff	-
+Q	borsa_attrezzi	borsa degli attrezzi	summon	-
+Q	mantice	mantice	force	-
+Q	asse_di_legno	asse di legno	melee	-
+Q	parquet	parquet	move	-
+Q	trapiantatoio	trapiantatoio	melee	-
+Q	sarchiello	sarchiatore	melee	-
+Q	scarpe_arieggiatrici	scarpe arieggiatrici	move	-
+Q	spandiconcime	spandiconcime	shoot	-
+Q	svettatoio	potatore telescopico	melee	-
+Q	guanti_giardinaggio	guanti da giardinaggio	buff	-
+Q	vaso_terracotta	vaso di terracotta	throw	-
+Q	sacco_terriccio	sacco di terriccio	bomb	-
+Q	sottovaso	sottovaso	throw	-
+Q	tutore	tutore per piante	throw	-
+Q	rete_antiuccelli	rete antiuccelli	trap	-
+Q	campana_vetro	cloche da giardino	shield	-
+Q	laghetto_giardino	laghetto da giardino	trap	-
+Q	ponticello_giardino	ponticello del giardino	build	-
+Q	pietre_sentiero	pietre del sentiero	move	-
+Q	arco_rose	arco di rose	build	-
+Q	lombricaio	lombricaio	summon	-
+Q	bustina_semi	bustina di semi	trap	-
+Q	rotolo_prato	rotolo di prato	strike	-
+Q	cane_vicino	cane del vicino	summon	-
+Q	margherita	margherita	shoot	-
+Q	bocca_di_leone	bocca di leone	summon	-
+Q	ortensia	ortensia	shield	-
+Q	peonia	peonia	bomb	-
+Q	lavanda	lavanda	aura	-
+Q	geranio	geranio	strike	-
+Q	nontiscordardime	nontiscordardime	aura	-
+Q	campanula	campanula	aura	-
+Q	mimosa	mimosa	shoot	-
+Q	rosa_canina	rosa canina	summon	-
+Q	frutteto	frutteto	strike	-
+Q	albero_limoni	albero di limoni	build	-
+Q	zucchina	zucchina	melee	-
+Q	rapa	rapa	uproot	-
+Q	asparago	asparago	strike	-
+Q	seme_anguria	seme di anguria	shoot	-
+Q	prezzemolo	prezzemolo	move	-
+Q	menta	menta	aura	-
+Q	erbaccia	erbaccia	trap	-
+Q	pianta_monstera	monstera	summon	-
+Q	zeppe	zeppe	buff	-
+Q	scarpe_luminose	scarpe luminose	move	-
+Q	pantofole_coniglio	pantofole a coniglietto	summon	-
+Q	lacci_scarpe	lacci delle scarpe	trap	-
+Q	calzascarpe	calzascarpe	melee	-
+Q	scarpa_lanciata	scarpa lanciata	throw	-
+Q	scarpe_rotelle	scarpe con le rotelle	mount	-
+Q	fibbione	fibbione	throw	-
+Q	scarpiera	scarpiera	build	-
+Q	stivali_di_gomma	stivali di gomma	aura	-
+Q	smoking	smoking	buff	-
+Q	tutina_dinosauro	tutina da dinosauro	transform	-
+Q	trench	trench	buff	-
+Q	giaccone	giaccone	buff	-
+Q	gonna	gonna	melee	-
+Q	canottiera	canottiera	buff	-
+Q	tuta_da_ginnastica	tuta da ginnastica	buff	-
+Q	zampa_d_elefante	pantaloni a zampa	force	-
+Q	camicia	camicia	shield	-
+Q	costume_da_bagno	costume da bagno	aura	-
+Q	cuffia_di_lana	cuffia di lana	buff	-
+Q	cappellone_fiori	cappellone	summon	-
+Q	cappello_piumato	cappello piumato	buff	-
+Q	cerchietto_gatto	cerchietto	summon	-
+Q	cappelliera	cappelliera	trap	-
+Q	cappellino_elica	cappellino con l'elica	buff	-
+Q	berretto_da_notte	berretto da notte	throw	-
+Q	cappello_da_pescatore	cappello da pescatore	throw	-
+Q	occhiali_a_cuore	occhiali a cuore	beam	-
+Q	occhiali_da_aviatore	occhiali da aviatore	move	-
+Q	orologio_da_taschino	orologio da taschino	beam	-
+Q	specchietto	specchietto	shield	-
+Q	boa_di_piume	boa di piume	melee	-
+Q	cipria	cipria	aura	-
+Q	spuma_per_capelli	spuma per capelli	bomb	-
+Q	rocchetto	rocchetto	throw	-
+Q	ferri_da_maglia	ferri da maglia	melee	-
+Q	forbici_zigzag	forbici a zigzag	melee	-
+Q	armadio_stracolmo	armadio stracolmo	strike	-
+Q	manichino	manichino	summon	-
+Q	strisce_pedonali	strisce pedonali	trap	-
+Q	sbarra_parcheggio	sbarra del parcheggio	melee	-
+Q	ganascia	ganascia	trap	-
+Q	cartello_stop	cartello di stop	force	-
+Q	senso_unico	senso unico	force	-
+Q	dissuasore	dissuasore	uproot	-
+Q	raccolta_differenziata	raccolta differenziata	build	-
+Q	parcheggio_multipiano	parcheggio multipiano	build	-
+Q	panni_stesi	panni stesi	trap	-
+Q	uscita_sicurezza	uscita di sicurezza	move	-
+Q	cerchione	cerchione	throw	-
+Q	chiavi_macchina	chiavi della macchina	summon	-
+Q	triangolo_emergenza	triangolo di emergenza	throw	-
+Q	bici_noleggio	bici a noleggio	mount	-
+Q	pompa_bici	pompa della bici	transform	-
+Q	cric	cric	trap	-
+Q	autobus_snodato	autobus snodato	mount	-
+Q	camion_frigo	camion frigorifero	mount	-
+Q	ciclisti	gruppo di ciclisti	summon	-
+Q	allarme_auto	allarme dell auto	build	-
+Q	fattorino_pizza	fattorino della pizza	mount	-
+Q	pala_pizza	pala del pizzaiolo	melee	-
+Q	borsa_del_postino	borsa del postino	shoot	-
+Q	paletta_vigile	paletta del vigile	aura	-
+Q	guida_turistica	guida turistica	buff	-
+Q	uomo_sandwich	uomo sandwich	shield	-
+Q	colombofilo	colombofilo	summon	-
+Q	custode_museo	custode del museo	build	-
+Q	gruista	gruista	strike	-
+Q	controllore	controllore	strike	-

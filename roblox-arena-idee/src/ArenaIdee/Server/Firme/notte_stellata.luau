@@ -70,12 +70,17 @@ return function(G, S)
 				local function drop(i, at, time, dmg, r, opts)
 					G.after(at, function()
 						if not (S.alive(rec) and u.alive) then
-							print('DBG dead', i, S.alive(rec), u.alive)
 							return
 						end
 						local sr = stars[i]
 						local from = sr.p
-						local to = P + land[i] + UP * 0.3
+						-- ogni stellina mira il nemico quando si accende il suo cerchio (poi resta ferma)
+						local e2 = S.enemy(u, 30)
+						local at2 = e2 and S.ground(G.pos(e2)) or P
+						if (at2 - P).Magnitude > 14 then
+							at2 = P
+						end
+						local to = at2 + land[i] * 0.5 + UP * 0.3
 						S.warn(to, r, time, c)
 						S.anim(time, function(a)
 							sr.p = from:Lerp(to, a * a) + side * math.sin(a * 9) * 1.2 * (1 - a)
@@ -88,9 +93,8 @@ return function(G, S)
 							opts.bag = rec
 							opts.fx = item.fx
 							local _, list = S.hit(u, to, r, dmg, opts)
-							print('DBG notte', i, #list, dmg, rec.sceneDmg, e and (G.pos(e) - to).Magnitude)
 							if i == 5 then
-								S.show("label", P + UP * 6, { tx = "SCOLLATA!", c = cG, size = 1.4 })
+								S.show("label", to + UP * 6, { tx = "SCOLLATA!", c = cG, size = 1.4 })
 								for j = 1, #list do
 									S.status(list[j].u, "glue", 1.5, 1, u)
 								end

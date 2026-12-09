@@ -30,6 +30,7 @@ return function(G, S)
 				end
 				local e = S.enemy(u, 50)
 				local P = S.ground(e and G.pos(e) or spot)
+				local Q = P
 				local d = G.flatDir(G.pos(u), P)
 				if d.Magnitude < 0.1 then
 					d = dir
@@ -62,8 +63,8 @@ return function(G, S)
 					end
 					local bh = math.max(0.1, st.big)
 					big.Size = Vector3.new(bh, 3, 3)
-					big.CFrame = CFrame.new(P + UP * (bh / 2 - 0.3)) * CFrame.Angles(0, 0, math.pi / 2)
-					bigRim.CFrame = CFrame.new(P + UP * (bh - 0.3)) * CFrame.Angles(0, 0, math.pi / 2)
+					big.CFrame = CFrame.new(Q + UP * (bh / 2 - 0.3)) * CFrame.Angles(0, 0, math.pi / 2)
+					bigRim.CFrame = CFrame.new(Q + UP * (bh - 0.3)) * CFrame.Angles(0, 0, math.pi / 2)
 					bigRim.Transparency = (st.big > 0.5) and 0 or 1
 					return true
 				end, L)
@@ -94,15 +95,20 @@ return function(G, S)
 							S.fx("pop", { c = BUBBLE, pos = P + UP * 2, r = 1.5 })
 							S.remove(b)
 							if S.alive(rec) and u.alive then
-								print("BCbub", S.hit(u, P, 3, 2 * k, { knock = 3, fx = item.fx, bag = rec }), k, rec.sceneDmg)
+								S.hit(u, P, 3, 2 * k, { knock = 3, fx = item.fx, bag = rec })
 							end
 						end)
 					end, "barriera_corallina")
 				end
 				S.seq({
+					-- la canna grossa mira dove si trova adesso il nemico (fermo da qui in poi)
 					{ 1.35, function()
-						S.warn(P, 4, 0.7, c)
-						S.show("props", P, { mode = "ball", c = BUBBLE, n = 4, size = 0.3 })
+						local e2 = S.enemy(u, 50)
+						if e2 then
+							Q = S.ground(G.pos(e2))
+						end
+						S.warn(Q, 4, 0.7, c)
+						S.show("props", Q, { mode = "ball", c = BUBBLE, n = 4, size = 0.3 })
 					end },
 					{ 2.05, function()
 						if not (S.alive(rec) and u.alive) then
@@ -111,10 +117,10 @@ return function(G, S)
 						S.anim(0.2, function(a)
 							st.big = 8 * S.ease.back(a)
 						end)
-						S.fx("geyser", { c = BUBBLE, pos = P, r = 3 })
-						S.show("label", P + UP * 11, { tx = "TUUUUUM!", c = cols[2], size = 1.4 })
-						S.show("props", P + UP * 8, { mode = "ball", c = BUBBLE, n = 10, size = 0.4 })
-						print("BCbig", S.hit(u, P, 4, 8 * k, { knock = 6, up = 50, fx = item.fx, bag = rec }), rec.sceneDmg)
+						S.fx("geyser", { c = BUBBLE, pos = Q, r = 3 })
+						S.show("label", Q + UP * 11, { tx = "TUUUUUM!", c = cols[2], size = 1.4 })
+						S.show("props", Q + UP * 8, { mode = "ball", c = BUBBLE, n = 10, size = 0.4 })
+						S.hit(u, Q, 4, 8 * k, { knock = 6, up = 50, fx = item.fx, bag = rec })
 					end },
 					{ 2.8, function()
 						S.anim(0.5, function(a)

@@ -90,6 +90,7 @@ return function(G, S)
 					if not u.alive then
 						return
 					end
+					print('DBG inv0', e and (G.pos(e) - P).Magnitude)
 					S.show("label", P + UP * 9, { tx = "RIMBOCCATO!", c = MOON, size = 1.2 })
 					local _, list = S.hit(u, P, 4.2, 6 * k, { knock = 0, fx = item.fx, bag = bag })
 					for i = 1, #list do
@@ -112,6 +113,7 @@ return function(G, S)
 				if not u.alive then
 					return
 				end
+				print('DBG inv', e and (G.pos(e) - P).Magnitude, e and e.alive, bag.sceneDmg)
 				S.show("label", P + UP * 8, { tx = "CRACK!", c = ICE, size = 1.5 })
 				S.show("props", P + UP * 3, { c = ICE, n = 12, mode = "wedge" })
 				S.shake(P, 0.5)
