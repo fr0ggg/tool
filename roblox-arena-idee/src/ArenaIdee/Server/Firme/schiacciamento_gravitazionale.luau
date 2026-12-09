@@ -13,8 +13,8 @@ return function(G, S)
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
-			rec.life = 4.2
-			rec.expires = G.now() + 4.2
+			rec.life = 3.6
+			rec.expires = G.now() + 3.6
 			local u = S.owner(rec)
 			if not (u and u.alive) then
 				return
@@ -35,7 +35,7 @@ return function(G, S)
 					d = dir
 				end
 				local side = Vector3.new(-d.Z, 0, d.X)
-				local L = 3.6
+				local L = 3.1
 				local ball = S.part({ shape = "Ball", size = Vector3.new(3, 3.6, 3), color = cB, life = L })
 				local knot = S.part({ shape = "Ball", size = Vector3.new(0.5, 0.5, 0.5), color = cB, life = L })
 				local seg = {}
@@ -75,27 +75,27 @@ return function(G, S)
 				S.say(ball, "PALLONCINO OMAGGIO!", cB, 0.8)
 				local lk = { Q = P }
 				S.seq({
-					{ 0.45, function()
+					{ 0.05, function()
 						S.show("label", P + UP * 12, { tx = "G x1", c = c, size = 0.7 })
-						S.warn(P, 3.6, 0.95, c)
+						S.warn(P, 3.6, 0.7, c)
 					end },
-					{ 0.8, function()
+					{ 0.3, function()
 						S.show("label", P + UP * 12, { tx = "G x10", c = c, size = 0.9 })
 						ball.Color = LEAD
 						ball.Material = Enum.Material.Metal
 						knot.Color = LEAD
 						S.say(ball, "DI PIOMBO?!", LEAD, 0.6)
 					end },
-					{ 1.2, function()
+					{ 0.55, function()
 						S.show("label", P + UP * 12, { tx = "G x100!", c = c, size = 1.2 })
 						st.float = false
 						local from = st.B
 						local to = P + side * 2.4 + UP * 1.8
-						S.anim(0.18, function(a)
+						S.anim(0.15, function(a)
 							st.B = from:Lerp(to, a * a)
 						end)
 					end },
-					{ 1.4, function()
+					{ 0.75, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -104,9 +104,9 @@ return function(G, S)
 						S.shake(P, 0.6)
 						S.hit(u, P, 3.6, 7 * k, { knock = 0, stun = 0.9, fx = item.fx, bag = rec })
 					end },
-					{ 1.75, function()
+					{ 1.1, function()
 						lk.Q = P
-						if e and e.alive and (S.ground(G.pos(e)) - P).Magnitude < 6 then
+						if e and e.alive and (S.ground(G.pos(e)) - P).Magnitude < 10 then
 							lk.Q = S.ground(G.pos(e))
 						end
 						S.warn(lk.Q, 3.6, 0.65, c)
@@ -120,7 +120,7 @@ return function(G, S)
 							ball.Size = Vector3.new(3 + q * 1.2, 3.6 - q * 1.6, 3 + q * 1.2)
 						end)
 					end },
-					{ 2.4, function()
+					{ 1.75, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -131,7 +131,7 @@ return function(G, S)
 							st.B = from + UP * 18 * S.ease.out(a)
 						end)
 					end },
-					{ 3.1, function()
+					{ 2.5, function()
 						st.gone = true
 						S.fade(ball, 0.4)
 						S.fade(knot, 0.4)

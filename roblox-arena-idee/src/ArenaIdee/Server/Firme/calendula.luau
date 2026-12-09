@@ -37,7 +37,7 @@ return function(G, S)
 		local disk = S.part({ shape = "Cylinder", size = Vector3.new(0.5, 1.6, 1.6), color = DRY, life = L })
 		local pet = {}
 		for i = 1, NP do
-			pet[i] = S.part({ size = Vector3.new(0.25, 0.7, 1.6), color = cO, life = L })
+			pet[i] = S.part({ size = Vector3.new(0.6, 1.6, 0.15), color = cO, life = L })
 		end
 		local sun = S.part({ shape = "Ball", size = Vector3.new(1.4, 1.4, 1.4), color = SUN, neon = true, transp = 1, life = L })
 		-- h = altezza del gambo, sa = angolo del sole (nil = niente sole), close = petali chiusi, dry = secchezza
@@ -62,7 +62,8 @@ return function(G, S)
 			for i = 1, NP do
 				local an = i * math.pi * 2 / NP + t * 0.3 * (1 - st.close)
 				pet[i].Color = col
-				pet[i].CFrame = cf * CFrame.Angles(0, 0, an) * CFrame.new(0, 0.9, 0) * CFrame.Angles(-1.4 * st.close, 0, 0) * CFrame.new(0, 0, 0) * CFrame.Angles(math.pi / 2, 0, 0) * CFrame.new(0, 0, 0)
+				-- ogni petalo e' incernierato al bordo del disco: chiudendosi si piega in avanti
+				pet[i].CFrame = cf * CFrame.Angles(0, 0, an) * CFrame.new(0, 0.75, 0) * CFrame.Angles(-1.4 * st.close, 0, 0) * CFrame.new(0, 0.8, 0)
 			end
 			return true
 		end, L)
