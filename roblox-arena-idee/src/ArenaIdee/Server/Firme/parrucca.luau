@@ -155,7 +155,7 @@ return function(G, S)
 					S.fade(curls[i], 0.5)
 				end
 				for i = 1, 4 do
-					S.fade(legs[i], 0.5)
+					S.remove(legs[i], 0.5)
 				end
 			end },
 		})

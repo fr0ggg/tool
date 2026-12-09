@@ -65,11 +65,6 @@ return function(G, S)
 					return S.alive(rec)
 				end, L)
 				S.say(body, "PRONTI... VIA!", cW, 0.6)
-				local ok0, mk = G.knock, G.motion
-				G.knock = function(t, v, ...) if t == u then print("DBG KNOCK", G.now(), v) end return ok0(t, v, ...) end
-				G.motion = function(t, m, ...) if t == u then print("DBG MOTION", G.now(), m) end return mk(t, m, ...) end
-				local od = G.damage
-				G.damage = function(a, t, ...) if t == u then print("DBG DMG from", a and a.item and a.item.id, a == u, G.now()) end return od(a, t, ...) end
 				local function vanish(on)
 					for i = 1, #parts do
 						parts[i].Transparency = on and 1 or 0

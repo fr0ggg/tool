@@ -51,9 +51,9 @@ return function(G, S)
 		end, L)
 		S.say(u.model, "A-A-A-A-A-AH!", cG, 0.9)
 		S.show("ring", G.pos(u) + UP * 3, { c = cG, r = 3 })
-		S.warn(P, 4, 1.55, c)
+		S.warn(P, 4, 1.6, c)
 		for i = 1, N do
-			G.after(0.15 + (i - 1) * 0.22, function()
+			G.after(0.4 + (i - 1) * 0.22, function()
 				if not u.alive then
 					return
 				end
@@ -67,22 +67,26 @@ return function(G, S)
 			end, "soprano gradino")
 		end
 		S.seq({
-			{ 1.4, function()
+			{ 1.55, function()
 				if not u.alive then
 					return
+				end
+				-- il nastro segue il nemico se si e' spostato, poi l'avviso blocca il punto
+				if e.alive and (G.pos(e) - P).Magnitude < 25 then
+					P = S.ground(G.pos(e))
 				end
 				S.say(u.model, "IIIIIH!", cR, 0.6)
 				S.show("meter", G.pos(u) + UP * 6, { tx = "FIATO", c = cR, dur = 0.6 })
 				S.show("sparkle", P + UP * 6, { c = cG, n = 8 })
-				S.warn(P, 5, 0.85, c)
+				S.warn(P, 5, 0.75, c)
 			end },
-			{ 2.0, function()
+			{ 2.05, function()
 				S.say(u.model, "...FIATO!", cR, 0.6)
 				S.anim(0.3, function(a)
 					st.slide = S.ease.inOut(a)
 				end)
 			end },
-			{ 2.25, function()
+			{ 2.3, function()
 				if not u.alive then
 					return
 				end
@@ -93,7 +97,7 @@ return function(G, S)
 					S.status(list[j].u, "confuse", 1.2)
 				end
 			end },
-			{ 2.6, function()
+			{ 2.65, function()
 				for i = 1, N do
 					S.fade(steps[i], 0.4)
 				end
