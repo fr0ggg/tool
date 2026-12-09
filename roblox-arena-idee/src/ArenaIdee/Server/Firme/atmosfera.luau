@@ -92,8 +92,8 @@ return function(G, S)
 			{ 1.45, function()
 				for i = 4, 1, -1 do
 					local y0 = st.y[i]
-					G.after((4 - i) * 0.06, function()
-						S.anim(0.25, function(a)
+					G.after((4 - i) * 0.04, function()
+						S.anim(0.2, function(a)
 							st.y[i] = y0 + (0.4 + (i - 1) * 0.35 - y0) * a * a
 						end)
 					end, "atmosfera giu")

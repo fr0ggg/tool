@@ -93,25 +93,25 @@ return function(G, S)
 				S.say(arm, "UNA GOCCIA PER PIANTA...", cW, 0.7)
 			end)
 		end)
-		S.warn(P, 2.8, 1.75, c)
+		S.warn(P, 2.8, 1.85, c)
 		-- una goccia: cade dal gocciolatore, poi fa spuntare il fungo n (o fa scoppiare il fungone)
-		local function fall(n, tx, size, done)
+		local function fall(land, tx, size, done)
 			st.dropS = size
 			S.anim(0.22, function(a)
-				st.dropY = NZ - 0.4 - (NZ - 0.4 - SH[math.max(1, n - 1)][1] * ((n > 1) and 1 or 0)) * a * a
+				st.dropY = NZ - 0.4 - (NZ - 0.4 - land) * a * a
 			end, function()
 				st.dropY = nil
 				if not u.alive then
 					return
 				end
-				S.show("label", P + UP * (SH[math.min(n, 3)][1] + 2), { tx = tx, c = cW, size = 0.8 + size * 0.2 })
+				S.show("label", P + UP * (land + 3), { tx = tx, c = cW, size = 0.8 + size * 0.2 })
 				S.fx("drop", { c = cW, pos = P + UP * 0.5 })
 				done()
 			end)
 		end
 		for n = 1, 3 do
-			G.after(0.6 + n * 0.4, function()
-				fall(n, "PLIC...", 1, function()
+			G.after(0.55 + n * 0.35, function()
+				fall((n > 1) and SH[n - 1][1] or 0, "PLIC...", 1, function()
 					local m = shrooms[n]
 					S.anim(0.15, function(a)
 						m.g = S.ease.back(a)
@@ -129,8 +129,8 @@ return function(G, S)
 		G.after(1.5, function()
 			S.warn(P, 3.3, 0.7, c)
 		end, "goccia avviso finale")
-		G.after(1.95, function()
-			fall(3, "PLOC!", 2.2, function()
+		G.after(2.0, function()
+			fall(SH[3][1], "PLOC!", 2.2, function()
 				S.anim(0.15, function(a)
 					st.pop = a
 				end, function()
