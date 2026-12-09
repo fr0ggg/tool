@@ -14,7 +14,6 @@ return function(G, S)
 		if not (u and u.alive and u.root) then
 			return
 		end
-		print("DBG0", G.pos(u))
 		local e = S.enemy(u, 60)
 		if not e then
 			return
@@ -27,10 +26,20 @@ return function(G, S)
 		local P = S.ground(G.pos(e))
 		local d = G.flatDir(G.pos(u), P)
 		local sun = S.part({ shape = "Ball", size = Vector3.new(R * 2, R * 2, R * 2), color = c, neon = true, life = 2 })
-		local from = P + d * 8 + UP * 20
-		S.warn(P, 4.5, 1.0, c)
+		local st = { lock = false }
 		S.say(u.model, "CHE BEL TRAMONTO...", c, 0.9)
+		-- il sole scende alle sue spalle seguendolo; a meta' discesa si ferma la mira (cerchio) e affonda li'
 		S.anim(1.0, function(a)
+			if not st.lock then
+				if e.alive then
+					P = S.ground(G.pos(e))
+				end
+				if a >= 0.42 then
+					st.lock = true
+					S.warn(P, 5, 0.58, c)
+				end
+			end
+			local from = P + d * 8 + UP * 20
 			if sun.Parent then
 				sun.CFrame = CFrame.new(from:Lerp(P + UP * R * 0.6, S.ease.inOut(a)))
 			end
@@ -41,10 +50,9 @@ return function(G, S)
 				if not u.alive then
 					return
 				end
-				print("DBG", P, G.pos(e), G.pos(u))
 				S.show("label", P + UP * 7, { tx = "SFRIIII!", c = c, size = 1.2 })
 				S.show("smoke", P + UP * 1, { c = Color3.fromRGB(240, 240, 240), n = 8 })
-				local n, list = S.hit(u, P, 4.5, 6 * k, { knock = 6, up = 4, burn = 1.5, fx = item.fx, bag = bag })
+				local n, list = S.hit(u, P, 5, 6 * k, { knock = 6, up = 4, burn = 1.5, fx = item.fx, bag = bag })
 				hitList = list
 				-- il sole affonda nel terreno
 				local p0 = P + UP * R * 0.6
@@ -79,16 +87,16 @@ return function(G, S)
 					return
 				end
 				local Q = S.ground(G.pos(e))
-				S.warn(Q, 4, 0.65, BELL)
+				S.warn(Q, 5, 0.6, BELL)
 				local clock = S.prop("clock", "alarm", { BELL, Color3.fromRGB(250, 240, 220) }, 2.2)
 				S.remove(clock, 1.6)
-				S.fly(clock, Q + UP * 14, Q + UP * 3.2, 0.65, 0, function()
+				S.fly(clock, Q + UP * 14, Q + UP * 3.2, 0.6, 0, function()
 					if not u.alive then
 						return
 					end
 					S.show("label", Q + UP * 7, { tx = "DRIIIN!", c = BELL, size = 1.3 })
 					S.shake(Q, 0.7)
-					S.hit(u, Q, 4, 6 * k, { knock = 26, up = 10, fx = item.fx, bag = bag })
+					S.hit(u, Q, 5, 6 * k, { knock = 26, up = 10, fx = item.fx, bag = bag })
 					if clock.Parent then
 						S.spin(clock, 3, 0.5, "z")
 						S.fade(clock, 0.7)
