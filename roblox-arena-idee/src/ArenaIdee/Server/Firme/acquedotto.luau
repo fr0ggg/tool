@@ -128,7 +128,7 @@ return function(G, S)
 						end
 						st.spin = 6
 						S.show("label", P + UP * 5, { tx = "CIAF!", c = cW, size = 1 })
-						S.hit(u, P, 4, 4 * k, { knock = 8, bag = rec })
+						print("DBG ciaf", S.hit(u, P, 4, 4 * k, { knock = 8, bag = rec }), k)
 						S.warn(P, 4, 0.5, c)
 					end },
 					{ 2.35, function()
@@ -137,7 +137,7 @@ return function(G, S)
 						end
 						st.spin = 9
 						S.show("label", P + UP * 6, { tx = "CIAF!", c = cW, size = 1.1 })
-						S.hit(u, P, 4, 4 * k, { knock = 8, bag = rec })
+						print("DBG ciaf", S.hit(u, P, 4, 4 * k, { knock = 8, bag = rec }), k)
 					end },
 					{ 2.45, function()
 						S.say(C1 + UP * 2, "TRABOCCA!", cW, 0.7)
@@ -153,7 +153,7 @@ return function(G, S)
 						S.fade(wave, 0.5)
 						S.fx("geyser", { c = cW, pos = G0, r = 3 })
 						S.show("label", P + UP * 7, { tx = "SPLASH!", c = cW, size = 1.3 })
-						S.line(u, G0, G0 + d * 10, 5, 7 * k, { knock = 28, fx = item.fx, bag = rec })
+						print("DBG wave", S.line(u, G0, G0 + d * 10, 5, 7 * k, { knock = 28, fx = item.fx, bag = rec }), S.alive(rec))
 						st.spin = 2
 					end },
 					{ 3.6, function()

@@ -70,7 +70,7 @@ return function(G, S)
 			S.show("label", SH + UP * 3, { tx = tx, c = i == 1 and c1 or c2, size = 1.1 })
 			swing(i, 115, 0.22)
 			G.after(0.2, function()
-				if u.alive and S.alive(w) ~= false then
+				if u.alive then
 					S.hit(u, P, 3.2, 3 * k, { knock = 8, fx = item.fx, bag = bag })
 				end
 				swing(i, back, 0.25)
@@ -104,7 +104,7 @@ return function(G, S)
 				end
 				S.say(P + UP * 7, "FINE MESSAGGIO!", c1, 0.9)
 				S.show("confetti", P + UP * 3, { c = c1, c2 = c2, n = 10 })
-				S.hit(u, Q, 6, 8 * k, { knock = 26, up = 16, fx = item.fx, bag = bag })
+				S.hit(u, P, 3.6, 8 * k, { knock = 26, up = 16, fx = item.fx, bag = bag })
 			end },
 			{ 3.2, function()
 				S.fade(pole, 0.35)
