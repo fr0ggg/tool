@@ -42,7 +42,8 @@ return function(G, S)
 				juice.Size = Vector3.new(h, 1.2, 1.2)
 				juice.CFrame = CFrame.new(B - UP * (1.8 - h / 2)) * rot
 				tip.CFrame = CFrame.new(B - UP * 2.6) * rot
-				bulb.Size = Vector3.new(2.2 + st.sq * 0.9, 2.2 - st.sq * 1, 2.2 + st.sq * 0.9)
+				local bs = 2.2 - st.sq * 0.7
+				bulb.Size = Vector3.new(bs, bs, bs)
 				bulb.CFrame = CFrame.new(B + UP * (2.6 - st.sq * 0.4))
 				return t < L - 0.05
 			end, L)
@@ -58,7 +59,7 @@ return function(G, S)
 					st.lvl = st.lvl + (lvl - st.lvl) * a
 				end)
 				local from = T - UP * 3
-				local d = S.part({ shape = "Ball", size = Vector3.new(size, size * 1.2, size), color = GOLD, transp = 0.1, cf = CFrame.new(from), life = fall + 0.4 })
+				local d = S.part({ shape = "Ball", size = Vector3.new(size, size, size), color = GOLD, transp = 0.1, cf = CFrame.new(from), life = fall + 0.4 })
 				S.anim(fall, function(a)
 					d.CFrame = CFrame.new(from:Lerp(P + UP * 2, a * a))
 				end, function()
