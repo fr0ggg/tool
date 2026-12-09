@@ -18,7 +18,7 @@ return function(G, S)
 		local k = S.mul(item)
 		local c = G.fxColor(item.fx, WIND)
 		local h = math.clamp(me.height or 4, 2.5, 9)
-		S.hold(me, 4.6)
+		S.hold(me, 4)
 		local tp = S.ground(G.pos(t))
 		local dir = G.flatDir(me.pos, tp)
 		local doorAt = tp - dir * 3
@@ -34,25 +34,25 @@ return function(G, S)
 		end)
 		local a0 = me.pos
 		local stand = S.ground(doorAt - dir * (h * 0.6 + 1.5))
-		S.anim(0.6, function(a)
+		S.anim(0.45, function(a)
 			if me.alive then
 				me.pos = a0:Lerp(stand, a)
 				me.facing = dir
 			end
 		end)
 		S.seq({
-			{ 0.7, function()
+			{ 0.5, function()
 				S.pose(model, "LegFR", CFrame.Angles(math.rad(-70), 0, 0), 0.12)
 				S.say(model, "TOC TOC!", Color3.new(1, 1, 1), 0.7)
 			end },
-			{ 0.9, function()
+			{ 0.65, function()
 				S.pose(model, "LegFR", CFrame.Angles(math.rad(-40), 0, 0), 0.1)
 			end },
-			{ 1.05, function()
+			{ 0.8, function()
 				S.pose(model, "LegFR", CFrame.Angles(math.rad(-70), 0, 0), 0.1)
 				S.say(model, "POSSO ENTRARE?", Color3.new(1, 1, 1), 0.9)
 			end },
-			{ 1.9, function()
+			{ 1.4, function()
 				S.pose(model, "LegFR", CFrame.new(), 0.15)
 				if not (me.alive and S.alive(rec)) then
 					return
@@ -63,7 +63,7 @@ return function(G, S)
 					S.warn(S.ground(stand + dir * (2 + i * 5)), 2.5 + i * 1.2, 0.8, c)
 				end
 			end },
-			{ 2.7, function()
+			{ 2.2, function()
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
@@ -88,7 +88,7 @@ return function(G, S)
 					end, 2)
 				end
 			end },
-			{ 3.2, function()
+			{ 2.7, function()
 				if not (me.alive and S.alive(rec) and model.Parent) then
 					return
 				end
@@ -123,8 +123,8 @@ return function(G, S)
 			u.special = {
 				every = 9,
 				range = 24,
-				pause = 4.4,
-				next = G.now() + 1,
+				pause = 3.8,
+				next = G.now() + 0.5,
 				fn = function(me, t)
 					return knock(me, t, rec)
 				end,

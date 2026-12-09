@@ -51,11 +51,11 @@ return function(G, S)
 						if cr.state == 0 then
 							local goal = (cr.t and cr.t.alive) and G.pos(cr.t) or (cr.pos + dir * 6)
 							local f = Vector3.new(goal.X - cr.pos.X, 0, goal.Z - cr.pos.Z)
-							if f.Magnitude < 1.5 or tt > 3 then
+							if f.Magnitude < 1 or tt > 3 then
 								-- arrivato: si mette di traverso (avviso bloccato qui)
 								cr.state = 1
 								cr.at = tt
-								S.warn(cr.pos, 2.2, 0.55, c)
+								S.warn(cr.pos, 3.5, 0.55, c)
 								S.say(cr.pos + UP * 2, "PRONTI!", dough, 0.5)
 							else
 								cr.pos = S.ground(cr.pos + f.Unit * math.min(f.Magnitude, 15 * dt))
@@ -64,8 +64,7 @@ return function(G, S)
 							cr.p.CFrame = CFrame.new(cr.pos + UP * (0.45 + hop))
 						elseif tt - cr.at >= 0.55 then
 							cr.state = 2
-							local _l = S.targets(u.team, cr.pos, 6); G.report("BISC " .. tostring(#_l), tostring(tt) .. " " .. tt, #_l, _l[1] and (G.pos(_l[1].u) - cr.pos).Magnitude, tostring(cr.t and (G.pos(cr.t) - cr.pos).Magnitude) .. " " .. tostring(_l[1] and (G.pos(_l[1].u) - cr.pos).Magnitude))
-							local n = S.hit(u, cr.pos, 2.2, 3 * k, { knock = 12, stun = 0.6, fx = item.fx, bag = bag })
+							local n = S.hit(u, cr.pos, 3.5, 3 * k, { knock = 12, stun = 0.6, fx = item.fx, bag = bag })
 							if n > 0 then
 								S.show("label", cr.pos + UP * 3, { tx = "INCIAMPO!", c = dough })
 							end

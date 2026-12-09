@@ -12,6 +12,7 @@ return function(G, S)
 		local item = rec.item
 		local model = me.model
 		local u = S.owner(rec)
+		print("DBGZ", model ~= nil, S.alive(rec), u and u.alive, t and t.alive)
 		if not (model and model.Parent and S.alive(rec) and u and u.alive and t and t.alive) then
 			return false
 		end
@@ -51,6 +52,7 @@ return function(G, S)
 				end
 				S.show("glyphs", p + UP * 4, { tx = "*", c = candy, n = 8, mode = "rain", dur = 0.5 })
 				S.show("label", p + UP * 3, { tx = "SLURP!", c = candy })
+				print("DBGZH", tostring(p), tostring(G.pos(t)))
 				local _, list = S.hit(me, p, 3, 4 * k, { knock = 0, fx = item.fx, bag = rec })
 				for j = 1, #(list or {}) do
 					local v = list[j].u

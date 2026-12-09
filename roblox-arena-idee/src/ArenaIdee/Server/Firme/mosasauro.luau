@@ -18,7 +18,7 @@ return function(G, S)
 		local c = G.fxColor(item.fx, GLASS)
 		local h = math.clamp(me.height or 6, 3, 14)
 		local R = 12
-		S.hold(me, 4.4)
+		S.hold(me, 3.8)
 		S.say(model, "SPLASH!", c, 0.6)
 		S.fx("geyser", { pos = me.pos, r = 4, c = DEEP })
 		S.anim(0.5, function(a)
@@ -55,13 +55,13 @@ return function(G, S)
 		-- chi si muove meno sul vetro?
 		local start = {}
 		S.seq({
-			{ 1.2, function()
+			{ 0.8, function()
 				local list = S.targets(me.team, center, R + 3)
 				for i = 1, #list do
 					start[list[i].u] = G.pos(list[i].u)
 				end
 			end },
-			{ 2.0, function()
+			{ 1.4, function()
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
@@ -85,7 +85,7 @@ return function(G, S)
 						cf = S.face(spot + d * 2 + UP * 0.45, d) })
 				end
 			end },
-			{ 2.7, function()
+			{ 2.1, function()
 				if not (me.alive and S.alive(rec) and spot) then
 					return
 				end
@@ -103,7 +103,7 @@ return function(G, S)
 				S.fade(water, 0.6)
 				S.remove(shadow)
 			end },
-			{ 3.3, function()
+			{ 2.7, function()
 				S.pose(model, "Tail", CFrame.new(), 0.3)
 				me.hover = 0
 			end },
@@ -116,8 +116,8 @@ return function(G, S)
 			u.special = {
 				every = 10,
 				range = 28,
-				pause = 4.2,
-				next = G.now() + 1.2,
+				pause = 3.6,
+				next = G.now() + 0.5,
 				fn = function(me, t)
 					return dive(me, t, rec)
 				end,

@@ -1,7 +1,7 @@
 -- INSEGNANTE (stella D): davanti a te spunta la cattedra con il registro. Il righello si alza (cerchio
 -- grande d'avviso) e sbatte sul legno: "SILENZIO!" e tutti i nemici vicini rallentano. Poi parte
--- l'interrogazione: sopra il nemico compare una domanda ("6x7=?") con la barra del TEMPO e un cerchio
--- sotto i piedi. Chi resta nel cerchio "risponde sbagliato" e si becca un gessetto in fronte
+-- l'interrogazione: sopra il nemico compare una domanda ("6x7=?") con la barra del TEMPO; allo scadere
+-- un cerchio si blocca sotto i suoi piedi. Chi resta nel cerchio "risponde sbagliato" e si becca un gessetto in fronte
 -- ("SBAGLIATO!"); chi scappa in tempo se la cava ("BRAVO..."). Due domande, poi la cattedra sparisce.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
@@ -55,17 +55,24 @@ return function(G, S)
 					return
 				end
 				local e = S.enemy(u, 40)
-				print("DBGASK", n, e ~= nil)
 				if not e then
 					return
 				end
-				local land = S.ground(G.pos(e))
 				S.show("bubble", e, { tx = QUIZ[math.random(1, #QUIZ)], c = CHALK, dur = 1.4 })
-				S.show("meter", land + UP * 6, { tx = "TEMPO", c = red, c2 = CHALK, dur = 1.1 })
-				S.warn(land, 3.5, 1.3, CHALK)
+				S.show("meter", e, { tx = "TEMPO", c = red, c2 = CHALK, dur = 0.8 })
 				book.CFrame = book.CFrame * CFrame.Angles(0, 0.4, 0)
-				G.after(1.05, function()
-					if not (S.alive(rec) and u.alive and top.Parent) then
+				-- tempo scaduto: la risposta si blocca dove sta il nemico (cerchio fermo), poi il gessetto
+				local land
+				G.after(0.8, function()
+					if not (S.alive(rec) and u.alive and top.Parent and e.alive) then
+						return
+					end
+					land = S.ground(G.pos(e))
+					S.warn(land, 4, 0.6, CHALK)
+					S.say(top, "TEMPO SCADUTO!", red, 0.7)
+				end, "firma")
+				G.after(1.15, function()
+					if not (land and S.alive(rec) and u.alive and top.Parent) then
 						return
 					end
 					local chalk = S.part({ shape = "Cylinder", size = Vector3.new(0.8, 0.25, 0.25), color = CHALK, life = 1 })
@@ -75,9 +82,7 @@ return function(G, S)
 							return
 						end
 						S.show("props", land + UP * 3, { mode = "cube", c = CHALK, n = 5, r = 2, size = 0.2 })
-						local ee = S.enemy(u, 60)
-						print("DBGINS", tostring(land), ee and tostring(G.pos(ee)), tostring(G.pos(u)))
-						local hit = S.hit(u, land, 3.5, 8 * k, { knock = 12, stun = 0.6, fx = item.fx, bag = rec })
+						local hit = S.hit(u, land, 4, 8 * k, { knock = 12, stun = 0.6, fx = item.fx, bag = rec })
 						if hit > 0 then
 							S.show("label", land + UP * 4, { tx = "SBAGLIATO!", c = red })
 						else
