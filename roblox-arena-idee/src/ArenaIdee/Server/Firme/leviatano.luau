@@ -16,7 +16,7 @@ return function(G, S)
 		local k = S.mul(item)
 		local c = G.fxColor(item.fx, item.colors[2] or FOAM)
 		local h = S.height(model)
-		S.hold(me, 3) print("LEVDBG special", G.now(), S.mul(item))
+		S.hold(me, 3)
 		local a = me.pos
 		local dir = G.flatDir(a, G.pos(t))
 		local b = S.ground(G.pos(t) + dir * 8)
@@ -90,7 +90,7 @@ return function(G, S)
 				end
 				S.show("props", at + UP * 2, { c = c, n = 10, mode = "ball" })
 				S.shake(at, 0.8)
-				print("LEVDBG wall", rec.sceneDmg) S.hit(me, at, 8, 9 * k, { knock = 85, up = 30, fx = item.fx, bag = rec })
+				S.hit(me, at, 8, 9 * k, { knock = 85, up = 30, fx = item.fx, bag = rec })
 			end },
 		})
 		return true
