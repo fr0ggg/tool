@@ -434,3 +434,17 @@ L'ordine è per popolarità prevista: prima le ~50 parole più probabili, poi i 
 | Armi | 9 |
 | Edifici e luoghi | 9 |
 | Cose buffe, bagno e scienza | 7 |
+
+## Lista 4 (701-900)
+
+Altre 200 parole, in `tools/stelle/stelle4.tsv` (stesse colonne), tutte di **fascia F**: stesse regole
+della fascia E (mossa firma corta, avviso di almeno mezzo secondo, finale a sorpresa, niente scena).
+Qui la colonna `idea` parte vuota (`-`): l'idea la inventa chi scrive la mossa, dopo aver cercato fra le
+710 firme già fatte per non ripetersi, e la descrive nel commento in cima al file.
+
+- **Stesse regole di scelta**: solo id dell'archivio, senza firma, senza doppioni; ogni `nome` porta
+  proprio a quell'id (`node tools/stelle/check-stelle.js`: 900/900).
+- **Varietà**: animali, fantasy, edifici, veicoli, natura, cibo, casa, oggetti, musica, mestieri, poteri,
+  parole di gioco e di internet, scienza; blocchi da 10 mescolati fra le categorie.
+- **Fuori**: le stesse esclusioni della lista 3 (lanciagranate, motosega, valchiria, paladino), più
+  negromante e ghoul.
