@@ -390,3 +390,47 @@ corta, con parti animate, fumetti e un finale a sorpresa, ma **senza scena** (ni
 | Sport, musica, tecnologia e scienza | 12 |
 | Casa | 11 |
 | Edifici e luoghi | 8 |
+
+## Lista 3 (501-700)
+
+Le 200 parole che ci aspettiamo dopo le prime 500. Stanno in `tools/stelle/stelle3.tsv` (stesse
+colonne di `stelle2.tsv`) e sono tutte di **fascia E**: mossa firma corta come la fascia D, con un
+avviso ben visibile (cerchio, ombra, fumetto, conto alla rovescia) e un finale a sorpresa, **senza scena**.
+L'ordine è per popolarità prevista: prima le ~50 parole più probabili, poi i gruppi alternati.
+
+- **Stesse regole**: solo id che esistono nell'archivio, con lo stesso `k`; nessun id che ha già una
+  firma in `Server/Firme` (né in `stelle.tsv`/`stelle2.tsv`), nessun doppione; ogni `nome` è stato
+  provato con `node tools/sim/parse.js` e porta proprio a quell'id, senza modificatori
+  ("pistola laser" → `pistola_a_raggi`, "lampada magica" → `lampada_genio`, "pasta" → `pastasciutta`,
+  "errore 404" → `pagina_404`, "macchinina radiocomandata" → `auto_radiocomandata`).
+- **Idee diverse da quelle che ci sono già**: ogni idea è stata confrontata (parole in comune) con le
+  510 mosse esistenti e riscritta quando somigliava troppo (es. `mimic` non è un forziere coi denti come
+  `forziere`, `pianta_di_fagioli` non sale alle nuvole come `fagioli_magici`, `tappeto` non si
+  arrotola come `tappeto_volante`).
+- **Fuori**: armi poco adatte (molotov, C4, tirapugni, lanciagranate, motosega), figure religiose o
+  quasi (acqua santa, esorcismo, giudizio divino, ira di Zeus, tridente di Poseidone, valchiria,
+  paladino, diavoletto), folklore da trattare con cura (wendigo, chupacabra), cose che rifanno un gioco
+  o un film (blocchi e funghi "alla Mario", scatola da spia), le parole che portano a un id con la
+  firma (ragnatela → `ragno`, bolle di sapone → `sparabolle`, magnete → `calamita`) e i doppioni di idee
+  già fatte (pipistrello vampiro, slitta di Babbo Natale, pozione di forza, palloncino a elio).
+- **Internet**: 20 parole da internet e dai giochi online con una voce generica: ciao, no, ez, op, pro,
+  skin, emote, respawn, speedrun, level up, ban, bot, like, meme, emoji, ko, errore 404, miniboss,
+  wow e dab.
+- **Varietà**: 25 file dell'archivio e tutti i 17 comportamenti.
+
+| Gruppo | Quante |
+| --- | --- |
+| Animali, dinosauri, mare e insetti | 32 |
+| Internet, giochi online e parole | 20 |
+| Fantasy, horror, feste e fiabe | 18 |
+| Oggetti, giocattoli e scuola | 18 |
+| Cibo | 16 |
+| Poteri e mosse | 14 |
+| Persone e mestieri | 12 |
+| Natura e spazio | 12 |
+| Casa | 11 |
+| Veicoli | 11 |
+| Sport, musica e tecnologia | 11 |
+| Armi | 9 |
+| Edifici e luoghi | 9 |
+| Cose buffe, bagno e scienza | 7 |
