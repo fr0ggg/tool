@@ -45,7 +45,7 @@ return function(G, S)
 				end
 			end
 		end)
-		local P, from, to
+		local P, from, to, Q
 		S.seq({
 			{ 0.5, function()
 				if not (t.alive and S.alive(rec)) then
@@ -74,7 +74,9 @@ return function(G, S)
 				if not P then
 					return
 				end
-				S.warn(P, 4, 0.7, c)
+				-- il punto delle chele si riprende qui sul nemico (avviso fermo 0,7 s)
+				Q = (t.alive and S.ground(G.pos(t))) or P
+				S.warn(Q, 5, 0.7, c)
 				for i = 1, #list do
 					local b = list[i]
 					G.after((i - 1) * 0.07, function()
@@ -103,7 +105,7 @@ return function(G, S)
 			end },
 			-- 3) si girano e chiudono le chele sul punto d'arrivo
 			{ 1.95, function()
-				if not (P and S.alive(rec)) then
+				if not (Q and S.alive(rec)) then
 					return
 				end
 				for i = 1, #list do
@@ -111,9 +113,9 @@ return function(G, S)
 						list[i].facing = -list[i].facing
 					end
 				end
-				S.show("label", P + UP * 4, { tx = "CLIC CLIC!", c = c, size = 1.1 })
-				S.fx("pop", { c = c, pos = P, r = 4 })
-				S.hit(me0.alive and me0 or list[1], P, 4, 5 * k, { knock = 18, stun = 0.4, fx = item.fx, bag = rec })
+				S.show("label", Q + UP * 4, { tx = "CLIC CLIC!", c = c, size = 1.1 })
+				S.fx("pop", { c = c, pos = Q, r = 5 })
+				S.hit(me0.alive and me0 or list[1], Q, 5, 6 * k, { knock = 18, stun = 0.4, fx = item.fx, bag = rec })
 			end },
 		})
 		return true
