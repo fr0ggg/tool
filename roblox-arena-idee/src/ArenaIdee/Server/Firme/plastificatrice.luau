@@ -71,11 +71,15 @@ return function(G, S)
 							prev = p
 							for i = 1, #hits do
 								local tp = S.ground(G.pos(hits[i]))
-								shells[#shells + 1] = S.part({ size = Vector3.new(3.4, 5.6, 3.4), color = GLOSS, mat = "Glass", transp = 0.55, life = 1.7, cf = CFrame.new(tp + UP * 2.8) })
+								local shell = S.part({ size = Vector3.new(3.4, 5.6, 3.4), color = GLOSS, mat = "Glass", transp = 0.55, life = 1.7, cf = CFrame.new(tp + UP * 2.8) })
+								shells[#shells + 1] = shell
 								S.show("label", tp + UP * 7, { tx = "PLASTIFICATO!", c = GLOSS, size = 1 })
 								S.show("sparkle", tp + UP * 3, { c = GLOSS, n = 8 })
 								S.warn(tp, 3, 1, GLOSS)
 								G.after(1, function()
+									if shell.Parent then
+										S.fade(shell, 0.15)
+									end
 									if not (S.alive(rec) and u.alive) then
 										return
 									end

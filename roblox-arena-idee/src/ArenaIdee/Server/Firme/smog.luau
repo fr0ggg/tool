@@ -77,11 +77,12 @@ return function(G, S)
 		huff(3, 1.4)
 		S.seq({
 			{ 0.4, function()
+				st.W = P
 				S.warn(P, 3.5, 0.6, c)
 			end },
 			{ 1, function()
 				if u.alive then
-					S.hit(u, P, 3.5, 2 * k, { knock = 0, slow = 1.2, fx = item.fx, bag = bag })
+					S.hit(u, st.W or P, 3.5, 2 * k, { knock = 0, slow = 1.2, fx = item.fx, bag = bag })
 				end
 			end },
 			{ 1.4, function()
