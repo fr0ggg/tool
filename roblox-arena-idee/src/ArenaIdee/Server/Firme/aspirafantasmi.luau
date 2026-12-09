@@ -94,13 +94,13 @@ return function(G, S)
 				eyes[2].Transparency = 0
 				S.anim(0.35, function(a)
 					local s = 0.3 + 0.7 * S.ease.back(a)
-					local cf = S.face(Q + UP * 0.12, d)
+					local cf = S.face(Q + UP * 0.12 - d * 2, d)
 					shade.Size = Vector3.new(5, 0.2, 6) * s
 					shade.CFrame = cf
 					eyes[1].CFrame = cf * CFrame.new(-0.9 * s, 0.1, -1.2 * s)
 					eyes[2].CFrame = cf * CFrame.new(0.9 * s, 0.1, -1.2 * s)
 				end)
-				S.warn(Q, 4, 0.75, c)
+				S.warn(Q, 4.5, 0.75, c)
 			end },
 			{ 1.8, function()
 				local Q = st.Q
@@ -110,20 +110,26 @@ return function(G, S)
 				S.fade(beam, 0.2)
 				local d = st.d
 				-- l'ombra si alza in piedi e balza in avanti
+				local seen = {}
+				local prev = Q - d * 3 + UP * 2
 				S.anim(0.25, function(a)
-					local cf = S.face(Q + UP * 3 * a + d * a, d) * CFrame.Angles(math.pi / 2 * a, 0, 0)
+					local cf = S.face(Q + UP * 3 * a + d * (5 * a - 2), d) * CFrame.Angles(math.pi / 2 * a, 0, 0)
 					shade.CFrame = cf
 					eyes[1].CFrame = cf * CFrame.new(-0.9, 0.3, -1.2)
 					eyes[2].CFrame = cf * CFrame.new(0.9, 0.3, -1.2)
+					local p = Q + d * (7 * a - 3) + UP * 2
+					if u.alive then
+						local hit = S.sweep(u, prev, p, 3, 8 * k, { knock = 26, up = 8, fx = item.fx, bag = w }, seen)
+						for j = 1, #hit do
+							S.status(hit[j], "confuse", 1, 1, u)
+						end
+					end
+					prev = p
 				end, function()
 					if not u.alive then
 						return
 					end
 					S.show("label", Q + UP * 7, { tx = "BU!", c = GHOST, size = 1.5 })
-					local _, list = S.hit(u, Q, 4, 8 * k, { knock = 26, up = 8, fx = item.fx, bag = w })
-					for j = 1, #(list or {}) do
-						S.status(list[j].u, "confuse", 1, 1, u)
-					end
 					st.tank = 1.3
 					tank.Material = Enum.Material.Glass
 					S.fade(shade, 0.4)
