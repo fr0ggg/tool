@@ -72,8 +72,9 @@ return function(G, S)
 				if mine == 1 then
 					Hm = CFrame.new(Hm0.Position:Lerp(P + UP * (6.5 - 3.5 * g * g), math.min(1, g * 2))) * (Hm0 - Hm0.Position) * CFrame.Angles(math.pi * math.min(1, g * 2), 0, 0)
 				elseif mine == 2 then
-					local pos = Hm0.Position:Lerp(P + UP * (6 - 3 * g * g), math.min(1, g * 2))
-					Hm = CFrame.lookAt(pos, pos - UP, d) * CFrame.Angles(-math.pi / 2, 0, 0)
+					-- mano piatta a palmo in giu', dita verso il nemico
+					local pos = Hm0.Position:Lerp(P - d * 1.5 + UP * (6 - 3 * g * g), math.min(1, g * 2))
+					Hm = CFrame.fromMatrix(pos, side, d)
 				else
 					Hm = Hm0 * CFrame.new(0, 0, -1.5 * g) * CFrame.Angles(0, 0, 1.4 * g)
 				end
