@@ -2,7 +2,7 @@
 -- PERLONE con gli occhietti prendono i capi di una collana lunghissima ai lati del nemico e giocano a
 -- SALTARE LA CORDA con lui in mezzo: "UNO!"... "DUE!", la corda di perle gira e gli passa sotto i piedi
 -- (ogni volta il cerchio avvisa). Poi "DOPPIO GIRO!": la corda gira velocissima, lo sgambetta e lo fa
--- volare, e i due perlonI saltellano contenti.
+-- volare, e i due perloni saltellano contenti.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local PEARL = Color3.fromRGB(245, 240, 230)

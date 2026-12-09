@@ -96,7 +96,7 @@ return function(G, S)
 							return
 						end
 						S.show("label", lk.Q + UP * 6, { tx = "MIELE!", c = HONEY, size = 1.2 })
-						local n, list = S.hit(u, lk.Q, 3.4, 6 * k, { knock = 0, slow = 2, fx = item.fx, bag = rec }) print("MIELE", n, rec.sceneDmg, (G.pos(e) - lk.Q).Magnitude)
+						local n, list = S.hit(u, lk.Q, 3.4, 6 * k, { knock = 0, slow = 2, fx = item.fx, bag = rec })
 						for i = 1, n do
 							S.status(list[i].u, "glue", 1.2)
 						end
@@ -117,7 +117,7 @@ return function(G, S)
 						S.remove(core)
 						S.show("props", lk.Z + UP * 4, { mode = "ball", c = c2, n = 12, size = 0.3 })
 						S.show("label", lk.Z + UP * 7, { tx = "CRUNCH!", c = c2, size = 1.3 })
-						print("CRUNCH", G.now(), e.alive, (G.pos(e) - lk.Z).Magnitude, rec.sceneDmg, S.hit(u, lk.Z, 3.4, 7 * k, { knock = 20, up = 8, fx = item.fx, bag = rec }), rec.sceneDmg)
+						S.hit(u, lk.Z, 3.4, 7 * k, { knock = 20, up = 8, fx = item.fx, bag = rec })
 					end },
 					{ 3.0, function()
 						for i = 1, N do
