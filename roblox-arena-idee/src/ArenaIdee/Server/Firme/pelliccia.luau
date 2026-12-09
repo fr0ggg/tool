@@ -2,7 +2,8 @@
 -- sesto come sempre. In piu' te la avvolgi sulle spalle, "CHE CALDUCCIO!", e il pelo e' cosi' folto che i
 -- colpi in volo che ti arrivano addosso SI PERDONO NEL PELO ("PERSO NEL PELO!"). Poi fai una grande
 -- SCROLLATA, come un cane bagnato: dalla coperta partono batuffoli di pelo verso il nemico (il cerchio e'
--- l'avviso), "PUF! PUF! PUF!", uno in piu' per ogni colpo che il pelo aveva inghiottito.
+-- l'avviso), "PUF! PUF! PUF!", uno in piu' per ogni colpo che il pelo aveva inghiottito, e l'ultimo
+-- sbuffo "SOFFICE!" lo spinge via.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local CREAM = Color3.fromRGB(245, 225, 190)

@@ -103,11 +103,22 @@ return function(G, S)
 				S.fx("spawn", { c = skin, pos = P + UP * 10, r = 3 })
 				S.say(P + UP * 14, "SCARPE NUOVE!", c, 0.8)
 				local tiny, fin
+				-- prima di ogni pestone il piede si sposta sopra il nemico, poi resta fermo col cerchio
+				local function aim()
+					if e and e.alive and (G.pos(e) - G.pos(u)).Magnitude < 60 then
+						local P0, P1 = st.P, S.ground(G.pos(e))
+						P = P1
+						S.anim(0.15, function(a)
+							st.P = P0:Lerp(P1, a)
+						end)
+					end
+				end
 				S.seq({
 					{ 0.2, function()
 						tiny = bring("shoe", "shoe", { Color3.fromRGB(230, 70, 90) }, 0.9)
 					end },
 					{ 0.6, function()
+						aim()
 						S.warn(P, 3.5, 0.6, c)
 						S.say(P + UP * 13, "MMH...", skin, 0.5)
 					end },
@@ -128,6 +139,7 @@ return function(G, S)
 						fin = bring("shoe", "flipper", { Color3.fromRGB(255, 220, 40) }, 3)
 					end },
 					{ 1.85, function()
+						aim()
 						S.warn(P, 4, 0.6, c)
 					end },
 					{ 2.25, function()
@@ -149,6 +161,7 @@ return function(G, S)
 					{ 3.1, function()
 						S.say(P + UP * 14, "PERFETTA!", c, 0.7)
 						S.show("sparkle", P + UP * 10, { c = c, n = 10, r = 3 })
+						aim()
 						S.warn(P, 5, 0.65, c)
 						st.wig = 2.5
 					end },

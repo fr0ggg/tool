@@ -28,7 +28,7 @@ return function(G, S)
 		-- la cerniera e' sul bordo lontano: alzandosi, la faccina guarda verso chi la disegna
 		local H = P + d * R + UP * 0.15
 		local base = CFrame.lookAt(H, H - d)
-		local L = 3.6
+		local L = 3.1
 		local disc = S.part({ shape = "Cylinder", size = Vector3.new(0.3, R * 2, R * 2), color = cD, transp = 1, mat = "Sand", life = L })
 		local finger = S.part({ shape = "Cylinder", size = Vector3.new(2, 0.6, 0.6), color = WHITE, mat = "Fabric", life = L })
 		local palm = S.part({ size = Vector3.new(2.2, 1.3, 2.6), color = WHITE, mat = "Fabric", life = L })
@@ -66,7 +66,7 @@ return function(G, S)
 		local n = 0
 		S.seq({
 			{ 0.25, function()
-				S.anim(0.85, function(a)
+				S.anim(0.65, function(a)
 					local an = a * math.pi * 2
 					st.tip = at(R * 0.85 * math.cos(an), R * 0.85 * math.sin(an)).Position
 					if a * 12 >= n + 1 and n < 12 then
@@ -75,17 +75,17 @@ return function(G, S)
 					end
 				end)
 			end },
-			{ 1.15, function()
+			{ 0.95, function()
 				st.tip = at(-1.6, 1.8).Position
 				dot(-1.6, 1.8)
 			end },
-			{ 1.3, function()
+			{ 1.05, function()
 				st.tip = at(1.6, 1.8).Position
 				dot(1.6, 1.8)
 			end },
-			{ 1.45, function()
+			{ 1.15, function()
 				local m = 0
-				S.anim(0.35, function(a)
+				S.anim(0.3, function(a)
 					local x = -2.4 + 4.8 * a
 					local z = -2.6 + 1.3 * (x / 2.4) * (x / 2.4)
 					st.tip = at(x, z).Position
@@ -95,7 +95,7 @@ return function(G, S)
 					end
 				end)
 			end },
-			{ 1.85, function()
+			{ 1.5, function()
 				S.show("label", P + UP * 5, { tx = "FATTO!", c = WHITE, size = 1 })
 				st.glove = false
 				S.fade(finger, 0.3)
@@ -107,13 +107,13 @@ return function(G, S)
 				end)
 				S.warn(P, R, 0.9, c)
 			end },
-			{ 2.25, function()
+			{ 1.9, function()
 				S.say(H + UP * (R * 2 + 1.5), "CIAO!", cD, 0.6)
-				S.anim(0.4, function(a)
+				S.anim(0.3, function(a)
 					st.th = math.pi / 2 + 0.15 * math.sin(a * math.pi * 3)
 				end)
 			end },
-			{ 2.65, function()
+			{ 2.2, function()
 				S.anim(0.18, function(a)
 					st.th = math.pi / 2 * (1 - a * a)
 				end, function()
@@ -126,7 +126,7 @@ return function(G, S)
 					S.hit(u, P, R, 9 * k, { knock = 8, slow = 2.5, fx = item.fx, bag = bag })
 				end)
 			end },
-			{ 3.1, function()
+			{ 2.6, function()
 				S.fade(disc, 0.4)
 				for i = 1, #marks do
 					S.fade(marks[i][1], 0.4)
@@ -141,7 +141,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			G.after(0.2, function()
+			G.after(0.05, function()
 				doodle(ps, item)
 			end, "polvere lunare")
 		end,

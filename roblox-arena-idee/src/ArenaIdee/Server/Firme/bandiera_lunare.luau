@@ -15,8 +15,8 @@ return function(G, S)
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
-			rec.life = 4.4
-			rec.expires = G.now() + 4.4
+			rec.life = 3.6
+			rec.expires = G.now() + 3.6
 			local u = S.owner(rec)
 			if not (u and u.alive) then
 				return
@@ -39,7 +39,7 @@ return function(G, S)
 				end
 				local side = d:Cross(UP)
 				local Q = P + side * 4
-				local L = 3.8
+				local L = 3.1
 				local pole = S.part({ shape = "Cylinder", size = Vector3.new(TOP + 0.5, 0.35, 0.35), color = GREY, mat = "Metal", life = L })
 				local bar = S.part({ shape = "Cylinder", size = Vector3.new(W, 0.25, 0.25), color = GREY, mat = "Metal", life = L })
 				local strips = {}
@@ -81,34 +81,34 @@ return function(G, S)
 					S.fx("thud", { pos = Q, r = 3 })
 				end)
 				S.seq({
-					{ 0.45, function()
-						S.say(sign, "VENTO: ZERO", Color3.fromRGB(120, 230, 255), 0.7)
+					{ 0.35, function()
+						S.say(sign, "VENTO: ZERO", Color3.fromRGB(120, 230, 255), 0.4)
 					end },
-					{ 0.85, function()
-						S.say(sign, "...ZERO?", Color3.fromRGB(120, 230, 255), 0.6)
-						S.anim(0.8, function(a)
+					{ 0.6, function()
+						S.say(sign, "...ZERO?", Color3.fromRGB(120, 230, 255), 0.5)
+						S.anim(0.6, function(a)
 							st.amp = 0.6 * a
 							st.len = 4 + 2.5 * a
 						end)
-						S.warn(P, 4.5, 0.85, c)
+						S.warn(P, 4.5, 0.6, c)
 					end },
-					{ 1.7, function()
+					{ 1.2, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
 						S.show("label", P + UP * 6, { tx = "FLAP!", c = cC, size = 1.1 })
 						S.hit(u, P, 4.5, 5 * k, { knock = 14, fx = item.fx, bag = rec })
 					end },
-					{ 1.85, function()
-						S.say(Q + UP * (TOP + 2), "C'E' VENTO SULLA LUNA?!", cB, 0.9)
-						S.anim(0.8, function(a)
+					{ 1.3, function()
+						S.say(Q + UP * (TOP + 2), "C'E' VENTO SULLA LUNA?!", cB, 0.8)
+						S.anim(0.75, function(a)
 							st.amp = 0.6 + 0.6 * a
 							st.f = 4 + 6 * a
 							st.len = 6.5 + 2.5 * a
 						end)
-						S.warn(P, 5.5, 0.9, c)
+						S.warn(P, 5.5, 0.8, c)
 					end },
-					{ 2.75, function()
+					{ 2.1, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -117,7 +117,7 @@ return function(G, S)
 						S.shake(P, 0.5)
 						S.hit(u, P, 5.5, 9 * k, { knock = 40, up = 12, fx = item.fx, bag = rec })
 					end },
-					{ 3.0, function()
+					{ 2.3, function()
 						S.say(pole, "TOIIING", GREY, 0.6)
 						st.wob = 0.25
 						S.anim(0.5, function(a)
@@ -126,7 +126,7 @@ return function(G, S)
 							st.wob = 0.25 * (1 - a)
 						end)
 					end },
-					{ 3.4, function()
+					{ 2.75, function()
 						S.fade(pole, 0.3)
 						S.fade(bar, 0.3)
 						S.fade(planet, 0.3)

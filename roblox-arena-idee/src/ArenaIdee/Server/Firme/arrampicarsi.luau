@@ -158,7 +158,8 @@ return function(G, S)
 			if w then
 				return
 			end
-			G.after(0.15, function()
+			-- dopo lo slancio della corda (0,45 s): il palo si pianta accanto al nemico da dove sei arrivato
+			G.after(0.5, function()
 				climb(ps, item)
 			end, "arrampicarsi")
 		end,

@@ -92,6 +92,10 @@ return function(G, S)
 		step(2, 1.45)
 		S.seq({
 			{ 1.55, function()
+				-- il salto a stella mira dove e' il nemico adesso (cerchio fermo da qui in poi)
+				if e.alive and (S.ground(G.pos(e)) - P).Magnitude < 12 then
+					P = S.ground(G.pos(e))
+				end
 				S.say(P + UP * 11, "E... SALTELLO A STELLA!", c2, 0.8)
 				S.warn(P, 4.3, 0.95, c)
 				for i = 1, 2 do

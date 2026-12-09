@@ -32,53 +32,61 @@ return function(G, S)
 		local P = S.ground(G.pos(t))
 		local stem = S.part({ size = Vector3.new(0.6, 7, 0.6), color = INK, mat = "SmoothPlastic", life = 2.6 })
 		local belly = S.part({ shape = "Ball", size = Vector3.new(3.2, 3.2, 1), color = INK, mat = "SmoothPlastic", life = 2.6 })
-		local st = { y = 30, sway = 0 }
+		local st = { y = 30, sway = 0, lock = false }
 		S.loop(function(dt, tt)
 			if not (stem.Parent and S.alive(rec)) then
 				return false
 			end
 			st.sway = st.sway + (dt or 0.03) * 5
+			if not st.lock and t.alive then
+				P = S.ground(G.pos(t))
+			end
 			local cf = CFrame.new(P + UP * (st.y + 3.5)) * CFrame.Angles(0, 0, math.sin(st.sway) * 0.25)
 			stem.CFrame = cf
 			belly.CFrame = cf * CFrame.new(1.3, -2, 0)
 			return tt < 2.6
 		end, 2.6)
 		S.seq({
-			{ 0.7, function()
+			{ 0.45, function()
 				if t.alive then
 					S.say(t.model, "?", Color3.new(1, 1, 1), 0.5)
 				end
 			end },
-			{ 1.0, function()
+			{ 0.7, function()
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
-				if t.alive then
-					P = S.ground(G.pos(t))
-				end
 				S.say(model, "STONATO!", cG, 0.7)
-				S.warn(P, 4, 1.05, c)
-				S.anim(0.4, function(a)
+				S.anim(0.35, function(a)
 					st.y = 30 - 20 * S.ease.out(a)
 				end)
 			end },
-			{ 1.75, function()
+			{ 1.0, function()
+				if t.alive then
+					P = S.ground(G.pos(t))
+				end
+				st.lock = true
+				warn('[ArenaIdee] DBGLOCK', G.now(), tostring(P))
+				S.warn(P, 4, 0.65, c)
+			end },
+			{ 1.3, function()
 				S.anim(0.3, function(a)
 					st.y = 10 - 10 * a * a
 				end)
 			end },
-			{ 2.05, function()
+			{ 1.6, function()
 				if not S.alive(rec) then
 					return
 				end
 				S.show("label", P + UP * 8, { tx = "BEMOLLE!", c = cG, size = 1.3 })
 				S.show("glyphs", P + UP * 3, { tx = "♪♫♩", c = c, n = 8, mode = "burst", dur = 0.9 })
-				S.hit(me, P, 4, 10 * k, { knock = 8, stun = 0.9, fx = item.fx, bag = rec })
+				local nn = S.hit(me, P, 4, 10 * k, { knock = 8, stun = 0.9, fx = item.fx, bag = rec })
+				warn('[ArenaIdee] DBGUSI', G.now(), nn, tostring(G.pos(t)), tostring(P), t.isFighter, t.name)
 				S.anim(0.4, function(a)
 					st.y = 3 * math.sin(a * math.pi)
 				end)
 			end },
-			{ 2.45, function()
+			{ 2.0, function()
 				S.fade(stem, 0.3)
 				S.fade(belly, 0.3)
 				if me.alive and model.Parent then
@@ -86,7 +94,7 @@ return function(G, S)
 					S.pose(model, "Head", CFrame.Angles(math.rad(-30), 0, 0), 0.2)
 				end
 			end },
-			{ 2.9, function()
+			{ 2.4, function()
 				if model.Parent then
 					S.pose(model, "Head", CFrame.new(), 0.2)
 				end

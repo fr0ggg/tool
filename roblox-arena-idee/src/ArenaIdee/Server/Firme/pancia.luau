@@ -98,9 +98,17 @@ return function(G, S)
 			S.fx("thud", { pos = st.pos, r = 3 })
 		end)
 		st.b1, st.b2 = 1, 1
+		-- ogni saltello rimira il nemico quando si accende il cerchio (poi il punto resta fermo)
+		local function aim()
+			if e.alive and (G.pos(e) - G.pos(u)).Magnitude < 40 then
+				P = S.ground(G.pos(e))
+			end
+			return P
+		end
 		local L1 = P - d * 3
 		S.seq({
 			{ 0.4, function()
+				L1 = aim()
 				S.warn(L1, 3.5, 0.6, c)
 				beat(1, "BOM!")
 				hop(L1, 0.6, 4)
@@ -110,6 +118,7 @@ return function(G, S)
 					return
 				end
 				S.hit(u, L1, 3.5, 3 * k, { knock = 8, fx = item.fx, bag = w })
+				aim()
 				S.warn(P, 3.5, 0.6, c)
 			end },
 			{ 1.05, function()
@@ -121,7 +130,13 @@ return function(G, S)
 					return
 				end
 				S.hit(u, P, 3.5, 3 * k, { knock = 8, fx = item.fx, bag = w })
-				S.warn(P, 5, 1.05, c)
+				local P0 = st.pos
+				local P1 = aim()
+				S.warn(P1, 5, 1.05, c)
+				-- il rimbalzo grande scivola sopra il nuovo punto
+				S.anim(1.0, function(a)
+					st.pos = P0:Lerp(P1, math.min(1, a * 1.4))
+				end)
 			end },
 			{ 1.7, function()
 				beat(1, "BO-")

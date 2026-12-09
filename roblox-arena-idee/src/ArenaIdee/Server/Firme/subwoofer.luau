@@ -76,10 +76,10 @@ return function(G, S)
 				stick.Transparency = 0
 				brush.Transparency = 0
 				S.say(P + UP * 15, "MA CHE SUCCEDE?!", BLACK, 0.6)
-				S.warn(P, 3.5, 1.15, c)
+				S.warn(P, 3.5, 1.05, c)
 			end },
 		})
-		local tocs = { 0.95, 1.4 }
+		local tocs = { 0.85, 1.25 }
 		for i = 1, 2 do
 			G.after(tocs[i], function()
 				if not u.alive then
@@ -96,12 +96,12 @@ return function(G, S)
 			end, "subwoofer toc")
 		end
 		S.seq({
-			{ 1.7, function()
+			{ 1.45, function()
 				S.say(box, "COSA? NON SENTO!", cP, 0.8)
 				S.show("meter", B + UP * 6, { tx = "BASSI", c = cP, dur = 0.8 })
-				S.warn(P, 5, 0.85, c)
+				S.warn(P, 5, 0.65, c)
 			end },
-			{ 2.55, function()
+			{ 2.1, function()
 				if not u.alive then
 					return
 				end
@@ -112,7 +112,7 @@ return function(G, S)
 				S.shake(P, 0.8)
 				S.hit(u, P, 5, 9 * k, { knock = 26, up = 10, fx = item.fx, bag = bag })
 			end },
-			{ 3.0, function()
+			{ 2.6, function()
 				st.wob = 0
 				for _, p in ipairs({ box, cone, cap, ceil, stick, brush }) do
 					S.fade(p, 0.35)

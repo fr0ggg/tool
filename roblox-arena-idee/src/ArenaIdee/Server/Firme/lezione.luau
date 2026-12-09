@@ -85,15 +85,15 @@ return function(G, S)
 				end)
 			end, "lezione fila")
 		end
-		slide(1, 1.0, 0.45, "UNO...", 3)
-		slide(2, 1.7, 0.3, "DUE...", 3)
-		G.after(1.95, function()
+		slide(1, 0.85, 0.4, "UNO...", 3)
+		slide(2, 1.45, 0.3, "DUE...", 3)
+		G.after(1.7, function()
 			if u.alive then
 				S.say(P + UP * 7.5, "E FA...", ROWS[3], 0.6)
 				S.warn(P, 3.2, 0.65, c)
 			end
 		end, "lezione e fa")
-		G.after(2.6, function()
+		G.after(2.3, function()
 			if not u.alive then
 				return
 			end
@@ -107,7 +107,7 @@ return function(G, S)
 				S.status(list[i].u, "sleep", 1.4)
 			end
 		end, "lezione dieci")
-		G.after(3.0, function()
+		G.after(2.75, function()
 			S.say(P + UP * 7, "BRAVI TUTTI!", cW, 0.6)
 			S.fade(postA, 0.4)
 			S.fade(postB, 0.4)

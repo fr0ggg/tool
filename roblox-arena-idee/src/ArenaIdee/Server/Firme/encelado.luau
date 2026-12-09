@@ -11,8 +11,8 @@ return function(G, S)
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
-			rec.life = 4.2
-			rec.expires = G.now() + 4.2
+			rec.life = 3.4
+			rec.expires = G.now() + 3.4
 			local u = S.owner(rec)
 			if not (u and u.alive) then
 				return
@@ -36,7 +36,7 @@ return function(G, S)
 				local side = d:Cross(UP)
 				local O = S.ground(G.pos(u) + d * 3)
 				local len = math.max(4, Vector3.new(P.X - O.X, 0, P.Z - O.Z).Magnitude + 2)
-				local L = 3.8
+				local L = 3
 				local cracks = {}
 				for i = 1, 4 do
 					cracks[i] = S.part({ size = Vector3.new(0.45, 0.2, 0.1), color = cC, neon = true, life = L })
@@ -65,17 +65,17 @@ return function(G, S)
 					slab.CFrame = CFrame.new(P + UP * st.sy)
 					return true
 				end, L)
-				S.anim(0.6, function(a)
+				S.anim(0.5, function(a)
 					st.cl = S.ease.out(a)
 				end)
-				S.warn(P, 4, 0.9, c)
-				S.say(P + UP * 6, "STRISCE DI TIGRE!", cC, 0.7)
+				S.warn(P, 4, 0.7, c)
+				S.say(P + UP * 6, "STRISCE DI TIGRE!", cC, 0.6)
 				S.seq({
-					{ 0.6, function()
+					{ 0.45, function()
 						S.say(P + UP * 4, "FSSS...", cI, 0.4)
 						S.show("smoke", P + UP * 0.5, { c = cI, n = 5, r = 2 })
 					end },
-					{ 0.95, function()
+					{ 0.75, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -86,25 +86,25 @@ return function(G, S)
 						S.show("label", P + UP * 7, { tx = "FSSSHHH!", c = cC, size = 1.2 })
 						local _, list = S.hit(u, P, 4, 8 * k, { knock = 0, up = 32, fx = item.fx, bag = rec })
 						for i = 1, #(list or {}) do
-							S.status(list[i].u, "lift", 1.3)
+							S.status(list[i].u, "lift", 1)
 						end
 					end },
-					{ 1.35, function()
-						S.say(P + UP * 16, "IN EQUILIBRIO!", cI, 0.8)
+					{ 1.0, function()
+						S.say(P + UP * 16, "IN EQUILIBRIO!", cI, 0.6)
 					end },
-					{ 2.0, function()
+					{ 1.4, function()
 						S.say(P + UP * 9, "PFFF...", cC, 0.5)
-						S.warn(P, 4, 0.85, c)
+						S.warn(P, 4, 0.8, c)
 						S.anim(0.45, function(a)
 							st.sy = -2 + 2.25 * a
 						end)
 					end },
-					{ 2.35, function()
-						S.anim(0.4, function(a)
+					{ 1.65, function()
+						S.anim(0.35, function(a)
 							st.jh = 12 * (1 - a)
 						end)
 					end },
-					{ 2.85, function()
+					{ 2.2, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -114,9 +114,8 @@ return function(G, S)
 						S.hit(u, P, 4, 6 * k, { knock = 10, slow = 1.5, fx = item.fx, bag = rec })
 						S.fade(slab, 0.4)
 					end },
-					{ 3.2, function()
+					{ 2.5, function()
 						S.fade(jet, 0.3)
-						S.fade(cap, 0.3)
 						for i = 1, 4 do
 							S.fade(cracks[i], 0.4)
 						end

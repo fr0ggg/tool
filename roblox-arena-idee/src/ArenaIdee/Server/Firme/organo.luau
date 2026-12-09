@@ -83,12 +83,12 @@ return function(G, S)
 			S.say(knobs[i], STOPS[i], cG, 0.6)
 		end
 		S.seq({
-			{ 0.4, function()
+			{ 0.35, function()
 				pull(1)
 				bell.Transparency = 0
-				S.warn(P, 3.5, 0.6, c)
+				S.warn(P, 3.5, 0.55, c)
 			end },
-			{ 1.0, function()
+			{ 0.9, function()
 				if not u.alive then
 					return
 				end
@@ -99,13 +99,13 @@ return function(G, S)
 				pull(2)
 				bulb.Transparency = 0
 				horn.Transparency = 0
-				S.warn(P, 3.5, 0.6, c)
+				S.warn(P, 3.5, 0.55, c)
 			end },
-			{ 1.3, function()
+			{ 1.2, function()
 				st.ring = 0
 				S.fade(bell, 0.3)
 			end },
-			{ 1.6, function()
+			{ 1.45, function()
 				if not u.alive then
 					return
 				end
@@ -116,16 +116,16 @@ return function(G, S)
 				S.fx("cone", { c = c, dir = -H.Unit, from = P + H + UP * 2, range = 7 })
 				S.hit(u, P + H * 0.4, 4, 4 * k, { knock = 14, fx = item.fx, bag = bag })
 				pull(3)
-				S.warn(P, 4, 0.7, c)
+				S.warn(P, 4, 0.6, c)
 			end },
-			{ 1.9, function()
+			{ 1.7, function()
 				S.fade(bulb, 0.3)
 				S.fade(horn, 0.3)
 				for i = 1, 4 do
 					coils[i].Transparency = 0
 				end
 			end },
-			{ 2.3, function()
+			{ 2.05, function()
 				if not u.alive then
 					return
 				end
@@ -136,7 +136,7 @@ return function(G, S)
 				S.show("confetti", P + UP * 3, { c = cG, c2 = RED, n = 10 })
 				S.hit(u, P, 4, 7 * k, { knock = 4, up = 26, fx = item.fx, bag = bag })
 			end },
-			{ 2.8, function()
+			{ 2.6, function()
 				S.say(O + UP * 8, "FINE DEL PRIMO TEMPO!", cG, 0.7)
 				for i = 1, 4 do
 					S.fade(coils[i], 0.3)

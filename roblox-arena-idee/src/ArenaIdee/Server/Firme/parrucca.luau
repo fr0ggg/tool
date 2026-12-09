@@ -91,8 +91,16 @@ return function(G, S)
 		boing(1.3, 3 * k, 14, "BOING!", 0.9)
 		boing(1.85, 3 * k, 18, "BOING!", 1)
 		S.seq({
-			{ 1.85, function()
-				S.warn(P, 3.8, 0.75, c)
+			{ 1.95, function()
+				-- la parrucca segue la testa del nemico: il cerchio dell'ultimo salto resta fermo da qui
+				if e.alive and (S.ground(G.pos(e)) - P).Magnitude < 12 then
+					P = S.ground(G.pos(e))
+					local p0 = st.pos
+					S.anim(0.15, function(a)
+						st.pos = p0:Lerp(P + UP * 5.2, a)
+					end)
+				end
+				S.warn(P, 3.8, 0.65, c)
 			end },
 		})
 		boing(2.6, 8 * k, 42, "SBOOOING!", 1.4)

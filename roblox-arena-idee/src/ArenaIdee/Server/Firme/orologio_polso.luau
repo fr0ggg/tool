@@ -91,6 +91,14 @@ return function(G, S)
 				end
 			end },
 			{ 1, function()
+				-- il cinturino e' chiuso attorno al nemico: l'orologio lo segue, poi il cerchio resta fermo
+				if e.alive and (S.ground(G.pos(e)) - P).Magnitude < 12 then
+					P = S.ground(G.pos(e))
+					local p0 = st.pos
+					S.anim(0.15, function(a)
+						st.pos = p0:Lerp(P, a)
+					end)
+				end
 				st.red = true
 				st.spin = 30
 				S.say(P + UP * 8, "SVEGLIA!", RED, 0.6)

@@ -45,7 +45,7 @@ return function(G, S)
 				}
 				local lintel = S.part({ size = Vector3.new(6.4, 1, 1.2), color = cF, mat = "Marble", life = L })
 				local sign = S.part({ size = Vector3.new(2.6, 1, 0.2), color = OPEN, neon = true, life = L })
-				local shutter = S.part({ size = Vector3.new(4.8, 7.4, 0.25), color = METAL, mat = "CorrugatedMetal", life = L })
+				local shutter = S.part({ size = Vector3.new(4.8, 7.4, 0.25), color = METAL, mat = "Metal", life = L })
 				local folk = {}
 				for i = 1, N do
 					folk[i] = {

@@ -82,9 +82,16 @@ return function(G, S)
 			return true
 		end, L)
 		S.say(white, "LEGGIAMO!", c, 0.8)
+		-- ogni lettera prende la mira quando si accende il suo cerchio, poi il punto resta fermo
+		local function aim()
+			if e.alive and (G.pos(e) - G.pos(u)).Magnitude < 50 then
+				P = S.ground(G.pos(e))
+			end
+		end
 		local function drop(i, t0)
 			S.seq({
 				{ t0, function()
+					aim()
 					S.warn(P, 3.5, 0.6, c)
 					st.look = Vector3.new(0.7, (i == 1) and 0.5 or -0.1, 0)
 				end },
@@ -120,6 +127,7 @@ return function(G, S)
 					st.lid = 0.55 * a
 				end)
 				S.say(white, "MMMH...?", c, 0.6)
+				aim()
 				S.warn(P, 4.5, 0.85, STAR)
 			end },
 			{ 3.0, function()
