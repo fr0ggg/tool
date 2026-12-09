@@ -49,7 +49,8 @@ return function(G, S)
 				end
 				local p = from + d * range * a
 				star.CFrame = CFrame.new(p) * CFrame.Angles(0, a * 40, math.pi / 2)
-				local got = S.sweep(u, prev, p, 1, 2 * k, { knock = 5, bag = w }, seen)
+				-- in volo non fa male (nessun avviso ancora): si pianta solo addosso
+				local got = S.sweep(u, prev, p, 1, 0, { knock = 0, bag = w }, seen)
 				prev = p
 				if got[1] then
 					st.stuck = got[1]
@@ -81,7 +82,7 @@ return function(G, S)
 					S.fx("poof", { pos = p, r = 3, c = SMOKE })
 					S.show("smoke", p, { c = SMOKE, n = 3 })
 					S.say(p + UP * 2, "POF!", Color3.new(1, 1, 1), 0.5)
-					S.hit(u, p, 3, 4 * k, { knock = 20, fx = item.fx, bag = w })
+					S.hit(u, p, 3, 5 * k, { knock = 20, fx = item.fx, bag = w })
 				end)
 			end)
 		end

@@ -45,7 +45,7 @@ return function(G, S)
 		S.anim(0.9, function(a)
 			aimBeam(rotY(dir, -half + 2 * half * a), 0.12)
 		end)
-		S.warn(S.ground(me.pos + dir * range * 0.55), range * 0.5, 1.2, c)
+		S.warn(S.ground(me.pos + dir * range * 0.55), range * 0.5, 1.8, c)
 
 		S.seq({
 			-- 2) mascella aperta e laser vero (destra -> sinistra)

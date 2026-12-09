@@ -30,7 +30,7 @@ return function(G, S)
 		for i = 1, 3 do
 			local d = rotY(dir, math.rad((i - 2) * 40))
 			for j = 1, 3 do
-				S.warn(S.ground(me.pos + d * (j * 5.5)), 2.2, 0.6 + (i - 1) * 0.3, c)
+				S.warn(S.ground(me.pos + d * (j * 5.5)), 2.2, 1.1 + (i - 1) * 0.3, c)
 			end
 			S.seq({
 				{ 0.6 + (i - 1) * 0.3, function()

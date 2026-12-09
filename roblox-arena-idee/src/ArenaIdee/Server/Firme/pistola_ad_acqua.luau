@@ -73,7 +73,7 @@ return function(G, S)
 		end)
 		local endAt = S.ground(G.pos(u) + dir * range)
 		for i = 1, 4 do
-			S.warn(S.ground(G.pos(u) + dir * (i * range / 4)), 2.2, 0.6, c)
+			S.warn(S.ground(G.pos(u) + dir * (i * range / 4)), 2.2, 1.5, c)
 		end
 
 		-- 2) il getto continuo: gocce che scorrono e spinta (piccoli colpi, max 4 a testa)

@@ -37,7 +37,7 @@ return function(G, S)
 			tiles[#tiles + 1] = S.part({ size = Vector3.new(1.5, 0.1, 1.5), cf = S.face(finish + side * (i * 1.5 + 0.75) + UP * 0.06, dir), color = (i % 2 == 0) and Color3.new(1, 1, 1) or Color3.new(0.05, 0.05, 0.05), life = 3.6 })
 		end
 		for i = 1, 4 do
-			S.warn(S.ground(start + dir * (len * i / 4)), 3, 1.2, LIGHTS[1])
+			S.warn(S.ground(start + dir * (len * i / 4)), 3, 1.7, LIGHTS[1])
 		end
 
 		for i = 1, 3 do

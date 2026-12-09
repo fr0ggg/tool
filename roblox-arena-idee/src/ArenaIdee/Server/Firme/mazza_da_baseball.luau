@@ -31,7 +31,7 @@ return function(G, S)
 		S.say(u.model, "BATTUTA!", STAR, 0.8)
 		-- corsia del tiro (avviso)
 		for i = 1, 4 do
-			S.warn(S.ground(G.pos(u) + dir * (i * 7)), 2.5, 0.75, c)
+			S.warn(S.ground(G.pos(u) + dir * (i * 7)), 2.5, 1.05, c)
 		end
 		-- pallina lanciata in aria
 		local ball = S.part({ size = Vector3.new(0.7, 0.7, 0.7), shape = "Ball", color = WHITE, life = 3 })

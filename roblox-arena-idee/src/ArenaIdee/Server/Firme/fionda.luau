@@ -29,16 +29,14 @@ return function(G, S)
 		local nSkips = math.clamp(3 + (item.count or 1), 4, 6)
 		item.ready = math.max(item.ready or 0, G.now() + 1.5)
 
-		-- punti dei rimbalzi: sempre piu' vicini fra loro (avviso subito)
+		-- punti dei rimbalzi: sempre piu' vicini fra loro, l'ultimo (il piu' forte) sul punto mirato
 		local base = G.pos(u)
+		local far = math.clamp((S.aim(u, ps.aim, 32) - base).Magnitude, 12, 32)
 		local spots = {}
-		local d = 6
-		local gap = 7
 		for i = 1, nSkips do
-			spots[i] = S.ground(base + dir * d)
-			S.warn(spots[i], (i == nSkips) and 3.5 or 2.5, 0.75 + i * 0.12, c)
-			d = d + gap
-			gap = gap * 0.75
+			local f = 1 - (1 - i / nSkips) ^ 1.6
+			spots[i] = S.ground(base + dir * (far * (0.25 + 0.75 * f)))
+			S.warn(spots[i], (i == nSkips) and 3.5 or 2.5, 0.9 + i * 0.12 + far / 45, c)
 		end
 
 		-- l'elastico che si allunga dietro
