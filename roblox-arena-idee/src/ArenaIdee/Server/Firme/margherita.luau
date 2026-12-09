@@ -21,8 +21,7 @@ return function(G, S)
 		local cP = item.colors[1] or WHITE
 		local cC = item.colors[2] or YELLOW
 		local c = G.fxColor(item.fx, PINK)
-		local P = S.ground(G.pos(e))
-		local st = { n = 0, r = 4.2, lift = 0, on = true }
+		local st = { n = 0, r = 4.2, lift = 0, on = true, P = S.ground(G.pos(e)) }
 		local heads, stems = {}, {}
 		for i = 1, N do
 			heads[i] = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 1.6, 1.6), color = cP, transp = 1, life = 3.2 })
@@ -33,7 +32,10 @@ return function(G, S)
 			if not (st.on and heads[1].Parent) then
 				return false
 			end
-			local C = P + UP * (0.9 + st.lift)
+			if e.alive and not st.lock then
+				st.P = S.ground(G.pos(e))
+			end
+			local C = st.P + UP * (0.9 + st.lift)
 			for i = 1, N do
 				local a = i * math.pi * 2 / N + t * 0.6 * (st.lift > 0 and 4 or 1)
 				local A = C + Vector3.new(math.cos(a), 0, math.sin(a)) * st.r
@@ -51,7 +53,6 @@ return function(G, S)
 			dot.CFrame = CFrame.new(heads[math.max(1, st.n)].Position + UP * 0.2)
 			return true
 		end, 3.2)
-		S.warn(P, 4.6, 1.3, c)
 		for i = 1, N do
 			G.after(0.1 + i * 0.12, function()
 				st.n = i
@@ -60,8 +61,10 @@ return function(G, S)
 			end, "margherita conta")
 		end
 		S.seq({
-			{ 0.95, function()
-				S.say(P + UP * 5, "CORONCINA!", STEM, 0.8)
+			{ 0.9, function()
+				st.lock = true
+				S.warn(st.P, 4.6, 0.5, c)
+				S.say(st.P + UP * 5, "CORONCINA!", STEM, 0.8)
 				S.anim(0.45, function(a)
 					st.r = 4.2 - 2.6 * S.ease.inOut(a)
 				end)
@@ -70,12 +73,16 @@ return function(G, S)
 				if not (u.alive and w.item == item) then
 					return
 				end
+				local P = st.P
 				local _, list = S.hit(u, P, 4.6, 4 * k, { knock = 0, fx = item.fx, bag = w })
 				for j = 1, #list do
 					S.status(list[j].u, "glue", 1)
 				end
 				S.show("glyphs", P + UP * 3, { tx = "?", c = cP, n = 4, mode = "orbit", r = 2 })
-				S.warn(P, 3.2, 0.7, c)
+				if e.alive then
+					st.P = S.ground(G.pos(e))
+				end
+				S.warn(st.P, 3.2, 0.6, c)
 			end },
 			{ 1.6, function()
 				S.anim(0.5, function(a)
@@ -83,10 +90,11 @@ return function(G, S)
 					st.r = 1.6 - 0.4 * a
 				end)
 			end },
-			{ 2.1, function()
+			{ 2.0, function()
 				if not (u.alive and w.item == item) then
 					return
 				end
+				local P = st.P
 				S.show("label", P + UP * 8, { tx = "RE DEL PRATO!", c = cC, size = 1.2 })
 				S.show("glyphs", P + UP * 4, { tx = "♥", c = PINK, n = 10, mode = "burst", r = 3 })
 				S.fx("pop", { c = PINK, pos = P + UP * 4, r = 3 })
