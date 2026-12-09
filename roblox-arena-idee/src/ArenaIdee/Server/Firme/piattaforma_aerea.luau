@@ -56,7 +56,7 @@ return function(G, S)
 					lamp.Transparency = (math.floor(t * 5) % 2 == 0) and 0 or 0.7
 					local tip = Pv:Lerp(st.tip, st.ext)
 					local len = math.max(0.6, (tip - Pv).Magnitude)
-					local f = (tip - Pv).Unit
+					local f = ((tip - Pv).Magnitude > 0.05) and (tip - Pv).Unit or UP
 					for i = 1, 3 do
 						local a0 = (i - 1) / 3 * len
 						local a1 = i / 3 * len + 0.3

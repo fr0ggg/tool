@@ -82,8 +82,24 @@ return function(G, S)
 		end, 3)
 		S.say(u.model, "RULLO DI TAMBURI...", cG, 0.8)
 		S.show("label", O + UP * 6, { tx = "TRRRRR!", c = cR, size = 1 })
-		S.warn(P, 3.5, 1.3, c)
+		-- dove sta il nemico dopo il tuo arrivo: li' rotoleranno i tamburi
+		local function relock()
+			local e2 = S.enemy(u, 45)
+			if e2 then
+				P = S.ground(G.pos(e2))
+			end
+		end
 		S.seq({
+			{ 0.3, function()
+				if not u.alive then
+					return
+				end
+				relock()
+				for i = 1, 2 do
+					drums[i].goal = P - side * ((i == 1) and 1.2 or -1.2)
+				end
+				S.warn(P, 3.5, 1.0, c)
+			end },
 			-- i tamburi si coricano e rotolano
 			{ 0.8, function()
 				for i = 1, 2 do
@@ -123,6 +139,7 @@ return function(G, S)
 				if not u.alive then
 					return
 				end
+				relock()
 				S.warn(P, 4.5, 0.7, c)
 				local cym = S.part({ shape = "Cylinder", size = Vector3.new(0.25, 5, 5), color = cG, mat = "Metal", life = 1.6, cf = CFrame.new(P + UP * 14) * CFrame.Angles(0, 0, math.pi / 2) })
 				S.anim(0.7, function(a)

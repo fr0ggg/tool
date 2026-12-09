@@ -23,7 +23,7 @@ return function(G, S)
 		local c1 = item.colors[1] or BEIGE
 		local c2 = item.colors[2] or BROWN
 		local c = G.fxColor(item.fx, c2)
-		local L = 3.3
+		local L = 2.9
 		local coats = {}
 		for i = 1, 4 do
 			local co = { ang = (i - 1) * math.pi / 2, fall = 0, hat = 0 }
@@ -60,20 +60,20 @@ return function(G, S)
 			return true
 		end, L)
 		S.say(st.cx + UP * 7, "QUALE SARA'?", c1, 1.2)
-		S.status(e, "slow", 1.4)
-		S.anim(1.3, function(a)
-			st.speed = 1.5 + 7 * math.sin(a * math.pi) + (1 - a) * 2
+		S.status(e, "slow", 1)
+		S.anim(0.9, function(a)
+			st.speed = 1.5 + 8 * math.sin(a * math.pi) + (1 - a) * 2
 		end, function()
 			st.speed = 0
 		end)
 		for i = 1, 3 do
-			G.after(1.35 + (i - 1) * 0.3, function()
+			G.after(0.95 + (i - 1) * 0.22, function()
 				local co = coats[i]
 				if not co.body.Parent then
 					return
 				end
 				S.say(co.crown, SAY[i], c2, 0.6)
-				S.anim(0.25, function(a)
+				S.anim(0.2, function(a)
 					co.hat = a
 				end, function()
 					S.anim(0.25, function(a)
@@ -82,7 +82,7 @@ return function(G, S)
 				end)
 			end, "trench cappello")
 		end
-		G.after(2.05, function()
+		G.after(1.45, function()
 			if not (u.alive and lead.body.Parent) then
 				return
 			end
@@ -94,7 +94,7 @@ return function(G, S)
 			S.say(lead.crown, "ERO IO!", c1, 0.8)
 			st.from = lead.body.Position - UP * (lead.body.Position.Y - P.Y)
 			st.to = P
-			G.after(0.35, function()
+			G.after(0.3, function()
 				S.anim(0.3, function(a)
 					st.lunge = S.ease.inOut(a)
 				end, function()
@@ -107,7 +107,7 @@ return function(G, S)
 				end)
 			end, "trench spallata")
 		end, "trench io")
-		G.after(2.9, function()
+		G.after(2.4, function()
 			for i = 1, 4 do
 				for _, p in ipairs({ coats[i].body, coats[i].collar, coats[i].brim, coats[i].crown }) do
 					if p.Parent then

@@ -61,6 +61,7 @@ return function(G, S)
 		end
 		S.seq({
 			{ 0.95, function()
+				print("DBG coron", (G.pos(e) - P).Magnitude, w.sceneDmg)
 				S.say(P + UP * 5, "CORONCINA!", STEM, 0.8)
 				S.anim(0.45, function(a)
 					st.r = 4.2 - 2.6 * S.ease.inOut(a)
@@ -90,6 +91,7 @@ return function(G, S)
 				S.show("label", P + UP * 8, { tx = "RE DEL PRATO!", c = cC, size = 1.2 })
 				S.show("glyphs", P + UP * 4, { tx = "♥", c = PINK, n = 10, mode = "burst", r = 3 })
 				S.fx("pop", { c = PINK, pos = P + UP * 4, r = 3 })
+				print("DBG final", #S.targets(u.team, P, 3.2), e.alive, (G.pos(e) - P).Magnitude, w.sceneDmg)
 				local _, list = S.hit(u, P, 3.2, 7 * k, { knock = 12, up = 26, fx = item.fx, bag = w })
 				for j = 1, #list do
 					S.status(list[j].u, "charm", 1.2, 1, u)
