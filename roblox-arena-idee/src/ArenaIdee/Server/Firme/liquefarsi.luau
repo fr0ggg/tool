@@ -100,7 +100,7 @@ return function(G, S)
 				end
 				S.anim(0.5, function(a)
 					st.r = 4.5 * (1 - a) + 0.1
-					st.back = a
+					st.len = 1 - a
 				end)
 				S.fade(hull, 0.5)
 				S.fade(sail, 0.5)

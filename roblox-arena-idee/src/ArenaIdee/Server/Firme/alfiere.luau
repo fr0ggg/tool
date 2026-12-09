@@ -34,10 +34,11 @@ return function(G, S)
 			return P + sd * (x * CS) + d * (z * CS)
 		end
 		local board = S.part({ size = Vector3.new(CS * 5 + 0.6, 0.2, CS * 5 + 0.6), color = WOOD, mat = "Wood", life = L, cf = S.face(P + UP * 0.1, d) })
+		local squares = {}
 		for x = -2, 2 do
 			for z = -2, 2 do
 				if (x + z) % 2 == 0 then
-					S.part({ size = Vector3.new(CS - 0.1, 0.22, CS - 0.1), color = LIGHT, life = L, cf = S.face(cell(x, z) + UP * 0.12, d) })
+					squares[#squares + 1] = S.part({ size = Vector3.new(CS - 0.1, 0.22, CS - 0.1), color = LIGHT, life = L, cf = S.face(cell(x, z) + UP * 0.12, d) })
 				end
 			end
 		end
@@ -131,6 +132,9 @@ return function(G, S)
 					S.fade(pc[i][1], 0.3)
 				end
 				S.fade(board, 0.3)
+				for i = 1, #squares do
+					S.fade(squares[i], 0.3)
+				end
 				S.release(me)
 			end },
 		})

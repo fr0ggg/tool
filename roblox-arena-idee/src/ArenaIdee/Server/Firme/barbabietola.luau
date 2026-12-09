@@ -22,6 +22,11 @@ return function(G, S)
 				return
 			end
 			local item = rec.item
+			local endT = G.now() + 4
+			-- la scena finisce da sola entro 4 s anche se l'idea viene consumata da una combo
+			local function live()
+				return u.alive and G.now() < endT
+			end
 			pcall(S.base, u, item, { pos = spot }, rec.ps)
 			G.after(0.2, function()
 				if not (S.alive(rec) and u.alive) then
@@ -71,7 +76,7 @@ return function(G, S)
 						eyes[i].CFrame = cf * CFrame.new((i - 1.5) * 0.9, 0.5, -1.35)
 					end
 					disc.CFrame = CFrame.new(P + UP * (0.05 + st.lift)) * flat
-					return S.alive(rec) and u.alive
+					return live()
 				end, L)
 				S.anim(0.3, function(a)
 					st.y = 10 * (1 - a * a)
@@ -118,7 +123,7 @@ return function(G, S)
 						S.warn(P, R, 0.6, c)
 					end },
 					{ 2.2, function()
-						if not (S.alive(rec) and u.alive) then
+						if not live() then
 							return
 						end
 						S.anim(0.3, function(a)

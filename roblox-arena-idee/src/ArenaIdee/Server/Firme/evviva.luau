@@ -90,7 +90,7 @@ return function(G, S)
 		S.seq({
 			{ 2.5, function()
 				S.say(u.model, "CHE COSA ESCE?", cY, 0.5)
-				S.warn(P, 5, 0.65, c)
+				S.warn(P, 5, 0.8, c)
 			end },
 			{ 2.9, function()
 				if not u.alive then
@@ -103,14 +103,14 @@ return function(G, S)
 				S.show("confetti", P + d * 4 + UP * 4, { n = 30 })
 				S.shake(P, 0.5)
 			end },
-			{ 3.15, function()
+			{ 3.3, function()
 				if not u.alive then
 					return
 				end
 				S.fx("thud", { pos = P, r = 5 })
 				S.hit(u, P - d * 1.5, 5.5, 6 * k, { knock = 22, up = 16, fx = item.fx, bag = bag })
 			end },
-			{ 3.5, function()
+			{ 3.55, function()
 				for i = 1, #letters do
 					for j = 1, #letters[i].bars do
 						S.fade(letters[i].bars[j].p, 0.3)
