@@ -54,10 +54,10 @@ return function(G, S)
 				local function slot(lg)
 					local off = H - st.squeeze * 0.9
 					local y = 0.55 + lg.layer * 1.05
-					local axis = lg.alongD and d or side
 					local across = lg.alongD and side or d
 					local pos = P + across * (lg.sg * off) + UP * y + across * (lg.sg * st.roll * 8)
-					return CFrame.lookAt(pos, pos + across) * CFrame.Angles(0, math.pi / 2, 0), axis
+					-- il cilindro corre lungo l'asse X del CFrame, cioe' di traverso a "across"
+					return CFrame.lookAt(pos, pos + across)
 				end
 				S.loop(function(dt, t)
 					if not roofA.Parent then

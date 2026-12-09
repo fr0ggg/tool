@@ -22,6 +22,7 @@ return function(G, S)
 		local cV = item.colors[2] or VEIN
 		local c = G.fxColor(item.fx, cV)
 		local P = S.ground(G.pos(e))
+		print("DBG start", G.now(), P, G.pos(u))
 		local L = 3.5
 		local leaves, veins, frames = {}, {}, {}
 		for i = 1, NL do
@@ -87,6 +88,8 @@ return function(G, S)
 					return
 				end
 				S.show("ring", P + UP, { c = cS, r = 6 })
+				local ee = S.enemy(u, 60)
+				print("DBG salvia", G.now(), P, ee and G.pos(ee), u.alive)
 				S.hit(u, P, 4.5, 8 * k, { knock = 22, up = 16, fx = item.fx, bag = bag })
 			end },
 			{ 3.05, function()

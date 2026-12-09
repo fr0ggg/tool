@@ -67,7 +67,7 @@ return function(G, S)
 						posts[i].CFrame = low * CFrame.new(sx * 1.05, 4.5, sz * 3.1)
 						shelves[i].CFrame = shelfCF(i)
 					end
-					ball.CFrame = st.bc or (shelfCF(4) * CFrame.new(0, 0.95, 2.4))
+					ball.CFrame = st.bc or (shelfCF(4) * CFrame.new(0, 0.95, -2.4))
 					tin.CFrame = st.tc or (shelfCF(2) * CFrame.new(0, 0.6, -2.5) * CFrame.Angles(0, 0, math.pi / 2))
 					return true
 				end, L)
@@ -76,7 +76,7 @@ return function(G, S)
 				end)
 				S.say(ball, "CHI L'HA LASCIATO LI'?", cO, 0.6)
 				-- ripiano i: il pallone rotola da z0 a z1 (z locale: -Z verso il nemico)
-				local plan = { { 4, 2.4, -2.6 }, { 3, -2.6, 2.6 }, { 2, 2.6, -2.6 }, { 1, -2.6, 2.6 } }
+				local plan = { { 4, -2.4, 2.6 }, { 3, 2.6, -2.6 }, { 2, -2.6, 2.6 }, { 1, 2.6, -2.6 } }
 				local function corri(j)
 					if j > 4 or not ball.Parent then
 						return
@@ -96,7 +96,6 @@ return function(G, S)
 						end
 					end)
 				end
-				local exitZ = 2.6
 				local out = (F * CFrame.new(0, 0.8, -3.5)).Position
 				local far = P + e * 3 + UP * 0.8
 				S.seq({
@@ -156,7 +155,7 @@ return function(G, S)
 							return
 						end
 						local from = ball.Position
-						local to = (shelfCF(4) * CFrame.new(0, 0.95, exitZ - 0.2)).Position
+						local to = (shelfCF(4) * CFrame.new(0, 0.95, -2.4)).Position
 						S.anim(0.75, function(a)
 							local p = from:Lerp(to, a) + UP * (4 * math.abs(math.sin(a * math.pi * 2.5)))
 							st.bc = CFrame.new(p)

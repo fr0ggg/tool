@@ -89,10 +89,11 @@ return function(G, S)
 						local f0 = st.flip
 						local top = cl.Q + UP * (2.2 * cl.s + 1.2)
 						local T = big and 0.7 or 0.55
+						local target = (f0 < 0.1) and math.pi or (math.pi + math.pi * 2 * (big and 2 or 1))
 						S.anim(T, function(a)
 							local arc = (big and 9 or 4) * 4 * a * (1 - a)
 							st.H = from:Lerp(top, S.ease.inOut(a)) + UP * arc
-							st.flip = f0 + (math.pi * (big and 3 or 1) - (f0 % (math.pi * 2) > 1 and 0 or 0)) * a
+							st.flip = f0 + (target - f0) * a
 						end, function()
 							st.flip = math.pi
 							st.fluff = 1
