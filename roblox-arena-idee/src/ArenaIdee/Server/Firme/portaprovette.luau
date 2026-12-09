@@ -1,8 +1,8 @@
 -- PORTAPROVETTE (stella O, shoot): il ventaglio di provette resta. Al primo colpo (poi ogni 6 secondi) il
 -- portaprovette salta per terra vicino al nemico e diventa uno XILOFONO DI VETRO: una bacchetta suona le
 -- cinque provette una dopo l'altra, "DO! RE! MI! FA! SOL!", e da ognuna sale una bolla del suo colore che
--- va a girare sopra il nemico (il cerchio e' l'avviso). Le bolle si fondono in un bollone arcobaleno:
--- "ACCORDO FINALE!"... che gli piomba in testa e scoppia in una pioggia di intrugli: "PLINNN!".
+-- va a girargli sopra, inseguendolo. Le bolle si fondono in un bollone arcobaleno, "ACCORDO FINALE!"
+-- (il cerchio e' l'avviso)... che gli piomba in testa e scoppia in una pioggia di intrugli: "PLINNN!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WOOD = Color3.fromRGB(170, 120, 70)
@@ -44,7 +44,7 @@ return function(G, S)
 		local rod = S.part({ shape = "Cylinder", size = Vector3.new(3, 0.25, 0.25), color = GLASS, mat = "Glass", life = L })
 		local big = S.part({ shape = "Ball", size = Vector3.new(1, 1, 1), color = cols[1], transp = 1, life = L })
 		-- at = dove sta il portaprovette, wob[i] = provetta che vibra, f[i] = bolla in volo (0 = nella provetta)
-		local st = { at = O + UP * 3, wob = {}, f = {}, rod = 1, merge = 0, bigR = 0, bigY = 8 }
+		local st = { at = O + UP * 3, wob = {}, f = {}, rod = 1, merge = 0, bigR = 0, bigY = 8, C = P, lock = false }
 		for i = 1, 5 do
 			st.wob[i] = 0
 			st.f[i] = 0
@@ -57,12 +57,16 @@ return function(G, S)
 				return false
 			end
 			board.CFrame = S.face(st.at + UP * 0.25, side)
+			-- le bolle seguono il nemico finche' l'avviso non blocca il punto
+			if not st.lock and e.alive then
+				st.C = st.C:Lerp(S.ground(G.pos(e)), math.min(1, dt * 4))
+			end
 			for i = 1, 5 do
 				local wb = math.sin(t * 60) * 0.15 * st.wob[i]
 				st.wob[i] = math.max(0, st.wob[i] - dt * 3)
 				tubes[i].CFrame = CFrame.new(st.at + side * ((i - 3) * 1.15) + UP * 1.5) * CFrame.Angles(wb, 0, math.pi / 2)
 				local a = t * 2 + i * 1.26
-				local orbit = P + UP * st.bigY + Vector3.new(math.cos(a), 0, math.sin(a)) * 3 * (1 - st.merge)
+				local orbit = st.C + UP * st.bigY + Vector3.new(math.cos(a), 0, math.sin(a)) * 3 * (1 - st.merge)
 				if bubbles[i].Parent then
 					bubbles[i].CFrame = CFrame.new(tubeTop(i):Lerp(orbit, S.ease.out(st.f[i])))
 				end
@@ -73,7 +77,7 @@ return function(G, S)
 				big.Transparency = 0.3
 				big.Size = Vector3.new(1, 1, 1) * st.bigR
 				big.Color = cols[1 + math.floor(t * 8) % 5]
-				big.CFrame = CFrame.new(P + UP * st.bigY)
+				big.CFrame = CFrame.new(st.C + UP * st.bigY)
 			end
 			return u.alive
 		end, L)
@@ -85,11 +89,6 @@ return function(G, S)
 			S.fx("thud", { pos = Q, r = 2 })
 		end)
 		S.say(Q + UP * 3, "LEZIONE DI MUSICA!", cols[2], 0.8)
-		G.after(0.5, function()
-			if u.alive then
-				S.warn(P, 4.5, 1.7, c)
-			end
-		end, "provette avviso")
 		for i = 1, 5 do
 			G.after(0.45 + 0.17 * i, function()
 				if not u.alive then
@@ -108,6 +107,9 @@ return function(G, S)
 				if not u.alive then
 					return
 				end
+				st.lock = true
+				P = st.C
+				S.warn(P, 4.5, 0.65, c)
 				S.show("label", P + UP * 11, { tx = "ACCORDO FINALE!", c = cols[5], size = 1.1 })
 				S.anim(0.35, function(a)
 					st.merge = a
