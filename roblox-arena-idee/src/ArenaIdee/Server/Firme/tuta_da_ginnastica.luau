@@ -111,7 +111,7 @@ return function(G, S)
 					end
 					S.show("label", P + UP * 6, { tx = "PUF!", c = c1, size = 1.3 })
 					S.fx("poof", { c = c1, pos = P + UP, r = 4 })
-					local nn = S.hit(u, P, 4.5, 9 * k, { knock = 22, stun = 0.6, fx = item.fx, bag = bag }); print("DBGTUTA", nn, e.alive and (G.pos(e) - P).Magnitude)
+					S.hit(u, P, 4.5, 9 * k, { knock = 22, stun = 0.6, fx = item.fx, bag = bag })
 					G.after(0.35, function()
 						S.anim(0.3, function(a)
 							st.lie = 1 - a

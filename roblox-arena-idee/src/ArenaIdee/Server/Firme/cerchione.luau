@@ -139,7 +139,7 @@ return function(G, S)
 						S.anim(0.55, function(x)
 							cn.pos = from:Lerp(P, x)
 							cn.y = 9 * x * (1 - x) * 4 * 0.5 + 2.5 * x
-							cn.rot = CFrame.Angles(x * math.pi * 3, 0, 0)
+							cn.rot = CFrame.Angles(x * math.pi * 2, 0, 0)
 						end, function()
 							cn.rot = CFrame.new()
 							if not (S.alive(rec) and u.alive) then
