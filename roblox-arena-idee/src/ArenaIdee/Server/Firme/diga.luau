@@ -50,11 +50,11 @@ return function(G, S)
 			st.spin = st.spin + st.speed * dt
 			fall.Transparency = 0.25 + 0.15 * math.sin(t * 20)
 			put()
-			return t < 3.3
-		end, 3.4)
+			return t < 2.9
+		end, 3)
 		S.say(wall, "CENTRALE ACCESA!", c, 0.9)
-		S.show("meter", wall, { tx = "ENERGIA", c = c, dur = 1.2 })
-		S.anim(1.4, function(a)
+		S.show("meter", wall, { tx = "ENERGIA", c = c, dur = 0.9 })
+		S.anim(1, function(a)
 			st.speed = 2 + 28 * a
 		end)
 		local P
@@ -77,17 +77,21 @@ return function(G, S)
 			S.fx("line", { c = c, from = hub.Position, to = P + UP, w = 0.15 })
 		end
 		S.seq({
-			{ 0.8, function() lock(0.7) end },
-			{ 1.5, function() zap(8 * k, { stun = 0.6, knock = 15, fx = item.fx, bag = bag }, "ZAP!") end },
-			{ 1.8, function() lock(0.7) end },
-			{ 2.5, function() zap(10 * k, { up = 18, knock = 30, fx = item.fx, bag = bag }, "CORTOCIRCUITO!") end },
-			{ 2.9, function()
+			{ 0.5, function() lock(0.6) end },
+			{ 1.1, function() zap(8 * k, { stun = 0.6, knock = 15, fx = item.fx, bag = bag }, "ZAP!") end },
+			{ 1.3, function() lock(0.6) end },
+			{ 1.9, function() zap(10 * k, { up = 18, knock = 30, fx = item.fx, bag = bag }, "CORTOCIRCUITO!") end },
+			{ 2.4, function()
 				if wall.Parent then
 					st.speed = 0
 					S.say(wall, "FUSIBILE SALTATO...", CONCRETE, 0.6)
 					S.show("smoke", hub, { c = Color3.fromRGB(80, 80, 80), n = 6 })
 					S.fade(wall, 0.4)
 					S.fade(fall, 0.3)
+					S.fade(hub, 0.4)
+					for i = 1, 4 do
+						S.fade(blades[i], 0.4)
+					end
 				end
 			end },
 		})
