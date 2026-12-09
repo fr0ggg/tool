@@ -62,14 +62,14 @@ return function(G, S)
 			flag.CFrame = pc * CFrame.new(0, PL + 1.8, 0) * CFrame.new(-d * 0.7)
 			local upv = R * UP
 			local sv = R * fd
-			local cp = st.free or ((pc * CFrame.new(0, st.h, 0)).Position - d * 1.1)
+			local cp = st.free or ((pc * CFrame.new(0, st.h, 0)).Position + R * (-d * 1.1))
 			body.CFrame = CFrame.new(cp)
 			local w = math.sin(st.shim) * 0.4
 			if not st.free then
 				for i = 1, 4 do
 					local s = (i % 2 == 0) and 1 or -1
 					local up = (i <= 2) and (1 + w * s) or (-1 + w * s)
-					local p = cp + upv * up + sv * (0.6 * s) + d * 0.5
+					local p = cp + upv * up + sv * (0.6 * s) + R * (d * 0.5)
 					limbs[i].CFrame = CFrame.lookAt(p, p + upv)
 				end
 			end
@@ -105,6 +105,15 @@ return function(G, S)
 				end
 				S.show("label", bell.Position + UP * 2, { tx = "DIN DIN!", c = GOLD, size = 1 })
 				S.say(body, "IN CIMA!", GUY, 0.6)
+				-- il palo si piega verso dove il nemico e' adesso: da qui la mira resta ferma
+				if e.alive then
+					local np = S.ground(G.pos(e)) - Q
+					np = Vector3.new(np.X, 0, np.Z)
+					if np.Magnitude > 0.5 then
+						fd = np.Unit
+						axis = UP:Cross(fd).Unit
+					end
+				end
 				for i = 1, 3 do
 					S.warn(Q + fd * (i * 3.5 - 0.5), 3, 0.95, c)
 				end
@@ -113,7 +122,7 @@ return function(G, S)
 				end)
 			end },
 			{ 2.25, function()
-				S.show("label", P + UP * 8, { tx = "ATTENZIONEEE!", c = c, size = 1 })
+				S.show("label", Q + fd * 6 + UP * 8, { tx = "ATTENZIONEEE!", c = c, size = 1 })
 				local t0 = st.tilt
 				S.anim(0.35, function(a)
 					st.tilt = t0 + (math.pi / 2 - 0.05 - t0) * a * a
@@ -123,9 +132,10 @@ return function(G, S)
 				if not u.alive then
 					return
 				end
-				S.show("label", P + UP * 5, { tx = "TUNF!", c = cP, size = 1.4 })
-				S.fx("thud", { pos = P, r = 5 })
-				S.shake(P, 0.8)
+				local M = Q + fd * 6
+				S.show("label", M + UP * 5, { tx = "TUNF!", c = cP, size = 1.4 })
+				S.fx("thud", { pos = M, r = 5 })
+				S.shake(M, 0.8)
 				S.sweep(u, Q + UP, Q + fd * PL + UP, 2.3, 12 * k, { knock = 10, stun = 1, fx = item.fx, bag = bag }, {})
 				local from = body.Position
 				local to = S.ground(Q + fd * (PL + 2.5)) + UP * 0.9

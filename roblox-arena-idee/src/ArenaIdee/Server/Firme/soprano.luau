@@ -77,6 +77,7 @@ return function(G, S)
 				if not u.alive then
 					return
 				end
+				print("DBG1", (G.pos(e) - P).Magnitude)
 				S.show("label", P + UP * 7, { tx = "TOC!", c = CARD, size = 1 })
 				S.hit(u, P, 3, 3 * k, { knock = 0, stun = 0.4, fx = item.fx, bag = bag })
 				S.fade(top, 0.3)
@@ -97,6 +98,7 @@ return function(G, S)
 				if not u.alive then
 					return
 				end
+				print("DBG", u.alive, e.alive, (G.pos(e) - P).Magnitude, G.pos(e).Y - P.Y)
 				S.show("label", P + UP * 5, { tx = "PLOF!", c = CARD, size = 1.4 })
 				S.fx("thud", { pos = P, r = 4 })
 				S.show("smoke", P + UP, { c = CARD, n = 5, r = 3 })

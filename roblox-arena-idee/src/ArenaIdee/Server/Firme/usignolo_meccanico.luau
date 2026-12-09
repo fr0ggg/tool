@@ -61,16 +61,15 @@ return function(G, S)
 					st.y = 30 - 20 * S.ease.out(a)
 				end)
 			end },
-			{ 1.0, function()
+			{ 1.1, function()
 				if t.alive then
 					P = S.ground(G.pos(t))
 				end
 				st.lock = true
-				warn('[ArenaIdee] DBGLOCK', G.now(), tostring(P))
-				S.warn(P, 4, 0.65, c)
+				S.warn(P, 4.5, 0.55, c)
 			end },
-			{ 1.3, function()
-				S.anim(0.3, function(a)
+			{ 1.35, function()
+				S.anim(0.25, function(a)
 					st.y = 10 - 10 * a * a
 				end)
 			end },
@@ -80,8 +79,7 @@ return function(G, S)
 				end
 				S.show("label", P + UP * 8, { tx = "BEMOLLE!", c = cG, size = 1.3 })
 				S.show("glyphs", P + UP * 3, { tx = "♪♫♩", c = c, n = 8, mode = "burst", dur = 0.9 })
-				local nn = S.hit(me, P, 4, 10 * k, { knock = 8, stun = 0.9, fx = item.fx, bag = rec })
-				warn('[ArenaIdee] DBGUSI', G.now(), nn, tostring(G.pos(t)), tostring(P), t.isFighter, t.name)
+				S.hit(me, P, 4.5, 10 * k, { knock = 8, stun = 0.9, fx = item.fx, bag = rec })
 				S.anim(0.4, function(a)
 					st.y = 3 * math.sin(a * math.pi)
 				end)

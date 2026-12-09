@@ -91,6 +91,11 @@ return function(G, S)
 						end, function()
 							vanish(true)
 						end)
+						-- la seconda pozzanghera si apre dove il nemico e' adesso (da qui la mira resta ferma)
+						if e and e.alive then
+							P = S.ground(G.pos(e))
+							pud2.CFrame = CFrame.new(P + UP * 0.06) * flat
+						end
 						S.warn(P, 4, 0.8, c)
 						S.anim(0.3, function(a)
 							pud2.Size = Vector3.new(0.12, 0.3 + 3.7 * a, 0.3 + 3.7 * a)
@@ -114,8 +119,7 @@ return function(G, S)
 						S.show("label", P + UP * 7, { tx = "SPLAAASH!", c = cA, size = 1.4 })
 						S.show("props", P + UP, { mode = "ball", c = cA, n = 10, size = 0.4 })
 						S.fx("geyser", { c = cA, pos = P, r = 3 })
-						local nn = S.hit(u, P, 4, 11 * k, { knock = 6, up = 40, fx = item.fx, bag = rec })
-						print("DBG tuffo", nn, P, e and G.pos(e), e and e.alive, G.pos(u))
+						S.hit(u, P, 4, 11 * k, { knock = 6, up = 40, fx = item.fx, bag = rec })
 						local col = S.part({ shape = "Cylinder", size = Vector3.new(1, 3, 3), color = cA, transp = 0.35, mat = "Glass", life = 1.2 })
 						S.anim(0.35, function(a)
 							if col.Parent then
