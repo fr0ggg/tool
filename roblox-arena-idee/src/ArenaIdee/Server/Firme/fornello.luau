@@ -11,8 +11,8 @@ return function(G, S)
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
-			rec.life = 3.4
-			rec.expires = G.now() + 3.4
+			rec.life = 3
+			rec.expires = G.now() + 3
 			local u = S.owner(rec)
 			if not (u and u.alive) then
 				return
@@ -43,7 +43,6 @@ return function(G, S)
 					end
 					local e = S.enemy(u, 55)
 					st.P = S.ground(e and G.pos(e) or spot)
-					print("DBG0", st.P, G.pos(u), e and e.name)
 					st.d = G.flatDir(G.pos(u), st.P)
 					if st.d.Magnitude < 0.1 then
 						st.d = dir
@@ -51,41 +50,46 @@ return function(G, S)
 					-- il gas normale sotto i suoi piedi
 					S.base(u, item, { pos = st.P }, rec.ps)
 				end },
-				{ 0.7, function()
+				{ 0.6, function()
 					if not (S.alive(rec) and u.alive and st.P) then
 						return
 					end
-					kp.body = S.part({ shape = "Ball", size = Vector3.new(4, 3.2, 4), color = cS, mat = "Metal", life = 2.6 })
-					kp.spout = S.part({ shape = "Cylinder", size = Vector3.new(2, 0.6, 0.6), color = cS, mat = "Metal", life = 2.6 })
-					kp.handle = S.part({ size = Vector3.new(0.4, 0.4, 3), color = Color3.fromRGB(40, 40, 45), life = 2.6 })
-					kp.lid = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 2, 2), color = Color3.fromRGB(40, 40, 45), life = 2.6 })
-					kp.whistle = S.part({ shape = "Ball", size = Vector3.new(0.6, 0.6, 0.6), color = item.colors[1] or Color3.fromRGB(80, 160, 255), neon = true, life = 2.6 })
-					S.warn(st.P, 4, 1.2, c)
+					-- il bollitore cade dove il nemico e' adesso (mira bloccata da qui)
+					local e = S.enemy(u, 55)
+					if e then
+						st.P = S.ground(G.pos(e))
+					end
+					kp.body = S.part({ shape = "Ball", size = Vector3.new(4, 3.2, 4), color = cS, mat = "Metal", life = 2.2 })
+					kp.spout = S.part({ shape = "Cylinder", size = Vector3.new(2, 0.6, 0.6), color = cS, mat = "Metal", life = 2.2 })
+					kp.handle = S.part({ size = Vector3.new(0.4, 0.4, 3), color = Color3.fromRGB(40, 40, 45), life = 2.2 })
+					kp.lid = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 2, 2), color = Color3.fromRGB(40, 40, 45), life = 2.2 })
+					kp.whistle = S.part({ shape = "Ball", size = Vector3.new(0.6, 0.6, 0.6), color = item.colors[1] or Color3.fromRGB(80, 160, 255), neon = true, life = 2.2 })
+					S.warn(st.P, 4, 0.85, c)
 					S.loop(function(dt, t)
 						if not kp.body.Parent then
 							return false
 						end
 						place(t)
 						return true
-					end, 2.6)
+					end, 2.2)
 					S.anim(0.25, function(a)
 						st.y = 14 * (1 - a * a)
 					end, function()
 						S.show("label", st.P + UP * 6, { tx = "CLONK!", c = cS, size = 1.1 })
 						S.fx("thud", { pos = st.P, r = 3 })
-						S.anim(0.9, function(a)
+						S.anim(0.55, function(a)
 							st.heat = a
 							st.shake = a * a * 0.35
 						end)
 					end)
 				end },
-				{ 1.35, function()
+				{ 1.05, function()
 					if kp.whistle then
 						S.say(kp.whistle, "fiii...", STEAM, 0.5)
 						S.show("smoke", st.P + UP * 4, { c = STEAM, n = 4 })
 					end
 				end },
-				{ 1.9, function()
+				{ 1.45, function()
 					if not (S.alive(rec) and u.alive and kp.body) then
 						return
 					end
@@ -94,12 +98,10 @@ return function(G, S)
 					kp.lidFree = true
 					local p0 = kp.lid.Position
 					S.fly(kp.lid, p0, p0 + UP * 12 + st.d * 3, 0.6, 2, nil, 3)
-					local ee = S.enemy(u, 80)
-					print("DBG1", G.pos(ee), ee == nil, G.pos(u), ee and ee.name)
 					S.hit(u, st.P, 4, 10 * k, { knock = 6, up = 36, burn = 1.5, fx = item.fx, bag = rec })
 					st.shake = 0.1
 				end },
-				{ 2.6, function()
+				{ 2.2, function()
 					for _, p in pairs(kp) do
 						if typeof(p) == "Instance" then
 							S.fade(p, 0.4)

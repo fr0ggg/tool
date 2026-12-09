@@ -86,7 +86,7 @@ return function(G, S)
 							st.roll = -0.5 + 1.5 * a
 						end)
 						S.show("label", P + UP * 6, { tx = "SGAMBETTO!", c = cN, size = 1 })
-						S.fx("swing", { arc = 120, c = cS, model = nil, n = 1, reach = 4 })
+						S.show("smoke", st.pos, { c = DIRT, n = 4 })
 						S.hit(u, P, 4, 6 * k, { knock = 10, up = 16, stun = 0.4, fx = item.fx, bag = rec })
 					end },
 					{ 1.3, function()
