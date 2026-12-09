@@ -53,9 +53,9 @@ return function(G, S)
 			for i = 1, 3 do
 				local kd = kids[i]
 				local wob = math.sin(t * 40 + i) * 0.2 * kd.shake
-				local cf = CFrame.lookAt(kd.pos, P + UP * kd.pos.Y - UP * P.Y) * CFrame.Angles(0, 0, wob)
+				local cf = CFrame.lookAt(kd.pos, Vector3.new(P.X, kd.pos.Y, P.Z) + Vector3.new(0.01, 0, 0)) * CFrame.Angles(0, 0, wob)
 				local s = kd.size
-				kd.body.Size = (kd.size > 1.2) and Vector3.new(2.2, 1.5, 1.8) * (s / 1.6) or Vector3.new(1.2, 1.5, 1.2) * s
+				kd.body.Size = Vector3.new(1.2 * s * s, 1.5 * s, 1.2 * s)
 				kd.body.CFrame = cf
 				kd.eyes[1].CFrame = cf * CFrame.new(-0.35 * s, 0.2 * s, -0.75 * s)
 				kd.eyes[2].CFrame = cf * CFrame.new(0.35 * s, 0.2 * s, -0.75 * s)
