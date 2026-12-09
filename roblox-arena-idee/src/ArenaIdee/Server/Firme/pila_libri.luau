@@ -93,7 +93,7 @@ return function(G, S)
 								book.CFrame = CFrame.new(now) * CFrame.Angles(0, a * 9, 0)
 							end
 							if u.alive then
-								S.sweep(u, prev, now, 1.8, (3 + n) * k, { knock = 12 + 4 * n, fx = item.fx, bag = rec }, seen)
+								S.sweep(u, prev + UP * 2, now + UP * 2, 2, (3 + n) * k, { knock = 12 + 4 * n, fx = item.fx, bag = rec }, seen)
 							end
 							prev = now
 						end, function()
