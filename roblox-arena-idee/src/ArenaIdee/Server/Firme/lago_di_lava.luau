@@ -1,12 +1,13 @@
--- LAGO DI LAVA (stella M, trappola): sotto i piedi del nemico spunta un TRAMPOLINO da piscina (cerchio
--- d'avviso). "BOING!": lo sbalza in alto e, mentre e' per aria, sotto di lui si apre un laghetto di lava.
--- "TUFFO!": ci cade dentro di pancia e schizza fuori arrostito. Dal bordo del lago spuntano tre cartellini dei
--- giudici, "8!", "9!", "10!", e la lava continua a ribollire e scottare chi ci resta sopra.
+-- LAGO DI LAVA (stella M, trappola): sotto i piedi del nemico si apre un laghetto di lava che sfrigola
+-- (cerchio d'avviso). Poi dal cielo arriva un CUBETTO DI GHIACCIO gigante con due occhietti, "CHE CALDO
+-- QUAGGIU'?", che gli piomba addosso: "PLUF!". Il cubetto affonda nella lava, si scioglie tra nuvole di vapore
+-- ("MI SCIOLGOOO!") e il vapore intrappolato scoppia tutto insieme: "FSSSBOOM!", il nemico vola via.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local LAVA = Color3.fromRGB(255, 100, 20)
 	local CRUST = Color3.fromRGB(50, 35, 35)
-	local WOOD = Color3.fromRGB(230, 230, 235)
+	local ICE = Color3.fromRGB(190, 235, 255)
+	local STEAM = Color3.fromRGB(240, 245, 250)
 	local VERT = CFrame.Angles(0, 0, math.pi / 2)
 
 	return {
@@ -14,110 +15,116 @@ return function(G, S)
 		custom = function(rec, spot, dir)
 			local u = S.owner(rec)
 			local item = rec.item
-			rec.life = 4.3
-			rec.expires = G.now() + 4.3
+			rec.life = 4.2
+			rec.expires = G.now() + 4.2
 			if not (u and u.alive and u.root) then
 				return
 			end
 			local k = S.mul(item)
 			local cL = G.fxColor(item.fx, item.colors[1] or LAVA)
+			local cI = item.colors[3] or ICE
 			G.after(0.2, function()
 				if not (S.alive(rec) and u.alive) then
 					return
 				end
 				local e = S.enemy(u, 60)
 				local E = S.ground(e and G.pos(e) or (G.pos(u) + dir * 14))
-				local d = G.flatDir(G.pos(u), E)
-				if d.Magnitude < 0.1 then
-					d = dir
-				end
-				local side = Vector3.new(-d.Z, 0, d.X)
-				local L = 4
-				-- trampolino: piedistallo + asse che si piega
-				local stand = S.part({ size = Vector3.new(1.6, 1.4, 1.6), color = Color3.fromRGB(70, 140, 230), life = 1.6, cf = S.face(E - d * 2.5 + UP * 0.7, d) })
-				local plank = S.part({ size = Vector3.new(2, 0.3, 6), color = item.colors[2] or WOOD, life = 1.6 })
-				local st = { bend = 0 }
-				local hinge = S.face(E - d * 2.5 + UP * 1.5, d)
-				S.loop(function(dt, t)
-					if not plank.Parent then
-						return false
-					end
-					plank.CFrame = hinge * CFrame.Angles(st.bend, 0, 0) * CFrame.new(0, 0, -3)
-					return true
-				end, 1.6)
-				S.say(E + UP * 6, "TRAMPOLINO!", WOOD, 0.7)
-				S.warn(E, 3.5, 0.7, cL)
-				S.anim(0.6, function(a)
-					st.bend = -0.3 * a + 0.05 * math.sin(a * 30)
+				local L = 3.8
+				local crust = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 1, 1), color = CRUST, mat = "Basalt", life = L, cf = CFrame.new(E + UP * 0.1) * VERT })
+				local lake = S.part({ shape = "Cylinder", size = Vector3.new(0.35, 1, 1), color = cL, neon = true, life = L, cf = CFrame.new(E + UP * 0.15) * VERT })
+				S.anim(0.5, function(a)
+					crust.Size = Vector3.new(0.3, 12 * a, 12 * a)
+					lake.Size = Vector3.new(0.35, 10 * a, 10 * a)
 				end)
-				local lake, crust
-				G.after(0.7, function()
+				S.warn(E, 5, 0.8, cL)
+				G.after(0.8, function()
 					if not (S.alive(rec) and u.alive) then
 						return
 					end
-					S.anim(0.3, function(a)
-						st.bend = -0.3 + 0.75 * S.ease.elastic(a)
-					end, function()
-						S.fade(plank, 0.3)
-						S.fade(stand, 0.3)
-					end)
-					S.show("label", E + UP * 6, { tx = "BOING!", c = WOOD, size = 1 })
-					S.hit(u, E - d * 0.5, 3.5, 4 * k, { knock = 3, up = 24, fx = item.fx, bag = rec })
-					-- il lago si apre sotto di lui
-					crust = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 1, 1), color = CRUST, mat = "Basalt", life = L - 0.7, cf = CFrame.new(E + UP * 0.1) * VERT })
-					lake = S.part({ shape = "Cylinder", size = Vector3.new(0.35, 1, 1), color = cL, neon = true, life = L - 0.7, cf = CFrame.new(E + UP * 0.15) * VERT })
-					S.anim(0.5, function(a)
-						crust.Size = Vector3.new(0.3, 12 * a, 12 * a)
-						lake.Size = Vector3.new(0.35, 10 * a, 10 * a)
-					end)
-					S.warn(E, 5, 0.8, cL)
-				end, "lago boing")
-				G.after(1.5, function()
+					S.show("label", E + UP * 6, { tx = "SFRIGOLA!", c = cL, size = 1 })
+					S.show("smoke", E + UP, { c = cL, n = 4, r = 4 })
+					S.hit(u, E, 5, 5 * k, { knock = 2, burn = 1.5, fx = item.fx, bag = rec })
+				end, "lago sfrigola")
+				-- il cubetto di ghiaccio
+				local cube, eyes = nil, {}
+				local st = { P = E + UP * 16, s = 5, melt = 0 }
+				G.after(0.9, function()
 					if not (S.alive(rec) and u.alive) then
 						return
 					end
-					S.show("label", E + UP * 7, { tx = "TUFFO!", c = cL, size = 1.3 })
-					S.fx("geyser", { c = cL, pos = E, r = 5 })
-					S.shake(E, 0.5)
-					S.hit(u, E, 5, 9 * k, { knock = 14, up = 10, burn = 2, fx = item.fx, bag = rec })
-				end, "lago tuffo")
-				-- i cartellini dei giudici
-				local votes = { "8!", "9!", "10!" }
-				for i = 1, 3 do
-					G.after(1.8 + (i - 1) * 0.25, function()
-						if not S.alive(rec) then
-							return
+					cube = S.part({ size = Vector3.new(5, 5, 5), color = cI, mat = "Ice", transp = 0.25, life = L - 0.9 })
+					for i = 1, 2 do
+						eyes[i] = S.part({ shape = "Ball", size = Vector3.new(0.6, 0.6, 0.6), color = Color3.fromRGB(30, 40, 60), life = L - 0.9 })
+					end
+					local look = G.flatDir(E, G.pos(u))
+					if look.Magnitude < 0.1 then
+						look = -dir
+					end
+					local rt = Vector3.new(-look.Z, 0, look.X)
+					S.loop(function(dt, t)
+						if not cube.Parent then
+							return false
 						end
-						local B = S.ground(E + d * 6.5 + side * (i - 2) * 2.4)
-						local post = S.part({ size = Vector3.new(0.2, 2.5, 0.2), color = Color3.fromRGB(120, 90, 60), life = 2 })
-						local card = S.part({ size = Vector3.new(1.8, 1.3, 0.15), color = Color3.fromRGB(250, 250, 250), life = 2 })
-						S.anim(0.3, function(a)
-							local y = -2.5 + 3.8 * S.ease.back(a)
-							post.CFrame = CFrame.new(B + UP * (y + 1.25))
-							card.CFrame = CFrame.lookAt(B + UP * (y + 2.9), B + UP * (y + 2.9) - d)
-						end)
-						S.say(card, votes[i], Color3.fromRGB(30, 30, 30), 1.4)
-						G.after(1.5, function()
-							S.fade(post, 0.3)
-							S.fade(card, 0.3)
-						end, "lago voto via")
-					end, "lago voto")
-				end
-				-- la lava ribolle: chi resta sopra si scotta ancora
-				for j = 1, 2 do
-					G.after(2.3 + (j - 1) * 0.6, function()
+						local s = st.s
+						local wob = st.melt * 0.15 * math.sin(t * 25)
+						cube.Size = Vector3.new(s, s, s)
+						cube.CFrame = CFrame.lookAt(st.P, st.P + look) * CFrame.Angles(0, wob, wob)
+						for i = 1, 2 do
+							eyes[i].CFrame = CFrame.new(st.P + look * (s / 2) + UP * (s * 0.15) + rt * (s * 0.2) * ((i == 1) and 1 or -1))
+						end
+						return true
+					end, L - 0.9)
+					S.say(cube, "CHE CALDO QUAGGIU'?", cI, 0.7)
+					local T = S.ground(e and e.alive and G.pos(e) or E)
+					S.warn(T, 3.5, 0.6, cI)
+					local p0 = st.P
+					S.anim(0.6, function(a)
+						st.P = p0:Lerp(T + UP * 2.5, a * a)
+					end, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.show("smoke", E + UP, { c = cL, n = 4, r = 4 })
-						S.hit(u, E, 5, 2 * k, { knock = 2, burn = 1, fx = item.fx, bag = rec })
-					end, "lago bolle")
-				end
-				G.after(3.4, function()
-					if lake then
-						S.fade(lake, 0.4)
-						S.fade(crust, 0.4)
+						S.show("label", T + UP * 7, { tx = "PLUF!", c = cI, size = 1.1 })
+						S.fx("pop", { c = cL, pos = T + UP, r = 4 })
+						S.hit(u, T, 3.5, 6 * k, { knock = 6, stun = 0.4, fx = item.fx, bag = rec })
+						st.P = Vector3.new(E.X, st.P.Y, E.Z)
+					end)
+				end, "lago cubetto")
+				G.after(1.6, function()
+					if not (S.alive(rec) and u.alive and cube) then
+						return
 					end
+					S.say(E + UP * 7, "MI SCIOLGOOO!", cI, 0.9)
+					S.warn(E, 5, 0.85, STEAM)
+					local p0 = st.P
+					S.anim(0.8, function(a)
+						st.melt = a
+						st.s = 5 * (1 - 0.7 * a)
+						st.P = p0 - UP * (2 * a)
+						if lake.Parent then
+							lake.Color = cL:Lerp(CRUST, a * 0.6)
+						end
+					end)
+					S.show("smoke", E + UP * 2, { c = STEAM, n = 8, r = 3 })
+				end, "lago scioglie")
+				G.after(2.45, function()
+					if not (S.alive(rec) and u.alive) then
+						return
+					end
+					if cube then
+						S.fade(cube, 0.1)
+						S.fade(eyes[1], 0.1)
+						S.fade(eyes[2], 0.1)
+					end
+					S.show("label", E + UP * 8, { tx = "FSSSBOOM!", c = STEAM, size = 1.4 })
+					S.fx("nova", { c = STEAM, pos = E, r = 5 })
+					S.fx("geyser", { c = STEAM, pos = E, r = 5 })
+					S.shake(E, 0.6)
+					S.hit(u, E, 5, 7 * k, { knock = 18, up = 18, burn = 1, fx = item.fx, bag = rec })
+				end, "lago vapore")
+				G.after(3.3, function()
+					S.fade(lake, 0.4)
+					S.fade(crust, 0.4)
 				end, "lago via")
 			end, "lago_di_lava")
 		end,

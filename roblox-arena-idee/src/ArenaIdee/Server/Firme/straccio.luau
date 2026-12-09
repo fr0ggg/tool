@@ -53,7 +53,7 @@ return function(G, S)
 		-- pos = dove stanno le pattine; stride = passo avanti/indietro delle due pattine
 		local st = { pos = G.pos(u) + UP * 2, stride = 0, fly = true }
 		S.loop(function(dt, t)
-			if not pads[1].Parent then
+			if st.done or not pads[1].Parent then
 				return false
 			end
 			for i = 1, 2 do
@@ -107,7 +107,7 @@ return function(G, S)
 				S.show("label", P + UP * 7, { tx = "SCIVOLONE!", c = cB, size = 1.3 })
 				S.show("sparkle", P + UP * 2, { c = SHINE, n = 14 })
 				push(u, P, 5.5, P - d * 4, 6 * k, { knock = 24, up = 12, stun = 0.7, slow = 2, fx = item.fx, bag = bag })
-				st.fly = true
+				st.done = true
 				for i = 1, 2 do
 					local p = pads[i]
 					S.fly(p, p.Position, S.ground(P + d * 7 + side * (i == 1 and 3 or -3)) + UP * 0.2, 0.5, 5)

@@ -1,0 +1,201 @@
+tier	id	nome	k	idea
+O	sopracciglio	sopracciglio	strike	-
+O	pancia_brontola	pancia che brontola	aura	-
+O	scrocchiare_dita	scrocchiare le dita	buff	-
+O	occhi_a_molla	occhi a molla	shoot	-
+O	soffiarsi_il_naso	soffiarsi il naso	shoot	-
+O	pacca_sulla_spalla	pacca sulla spalla	buff	-
+O	batti_cinque	batti cinque	melee	-
+O	riccioli	riccioli	trap	-
+O	gomitata_volante	gomitata volante	move	-
+O	pelle_d_oca	pelle d oca	aura	-
+O	occhi_a_spirale	occhi a spirale	beam	-
+O	occhi_a_cuoricino	occhi a cuoricino	beam	-
+O	ciglia	ciglia	aura	-
+O	braccia_a_mulino	braccia a mulino	melee	-
+O	faccia_da_limone	faccia da limone	aura	-
+O	voce_da_elio	voce da elio	beam	-
+O	mantello_asciugamano	mantello di asciugamano	move	-
+O	scarpe_da_pagliaccio	scarpe da pagliaccio	mount	-
+O	sasso_domestico	sasso domestico	summon	-
+O	cappello_ombrello	cappello ombrello	shield	-
+O	occhiali_col_naso	occhiali col naso	buff	-
+O	iperattivo	iperattivo	buff	-
+O	grinta	grinta	buff	-
+O	nervoso	nervoso	move	-
+O	fifone	fifone	move	-
+O	entusiasmo	entusiasmo	buff	-
+O	fontana_di_lacrime	fontana di lacrime	strike	-
+O	sollievo	sollievo	buff	-
+O	dispetto	dispetto	throw	-
+O	sciocchezza	sciocchezza	shoot	-
+O	gambe_molli	gambe di gelatina	trap	-
+O	ballo_del_qua_qua	ballo del qua qua	aura	-
+O	a_cavalluccio	in spalla	mount	-
+O	ragno_finto	ragno finto	throw	-
+O	caramella_piccante	caramella piccante	aura	-
+O	pistola_bandierina	pistola con bandierina	shoot	-
+O	scatola_trappola	scatola col bastoncino	build	-
+O	piedi_palmati	piedi palmati	buff	-
+O	vocione	vocione	strike	-
+O	occhi_dolci	occhi dolci	buff	-
+O	salto_di_gioia	salto di gioia	aura	-
+O	conta_fino_a_dieci	conta fino a dieci	strike	-
+O	scarafaggio_finto	scarafaggio finto	summon	-
+O	mouse_computer	mouse del computer	throw	-
+O	tastiera_computer	tastiera del computer	melee	-
+O	tastiera_meccanica	tastiera meccanica	shoot	-
+O	computer_vecchio	computer vecchio	throw	-
+O	hard_disk	hard disk	throw	-
+O	cd_rom	cd	throw	-
+O	vassoio_cd	lettore cd	melee	-
+O	banco_ram	banco di ram	buff	-
+O	scheda_video	scheda video	beam	-
+O	ventola_pc	ventola del computer	force	-
+O	surriscaldamento	surriscaldamento	transform	-
+O	supercomputer	supercomputer	transform	-
+O	pc_gaming	pc da gaming	build	-
+O	armadio_server	armadio dei server	build	-
+O	tappetino_mouse	tappetino del mouse	trap	-
+O	groviglio_cavi	groviglio di cavi	trap	-
+O	cavo_usb	cavo usb	melee	-
+O	cavo_ethernet	cavo di rete	move	-
+O	penna_touch	penna touch	melee	-
+O	sedia_gaming	sedia da gaming	mount	-
+O	luci_rgb	luci rgb	aura	-
+O	tasto_accensione	tasto di accensione	buff	-
+O	tasto_invio	tasto invio	strike	-
+O	barra_spaziatrice	barra spaziatrice	move	-
+O	tasto_esc	tasto esc	move	-
+O	copia_incolla	copia incolla	shoot	-
+O	seleziona_tutto	seleziona tutto	strike	-
+O	tasto_canc	tasto canc	beam	-
+O	trascina_rilascia	trascina e rilascia	uproot	-
+O	termina_processo	termina processo	strike	-
+O	caps_lock	caps lock	aura	-
+O	aggiorna_pagina	aggiorna pagina	buff	-
+O	zoom_avanti	zoom avanti	buff	-
+O	zoom_indietro	zoom indietro	transform	-
+O	swipe	swipe	melee	-
+O	cestino_digitale	cestino del computer	force	-
+O	cartella_zip	file zip	strike	-
+O	rotellina_caricamento	rotellina di caricamento	trap	-
+O	navigare_internet	navigare in internet	mount	-
+O	codice_binario	codice binario	beam	-
+O	cloud_storage	archivio nel cloud	summon	-
+O	upload	upload	strike	-
+O	motore_ricerca	motore di ricerca	strike	-
+O	codice_qr	codice qr	trap	-
+O	sito_in_costruzione	sito in costruzione	build	-
+O	allegato	allegato	bomb	-
+O	sta_scrivendo	sta scrivendo	shoot	-
+O	visualizzato	visualizzato	strike	-
+O	messaggio_vocale	messaggio vocale	beam	-
+O	chat_di_gruppo	chat di gruppo	summon	-
+O	diretta_streaming	diretta streaming	buff	-
+O	video_gattini	video di gattini	summon	-
+O	cuffie_gaming	cuffie da gaming	buff	-
+O	recensione_cinque_stelle	recensione a cinque stelle	shoot	-
+O	faccina_piange	faccina che piange	shoot	-
+O	faccina_arrabbiata	faccina arrabbiata	shoot	-
+O	faccina_bacio	faccina col bacio	shoot	-
+O	gif_animata	gif	strike	-
+O	scroll_infinito	scroll senza fine	trap	-
+O	modalita_aereo	modalita aereo	buff	-
+O	risparmio_energetico	risparmio energetico	buff	-
+O	batteria_scarica	batteria scarica	aura	-
+O	modalita_scura	modalita scura	aura	-
+O	file_corrotto	file corrotto	bomb	-
+O	correzione_bug	correzione bug	buff	-
+O	tecnico_informatico	tecnico informatico	summon	-
+O	pixel_morto	pixel morto	trap	-
+O	carta_inceppata	carta inceppata	trap	-
+O	correttore_automatico	correttore automatico	beam	-
+O	salta_pubblicita	salta pubblicita	move	-
+O	cilindro_graduato	cilindro graduato	throw	-
+O	portaprovette	portaprovette	shoot	-
+O	ghiaccio_secco	ghiaccio secco	buff	-
+O	cartina_tornasole	cartina tornasole	aura	-
+O	gallio	gallio	trap	-
+O	bismuto	bismuto	throw	-
+O	solfato_di_rame	solfato di rame	build	-
+O	formula_segreta	formula segreta	transform	-
+O	acceleratore_particelle	acceleratore di particelle	beam	-
+O	piastra_petri	piastra di petri	trap	-
+O	vetrino	vetrino	throw	-
+O	cappa_aspirante	cappa aspirante	force	-
+O	fluido_non_newtoniano	fluido non newtoniano	trap	-
+O	superconduttore	superconduttore	move	-
+O	poli_magnetici	poli magnetici	force	-
+O	gru_magnetica	gru magnetica	strike	-
+O	magnete_neodimio	magnete al neodimio	throw	-
+O	pendolo_newton	pendolo di newton	melee	-
+O	pendolo_foucault	pendolo di foucault	melee	-
+O	leva_archimede	leva di archimede	uproot	-
+O	mela_che_cade	mela che cade	strike	-
+O	attrito_zero	attrito zero	trap	-
+O	azione_reazione	azione e reazione	shield	-
+O	forza_centrifuga	forza centrifuga	force	-
+O	van_de_graaff	van de graaff	aura	-
+O	gabbia_faraday	gabbia di faraday	shield	-
+O	scala_giacobbe	scala di giacobbe	beam	-
+O	fibra_ottica	fibra ottica	melee	-
+O	lampada_uv	lampada uv	aura	-
+O	effetto_doppler	effetto doppler	aura	-
+O	gatto_quantistico	gatto quantistico	summon	-
+O	moto_perpetuo	moto perpetuo	buff	-
+O	piano_inclinato	piano inclinato	build	-
+O	campana_vuoto	campana a vuoto	force	-
+O	galleria_vento	galleria del vento	force	-
+O	principio_archimede	principio di archimede	buff	-
+O	fionda_gravitazionale	fionda gravitazionale	move	-
+O	levitazione_acustica	levitazione acustica	aura	-
+O	cannone_vortici	cannone a vortici	shoot	-
+O	rana_elettrica	rana elettrica	summon	-
+O	ponte_spaghetti	ponte di spaghetti	build	-
+O	razzo_ad_acqua	razzo ad acqua	shoot	-
+O	uovo_paracadute	esperimento dell'uovo	throw	-
+O	macchinina_elastico	macchinina a elastico	summon	-
+O	aquilone_temporale	aquilone nel temporale	strike	-
+O	palloncino_strofinato	palloncino strofinato	throw	-
+O	batteria_limone	batteria al limone	throw	-
+O	elettrodo	elettrodo	melee	-
+O	pepe_e_sapone	pepe e sapone	aura	-
+O	latte_arcobaleno	latte arcobaleno	trap	-
+O	nuvola_in_bottiglia	nuvola in bottiglia	strike	-
+O	interruttore_leva	interruttore a leva	strike	-
+O	laboratorio_segreto	laboratorio segreto	build	-
+O	robot_laboratorio	robot di laboratorio	summon	-
+O	casco_leggipensieri	casco leggipensieri	beam	-
+O	tubo_neon	tubo al neon	melee	-
+O	pinza_crogiolo	pinza da laboratorio	melee	-
+O	cavallo_scacchi	cavallo degli scacchi	summon	-
+O	re_scacchi	re degli scacchi	summon	-
+O	scacco_matto	scacco matto	strike	-
+O	gioco_oca	gioco dell oca	summon	-
+O	gioco_da_tavolo	gioco da tavolo	build	-
+O	dado_venti	dado a venti facce	throw	-
+O	gioco_memoria	memory	aura	-
+O	torna_al_via	torna al via	trap	-
+O	salta_turno	salta il turno	aura	-
+O	battaglia_navale	battaglia navale	strike	-
+O	topolino_carica	topolino a carica	summon	-
+O	cavallino_bastone	cavallino col bastone	move	-
+O	trottola_battaglia	trottola da battaglia	summon	-
+O	pallina_elastico	racchettone con la pallina	shoot	-
+O	palline_sorpresa	distributore di palline	shoot	-
+O	macchinina_carica	macchinina a retrocarica	throw	-
+O	cerchio_bastone	cerchio col bastone	throw	-
+O	guscio_rotante	guscio rotante	throw	-
+O	castello_corde	castello di corde	build	-
+O	tunnel_gioco	tunnel di stoffa	move	-
+O	bruco_mela	bruco mela	mount	-
+O	freccette_palloncini	freccette ai palloncini	shoot	-
+O	barattoli	barattoli da abbattere	bomb	-
+O	lancio_anelli	lancio degli anelli	throw	-
+O	indovino_meccanico	indovino meccanico	buff	-
+O	piccone_pixel	piccone pixel	uproot	-
+O	tutorial	tutorial	aura	-
+O	modalita_facile	modalita facile	buff	-
+O	scudo_pixel	scudo pixel	shield	-
+O	modalita_multigiocatore	multigiocatore	summon	-

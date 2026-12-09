@@ -43,7 +43,7 @@ return function(G, S)
 		local st = { y = 16, wave = 0, roll = 0, fall = false, ang = 0 }
 		local T = S.ground(P - d * 3.5 - side * 2.5) + UP * 4
 		S.loop(function(dt, t)
-			if not disc.Parent then
+			if st.done or not disc.Parent then
 				return false
 			end
 			local ap = P + UP * st.y
@@ -114,6 +114,7 @@ return function(G, S)
 					S.show("label", P + UP * 6, { tx = "TOC!", c = cR, size = 1.3 })
 					S.fx("thud", { pos = P, r = 3 })
 					S.hit(u, P, 3.5, 7 * k, { knock = 6, stun = 1, fx = item.fx, bag = bag })
+					st.done = true
 					S.fly(disc, disc.Position, S.ground(P + side * 3) + UP * 0.3, 0.4, 3)
 					S.fade(disc, 0.5)
 					S.fade(led, 0.2)

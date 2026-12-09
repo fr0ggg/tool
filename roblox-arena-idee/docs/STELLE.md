@@ -533,3 +533,14 @@ officina e fai da te.
 - Il bagno resta pulito e buffo (bolle, schiuma, paperelle), senza battute da gabinetto.
 - I robot hanno un aspetto nostro, mai quello di robot famosi di film o giocattoli.
 - Gli attrezzi elettrici non tagliano né feriscono nessuno: fanno segatura, scintille, colla, nastro.
+
+## Lista 13 (2501-2700)
+
+Altre 200 parole in `tools/stelle/stelle13.tsv`, **fascia O**: parole buffe sul corpo e sugli umori,
+scherzi innocui, computer e internet, esperimenti di scienza e fisica, giochi da tavolo e giocattoli.
+
+- Le parole sul corpo non prendono mai in giro l'aspetto di nessuno: la gag è il gesto (batti cinque,
+  pelle d'oca, pancia che brontola).
+- Computer e internet senza app, siti o marche veri, e niente pirateria o truffe.
+- La scienza è un esperimento da cartone, senza sostanze pericolose vere.
+- I giochi da tavolo non mostrano soldi, scommesse o il tabellone di un gioco famoso.

@@ -43,14 +43,16 @@ return function(G, S)
 				local front = S.part({ size = Vector3.new(2.8, 1.4, 0.14), color = WHITE, life = L })
 				local st = { y = 20, shake = 0, tag = S.ground(spot) + UP * 2, stuck = false }
 				S.loop(function(dt, t)
-					if not bell.Parent then
+					if not back.Parent then
 						return false
 					end
 					local wob = math.sin(t * 40) * 0.08 * st.shake
 					local b = CFrame.new(P + UP * st.y) * CFrame.Angles(wob, 0, wob)
-					bell.CFrame = b * CFrame.new(0, 2.5, 0)
-					rim.CFrame = b * CFrame.new(0, 0.2, 0) * CFrame.Angles(0, 0, math.pi / 2)
-					knob.CFrame = b * CFrame.new(0, 7.3, 0)
+					if bell.Parent then
+						bell.CFrame = b * CFrame.new(0, 2.5, 0)
+						rim.CFrame = b * CFrame.new(0, 0.2, 0) * CFrame.Angles(0, 0, math.pi / 2)
+						knob.CFrame = b * CFrame.new(0, 7.3, 0)
+					end
 					local tp = st.stuck and (b * CFrame.new(0, 3.5, 0)).Position + face * 2.9 or st.tag
 					local cf = S.face(tp, face)
 					back.CFrame = cf
