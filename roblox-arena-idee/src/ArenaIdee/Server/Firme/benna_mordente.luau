@@ -25,6 +25,7 @@ return function(G, S)
 			d = Vector3.new(0, 0, -1)
 		end
 		local side = Vector3.new(-d.Z, 0, d.X)
+		print("DBG", P, e and G.pos(e), G.pos(u))
 		local L = 3.9
 		local TOP = 15
 		local beam = S.part({ size = Vector3.new(1.2, 1.2, 26), color = cY, mat = "Metal", life = L })

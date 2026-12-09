@@ -65,7 +65,7 @@ return function(G, S)
 			return u.alive
 		end, L)
 		S.say(u.root, "CLIC! CLAC!", cS, 0.5)
-		S.warn(P, 4.6, 1.9, c)
+		S.warn(P, 4.6, 2.2, c)
 		local G0 = S.ground(G.pos(u)) + UP * 0.4
 		local S1 = P - d * 3.6 + UP * 0.4
 		local function slide(q, from, to, time, ease, done, seen)
