@@ -69,7 +69,7 @@ return function(G, S)
 						end
 					end, "fiamma soffio")
 				end
-				S.anim(0.75, function(a)
+				S.anim(0.6, function(a)
 					st.h = 1.6 + 7 * S.ease.out(a)
 					st.w = 7 - 0.5 * a
 					st.y = 2 + 2.5 * a
@@ -77,7 +77,7 @@ return function(G, S)
 				end)
 			end },
 			-- SU SU SU: il pallone parte con la cesta
-			{ 1.6, function()
+			{ 1.5, function()
 				if not u.alive then
 					return
 				end
@@ -86,8 +86,8 @@ return function(G, S)
 				for i = 1, #list do
 					S.status(list[i].u, "lift", 1, 1, u)
 				end
-				S.warn(P, R + 1, 1.0, c)
-				S.anim(1, function(a)
+				S.warn(P, R + 1, 0.85, c)
+				S.anim(0.85, function(a)
 					st.y = 4.5 + 9 * S.ease.inOut(a)
 					put()
 					if basket and basket.Parent then
@@ -96,7 +96,7 @@ return function(G, S)
 				end)
 			end },
 			-- PAM: si buca e tutto ricade
-			{ 2.6, function()
+			{ 2.35, function()
 				local top = P + UP * (13.5 + st.h / 2)
 				S.show("label", top + UP * 3, { tx = "PAM!", c = c1, size = 1.4 })
 				S.show("props", top, { c = c1, c2 = c2, n = 12, mode = "wedge", r = 6 })

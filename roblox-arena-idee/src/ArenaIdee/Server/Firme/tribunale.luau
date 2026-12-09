@@ -7,7 +7,7 @@ return function(G, S)
 	local WOOD = Color3.fromRGB(95, 60, 35)
 	local GOLD = Color3.fromRGB(235, 190, 70)
 	local CARD = Color3.fromRGB(250, 240, 210)
-	local KNOCKS = { { 1.75, 3, "TOC!" }, { 2.35, 3, "TOC!" }, { 3.05, 8, "CASO CHIUSO!" } }
+	local KNOCKS = { { 1.4, 3, "TOC!" }, { 2.0, 3, "TOC!" }, { 2.6, 8, "CASO CHIUSO!" } }
 
 	local function court(rec)
 		local u = S.owner(rec)
@@ -55,14 +55,14 @@ return function(G, S)
 		end)
 		S.say(trim, "SILENZIO IN AULA!", c, 0.9)
 		-- il cartello OBIEZIONE
-		S.warn(P, 4, 1.0, c)
+		S.warn(P, 4, 0.8, c)
 		local from = G.pos(u) + UP * 3
 		local card = S.part({ size = Vector3.new(4.6, 2.4, 0.3), color = CARD, life = 2.2, cf = CFrame.new(from) })
 		S.say(u.model, "OBIEZIONE!", c, 0.9)
 		S.say(card, "OBIEZIONE!", Color3.fromRGB(200, 40, 40), 1.6)
-		S.fly(card, from, P + UP * 0.3, 0.95, 7, nil, 1.25)
+		S.fly(card, from, P + UP * 0.3, 0.75, 7, nil, 1.25)
 		S.seq({
-			{ 1.0, function()
+			{ 0.8, function()
 				if not (u.alive and S.alive(rec)) then
 					return
 				end
@@ -76,13 +76,13 @@ return function(G, S)
 		for i = 1, #KNOCKS do
 			local kn = KNOCKS[i]
 			local big = (i == #KNOCKS)
-			G.after(kn[1] - 0.6, function()
+			G.after(kn[1] - 0.55, function()
 				if not (u.alive and S.alive(rec)) then
 					return
 				end
-				S.warn(P, big and 4.5 or 3.5, 0.6, big and Color3.fromRGB(255, 70, 50) or c)
+				S.warn(P, big and 4.5 or 3.5, 0.55, big and Color3.fromRGB(255, 70, 50) or c)
 				local p0 = st.phi
-				S.anim(0.45, function(a)
+				S.anim(0.38, function(a)
 					st.phi = p0 + (-0.5 - p0) * S.ease.out(a)
 					put()
 				end)
@@ -103,7 +103,7 @@ return function(G, S)
 				S.hit(u, P, big and 4.5 or 3.5, kn[2] * k, { knock = big and 25 or 4, stun = big and 1 or nil, fx = item.fx, bag = rec })
 			end, "tribunale toc")
 		end
-		G.after(3.5, function()
+		G.after(3.1, function()
 			S.fade(bench, 0.5)
 			S.fade(trim, 0.5)
 			S.fade(handle, 0.5)

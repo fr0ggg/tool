@@ -38,7 +38,7 @@ return function(G, S)
 		local from = G.pos(u) + UP * 2
 		local spark = S.part({ shape = "Ball", size = Vector3.new(1, 1, 1), color = c, neon = true, life = 1, cf = CFrame.new(from) })
 		S.say(u.model, "E' CONTAGIOSO!", c, 0.9)
-		S.fly(spark, from, G.pos(e) + UP * 2, 0.45, 6, function()
+		S.fly(spark, from, G.pos(e) + UP * 2, 0.35, 6, function()
 			S.fade(spark, 0.15)
 		end)
 		local side = G.flatDir(G.pos(u), G.pos(e))
@@ -46,16 +46,16 @@ return function(G, S)
 		local hops = { side * 5, side * -9 }
 		-- due PUF di lato: stelline attorno (avviso 0,6 s), poi sparisce e ricompare
 		for i = 1, 2 do
-			local t0 = 0.45 + (i - 1) * 0.75
+			local t0 = 0.35 + (i - 1) * 0.6
 			local L
 			G.after(t0, function()
 				if e.alive and u.alive then
 					L = S.ground(G.pos(e))
 					S.show("sparkle", e, { c = c, n = 8 })
-					S.warn(L, 3, 0.6, c)
+					S.warn(L, 3, 0.55, c)
 				end
 			end, "teletrasporto avviso")
-			G.after(t0 + 0.6, function()
+			G.after(t0 + 0.55, function()
 				if not (e.alive and u.alive and L) then
 					return
 				end
@@ -73,16 +73,16 @@ return function(G, S)
 		end
 		-- terzo PUF: ricompare in cielo e ricade nel cerchio
 		local P3
-		G.after(1.95, function()
+		G.after(1.55, function()
 			if not (e.alive and u.alive) then
 				return
 			end
 			P3 = S.ground(G.pos(e))
-			S.warn(P3, 4.5, 1.0, c)
+			S.warn(P3, 4.5, 0.8, c)
 			S.show("glyphs", e, { tx = "*", c = c, n = 10, mode = "spin" })
 			S.say(P3 + UP * 5, "OH NO... ANCORA!", c, 0.7)
 		end, "teletrasporto avviso finale")
-		G.after(2.6, function()
+		G.after(2.05, function()
 			if not (e.alive and u.alive and P3) then
 				return
 			end
@@ -100,7 +100,7 @@ return function(G, S)
 				jump(e, top)
 			end
 		end, "teletrasporto in alto")
-		G.after(2.95, function()
+		G.after(2.35, function()
 			if not (u.alive and P3) then
 				return
 			end
@@ -117,7 +117,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			G.after(0.15, function()
+			G.after(0.1, function()
 				curse(ps, item)
 			end, "teletrasporto")
 		end,

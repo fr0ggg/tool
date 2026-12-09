@@ -21,7 +21,7 @@ return function(G, S)
 		-- la coppa d'oro sopra la testa si rovescia e versa
 		local cup = S.part({ shape = "Cylinder", size = Vector3.new(1.6, 1.4, 1.4), color = c, mat = "Metal", life = 1.6 })
 		local drink = S.part({ size = Vector3.new(0.35, 2.4, 0.35), color = cC, neon = true, transp = 1, life = 1.6 })
-		S.anim(1, function(a)
+		S.anim(0.8, function(a)
 			if not (u.alive and u.root and cup.Parent) then
 				return
 			end
@@ -36,7 +36,7 @@ return function(G, S)
 		end)
 		S.say(u.model, "SQUISITO!", c, 0.9)
 		for i = 1, 3 do
-			local tw = 0.6 + (i - 1) * 0.85
+			local tw = 0.35 + (i - 1) * 0.65
 			local C
 			G.after(tw, function()
 				if not (u.alive and u.root) then

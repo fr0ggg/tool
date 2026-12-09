@@ -39,35 +39,35 @@ return function(G, S)
 		end
 		local top = P + UP * 14
 		put(CFrame.new(top))
-		S.warn(P, R, 0.85, c)
+		S.warn(P, R, 0.8, c)
 		S.say(u.model, "SAUNA!", c, 0.8)
-		S.anim(0.85, function(a)
+		S.anim(0.8, function(a)
 			put(CFrame.new(top:Lerp(P + UP * 2.2, a * a)) * CFrame.Angles(0, a * 2, 0))
 		end)
 		S.seq({
-			{ 0.85, function()
+			{ 0.8, function()
 				if not u.alive then
 					return
 				end
 				S.fx("thud", { pos = P, r = 4 })
 				S.show("label", P + UP * 6, { tx = "TONK!", c = WOOD, size = 1 })
 				S.hit(u, P, R, 4 * k, { knock = 0, slow = 2, fx = item.fx, bag = bag })
-				S.warn(P, R + 0.5, 1.75, STEAM)
-				S.show("meter", P + UP * 6, { tx = "VAPORE", c = STEAM, dur = 1.5 })
+				S.warn(P, R + 0.5, 1.45, STEAM)
+				S.show("meter", P + UP * 6, { tx = "VAPORE", c = STEAM, dur = 1.3 })
 				-- trema e sbuffa
-				S.anim(1.7, function(a)
+				S.anim(1.4, function(a)
 					local j = 0.05 + a * 0.25
 					put(CFrame.new(P + UP * (2.2 + math.abs(math.sin(a * 50)) * j)) * CFrame.Angles(math.sin(a * 37) * j * 0.3, 2, math.sin(a * 43) * j * 0.3))
 				end)
 			end },
-			{ 1.4, function()
+			{ 1.3, function()
 				S.show("smoke", P + UP * 0.5, { c = STEAM, n = 6 })
 				S.say(P + UP * 6, "fiii...", STEAM, 0.5)
 				if u.alive then
 					S.hit(u, P, R, 2 * k, { knock = 0, fx = item.fx, bag = bag })
 				end
 			end },
-			{ 2.0, function()
+			{ 1.75, function()
 				S.show("smoke", P + UP * 0.5, { c = STEAM, n = 10 })
 				S.say(P + UP * 7, "FIIIII!", STEAM, 0.5)
 				if u.alive then
@@ -75,7 +75,7 @@ return function(G, S)
 				end
 			end },
 			-- il tappo salta: vampata di vapore
-			{ 2.6, function()
+			{ 2.25, function()
 				local from = P + UP * 2.2
 				local to = P + UP * 22
 				S.anim(0.6, function(a)
