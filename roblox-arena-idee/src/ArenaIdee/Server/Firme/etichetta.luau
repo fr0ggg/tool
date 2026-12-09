@@ -66,13 +66,13 @@ return function(G, S)
 		S.warn(P, 3, 0.6, c)
 		local from = st.pos
 		S.anim(0.55, function(a)
-			st.pos = from:Lerp(P + UP * 2.6, a) + UP * math.sin(a * math.pi) * 3
+			-- l'etichetta insegue il nemico come un cartellino lanciato (si vede arrivare per 0,55 s)
+			local to = e.alive and (G.pos(e) + UP * 2.6) or (P + UP * 2.6)
+			st.pos = from:Lerp(to, a) + UP * math.sin(a * math.pi) * 3
 			st.spin = a * 12
 		end, function()
 			st.spin = 0
-			-- si attacca solo se il nemico e' rimasto nel cerchio
-			local q = e.alive and G.pos(e)
-			if q and Vector3.new(q.X - P.X, 0, q.Z - P.Z).Magnitude <= 3.8 then
+			if e.alive then
 				st.stuck = true
 			else
 				S.say(P + UP * 4, "MANCATO...", cW, 0.5)
@@ -125,7 +125,7 @@ return function(G, S)
 				local Q = S.ground(G.pos(e))
 				S.show("label", Q + UP * 6, { tx = "STRAPP!", c = cR, size = 1.4 })
 				S.show("props", Q + UP * 3, { c = cW, c2 = cR, n = 8, mode = "cube", size = 0.3 })
-				S.hit(u, Q, 3, 7 * k, { knock = 6, up = 26, fx = item.fx, bag = w })
+				S.hitOne(u, e, 7 * k, { knock = 6, up = 26, fx = item.fx, bag = w })
 			end },
 			{ 2.45, function()
 				S.fade(label, 0.3)
