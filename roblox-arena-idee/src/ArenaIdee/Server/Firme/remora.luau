@@ -21,7 +21,7 @@ return function(G, S)
 		local cB = item.colors[1] or GREY
 		local cP = item.colors[2] or PAD
 		me.autostop = true
-		S.hold(me, 3)
+		S.hold(me, 2.6)
 		local A = S.ground(me.pos)
 		local d = G.flatDir(A, G.pos(t))
 		if d.Magnitude < 0.1 then
@@ -37,8 +37,8 @@ return function(G, S)
 		local babies = {}
 		for i = 1, NB do
 			babies[i] = {
-				body = S.part({ size = Vector3.new(0.6, 0.5, 1.8), color = cB, transp = 1, life = 3 }),
-				disc = S.part({ size = Vector3.new(0.5, 0.12, 0.9), color = cP, mat = "Fabric", transp = 1, life = 3 }),
+				body = S.part({ size = Vector3.new(0.6, 0.5, 1.8), color = cB, transp = 1, life = 2.7 }),
+				disc = S.part({ size = Vector3.new(0.5, 0.12, 0.9), color = cP, mat = "Fabric", transp = 1, life = 2.7 }),
 				on = false,
 				from = nil,
 				a = 0,
@@ -71,25 +71,25 @@ return function(G, S)
 				end
 			end
 			return not st.done
-		end, 3)
+		end, 2.6)
 		local Q
 		S.seq({
-			{ 0.5, function()
+			{ 0.4, function()
 				S.remove(thumb)
 				if not (me.alive and t.alive and S.alive(rec)) then
 					return
 				end
 				S.say(model, "SALGO IO!", c, 0.5)
-				S.warn(S.ground(G.pos(t)), 2.6, 0.6, c)
+				S.warn(S.ground(G.pos(t)), 2.6, 0.55, c)
 				local from = me.pos
-				S.anim(0.55, function(a)
+				S.anim(0.5, function(a)
 					if me.alive and t.alive then
 						me.pos = from:Lerp(S.ground(G.pos(t)) + d * 0.9, a)
 						me.hover = h0 + 2.2 * a + 2 * math.sin(a * math.pi)
 					end
 				end)
 			end },
-			{ 1.1, function()
+			{ 0.95, function()
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
@@ -97,10 +97,10 @@ return function(G, S)
 				S.show("label", st.pos + UP * 3, { tx = "SCHLUP!", c = cP, size = 1 })
 				S.hit(me, S.ground(st.pos), 2.6, 3 * k, { knock = 0, slow = 1.5, fx = item.fx, bag = rec })
 			end },
-			{ 1.35, function()
+			{ 1.05, function()
 				local lines = { "ANCH'IO!", "E IO!", "C'E' POSTO?" }
 				for i = 1, NB do
-					G.after((i - 1) * 0.25, function()
+					G.after((i - 1) * 0.2, function()
 						if not (st.stuck and me.alive) then
 							return
 						end
@@ -109,7 +109,7 @@ return function(G, S)
 						b.on = true
 						b.body.Transparency = 0
 						b.disc.Transparency = 0
-						S.anim(0.25, function(a)
+						S.anim(0.2, function(a)
 							b.a = a
 						end, function()
 							b.from = nil
@@ -122,7 +122,7 @@ return function(G, S)
 					end, "remora piccola")
 				end
 			end },
-			{ 2.05, function()
+			{ 1.6, function()
 				if not (st.stuck and me.alive) then
 					return
 				end
@@ -130,7 +130,7 @@ return function(G, S)
 				S.say(model, "SI SCENDE!", c, 0.6)
 				S.warn(Q, 3.2, 0.6, c)
 			end },
-			{ 2.65, function()
+			{ 2.2, function()
 				local wasStuck = st.stuck
 				st.stuck = false
 				st.done = true
@@ -154,7 +154,7 @@ return function(G, S)
 				end
 				S.hit(me, Q, 3.2, 8 * k, { knock = 22, up = 12, fx = item.fx, bag = rec })
 			end },
-			{ 2.9, function()
+			{ 2.5, function()
 				me.autostop = nil
 				S.release(me)
 			end },
@@ -168,8 +168,8 @@ return function(G, S)
 			u.special = {
 				every = 8,
 				range = 26,
-				pause = 3,
-				next = G.now() + 0.5 + (rec.remN - 1) * 4,
+				pause = 2.6,
+				next = G.now() + 0.3 + (rec.remN - 1) * 4,
 				fn = function(me, t)
 					return pile(me, t, rec)
 				end,

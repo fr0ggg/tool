@@ -73,6 +73,8 @@ return function(G, S)
 				if not u.alive then
 					return
 				end
+				local ee = S.enemy(u, 80)
+				print("DBG tr first", ee and (G.pos(ee) - P).Magnitude, G.now())
 				S.hit(u, P, 4, 5 * k, { knock = 10, slow = 1.8, fx = item.fx, bag = bag })
 				S.say(P + UP * 5, "SPALMATO!", cS, 0.6)
 				S.warn(P, 4.5, 0.75, cG)
@@ -93,6 +95,8 @@ return function(G, S)
 				S.flash(B + UP, cG, 6)
 				S.show("ring", B + UP * 0.5, { r = reach + 2, c = cG })
 				S.show("label", P + UP * 7, { tx = "RAGGIO VERDE!", c = cG, size = 1.3 })
+				local ee = S.enemy(u, 80)
+				print("DBG tr final", ee and (G.pos(ee) - P).Magnitude, G.now())
 				S.hit(u, P, 4.5, 6 * k, { knock = 22, up = 6, stun = 0.4, fx = item.fx, bag = bag })
 				S.show("sparkle", P + UP * 8, { c = Color3.fromRGB(255, 250, 200), c2 = violet, n = 8 })
 				S.fade(blob, 0.3)

@@ -1,13 +1,13 @@
--- VOCIONE (stella O, strike): il rimbombo che spazza via chi hai davanti resta. In piu' la tua voce e'
--- cosi' grossa che il FUMETTO della frase pesa una tonnellata: la nuvoletta bianca "UOOOH!" si gonfia
--- davanti alla tua bocca, si affloscia ("...PESA!") e cade ad arco sul nemico (il cerchio avvisa): "TONF!".
--- Poi si rompe e le sue lettere giganti, U, O, H, rotolano fuori e gli franano attorno: "BADABUM!".
+-- VOCIONE (stella O, strike): il rimbombo che spazza via chi hai davanti resta. In piu' fai il
+-- VENTRILOQUO: accanto al nemico spunta da terra un pupazzetto di pezza minuscolo, con gli occhi a bottone,
+-- che apre e chiude la bocca, "ehm ehm...". Si gonfia, spalanca la bocca (il cerchio e' l'avviso) e ne esce
+-- il TUO vocione, enorme: "UOOOOH!", che butta via il nemico. Lui si guarda attorno stupito, "...SONO STATO
+-- IO?", e ci riprova piu' piccolo ("UOH!", che fa girare la testa). Poi fa l'inchino e torna sotto terra.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
-	local WHITE = Color3.fromRGB(250, 250, 250)
+	local FELT = Color3.fromRGB(240, 120, 60)
 	local INK = Color3.fromRGB(30, 30, 40)
-	local SIDE = CFrame.Angles(0, math.pi / 2, 0)
-	local LETTERS = { "U", "O", "H" }
+	local MOUTH = Color3.fromRGB(150, 30, 50)
 
 	return {
 		route = "custom",
@@ -21,7 +21,7 @@ return function(G, S)
 			local item = rec.item
 			S.base(u, item, { pos = spot }, rec.ps)
 			local k = S.mul(item)
-			local cB = item.colors[2] or WHITE
+			local cF = item.colors[2] or FELT
 			local cI = item.colors[1] or INK
 			local c = G.fxColor(item.fx, Color3.fromRGB(255, 220, 90))
 			G.after(0.25, function()
@@ -35,97 +35,102 @@ return function(G, S)
 				if d.Magnitude < 0.1 then
 					d = S.dir(u)
 				end
-				local L = 3.4
-				local rim = S.part({ shape = "Cylinder", size = Vector3.new(0.6, 6.6, 6.6), color = cI, life = L })
-				local disc = S.part({ shape = "Cylinder", size = Vector3.new(0.8, 6, 6), color = cB, mat = "SmoothPlastic", life = L })
-				local tail = S.part({ shape = "Wedge", size = Vector3.new(0.7, 2, 1.6), color = cB, life = L })
-				-- st.pos = centro della nuvoletta, st.s = grandezza, st.sag = quanto si affloscia
-				local st = { pos = G.pos(u) + UP * 4 + d * 3, s = 0.1, sag = 0, tilt = 0 }
-				S.loop(function()
-					if not disc.Parent then
+				local sd = Vector3.new(-d.Z, 0, d.X)
+				local Q = S.ground(P + sd * 3.5 - d * 1)
+				local L = 3.3
+				local body = S.part({ size = Vector3.new(1.6, 1.8, 1.2), color = cF, mat = "Fabric", life = L })
+				local head = S.part({ shape = "Ball", size = Vector3.new(1.8, 1.6, 1.6), color = cF, mat = "Fabric", life = L })
+				local jaw = S.part({ size = Vector3.new(1.4, 0.4, 1.2), color = cF, mat = "Fabric", life = L })
+				local mouth = S.part({ size = Vector3.new(1.2, 0.2, 1), color = MOUTH, life = L })
+				local eyes = {
+					S.part({ shape = "Ball", size = Vector3.new(0.45, 0.45, 0.45), color = cI, life = L }),
+					S.part({ shape = "Ball", size = Vector3.new(0.45, 0.45, 0.45), color = cI, life = L }),
+				}
+				-- y = quanto e' fuori da terra, open = bocca aperta, puff = guance gonfie, bow = inchino
+				local st = { y = -3, open = 0, puff = 0, bow = 0 }
+				S.loop(function(dt, t)
+					if not body.Parent then
 						return false
 					end
-					local F = S.face(st.pos, d) * CFrame.Angles(st.tilt, 0, 0)
-					local s = st.s
-					disc.Size = Vector3.new(0.8, 6 * s, 6 * s * (1 + st.sag * 0.4))
-					rim.Size = Vector3.new(0.6, 6.6 * s, 6.6 * s * (1 + st.sag * 0.4))
-					disc.CFrame = F * SIDE
-					rim.CFrame = F * CFrame.new(0, 0, 0.3) * SIDE
-					tail.CFrame = F * CFrame.new(-1.2 * s, -3.3 * s, 0) * CFrame.Angles(0, math.pi, math.pi)
-					tail.Size = Vector3.new(0.7, 2 * s, 1.6 * s)
+					local look = G.flatDir(Q, P)
+					if look.Magnitude < 0.1 then
+						look = -sd
+					end
+					local F = S.face(Q + UP * (0.9 + st.y), look) * CFrame.Angles(-st.bow, 0, 0)
+					body.CFrame = F
+					local s = 1 + st.puff * 0.45
+					head.Size = Vector3.new(1.8, 1.6, 1.6) * s
+					local H = F * CFrame.new(0, 1.7 + st.puff * 0.3, 0) * CFrame.Angles(st.open * 0.35, 0, 0)
+					head.CFrame = H
+					eyes[1].CFrame = H * CFrame.new(-0.4 * s, 0.3 * s, -0.75 * s)
+					eyes[2].CFrame = H * CFrame.new(0.4 * s, 0.3 * s, -0.75 * s)
+					local J = F * CFrame.new(0, 0.95, -0.1) * CFrame.Angles(-st.open * 0.7, 0, 0) * CFrame.new(0, 0, -0.4)
+					jaw.CFrame = J
+					mouth.CFrame = J * CFrame.new(0, 0.25, 0)
 					return S.alive(rec)
 				end, L)
-				S.say(u.model, "ehm ehm...", Color3.new(1, 1, 1), 0.4)
-				S.anim(0.45, function(a)
-					st.s = 0.1 + 0.9 * S.ease.back(a)
+				S.say(u.model, "(psst...)", Color3.new(1, 1, 1), 0.4)
+				S.anim(0.3, function(a)
+					st.y = -3 * (1 - S.ease.back(a))
 				end)
-				G.after(0.3, function()
-					S.say(disc, "UOOOH!", cI, 0.9)
-				end, "vocione testo")
+				local function clack(n, t)
+					S.anim(t, function(a)
+						st.open = math.abs(math.sin(a * math.pi * n)) * 0.6
+					end)
+				end
 				S.seq({
-					{ 0.55, function()
-						S.say(st.pos + UP * 4, "...PESA!", c, 0.5)
-						local p0 = st.pos
-						S.anim(0.3, function(a)
-							st.sag = a
-							st.pos = p0 - UP * 1.2 * a
+					{ 0.3, function()
+						S.say(head, "ehm ehm...", cF, 0.5)
+						clack(3, 0.45)
+						S.warn(P, 4.5, 0.85, c)
+					end },
+					{ 0.75, function()
+						S.anim(0.35, function(a)
+							st.puff = S.ease.out(a)
 						end)
 					end },
-					{ 0.85, function()
+					{ 1.15, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						if e and e.alive and (S.ground(G.pos(e)) - P).Magnitude < 8 then
+						st.open = 1.4
+						st.puff = 0.3
+						S.show("label", P + UP * 7, { tx = "UOOOOH!", c = cI, size = 1.6 })
+						S.show("ring", Q + UP * 2, { c = c, r = 6 })
+						S.shake(P, 0.8)
+						S.hit(u, P, 4.5, 8 * k, { knock = 22, up = 6, stun = 0.4, fx = item.fx, bag = rec })
+						if e and e.alive then
 							P = S.ground(G.pos(e))
 						end
-						S.warn(P, 4.5, 0.7, c)
-						local from = st.pos
-						S.anim(0.7, function(a)
-							st.pos = from:Lerp(P + UP * 2.6, a * a) + UP * math.sin(a * math.pi) * 5
-							st.tilt = -1.3 * a
-						end)
 					end },
 					{ 1.55, function()
+						st.open = 0
+						st.puff = 0
+						S.say(head, "...SONO STATO IO?", cF, 0.6)
+						S.warn(P, 5, 0.65, c)
+					end },
+					{ 2.2, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
-						S.show("label", P + UP * 7, { tx = "TONF!", c = cI, size = 1.4 })
-						S.shake(P, 1)
-						S.fx("thud", { pos = P, r = 4 })
-						S.hit(u, P, 4.5, 7 * k, { knock = 4, stun = 0.7, fx = item.fx, bag = rec })
-						S.warn(P, 5.5, 0.6, c)
-					end },
-					{ 1.75, function()
-						if not S.alive(rec) then
-							return
-						end
-						S.fade(disc, 0.3)
-						S.fade(rim, 0.3)
-						S.fade(tail, 0.3)
-						S.show("glyphs", P + UP * 2, { tx = "!", c = cI, n = 6, mode = "burst" })
-						for i = 1, 3 do
-							local a = (i / 3) * math.pi * 2
-							local to = S.ground(P + Vector3.new(math.cos(a), 0, math.sin(a)) * 3) + UP * 1.2
-							local blk = S.part({ size = Vector3.new(2, 2.4, 0.8), color = cI, life = 1.6, cf = CFrame.new(P + UP * 2) })
-							S.say(blk, LETTERS[i], cB, 1)
-							S.fly(blk, P + UP * 2, to, 0.55, 3, function()
-								S.fade(blk, 0.6)
-							end, 2)
-						end
-					end },
-					{ 2.3, function()
-						if not (S.alive(rec) and u.alive) then
-							return
-						end
-						S.show("label", P + UP * 8, { tx = "BADABUM!", c = c, size = 1.3 })
-						S.show("ring", P + UP, { c = cI, r = 6 })
-						local _, list = S.hit(u, P, 5.5, 8 * k, { knock = 22, up = 8, fx = item.fx, bag = rec })
-						for i = 1, #list do
+						clack(1, 0.3)
+						S.show("label", P + UP * 5, { tx = "UOH!", c = cI, size = 0.9 })
+						local _, list = S.hit(u, P, 5, 4 * k, { knock = 8, fx = item.fx, bag = rec })
+						for i = 1, #(list or {}) do
 							S.status(list[i].u, "confuse", 1.2, 1, u)
 						end
 					end },
+					{ 2.6, function()
+						S.anim(0.3, function(a)
+							st.bow = 0.8 * math.sin(a * math.pi)
+						end, function()
+							S.anim(0.3, function(a)
+								st.y = -3 * a
+							end)
+						end)
+					end },
 				})
-			end, "vocione fumetto")
+			end, "vocione pupazzo")
 		end,
 	}
 end
