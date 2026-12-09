@@ -30,8 +30,8 @@ return function(G, S)
 			d = Vector3.new(0, 0, -1)
 		end
 		local side = Vector3.new(-d.Z, 0, d.X)
-		local Q = P - d * 2.2 - side * 1.8
-		local Bp = Q - d * 2.5 + UP * 4.5
+		local Q = P - d * 1.3
+		local Bp = Q - d * 2.6 - side * 1.2 + UP * 4
 		local Bf = CFrame.lookAt(Bp, Bp + G.flatDir(Bp, Q)) * CFrame.Angles(-0.6, 0, 0)
 		local L = 3.2
 		local body = S.part({ shape = "Cylinder", size = Vector3.new(3, 1.7, 1.7), color = cB, mat = "Glass", transp = 0.2, life = L })

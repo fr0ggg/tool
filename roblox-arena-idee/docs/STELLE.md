@@ -590,3 +590,15 @@ erbe e orto, giardino, fattoria, falegnameria, piccoli animali e natura.
 - Niente ipnosi (palo del barbiere), niente cibo bollente, niente insetti schiacciati o catturati per farli soffrire.
 - Le feste sono mostrate senza simboli religiosi.
 - Niente soldi, fuoco, elettricità o sostanze chimiche da imitare.
+
+## Lista 18 (3501-3660)
+
+Le ultime 160 parole dell'archivio senza mossa firma, in `tools/stelle/stelle18.tsv`, **fascia T**:
+edifici e natura, persone e famiglia, superpoteri, parole astratte e di tutti i giorni (basta, ok,
+mistero, nulla, vita, verità, sfida, scusa...), cantiere, piatti dal mondo, giardino, pulizie,
+insetti, robot di fabbrica, abiti da lavoro. Con questa lista ogni oggetto dell'archivio ha una firma.
+
+- Le parole astratte diventano un personaggio o una scenetta visiva della parola.
+- I piatti del mondo si festeggiano: niente caricature di popoli; il piccante è una faccina "HOT!", senza fuoco.
+- Le macchine di fabbrica (presse, punzonatrici) schiacciano solo in modo cartone animato.
+- Niente soldi, fuoco, elettricità, sostanze chimiche, oggetti medici o ipnosi.
