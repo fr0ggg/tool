@@ -56,39 +56,39 @@ return function(G, S)
 		S.anim(0.3, function(a)
 			st.knead = a
 		end)
-		S.warn(S.ground(st.P), 3, 0.7, c)
+		S.warn(S.ground(st.P), 3.4, 0.6, c)
 		S.seq({
-			{ 0.7, function()
+			{ 0.6, function()
 				if not u.alive then
 					return
 				end
 				local Q = S.ground(st.P)
-				local _, list = S.hit(u, Q, 3, 3 * k, { knock = 0, slow = 1.5, fx = item.fx, bag = bag })
+				local _, list = S.hit(u, Q, 3.4, 3 * k, { knock = 0, slow = 1.5, fx = item.fx, bag = bag })
 				for j = 1, #list do
 					S.status(list[j].u, "sleep", 1, 1, u)
 					S.show("glyphs", list[j].u, { tx = "ZZZ", c = cL, n = 5 })
 				end
-				S.warn(Q, 3, 0.6, c)
+				S.warn(Q, 3.4, 0.5, c)
 			end },
-			{ 1.0, function()
+			{ 0.8, function()
 				st.knead = 0
 				st.tap = 1
 				S.show("label", st.P + UP * 6, { tx = "TAC TAC TAC!", c = cP, size = 1 })
 			end },
-			{ 1.3, function()
+			{ 1.1, function()
 				if u.alive then
-					S.hit(u, S.ground(st.P), 3, 2 * k, { knock = 0, fx = item.fx, bag = bag })
+					S.hit(u, S.ground(st.P), 3.4, 2 * k, { knock = 0, fx = item.fx, bag = bag })
 				end
 			end },
-			{ 1.6, function()
+			{ 1.3, function()
 				st.tap = 0
 				st.lock = true
-				S.warn(S.ground(st.P), 3.4, 0.7, c)
+				S.warn(S.ground(st.P), 3.6, 0.6, c)
 				S.anim(0.5, function(a)
 					st.pat = a
 				end)
 			end },
-			{ 2.3, function()
+			{ 1.9, function()
 				S.anim(0.12, function(a)
 					st.pat = 1 - 1.6 * a
 				end)
@@ -98,9 +98,9 @@ return function(G, S)
 				local Q = S.ground(st.P)
 				S.show("label", Q + UP * 7, { tx = "ECCO FATTO!", c = cL, size = 1.3 })
 				S.show("smoke", Q + UP * 2, { c = cL, n = 8, r = 3 })
-				S.hit(u, Q, 3.4, 8 * k, { knock = 28, up = 12, fx = item.fx, bag = bag })
+				S.hit(u, Q, 3.6, 8 * k, { knock = 28, up = 12, fx = item.fx, bag = bag })
 			end },
-			{ 2.7, function()
+			{ 2.3, function()
 				st.on = false
 				S.fade(handL, 0.4)
 				S.fade(handR, 0.4)

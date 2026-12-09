@@ -51,7 +51,7 @@ return function(G, S)
 				end)
 			end, "canina sputa")
 		end
-		G.after(0.6, function()
+		G.after(0.55, function()
 			S.say(P + UP * 5, "NASCOSTI!", cP, 0.5)
 		end, "canina nascosti")
 		local function dig(i, t0, r, dmg, txt)
@@ -74,19 +74,19 @@ return function(G, S)
 				end
 			end, "canina scava")
 		end
-		G.after(0.95, function()
+		G.after(0.7, function()
 			S.say(model, "DOV'ERANO?", cP, 0.6)
 			S.show("glyphs", model, { tx = "?", c = cP, n = 3, mode = "rise" })
 		end, "canina annusa")
-		dig(1, 1.55, 2.6, 3, "SCAVA!")
-		dig(2, 1.9, 2.6, 3, "SCAVA!")
-		G.after(1.6, function()
-			if t.alive and (G.pos(t) - P).Magnitude < 5 then
+		dig(1, 1.35, 2.8, 3, "SCAVA!")
+		dig(2, 1.65, 2.8, 3, "SCAVA!")
+		G.after(1.55, function()
+			if t.alive and (G.pos(t) - P).Magnitude < 9 then
 				spots[3] = S.ground(G.pos(t))
 			end
 		end, "canina fiuto")
-		dig(3, 2.45, 3.6, 8, "TROVATA!")
-		G.after(2.8, function()
+		dig(3, 2.15, 4, 8, "TROVATA!")
+		G.after(2.5, function()
 			if model.Parent then
 				S.pose(model, "LegFL", CFrame.new(), 0.1)
 				S.pose(model, "LegFR", CFrame.new(), 0.1)

@@ -2,7 +2,7 @@
 -- nemico spuntano quattro BIRILLI stradali a quadrato e sull'asfalto si accende il percorso. Un cerchione
 -- gigante scappa via come una ruota impazzita e fa la carambola da un birillo all'altro, "TOC!", "TOC!",
 -- passandogli in mezzo due volte. All'ultimo colpo il birillo vola in aria e gli atterra in testa a punta in
--- su: "CAPPELLO NUOVO!". Il cerchione intanto se ne va traballando per conto suo: "CIAO CIAO!".
+-- su: "CONO DI TESTA!". Il cerchione intanto se ne va traballando per conto suo: "CIAO CIAO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local SILVER = Color3.fromRGB(205, 210, 220)
@@ -145,7 +145,7 @@ return function(G, S)
 							if not (S.alive(rec) and u.alive) then
 								return
 							end
-							S.show("label", P + UP * 7, { tx = "CAPPELLO NUOVO!", c = ORANGE, size = 1.2 })
+							S.show("label", P + UP * 7, { tx = "CONO DI TESTA!", c = ORANGE, size = 1.2 })
 							S.fx("thud", { pos = P, r = 3 })
 							local n, list = S.hit(u, P, 3, 7 * k, { knock = 6, stun = 0.5, fx = item.fx, bag = rec })
 							for j = 1, #(list or {}) do
