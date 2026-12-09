@@ -47,7 +47,7 @@ return function(G, S)
 				local st = { r = 0, lift = 0, grow = 0, bloom = 0, wob = 0, temp = 0 }
 				local TH = P + Vector3.new(R + 1.2, 0, 0)
 				S.loop(function(dt, tt)
-					if not dome.Parent then
+					if st.gone or not dome.Parent then
 						return false
 					end
 					local C = P + UP * st.lift
@@ -121,16 +121,17 @@ return function(G, S)
 							st.lift = 16 * S.ease.inOut(a)
 						end)
 					end },
-					{ 2.9, function()
-						S.fade(dome, 0.5)
-						S.fade(knob, 0.5)
-						S.fade(tube, 0.5)
-						S.fade(mercury, 0.5)
+					{ 3.1, function()
+						st.gone = true
+						S.fade(dome, 0.45)
+						S.fade(knob, 0.45)
+						S.fade(tube, 0.45)
+						S.fade(mercury, 0.45)
 						for i = 1, NV do
-							S.fade(vines[i], 0.5)
+							S.fade(vines[i], 0.45)
 						end
 						for i = 1, NF do
-							S.fade(fl[i], 0.5)
+							S.fade(fl[i], 0.45)
 						end
 					end },
 				})
