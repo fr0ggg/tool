@@ -16,7 +16,7 @@ return function(G, S)
 		local c2 = item.colors[2] or Color3.fromRGB(220, 40, 40)
 		local c = G.fxColor(item.fx, c2)
 		me.sBusy = true
-		print("DBG start", (G.pos(t) - me.pos).Magnitude, G.pos(t), me.pos)
+		G.report("DBG start", tostring((G.pos(t) - me.pos).Magnitude) .. " " .. tostring(me.atk))
 		S.hold(me, 2.8)
 		local P = S.ground(G.pos(t))
 		local R = 5
@@ -94,7 +94,7 @@ return function(G, S)
 				if not (me.alive and S.alive(rec)) then
 					return
 				end
-				print("DBG sdopp", t.alive, (G.pos(t) - P).Magnitude, t.team, me.team, P)
+				G.report("DBG sdopp", tostring(t.alive) .. " " .. tostring((G.pos(t) - P).Magnitude))
 				S.show("label", P + UP * 7, { tx = "MUCCHIO!", c = c, size = 1.3 })
 				S.shake(P, 0.8)
 				S.hit(me, P, R - 1, 9 * k, { knock = 12, up = 14, stun = 0.5, fx = item.fx, bag = rec })

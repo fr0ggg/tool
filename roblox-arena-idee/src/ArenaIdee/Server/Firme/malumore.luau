@@ -1,7 +1,7 @@
 -- MALUMORE (stella K, colpo): la nuvoletta del malumore segue il nemico e gli piove in testa, come sempre.
 -- In piu' sopra di lui compare la LUNA STORTA: una falce di luna tutta inclinata, con il broncio, che
 -- brontola "CHE GIORNATACCIA!" e "UFF! UFF!". Poi si lascia cadere sulla schiena, "TUMP!", e si mette a
--- dondolare come una sedia a dondolo sopra di lui (cerchio d'avviso) fino al "TUMP-TUMP!" finale. Alla
+-- dondolare avanti e indietro sopra di lui (cerchio d'avviso) fino al "TUMP-TUMP!" finale. Alla
 -- fine si raddrizza, il broncio diventa un sorriso: "...MI E' PASSATA!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
@@ -22,7 +22,7 @@ return function(G, S)
 			end
 			S.base(u, item, { pos = spot }, rec.ps)
 			local k = S.mul(item)
-			local cM = item.colors[3] or MOON
+			local cM = MOON
 			local c = G.fxColor(item.fx, item.colors[2] or Color3.fromRGB(120, 190, 255))
 			G.after(0.25, function()
 				if not (S.alive(rec) and u.alive) then

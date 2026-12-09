@@ -64,6 +64,10 @@ return function(G, S)
 					bounce(G.pos(u) + UP * 3, P1, 0.8, 9, 3, 6, "BOING!", function()
 						S.warn(P2, 3, 0.6, c)
 						bounce(P1 + UP * 1.3, P2, 0.6, 6, 3, 5, "BOING!", function()
+							-- l'ultimo saltello va a piazzarsi vicino al nemico, se e' li' intorno
+							if e and e.alive and (S.ground(G.pos(e)) - P2).Magnitude < 9 then
+								P3 = S.ground(G.pos(e))
+							end
 							bounce(P2 + UP * 1.3, P3, 0.35, 2, 3, 0, "TOC.", function()
 								st.P = P3
 								S.say(st.v, "VISTO? INFRANGIBILE!", cA, 0.9)

@@ -22,7 +22,7 @@ return function(G, S)
 		local grip = S.part({ shape = "Cylinder", size = Vector3.new(1.6, 0.35, 0.35), color = DARK, life = 1.2 })
 		local ball = S.part({ shape = "Ball", size = Vector3.new(1, 1, 1), color = pink, mat = "Glass", transp = 0.1, life = 3.4 })
 		local knot = S.part({ shape = "Ball", size = Vector3.new(0.4, 0.4, 0.4) * sz, color = pink, life = 3.4 })
-		local st = { r = 1, push = 0, mode = "head", spin = 0 }
+		local st = { r = 1, push = 0, mode = "head", spin = 0, pos = G.pos(u) + UP * 5 }
 		S.loop(function(dt, t)
 			if st.done or not ball.Parent then
 				return false
@@ -56,7 +56,6 @@ return function(G, S)
 			end, "gonfiarsi pompa")
 		end
 		S.show("meter", u, { tx = "ARIA", c = pink, dur = 0.75 })
-		local e = S.enemy(u, 45)
 		S.seq({
 			{ 0.8, function()
 				if not (u.alive and ball.Parent) then
@@ -66,6 +65,7 @@ return function(G, S)
 				S.fade(rod, 0.2)
 				S.fade(grip, 0.2)
 				st.mode = "fly"
+				local e = S.enemy(u, 45)
 				local P = S.ground(e and e.alive and G.pos(e) or S.front(u, 14))
 				st.P = P
 				S.warn(P, 6 * sz, 1.0, c)

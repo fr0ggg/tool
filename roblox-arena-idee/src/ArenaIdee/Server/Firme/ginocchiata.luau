@@ -36,7 +36,7 @@ return function(G, S)
 			if not cap.Parent then
 				return false
 			end
-			local f = CFrame.new(st.base + UP * st.h) * CFrame.fromAxisAngle(axis, st.tilt)
+			local f = CFrame.new(st.base + UP * (st.h - 4)) * CFrame.fromAxisAngle(axis, st.tilt) * CFrame.new(0, 4, 0)
 			local up = CFrame.Angles(0, 0, math.pi / 2)
 			shin.CFrame = f * CFrame.new(0, -2.5, 0) * up
 			ring1.CFrame = f * CFrame.new(0, -1.6, 0) * up
@@ -87,7 +87,7 @@ return function(G, S)
 					st.tilt = -0.6 + 1.6 * a
 				end)
 				S.show("label", P + UP * 6, { tx = "TOC!", c = WHITE, size = 1.3 })
-				S.show("glyphs", P + UP * 5, { tx = "*", c = c, n = 7, mode = "spin" })
+				S.show("glyphs", P + UP * 5, { tx = "*", c = c, n = 7, mode = "orbit" })
 				S.shake(P, 0.3)
 				S.hit(u, P + d * 1.5, 3.8, 7 * k, { knock = 45, up = 12, stun = 0.8, fx = item.fx, bag = w })
 			end },
