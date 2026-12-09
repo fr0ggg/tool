@@ -70,7 +70,6 @@ return function(G, S)
 			S.show("shake", W, { r = 10, size = 0.4 })
 			S.say(disc, "TROPPO VELOCE!", c, 0.5)
 		end, "perpetuo avviso")
-		local fired = 0
 		for n = 1, 3 do
 			G.after(1.2 + (n - 1) * 0.22, function()
 				-- la pallina che in quel momento e' piu' in alto parte per prima
@@ -88,7 +87,6 @@ return function(G, S)
 				local b = balls[bi].p
 				local q = P + side * (n - 2) * 1.2 + UP * 0.5
 				S.fly(b, b.Position, q, 0.35, 6, function()
-					fired = fired + 1
 					S.show("label", q + UP * (4 + n * 0.6), { tx = "BONK!", c = cG, size = 0.8 + n * 0.15 })
 					S.fx("pop", { c = cG, pos = q, r = 1.5 })
 					S.hit(u, P, 4, 4 * k, { knock = 6 + n * 4, up = 4, fx = item.fx, bag = bag })

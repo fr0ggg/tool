@@ -62,7 +62,9 @@ return function(G, S)
 					water.CFrame = CFrame.new(B + UP * (h / 2 + 0.05)) * CFrame.Angles(0, 0, math.pi / 2)
 					for i = 1, 4 do
 						local q = B + UP * (Hc * i / 5) - d * (Rg + 0.05)
-						ticks[i].CFrame = CFrame.lookAt(q, q - d)
+						if ticks[i].Parent then
+							ticks[i].CFrame = CFrame.lookAt(q, q - d)
+						end
 					end
 					local top = B + UP * (Hc + 3.5) + d * 1.5
 					if beaker.Parent then
