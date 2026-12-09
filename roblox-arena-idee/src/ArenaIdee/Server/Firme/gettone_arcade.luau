@@ -49,16 +49,22 @@ return function(G, S)
 			return true
 		end, L)
 		S.say(coin, "GETTONE INSERITO!", cG, 0.6)
-		local dist = (P - from).Magnitude
+		-- rotola verso il nemico seguendolo; dove si ferma si blocca il cerchio
+		local prev = from
 		S.anim(0.75, function(a)
+			if e.alive then
+				P = S.ground(G.pos(e))
+			end
 			st.pos = from:Lerp(P, a)
-			st.roll = a * dist / R
+			st.roll = st.roll + (st.pos - prev).Magnitude / R
+			prev = st.pos
 		end, function()
 			if not u.alive then
 				return
 			end
+			P = st.pos
 			st.mode = "spin"
-			S.warn(P, 4, 0.95, c)
+			S.warn(P, 4.5, 0.95, c)
 			S.say(P + UP * 7, "DRRRR...", cG, 0.8)
 			S.anim(0.95, function(a, dt)
 				st.tilt = (math.pi / 2) * (1 - a * a)
@@ -71,7 +77,7 @@ return function(G, S)
 				S.show("glyphs", P + UP * 2, { tx = "$", c = cG, n = 8, mode = "burst" })
 				S.fx("thud", { pos = P, r = 4 })
 				S.shake(P, 0.4)
-				S.hit(u, P, 4, 15 * k, { knock = 18, up = 6, stun = 0.6, fx = item.fx, bag = w })
+				S.hit(u, P, 4.5, 15 * k, { knock = 18, up = 6, stun = 0.6, fx = item.fx, bag = w })
 				S.say(P + UP * 8, "PARTITA GRATIS!", cG, 0.9)
 				G.after(0.5, function()
 					S.fade(coin, 0.3)
