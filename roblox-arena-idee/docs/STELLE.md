@@ -448,3 +448,16 @@ Qui la colonna `idea` parte vuota (`-`): l'idea la inventa chi scrive la mossa, 
   parole di gioco e di internet, scienza; blocchi da 10 mescolati fra le categorie.
 - **Fuori**: le stesse esclusioni della lista 3 (lanciagranate, motosega, valchiria, paladino), più
   negromante e ghoul.
+
+## Lista 5 (901-1100)
+
+Altre 200 parole in `tools/stelle/stelle5.tsv`, **fascia G**, con le stesse regole della fascia F
+(idea inventata da chi scrive la mossa, descritta nel commento in cima al file). Ci sono le ultime
+parole provate dal parser: animali, sport, mestieri, spazio, feste, fiabe (nella versione delle fiabe,
+mai come in un film), internet e computer, robot, poteri elementali (muro di ghiaccio, frusta di fuoco,
+clone d'ombra, lama di vento). `check-stelle.js`: 1100/1100.
+
+- **Fuori**, oltre alle esclusioni delle liste 3 e 4: siringa, bisturi, guerra, monaco shaolin, i
+  doppioni di idee già fatte (pipistrello vampiro, slitta di Babbo Natale, pozione di forza, palloncini
+  a elio), le cose che rifanno un gioco o un film (blocco misterioso, fungo che fa crescere, gatto con
+  gli stivali, sette nani) e le parole troppo generiche per una mossa (sale, piatto, porta, mano…).

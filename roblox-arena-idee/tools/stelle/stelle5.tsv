@@ -1,0 +1,201 @@
+tier	id	nome	k	idea
+G	lepre	lepre	move	-
+G	orango	orango	move	-
+G	gabbiano	gabbiano	summon	-
+G	serpente_sonagli	serpente a sonagli	aura	-
+G	lucertola	lucertola	buff	-
+G	drago_komodo	drago di komodo	summon	-
+G	cavalluccio	cavalluccio marino	mount	-
+G	salmone	salmone	throw	-
+G	gambero	gambero	summon	-
+G	verme	verme	strike	-
+G	pesce_rosso	pesce rosso	shoot	-
+G	elmo	elmo	buff	-
+G	sfera_di_cristallo	sfera di cristallo	strike	-
+G	bacchetta_fata	bacchetta della fata	shoot	-
+G	zucca_intagliata	zucca intagliata	bomb	-
+G	fuoco_fatuo	fuoco fatuo	summon	-
+G	trenino	trenino	summon	-
+G	carrozza	carrozza	mount	-
+G	barca_a_vela	barca a vela	mount	-
+G	carro_attrezzi	carro attrezzi	force	-
+G	pino	pino	uproot	-
+G	tulipano	tulipano	shield	-
+G	scintilla	scintilla	shoot	-
+G	bistecca	bistecca	buff	-
+G	cornetto	cornetto	buff	-
+G	panna_montata	panna montata	beam	-
+G	cioccolata_calda	cioccolata calda	buff	-
+G	trappola_per_topi	trappola per topi	trap	-
+G	forno	forno	strike	-
+G	saponetta	saponetta	trap	-
+G	ferro_da_stiro	ferro da stiro	melee	-
+G	chiave_inglese	chiave inglese	melee	-
+G	lente	lente d'ingrandimento	beam	-
+G	mappamondo	mappamondo	throw	-
+G	maschera	maschera	aura	-
+G	scarpe_ginnastica	scarpe da ginnastica	move	-
+G	gemma	gemma	shoot	-
+G	bambola	bambola	summon	-
+G	kit_medico	kit medico	buff	-
+G	campana	campana	strike	-
+G	pallina_tennis	pallina da tennis	throw	-
+G	pallone_rugby	pallone da rugby	throw	-
+G	palla_biliardo	palla da biliardo	throw	-
+G	palla_baseball	palla da baseball	throw	-
+G	mazza_hockey	mazza da hockey	melee	-
+G	sci	sci	mount	-
+G	sacco_boxe	sacco da boxe	build	-
+G	medaglia	medaglia	buff	-
+G	calcio_balilla	calcio balilla	build	-
+G	carte_gioco	carte da gioco	shoot	-
+G	flauto	flauto	summon	-
+G	arpa	arpa	aura	-
+G	cuffie	cuffie	shield	-
+G	radar	radar	strike	-
+G	intelligenza_artificiale	intelligenza artificiale	summon	-
+G	raggio_rimpicciolente	raggio rimpicciolente	beam	-
+G	visore_vr	visore vr	strike	-
+G	karateka	karateka	melee	-
+G	veterinario	veterinario	summon	-
+G	muratore	muratore	build	-
+G	scienziato	scienziato	bomb	-
+G	contadino	contadino	summon	-
+G	pescatore	pescatore	throw	-
+G	pilota	pilota	mount	-
+G	esploratore	esploratore	move	-
+G	ballerino	ballerino	aura	-
+G	rapper	rapper	shoot	-
+G	pittore	pittore	shoot	-
+G	turista	turista	summon	-
+G	wrestling	wrestling	melee	-
+G	graffio	graffio	melee	-
+G	sputo	sputo	shoot	-
+G	onda_sonora	onda sonora	beam	-
+G	coraggio	coraggio	buff	-
+G	parata	parata	shield	-
+G	dormire	dormire	buff	-
+G	materia_oscura	materia oscura	aura	-
+G	tuta_spaziale	tuta spaziale	buff	-
+G	alieno_grigio	alieno grigio	aura	-
+G	blob_alieno	blob alieno	summon	-
+G	uovo_alieno	uovo alieno	trap	-
+G	gatto_spaziale	gatto spaziale	summon	-
+G	pirata_spaziale	pirata spaziale	summon	-
+G	venere	venere	aura	-
+G	nettuno	nettuno	force	-
+G	bambola_maledetta	bambola maledetta	summon	-
+G	cappello_strega	cappello da strega	shoot	-
+G	scopa_incantata	scopa incantata	summon	-
+G	mano_scheletrica	mano scheletrica	melee	-
+G	osso_boomerang	osso	throw	-
+G	renna_volante	renna volante	summon	-
+G	palline_di_natale	pallina di natale	bomb	-
+G	vischio	vischio	aura	-
+G	razzo_capodanno	razzo di capodanno	shoot	-
+G	coniglio_pasquale	coniglio pasquale	summon	-
+G	uovo_dipinto	uovo dipinto	throw	-
+G	caccia_alle_uova	caccia alle uova	trap	-
+G	torta_a_piani	torta a piani	uproot	-
+G	candeline_compleanno	candeline di compleanno	shoot	-
+G	freccia_di_cupido	freccia di cupido	shoot	-
+G	scavare	scavare	trap	-
+G	sparare	sparare	shoot	-
+G	distruggere	distruggere	strike	-
+G	costruire	costruire	build	-
+G	attacco	attacco	melee	-
+G	sconfitta	sconfitta	aura	-
+G	sogno	sogno	buff	-
+G	bugia	bugia	summon	-
+G	rumore	rumore	aura	-
+G	trucchi	trucchi	shoot	-
+G	buff	buff	buff	-
+G	server	server	build	-
+G	codice	codice	trap	-
+G	follower	follower	summon	-
+G	iscriviti	iscriviti	trap	-
+G	notifica	notifica	strike	-
+G	aura	aura	aura	-
+G	esperienza	esperienza	shoot	-
+G	premio	premio	throw	-
+G	mana	mana	buff	-
+G	folla	mob	summon	-
+G	bocciato	bocciato	trap	-
+G	arbitro	arbitro	summon	-
+G	ricco	ricco	shoot	-
+G	figo	figo	buff	-
+G	alt_f4	alt f4	strike	-
+G	ctrl_z	ctrl z	shield	-
+G	wifi_gratis	wifi gratis	buff	-
+G	connessione_persa	connessione persa	aura	-
+G	troll_internet	troll di internet	summon	-
+G	dislike	dislike	strike	-
+G	video_virale	video virale	aura	-
+G	screenshot	screenshot	aura	-
+G	bug_informatico	bug informatico	summon	-
+G	popup	pop up	trap	-
+G	avatar	avatar	transform	-
+G	click	clic	shoot	-
+G	zaino_trolley	zaino trolley	mount	-
+G	diario_scuola	diario	shield	-
+G	sputacchini	sputacchini	shoot	-
+G	gita_scolastica	gita scolastica	summon	-
+G	dama	dama	throw	-
+G	tombola	tombola	strike	-
+G	soldatini	soldatini	summon	-
+G	cavallo_dondolo	cavallo a dondolo	summon	-
+G	salto_doppio	salto doppio	buff	-
+G	cassa_bottino	cassa premio	throw	-
+G	lacrime_di_coccodrillo	lacrime di coccodrillo	buff	-
+G	barba	barba	shield	-
+G	curry	curry	aura	-
+G	falafel	falafel	shoot	-
+G	spiedino	kebab	melee	-
+G	buono_sconto	sconto	buff	-
+G	shampoo	shampoo	bomb	-
+G	bomba_da_bagno	bomba da bagno	bomb	-
+G	ragno_lupo	ragno lupo	summon	-
+G	zecca	pulce	trap	-
+G	bombo	bombo	summon	-
+G	farfalla_monarca	farfalla monarca	aura	-
+G	robot_cameriere	robot cameriere	summon	-
+G	gatto_robot	gatto robot	summon	-
+G	squalo_robot	squalo robot	mount	-
+G	drago_meccanico	drago meccanico	summon	-
+G	robot_sumo	robot sumo	force	-
+G	martello_pneumatico	martello pneumatico	aura	-
+G	cono_stradale	cono stradale	throw	-
+G	fiaccola	fiaccola	melee	-
+G	torcia	torcia	melee	-
+G	falo	falò	aura	-
+G	sacco_pelo	sacco a pelo	buff	-
+G	perla	perla	throw	-
+G	canna_pesca	canna da pesca	shoot	-
+G	cannocchiale	cannocchiale	strike	-
+G	uncino_arrugginito	uncino	throw	-
+G	gamba_legno	gamba di legno	aura	-
+G	timone	timone	melee	-
+G	crema_solare	crema solare	buff	-
+G	braccioli	braccioli	buff	-
+G	ciambella_gonfiabile	ciambella gonfiabile	mount	-
+G	cavallo_di_troia	cavallo di troia	summon	-
+G	excalibur	excalibur	melee	-
+G	scarpetta_di_cristallo	scarpetta di cristallo	throw	-
+G	soldatino_di_stagno	soldatino di stagno	summon	-
+G	regina_delle_nevi	regina delle nevi	summon	-
+G	cappuccetto_rosso	cappuccetto rosso	buff	-
+G	brutto_anatroccolo	brutto anatroccolo	summon	-
+G	idrogeno	idrogeno	bomb	-
+G	dna	dna	melee	-
+G	batterio	batterio	summon	-
+G	ameba	ameba	summon	-
+G	zero_assoluto	zero assoluto	aura	-
+G	tempesta_sabbia	tempesta di sabbia	aura	-
+G	nuvola_volante	nuvola volante	mount	-
+G	muro_di_ghiaccio	muro di ghiaccio	build	-
+G	golem_di_ghiaccio	golem di ghiaccio	summon	-
+G	muro_di_fuoco	muro di fuoco	build	-
+G	frusta_di_fuoco	frusta di fuoco	melee	-
+G	clone_d_ombra	clone d'ombra	summon	-
+G	passo_d_ombra	passo d'ombra	move	-
+G	lama_di_vento	lama di vento	shoot	-
