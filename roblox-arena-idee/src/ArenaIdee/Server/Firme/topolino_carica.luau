@@ -1,8 +1,8 @@
--- TOPOLINO A CARICA (stella O, summon): i quattro topolini di latta corrono e fanno pop come sempre. Appena
--- escono, pero', il primo si ferma e si gira la chiavetta da solo, "CRIC CRIC CRIC!", tanto che la chiavetta diventa
--- un'ELICA: dalla schiena decolla un topino di latta appeso alla chiavetta che gira, "VOLO!", e va a
--- fermarsi sopra il nemico (il cerchio a terra e' l'avviso). Poi l'elica si scarica, "...tic", e il
--- topino gli casca in testa: "PLONK!", e scoppia in una pioggia di rotelline.
+-- TOPOLINO A CARICA (stella O, summon): i quattro topolini di latta corrono e fanno pop come sempre.
+-- Appena escono, pero', il primo si ferma e si gira la chiavetta da solo, "CRIC CRIC CRIC!", tanto che
+-- la chiavetta diventa un'ELICA: dalla schiena decolla un topino di latta appeso alla chiavetta che gira,
+-- "VOLO!", e va a fermarsi sopra il nemico (il cerchio a terra e' l'avviso). Poi l'elica si scarica,
+-- "...tic", e il topino gli casca in testa: "PLONK!", e scoppia in una pioggia di rotelline.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local BRASS = Color3.fromRGB(230, 190, 70)

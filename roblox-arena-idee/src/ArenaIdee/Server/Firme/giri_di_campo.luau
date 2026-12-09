@@ -1,14 +1,14 @@
 -- GIRI DI CAMPO (stella P, buff): tu e gli alleati correte di piu', come sempre. In piu' attorno al nemico
--- si disegna una pista d'atletica rossa con le corsie bianche (la pista e' l'avviso), e tre paia di scarpe
+-- si disegna una pista d'atletica rossa tutta tonda (la pista e' l'avviso), e tre paia di scarpe
 -- da ginnastica senza nessuno dentro ci corrono intorno, sempre piu' veloci e sempre piu' strette:
--- "1° GIRO!", "2° GIRO!", "ULTIMO GIRO!", pestandogli i piedi a ogni passaggio. Alla fine si tende il
+-- "PRIMO GIRO!", "SECONDO GIRO!", "ULTIMO GIRO!", pestandogli i piedi a ogni passaggio. Alla fine si tende il
 -- nastro del traguardo proprio su di lui e le scarpe lo sfondano: "TRAGUARDO!".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local TRACK = Color3.fromRGB(200, 70, 55)
 	local WHITE = Color3.fromRGB(250, 250, 250)
 	local SEG = 10
-	local LAPS = { { at = 0.95, tx = "1° GIRO!", r = 3.2, dmg = 2 }, { at = 1.45, tx = "2° GIRO!", r = 3.2, dmg = 3 } }
+	local LAPS = { { at = 0.95, tx = "PRIMO GIRO!", r = 3.2, dmg = 2 }, { at = 1.45, tx = "SECONDO GIRO!", r = 3.2, dmg = 3 } }
 
 	local function laps(ps, item)
 		local u = ps.unit
@@ -62,6 +62,9 @@ return function(G, S)
 		end, L)
 		S.say(P + UP * 5, "PRONTI... VIA!", cS, 0.5)
 		S.warn(P, R0, 0.9, c)
+		G.after(0.9, function()
+			S.warn(P, 3.2, 0.55, c)
+		end, "giri avviso")
 		S.anim(1.8, function(a)
 			st.speed = 5 + 10 * a
 			st.r = R0 - 3.3 * a
