@@ -82,10 +82,8 @@ return function(G, S)
 					return
 				end
 				S.show("label", spot + UP * 3, { tx = "CRACK!", c = WHITE, size = 0.8 })
-				egg.Size = Vector3.new(2.4, 0.15, 2.4)
-				egg.Shape = Enum.PartType.Cylinder
-				egg.Size = Vector3.new(0.15, 2.6, 2.6)
-				egg.CFrame = CFrame.new(spot) * CFrame.Angles(0, 0, math.pi / 2)
+				S.remove(egg)
+				S.part({ shape = "Cylinder", size = Vector3.new(0.15, 2.6, 2.6), cf = CFrame.new(spot) * CFrame.Angles(0, 0, math.pi / 2), color = WHITE, life = L - 1 })
 				local y = S.part({ shape = "Ball", size = Vector3.new(1, 0.5, 1), pos = spot + UP * 0.15, color = YOLK, life = L - 1 })
 				S.say(y, "SFRIIIII!", YOLK, 0.9)
 				S.show("smoke", spot, { c = WHITE, n = 5, r = 1 })
@@ -97,7 +95,7 @@ return function(G, S)
 				S.show("label", P + UP * 7, { tx = "SPEGNIMENTO DI EMERGENZA!", c = WHITE, size = 1.1 })
 				S.fx("geyser", { c = WHITE, pos = P, r = 3.5 })
 				S.shake(P, 0.5)
-				S.hit(u, P, 4, 9 * k, { knock = 10, up = 22, fx = item.fx, bag = bag })
+				S.hit(u, P, 3.8, 9 * k, { knock = 10, up = 22, fx = item.fx, bag = bag })
 				st.temp = 0
 				S.fade(chip, 0.6)
 				S.fade(lid, 0.6)

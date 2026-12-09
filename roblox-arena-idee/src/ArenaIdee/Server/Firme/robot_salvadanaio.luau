@@ -19,6 +19,7 @@ return function(G, S)
 		end
 		local item = rec.item
 		local k = S.mul(item)
+		print("DBG start", G.now(), me.hp)
 		local cP = item.colors[2] or PINK
 		local c = G.fxColor(item.fx, cP)
 		S.hold(me, 3.4)
@@ -86,6 +87,7 @@ return function(G, S)
 		end, "salvadanaio pieno")
 		for n = 1, 3 do
 			G.after(1.6 + (n - 1) * 0.42, function()
+				print("DBG hic", n, G.now(), P, me.alive, S.alive(rec), model.Parent, me.hp)
 				if not (P and me.alive and S.alive(rec) and model.Parent) then
 					return
 				end

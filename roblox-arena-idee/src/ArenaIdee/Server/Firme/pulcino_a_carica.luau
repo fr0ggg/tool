@@ -12,7 +12,7 @@ return function(G, S)
 		if rec.eggBusy or not (me.model and me.model.Parent and t and t.alive and S.alive(rec)) then
 			return false
 		end
-		rec.eggBusy = true; print("DBG egg", G.now())
+		rec.eggBusy = true
 		local item = rec.item
 		local k = S.mul(item)
 		local cY = item.colors[1] or YELLOW
@@ -48,25 +48,30 @@ return function(G, S)
 			end
 			-- l'uovo rotola fino sotto il nemico: la scia per terra mostra la strada
 			S.part({ size = Vector3.new(1.2, 0.1, (P - M).Magnitude), color = c, neon = true, transp = 0.6, life = 1, cf = CFrame.lookAt((M + P) / 2 + UP * 0.1, P + UP * 0.1) })
-			S.warn(P, 3, 1.5, c)
 			local from = st.pos
+			-- l'uovo insegue il nemico mentre rotola, poi si ferma: da li' il cerchio non si muove piu'
 			S.anim(0.6, function(a)
+				if t.alive then
+					P = S.ground(G.pos(t))
+				end
 				st.pos = from:Lerp(P, S.ease.out(a))
 				st.roll = a * 14
 			end, function()
+				P = st.pos
+				S.warn(P, 3.2, 0.75, c)
 				st.roll = 0
 				st.keySpd = 40
 				st.wob = 0.12
 				S.say(shell, "TIC TIC TIC", TIN, 0.7)
 			end)
 		end, "pulcino uovo")
-		G.after(1.8, function()
+		G.after(1.7, function()
 			if not (S.alive(rec) and me.alive and shell.Parent) then
 				return
 			end
-			st.wob = 0; print("DBG boing", G.now(), P, G.pos(t), t.alive)
+			st.wob = 0
 			S.show("label", P + UP * 5, { tx = "BOING!", c = cY, size = 1.2 })
-			S.hit(me, P, 3, 6 * k, { knock = 6, up = 14, fx = item.fx, bag = rec })
+			S.hit(me, P, 3.2, 6 * k, { knock = 6, up = 14, fx = item.fx, bag = rec })
 			S.anim(0.3, function(a)
 				st.capUp = a * 3
 			end)
@@ -110,7 +115,7 @@ return function(G, S)
 				every = 6,
 				range = 35,
 				pause = 0.5,
-				next = G.now() + 0.6,
+				next = G.now() + 0.3,
 				fn = function(m, t)
 					return egg(m, t, rec)
 				end,

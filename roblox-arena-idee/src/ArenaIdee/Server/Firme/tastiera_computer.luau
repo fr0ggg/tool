@@ -60,7 +60,7 @@ return function(G, S)
 		local enter = S.part({ size = Vector3.new(2.6, 4.6, 0.9), color = cG, cf = CFrame.lookAt(G0, G0 + d) * CFrame.new(0, 2.3, 0), life = L })
 		S.say(enter, "INVIO", Color3.fromRGB(40, 40, 50), 2.2)
 		S.say(A + UP * 4, "GRRR... ASDFGHJKL!", c, 0.8)
-		S.warn(P, 3.6, 1.15, c)
+		S.warn(P, 3.6, 1.6, c)
 		-- il domino: un tasto alla volta cade in avanti
 		local seen = {}
 		for i = 1, N do
