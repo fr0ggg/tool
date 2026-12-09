@@ -45,7 +45,7 @@ return function(G, S)
 			local bc = B + UP * (1.2 + st.y)
 			box.CFrame = CFrame.lookAt(bc, bc - d)
 			local hinge = bc + UP * 1.2 + side * 1.35
-			lid.CFrame = CFrame.lookAt(hinge, hinge - d) * CFrame.Angles(0, 0, -st.lid * 2) * CFrame.new(-1.35, 0.25, 0)
+			lid.CFrame = CFrame.lookAt(hinge, hinge - d) * CFrame.Angles(0, 0, st.lid * 2) * CFrame.new(1.35, 0.25, 0)
 			st.spin = st.spin + dt * (1 + st.out * 12)
 			for i = 1, NS do
 				local a = i * 0.9 + st.spin

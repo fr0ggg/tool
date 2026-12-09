@@ -31,7 +31,7 @@ return function(G, S)
 		if d.Magnitude < 0.1 then
 			d = Vector3.new(0, 0, -1)
 		end
-		local L = 3.2
+		local L = 2.7
 		local discs = {}
 		for i = 1, 4 do
 			discs[i] = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 0.2, 0.2), color = LAYERS[i][2], transp = 0.55, life = L })
@@ -69,27 +69,27 @@ return function(G, S)
 			end, "atmosfera strato")
 		end
 		S.say(face, "SI SALE!", c1, 0.7)
-		S.warn(P, 3.5, 0.9, c)
+		S.warn(P, 3.5, 0.75, c)
 		S.seq({
-			{ 0.9, function()
+			{ 0.75, function()
 				if not u.alive then
 					return
 				end
 				S.show("smoke", P + UP, { c = WHITE, n = 8 })
 				S.show("ring", P + UP * 0.5, { c = c1, r = 4 })
-				S.hit(u, P, 3.5, 6 * k, { knock = 0, up = 40, fx = item.fx, bag = bag })
+				S.hit(u, P, 3.5, 6 * k, { knock = 0, up = 22, fx = item.fx, bag = bag })
 				for i = 1, 4 do
 					G.after(i * 0.12, function()
 						st.glow = i
 					end, "atmosfera luce")
 				end
 			end },
-			{ 1.55, function()
+			{ 1.15, function()
 				st.glow = 0
 				S.say(face, "TROPPO IN ALTO, SI SCENDE!", c1, 0.8)
-				S.warn(P, 4, 0.75, c)
+				S.warn(P, 4, 0.6, c)
 			end },
-			{ 2.0, function()
+			{ 1.45, function()
 				for i = 4, 1, -1 do
 					local y0 = st.y[i]
 					G.after((4 - i) * 0.06, function()
@@ -99,7 +99,7 @@ return function(G, S)
 					end, "atmosfera giu")
 				end
 			end },
-			{ 2.35, function()
+			{ 1.75, function()
 				if not u.alive then
 					return
 				end
@@ -107,7 +107,7 @@ return function(G, S)
 				S.fx("pulse", { c = c, pos = P, r = 4 })
 				S.hit(u, P, 4, 8 * k, { knock = 12, stun = 0.5, fx = item.fx, bag = bag })
 			end },
-			{ 2.75, function()
+			{ 2.2, function()
 				S.show("sparkle", P + UP * 2, { c = WHITE, n = 8 })
 				for i = 1, 4 do
 					S.fade(discs[i], 0.35)

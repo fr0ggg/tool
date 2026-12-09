@@ -27,9 +27,9 @@ return function(G, S)
 			d = Vector3.new(0, 0, -1)
 		end
 		local sd = Vector3.new(-d.Z, 0, d.X)
-		S.hold(me, 3.4)
+		S.hold(me, 2.9)
 		me.facing = d
-		local L = 3.5
+		local L = 3
 		local function cell(x, z)
 			return P + sd * (x * CS) + d * (z * CS)
 		end
@@ -70,7 +70,7 @@ return function(G, S)
 		S.say(me.model, "IO VADO SOLO IN OBLIQUO!", cW, 0.7)
 		S.fx("poof", { c = cW, pos = st.pos, r = 2 })
 		for i = 1, 4 do
-			lane(cell(LOOP[i][1], LOOP[i][2]), cell(LOOP[i + 1][1], LOOP[i + 1][2]), c, 0.75, 1.3)
+			lane(cell(LOOP[i][1], LOOP[i][2]), cell(LOOP[i + 1][1], LOOP[i + 1][2]), c, 0.75, 1.2)
 		end
 		local seen = {}
 		local function leg(i)
@@ -79,25 +79,25 @@ return function(G, S)
 			st.dir = G.flatDir(a, b)
 			st.lean = 0.25
 			local last = a
-			S.anim(0.26, function(x)
+			S.anim(0.2, function(x)
 				st.pos = a:Lerp(b, x)
 				S.sweep(me, last, st.pos, 1.3, 3 * k, { knock = 10, fx = item.fx, bag = rec }, seen)
 				last = st.pos
 			end, function()
-				lane(a, b, cW, 0.3, L - 0.6 - i * 0.3)
+				lane(a, b, cW, 0.3, 2.4 - i * 0.22)
 				S.show("label", b + UP * 4, { tx = (i == 4) and "ROMBO!" or "DI SPONDA!", c = cW, size = 0.7 })
 			end)
 		end
 		local steps = {}
 		for i = 1, 4 do
-			steps[#steps + 1] = { 0.55 + (i - 1) * 0.3, function()
+			steps[#steps + 1] = { 0.5 + (i - 1) * 0.22, function()
 				leg(i)
 			end }
 		end
 		S.seq(steps)
 		local C1, C2 = cell(-2, -2), cell(2, 2)
 		S.seq({
-			{ 1.8, function()
+			{ 1.4, function()
 				st.lean = 0
 				local from = st.pos
 				S.anim(0.25, function(x)
@@ -105,11 +105,11 @@ return function(G, S)
 					st.hop = math.sin(x * math.pi) * 2
 				end)
 				st.dir = G.flatDir(C1, C2)
-				lane(C1, C2, RED, 0.35, 0.85)
-				S.warn(P, 2.6, 0.85, c)
+				lane(C1, C2, RED, 0.35, 0.7)
+				S.warn(P, 2.6, 0.65, c)
 				S.say(P + UP * 6, "DIAGONALE LUNGA...", RED, 0.6)
 			end },
-			{ 2.65, function()
+			{ 2.05, function()
 				if not (S.alive(rec) and me.alive) then
 					return
 				end
@@ -126,7 +126,7 @@ return function(G, S)
 					S.fx("pulse", { c = cW, pos = C2, r = 3 })
 				end)
 			end },
-			{ 3.1, function()
+			{ 2.6, function()
 				S.say(pc[4][1], "SEMPRE IN DIAGONALE!", cW, 0.4)
 				for i = 1, #pc do
 					S.fade(pc[i][1], 0.3)
@@ -146,7 +146,7 @@ return function(G, S)
 			u.special = {
 				every = 7,
 				range = 32,
-				pause = 3.4,
+				pause = 2.9,
 				next = G.now() + 0.4,
 				fn = function(me, t)
 					return ride(me, t, rec)
