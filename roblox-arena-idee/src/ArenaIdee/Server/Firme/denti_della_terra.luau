@@ -24,14 +24,14 @@ return function(G, S)
 		end
 		local gum = S.part({ shape = "Cylinder", size = Vector3.new(0.3, R * 2 + 3, R * 2 + 3), cf = CFrame.new(P + UP * 0.1) * CFrame.Angles(0, 0, math.pi / 2), color = cG, mat = "Ground", life = L })
 		local tongue = S.part({ shape = "Ball", size = Vector3.new(4, 1.2, 4), cf = CFrame.new(P - UP * 2), color = TONGUE, life = L })
-		local st = { rise = 0, tilt = 0.45, chew = 0 }
+		local st = { rise = 0, tilt = 0.45, chew = 0, loose = 0 }
 		S.loop(function()
 			if not gum.Parent then
 				return false
 			end
 			for i = 1, N do
 				local tp = teeth[i]
-				if tp.Parent then
+				if tp.Parent and i ~= st.loose then
 					local a = (i / N) * math.pi * 2
 					local rd = Vector3.new(math.cos(a), 0, math.sin(a))
 					local ax = UP:Cross(rd)
@@ -98,7 +98,7 @@ return function(G, S)
 				S.hit(u, P, 3, 6 * k, { knock = 10, up = 30, fx = item.fx, bag = rec })
 				-- un dente salta via
 				local loose = teeth[1]
-				teeth[1] = S.part({ size = Vector3.new(0.1, 0.1, 0.1), transp = 1, life = 0.1 })
+				st.loose = 1
 				if loose.Parent then
 					local away = S.ground(P + Vector3.new(R + 5, 0, 1))
 					S.fly(loose, loose.Position, away + UP * 1, 0.6, 6, nil, 2)
