@@ -48,7 +48,7 @@ return function(G, S)
 					dots[i] = S.part({ shape = "Cylinder", size = Vector3.new(0.12, 1.5, 1.5), color = INK, transp = 1, life = L })
 				end
 				local roll = S.part({ shape = "Cylinder", size = Vector3.new(3.6, R * 2, R * 2), color = BLOT, mat = "Fabric", transp = 1, life = L })
-				local plate = S.part({ size = Vector3.new(3.8, 0.3, 2.4), color = cW, mat = "Wood", transp = 1, life = L })
+				local plate = S.part({ size = Vector3.new(2.4, 0.3, 3.8), color = cW, mat = "Wood", transp = 1, life = L })
 				local knob = S.part({ shape = "Ball", size = Vector3.new(0.9, 0.9, 0.9), color = cW, mat = "Wood", transp = 1, life = L })
 				local function ring(i)
 					local a = (i / 10) * math.pi * 2

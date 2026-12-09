@@ -32,8 +32,8 @@ return function(G, S)
 	return {
 		route = "custom",
 		custom = function(rec, spot, dir)
-			rec.life = 4.8
-			rec.expires = G.now() + 4.8
+			rec.life = 4.2
+			rec.expires = G.now() + 4.2
 			local u = S.owner(rec)
 			if not (u and u.alive) then
 				return
@@ -56,7 +56,7 @@ return function(G, S)
 					d = dir
 				end
 				local D = S.ground(P - d * 8)
-				local L = 4.4
+				local L = 3.8
 				local F = CFrame.fromMatrix(D, Vector3.new(-d.Z, 0, d.X), UP)
 				local corners = { Vector3.new(W, 0, W), Vector3.new(-W, 0, W), Vector3.new(-W, 0, -W), Vector3.new(W, 0, -W) }
 				local dig = {}
@@ -69,8 +69,8 @@ return function(G, S)
 				local dirt = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 5, 5), color = cS, mat = "Sand", life = L })
 				dirt.CFrame = CFrame.new(D + UP * 0.15) * CFrame.Angles(0, 0, math.pi / 2)
 				dig[#dig + 1] = dirt
-				local handle = S.part({ size = Vector3.new(0.4, 3, 0.4), color = Color3.fromRGB(200, 60, 50), life = 1.1 })
-				local brush = S.part({ size = Vector3.new(1.8, 0.8, 0.5), color = Color3.fromRGB(240, 220, 160), life = 1.1 })
+				local handle = S.part({ size = Vector3.new(0.4, 3, 0.4), color = Color3.fromRGB(200, 60, 50), life = 0.65 })
+				local brush = S.part({ size = Vector3.new(1.8, 0.8, 0.5), color = Color3.fromRGB(240, 220, 160), life = 0.65 })
 				S.loop(function(dt, t)
 					if not handle.Parent then
 						return false
@@ -79,10 +79,10 @@ return function(G, S)
 					handle.CFrame = cf * CFrame.new(0, 1.2, 0)
 					brush.CFrame = cf * CFrame.new(0, -0.6, 0)
 					return true
-				end, 1.1)
-				S.say(D + UP * 6, "PIANO, PIANO...", cS, 0.9)
+				end, 0.65)
+				S.say(D + UP * 6, "PIANO, PIANO...", cS, 0.6)
 				for i = 1, 3 do
-					G.after(i * 0.25, function()
+					G.after(i * 0.15, function()
 						S.show("smoke", D + UP * 0.5, { c = cS, n = 3 })
 					end, "archeologo polvere")
 				end
@@ -130,22 +130,22 @@ return function(G, S)
 				end, L)
 				local E = P + d * 6
 				S.seq({
-					{ 0.9, function()
+					{ 0.5, function()
 						S.say(D + UP * 6, "OSSA! TANTE OSSA!", cB, 0.6)
 						for i = 1, #pieces do
-							G.after(i * 0.035, function()
+							G.after(i * 0.025, function()
 								local q = pieces[i]
 								q.p.Transparency = 0
-								S.anim(0.3, function(a)
+								S.anim(0.25, function(a)
 									q.f = a
 								end)
 							end, "archeologo osso")
 						end
 					end },
-					{ 1.3, function()
+					{ 0.8, function()
 						S.show("label", D + UP * 6, { tx = "CLIC! CLAC!", c = cB, size = 1 })
 					end },
-					{ 1.65, function()
+					{ 1.05, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -162,7 +162,7 @@ return function(G, S)
 						S.part({ size = Vector3.new(3.5, 0.12, (E - D).Magnitude), cf = CFrame.lookAt((D + E) / 2 + UP * 0.1, E + UP * 0.1), color = c, neon = true, transp = 0.5, life = 1.3 })
 						S.warn(P, 3, 0.75, c)
 					end },
-					{ 2.4, function()
+					{ 1.65, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -170,14 +170,13 @@ return function(G, S)
 						st.walk = 1
 						local seen = {}
 						local last = D
-						S.anim(0.6, function(a)
+						S.anim(0.5, function(a)
 							local g = D:Lerp(E, a)
 							st.pos = g + UP * math.abs(math.sin(a * math.pi * 3)) * 0.8
 							if S.alive(rec) and u.alive then
 								-- il tratto all'altezza del corpo (il centro del bersaglio e' ~3 sopra il suolo)
 								S.sweep(u, last + UP * 3, g + UP * 3, 2.6, 8 * k, { knock = 14, up = 6, fx = item.fx, bag = rec }, seen)
 							end
-							if e then print('DBG', a, tostring(g), tostring(G.pos(e)), e.alive) end
 							last = g
 						end, function()
 							st.walk = 0
@@ -187,7 +186,7 @@ return function(G, S)
 							S.warn(E, 4.5, 0.6, c)
 						end)
 					end },
-					{ 3.65, function()
+					{ 2.8, function()
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
@@ -195,10 +194,9 @@ return function(G, S)
 							st.spin = a * math.pi * 4
 						end)
 						S.show("label", E + UP * 6, { tx = "FRRRUSH!", c = cS, size = 1.1 })
-						print('DBG2', tostring(E), e and tostring(G.pos(e)))
 						S.hit(u, E, 4.5, 5 * k, { knock = 18, fx = item.fx, bag = rec })
 					end },
-					{ 4.05, function()
+					{ 3.25, function()
 						st.wag = 0
 						S.anim(0.25, function(a)
 							st.fall = a
