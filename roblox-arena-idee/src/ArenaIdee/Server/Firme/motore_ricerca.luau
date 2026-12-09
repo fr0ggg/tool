@@ -1,13 +1,13 @@
 -- MOTORE DI RICERCA (stella O, strike): il colpo dall'alto che trova il nemico resta. In piu' in cielo si
 -- apre una BARRA DI RICERCA gigante che scrive da sola "DOVE SEI?", mentre una lente d'ingrandimento
 -- spazza l'arena col suo fascio di luce: "CERCO...". La luce si ferma sul nemico (il cerchio e' l'avviso):
--- "1° RISULTATO!". Dalla barra si stacca il tasto INVIO, enorme, che vola e gli piomba addosso: "INVIO!".
--- La barra chiede ancora: "ALTRI RISULTATI?".
+-- la lente mette a fuoco e il fascio si stringe a un puntino. Dalla barra scende la tendina dei
+-- RISULTATI: tre schede bianche che gli cadono in testa una dopo l'altra, impilandosi ("1°", "2°"), e
+-- l'ultima, la piu' grossa: "TROVATO!". La barra chiede ancora: "ALTRI RISULTATI?".
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WHITE = Color3.fromRGB(250, 250, 255)
 	local BLUE = Color3.fromRGB(70, 150, 255)
-	local KEY = Color3.fromRGB(215, 220, 230)
 	local GLASS = Color3.fromRGB(190, 230, 255)
 
 	return {
@@ -42,15 +42,11 @@ return function(G, S)
 				local bcf = CFrame.lookAt(B, B + face)
 				local bar = S.part({ size = Vector3.new(14, 2.6, 0.6), color = cA, neon = true, life = L, cf = bcf })
 				S.part({ size = Vector3.new(13.4, 2, 0.7), color = cW, life = L, cf = bcf })
-				local keys = {
-					S.part({ size = Vector3.new(2.6, 1.4, 1.2), color = KEY, life = L }),
-					S.part({ size = Vector3.new(1.3, 2.8, 1.2), color = KEY, life = L }),
-				}
 				local lens = S.part({ shape = "Cylinder", size = Vector3.new(0.4, 3.4, 3.4), color = GLASS, transp = 0.4, life = L })
 				local rim = S.part({ shape = "Cylinder", size = Vector3.new(0.3, 3.9, 3.9), color = Color3.fromRGB(60, 60, 70), life = L })
 				local handle = S.part({ size = Vector3.new(0.6, 0.6, 3), color = Color3.fromRGB(120, 70, 40), life = L })
 				local beam = S.part({ shape = "Cylinder", size = Vector3.new(7, 3, 3), color = c, neon = true, transp = 0.6, life = L })
-				local st = { spot = P + Vector3.new(9, 0, 0), keyPos = nil }
+				local st = { spot = P + Vector3.new(9, 0, 0), focus = 1 }
 				S.loop(function(dt, t)
 					if not lens.Parent then
 						return false
@@ -60,11 +56,10 @@ return function(G, S)
 					lens.CFrame = flat
 					rim.CFrame = flat * CFrame.new(0.05, 0, 0)
 					handle.CFrame = CFrame.lookAt(Lp, Lp + right) * CFrame.new(0, 0, -3.2)
+					local w = 0.6 + 2.4 * st.focus
+					beam.Size = Vector3.new(7, w, w)
 					beam.CFrame = CFrame.new(st.spot + UP * 3.6) * CFrame.Angles(0, 0, math.pi / 2)
-					beam.Transparency = 0.55 + math.sin(t * 20) * 0.1
-					local kp = st.keyPos and CFrame.lookAt(st.keyPos, st.keyPos + face) or (bcf * CFrame.new(-5.6, 0, -0.9))
-					keys[1].CFrame = kp * CFrame.new(-0.4, -0.5, 0)
-					keys[2].CFrame = kp * CFrame.new(0.6, 0, 0)
+					beam.Transparency = 0.55 - 0.35 * (1 - st.focus) + math.sin(t * 20) * 0.1
 					return true
 				end, L)
 				local words = { "D", "DOVE", "DOVE SE", "DOVE SEI?" }
@@ -82,22 +77,46 @@ return function(G, S)
 						return
 					end
 					st.spot = P
-					S.warn(P, 4, 0.85, c)
+					S.warn(P, 4, 1.1, c)
 					S.show("label", P + UP * 6, { tx = "1° RISULTATO!", c = cA, size = 1.1 })
-					local from = keys[2].Position
-					G.after(0.15, function()
-						S.anim(0.65, function(a)
-							st.keyPos = from:Lerp(P + UP * 1.5, a) + UP * math.sin(a * math.pi) * 4
-						end, function()
+					S.anim(0.4, function(a)
+						st.focus = 1 - a
+					end)
+					-- la tendina dei risultati: tre schede che cadono e si impilano sul nemico
+					local TX = { "1°", "2°", "TROVATO!" }
+					for i = 1, 3 do
+						G.after(0.15 + (i - 1) * 0.25, function()
 							if not (S.alive(rec) and u.alive) then
 								return
 							end
-							S.show("label", P + UP * 7.5, { tx = "INVIO!", c = cW, size = 1.4 })
-							S.fx("thud", { pos = P, r = 4 })
-							S.shake(P, 0.7)
-							S.hit(u, P, 4, 10 * k, { knock = 12, stun = 0.6, fx = item.fx, bag = rec })
-						end)
-					end, "tasto invio")
+							local big = (i == 3) and 1.4 or 1
+							local card = S.part({ size = Vector3.new(3.6, 0.35, 2.6) * big, color = cW, life = 2.4 })
+							local strip = S.part({ size = Vector3.new(2.4, 0.1, 0.45) * big, color = cA, neon = true, life = 2.4 })
+							local from = bcf * CFrame.new((i - 2) * 4, -2.2, -0.6)
+							local goal = P + UP * (0.3 + (i - 1) * 0.4)
+							S.anim(0.4, function(a)
+								local p = from.Position:Lerp(goal, a * a)
+								local cf = CFrame.lookAt(p, p + face) * CFrame.Angles(0, (1 - a) * 3, (1 - a) * 0.8)
+								card.CFrame = cf
+								strip.CFrame = cf * CFrame.new(-0.3 * big, 0.2 * big, -0.7 * big)
+							end, function()
+								if not (S.alive(rec) and u.alive) then
+									return
+								end
+								S.show("label", P + UP * (5 + i), { tx = TX[i], c = (i == 3) and cA or cW, size = (i == 3) and 1.4 or 0.8 })
+								S.fx("thud", { pos = P, r = 2 + i })
+								if i == 3 then
+									S.shake(P, 0.7)
+									S.show("sparkle", P + UP * 2, { c = cA, n = 10 })
+								end
+								S.hit(u, P, 4, ((i == 3) and 6 or 3) * k, { knock = (i == 3) and 12 or 2, stun = (i == 3) and 0.6 or nil, fx = item.fx, bag = rec })
+								G.after(1.4 - (i - 1) * 0.25, function()
+									S.fade(card, 0.3)
+									S.fade(strip, 0.3)
+								end, "scheda via")
+							end)
+						end, "scheda risultato")
+					end
 				end)
 				G.after(2.4, function()
 					S.say(bar, "ALTRI RISULTATI?", cA, 0.8)

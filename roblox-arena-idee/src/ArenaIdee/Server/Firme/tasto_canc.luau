@@ -23,24 +23,23 @@ return function(G, S)
 		local bag = { item = item }
 		local cT = item.colors[1] or WHITE
 		local c = G.fxColor(item.fx, item.colors[2] or RED)
-		local P = S.ground(G.pos(e))
-		local d = G.flatDir(G.pos(u), P)
+		local st = { P = S.ground(G.pos(e)), x = 1, locked = false }
+		local d = G.flatDir(G.pos(u), st.P)
 		if d.Magnitude < 0.1 then
 			d = Vector3.new(0, 0, -1)
 		end
 		local s = d:Cross(UP).Unit
-		local L = 3.6
-		-- i tasselli vanno dal primo (lontano) al quinto (sotto il nemico)
+		local L = 3
+		-- i tasselli vanno dal primo (lontano) al quinto (sotto il nemico): la riga gli segue i piedi
+		-- finche' non compare il cerchio d'avviso, poi resta ferma
 		local function tilePos(i)
-			return P - s * ((5 - i) * GAP) + UP * 0.2
+			return st.P - s * ((5 - i) * GAP) + UP * 0.2
 		end
-		local st = { cur = tilePos(1) - s * 1.4 }
 		local tiles = {}
 		for i = 1, 5 do
-			local cf = S.face(tilePos(i), d)
 			tiles[i] = {
-				S.part({ size = Vector3.new(2, 0.4, 2), color = (i == 5) and c or cT, cf = cf, life = L }),
-				S.part({ size = Vector3.new(0.5, 0.45, 1.3), color = INK, cf = cf * CFrame.new(0, 0.05, 0) * CFrame.Angles(0, (i % 2 == 0) and 0.5 or -0.3, 0), life = L }),
+				S.part({ size = Vector3.new(2, 0.4, 2), color = (i == 5) and c or cT, life = L }),
+				S.part({ size = Vector3.new(0.5, 0.45, 1.3), color = INK, life = L }),
 			}
 		end
 		local cur = S.part({ size = Vector3.new(0.4, 5, 0.4), color = INK, life = L })
@@ -48,12 +47,22 @@ return function(G, S)
 			if not cur.Parent then
 				return false
 			end
-			cur.CFrame = CFrame.new(st.cur + UP * 2.5)
+			if not st.locked and e.alive then
+				st.P = S.ground(G.pos(e))
+			end
+			for i = 1, 5 do
+				if tiles[i][1].Parent then
+					local cf = S.face(tilePos(i), d)
+					tiles[i][1].CFrame = cf
+					tiles[i][2].CFrame = cf * CFrame.new(0, 0.05, 0) * CFrame.Angles(0, (i % 2 == 0) and 0.5 or -0.3, 0)
+				end
+			end
+			cur.CFrame = CFrame.new(st.P - s * ((5 - st.x) * GAP + 1.4) + UP * 2.5)
 			cur.Transparency = (math.floor(t * 4) % 2 == 0) and 0 or 0.85
 			return true
 		end, L)
 		S.say(u.model, "CANC!", c, 0.6)
-		S.say(st.cur + UP * 6, "SELEZIONE: TU", INK, 0.8)
+		S.say(cur, "SELEZIONE: TU", INK, 0.8)
 		-- cancella il tassello i: si sbriciola e il cursore scatta al posto suo
 		local function del(i)
 			if not (u.alive and tiles[i][1].Parent) then
@@ -64,27 +73,29 @@ return function(G, S)
 			S.show("label", here + UP * 5, { tx = "CANC!", c = c, size = 0.7 + i * 0.1 })
 			S.remove(tiles[i][1], 0)
 			S.remove(tiles[i][2], 0)
-			local from = st.cur
 			S.anim(0.15, function(a)
-				st.cur = from:Lerp(here + s * 1, S.ease.out(a))
+				st.x = i + S.ease.out(a)
 			end)
 		end
+		local P = st.P
 		S.seq({
-			{ 0.8, function() del(1) end },
-			{ 1.15, function() del(2) end },
-			{ 1.45, function()
-				S.warn(tilePos(4), 3.4, 0.65, c)
-				S.warn(P, 3.2, 1.3, c)
+			{ 0.5, function() del(1) end },
+			{ 0.85, function() del(2) end },
+			{ 1.2, function()
+				st.locked = true
+				P = st.P
+				S.warn(tilePos(4), 3.4, 0.6, c)
+				S.warn(P, 3.4, 0.85, c)
+				del(3)
 			end },
-			{ 1.5, function() del(3) end },
-			{ 2.1, function()
+			{ 1.8, function()
 				del(4)
 				if u.alive then
 					S.hit(u, tilePos(4), 3.4, 3 * k, { knock = 6, fx = item.fx, bag = bag })
 				end
 				S.say(P + UP * 7, "E ORA TU...", INK, 0.6)
 			end },
-			{ 2.75, function()
+			{ 2.05, function()
 				if not u.alive then
 					return
 				end
@@ -94,7 +105,7 @@ return function(G, S)
 				S.hit(u, P, 3.4, 11 * k, { knock = 18, up = 10, stun = 0.8, fx = item.fx, bag = bag })
 				S.show("label", P + UP * 7, { tx = "TESTO CANCELLATO", c = c, size = 1.2 })
 			end },
-			{ 3.2, function()
+			{ 2.5, function()
 				S.fade(cur, 0.3)
 			end },
 		})

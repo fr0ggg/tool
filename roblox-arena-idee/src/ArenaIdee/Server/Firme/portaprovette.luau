@@ -1,4 +1,4 @@
--- PORTAPROVETTE (stella O, shoot): il ventaglio di provette resta. Al primo colpo e poi ogni quinto il
+-- PORTAPROVETTE (stella O, shoot): il ventaglio di provette resta. Al primo colpo (poi ogni 6 secondi) il
 -- portaprovette salta per terra vicino al nemico e diventa uno XILOFONO DI VETRO: una bacchetta suona le
 -- cinque provette una dopo l'altra, "DO! RE! MI! FA! SOL!", e da ognuna sale una bolla del suo colore che
 -- va a girare sopra il nemico (il cerchio e' l'avviso). Le bolle si fondono in un bollone arcobaleno:
@@ -11,12 +11,11 @@ return function(G, S)
 
 	local function concert(ps, item, w)
 		local u = ps.unit
-		local e = u and u.alive and u.root and S.enemy(u, 45)
+		local e = u and u.alive and u.root and S.enemy(u, 60)
 		if not e then
 			return
 		end
-		w.tubeT = G.now() + 3.5
-		print("DBGPP start", (G.pos(e) - G.pos(u)).Magnitude)
+		w.tubeT = G.now() + 6
 		local k = S.mul(item)
 		local bag = { item = item }
 		local cols = {
@@ -128,7 +127,6 @@ return function(G, S)
 				if not u.alive then
 					return
 				end
-				print("DBGPP", (G.pos(e) - P).Magnitude, e.alive, u.alive)
 				S.show("label", P + UP * 6, { tx = "PLINNN!", c = cols[4], size = 1.3 })
 				S.show("confetti", P + UP * 3, { c = cols[2], c2 = cols[3], n = 14 })
 				S.fx("pop", { c = c, pos = P + UP * 2, r = 4.5 })
@@ -148,7 +146,7 @@ return function(G, S)
 	return {
 		route = "weapon",
 		onUse = function(ps, item, w)
-			if not w or (w.n or 1) % 5 ~= 1 or G.now() < (w.tubeT or 0) then
+			if not w or G.now() < (w.tubeT or 0) then
 				return
 			end
 			G.after(0.1, function()

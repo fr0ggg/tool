@@ -73,7 +73,7 @@ return function(G, S)
 						end
 						bulbs[i] = { ball = ball, screw = screw, top = top }
 					end
-					S.warn(P, 4.5, 1.25, c)
+					S.warn(P, 4.5, 1.5, c)
 				end },
 				{ 0.6, function()
 					for i = 1, 3 do
