@@ -8,9 +8,7 @@ return function(G, S)
 
 	local function morph(ps, item)
 		local u = ps.unit
-		if not (u and u.alive and u.root) then
-			return
-		end
+		if not (u and u.alive and u.root) then return end
 		local k = S.mul(item)
 		local bag = { item = item }
 		local c = G.fxColor(item.fx, item.colors[1] or PINK)
@@ -18,9 +16,7 @@ return function(G, S)
 		local goo = S.part({ shape = "Ball", size = Vector3.new(2, 1.6, 2), cf = CFrame.new(G.pos(u)), color = c, mat = "Glass", transp = 0.15, life = 4.4 })
 		local parts, st = {}, {}
 		local function clear()
-			for i = 1, #parts do
-				S.remove(parts[i])
-			end
+			for i = 1, #parts do S.remove(parts[i]) end
 			parts = {}
 		end
 		local function jelly(spec)
@@ -31,8 +27,7 @@ return function(G, S)
 		end
 		local function foe()
 			local e = S.enemy(u, 50)
-			return S.ground(e and G.pos(e) or S.front(u, 14, ps.aim))
-		end
+			return S.ground(e and G.pos(e) or S.front(u, 14, ps.aim)) end
 		-- una forma: fumetto e cerchio subito, colpo dopo "t" secondi nello stesso punto
 		local function form(name, P, r, t, dmg, opts, label)
 			S.say(goo, name, c, 0.6)
@@ -56,9 +51,7 @@ return function(G, S)
 			end },
 			-- 1) PUGNO: si carica all'indietro e parte dritto
 			{ 0.65, function()
-				if not (u.alive and goo.Parent) then
-					return
-				end
+				if not (u.alive and goo.Parent) then return end
 				local P = foe()
 				local from = st.G + UP * 1.5
 				local d = G.flatDir(from, P)
@@ -79,9 +72,7 @@ return function(G, S)
 			-- 2) RICCIO: le spine crescono e scattano fuori
 			{ 1.45, function()
 				clear()
-				if not (u.alive and goo.Parent) then
-					return
-				end
+				if not (u.alive and goo.Parent) then return end
 				local C = st.G + UP
 				for i = 1, 8 do
 					jelly({ shape = "Cylinder", size = Vector3.new(0.5, 0.4, 0.4), color = c2 })
@@ -96,16 +87,12 @@ return function(G, S)
 							parts[i].CFrame = CFrame.lookAt(C + dd * (0.9 + len / 2), C + dd * 3) * CFrame.Angles(0, math.pi / 2, 0)
 						end
 					end
-				end, function()
-					S.fx("spikes", { c = c, pos = st.G, r = 5 })
-				end)
+				end, function() S.fx("spikes", { c = c, pos = st.G, r = 5 }) end)
 			end },
 			-- 3) INCUDINE: sale sopra il nemico e piomba giu'
 			{ 2.15, function()
 				clear()
-				if not (u.alive and goo.Parent) then
-					return
-				end
+				if not (u.alive and goo.Parent) then return end
 				local P = foe()
 				form("INCUDINE!", P, 3.5, 0.75, 6, { knock = 10, stun = 0.7 }, "TONK!")
 				S.fly(goo, goo.Position, P + UP * 11, 0.3, 3, function()
@@ -130,9 +117,7 @@ return function(G, S)
 				if goo.Parent then
 					goo.Transparency = 0.15
 					S.say(goo, "BLOP!", c, 0.5)
-					S.fly(goo, goo.Position, G.pos(u), 0.5, 5, function()
-						S.remove(goo)
-					end)
+					S.fly(goo, goo.Position, G.pos(u), 0.5, 5, function() S.remove(goo) end)
 				end
 			end },
 		})
@@ -141,11 +126,6 @@ return function(G, S)
 
 	return {
 		route = "power",
-		onUse = function(ps, item, w)
-			if w then
-				return
-			end
-			morph(ps, item)
-		end,
+		onUse = function(ps, item, w) if not w then morph(ps, item) end end,
 	}
 end

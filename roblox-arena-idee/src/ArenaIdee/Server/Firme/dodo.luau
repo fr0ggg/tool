@@ -45,49 +45,43 @@ return function(G, S)
 				end, "dodo")
 			end, "dodo")
 		end
-		local P
+		local function spit(i)
+			if not (S.alive(rec) and me.alive and t.alive and me.model.Parent) then
+				return
+			end
+			-- ogni sasso ha il suo cerchio, fermo da quando compare
+			local P = S.ground(G.pos(t))
+			S.warn(P, 3.5, 0.6, c)
+			S.show("label", G.pos(me) + UP * (hgt + 2), { tx = "PTUI!", c = c, size = 0.7 + i * 0.15 })
+			st.b = 1.6 - i * 0.25
+			local rock = S.part({ shape = "Ball", size = Vector3.new(1.2, 1.2, 1.2), color = STONE, mat = "Slate", life = 1.4 })
+			S.fly(rock, G.pos(me) + UP * hgt * 0.7, P + UP * 0.6, 0.55, 6, function()
+				if not S.alive(rec) then
+					return
+				end
+				S.fx("thud", { pos = P, r = 1.5 })
+				S.show("label", P + UP * 4, { tx = "TOC!", c = STONE, size = 0.6 + i * 0.1 })
+				S.hit(me, P, 3.5, 3 * k, { knock = 6 + i * 4, up = i == 3 and 12 or 0, stun = 0.3, fx = item.fx, bag = rec })
+				S.fade(rock, 0.4)
+			end, 2)
+		end
 		S.seq({
-			-- trattiene il fiato, poi guarda il nemico: avviso
+			-- trattiene il fiato
 			{ 0.95, function()
-				if not (S.alive(rec) and me.alive and t.alive) then
+				if not (S.alive(rec) and me.alive) then
 					return
 				end
 				S.say(me.model, "MMMF!", c, 0.6)
-				S.anim(0.6, function(a)
+				S.anim(0.3, function(a)
 					st.b = 1.55 + math.sin(a * 30) * 0.08
 				end)
 			end },
-			{ 1.25, function()
-				if not (S.alive(rec) and me.alive and t.alive) then
-					return
-				end
-				P = S.ground(G.pos(t))
-				S.warn(P, 4.5, 0.85, c)
-			end },
-			-- PTUI!
-			{ 1.55, function()
-				if not (P and S.alive(rec) and me.alive) then
-					return
-				end
-				S.show("label", G.pos(me) + UP * (hgt + 2), { tx = "PTUI!", c = c, size = 1 })
-				st.b = 0.9
-				for i = 1, 3 do
-					local off = Vector3.new(math.cos(i * 2.1), 0, math.sin(i * 2.1)) * 1.2
-					local rock = S.part({ shape = "Ball", size = Vector3.new(1.2, 1.2, 1.2), color = STONE, mat = "Slate", life = 1.4 })
-					local from = G.pos(me) + UP * hgt * 0.7
-					S.fly(rock, from, P + off + UP * 0.6, 0.3 + i * 0.07, 6, function()
-						if not S.alive(rec) then
-							return
-						end
-						S.fx("thud", { pos = P + off, r = 1.5 })
-						S.show("label", P + off + UP * 4, { tx = "TOC!", c = STONE, size = 0.6 + i * 0.1 })
-						S.hit(me, P + off, 3.5, 3 * k, { knock = 6 + i * 4, up = i == 3 and 12 or 0, stun = 0.3, fx = item.fx, bag = rec })
-						S.fade(rock, 0.4)
-					end, 2)
-				end
-			end },
+			-- PTUI! PTUI! PTUI!
+			{ 1.25, function() spit(1) end },
+			{ 1.6, function() spit(2) end },
+			{ 1.95, function() spit(3) end },
 			-- confuso
-			{ 2.4, function()
+			{ 2.7, function()
 				if me.model and me.model.Parent then
 					S.show("glyphs", me.model, { tx = "???", c = c, n = 5 })
 					S.say(me.model, "...ERA CIBO?", c, 0.9)

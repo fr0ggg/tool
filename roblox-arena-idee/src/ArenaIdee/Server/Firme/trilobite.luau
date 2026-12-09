@@ -23,8 +23,8 @@ return function(G, S)
 			S.part({ shape = "Ball", size = Vector3.new(0.7, 0.7, 0.7), color = CRYSTAL, mat = "Glass", transp = 0.2, life = 3.4 }),
 			S.part({ shape = "Ball", size = Vector3.new(0.7, 0.7, 0.7), color = CRYSTAL, mat = "Glass", transp = 0.2, life = 3.4 }),
 		}
-		local dot = S.part({ shape = "Cylinder", size = Vector3.new(0.1, 6, 6), color = c, neon = true, transp = 0.6, life = 2.2 })
-		local ray = S.part({ size = Vector3.new(0.3, 0.3, 1), color = c, neon = true, transp = 0.4, life = 2.2 })
+		local dot = S.part({ shape = "Cylinder", size = Vector3.new(0.1, 6, 6), color = c, neon = true, transp = 1, life = 2.2 })
+		local ray = S.part({ size = Vector3.new(0.3, 0.3, 1), color = c, neon = true, transp = 1, life = 2.2 })
 		local st = { y = -H, roll = 0, P = nil, r = 6, face = Vector3.new(0, 0, -1) }
 		S.loop(function(dt, t)
 			if not (bug.Parent and S.alive(rec)) then
@@ -37,6 +37,9 @@ return function(G, S)
 				S.warn(st.P, 3, 1.1, c)
 				S.say(st.P + UP * 4, "MESSA A FUOCO...", c, 1)
 				st.lock = t
+			end
+			if st.y < 0 and not st.out then
+				st.y = math.min(0, st.y + dt * H * 3)
 			end
 			local cf = S.face(O + UP * st.y, st.face) * CFrame.Angles(st.roll, 0, 0)
 			S.place(bug, cf)
@@ -58,6 +61,7 @@ return function(G, S)
 				dot.Transparency = 0.6 - 0.4 * a
 				ray.Size = Vector3.new(0.2 + 0.3 * a, 0.2 + 0.3 * a, (st.P - eye).Magnitude)
 				ray.CFrame = CFrame.lookAt((eye + st.P) / 2, st.P)
+				ray.Transparency = 0.4
 				if a >= 1 and not st.fired then
 					st.fired = true
 					S.show("label", st.P + UP * 5, { tx = "ZOT!", c = c, size = 1.2 })
@@ -68,8 +72,6 @@ return function(G, S)
 					S.fade(ray, 0.3)
 					st.out = t
 				end
-			elseif st.y < 0 then
-				st.y = math.min(0, st.y + dt * H * 3)
 			end
 			if st.out and t > st.out + 0.6 then
 				-- si arrotola a palla e affonda

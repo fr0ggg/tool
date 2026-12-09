@@ -1,5 +1,5 @@
--- TORRE DEL MAGO (stella H, costruzione): la torre piomba dal cielo e lancia incantesimi come sempre. Appena
--- atterra, attorno alla punta si accendono TRE LUNE colorate che le girano intorno sempre piu' veloci ("TRE
+-- TORRE DEL MAGO (stella H, costruzione): la torre piomba dal cielo e lancia incantesimi come sempre. Mentre
+-- scende, attorno alla punta si accendono TRE LUNE colorate che le girano intorno sempre piu' veloci ("TRE
 -- LUNE... IN FILA!"). Sotto il nemico si accende il cerchio viola, le lune si mettono in fila verso di lui
 -- ("ALLINEAMENTO!") e dalla torre parte un raggio a tre colori che le attraversa: lo colpisce e lo confonde.
 return function(G, S)
@@ -13,19 +13,28 @@ return function(G, S)
 		end
 		local item = rec.item
 		local k = S.mul(item)
-		local top = G.pos(me) + UP * math.clamp((me.height or 12) * 0.85, 6, 26)
+		local th = math.clamp((me.height or 12) * 0.85, 6, 26)
+		local function where()
+			local m = me.model
+			if m and m.Parent then
+				return S.cf(m).Position + UP * th
+			end
+			return G.pos(me) + UP * th
+		end
+		local top = where()
 		local cols = {}
 		local moons = {}
 		for i = 1, 3 do
 			cols[i] = item.colors[i] or DEF[i]
 			moons[i] = S.part({ shape = "Ball", size = Vector3.new(1.4, 1.4, 1.4), color = cols[i], neon = true, life = 2.6, cf = CFrame.new(top) })
 		end
-		S.say(top + UP * 2, "TRE LUNE... IN FILA!", cols[1], 0.9)
+		S.say(moons[1], "TRE LUNE... IN FILA!", cols[1], 0.9)
 		local st = { line = 0, P = nil, d = Vector3.new(0, 0, -1) }
 		S.loop(function(dt, t)
 			if not moons[1].Parent then
 				return false
 			end
+			top = where()
 			for i = 1, 3 do
 				local a = t * (3 + t * 4) + i * math.pi * 2 / 3
 				local orbit = top + Vector3.new(math.cos(a) * 3.5, math.sin(a * 0.5 + i) * 0.8, math.sin(a) * 3.5)
@@ -78,11 +87,14 @@ return function(G, S)
 	end
 
 	return {
-		onLand = function(rec, me)
-			G.after(0.2, function()
+		-- primo incantesimo mentre la torre scende dal cielo, il secondo dopo l'atterraggio
+		onUnit = function(me, rec)
+			G.after(0.1, function()
 				spell(rec, me)
 			end, "torre mago")
-			G.after(7, function()
+		end,
+		onLand = function(rec, me)
+			G.after(5, function()
 				spell(rec, me)
 			end, "torre mago")
 		end,
