@@ -69,6 +69,13 @@ return function(G, S)
 			end
 			return S.alive(rec)
 		end, L)
+		-- la mira si blocca quando compare il cerchio (il nemico puo' essersi spostato)
+		local function relock()
+			local e2 = S.enemy(u, 30)
+			if e2 and (G.pos(e2) - P).Magnitude < 14 then
+				P = S.ground(G.pos(e2))
+			end
+		end
 		local function move(to, time, done)
 			local from = st.tip
 			S.anim(time, function(a)
@@ -85,6 +92,7 @@ return function(G, S)
 				end)
 			end },
 			{ 0.55, function()
+				relock()
 				S.warn(P, 3, 0.95, c)
 				move(P + UP * 3 - d * 1.2, 0.3)
 			end },
@@ -114,6 +122,7 @@ return function(G, S)
 				end)
 			end },
 			{ 2.05, function()
+				relock()
 				S.warn(P, 3.6, 0.75, c)
 				move(SH + UP * 3.5 - d * 1.5 - side * 0.5, 0.35)
 				S.anim(0.35, function(a)
