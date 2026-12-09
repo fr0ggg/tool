@@ -62,7 +62,7 @@ return function(G, S)
 						st.wob = 0.2
 						S.say(base, "TROPPO VELOCE!", cO, 0.8)
 						S.show("glyphs", W + UP * 5, { tx = "?!", c = cO, n = 4, mode = "spin" })
-						S.warn(P, 3.5, 0.9, c)
+						S.warn(P, 4.5, 1.5, c)
 						S.anim(0.6, function(a)
 							st.h = 3.5 - a * 3
 							st.w = 2 + a * 3

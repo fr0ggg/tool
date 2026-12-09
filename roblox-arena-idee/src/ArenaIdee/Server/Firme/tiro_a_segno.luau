@@ -9,12 +9,16 @@ return function(G, S)
 	local STACK = { { -2.4, 0 }, { 0, 0 }, { 2.4, 0 }, { -1.2, 1 }, { 1.2, 1 }, { 0, 2 } }
 
 	return {
-		onSpawn = function(rec)
+		route = "custom",
+		custom = function(rec, spot, dir)
+			rec.life = 4.2
+			rec.expires = G.now() + 4.2
 			local u = S.owner(rec)
 			if not (u and u.alive) then
 				return
 			end
 			local item = rec.item
+			S.base(u, item, { pos = spot }, rec.ps)
 			local k = S.mul(item)
 			local cR = item.colors[1] or Color3.fromRGB(220, 40, 50)
 			local cW = item.colors[2] or Color3.fromRGB(245, 245, 245)
@@ -26,8 +30,7 @@ return function(G, S)
 				end
 				local e = S.enemy(u, 60)
 				local P = S.ground(e and G.pos(e) or S.front(u, 14))
-				local stall = rec.units and rec.units[1]
-				local A = (stall and stall.alive) and G.pos(stall) or G.pos(u)
+				local A = spot or G.pos(u)
 				local d = G.flatDir(A, P)
 				if d.Magnitude < 0.1 then
 					d = S.dir(u)
