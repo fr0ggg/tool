@@ -34,9 +34,10 @@ return function(G, S)
 		end
 		local sheet = S.part({ size = Vector3.new(5.6, 0.3, NS * 0.95), color = cR, life = L, cf = CFrame.fromMatrix(P + UP * 0.35, side, UP) })
 		local roll = S.part({ shape = "Cylinder", size = Vector3.new(5.6, RR * 2 - 0.3, RR * 2 - 0.3), color = cN, life = L, transp = 1 })
-		local ends = {}
+		local ends, fills = {}, {}
 		for i = 1, 2 do
 			ends[i] = S.part({ shape = "Cylinder", size = Vector3.new(0.2, RR * 2 - 0.6, RR * 2 - 0.6), color = cR, life = L, transp = 1 })
+			fills[i] = S.part({ shape = "Cylinder", size = Vector3.new(0.25, 1.4, 1.4), color = cF, life = L, transp = 1 })
 		end
 		-- rock = dondolio del rotolo, s = comparsa della stuoia
 		local st = { rock = 0, s = 0 }
@@ -63,6 +64,8 @@ return function(G, S)
 			roll.CFrame = rcf
 			ends[1].CFrame = rcf * CFrame.new(2.85, 0, 0)
 			ends[2].CFrame = rcf * CFrame.new(-2.85, 0, 0)
+			fills[1].CFrame = rcf * CFrame.new(2.9, 0, 0)
+			fills[2].CFrame = rcf * CFrame.new(-2.9, 0, 0)
 			return S.alive(rec)
 		end, L)
 		S.anim(0.25, function(a)
@@ -84,8 +87,10 @@ return function(G, S)
 			{ 0.95, function()
 				sheet.Transparency = 1
 				roll.Transparency = 0
-				ends[1].Transparency = 0
-				ends[2].Transparency = 0
+				for i = 1, 2 do
+					ends[i].Transparency = 0
+					fills[i].Transparency = 0
+				end
 				if not (S.alive(rec) and u.alive) then
 					return
 				end
@@ -109,8 +114,10 @@ return function(G, S)
 					S.fade(q.p, 0.4)
 				end
 				roll.Transparency = 1
-				ends[1].Transparency = 1
-				ends[2].Transparency = 1
+				for i = 1, 2 do
+					ends[i].Transparency = 1
+					fills[i].Transparency = 1
+				end
 				if not (S.alive(rec) and u.alive) then
 					return
 				end
