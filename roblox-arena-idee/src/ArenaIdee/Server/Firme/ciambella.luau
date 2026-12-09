@@ -86,12 +86,12 @@ return function(G, S)
 				S.anim(1.1, function(a, dt)
 					local p = start + dir * (len * a) + UP * R * 1.4
 					roll = roll + dt * 18
-					place(p, side, UP, dir, -roll)
+					place(p, side, UP, dir, roll)
 					if u.alive then
 						S.sweep(u, last, p, R * 1.2, 6 * k, { knock = 25, fx = item.fx, bag = rec }, seen)
 					end
 					last = p
-					-- una macchia di glassa ogni 4 borchie
+					-- una macchia di glassa ogni 4 passi
 					if len * a >= dropped * 4 + 2 and dropped < 6 then
 						dropped = dropped + 1
 						local g = S.ground(p)
