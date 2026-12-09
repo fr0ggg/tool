@@ -1,7 +1,7 @@
--- BUGIA (stella G, summon): il finto te attira i colpi come sempre, ma racconta BALLE, e per davvero.
+-- BUGIA (stella G, summon): il finto te attira i colpi come sempre, ma racconta FROTTOLE, e per davvero.
 -- Ogni tanto si mette la mano sul cuore e giura una frottola ("GIURO, SONO IO QUELLO VERO!"); attorno al
 -- nemico si accendono cinque cerchietti e dal bugiardo schizzano cinque palle bianche e nere che
--- rimbalzano una volta e piombano li': "BALLE!". Quando lo colpisci, lui si inventa subito una scusa.
+-- rimbalzano una volta e piombano li': "FROTTOLE!". Quando lo colpisci, lui si inventa subito una scusa.
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local WHITE = Color3.fromRGB(245, 245, 245)
@@ -9,7 +9,7 @@ return function(G, S)
 	local LIES = { "GIURO, SONO IO QUELLO VERO!", "HO GIA' VINTO, SAI?", "NON E' COLPA MIA!", "IO NON MENTO MAI!" }
 	local EXCUSES = { "NON MI HAI PRESO!", "ERA UNA FINTA!", "MI SONO FATTO APPOSTA!", "NON CONTA!" }
 
-	local function balle(me, t, rec)
+	local function frottole(me, t, rec)
 		if me.busy or not (me.model and me.model.Parent and t and t.alive and S.alive(rec)) then
 			return false
 		end
@@ -33,7 +33,7 @@ return function(G, S)
 				return
 			end
 			S.pose(me.model, "ArmR", CFrame.Angles(math.rad(-150), 0, 0), 0.15)
-			S.show("label", me.model, { tx = "BALLE!", c = c1, size = 1.1 })
+			S.show("label", me.model, { tx = "FROTTOLE!", c = c1, size = 1.1 })
 			local from = me.pos + UP * 3
 			for i = 1, 5 do
 				local B = S.ground(spots[i])
@@ -67,7 +67,7 @@ return function(G, S)
 				pause = 0.9,
 				next = G.now() + 0.3,
 				fn = function(me, t)
-					return balle(me, t, rec)
+					return frottole(me, t, rec)
 				end,
 			}
 			-- quando lo colpiscono, si inventa una scusa (al massimo una al secondo)
