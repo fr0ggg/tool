@@ -80,6 +80,10 @@ return function(G, S)
 				st.breath = 1.1
 				S.show("label", P + UP * 7, { tx = "RONF... RONF...", c = cS, size = 0.9 })
 				if u.alive then
+					-- la coperta segue chi si sveglia e scappa: la mira si blocca qui
+					if e.alive then
+						P = S.ground(G.pos(e))
+					end
 					S.warn(P, 4.5, 0.8, c)
 				end
 			end },
