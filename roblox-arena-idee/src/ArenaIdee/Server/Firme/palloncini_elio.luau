@@ -28,7 +28,7 @@ return function(G, S)
 		local bag = { item = item }
 		local c = G.fxColor(item.fx, item.colors[3] or COLS[3])
 		local P = S.ground(G.pos(e))
-		local L = 3.4
+		local L = 3
 		local balls, strings, offs = {}, {}, {}
 		for i = 1, N do
 			local a = i * math.pi * 2 / N
@@ -53,15 +53,15 @@ return function(G, S)
 			end
 			return true
 		end, L)
-		S.warn(P, 3.5, 0.8, c)
+		S.warn(P, 3.5, 0.7, c)
 		local fromC, fromK = st.C, st.knot
-		S.anim(0.7, function(a)
+		S.anim(0.6, function(a)
 			local s = S.ease.inOut(a)
 			st.C = fromC:Lerp(P + UP * 6.5, s) + UP * math.sin(a * math.pi) * 3
 			st.knot = fromK:Lerp(P + UP * 1.5, s)
 		end)
 		S.seq({
-			{ 0.8, function()
+			{ 0.7, function()
 				st.tied = true
 				if not u.alive then
 					return
@@ -72,14 +72,14 @@ return function(G, S)
 					S.status(list[i].u, "lift", 1.3)
 				end
 			end },
-			{ 1.2, function()
+			{ 1.0, function()
 				S.say(st.C + UP * 3, "SU... SU... SU!", COLS[2], 0.8)
 				S.show("sparkle", st.knot, { c = Color3.new(1, 1, 1), n = 6, r = 2 })
 			end },
-			{ 1.9, function()
+			{ 1.5, function()
 				local Q = S.ground(e.alive and G.pos(e) or P)
 				st.Q = Q
-				S.warn(Q, 4, 0.7, c)
+				S.warn(Q, 4, 0.6, c)
 				S.say(st.C + UP * 4, "CIAO CIAO!", COLS[3], 0.8)
 				st.tied = false
 				st.free = true
@@ -87,7 +87,7 @@ return function(G, S)
 					st.fly = a * a
 				end)
 			end },
-			{ 2.6, function()
+			{ 2.1, function()
 				if not (u.alive and st.Q) then
 					return
 				end
@@ -95,7 +95,7 @@ return function(G, S)
 				S.fx("thud", { pos = st.Q, r = 4 })
 				S.hit(u, st.Q, 4, 8 * k, { knock = 10, stun = 0.6, fx = item.fx, bag = bag })
 			end },
-			{ 2.9, function()
+			{ 2.5, function()
 				st.on = false
 				for i = 1, N do
 					S.fade(balls[i], 0.4)

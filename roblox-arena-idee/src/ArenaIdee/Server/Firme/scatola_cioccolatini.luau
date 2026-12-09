@@ -77,24 +77,24 @@ return function(G, S)
 				end
 				S.show("label", G.pos(u) + UP * 9, { tx = "GNAM!", c = cC, size = 0.9 })
 			end },
-			{ 0.7, function()
+			{ 0.6, function()
 				local e2 = S.enemy(u, 55)
 				if not e2 then
 					return
 				end
 				P = S.ground(G.pos(e2))
 				S.say(u.model, "E PER TE?", c, 0.7)
-				S.warn(P, 4, 0.8, c)
+				S.warn(P, 4, 0.6, c)
 				local from = G.pos(u) + UP * 6.5
 				for i = 1, 5 do
 					local cup = S.part({ shape = "Cylinder", size = Vector3.new(0.6, 1.4, 1.4), color = Color3.fromRGB(250, 245, 235), life = 1.4 })
 					local a = i * math.pi * 2 / 5
-					S.fly(cup, from, P + Vector3.new(math.cos(a), 0, math.sin(a)) * 2.4 + UP * 0.4, 0.7 + i * 0.02, 5, function()
+					S.fly(cup, from, P + Vector3.new(math.cos(a), 0, math.sin(a)) * 2.4 + UP * 0.4, 0.5 + i * 0.02, 5, function()
 						S.fade(cup, 0.5)
 					end, 2)
 				end
 			end },
-			{ 1.5, function()
+			{ 1.2, function()
 				if not (P and u.alive) then
 					return
 				end
@@ -103,14 +103,14 @@ return function(G, S)
 				for j = 1, #list do
 					S.status(list[j].u, "confuse", 1.3, 1, u)
 				end
-				S.warn(P, 4, 0.8, c)
+				S.warn(P, 4, 0.65, c)
 				local from = G.pos(u) + UP * 7
-				S.anim(0.5, function(a)
+				S.anim(0.4, function(a)
 					st.lidAt = from:Lerp(P + UP * 9, a) + UP * 4 * math.sin(a * math.pi)
 					st.lidSpin = a * 6
 				end)
 			end },
-			{ 2.1, function()
+			{ 1.65, function()
 				if not P then
 					return
 				end
@@ -119,7 +119,7 @@ return function(G, S)
 					st.lidAt = from:Lerp(P + UP * 0.6, a * a)
 				end)
 			end },
-			{ 2.3, function()
+			{ 1.85, function()
 				if not (P and u.alive) then
 					return
 				end
@@ -128,7 +128,7 @@ return function(G, S)
 				S.shake(P, 0.6)
 				S.hit(u, P, 4, 9 * k, { knock = 14, fx = item.fx, bag = bag })
 			end },
-			{ 2.9, function()
+			{ 2.5, function()
 				for i = 1, 3 do
 					S.fade(base[i], 0.3)
 					S.fade(lid[i], 0.3)

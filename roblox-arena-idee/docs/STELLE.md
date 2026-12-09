@@ -578,3 +578,15 @@ scuola, insetti, musica, emozioni, preistoria, accessori, viaggi e turisti, mest
 - Le emozioni sono mostrate con gentilezza, la tristezza non viene derisa.
 - Turisti, lingue e paesi non vengono presi in giro; niente monumenti veri derisi.
 - Niente soldi, niente ipnosi o controllo della mente, niente fuoco, elettricità o sostanze chimiche.
+
+## Lista 17 (3301-3500)
+
+Altre 200 parole in `tools/stelle/stelle17.tsv`, **fascia S**: dolci delle feste, festa e foto,
+gadget, robot coi mestieri, ingranaggi a vapore, cibo giapponese e cibo di strada dal mondo, bagno e
+bellezza, casa, oggetti di tutti i giorni, gioielli, sartoria e scrittura, giochi e simboli, fiori,
+erbe e orto, giardino, fattoria, falegnameria, piccoli animali e natura.
+
+- I cibi del mondo si festeggiano: niente caricature di popoli, accenti, bandiere o costumi.
+- Niente ipnosi (palo del barbiere), niente cibo bollente, niente insetti schiacciati o catturati per farli soffrire.
+- Le feste sono mostrate senza simboli religiosi.
+- Niente soldi, fuoco, elettricità o sostanze chimiche da imitare.

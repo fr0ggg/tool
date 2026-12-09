@@ -39,7 +39,7 @@ return function(G, S)
 				end
 				local e = S.enemy(u, 55)
 				local P = S.ground(e and G.pos(e) or spot)
-				local L = 3.3
+				local L = 2.9
 				local box, lid, rib = {}, {}, {}
 				for i = 1, N do
 					box[i] = S.part({ size = Vector3.new(1.8, 1.8, 1.8), color = cols[i], life = L })
@@ -70,12 +70,12 @@ return function(G, S)
 				S.anim(0.3, function(a)
 					st.rise = S.ease.back(a)
 				end)
-				S.show("spot", P, { c = Color3.fromRGB(255, 245, 200), r = 3, dur = 1.1 })
+				S.show("spot", P, { c = Color3.fromRGB(255, 245, 200), r = 3, dur = 0.9 })
 				S.say(P + UP * 8, "SSST... ZITTI TUTTI!", cols[3], 0.9)
-				S.warn(P, 3.4, 1.0, c)
+				S.warn(P, 3.4, 0.85, c)
 				st.rattle = 1
 				S.seq({
-					{ 1.0, function()
+					{ 0.85, function()
 						st.rattle = 0
 						S.anim(0.25, function(a)
 							st.open = S.ease.out(a)
@@ -92,14 +92,14 @@ return function(G, S)
 						S.hit(u, P, 3.4, 6 * k, { knock = 0, stun = 1, fx = item.fx, bag = rec })
 						S.show("glyphs", P + UP * 4.5, { tx = "!", c = cols[2], n = 4, mode = "orbit", r = 1.5 })
 					end },
-					{ 1.3, function()
-						S.anim(0.9, function(a)
+					{ 1.1, function()
+						S.anim(0.75, function(a)
 							st.speed = 7 * a
 							st.r = 5 - 1.5 * a
 						end)
-						S.warn(P, 4, 0.9, c)
+						S.warn(P, 4, 0.75, c)
 					end },
-					{ 2.2, function()
+					{ 1.85, function()
 						st.speed = 0
 						st.rib = 0
 						for i = 1, N do
@@ -115,7 +115,7 @@ return function(G, S)
 							S.status(list[i].u, "confuse", 1.4)
 						end
 					end },
-					{ 2.6, function()
+					{ 2.25, function()
 						st.on = false
 						for i = 1, N do
 							S.fade(box[i], 0.4)

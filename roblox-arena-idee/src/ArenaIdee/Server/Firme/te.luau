@@ -37,14 +37,14 @@ return function(G, S)
 			links[i] = S.part({ size = Vector3.new(0.35, 1.3, 0.35), color = cS, mat = "Metal", life = L })
 		end
 		-- y = quota del centro, gap = apertura delle due meta', swing = dondolio della catenella
-		local st = { y = 18, gap = 0, swing = 0 }
+		local st = { y = 18, gap = 0, swing = 0, g = P }
 		S.loop(function(dt, t)
 			if not halfA.Parent then
 				return false
 			end
-			local top = P + UP * (st.y + 9)
+			local top = st.g + UP * (st.y + 9)
 			local sw = math.sin(t * 7) * st.swing
-			local C = P + UP * st.y + side * sw * 4
+			local C = st.g + UP * st.y + side * sw * 4
 			halfA.CFrame = CFrame.new(C + side * st.gap)
 			halfB.CFrame = CFrame.new(C - side * st.gap)
 			local mid = C + UP * 2.7
@@ -73,15 +73,25 @@ return function(G, S)
 				if u.alive then
 					S.hit(u, P, 3.4, 5 * k, { knock = 0, stun = 1.4, fx = item.fx, bag = bag })
 				end
-				S.show("count", P + UP * 6, { n = 3, tx = "PRONTO!", c = c, c2 = cL, dur = 1.3 })
-				S.anim(1.3, function(a)
+				S.show("count", P + UP * 6, { n = 3, tx = "PRONTO!", c = c, c2 = cL, dur = 1.0 })
+				S.anim(1.0, function(a)
 					st.swing = 0.35 * math.sin(a * math.pi)
 				end)
 			end },
-			{ 1.75, function()
-				S.warn(P, 4.2, 0.7, c)
+			{ 1.4, function()
+				-- l'infusore segue chi ci e' dentro, poi si ferma e avvisa
+				local e2 = S.enemy(u, 55)
+				local q = e2 and S.ground(G.pos(e2))
+				if q and (q - st.g).Magnitude < 12 then
+					local g0 = st.g
+					S.anim(0.1, function(a)
+						st.g = g0:Lerp(q, a)
+					end)
+					P = q
+				end
+				S.warn(P, 4.2, 0.6, c)
 			end },
-			{ 2.45, function()
+			{ 2.0, function()
 				S.anim(0.15, function(a)
 					st.gap = 3.6 * S.ease.out(a)
 				end)
@@ -96,7 +106,7 @@ return function(G, S)
 					S.hit(u, P, 4.2, 8 * k, { knock = 26, up = 16, fx = item.fx, bag = bag })
 				end
 			end },
-			{ 2.85, function()
+			{ 2.4, function()
 				S.anim(0.5, function(a)
 					st.y = 2.5 + 16 * a * a
 				end)

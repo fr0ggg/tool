@@ -78,7 +78,7 @@ return function(G, S)
 					S.warn(P, 3.8, 0.6, c)
 				end)
 			end },
-			{ 1.85, function()
+			{ 1.9, function()
 				if not P then
 					return
 				end
@@ -87,7 +87,7 @@ return function(G, S)
 					st.at = from:Lerp(P + UP * 2, a * a)
 				end)
 			end },
-			{ 2.05, function()
+			{ 2.1, function()
 				if not P then
 					return
 				end

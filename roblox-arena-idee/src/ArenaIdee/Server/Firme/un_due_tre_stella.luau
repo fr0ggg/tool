@@ -27,7 +27,7 @@ return function(G, S)
 			d = S.dir(u, ps.aim)
 		end
 		local side = Vector3.new(-d.Z, 0, d.X)
-		local L = 3.6
+		local L = 3.1
 		local home = P + d * 7
 		local body = S.part({ shape = "Ball", size = Vector3.new(2.2, 2.2, 2.2), color = cY, life = L })
 		local pts = {}
@@ -64,20 +64,20 @@ return function(G, S)
 		S.anim(0.35, function(a)
 			st.rise = S.ease.back(a)
 		end)
-		S.warn(P, 6, 1.15, c)
+		S.warn(P, 6, 1.0, c)
 		local counts = { "UN...", "DUE...", "TRE..." }
 		for i = 1, 3 do
-			G.after(0.15 + i * 0.25, function()
+			G.after(0.1 + i * 0.22, function()
 				S.show("label", home + UP * (7 + i * 0.4), { tx = counts[i], c = cY, size = 0.7 + i * 0.1 })
 			end, "stella conta")
 		end
 		S.seq({
-			{ 1.0, function()
+			{ 0.85, function()
 				S.anim(0.15, function(a)
 					st.yaw = math.pi * a
 				end)
 			end },
-			{ 1.15, function()
+			{ 1.0, function()
 				if not u.alive then
 					return
 				end
@@ -87,7 +87,7 @@ return function(G, S)
 				S.hit(u, P, 6, 5 * k, { knock = 0, freeze = 1.2, fx = item.fx, bag = bag })
 				S.show("glyphs", P + UP * 4, { tx = "★", c = cY, n = 5, mode = "orbit", r = 2 })
 			end },
-			{ 1.6, function()
+			{ 1.35, function()
 				st.wob = 1
 				S.say(home + UP * 8, "TI SEI MOSSO! TORNA ALLA PARTENZA!", cY, 1.1)
 				local P2 = S.ground(G.pos(e))
@@ -100,17 +100,17 @@ return function(G, S)
 					st.hop = math.abs(math.sin(a * math.pi * 2)) * 1.4
 				end)
 			end },
-			{ 2.3, function()
+			{ 1.95, function()
 				if not (u.alive and st.P2) then
 					return
 				end
-				local P2 = st.P2; print("DBG push", e.alive, (G.pos(e) - P2).Magnitude, (G.pos(e)-(P2+d*2)).Magnitude, bag.sceneDmg)
+				local P2 = st.P2
 				S.show("label", P2 + UP * 7, { tx = "FIUUU!", c = cW, size = 1.1 })
 				S.fx("cone", { c = cW, dir = -d, from = home - d * 3 + UP * 3, range = 10 })
 				-- il centro del colpo sta fra lui e la stella: la spinta lo manda verso la partenza
 				S.hit(u, P2 + d * 2, 5.5, 8 * k, { knock = 40, up = 8, fx = item.fx, bag = bag })
 			end },
-			{ 2.9, function()
+			{ 2.5, function()
 				st.on = false
 				S.show("confetti", home + UP * 4, { c = cY, c2 = cW, n = 12 })
 				S.fade(body, 0.4)

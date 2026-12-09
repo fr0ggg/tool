@@ -1,0 +1,201 @@
+tier	id	nome	k	idea
+S	secchiello_zucca	secchiello di zucca	shoot	-
+S	dolcetto_scherzetto	dolcetto o scherzetto	aura	-
+S	costume_halloween	costume di halloween	transform	-
+S	maglione_natale	maglione di natale	buff	-
+S	latte_e_biscotti	latte e biscotti	buff	-
+S	tronchetto_natale	tronchetto di natale	throw	-
+S	coniglio_cioccolato	coniglio di cioccolato	buff	-
+S	campanellini	campanellini	aura	-
+S	sac_a_poche	sac a poche	shoot	-
+S	pacco	pacco	throw	-
+S	carro_allegorico	carro allegorico	mount	-
+S	palloncino_cuore	palloncino a cuore	throw	-
+S	mazzo_di_rose	mazzo di rose	melee	-
+S	cuore_spezzato	cuore spezzato	strike	-
+S	cioccolatino_cuscino	cioccolatino sul cuscino	buff	-
+S	festa	festa	build	-
+S	foto_di_gruppo	foto di gruppo	strike	-
+S	foto_mossa	foto mossa	aura	-
+S	cartello_benvenuto	cartello di benvenuto	build	-
+S	lettera	lettera	throw	-
+S	bastone_selfie	bastone per selfie	melee	-
+S	computer_portatile	portatile	build	-
+S	monitor	monitor	build	-
+S	antenna	antenna	build	-
+S	microchip	microchip	buff	-
+S	chiavetta_usb	chiavetta usb	throw	-
+S	smartwatch	smartwatch	buff	-
+S	scanner	scanner	beam	-
+S	pixel	pixel	transform	-
+S	fax	fax	shoot	-
+S	robot_calciatore	robot calciatore	throw	-
+S	robot_tennista	robot tennista	shoot	-
+S	robot_pugile	robot pugile	melee	-
+S	robot_minatore	robot minatore	strike	-
+S	robot_muratore	robot muratore	build	-
+S	robot_verniciatore	robot verniciatore	shoot	-
+S	robot_esploratore	robot esploratore	summon	-
+S	robot_volante	robot volante	move	-
+S	fabbrica_robot	fabbrica di robot	summon	-
+S	drone_consegne	drone delle consegne	strike	-
+S	mano_pinza	mano a pinza	throw	-
+S	braccio_magnetico	braccio magnetico	force	-
+S	scudo_esagonale	scudo esagonale	shield	-
+S	oliatore	oliatore	buff	-
+S	macchina_a_vapore	macchina a vapore	force	-
+S	carrozza_a_vapore	carrozza a vapore	mount	-
+S	meccanismo_orologeria	meccanismo a orologeria	aura	-
+S	cuore_meccanico	cuore meccanico	buff	-
+S	automa_medievale	automa medievale	transform	-
+S	ventola_industriale	ventola industriale	force	-
+S	soba	soba	move	-
+S	tempura	tempura	shoot	-
+S	edamame	edamame	shoot	-
+S	barca_del_sushi	barca del sushi	mount	-
+S	bento	bento	buff	-
+S	kakigori	kakigori	trap	-
+S	okonomiyaki	okonomiyaki	throw	-
+S	zuppa_di_miso	zuppa di miso	buff	-
+S	matcha	matcha	buff	-
+S	salsa_di_soia	salsa di soia	trap	-
+S	gyoza	gyoza	summon	-
+S	baozi	baozi	summon	-
+S	involtino_primavera	involtino primavera	throw	-
+S	carrello_dim_sum	carrello dei dim sum	mount	-
+S	pad_thai	pad thai	melee	-
+S	naan	naan	shield	-
+S	quesadilla	quesadilla	throw	-
+S	empanada	empanada	throw	-
+S	poke_bowl	poke bowl	buff	-
+S	baklava	baklava	throw	-
+S	spazzola_capelli	spazzola per capelli	melee	-
+S	scaldasalviette	scaldasalviette	build	-
+S	gel_capelli	gel per capelli	buff	-
+S	filo_interdentale	filo interdentale	shoot	-
+S	batuffolo_cotone	batuffolo di cotone	throw	-
+S	guanto_spugna	guanto di spugna	melee	-
+S	luffa	luffa	throw	-
+S	vasca_piedini	vasca con i piedini	mount	-
+S	scendibagno	scendibagno	trap	-
+S	rubinetto_gocciola	rubinetto che gocciola	strike	-
+S	maschera_bellezza	maschera di bellezza	transform	-
+S	crema_mani	crema per le mani	buff	-
+S	mascara	mascara	shoot	-
+S	extension	extension	melee	-
+S	trousse	trousse	transform	-
+S	beauty_case	beauty case	trap	-
+S	lima_per_unghie	lima per unghie	melee	-
+S	sacchetto_lavanda	sacchetto di lavanda	aura	-
+S	vaporizzatore	vaporizzatore	shoot	-
+S	capelli_cotonati	capelli cotonati	summon	-
+S	porta	porta	force	-
+S	finestra	finestra	move	-
+S	piatto	piatto	shoot	-
+S	lavastoviglie	lavastoviglie	aura	-
+S	tendina	tendina	buff	-
+S	piastrella	piastrella	shoot	-
+S	carta_assorbente	carta assorbente	buff	-
+S	paglietta_acciaio	paglietta d acciaio	throw	-
+S	pianta_da_appartamento	pianta da appartamento	build	-
+S	scaffalatura	scaffalatura	build	-
+S	cappello	cappello	throw	-
+S	chiave	chiave	move	-
+S	bottiglia	bottiglia	throw	-
+S	rete	rete	trap	-
+S	ciuccio	ciuccio	buff	-
+S	telegramma	telegramma	shoot	-
+S	grembiule	grembiule	shield	-
+S	distributore_acqua	distributore d'acqua	buff	-
+S	cestino	cestino	trap	-
+S	lampada_frontale	lampada frontale	beam	-
+S	anello	anello	buff	-
+S	collana_perle	collana di perle	trap	-
+S	smeraldo	smeraldo	aura	-
+S	toga	toga	aura	-
+S	brillantini	brillantini	aura	-
+S	medaglione	medaglione	buff	-
+S	corona_di_fiori	corona di fiori	trap	-
+S	gemelli_da_polso	gemelli da polso	shoot	-
+S	giacca_di_pelle	giacca di pelle	aura	-
+S	tuta_da_sci	tuta da sci	mount	-
+S	metro_da_sarta	metro da sarta	melee	-
+S	rotolo_di_stoffa	rotolo di stoffa	strike	-
+S	gessetto_da_sarta	gessetto da sarta	strike	-
+S	telaio	telaio	build	-
+S	pastello	pastello	throw	-
+S	scultura	scultura	summon	-
+S	penna_d_oca	penna d'oca	shoot	-
+S	libro_miniato	libro miniato	shoot	-
+S	sigillo_di_ceralacca	sigillo di ceralacca	throw	-
+S	tavoletta_d_argilla	tavoletta d'argilla	throw	-
+S	regina_scacchi	regina degli scacchi	summon	-
+S	mascotte	mascotte	transform	-
+S	ring	ring di pugilato	build	-
+S	bandiera	bandiera	build	-
+S	palo_barbiere	palo del barbiere	aura	-
+S	cartello_stradale	cartello stradale	melee	-
+S	geroglifici	geroglifici	trap	-
+S	blasone	blasone	shield	-
+S	corona_d_alloro	corona d'alloro	buff	-
+S	gigante_megafono	gigante megafono	summon	-
+S	orchidea	orchidea	aura	-
+S	giglio	giglio	beam	-
+S	garofano	garofano	throw	-
+S	gelsomino	gelsomino	buff	-
+S	dalia	dalia	shoot	-
+S	iris	iris	beam	-
+S	magnolia	magnolia	uproot	-
+S	viola_del_pensiero	viola del pensiero	strike	-
+S	bouganville	bouganville	build	-
+S	ibisco	ibisco	aura	-
+S	rosmarino	rosmarino	buff	-
+S	salvia	salvia	buff	-
+S	origano	origano	strike	-
+S	dattero	dattero	buff	-
+S	erba_cipollina	erba cipollina	shoot	-
+S	barbabietola	barbabietola	throw	-
+S	fagiolini	fagiolino	shoot	-
+S	fiore_di_zucca	fiore di zucca	throw	-
+S	petali	petali	strike	-
+S	nettare	nettare dei fiori	buff	-
+S	orto	orto	summon	-
+S	aiuola	aiuola	build	-
+S	prato	prato	buff	-
+S	erba_alta	erba alta	buff	-
+S	mucchio_di_foglie	mucchio di foglie	trap	-
+S	spalliera_giardino	graticcio	build	-
+S	legnaia	legnaia	build	-
+S	muretto_secco	muretto a secco	shield	-
+S	telo_antigelo	telo antigelo	buff	-
+S	irrigazione_goccia	irrigazione a goccia	aura	-
+S	balla_di_fieno	balla di fieno	throw	-
+S	becchime	becchime	summon	-
+S	bidone_del_latte	bidone del latte	throw	-
+S	sella	sella	buff	-
+S	sacco_di_juta	sacco di juta	move	-
+S	carretto	carretto	mount	-
+S	cassetta_frutta	cassetta della frutta	shoot	-
+S	capanno	capanno	build	-
+S	abbeveratoio	abbeveratoio	build	-
+S	raccolto	raccolto	buff	-
+S	vite	vite da legno	throw	-
+S	compensato	compensato	throw	-
+S	polistirolo	polistirolo	shield	-
+S	trucioli	trucioli	shoot	-
+S	matita_falegname	matita da falegname	throw	-
+S	cintura_porta_attrezzi	cintura porta attrezzi	buff	-
+S	banco_falegname	banco da falegname	build	-
+S	carrello_portautensili	carrello portautensili	mount	-
+S	segatura	segatura	aura	-
+S	divano_pallet	divano di pallet	build	-
+S	formicaio_artificiale	formicaio artificiale	throw	-
+S	ali_di_libellula	ali di libellula	move	-
+S	antenne	antenne da insetto	buff	-
+S	cera_d_api	cera d'api	trap	-
+S	planaria	planaria	summon	-
+S	barattolo_per_insetti	barattolo per insetti	throw	-
+S	setaccio	setaccio	melee	-
+S	terrario	terrario	build	-
+S	cetriolo_mare	cetriolo di mare	trap	-
+S	cristallo_luminoso	cristallo luminoso	build	-
