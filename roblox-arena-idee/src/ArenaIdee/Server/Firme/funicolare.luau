@@ -22,8 +22,8 @@ return function(G, S)
 		local P = S.ground(G.pos(t))
 		local d = G.flatDir(O, P)
 		local side = Vector3.new(-d.Z, 0, d.X)
-		local D = math.clamp(Vector3.new(P.X - O.X, 0, P.Z - O.Z).Magnitude, 8, 28)
-		P = O + d * D
+		local D = math.clamp(Vector3.new(P.X - O.X, 0, P.Z - O.Z).Magnitude, 7, 28)
+		O = P - d * D
 		me.facing = d
 		local L = D + 1
 		local M = O + d * (D / 2)

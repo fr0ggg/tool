@@ -23,7 +23,6 @@ return function(G, S)
 		local d = G.flatDir(O, P)
 		local side = Vector3.new(-d.Z, 0, d.X)
 		local D = math.clamp(Vector3.new(P.X - O.X, 0, P.Z - O.Z).Magnitude, 6, 26)
-		P = O + d * D
 		local Q = O + d * math.max(4, D * 0.5)
 		local rQ = math.clamp(D * 0.45, 4, 7)
 		me.facing = d
