@@ -44,7 +44,7 @@ return function(G, S)
 				for i = 1, 4 do
 					local col, row = (i - 1) % 2, math.floor((i - 1) / 2)
 					local wave = math.sin(t * 8 + col * 1.5) * 0.25
-					flag[i].CFrame = base * CFrame.new(-side:Dot(base.RightVector) * 0 + 0.85 + col * 1.3, -row * 1.1, wave)
+					flag[i].CFrame = base * CFrame.new(0.85 + col * 1.3, -row * 1.1, wave)
 				end
 				return S.alive(rec)
 			end, L)

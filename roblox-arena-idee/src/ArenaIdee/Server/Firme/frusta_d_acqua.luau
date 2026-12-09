@@ -48,7 +48,7 @@ return function(G, S)
 		local OFF = { 1.6, 1.6, 0.8, 0.25, 2.4 }
 		local st = { pos = A + UP * 14, tilt = 0 }
 		S.loop(function(dt, t)
-			if not pcs[1].Parent then
+			if st.done or not pcs[1].Parent then
 				return false
 			end
 			local cf = CFrame.new(st.pos) * CFrame.Angles(st.tilt * math.sin(t * 9), t * 25, st.tilt * math.cos(t * 9))
@@ -59,7 +59,6 @@ return function(G, S)
 			end
 			return true
 		end, life)
-		S.fly(pcs[1], A + UP * 14, A, 0.3)
 		S.anim(0.3, function(a)
 			st.pos = (A + UP * 14):Lerp(A, a * a)
 		end, function()
@@ -96,6 +95,7 @@ return function(G, S)
 				if not (u.alive and u.root) then
 					return
 				end
+				st.done = true
 				lash(u, P + UP, c)
 				S.show("label", P + UP * 7, { tx = "SPLASH!", c = c, size = 1.3 })
 				S.fx("geyser", { c = c, pos = P, r = 4 })

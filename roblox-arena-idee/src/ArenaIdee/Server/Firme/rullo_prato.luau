@@ -43,8 +43,8 @@ return function(G, S)
 						return false
 					end
 					local cf = CFrame.lookAt(st.pos + UP * R, st.pos + UP * R + side)
-					drum.CFrame = cf * CFrame.Angles(0, math.pi / 2, 0) * CFrame.Angles(st.roll, 0, 0)
-					axle.CFrame = cf * CFrame.Angles(0, math.pi / 2, 0)
+					drum.CFrame = cf * CFrame.Angles(st.roll, 0, 0)
+					axle.CFrame = cf
 					bar.CFrame = cf * CFrame.Angles(math.rad(-40), 0, 0) * CFrame.new(0, 0, 2.6)
 					return S.alive(rec)
 				end, 3.3)
@@ -60,7 +60,6 @@ return function(G, S)
 						local s = (n % 2 == 1) and 1 or -1
 						a0 = E + side * (L / 2) * s
 						b0 = E - side * (L / 2) * s
-						st.pos = a0
 						S.part({ size = Vector3.new(W, 0.12, L), color = c, neon = true, transp = 0.55, life = 0.6, cf = CFrame.lookAt(E + UP * 0.1, E + UP * 0.1 + side) })
 						S.warn(E, W * 0.6, 0.6, c)
 					end, "rullo avviso")

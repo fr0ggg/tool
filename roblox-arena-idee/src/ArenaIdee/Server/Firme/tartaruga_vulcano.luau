@@ -53,7 +53,6 @@ return function(G, S)
 				local r = 2 + st.pool * 8
 				pool.Size = Vector3.new(0.2, r, r)
 				pool.CFrame = CFrame.new(P + UP * 0.12) * Z90
-				pool.Transparency = 0.15
 			end
 			return S.alive(rec)
 		end, L)
@@ -73,7 +72,6 @@ return function(G, S)
 				cake.Transparency = 0
 				S.fly(cake, from, P + UP, 0.55, 12, function()
 					st.cake = P
-					sugar.Transparency = 1
 				end, 2)
 			end },
 			{ 1.0, function()
@@ -88,6 +86,7 @@ return function(G, S)
 			end },
 			{ 1.2, function()
 				S.say(P + UP * 5, "CUORE CALDO!", cL, 0.7)
+				pool.Transparency = 0.15
 				S.anim(0.5, function(a)
 					st.crack = a
 					st.pool = S.ease.out(a) * 0.4

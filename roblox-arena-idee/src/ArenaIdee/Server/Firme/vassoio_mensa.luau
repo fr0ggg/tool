@@ -81,14 +81,14 @@ return function(G, S)
 				local function slam()
 					S.anim(0.12, function(a)
 						st.spoon = 1 - a
-						st.tilt = -0.25 * a
 					end, function()
 						S.show("label", C + UP * 5, { tx = "SBENG!", c = STEEL, size = 1 })
-						S.anim(0.15, function(a)
-							st.tilt = -0.25 + 0.5 * a
+						-- la punta vicina giu', quella col cibo su: catapulta
+						S.anim(0.1, function(a)
+							st.tilt = -0.3 * a
 						end, function()
-							S.anim(0.4, function(a)
-								st.tilt = 0.25 * (1 - a)
+							S.anim(0.45, function(a)
+								st.tilt = -0.3 * (1 - a)
 								st.spoon = a
 							end)
 						end)

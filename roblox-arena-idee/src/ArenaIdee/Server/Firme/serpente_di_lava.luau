@@ -32,8 +32,8 @@ return function(G, S)
 			at[i] = P + Vector3.new(math.cos(ang), 0, math.sin(ang)) * r + UP * 0.4
 			segs[i] = S.part({ shape = "Ball", size = Vector3.new(1.5, 0.8, 1.5), color = COLD, mat = "Slate", transp = 1, life = L })
 		end
-		-- drawn = quanti pezzi di spirale ci sono, heat = fin dove si e' scaldata
-		local st = { drawn = 0, heat = 0, core = 0 }
+		-- drawn = quanti pezzi di spirale ci sono, heat = fin dove si e' scaldata, gone = dissolvenza finale
+		local st = { drawn = 0, heat = 0, core = 0, gone = 0 }
 		S.loop(function(dt, tt)
 			if not segs[1].Parent then
 				return false
@@ -41,7 +41,7 @@ return function(G, S)
 			for i = 1, N do
 				local s = segs[i]
 				if i <= st.drawn then
-					s.Transparency = 0
+					s.Transparency = st.gone
 					local hot = math.clamp(st.heat * N - (i - 1), 0, 1)
 					local col = COLD:Lerp(cH, hot)
 					if i >= N - 2 and st.core > 0 then
@@ -90,9 +90,9 @@ return function(G, S)
 				S.hit(me, P, 2.8, 7 * k, { knock = 6, up = 20, fx = item.fx, bag = rec })
 			end },
 			{ 2.0, function()
-				for i = 1, N do
-					S.fade(segs[i], 0.5)
-				end
+				S.anim(0.5, function(a)
+					st.gone = a
+				end)
 			end },
 			{ 2.4, function()
 				rec.piastraBusy = nil

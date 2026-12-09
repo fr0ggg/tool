@@ -34,7 +34,7 @@ return function(G, S)
 			if not pole.Parent then
 				return false
 			end
-			local base = S.face(P + UP * (H * (st.grow - 1)), d) * CFrame.Angles(-st.fall, 0, 0)
+			local base = S.face(P + UP * (H * (st.grow - 1)), st.fd or d) * CFrame.Angles(-st.fall, 0, 0)
 			pole.CFrame = base * CFrame.new(0, H / 2, 0) * CFrame.Angles(0, 0, math.pi / 2)
 			local top = base * CFrame.new(0, H + 0.6, 0)
 			glove.CFrame = top * CFrame.Angles(0, 0, math.sin(t * 7) * 0.15)
@@ -70,23 +70,30 @@ return function(G, S)
 				S.show("label", P + UP * 5, { tx = "PRESO!", c = c, size = 1.4 })
 				S.show("ring", P + UP, { c = c, r = 5 })
 				S.fx("coins", { pos = P + UP * 2 })
-				S.hit(u, P, 4.5, 7 * k, { knock = 26, up = 8, fx = item.fx, bag = bag })
+				S.hit(u, P, 4.5, 7 * k, { knock = 12, up = 8, fx = item.fx, bag = bag })
 			end },
 			{ 1.25, function()
 				if not pole.Parent then
 					return
 				end
+				-- il palo crolla verso dove sta il nemico adesso (mira bloccata qui)
+				local now = e and e.alive and S.ground(G.pos(e)) or (P + d * 5)
+				if (now - P).Magnitude > 8 or (now - P).Magnitude < 1 then
+					now = P + d * 5
+				end
+				st.fd = G.flatDir(P, now)
+				st.Q = P + st.fd * 5
 				S.say(glove, "EHI!", GLOVE, 0.7)
-				S.warn(P + d * 5, 3.5, 0.65, Color3.fromRGB(255, 110, 80))
+				S.warn(st.Q, 3.5, 0.65, Color3.fromRGB(255, 110, 80))
 				S.anim(0.65, function(a)
 					st.fall = (math.pi / 2) * a * a
 				end)
 			end },
 			{ 1.9, function()
-				if not u.alive then
+				if not (u.alive and st.Q) then
 					return
 				end
-				local Q = P + d * 5
+				local Q = st.Q
 				S.show("label", Q + UP * 3, { tx = "TONF!", c = POLE, size = 1.2 })
 				S.fx("thud", { pos = Q, r = 3.5 })
 				S.shake(Q, 0.7)

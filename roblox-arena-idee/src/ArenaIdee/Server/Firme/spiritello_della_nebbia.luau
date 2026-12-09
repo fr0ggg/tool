@@ -102,9 +102,9 @@ return function(G, S)
 			{ 2.1, function()
 				S.show("smoke", P + UP * 2, { c = cF, n = 10 })
 				S.say(P + UP * 5, "PUFF!", cF, 0.5)
-				for _, p in ipairs({ top, lid, seat, back, legs[1], legs[2], legs[3], legs[4] }) do
-					S.fade(p, 0.4)
-				end
+				S.anim(0.4, function(a)
+					st.form = 1 - a
+				end)
 			end },
 			{ 2.5, function()
 				rec.bancoBusy = nil

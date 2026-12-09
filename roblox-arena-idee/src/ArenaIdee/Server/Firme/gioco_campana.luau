@@ -34,7 +34,7 @@ return function(G, S)
 		local slabs = {}
 		for i = 1, 4 do
 			local b = boxes[i]
-			G.after(0.1 + i * 0.12, function()
+			G.after(i * 0.1, function()
 				if not u.alive then
 					return
 				end
@@ -46,7 +46,7 @@ return function(G, S)
 				chalk.CFrame = CFrame.new(cen + UP * 1.6) * CFrame.Angles(0.6, 0, 0.9)
 			end, "campana gesso")
 		end
-		G.after(0.75, function()
+		G.after(0.5, function()
 			if not u.alive then
 				return
 			end
@@ -106,15 +106,15 @@ return function(G, S)
 		for i = 1, 4 do
 			local b = boxes[i]
 			local cen = (b[3] == 2) and (b[1] - side * 1.5) or b[1]
-			hop(i, 0.9 + (i - 1) * 0.35, 0.3, 2.5, cen, b[3] == 2, b[2], (b[3] == 2) and 3 or 2, 2, small)
+			hop(i, 0.6 + (i - 1) * 0.3, 0.25, 2.5, cen, b[3] == 2, b[2], (b[3] == 2) and 3 or 2, 2, small)
 		end
-		G.after(2.0, function()
+		G.after(1.45, function()
 			if u.alive then
 				S.warn(P, 4.5, 0.85, Color3.fromRGB(255, 90, 120))
 			end
 		end, "campana avviso")
-		hop(5, 2.3, 0.55, 9, P, true, "CIELO!", 4.5, 9, { knock = 16, up = 18, stun = 0.5, fx = item.fx, bag = bag })
-		G.after(3.1, function()
+		hop(5, 1.8, 0.5, 9, P, true, "CIELO!", 4.5, 9, { knock = 16, up = 18, stun = 0.5, fx = item.fx, bag = bag })
+		G.after(2.7, function()
 			if not shoes[1].sole.Parent then
 				return
 			end
@@ -139,9 +139,7 @@ return function(G, S)
 			if w then
 				return
 			end
-			G.after(0.15, function()
-				hopscotch(ps, item)
-			end, "gioco_campana")
+			hopscotch(ps, item)
 		end,
 	}
 end
