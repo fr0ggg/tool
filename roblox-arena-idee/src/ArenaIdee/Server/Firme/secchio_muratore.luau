@@ -88,6 +88,7 @@ return function(G, S)
 						end
 					end },
 					{ 2.0, function()
+						print("STEP2", S.alive(rec), u.alive)
 						if not (S.alive(rec) and u.alive) then
 							return
 						end
