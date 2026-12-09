@@ -163,7 +163,6 @@ return function(G, S)
 							end
 							st.roll = st.roll + 0.5
 							st.bc = CFrame.new(p) * CFrame.Angles(st.roll, 0, 0)
-							if en and a > 0.7 and not st.dbg then st.dbg = true G.report("dbg", tostring(p) .. " | " .. tostring(G.pos(en)) .. " | T2 " .. tostring(T2) .. " | " .. tostring(G.hitDist(en, last, p))) end
 							S.sweep(u, last, p, 2.2, 9 * k, { knock = 22, up = 6, fx = item.fx, bag = rec }, seen)
 							last = p
 						end, function()

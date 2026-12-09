@@ -82,7 +82,7 @@ return function(G, S)
 					b2.r = 2.4 * S.ease.back(a)
 				end)
 				S.say(Q + UP * 5, "...E DI QUA!", cN, 0.6)
-				S.warn(P, 3.6, 0.7, c)
+				S.warn(P - d * 3, 6.6, 0.7, c)
 				S.warn(Q, 2.4, 0.7, c)
 			end },
 			{ 1.6, function()
