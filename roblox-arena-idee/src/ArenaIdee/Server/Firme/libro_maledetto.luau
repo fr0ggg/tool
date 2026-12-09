@@ -33,6 +33,7 @@ return function(G, S)
 		local P = S.ground(G.pos(target))
 		S.hold(me, 3.2)
 		S.say(me.model, "BAU! BAU!", cP, 0.8)
+		print("DBG start", G.now())
 		-- il segnalibro-codina che scodinzola
 		local tail = S.part({ size = Vector3.new(0.3, 1.6, 0.1), color = Color3.fromRGB(220, 40, 60), mat = "Fabric", life = 3.2 })
 		S.loop(function(dt, t)
@@ -63,12 +64,16 @@ return function(G, S)
 			end, "libro carta")
 		end
 		wave(0.05, 3)
-		wave(0.95, 3)
-		G.after(1.9, function()
+		wave(0.75, 3)
+		G.after(1.6, function()
+			print("DBG osso", S.alive(rec), me.alive, me.model ~= nil, G.now())
 			if not (S.alive(rec) and me.alive and me.model) then
 				return
 			end
 			S.say(me.model, "TROVATO!", cP, 0.8)
+			if target and target.alive then
+				P = S.ground(G.pos(target))
+			end
 			local ok, bone = pcall(S.prop, "bone", "bone", { cO, cO, cO }, 1.8)
 			if not ok or not bone then
 				bone = S.part({ size = Vector3.new(0.5, 0.5, 2), color = cO })
@@ -76,11 +81,12 @@ return function(G, S)
 			S.remove(bone, 2.2)
 			local from = me.pos + UP * 2
 			local to = P + UP * 3.6
-			S.warn(P, 3, 0.95, c)
-			S.fly(bone, from, to, 0.95, 9, function()
+			S.warn(P, 3, 0.9, c)
+			S.fly(bone, from, to, 0.9, 9, function()
 				if not (S.alive(rec) and u.alive) then
 					return
 				end
+				print("DBG toc", (G.pos(target) - P).Magnitude, G.now())
 				S.show("label", P + UP * 6.5, { tx = "TOC!", c = cO, size = 1.3 })
 				S.fx("thud", { pos = P, r = 3 })
 				S.hit(u, P, 3, 8 * k, { knock = 8, up = 6, stun = 0.6, fx = item.fx, bag = rec })
@@ -91,7 +97,7 @@ return function(G, S)
 				end
 			end, 3)
 		end, "libro osso")
-		G.after(3.0, function()
+		G.after(2.7, function()
 			if me.alive and me.model then
 				S.say(me.model, "RIPORTAMELO!", cP, 0.8)
 			end

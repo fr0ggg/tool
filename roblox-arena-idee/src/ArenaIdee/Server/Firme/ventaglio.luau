@@ -110,7 +110,7 @@ return function(G, S)
 					return
 				end
 				S.show("label", P + UP * 7, { tx = "FLAAAP!", c = cG, size = 1.3 })
-				S.show("props", P + UP * 2, { mode = "leaf", c = cR, c2 = cG, n = 10, size = 0.6 })
+				S.show("props", P + UP * 2, { mode = "wedge", c = cR, c2 = cG, n = 10, size = 0.6 })
 				S.fx("vortex", { c = c, pos = P, r = 5, time = 0.6 })
 				S.hit(u, P, 5.5, 6 * k, { knock = 22, up = 24, fx = item.fx, bag = w })
 			end },

@@ -72,9 +72,22 @@ return function(G, S)
 					h.pos = from:Lerp(to, S.ease.out(a)) + UP * math.sin(a * math.pi) * 3
 				end)
 			end
-			S.warn(P, 3.6, 1.2, c)
 		end, "cristallo volo")
 		G.after(0.65, function()
+			if not S.alive(rec) then
+				return
+			end
+			G.report("DBG", "lock " .. tostring(G.pos(target)) .. tostring(target.alive))
+			P = S.ground(target.alive and G.pos(target) or P)
+			S.warn(P, 3.6, 0.85, c)
+			for i = 1, 2 do
+				local h = halves[i]
+				local from = h.pos
+				local to = P + side * (6 * h.sg) + UP * 2.5
+				S.anim(0.2, function(a)
+					h.pos = from:Lerp(to, a)
+				end)
+			end
 			st.on = true
 			halves[1].shake = 1
 			halves[2].shake = 1
@@ -104,6 +117,7 @@ return function(G, S)
 				S.show("ring", P + UP * 2.5, { c = c, r = 7, n = 4 })
 				S.show("glyphs", P + UP * 5, { tx = "~", c = c2, n = 5 })
 				S.flash(P + UP * 2.5, c, 6)
+				G.report("DBG", "hit " .. tostring(P) .. " " .. tostring(G.pos(target)))
 				local _, list = S.hit(u, P, 3.6, 10 * k, { knock = 6, up = 8, stun = 0.9, fx = item.fx, bag = rec })
 				for i = 1, #list do
 					S.show("glyphs", list[i].u, { tx = "@", c = c, n = 3 })

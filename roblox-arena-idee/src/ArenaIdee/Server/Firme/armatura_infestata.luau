@@ -33,13 +33,13 @@ return function(G, S)
 		local c = G.fxColor(item.fx, cN)
 		local P = S.ground(G.pos(target))
 		local hTop = me.pos + UP * (S.height(me.model) * 0.5 + 0.5)
-		S.hold(me, 3.4)
+		S.hold(me, 3.1)
 		S.say(me.model, "QUI DENTRO NON C'E' NESSUNO!", cN, 0.9)
 		local function dong(t0, word, dmg)
-			G.after(t0 - 0.7, function()
+			G.after(t0 - 0.6, function()
 				if S.alive(rec) then
-					S.warn(P, 3.5, 0.7, c)
-					beat(me, 0.5)
+					S.warn(P, 3.5, 0.6, c)
+					beat(me, 0.45)
 				end
 			end, "armatura carica")
 			G.after(t0, function()
@@ -52,8 +52,8 @@ return function(G, S)
 				S.hit(u, P, 3.5, dmg * k, { knock = 6, fx = item.fx, bag = rec })
 			end, "armatura dong")
 		end
-		dong(0.8, "DONG!", 3)
-		dong(1.6, "DOONG!", 3)
+		dong(0.7, "DONG!", 3)
+		dong(1.3, "DOONG!", 3)
 		local helm = S.part({ shape = "Cylinder", size = Vector3.new(1.8, 1.7, 1.7), color = cI, mat = "Metal", life = 3.4, transp = 1 })
 		local slit = S.part({ size = Vector3.new(0.25, 1.2, 0.2), color = DARK, life = 3.4, transp = 1 })
 		local plume = S.part({ shape = "Ball", size = Vector3.new(0.6, 1.2, 1.6), color = cN, neon = true, life = 3.4, transp = 1 })
@@ -65,18 +65,21 @@ return function(G, S)
 			plume.CFrame = cf * CFrame.new(0, 1.2, 0)
 		end
 		setHelm()
-		G.after(1.75, function()
+		G.after(1.4, function()
 			if not (S.alive(rec) and me.alive and me.model) then
 				return
 			end
 			beat(me, 0.3)
 			S.say(me.model, "OPS! LA TESTA!", cN, 0.9)
+			if target and target.alive then
+				P = S.ground(G.pos(target))
+			end
 			S.show("smoke", hTop, { c = SMOKE, n = 5 })
 			helm.Transparency, slit.Transparency, plume.Transparency = 0, 0, 0
-			S.warn(P, 3, 1.05, c)
+			S.warn(P, 3, 0.9, c)
 			local from = hTop
 			local to = P + UP * 3.8
-			S.anim(1.05, function(a)
+			S.anim(0.9, function(a)
 				hp.pos = from:Lerp(to, a) + UP * (9 * 4 * a * (1 - a))
 				hp.spin = a * math.pi * 4
 				setHelm()
@@ -98,7 +101,7 @@ return function(G, S)
 				end)
 			end)
 		end, "armatura elmo")
-		G.after(3.3, function()
+		G.after(3.1, function()
 			if me.alive and me.model then
 				S.pose(me.model, "ArmL", CFrame.new(), 0.3)
 				S.pose(me.model, "ArmR", CFrame.new(), 0.3)
@@ -112,7 +115,7 @@ return function(G, S)
 			u.special = {
 				every = 8,
 				range = 40,
-				pause = 3.4,
+				pause = 3.1,
 				next = G.now() + 0.4,
 				fn = function(me, t)
 					return play(me, t, rec)

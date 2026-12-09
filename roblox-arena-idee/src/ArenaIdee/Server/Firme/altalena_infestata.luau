@@ -41,7 +41,7 @@ return function(G, S)
 				for s = -1, 1, 2 do
 					all[#all + 1] = S.part({ size = Vector3.new(0.6, H + 1, 0.6), color = cG, mat = "Metal", life = L, cf = CFrame.new(P + side * s * 3.5 + UP * ((H + 1) / 2)) })
 				end
-				all[#all + 1] = S.part({ shape = "Cylinder", size = Vector3.new(7.6, 0.6, 0.6), color = cG, mat = "Metal", life = L, cf = CFrame.lookAt(T, T + d) * CFrame.Angles(0, math.pi / 2, 0) })
+				all[#all + 1] = S.part({ shape = "Cylinder", size = Vector3.new(7.6, 0.6, 0.6), color = cG, mat = "Metal", life = L, cf = CFrame.lookAt(T, T + d) })
 				local chL = S.part({ size = Vector3.new(0.15, H - 0.6, 0.15), color = cR, mat = "Metal", life = L })
 				local chR = S.part({ size = Vector3.new(0.15, H - 0.6, 0.15), color = cR, mat = "Metal", life = L })
 				local seat = S.part({ size = Vector3.new(2.6, 0.3, 1.2), color = cR, mat = "Wood", life = L })
@@ -97,7 +97,8 @@ return function(G, S)
 						end
 						S.show("label", P + UP * 5, { tx = sw[5], c = cR, size = (i == 3) and 1.4 or 1 })
 						S.fx("cone", { c = c, dir = d, from = P, range = 4 })
-						S.hit(u, P, sw[2], sw[3] * k, sw[4])
+						local opts = sw[4]
+						S.hit(u, P, sw[2], sw[3] * k, opts)
 					end, "altalena passaggio")
 				end
 				G.after(2.1, function()
