@@ -5,7 +5,6 @@
 return function(G, S)
 	local UP = Vector3.new(0, 1, 0)
 	local PINK = Color3.fromRGB(255, 120, 200)
-
 	local function morph(ps, item)
 		local u = ps.unit
 		if not (u and u.alive and u.root) then return end
@@ -27,7 +26,8 @@ return function(G, S)
 		end
 		local function foe()
 			local e = S.enemy(u, 50)
-			return S.ground(e and G.pos(e) or S.front(u, 14, ps.aim)) end
+			return S.ground(e and G.pos(e) or S.front(u, 14, ps.aim))
+		end
 		-- una forma: fumetto e cerchio subito, colpo dopo "t" secondi nello stesso punto
 		local function form(name, P, r, t, dmg, opts, label)
 			S.say(goo, name, c, 0.6)
@@ -111,7 +111,6 @@ return function(G, S)
 					end)
 				end)
 			end },
-			-- torna da te
 			{ 3.4, function()
 				clear()
 				if goo.Parent then

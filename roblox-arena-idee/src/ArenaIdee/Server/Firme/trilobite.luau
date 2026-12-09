@@ -52,7 +52,7 @@ return function(G, S)
 				eyes[1].Transparency = glint
 				eyes[2].Transparency = glint
 			end
-			if st.P and dot.Parent then
+			if st.P and dot.Parent and not st.fired then
 				-- la lente stringe la luce: il puntino si rimpicciolisce
 				local a = math.min(1, (t - st.lock) / 1.1)
 				st.r = 6 - 4.5 * a
