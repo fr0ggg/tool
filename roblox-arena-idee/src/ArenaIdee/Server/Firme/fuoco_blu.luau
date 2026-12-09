@@ -33,7 +33,7 @@ return function(G, S)
 		local R = 3.6
 		S.warn(T, R, 0.6, CREAM)
 		S.say(T + UP * 7, "DOLCE IN ARRIVO!", CREAM, 0.7)
-		local cup = S.part({ shape = "Cylinder", size = Vector3.new(1.4, 2 * R, 2 * R), color = WHITE, mat = "Ceramic", life = L })
+		local cup = S.part({ shape = "Cylinder", size = Vector3.new(1.4, 2 * R, 2 * R), color = WHITE, life = L })
 		local cream = S.part({ shape = "Cylinder", size = Vector3.new(0.2, 2 * R - 0.6, 2 * R - 0.6), color = CREAM, life = L })
 		local top = T + UP * 14
 		S.anim(0.5, function(a)
