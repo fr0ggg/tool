@@ -11,6 +11,6 @@ Needs ffmpeg, numpy and the Inter font.
 ```bash
 npm install
 ffmpeg -i music.mp3 -ac 2 -ar 44100 music.wav && python3 audio.py music.wav final.wav
-node render.js video.mp4 30 0 1800
+node render.js video.mp4 60 0 3600
 ffmpeg -i video.mp4 -i final.wav -c:v copy -c:a aac -b:a 256k tarantismo.mp4
 ```

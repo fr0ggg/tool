@@ -57,7 +57,7 @@ export function head(x,L,o={}){const r=rng(L.seed),yaw=o.yaw||0,pt=(o.pitch||0)*
  // eyes, brows
  const lk=o.look||[0,0],op=o.open??1,br=o.brow||0;
  for(const s of[-1,1]){const k=s==sg?1-a*.22:1,ex=fx+s*58*k,w=38*k;eye(x,ex,-12+pt,w,24,op*(o.wink==s?0:1),L,lk,s);
-  const by=-66+pt-(o.up||0)*16;for(let i=0;i<(L.f?18:26);i++){const u=i/(L.f?17:25),X=ex+s*lerp(-30,40,u)*k,Y=by+lerp(-br*18,br*9,u)-Math.sin(u*2.6)*12+10+(r()-.5)*5;line(x,[X,Y+6,X+s*9,Y-3+u*5],L.f?3.6:5,hc[r()*3|0])}}
+  const by=-66+pt-(o.up||0)*16;for(let i=0;i<(L.f?18:26);i++){const u=i/(L.f?17:25),X=ex+s*lerp(-30,40,u)*k,Y=by+lerp(br*20,-br*9,u)-Math.sin(u*2.6)*12+10+(r()-.5)*5;line(x,[X,Y+6,X+s*9,Y-3+u*5],L.f?3.6:5,hc[r()*3|0])}}
  // mouth
  const mx=jx*.95+fx*.15,my=128+pt*.7,m=o.mouth||0,sm=o.smile||0,mw=(L.f?35:38)*(1-m*.18)*(1+sm*.25),lip=L.f?'#b2433c':mix(sk,'#8a3428',.45),c=-sm*13+(o.sad||0)*10;
  if(m>.06){const oh=m*38;const mp=P(`M${mx-mw},${my+c} Q${mx},${my-10-sm*-6} ${mx+mw},${my+c} Q${mx+mw*.5},${my+oh*1.5} ${mx},${my+oh*1.5} Q${mx-mw*.5},${my+oh*1.5} ${mx-mw},${my+c} Z`);
