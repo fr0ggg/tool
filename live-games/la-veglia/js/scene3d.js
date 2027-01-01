@@ -8,6 +8,7 @@ import * as THREE from '../lab/vendor/three.module.js';
 import { createPipeline } from '../lab/src/pipeline.js';
 import { idle } from '../lab/src/layout.js';
 import { canvasTexture } from '../lab/src/textures.js';
+import { HUMAN_BASE } from '../lab/src/human-base.js';
 
 const LOW = new URLSearchParams(location.search).get('low') === '1';      // ?low=1: 360x640 per computer lenti
 const RW = LOW ? 360 : 480, RH = LOW ? 640 : 854;          // lato PS2 dell'ibrido: più risoluzione, grana più fine
@@ -160,7 +161,7 @@ if (pipe) {
   // persone comuni, tutte diverse: corporatura, età, capelli, barba, sciarpa, berretto, borsa, posa, ritmo dei gesti
   const CLOTHES = ['coat', 'cardigan', 'shirt', 'jacket', 'hoodie', 'coat', 'jacket'], HAIRS = [['bald', 'short'], ['short', 'fringe', 'sidepart'], ['long', 'long', 'fringe'], ['bun', 'sidepart']];
   const BUILDS = ['average', 'slim', 'heavy', 'average'], POSES = ['knock', 'lean', 'knock', 'shiver', 'lean', 'knock'];      // ('wave' esce dal vetro)
-  const ANOM = { fingers: { fingers: 8 }, smile: { wideSmile: true }, tilt: { neckTilt: 0.62 }, breath: { noBreath: true }, third: { extraEye: true }, monster: { wideSmile: true, extraEye: true } };
+  const ANOM = { fingers: { fingers: 7 }, smile: { wideSmile: true }, tilt: { neckTilt: 0.62 }, breath: { noBreath: true }, third: { extraEye: true }, monster: { wideSmile: true, extraEye: true } };
   function optsOf(v, kind) {
     const Lk = v.look, sd = Lk.seed || 0, r = (i) => hsh(sd * 13.7 + i * 3.1), pk = (arr, i) => arr[Math.floor(r(i) * arr.length) % arr.length];
     const age = r(1) < 0.22 ? 'old' : r(1) < 0.45 ? 'young' : 'adult', hs = HAIRS[Lk.hair | 0] || HAIRS[1];
@@ -174,59 +175,97 @@ if (pipe) {
       height: hgt, skin: Lk.skin, hairColor: age === 'old' ? pk(['#9a968e', '#b4b0a6', '#6e6a64'], 3) : Lk.hairCol, clothColor: Lk.coat,
       hair: eyeTell && (Lk.hair | 0) === 2 ? 'long' : pk(hs, 4), build: pk(BUILDS, 5), age, beard: (Lk.hair | 0) < 2 && r(6) < 0.4 ? (r(6) < 0.2 ? 'beard' : 'stubble') : null,
       scarf: Lk.scarf || null, cap: !eyeTell && Lk.hat >= 2 ? Lk.hatCol : null, trouserColor: pk(['#2a2a33', '#33302a', '#1f2530', '#3a3f35'], 8), eyeColor: pk(['#3b2a1e', '#2a3a44', '#3a4030', '#1e1712'], 9),
-      seed: sd + 0.37, pose, shadow: false, anomalies: Object.assign({}, ANOM[kind] || {})
+      seed: sd + 0.37, pose, bust: (Lk.hair | 0) >= 2 ? 0.45 + r(10) * 0.5 : r(10) * 0.35, shadow: false, anomalies: Object.assign({}, ANOM[kind] || {})
     };
   }
-  const V3 = (x, y, z) => new THREE.Vector3(x, y, z), _mb = new THREE.Matrix4();
-  function orient(g, parentQ, dir, front) {      // come in lab/src/figure.js: l'asse -y del giunto segue dir
-    const y = dir.clone().normalize().negate(); const z = (front || V3(0, 0, 1)).clone(); z.addScaledVector(y, -z.dot(y)).normalize();
-    const x = y.clone().cross(z), qW = new THREE.Quaternion().setFromRotationMatrix(_mb.makeBasis(x, y, z));
-    g.quaternion.copy(parentQ.clone().invert().multiply(qW)); return qW;
+  const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  // punti di riferimento del corpo base (posa di riposo, metri, prima della scala d'altezza)
+  const HBN = {}; HUMAN_BASE.bones.forEach((b) => { HBN[b.name] = b; });
+  const HEAD0 = V3(...HBN.head.head), EYE0 = V3(...HUMAN_BASE.marks['eye.L'].head);
+  const _a = V3(0, 0, 0), _b = V3(0, 0, 0), _c = V3(0, 0, 0), _d = V3(0, 0, 0), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion();
+  function aimQ(out, pq, restDir, worldDir, restRef, worldRef, twistK) {      // come in lab/src/figure.js
+    _q.copy(pq).invert(); _a.copy(worldDir).normalize().applyQuaternion(_q); out.setFromUnitVectors(restDir, _a);
+    _b.copy(restRef).applyQuaternion(out); _c.copy(worldRef).applyQuaternion(_q);
+    _b.addScaledVector(_a, -_b.dot(_a)); _c.addScaledVector(_a, -_c.dot(_a));
+    if (_b.lengthSq() > 1e-4 && _c.lengthSq() > 1e-4) { _b.normalize(); _c.normalize(); out.premultiply(_q2.setFromAxisAngle(_a, Math.atan2(_d.crossVectors(_b, _c).dot(_a), _b.dot(_c)) * twistK)); }
+    return out;
   }
-  // una "variante" = una figura della libreria + i dettagli del gioco (terzo occhio, occhi a fessura, collo, braccio)
+  // una "variante" = una figura della libreria + i dettagli del gioco (sorriso, terzo occhio, occhi a fessura, collo, braccio)
   function buildVariant(v, kind) {
     const n0 = world.mats.length;
-    const fig = world.buildFigure(optsOf(v, kind)), P = fig.parts, head = P.head, x = { fig, kind, third: null, slits: null, armQ: null };
+    const fig = world.buildFigure(optsOf(v, kind)), P = fig.parts, head = P.head, ms = fig.measure(), x = { fig, kind, third: null, slits: null };
     const FO = { fig: true, char: true };
+    const hy = (y) => y - HEAD0.y, eyeZ = EYE0.z - HEAD0.z, eyeX = Math.abs(EYE0.x);
     if (kind === 'smile' || kind === 'monster') {       // sorriso da orecchio a orecchio, in rilievo: denti chiusi, niente sangue
-      const g = new THREE.Group(); g.position.set(0, 0.016, 0.012); head.add(g);
+      const R = ms.headWidth * 0.5 + 0.004, g = new THREE.Group(); g.position.set(0, hy(ms.mouth) + 0.004, eyeZ + 0.018 - R); head.add(g);
       const mD = M('white', col(0.16, 0.05, 0.05), FO), mT = M('white', col(0.92, 0.89, 0.8), { ...FO, emissive: col(0.4, 0.38, 0.33) });
       for (let i = -3; i <= 3; i++) {
         const a = i * 0.3, y = Math.abs(i) * Math.abs(i) * 0.0045, seg = new THREE.Group();
-        seg.position.set(Math.sin(a) * 0.083, y, Math.cos(a) * 0.094 + 0.006); seg.rotation.y = a; seg.rotation.z = -i * 0.16; g.add(seg);
-        box(seg, mD, 0, 0, 0, 0.031, 0.03, 0.008); if (Math.abs(i) < 3) { box(seg, mT, -0.007, 0, 0.004, 0.011, 0.02, 0.008); box(seg, mT, 0.007, 0, 0.004, 0.011, 0.02, 0.008); }
+        seg.position.set(Math.sin(a) * R, y, Math.cos(a) * R); seg.rotation.y = a; seg.rotation.z = -i * 0.16; g.add(seg);
+        box(seg, mD, 0, 0, 0, 0.029, 0.028, 0.008); if (Math.abs(i) < 3) { box(seg, mT, -0.0065, 0, 0.004, 0.01, 0.019, 0.008); box(seg, mT, 0.0065, 0, 0.004, 0.01, 0.019, 0.008); }
       }
     }
-    if (kind === 'third' || kind === 'monster') {       // sporge dalla fronte, sopra la frangia
-      const g = new THREE.Group(); g.position.set(0, 0.134, 0.104); g.rotation.x = -0.3; g.scale.setScalar(1.15); head.add(g);
-      box(g, M('white', col(0.05, 0.04, 0.04), FO), 0, 0, 0, 0.066, 0.046, 0.014);
-      box(g, M('white', col(0.9, 0.88, 0.8), { ...FO, emissive: col(0.5, 0.48, 0.42) }), 0, 0, 0.006, 0.052, 0.032, 0.014);
-      box(g, M('white', col(0.03, 0.02, 0.02), FO), 0, 0, 0.012, 0.018, 0.032, 0.012);
+    if (kind === 'third' || kind === 'monster') {       // sporge dalla fronte
+      const g = new THREE.Group(); g.position.set(0, hy(ms.eyes) + 0.043, eyeZ + 0.016); g.rotation.x = -0.25; head.add(g);
+      box(g, M('white', col(0.05, 0.04, 0.04), FO), 0, 0, 0, 0.06, 0.04, 0.012);
+      box(g, M('white', col(0.9, 0.88, 0.8), { ...FO, emissive: col(0.5, 0.48, 0.42) }), 0, 0, 0.005, 0.048, 0.028, 0.012);
+      box(g, M('white', col(0.03, 0.02, 0.02), FO), 0, 0, 0.01, 0.016, 0.028, 0.01);
       x.third = g;
     }
     if (kind === 'eyes' || kind === 'monster') {        // occhi gialli con pupilla a fessura: sbattono di lato, uno alla volta
       x.slits = [];
       for (const s of [-1, 1]) {
-        const g = new THREE.Group(); g.position.set(s * 0.0235, 0.081, 0.107); g.rotation.y = s * 0.26; g.scale.setScalar(0.95); head.add(g);
-        box(g, M('white', col(0.05, 0.04, 0.03), FO), 0, 0, 0, 0.046, 0.034, 0.01);
-        box(g, M('white', col(0.95, 0.85, 0.3), { ...FO, emissive: col(0.75, 0.62, 0.15) }), 0, 0, 0.004, 0.036, 0.024, 0.01);
-        box(g, M('white', col(0.02, 0.02, 0.02), FO), 0, 0, 0.008, 0.008, 0.024, 0.01);
+        const g = new THREE.Group(); g.position.set(s * eyeX, hy(ms.eyes), eyeZ + 0.014); g.rotation.y = s * 0.22; head.add(g);
+        box(g, M('white', col(0.05, 0.04, 0.03), FO), 0, 0, 0, 0.04, 0.028, 0.008);
+        box(g, M('white', col(0.95, 0.85, 0.3), { ...FO, emissive: col(0.75, 0.62, 0.15) }), 0, 0, 0.004, 0.032, 0.02, 0.008);
+        box(g, M('white', col(0.02, 0.02, 0.02), FO), 0, 0, 0.008, 0.007, 0.02, 0.008);
         x.slits.push(g);
       }
     }
-    if (kind === 'neck') { const nk = P.neck.children[0]; nk.scale.set(0.8, 2.7, 0.8); nk.position.y = 0.1 + 0.17; head.position.y += 0.17; }
-    if (kind === 'fingers') { P.arms.r.hand.scale.setScalar(1.3); P.arms.l.hand.scale.setScalar(1.3); }
-    if (kind === 'arm') {                               // avambraccio e mano lunghi il doppio, alzati sopra la testa
-      const a = P.arms.r, q0 = new THREE.Quaternion();
-      const q1 = orient(a.sh, q0, V3(0.5, -0.82, 0.16)), q2 = orient(a.el, q1, V3(-0.27, 1, 0.1)); orient(a.hand, q2, V3(-0.04, 1, 0.0));
-      a.el.scale.set(1, 2.1, 1);
-      for (const k of ['cur', 'from', 'to']) { a[k].sh.copy(a.sh.quaternion); a[k].el.copy(a.el.quaternion); a[k].hand.copy(a.hand.quaternion); a[k].curl = 0.1; }
-      x.fixed = true;
+    if (kind === 'arm') {                               // gomito basso, avambraccio lungo il doppio, mano sopra la testa
+      const a = P.arms.r, q0 = new THREE.Quaternion(), w1 = new THREE.Quaternion(), w2 = new THREE.Quaternion();
+      const u = V3(0.42, -0.86, 0.22), f = V3(-0.2, 1, 0.12).normalize(), palm = V3(0, 0, 1);
+      aimQ(a.to.sh, q0, a.dU, u, a.dF, f, 1); w1.copy(a.to.sh);
+      aimQ(a.to.el, w1, a.dF, f, a.palmN, palm, 0.55); w2.multiplyQuaternions(w1, a.to.el);
+      aimQ(a.to.hand, w2, a.dH, V3(-0.05, 1, 0.02), a.palmN, palm, 1); a.to.curl = 0.1;
+      for (const k of ['cur', 'from']) { a[k].sh.copy(a.to.sh); a[k].el.copy(a.to.el); a[k].hand.copy(a.to.hand); a[k].curl = 0.1; }
+      x.fixed = true; x.armDir = f; x.foreLen = ms.forearm;
     }
     world.setTex('px');
     x.mats = world.mats.splice(n0);          // i materiali della persona non restano nell'elenco globale
     fig.group.visible = false; root.add(fig.group);
     return x;
+  }
+  // ritocchi dopo lo skinning (il corpo è una mesh unica): collo, avambraccio e mani si allungano spostando i vertici
+  const sst = (a, b, v) => { const k = Math.max(0, Math.min(1, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
+  function stretch(x, t) {
+    const f = x.fig, P = f.parts, pos = P.mesh.geometry.attributes.position, arr = pos.array, n = pos.count;
+    if (x.kind === 'neck') {
+      const y0 = P.neck.matrix.elements[13] + 0.005, D = 0.2 + Math.sin(t * 1.1) * 0.015;
+      for (let i = 0; i < n; i++) { const y = arr[i * 3 + 1]; if (y > y0) arr[i * 3 + 1] = y + D * sst(y0, y0 + 0.085, y); }
+      for (const o of P.head.children) o.matrixWorldNeedsUpdate = true;
+      P.head.matrix.elements[13] += D; P.head.matrixWorldNeedsUpdate = true;
+    } else if (x.kind === 'arm') {
+      const W = _a.setFromMatrixPosition(P.arms.r.hand.matrix), d = x.armDir, L = x.foreLen, S = L * 1.15;
+      const ex = W.x - d.x * L, ey = W.y - d.y * L, ez = W.z - d.z * L;
+      for (let i = 0; i < n; i++) {
+        const px = arr[i * 3] - ex, py = arr[i * 3 + 1] - ey, pz = arr[i * 3 + 2] - ez, tt = px * d.x + py * d.y + pz * d.z;
+        if (tt < 0.02 || tt > L + 0.3) continue;
+        const rx = px - d.x * tt, ry = py - d.y * tt, rz = pz - d.z * tt; if (rx * rx + ry * ry + rz * rz > 0.013) continue;
+        const k = S * sst(0.02, L, tt); arr[i * 3] += d.x * k; arr[i * 3 + 1] += d.y * k; arr[i * 3 + 2] += d.z * k;
+      }
+      const e = P.arms.r.hand.matrix.elements; e[12] += d.x * S; e[13] += d.y * S; e[14] += d.z * S;
+    } else if (x.kind === 'fingers') {
+      for (const a of [P.arms.r, P.arms.l]) {
+        const W = _a.setFromMatrixPosition(a.hand.matrix), d = _b.copy(a.dH).applyQuaternion(_q.setFromRotationMatrix(a.hand.matrix)), K = 0.42;
+        for (let i = 0; i < n; i++) {
+          const px = arr[i * 3] - W.x, py = arr[i * 3 + 1] - W.y, pz = arr[i * 3 + 2] - W.z, tt = px * d.x + py * d.y + pz * d.z;
+          if (tt < -0.01 || px * px + py * py + pz * pz > 0.066) continue;
+          const k = K * sst(-0.01, 0.03, tt); arr[i * 3] += px * k; arr[i * 3 + 1] += py * k; arr[i * 3 + 2] += pz * k;
+        }
+      }
+    } else return;
+    pos.needsUpdate = true;
   }
   function buildShadow(hgt) {
     const g = new THREE.Group(), k = hgt / 1.72, SY = 1.4;
@@ -239,11 +278,32 @@ if (pipe) {
     for (let i = 0; i < 4; i++) flat(BOX, -0.58 - i * 0.03, SY + 0.4 + i * 0.01, 0.02, 0.2, 0.5 + i * 0.32, wrong);
     g.userData.wrong = wrong; g.userData.k = k; root.add(g); return g;
   }
+  // ---------- mostri: adattatore per lab/src/monsters.js ----------
+  // Alla porta il mimic resta una persona con un solo dettaglio sbagliato; la vera forma si vede quando entra
+  // (reveal -> lunge), quando viene buttato fuori dal controllo, e sempre per il boss. Se la libreria manca o
+  // è spenta (MON.on = false) resta lo spavento di prima. Per accenderla di default basta cambiare MON.on.
+  const MON = { on: new URLSearchParams(location.search).get('monsters') === '1', lib: null, REVEAL: 0.95 };
+  if (MON.on) import('../lab/src/monsters.js').then((m) => { MON.lib = m; }).catch((e) => console.warn('mostri non disponibili', e));
+  function monsterOf(v, e) {
+    if (!MON.lib) return null;
+    if (!e.mon) {
+      const ids = Object.keys(MON.lib.MONSTERS).filter((id) => MON.lib.MONSTERS[id].posto === 'porta');
+      const id = ids[Math.floor(hsh((v.look.seed || 0) * 3.3 + 1) * ids.length) % ids.length], n0 = world.mats.length;
+      const m = MON.lib.buildMonster(id, { M, T: world.T, noND: world.noND }, { shadow: false, seed: v.look.seed, door: { hw: DW / 2, h: DH, z: 0.14 }, room: { hw: HW, h: RHGT } });
+      world.setTex('px'); world.mats.splice(n0);
+      m.group.visible = false; root.add(m.group); e.mon = { m, state: null };
+    }
+    return e.mon;
+  }
+  function showMonster(mo, state, t, at) {
+    if (mo.state !== state) { mo.state = state; mo.m.setState(state, at == null ? t : at); }
+    mo.m.group.visible = true; mo.m.update({ time: t });
+  }
   const people = new Map();
   function entry(v) {
     let e = people.get(v);
     if (!e) { e = { vars: {}, cur: null, shadow: buildShadow(optsOf(v, '').height), seed: v.look.seed || 0 }; people.set(v, e); }
-    e.seen = true; return e;
+    e.seen = true; if (e.mon) e.mon.m.group.visible = false; return e;
   }
   const KINDS = ['fingers', 'smile', 'tilt', 'third', 'arm', 'neck', 'eyes', 'breath'];
   function pickVariant(v, e, on, monster) {
@@ -258,16 +318,16 @@ if (pipe) {
     const f = x.fig, s = e.seed;
     if (!x.fixed && pose && f.opts.pose !== pose) f.setPose(pose);
     f.update({ time: t + s * 7, knock: knock > 0.02 ? knock * 1.6 : undefined, tilt: 0.52 + 0.04 * Math.sin(t * 0.8) });
+    stretch(x, t);
     if (x.third) x.third.scale.y = ((t * 1.3 + s) % 2.3) < 0.12 ? 0.15 : 1;
     if (x.slits) { const ph = Math.floor(t * 2.4) % 4; x.slits[0].scale.x = ph === 0 ? 0.12 : 1; x.slits[1].scale.x = ph === 2 ? 0.12 : 1; }
-    if (x.kind === 'neck') f.parts.neck.rotation.x += Math.sin(t * 2.2) * 0.05;
   }
   const tmpV = new THREE.Vector3(), tmpW = new THREE.Vector3();
   function anchor(x, name) {
     const P = x.fig.parts; x.fig.group.updateWorldMatrix(true, true);
-    if (name === 'head') return P.head.localToWorld(new THREE.Vector3(0, 0.08, 0.02));
-    if (name === 'mouth') return P.head.localToWorld(new THREE.Vector3(0, 0.02, 0.1));
-    return P.arms.r.hand.localToWorld(new THREE.Vector3(0, -0.1, 0));
+    if (name === 'head') return P.head.localToWorld(new THREE.Vector3(0, EYE0.y - HEAD0.y, 0.02));
+    if (name === 'mouth') return P.head.localToWorld(new THREE.Vector3(0, EYE0.y - HEAD0.y - 0.07, EYE0.z - HEAD0.z + 0.02));
+    return P.arms.r.hand.localToWorld(new THREE.Vector3().copy(P.arms.r.dH).multiplyScalar(0.09));
   }
   function proj(p, rM) {   // -> [x, y, raggio] in pixel della scena 360x640
     tmpW.copy(p).applyMatrix4(camera.matrixWorldInverse); const depth = -tmpW.z;
@@ -339,11 +399,24 @@ if (pipe) {
     const v = st.visitor;
     if (v) {
       const e = entry(v), ap = v.appear == null ? 1 : v.appear;
-      const x = pickVariant(v, e, v.tellOn, !!st.scare), g = x.fig.group, k0 = x.fig.opts.height / 1.72;
+      const x = pickVariant(v, e, v.tellOn, !!st.scare), g = x.fig.group, k0 = x.fig.opts.height / 1.76;
       animate(x, e, v.t, st.knock || 0);
       const tell = v.mimic && v.tellOn ? v.tell : '';
       const back = x.fig.opts.pose === 'lean' && !x.fixed ? 0.56 : 0;      // chi si appoggia al vetro sta un passo più indietro
-      if (st.scare) {        // il mimic è entrato: ti arriva addosso
+      const mo = (st.scare || v.boss) ? monsterOf(v, e) : null;
+      if (mo && st.scare) {  // la vera forma: si rivela sulla soglia, poi ti arriva addosso
+        const ts = st.scareT || 0, mg = mo.m.group;
+        g.visible = false; e.shadow.visible = false;
+        mg.scale.setScalar(1); mg.position.set(0, 0, -L - 0.14); mg.rotation.set(0, 0, 0);
+        mo.m.setTarget(0, CAMY - 0.05, L + 0.14 - 0.35);
+        showMonster(mo, ts < MON.REVEAL ? 'reveal' : 'lunge', v.t, ts < MON.REVEAL ? null : v.t - (ts - MON.REVEAL));
+      } else if (mo && v.boss) {   // il boss è un mostro fin dall'inizio, contro il vetro
+        const mg = mo.m.group;
+        g.visible = false; e.shadow.visible = false;
+        mg.scale.setScalar(BIG); mg.rotation.set(0, 0, 0); mg.position.set(-(1 - ap) * 1.15, -SINK, -L - 0.3 - (1 - ap) * 0.2);
+        if (ap > 0.01) showMonster(mo, v.tellOn ? 'reveal' : 'idle', v.t);
+        out.zones = { head: proj(tmpW.set(0, 1.5, -L - 0.3).clone(), 0.3), hand: null, mouth: null, shadow: null };
+      } else if (st.scare) {        // il mimic è entrato: ti arriva addosso
         const k = ease(st.scare);
         g.scale.setScalar(k0); g.position.set(0, 0, 0); g.rotation.set(0, 0, 0);
         const hy = anchor(x, 'head').y;
@@ -371,9 +444,14 @@ if (pipe) {
     const ins = st.inside;
     if (ins) {
       const e = entry(ins), ap = ins.appear == null ? 1 : ins.appear;
-      const x = pickVariant(ins, e, ins.tellOn, false), g = x.fig.group, k0 = x.fig.opts.height / 1.72;
+      const x = pickVariant(ins, e, ins.tellOn, false), g = x.fig.group, k0 = x.fig.opts.height / 1.76;
       animate(x, e, ins.t, 0, 'stand');
       g.scale.setScalar(k0); g.rotation.set(0, 0, 0); g.position.set((1 - ap) * 1.3, 0, -1.62);
+      const mo = ins.reveal ? monsterOf(ins, e) : null;
+      if (mo) {              // scoperto: mostra la vera forma mentre se ne va
+        g.visible = false; mo.m.group.scale.setScalar(1); mo.m.group.rotation.set(0, 0.5 * (1 - ap), 0); mo.m.group.position.copy(g.position);
+        showMonster(mo, 'reveal', ins.t);
+      }
       const tell = ins.mimic && ins.tellOn ? ins.tell : '';
       e.shadow.visible = tell !== 'noshadow' && ap > 0.9; e.shadow.userData.wrong.visible = tell === 'shadow';
       e.shadow.traverse(o => { if (o.isMesh) o.material = mShadowIn; });
@@ -384,7 +462,7 @@ if (pipe) {
       }
       out.inside = { head: proj(anchor(x, 'head'), 0.23), hand: proj(anchor(x, 'hand'), 0.19), mouth: proj(anchor(x, 'mouth').add(tmpV.set(-0.05, 0.02, 0.1)), 0.2), shadow: proj(tmpW.set(e.shadow.position.x - 0.05, 1.55, -L + 0.085).clone(), 0.34) };
     }
-    for (const [k, e] of people) if (!e.seen) { for (const n in e.vars) { e.vars[n].fig.dispose(); for (const m of e.vars[n].mats) m.dispose(); } root.remove(e.shadow); people.delete(k); }
+    for (const [k, e] of people) if (!e.seen) { for (const n in e.vars) { e.vars[n].fig.dispose(); for (const m of e.vars[n].mats) m.dispose(); } if (e.mon) e.mon.m.dispose(); root.remove(e.shadow); people.delete(k); }
     leaf.updateWorldMatrix(true, true);
     out.handle = proj(handle, 0.3); out.bar = proj(tmpW.set(-0.62, 0.9, -L + 0.1).clone(), 0.3);
     out.name = ins && out.inside ? [out.inside.head[0], Math.min(RH - 60, out.inside.head[1] + out.inside.head[2] * 3.6)] : proj(tmpW.set(0, GY0 - 0.075, -L + 0.03).clone(), 0);
@@ -398,5 +476,5 @@ if (pipe) {
     return out;
   }
 
-  window.VScene = { render, RW, RH, pipe, get fps() { return fps; }, info: () => pipe.renderer.info.render };
+  window.VScene = { get monsters() { return !!MON.lib; }, monsterReveal: MON.REVEAL, render, RW, RH, pipe, get fps() { return fps; }, info: () => pipe.renderer.info.render };
 }

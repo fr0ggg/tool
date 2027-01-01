@@ -84,6 +84,7 @@ Niente dipende da tempi stretti della chat: gli eventi possono arrivare in ritar
 - `?speed=N` — velocità del tempo (per i test).
 - `?mute=1` — senza audio.
 - `?low=1` — scena a 360x640 invece di 480x854.
+- `?monsters=1` — (in prova) i mimic mostrano la vera forma: quando entrano, quando vengono buttati fuori dal controllo, e il boss è un mostro fin dall'inizio.
 
 ## Eventi
 
@@ -103,4 +104,4 @@ Un'unica funzione `handleLiveEvent(evt)` (globale), chiamata dal WebSocket (un J
 - `js/config.js` — tutti i numeri. `js/game.js` — regole, stato, segni 2D. `js/live.js` — WebSocket, demo, pannello debug.
 - `js/audio.js` — suoni procedurali. `js/art.js` — avatar e piccole icone della schermata finale.
 - `js/scene3d.js` — l'ingresso dell'appartamento, la porta, candele, orologio, cappotti, i visitatori 3D e i loro dettagli sbagliati.
-- `lab/` — copia **non modificata** di `style-lab/src` e `style-lab/vendor` (pipeline "PSX ibrido", materiali, texture, `buildFigure`). Per aggiornare lo stile basta ricopiare quelle due cartelle.
+- `lab/` — copia **non modificata** di `style-lab/src`, `style-lab/vendor` e `style-lab/assets` (pipeline "PSX ibrido", materiali, texture, `buildFigure`, `buildMonster`). Per aggiornare basta ricopiare quelle cartelle. I corpi usano la mesh base di MakeHuman (CC0): crediti e licenze in `lab/assets/CREDITS.md` e `lab/assets/makehuman/`.

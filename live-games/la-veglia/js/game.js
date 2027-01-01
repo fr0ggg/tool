@@ -223,7 +223,7 @@
       } else {
         r = { type: 'breach', who: 'mask', good: false, timeout: kind === 'timeout' };
         S.lives--; S.roster.push(member(v));
-        Au.scare(); S.shake = 1.2; S.result = r; v.outcome = r.type; setPhase('scare', 0.95); return;
+        Au.scare(); S.shake = 1.2; S.result = r; v.outcome = r.type; setPhase('scare', window.VScene && window.VScene.monsters ? 2.1 : 0.95); return;
       }
     } else {
       if (kind === 'apri') {
@@ -464,19 +464,20 @@
       v.appear = appear; v.tellOn = tellOn;
       v.walkIn = S.phase === 'result' && v.outcome === 'saved' ? clamp((S.pt - 0.3) / 1.0, 0, 1) : null;
     }
-    if (insp) { insp.tellOn = lineupGlitch() || (S.phase === 'lineupResult' && S.lineup.res.ok); insp.appear = S.phase === 'lineup' ? ease(S.pt / 0.25) : (S.lineup.res && S.lineup.res.thrown ? clamp(1 - S.pt / 0.5, 0, 1) : 1); }
+    if (insp) { insp.tellOn = lineupGlitch() || (S.phase === 'lineupResult' && S.lineup.res.ok); const mon = !!sc && sc.monsters && S.phase === 'lineupResult' && S.lineup.res.ok;
+      insp.reveal = mon; insp.appear = S.phase === 'lineup' ? ease(S.pt / 0.25) : (S.lineup.res && S.lineup.res.thrown ? clamp(1 - (S.pt - (mon ? 0.9 : 0)) / (mon ? 0.7 : 0.5), 0, 1) : 1); }
     if (!sc) { A = null; return; }
     K = W / sc.RW;
     let flash = S.hitFx > 0 ? S.hitFx * 1.2 : 0;
     if (S.flashT > C.flashSec - 0.3) flash = Math.max(flash, (S.flashT - (C.flashSec - 0.3)) / 0.3 * 0.7);
-    if (S.phase === 'scare' && Math.floor(S.pt * 24) % 2) flash = Math.max(flash, 0.16);
+    if (S.phase === 'scare' && Math.floor(S.pt * 24) % 2 && !(sc.monsters && S.pt < sc.monsterReveal)) flash = Math.max(flash, 0.16);
     const kn = S.phase === 'knock' ? Math.abs(Math.sin(S.pt * 9)) * (v ? v.knockAnim : 0) : Math.abs(Math.sin((S.knockFx || 0) * 10)) * (S.knockFx || 0);
     const mins = S.phase === 'dawn' ? 360 : Math.min(S.done, C.hours * C.visitorsPerHour) * (60 / C.visitorsPerHour);
     A = sc.render({
       time: S.time, lantern: S.flashT > 0 ? 1 : S.lantern / 100, flash, shake: S.shake,
       visitor: S.phase === 'dawn' ? null : v, inside: insp, knock: kn, urgency: S.phase === 'decide' ? urgency() : 0,
       doorOpen: !!v && ((S.phase === 'result' && ((v.outcome === 'saved' && S.pt < 1.35) || (v.outcome === 'breach' && S.pt < 0.5))) || S.phase === 'scare'),
-      planks: S.planks, scare: S.phase === 'scare' ? clamp(S.pt / 0.28, 0.01, 1) : 0,
+      planks: S.planks, scare: S.phase === 'scare' ? clamp(S.pt / 0.28, 0.01, 1) : 0, scareT: S.pt,
       lives: S.lives, coats: S.roster.filter(m => !m.mimic).map(m => (m.look && m.look.coat) || '#55565c'), clock: mins,
       dawn: S.phase === 'dawn' ? ease(S.pt / 3) : 0
     });
@@ -529,7 +530,7 @@
     // lampo (regalo): cerchia il dettaglio sbagliato, oppure illumina il lato giusto
     if (v && S.phase === 'decide' && S.flashT > 0 && !v.boss) { const a = 0.3 + 0.12 * Math.sin(S.time * 7); if (v.mimic) { ring(zoneOf(v)); glowAt(bar, 320, '255,230,180', a); } else glowAt(han, 320, '255,230,180', a); }
     if (v && S.phase === 'result' && v.outcome === 'repelled' && !v.boss && S.pt < 1.5) ring(zoneOf(v));
-    if (Lp && S.phase === 'lineupResult' && Lp.res.ok && S.pt < 1.5) ring(zoneOf(Lp.fig));
+    if (Lp && S.phase === 'lineupResult' && Lp.res.ok && S.pt < 1.5 && !Lp.fig.reveal) ring(zoneOf(Lp.fig));
     // risposta al tocco
     for (const key of ['apri', 'sbarra']) { const f = pressFx[key]; if (f > 0.01) { glowAt(key === 'apri' ? han : bar, 180 + (1 - f) * 160, '255,236,200', 0.35 * f); pressFx[key] = f - 0.05; } }
   }
