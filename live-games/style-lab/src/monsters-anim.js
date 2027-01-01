@@ -5,9 +5,11 @@ import { V, clamp, ss, lerp, fr, noise, hash, TAU, ramp, tone, cyc, makeBody, ma
 export const snap = (x) => { x = clamp(x); const s = 1 - (1 - x) ** 3; return s + Math.sin(x * Math.PI) * 0.12 * (1 - x); };   // fast in, small overshoot
 const ry = (v, yaw) => { const c = Math.cos(yaw), s = Math.sin(yaw), x = v.x * c + v.z * s; v.z = -v.x * s + v.z * c; v.x = x; return v; };
 
+export const MOUTH = [27, 22, 18];   // inside of every mouth, behind the lips: near-black brown, never red
+
 // ------------------------------------------------------------------ outfit painter (canonical space of the base mesh)
 export function outfit(o0) {
-  const o = { skin: '#8d887c', top: '#55524c', bottom: '#2b2a2e', shoes: '#181513', sleeve: 1.02, hem: 0.1, waist: 1.0, neckline: 1.45, vneck: 0, hair: null, hairline: 0, eyes: 'black', lips: 0.1, socket: 0.3, tie: null, buttons: false, stripes: 0, stain: 0, gown: null, grime: 0.25, collar: false, bare: false, ...o0 };
+  const o = { skin: '#8d887c', top: '#55524c', bottom: '#2b2a2e', shoes: '#181513', sleeve: 1.02, hem: 0.1, waist: 1.0, neckline: 1.45, vneck: 0, hair: null, hairline: 0, crown: 0.1, eyes: 'black', lips: 0.1, socket: 0.3, tie: null, buttons: false, stripes: 0, stain: 0, gown: null, grime: 0.25, collar: false, bare: false, ...o0 };
   const RS = ramp(o.skin), RT = ramp(o.top), RB = ramp(o.bottom), RSH = ramp(o.shoes || '#000'), RH = ramp(o.hair || '#000'), RTI = ramp(o.tie || '#000'), RW = ramp('#c9c4b2'), DK = [13, 9, 11], PIN = [236, 230, 204];
   const paint = (s) => {
     if (o.custom) { const r = o.custom(s); if (r) return r; }
@@ -16,7 +18,7 @@ export function outfit(o0) {
     const headish = w[1] + w[2], armish = w[3] + w[4], legish = w[5] + w[6];
     if (headish > 0.5) {
       if (s.mouth > 0.45 && o.mouth === 'skin') return DK;
-      if (s.mouth > 0.45) { const d = clamp((0.158 - s.z) / 0.05); return [lerp(62, 6, d) | 0, lerp(30, 4, d) | 0, lerp(28, 5, d) | 0]; }
+      if (s.mouth > 0.45) { const d = clamp((0.158 - s.z) / 0.05); return [lerp(MOUTH[0], 6, d) | 0, lerp(MOUTH[1], 5, d) | 0, lerp(MOUTH[2], 4, d) | 0]; }
       if (s.eye > 0.5 && o.eyes !== 'skin') {
         const de = Math.hypot(ax - MARK.eye.x, s.y - MARK.eye.y);
         if (o.eyes === 'black') return DK;
@@ -26,8 +28,14 @@ export function outfit(o0) {
       }
       if (o.hair) {
         const thr = (s.z > 0.1 ? 1.722 : lerp(1.722, 1.545, ss(0.1, -0.035, s.z))) + o.hairline + (ax > 0.07 && s.z > 0.02 ? 0.02 : 0);
-        if (s.y > thr + noise(s.x * 160 + s.z * 90, 5) * 0.006 && w[2] > 0.5) return tone(RH, 0.45 + n * 0.25 - s.cav, s.px, s.py);
+        // strands combed back from the forehead; the edge thins out into stubble instead of stopping
+        const ang = Math.atan2(s.x, s.z - 0.04), str = noise(ang * 30, 5) * 0.6 + noise(ang * 74, 6) * 0.4, e = s.y - thr - (s.z > 0.06 ? 0.012 * ss(0.022, 0.05, ax) : 0) - str * 0.007;
+        if (w[2] > 0.5 && e > -0.016) {
+          const den = ss(-0.016, 0.012, e); if (den > 0.25 + 0.6 * hash(s.px * 3.7 + s.py * 11.3)) return tone(RH, 0.42 + 0.24 * str + 0.16 * ss(1.77, 1.7, s.y) - s.cav, s.px, s.py);
+          v -= 0.42 * den;
+        }
       }
+      if (w[2] > 0.5) v -= o.crown * ss(1.655, 1.74, s.y);
       if (s.z > 0.09 && w[2] > 0.5) {
         v -= o.socket * ss(0.034, 0.008, Math.hypot(ax - MARK.eye.x, (s.y - MARK.eye.y) * 1.25));
         if (ax < 0.03 && Math.abs(s.y - 1.566) < 0.011 && s.z > 0.15) v -= o.lips;
@@ -82,6 +90,7 @@ export function outfit(o0) {
     if (f.cls === 3) { const t = ((ax - 0.177) * 0.686 + (1.417 - p.y) * 0.728) / 0.405; return !o.bare && t < o.sleeve ? (0.011 + 0.006 * ss(0.5, 1, t)) * L : 0; }
     if (f.cls === 5) return p.y > o.hem ? (o.gown != null && p.y > o.gown ? 0.02 : 0.012 + 0.006 * ss(0.5, 0.15, p.y)) * L : 0;
     if (f.cls === 6) return o.shoes ? 0.007 : 0;
+    if (f.cls === 2 && o.hair) return 0.006 * ss(0, 0.02, p.y - (p.z > 0.1 ? 1.722 : lerp(1.722, 1.545, ss(0.1, -0.035, p.z))) - o.hairline);   // hair has a little body
     return 0;
   };
   return paint;
@@ -297,10 +306,10 @@ export function makeNeck(rig, rows, skinHex, r0 = 0.043) {
 export function makeHair(rig, B, n, len, hex, o = {}) {
   const R = ramp(hex), locks = [], seg = len / 4, arc = o.arc || 2.3;
   for (let k = 0; k < n; k++) {
-    const a = (n === 1 ? 0 : (k / (n - 1) - 0.5) * 2 * arc) + Math.PI, off = V(Math.sin(a) * 0.082, 0.1 + 0.03 * Math.cos(a * 2), 0.045 - Math.cos(a) * -0.1 * 1).multiplyScalar(1);
+    const a = (n === 1 ? 0 : (k / (n - 1) - 0.5) * 2 * arc) + Math.PI, top = V(Math.sin(a) * 0.03, 0.149, 0.035 + Math.cos(a) * 0.04), mid = V(Math.sin(a) * 0.068, 0.134, 0.038 + Math.cos(a) * 0.082), off = V(Math.sin(a) * 0.082, 0.076, 0.045 - Math.cos(a) * -0.1 * 1).multiplyScalar(1);
     off.z = 0.04 + Math.cos(a) * 0.1;
-    const G = makeGrid(rig, 6, 5, 8, 32, (u, v, px, py) => tone(R, 0.5 - 0.25 * v + 0.2 * Math.sin(u * 19 + k), px, py));
-    locks.push({ G, off, ch: makeChain(5, seg * (0.8 + 0.4 * hash(k + 7)), { grav: o.grav == null ? 0.08 : o.grav, damp: 0.58, stiff: o.stiff == null ? 0.3 : o.stiff }), side: V(Math.cos(a), 0, -Math.sin(a)) });
+    const G = makeGrid(rig, 8, 5, 10, 40, (u, v, px, py) => tone(R, 0.48 - 0.22 * v + 0.22 * noise(u * 9 + k * 5, 4) + 0.1 * noise(v * 5 + k, 7), px, py));
+    locks.push({ G, off, top, mid, a: V(), b: V(), ch: makeChain(5, seg * (0.8 + 0.4 * hash(k + 7)), { grav: o.grav == null ? 0.08 : o.grav, damp: 0.58, stiff: o.stiff == null ? 0.3 : o.stiff }), side: V(Math.cos(a), 0, -Math.sin(a)) });
   }
   const w = o.w || 0.04, tmp = V(), sd = V(), ou = V();
   return () => {
@@ -309,7 +318,8 @@ export function makeHair(rig, B, n, len, hex, o = {}) {
       sd.copy(L.side).applyQuaternion(B.Qw[8]); ou.set(-L.side.z, 0, L.side.x).applyQuaternion(B.Qw[8]);   // the lock lies flat against the scalp, whatever way the head hangs
       const hx = ou.z, hz = -ou.x, hl = Math.hypot(hx, hz); if (hl > 0.3) sd.set(hx, 0, hz); else { sd.y = 0; if (sd.lengthSq() < 0.05) sd.set(1, 0, 0); }
       tmp.copy(P[2]).sub(P[0]).normalize(); const fy = 0.25 + 0.75 * Math.abs(tmp.y), cr = V().crossVectors(ou, tmp); if (cr.lengthSq() > 0.2) sd.copy(cr);   // flying locks turn edge-on and narrow
-      L.G.tube(P, (s, th) => { const rx = w * fy * (1 - 0.55 * s * s) * (s > 0.97 ? 0.1 : 1), rz = 0.011; return (rx * rz) / Math.hypot(rz * Math.sin(th), rx * Math.cos(th)); }, sd);
+      const pts = [B.headPoint(L.top, L.a), B.headPoint(L.mid, L.b), ...P];   // from the crown, over the skull, then free
+      L.G.tube(pts, (s, th) => { const rx = w * lerp(1, fy * fy, ss(0, 0.15, s)) * (0.12 + 0.88 * ss(0, 0.24, s)) * (1 - 0.55 * s * s) * (s > 0.97 ? 0.1 : 1), rz = 0.011; return (rx * rz) / Math.hypot(rz * Math.sin(th), rx * Math.cos(th)); }, sd);
     }
   };
 }

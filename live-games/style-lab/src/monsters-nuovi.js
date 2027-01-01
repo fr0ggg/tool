@@ -155,7 +155,7 @@ const rughe = (k, o = {}) => (s, ax) => {
 };
 // a head without a body: every other bone follows it rigidly, so the cut of the neck never stretches
 function testaSciolta(B, pos, q) { const n8 = B.N[TESTA]; for (let i = 0; i < B.Qw.length; i++) { B.Qw[i].copy(q); B.Pw[i].copy(B.N[i]).sub(n8).applyQuaternion(q).add(pos); } mandibola(B); }
-const OCCHIO = [112, 104, 80], BUIO = [12, 8, 9];
+const OCCHIO = [112, 104, 80], BUIO = [11, 9, 7];
 // small dull pupils in black sockets
 const gola = (s) => s.w[2] > 0.5 && (s.mouth > 0.15 || (Math.abs(s.x) < 0.033 && s.z < 0.1415 && s.z > 0.055 && s.y > 1.528 && s.y < 1.602));   // everything behind the lips stays black
 const umani = (s) => { if (gola(s)) return BUIO; if (s.eye < 0.5 || s.w[2] < 0.5) return null; const d = Math.hypot(Math.abs(s.x) - 0.0335, s.y - 1.6345); return d < 0.0032 ? BUIO : d < 0.0068 ? [52, 50, 46] : d < 0.0078 ? [26, 24, 22] : ((Math.abs(s.x) - 0.0335) / 0.0135) ** 2 + ((s.y - 1.634) / 0.0085) ** 2 < 1 ? [104, 98, 86] : [34, 26, 23]; };   // ordinary eyes, too wide open
@@ -268,7 +268,7 @@ NUOVI.portatesta = (() => {
   const paint = outfit({ skin: '#716a60', top: '#23242b', bottom: '#1b1b20', shoes: '#0f0d0d', sleeve: 1.0, neckline: 1.5, turtle: true, face: rughe(1), socket: 0.45, lips: 0.25, grime: 0.15, loose: 1,
     custom(s) {
       const ax = Math.abs(s.x);
-      if (s.w[2] > 0.5) { const e = umani(s); if (e) return e; const thr = s.z > 0.1 ? 1.708 + 0.01 * Math.cos(s.x * 70) : lerp(1.7, 1.56, ss(0.1, 0.0, s.z)); if (s.y > thr) return H(0.45 + 0.35 * Math.sin(s.x * 190 + s.z * 60) - s.cav, s.px, s.py); return null; }
+      if (s.w[2] > 0.5) { const e = umani(s); if (e) return e; const thr = s.z > 0.1 ? 1.708 + 0.01 * Math.cos(s.x * 70) : lerp(1.7, 1.56, ss(0.1, 0.0, s.z)); const e2 = s.y - thr - 0.006 * noise(Math.atan2(s.x, s.z - 0.04) * 40, 5); if (ss(-0.01, 0.01, e2) > 0.2 + 0.65 * hash(s.px * 3.7 + s.py * 11.3)) return H(0.4 + 0.25 * noise(Math.atan2(s.x, s.z - 0.04) * 50, 3) - s.cav, s.px, s.py); return null; }
       if (s.w[1] > 0.4 && s.y > 1.44) return W(0.7 - s.cav, s.px, s.py);                                         // closed high collar
       if (s.w[0] > 0.5 && s.nz > 0.1) { if (ax < 0.05 * ss(1.1, 1.42, s.y) + 0.004) return W(0.62 + (fr(s.y * 16) < 0.15 && ax < 0.006 ? -0.5 : 0) - s.cav, s.px, s.py); if (Math.abs(ax - 0.07) < 0.008 && s.y < 1.36 && s.y > 1.02 && fr(s.y * 14) < 0.35) return [128, 112, 62]; }
       return null;
@@ -478,32 +478,42 @@ NUOVI.strascico = (() => {
 // rigid box with its own atlas faces. set(pos, quat) places it, open face painted black
 function scatola(rig, w, h, d, tinte, sotto) {
   const F6 = [[[1, 0, 0], [0, 1, 0], [0, 0, 1], w, h, d], [[-1, 0, 0], [0, 1, 0], [0, 0, -1], w, h, d], [[0, 0, 1], [0, 1, 0], [-1, 0, 0], d, h, w], [[0, 0, -1], [0, 1, 0], [1, 0, 0], d, h, w], [[1, 0, 0], [0, 0, -1], [0, 1, 0], w, d, h], [[1, 0, 0], [0, 0, 1], [0, -1, 0], w, d, h]];   // u axis, v axis, normal
-  const base = rig.alloc(24), P = [], N = [];
+  const P = [], N = [], ap = tinte.apre, rec = tinte.fondo || 0.05, lip = 0.022, base = rig.alloc(24 + (ap == null ? 0 : 32));   // the open face is a real tray: rim, inner walls, lining
+  const quad = (c, n, r) => { const q = base + P.length, g = V().subVectors(c[1], c[0]).cross(V().subVectors(c[2], c[0])).dot(n) > 0; c.forEach((p, i) => { P.push(p); N.push(n); rig.uv.push((r.x + 0.5 + (i === 1 || i === 2 ? r.w - 1 : 0)) / rig.W, 1 - (r.y + 0.5 + (i > 1 ? 0 : r.h - 1)) / rig.H); }); if (g) rig.idx.push(q, q + 1, q + 2, q, q + 2, q + 3); else rig.idx.push(q, q + 2, q + 1, q, q + 3, q + 2); };
   F6.forEach(([u, v, n, a, b, e], k) => {
     const tw = Math.max(8, Math.round(a * 130)), th = Math.max(8, Math.round(b * 130)), r = rig.rect(tw, th);
     for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) rig.put(r.x + x, r.y + y, tinte(k, (x + 0.5) / tw, (y + 0.5) / th, a, b, x, y));
+    const at = (i, j, in1, dep) => V(...u).multiplyScalar(i * (a / 2 - in1)).addScaledVector(V(...v), j * (b / 2 - in1)).addScaledVector(V(...n), e / 2 - dep), C4 = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+    if (k === ap) {
+      quad(C4.map(([i, j]) => at(i, j, lip, rec)), V(...n), r); const rs = [[rig.rect(8, 8), 7], [rig.rect(16, 8), 8]]; for (const [q, kk] of rs) for (let y = 0; y < 8; y++) for (let x = 0; x < q.w; x++) rig.put(q.x + x, q.y + y, tinte(kk, x / q.w, y / 8, a, b, x, y));
+      for (let s = 0; s < 4; s++) { const A = C4[s], D2 = C4[(s + 1) % 4], inn = V(...u).multiplyScalar(-(A[0] + D2[0]) / 2).addScaledVector(V(...v), -(A[1] + D2[1]) / 2); quad([at(...A, 0, 0), at(...D2, 0, 0), at(...D2, lip, 0), at(...A, lip, 0)], V(...n), rs[0][0]); quad([at(...A, lip, rec), at(...D2, lip, rec), at(...D2, lip, 0), at(...A, lip, 0)], inn, rs[1][0]); }
+      return;
+    }
     for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { P.push(V(...u).multiplyScalar(i * a / 2).addScaledVector(V(...v), j * b / 2).addScaledVector(V(...n), e / 2)); N.push(V(...n)); rig.uv.push((r.x + 0.5 + (i + 1) / 2 * (tw - 1)) / rig.W, 1 - (r.y + 0.5 + (1 - (j + 1) / 2) * (th - 1)) / rig.H); }
-    const q = base + k * 4; rig.idx.push(q, q + 1, q + 2, q, q + 2, q + 3);
+    const q = base + P.length - 4; rig.idx.push(q, q + 1, q + 2, q, q + 2, q + 3);
   });
-  const pos = V(), quat = new THREE.Quaternion(), t = V(), B = { pos, quat, write() { for (let i = 0; i < 24; i++) { const o = (base + i) * 3; t.copy(P[i]).applyQuaternion(quat).add(pos); rig.pos[o] = t.x; rig.pos[o + 1] = t.y; rig.pos[o + 2] = t.z; t.copy(N[i]).applyQuaternion(quat); rig.nor[o] = t.x; rig.nor[o + 1] = t.y; rig.nor[o + 2] = t.z; } } }; void sotto;
+  const pos = V(), quat = new THREE.Quaternion(), t = V(), B = { pos, quat, write() { for (let i = 0; i < P.length; i++) { const o = (base + i) * 3; t.copy(P[i]).applyQuaternion(quat).add(pos); rig.pos[o] = t.x; rig.pos[o + 1] = t.y; rig.pos[o + 2] = t.z; t.copy(N[i]).applyQuaternion(quat); rig.nor[o] = t.x; rig.nor[o + 1] = t.y; rig.nor[o + 2] = t.z; } } }; void sotto;
   rig.parts.push(B); return B;
 }
 NUOVI.valigia = (() => {
   const S = 0.56, SR = 1.0, sp = 0.5, rs = 2.1, K = { ant: 1.1, atk: 0.26, hold: 1.1, fol: 0.9 }, K2 = { ant: 2.0, atk: 0.22, hold: 1.1, fol: 0.9 };
   const C = tinta('#4a3022'), O = tinta('#6f5d38'), R = tinta('#231711'), W = 0.52, DZ = 0.8, HB2 = 0.125, W2 = tinta('#39424b');
-  const cuoio = (apre) => (k, u, v, a, b, px, py) => {
-    if (k === apre) return [10, 8, 8]; const eu2 = Math.min(u, 1 - u) * a, ev = Math.min(v, 1 - v) * b, big = k >= 4;
+  const FO = tinta('#4b4d42'), cuoio = (apre, fondo) => Object.assign((k, u, v, a, b, px, py) => {
+    if (k === apre) {   // lining: faded striped cloth with a gathered pocket, stained in the middle, dark along the walls
+      const ed = Math.min(Math.min(u, 1 - u) * a, Math.min(v, 1 - v) * b), tasca = apre === 5 && v > 0.56 && v < 0.9 && u > 0.1 && u < 0.9;
+      return FO(0.5 + (fr(u * 11) < 0.3 ? -0.1 : 0.03) + 0.1 * noise(u * 8 + v * 5, 9) - 0.3 * ss(0.07, 0, ed) - 0.22 * ss(0.3, 0.05, Math.hypot(u - 0.45, v - 0.45)) + (tasca ? 0.08 + 0.12 * Math.sin(u * 90) * ss(0.56, 0.64, v) - (v < 0.585 || v > 0.885 ? 0.25 : 0) : 0), px, py); }
+    if (k === 7) return C(0.72, px, py); if (k === 8) return FO(0.16 + 0.14 * v, px, py); const eu2 = Math.min(u, 1 - u) * a, ev = Math.min(v, 1 - v) * b, big = k >= 4;
     if (eu2 < 0.045 && ev < 0.045 && big) return O(0.5 + 0.2 * noise(px * 0.4, py), px, py);                                                       // brass corners
     if (big ? Math.abs(Math.abs(u - 0.5) - 0.26) < 0.045 : k < 2 && Math.abs(Math.abs(u - 0.5) - 0.26) < 0.045) return R(0.55, px, py);               // straps
     if (k === 0 && Math.abs(Math.abs(u - 0.5) - 0.26) < 0.06) return O(0.6, px, py);
-    return C(0.55 - (Math.min(eu2, ev) < 0.014 ? 0.2 : 0) + 0.16 * noise(u * 9 + k, 5) * noise(v * 11, 6) + (hash(px * 7.1 + py * 3.3) > 0.97 ? 0.22 : 0), px, py); };
+    return C(0.55 - (Math.min(eu2, ev) < 0.014 ? 0.2 : 0) + 0.16 * noise(u * 9 + k, 5) * noise(v * 11, 6) + (hash(px * 7.1 + py * 3.3) > 0.97 ? 0.22 : 0), px, py); }, { apre, fondo });
   const paint = outfit({ skin: '#6f6a60', top: '#39424b', bottom: '#2b2622', shoes: null, sleeve: 0.9, hem: 0.2, neckline: 1.46, face: rughe(1.25), socket: 0.55, lips: 0.3, grime: 0.4, stain: 0.2, loose: 0.8, buttons: true, collar: true,
     custom(s) { const e = umani(s); if (e) return e; if (s.w[0] > 0.5 && s.y > 1.0) { if (Math.abs(fr(s.y * 9) - 0.5) < 0.045 || Math.abs(fr(s.x * 9 + 0.25) - 0.5) < 0.04) return W2(0.28 - s.cav, s.px, s.py); } return null; } });   // the creases of a shirt kept folded for years
   const D = { idle: 3.6, walk: +(S / sp).toFixed(2), approach: +(S / sp).toFixed(2), retreat: +(S / sp).toFixed(2), run: +(SR / rs).toFixed(2), turn: 2.6, unfold: 3.8, reveal: 2.4, peek: 1.6, lunge: len(K), lunge2: len(K2) };
   return {
     fps: 12, speed: sp, runSpeed: rs, scare: ['lunge', 'lunge2'], durations: D, states: STATI,
     build(ctx) {
-      const giu = scatola(ctx.rig, W, HB2, DZ, cuoio(4)), su = scatola(ctx.rig, W, HB2, DZ, cuoio(5));
+      const giu = scatola(ctx.rig, W, HB2, DZ, cuoio(4, 0.05)), su = scatola(ctx.rig, W, HB2, DZ, cuoio(5, 0.09));
       const B = makeBody(ctx.rig, { arm: [1.5, 1.6], leg: [1.16, 1.2], neck: 1.7, torso: 0.92, shoulders: 0.8, hand: 1.15, finger: 1.4, thin: { torso: 0.68, arm: 0.66, leg: 0.68, neck: 0.72 }, jaw: { open: 0.95 }, paint,
         sculpt(p, i, f) { F.cheeks(p, f, 0.016); F.eyes(p, f, 0.005); F.brow(p, f, 0.008); F.skull(p, f, 0.1); F.long(p, f, 0.14); if (f.cls === 0) { F.chest(p, f, -0.035); F.belly(p, f, -0.03); } } });
       const mani = { 1: presa(ctx, 'handL', 1, 'hand'), [-1]: presa(ctx, 'handR', -1, 'hand') }, qc = new THREE.Quaternion(), ql2 = new THREE.Quaternion(), v1 = V();

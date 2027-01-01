@@ -18,7 +18,7 @@ OLD.lungo = { ...bipedDef({
   fps: 8, speed: 0.6, runSpeed: 2.2,
   cfg: { leg: [1.5, 1.6], arm: [1.55, 1.75], torso: 1.15, neck: 1.9, hand: 1.3, finger: 1.35, shoulders: 0.9, thin: { arm: 0.72, leg: 0.74, torso: 0.84, neck: 0.8 }, jaw: { open: 0.5, gape: 0.045 },
     sculpt(p, i, f) { F.long(p, f, 0.42); F.cheeks(p, f, 0.012); F.eyes(p, f, 0.009); F.brow(p, f, 0.006); },
-    paint: outfit({ skin: '#6f7269', top: '#25252a', bottom: '#202024', sleeve: 0.76, hem: 0.34, eyes: 'pin', socket: 0.5, lips: 0.2, buttons: true, collar: true, loose: 0.7 }) },
+    paint: outfit({ skin: '#5d6058', crown: 0.5, top: '#25252a', bottom: '#202024', sleeve: 0.76, hem: 0.34, eyes: 'pin', socket: 0.5, lips: 0.2, buttons: true, collar: true, loose: 0.7 }) },
   G: { S: 1.9, beta: [0.68, 0.68], lift: 0.42, bob: 0.05, sway: 0.07, yawA: 0.2, rollA: 0.08, lean: 0.34, armA: 0.14, armDrop: 0.97, armZ: 0.14, hdP: -0.2, nkP: 0.2, width: 0.09, toe: 0.05, hipK: 0.93, curl: 0.15 },
   extras(ctx, B) { const sk = makeSkirt(ctx.rig, B, { top: 0.1, hem: 0.52, hex: '#25252a', rag: 0.1, flare: 0.1, rx: 0.15, rz: 0.112, zc: 0.1, open: 1 }), te = makeTeeth(ctx.rig, B, { n: 13, len: [0.022, 0.02] }); return () => { sk(); te(); }; },
   ov(c, st, ov) { ov.hd[2] += 0.7; ov.nk[2] += 0.3; if (LOCO[st]) { ov.hd[1] += 0.25 * Math.sin(c.d * TAU / 1.9); c.P(1.58, 'crack', {}, 0.4); } },
@@ -103,7 +103,13 @@ OLD.piegato = (() => {
 
 OLD.doppio = (() => {
   const paint = outfit({ skin: '#7f766b', top: '#6f7378', bottom: '#3a3c44', stripes: 38, eyes: 'normal', iris: '#20262a', socket: 0.35, lips: 0.18, hair: '#3a2c22', shoes: '#1c1a19', buttons: true });
-  const face = (p, i, f) => { F.eyes(p, f, 0.006); F.cheeks(p, f, 0.013); F.jaw(p, f, 0.12); if (f.hw > 0.5 && !f.eye) F.both(p, 0.03, 1.562, 0.15, 0.03, 0.01, 0.007, -0.002); };
+  // the second one: asleep, eyes sunk under closed lids, the jaw hanging
+  const dorme = outfit({ skin: '#6b675f', top: '#6f7378', bottom: '#3a3c44', stripes: 38, eyes: 'skin', socket: 0.62, lips: 0.3, age: 1, hair: '#3a2c22', buttons: true,
+    face: (s, ax) => { const y = 1.627 - 9 * (ax - 0.0335) ** 2 * -1, in2 = ss(0.02, 0.014, Math.abs(ax - 0.0335)); return -0.6 * in2 * ss(0.0032, 0.001, Math.abs(s.y - y)) + 0.14 * in2 * ss(0.009, 0.003, Math.abs(s.y - 1.637)); } });
+  const face2 = (p, i, f) => { F.long(p, f, 0.16); F.eyes(p, f, 0.013, 0.036); F.cheeks(p, f, 0.02); };
+  // the first one: a face put back on by someone who did not remember where things go
+  const SLIDE = (p, f) => { if (f.hw < 0.5 || p.z < 0.05) return; const w = ss(0.05, 0.1, p.z), m = w * ss(0.075, 0.03, Math.hypot(p.x, (p.y - 1.556) * 1.1)), x0 = p.x; p.x += 0.02 * m; p.y += 0.34 * x0 * m; F.bulge(p, -0.0335, 1.634, 0.14, 0.06, -0.006, -0.03, 0.002); F.bulge(p, 0.0335, 1.634, 0.14, 0.05, 0.004, 0.012, 0); F.bulge(p, 0, 1.592, 0.16, 0.035, -0.012, 0, 0); };
+  const face = (p, i, f) => { SLIDE(p, f); F.eyes(p, f, 0.006); F.cheeks(p, f, 0.013); F.jaw(p, f, 0.12); if (f.hw > 0.5 && !f.eye) F.both(p, 0.03, 1.562, 0.15, 0.03, 0.01, 0.007, -0.002); };
   const d = bipedDef({
     fps: 9, speed: 0.45, runSpeed: 1.5,
     cfg: { sculpt: face, paint, jaw: { open: 0.5, gape: 0.03 }, thin: { torso: 1.05 } },
@@ -112,13 +118,13 @@ OLD.doppio = (() => {
     ov(c, st, ov) { ov.roll = (ov.roll || 0) + 0.1; ov.sp[2] += 0.12; ov.arm[1] = { add: V(0.1, 0.1, 0.05) }; },
     extras(ctx, A) {
       const teeth = makeTeeth(ctx.rig, A);
-      const T2 = makeBody(ctx.rig, { sculpt: face, paint, noPaint: true, jaw: { open: 0.5, gape: 0.03 }, torso: 0.95, head: 0.96, arm: [1.1, 1.15], keep: (i, cls, side, p) => p.y > 1.03 || cls === 3 || cls === 4, cap: [40, 42, 46] }), te2 = makeTeeth(ctx.rig, T2);
+      const T2 = makeBody(ctx.rig, { sculpt: face2, paint: dorme, jaw: { open: 0.5, gape: 0.06 }, torso: 0.95, head: 0.96, arm: [1.1, 1.15], keep: (i, cls, side, p) => p.y > 1.03 || cls === 3 || cls === 4, cap: [40, 42, 46] }), te2 = makeTeeth(ctx.rig, T2);
       const q = new THREE.Quaternion(), e = new THREE.Euler();
       return (c, B, st) => { teeth();
         const sc = st === 'lunge' || st === 'lunge2', k = sc ? ss(1.25, 1.55, c.ts) * (1 - ss(2.3, 3, c.ts)) : 0, br = Math.sin(c.t * TAU / 3.4 - 1);
         q.copy(B.Qw[2]).multiply(new THREE.Quaternion().setFromEuler(e.set(-0.1 + 0.25 * k, -0.45 + 0.4 * k, -0.78 + 0.5 * k + 0.03 * br, 'YXZ')));
         const root = B.Pw[2].clone().add(V(0.03 + 0.03 * k, -0.2 + 0.08 * k, -0.02 + 0.05 * k).applyQuaternion(B.Qw[2]));
-        T2.m.jaw = sc ? k * (0.55 + 0.45 * Math.sin(c.t * 9)) : 0.15;
+        T2.m.jaw = 0.42 + 0.04 * br + 0.5 * k;   // it never wakes up, not even in the scare
         const na = { root, q: q.slerp(Q1.setFromEuler(e.set(0.15, 0, -0.12, 'YXZ')), k), sp: [0.1, 0.5 * (1 - k), 0.5 * (1 - k)], nk: [0, 0.1, 0.25], hd: [-0.1 - 0.15 * k, 0.15 + 0.3 * noise(c.t * 0.5 - 0.44, 9) - 0.2 * k, 0.3 - 0.55 * k] };
         T2.torso(na); if (k > 0) T2.torso({ ...na, pin: T2.face().lerp(V(c.target.x + 0.15, c.target.y - 0.06 + 0.012 * noise(c.t * 23, 4), c.target.z - 0.47), k) });
         te2();
@@ -129,7 +135,7 @@ OLD.doppio = (() => {
       };
     },
   });
-  return { ...d, meta: { nome: 'Il Doppio', descrizione: 'Due persone in un corpo solo: dal fianco del primo esce il busto del secondo, che ripete ogni suo gesto con un attimo di ritardo.', altezza: 1.8, posto: 'porta' } };
+  return { ...d, sets: 2, meta: { nome: 'Il Doppio', descrizione: 'Due persone in un corpo solo: dal fianco del primo esce il busto del secondo, che ripete ogni suo gesto con un attimo di ritardo.', altezza: 1.8, posto: 'porta' } };
 })();
 
 OLD.bocca = { ...bipedDef({
@@ -159,7 +165,7 @@ const custom = (o) => { const S = o.S || 1, d = { idle: 3.4, walk: +(S / o.speed
 // ------------------------------------------------------------------ cucito: sewn together from the wrong parts. The head is not
 // on the neck any more: the long left hand carries it by the hair like a lantern and looks around with it
 OLD.cucito = (() => {
-  const P0 = outfit({ skin: '#77705f', top: '#36413f', bottom: '#2c2a2b', shoes: '#191614', sleeve: 0.7, buttons: true, stain: 0.35, hem: 0.1 }), P1 = outfit({ skin: '#6a7068', top: '#45282a', bottom: '#2c2a2b', sleeve: 0.34, loose: 0.8 }), P2 = outfit({ skin: '#7c6a5c', top: '#36413f', bottom: '#58503f', shoes: null, hem: 0.42, sleeve: 0.9 });
+  const P0 = outfit({ skin: '#77705f', top: '#36413f', bottom: '#2c2a2b', shoes: '#191614', sleeve: 0.7, buttons: true, stain: 0.35, hem: 0.1 }), P1 = outfit({ skin: '#6a7068', top: '#4a453a', bottom: '#2c2a2b', sleeve: 0.34, loose: 0.8 }), P2 = outfit({ skin: '#7c6a5c', top: '#36413f', bottom: '#58503f', shoes: null, hem: 0.42, sleeve: 0.9 });
   const THREAD = [20, 15, 14], seam = (d, t, w = 0.004) => Math.abs(d) < w * 0.5 || (Math.abs(d) < w * 2.6 && fr(t) < 0.2);
   const paint = outfit({ custom(s) {
     const ax = Math.abs(s.x), w = s.w, arm = w[3] + w[4] > 0.5, leg = w[5] + w[6] > 0.5;
@@ -173,13 +179,15 @@ OLD.cucito = (() => {
   const K1 = { ant: 0.95, atk: 0.3, hold: 1.1, fol: 0.9 }, K2 = { ant: 1.25, atk: 0.28, hold: 1.1, fol: 0.9 };
   const d = bipedDef({
     fps: 9, speed: 0.45, runSpeed: 1.5, more: ['lunge', 'lunge2'],
-    cfg: { paint, hand: 1.12, bones: { 'upperarm01.L': [1.55, 0.95], 'lowerarm01.L': [1.6, 0.9], 'upperarm01.R': [0.9, 1.12], 'lowerarm01.R': [0.85, 1.1], 'lowerleg01.R': [0.97, 0.85], 'foot.L': [1.1, 1.1] }, keep: (i, cls, sd, p) => cls !== 2 && p.y < 1.5, cap: [17, 14, 14],
+    cfg: { paint, hand: 1.12, bones: { 'upperarm01.L': [1.55, 0.95], 'lowerarm01.L': [1.6, 0.9], 'upperarm01.R': [0.9, 1.12], 'lowerarm01.R': [0.85, 1.1], 'lowerleg01.R': [0.97, 0.85], 'foot.L': [1.1, 1.1] }, keep: (i, cls, sd, p) => cls !== 2 && p.y < 1.5, cap: [58, 59, 52],
       sculpt(p, i, f) { F.hunch(p, f, 0.8); } },
     G: { S: 0.8, beta: [0.72, 0.5], off: [0, 0.44], lift: 0.06, sway: 0.075, rollA: 0.13, bob: 0.045, lean: 0.2, armA: 0.08, width: 0.12, drag: -1, yawA: 0.14 },
     K: { scare: {}, peek: { y: 1.25 } },
     extras(ctx, B) {
-      const Hd = makeBody(ctx.rig, { paint, head: 1.12, jaw: { open: 0.75 }, keep: (i, cls, sd, p) => cls === 2 || (cls === 1 && p.y > 1.5), cap: [17, 14, 14], sculpt(p, i, f) { F.eyes(p, f, 0.008); F.cheeks(p, f, 0.014); F.brow(p, f, 0.006); if (p.x > 0.01) F.bulge(p, 0.05, 1.56, 0.11, 0.05, 0.004, -0.014, 0.004); } });
-      const Hn = makeBody(ctx.rig, { paint, noPaint: true, hand: 1.25, finger: 1.15, keep: (i, cls, sd) => cls === 4 && sd === 1, cap: [17, 14, 14] });
+      const Hd = makeBody(ctx.rig, { paint, head: 1.12, jaw: { open: 0.75 }, keep: (i, cls, sd, p) => cls === 2 || (cls === 1 && p.y > 1.5), cap: [58, 59, 52], sculpt(p, i, f) { F.eyes(p, f, 0.008); F.cheeks(p, f, 0.014); F.brow(p, f, 0.006); if (p.x > 0.01) F.bulge(p, 0.05, 1.56, 0.11, 0.05, 0.004, -0.014, 0.004); } });
+      const Hn = makeBody(ctx.rig, { paint, noPaint: true, hand: 1.25, finger: 1.15, keep: (i, cls, sd) => cls === 4 && sd === 1, cap: [58, 59, 52] });
+      // the stump is closed: a sack of grey cloth, gathered and sewn round the wrist of the neck hand
+      const RC = ramp('#5c5d55'), sacco = makeGrid(ctx.rig, 7, 14, 84, 40, (u, v, px, py) => (seam((v - 0.16) * 0.11, u * 22) || seam((v - 0.84) * 0.11, u * 15) ? THREAD : tone(RC, 0.55 + 0.24 * Math.sin(u * TAU * 11 + noise(u * 8, 2)) * (0.3 + v) - 0.25 * v + 0.1 * noise(u * 30 + v * 9, 5), px, py)));
       const te = makeTeeth(ctx.rig, Hd, { n: 9, jag: 0.9, hex: '#857a58' }), RH = ramp('#1d1815');
       const tuft = makeGrid(ctx.rig, 4, 7, 16, 24, (u, v, px, py) => tone(RH, 0.4 + 0.3 * Math.sin(u * 31) - 0.2 * v, px, py));
       const ch = makeChain(2, 0.245, { grav: 0.09, damp: 0.86 }), X = ctx.x = { Hd, hand: V(0.34, 1.5, 0.42), look: [0, 0, 0], head: V(), q: new THREE.Quaternion() };
@@ -191,6 +199,7 @@ OLD.cucito = (() => {
         const top = Hd.headPoint(V(0, 0.155, 0.03)); tuft.tube([top, top.clone().lerp(tip, 0.5), tip, tip.clone().addScaledVector(up, 0.05)], (s, th) => 0.05 - 0.032 * s, V(-1, 0, 0));
         const nb = B.bonePos('neck01').lerp(B.bonePos('neck02'), 0.9), ud = V(0, 1, 0).applyQuaternion(B.Qw[6]), fd = V(0, 0, 1).applyQuaternion(B.Qw[6]);
         ud.applyAxisAngle(V(0, 0, 1), 0.25 * noise(c.t * 0.7, 31)).addScaledVector(fd, 0.18 + 0.15 * noise(c.t * 0.5, 33));
+        sacco.tube([B.chest(V(0, 0.02, 0.005)), B.bonePos('neck01').addScaledVector(ud, 0.012), nb.clone().addScaledVector(ud, 0.005), nb.clone().addScaledVector(ud, 0.045)], (s, th) => lerp(0.1, 0.03, ss(0, 0.8, s)) * (1 + 0.07 * s * Math.sin(th * 11)) + 0.006 * ss(0.85, 1, s), V(1, 0, 0).applyQuaternion(B.Qw[5]));
         Hn.socket(1, nb, Hn.handQ(1, ud, fd), 'wrist'); Hn.fingers(1, [0.3, 0, 0, 0, 0].map((a, k) => 0.35 + 0.35 * Math.sin(c.t * 2.6 - k * 0.8) + (o.grab || 0)), 0.9);
         c.face.copy(X.head);
       };
