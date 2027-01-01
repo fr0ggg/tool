@@ -6,14 +6,16 @@ import * as THREE from '../vendor/three.module.js';
 import { makeTextures } from '../retro/textures.js';
 import { createPost, createBloom } from '../retro/post.js';
 import { buildFigure as buildFigureRaw } from '../retro/figure.js';
-import { drawIcon as pxIcon } from '../retro/icons.js';
 import { PSX_IBRIDO } from '../retro/pipeline.js';
 import { createMaterials } from './material.js';
 import { makeGameTextures, makePlate } from './tex.js';
 
-const IW = 360, IH = 640;
+// risoluzione interna: 480x854 (lato PS2 dell'ibrido). ?res=360 la forza piu' bassa; senza parametro,
+// se il computer non regge (meno di ~24 fps per qualche secondo) scende da sola a 360x640.
+const RES_Q = +(new URLSearchParams(location.search).get('res') || 0);
+let IW = RES_Q === 360 ? 360 : 480, IH = RES_Q === 360 ? 640 : 854;
 const HW = 1.3, HH = 2.6, L = 6, BACK = 1.8, DEEP = 4.5;
-const CAM_Y = 1.5, CAM_Z = -1.15, PITCH = -0.14, FOV = 62;
+const CAM_Y = 1.5, CAM_Z = -1.5, PITCH = -0.07, FOV = 62;
 const DXm = [-0.62, 0.62], DWm = 0.88, DHm = 2.05, E = DWm / 2;
 
 const glc = document.getElementById('gl');
@@ -22,10 +24,10 @@ renderer.setPixelRatio(1);
 renderer.setSize(IW, IH, false);
 const T0 = makeTextures(), TG = makeGameTextures();
 for (const k in TG) T0[k] = { low: TG[k], hi: TG[k], px: TG[k] };
-const texOf = (n) => (typeof n === 'string' ? T0[n].px : n);
+const texOf = (n) => (typeof n === 'string' ? (T0[n].hi || T0[n].px) : n);      // texture 256 px filtrate (lato PS2)
 const LOOK = PSX_IBRIDO;
 const { G, M } = createMaterials(texOf);
-G.uSnap.value.set(LOOK.snap[0], LOOK.snap[1]); G.uAffine.value = LOOK.affine;
+G.uSnap.value.set(IW, IH); G.uAffine.value = LOOK.affine;
 G.uTone.value = LOOK.tone; G.uAO.value = LOOK.ao; G.uRoom.value.set(HW, HH, L);
 
 const scene = new THREE.Scene();
@@ -86,15 +88,22 @@ function buildDoor(i, th, g) {
   d.plateG = new THREE.Group(); d.plateG.position.set(-0.16, 1.82, 0.016); leafG.add(d.plateG);
   plane(d.plateG, 0.32, 0.16, 0.16, -0.08, 0, M(d.plate.tex, [1, 1, 1], { emissive: [0.16, 0.13, 0.08] }));
   // indizi sull'anta
-  d.graffi = decal(leafG, 0.62, 1.3, 0, 1.0, 0.014, 'scratch', { color: [1, 1, 1], emissive: [0.3, 0.29, 0.27] });
+  d.graffi = decal(leafG, 0.62, 1.3, 0, 1.0, 0.014, 'scratch', { color: [1, 1, 1], emissive: [0.03, 0.025, 0.02], fog: 1 });
   d.gelo = decal(leafG, 0.66, 0.66, dir * 0.29, 1.0, 0.05, 'frost', { color: [1, 1, 1], emissive: [0.6, 0.7, 0.8], fog: 0.3 });
   d.ice = [];
   for (let k = 0; k < 3; k++) {
     const c = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.13 + k * 0.03, 5), M('white', [0.8, 0.9, 1], { emissive: [0.45, 0.55, 0.65] }));
     c.rotation.x = Math.PI; c.position.set(dir * (0.22 + k * 0.06), 0.93 - k * 0.015, 0.05); leafG.add(c); c.visible = false; d.ice.push(c);
   }
-  d.waves = [-1, 1].map(sd => { const w = decal(leafG, 0.5, 0.5, sd * 0.2, 1.05, 0.03, 'wave', { emissive: [1, 1, 1], fog: 0.2 }); w.scale.x = sd; return w; });
-  d.eye = decal(leafG, 0.6, 0.6, 0, 1.15, 0.03, 'eye', { emissive: [0.45, 1, 0.65], fog: 0.1 });
+  // ferramenta: spioncino, chiudiporta, toppa
+  const dk = M('white', [0.07, 0.065, 0.06]);
+  const peep = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.012, 10), brass); peep.rotation.x = Math.PI / 2; peep.position.set(0, 1.5, 0.008); leafG.add(peep);
+  const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.014, 8), dk); lens.rotation.x = Math.PI / 2; lens.position.set(0, 1.5, 0.009); leafG.add(lens);
+  box(leafG, 0.012, 0.03, 0.006, dir * 0.33, 0.9, 0.024, dk);
+  box(leafG, 0.2, 0.045, 0.05, -dir * 0.3, DHm - 0.06, 0.03, M('white', [0.32, 0.31, 0.29]));
+  const arm = box(leafG, 0.26, 0.012, 0.014, -dir * 0.16, DHm - 0.03, 0.06, M('white', [0.32, 0.31, 0.29])); arm.rotation.y = dir * 0.25;
+  // cio' che e' montato sull'anta segue il rigonfiamento quando la porta "respira"
+  d.hw = leafG.children.filter(o => o !== leaf).map(o => { const lx = o.position.x, ly = o.position.y - DHm / 2; return { o, z0: o.position.z, f: Math.max(0, Math.cos(lx / DWm * Math.PI) * Math.cos(ly / DHm * Math.PI)) }; });
   // indizi davanti alla porta (non ruotano con l'anta)
   const f = new THREE.Group(); f.position.set(DXm[i], 0, -L); g.add(f); d.front = f;
   box(f, 0.18, 0.09, 0.1, 0, 2.3, 0.06, M('white', [0.1, 0.09, 0.08]));
@@ -109,9 +118,12 @@ function buildDoor(i, th, g) {
   d.feetSh = [-1, 1].map(() => { const s = plane(f, 0.15, 0.95, 0, 0.013, 0.5, M('white', [0, 0, 0], { transparent: true, opacity: 0.8, fog: 0 }), true); s.visible = false; s.renderOrder = 4; noND.push(s); return s; });
   d.flies = [];
   for (let k = 0; k < 10; k++) d.flies.push(decal(f, 0.075, 0.075, 0, 1.4, 0.2, 'fly', { color: [1, 1, 1], emissive: [0.3, 0.3, 0.3], fog: 0.2 }));
-  d.frame = [];
-  const gm = M('white', [0, 0, 0], { emissive: [0.45, 1, 0.65], fog: 0.1 });
-  [[0.05, DHm + 0.1, -E - 0.06, DHm / 2], [0.05, DHm + 0.1, E + 0.06, DHm / 2], [DWm + 0.17, 0.05, 0, DHm + 0.08]].forEach(q => { const b = box(f, q[0], q[1], 0.03, q[2], q[3], 0.075, gm); b.visible = false; d.frame.push(b); });
+  // polvere che cade quando qualcuno bussa da dentro
+  d.dust = [];
+  for (let k = 0; k < 12; k++) { const q = plane(f, 0.012, 0.012, 0, 2, 0.06, M('white', [0.8, 0.75, 0.65], { transparent: true, opacity: 0.8, fog: 0.5 })); q.visible = false; noND.push(q); d.dust.push(q); }
+  // voti della chat: puntini fiochi sull'architrave
+  d.votes = [];
+  for (let k = 0; k < 6; k++) { const q = box(f, 0.022, 0.022, 0.01, (k - 2.5) * 0.07, DHm + 0.036, 0.075, M('white', [0, 0, 0], { emissive: [0.9, 0.62, 0.3], fog: 0.3 })); q.visible = false; d.votes.push(q); }
   return d;
 }
 
@@ -127,7 +139,8 @@ function buildSegment(ti) {
   const mWall = M(th.wall, tint), mFloor = M(th.floor, tint), mCeil = M(th.ceil, tint.map(v => v * 0.9));
   const mTrim = M('wood', th.trim.map(v => v * 1.7)), mDark = M('white', [0.06, 0.06, 0.06]);
   const wallUV = (a, b) => [a, b / HH], wallUVz = (a, b) => [-a, b / HH];
-  const floorUV = (a, b) => [(a + HW) / (2 * HW), b / (2 * HW)];
+  const fr = th.floor === 'carpet' ? 2 : 1;
+  const floorUV = (a, b) => [(a + HW) / (2 * HW) * fr, b / (2 * HW) * fr];
   // guscio del corridoio (continua oltre le porte: e' il prossimo tratto)
   rect(g, 'yf', 0, -HW, HW, -BACK, L + DEEP, mFloor, floorUV);
   rect(g, 'yc', HH, -HW, HW, -BACK, L + DEEP, mCeil, (a, b) => [a + HW, b]);
@@ -185,15 +198,35 @@ function buildSegment(ti) {
     [[-0.9, 0.06], [-0.72, 0.035], [1.0, 0.05]].forEach(q => { const c = new THREE.Mesh(new THREE.CylinderGeometry(q[1], q[1], L + BACK, 6), M('white', [0.32, 0.3, 0.28])); c.rotation.x = Math.PI / 2; c.position.set(q[0], HH - 0.14, (BACK - L) / 2); g.add(c); });
   }
   if (P.includes('quadroElettrico')) { box(g, 0.1, 0.6, 0.45, HW - 0.05, 1.5, -4.0, M('white', [0.4, 0.42, 0.4])); box(g, 0.03, 1.0, 0.03, HW - 0.03, 2.1, -4.0, mDark); box(g, 0.02, 0.05, 0.05, HW - 0.11, 1.32, -3.9, M('white', [0, 0, 0], { emissive: [1, 0.15, 0.1] })); }
+  // le vite: tre candele vere su una mensola tra le due porte
+  box(g, 0.2, 0.018, 0.1, 0, 1.12, -L + 0.06, mTrim);
+  const wax = M('white', [0.78, 0.74, 0.62], { emissive: [0.05, 0.045, 0.03] });
+  const candles = [-0.065, 0, 0.065].map((x, n) => {
+    const h = 0.15 - n * 0.02;
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.019, h, 8), wax); c.position.set(x, 1.13 + h / 2, -L + 0.06); g.add(c);
+    box(g, 0.004, 0.014, 0.004, x, 1.13 + h + 0.007, -L + 0.06, mDark);
+    const fl = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.045, 6), M('white', [0, 0, 0], { emissive: [2.2, 1.5, 0.6], fog: 0 })); fl.position.set(x, 1.13 + h + 0.034, -L + 0.06); g.add(fl);
+    return fl;
+  });
+  // amuleti: ciondoli appesi alla lampada, si spezzano al posto tuo
+  const charms = [-0.13, 0.13].map(x => {
+    const c = new THREE.Group(); c.position.set(x, HH - 0.05, -3.4); g.add(c);
+    box(c, 0.004, 0.42, 0.004, 0, -0.21, 0, mDark);
+    const o = new THREE.Mesh(new THREE.OctahedronGeometry(0.045), M('white', [0.8, 0.62, 0.25], { emissive: [0.25, 0.18, 0.06] })); o.position.y = -0.46; o.scale.y = 1.4; c.add(o);
+    c.visible = false; return c;
+  });
+  // interruttore
+  box(g, 0.075, 0.075, 0.012, HW - 0.12, 1.2, -L + 0.006, M('white', [0.7, 0.68, 0.58])); box(g, 0.02, 0.03, 0.008, HW - 0.12, 1.2, -L + 0.016, M('white', [0.35, 0.33, 0.28]));
   // ombra di qualcuno alle tue spalle (caccia / boss)
   const shadow = plane(g, 1.5, 3.0, 0, 0.011, -3.6, M('human', [0, 0, 0], { transparent: true, opacity: 0.8, fog: 0 }), true);
   shadow.visible = false; shadow.renderOrder = 2; noND.push(shadow);
-  seg = { group: g, themeIdx: ti, th, lampMat, exitMat, shadow, doors: [buildDoor(0, th, g), buildDoor(1, th, g)] };
+  seg = { group: g, themeIdx: ti, th, lampMat, exitMat, shadow, candles, charms, doors: [buildDoor(0, th, g), buildDoor(1, th, g)] };
 }
 
 // ---------- la creatura: una persona qualunque con qualcosa di sbagliato (retro/figure.js) ----------
-const figKit = { M: (tex, color, o) => M(tex, color, o), T: T0, noND };
-const F = buildFigureRaw({ clothing: 'cardigan', hair: 'short', pose: 'stand', shadow: false,
+const figMul = { value: 0.5 };       // la creatura resta piu' scura dell'ambiente, in parte in ombra
+const figKit = { M: (tex, color, o) => { const m = M(tex, color, o); if (o && o.fig) m.uniforms.uMul = figMul; return m; }, T: T0, noND };
+const F = buildFigureRaw({ clothing: 'cardigan', hair: 'sidepart', pose: 'stand', shadow: false, build: 'slim',
   anomalies: { neckTilt: 0.52, armLength: 1.28, wideSmile: true } }, figKit);
 scene.add(F.group); F.group.visible = false;
 const FIG_EYE = 1.58;
@@ -204,11 +237,14 @@ const rtND = new THREE.WebGLRenderTarget(IW, IH, { depthBuffer: true, generateMi
 const post = createPost(), bloom = createBloom();
 post.u.tColor.value = rtColor.texture; post.u.tND.value = rtND.texture; post.u.tBloom.value = bloom.texture;
 post.u.uStyle.value = 8; post.u.uRes.value.set(IW, IH); post.u.uOut.value.set(IW, IH);
+function setRes(w, h) {
+  IW = w; IH = h;
+  renderer.setSize(w, h, false); rtColor.setSize(w, h); rtND.setSize(w, h);
+  G.uSnap.value.set(w, h); post.u.uRes.value.set(w, h); post.u.uOut.value.set(w, h);
+}
+let slowSecs = 0, fpsSecs = 0;
 const ndClear = new THREE.Color().setRGB(0, 0, 1);
-const fx = { fade: 0, red: 0, flash: 0 };      // dissolvenze: le disegna l'HUD 2D sopra la scena
-
-// icone pixel art di style-lab per l'HUD (js/render.js le usa se presenti)
-window.PX_ICONS = { tap: pxIcon('mano', 1), occhio: pxIcon('occhio', 1) };
+const fx = { fade: 0, red: 0, flash: 0, vig: 0 };      // dissolvenze: le disegna l'HUD 2D sopra la scena
 
 // ---------- aggiornamento dallo stato di gioco ----------
 const cam = { x: 0, z: CAM_Z };
@@ -226,26 +262,32 @@ function updateDoor(d, i, room, dt, lit, T) {
   const has = t => cl[t] !== undefined && cl[t] > 0 && d.open < 0.3;
   const k = lit ? 1 : 0.12;
   const op = (m, a) => { m.visible = a > 0; if (a > 0) { m.material.uniforms.uOpacity.value = a; const e = m.userData.em; if (e) setEm(m.material, e, k); } };
-  // colpi: scossone + onde
-  let jolt = 0;
+  // colpi: l'anta trema sui cardini e cade polvere dallo stipite
+  let jolt = 0, ph = -1;
   if (has('colpi')) {
-    const ph = (room.t + 0.01) % 2.4, kk = ph < 1.1 ? 1 - ph / 1.1 : 0;
-    [0, 0.25, 0.5].forEach(o => { if (ph >= o && ph < o + 0.2) jolt = Math.sin((ph - o) / 0.2 * 30) * 0.03 * (1 - (ph - o) / 0.2); });
-    d.waves.forEach((w, n) => { op(w, cl.colpi * Math.max(0.45, kk)); const s = 0.8 + (1 - kk) * 0.5; w.scale.set((n ? 1 : -1) * s, s, 1); w.position.x = (n ? 1 : -1) * (0.12 + (1 - kk) * 0.1); });
-  } else d.waves.forEach(w => { w.visible = false; });
-  d.leafG.position.z = jolt;
+    ph = (room.t + 0.01) % 2.4;
+    [0, 0.25, 0.5].forEach(o => { if (ph >= o && ph < o + 0.2) jolt = Math.sin((ph - o) / 0.2 * 30) * 0.045 * (1 - (ph - o) / 0.2) * cl.colpi; });
+  }
+  d.leafG.position.z = Math.abs(jolt); d.leafG.rotation.y = jolt * 0.5;
+  d.dust.forEach((q, n) => {
+    const t = ph - 0.05 - (n % 3) * 0.25;
+    q.visible = ph >= 0 && t > 0 && t < 1.1;
+    if (q.visible) { q.position.set(((n * 0.37) % 1 - 0.5) * 0.8, DHm - 0.02 - t * t * 1.6 - (n % 4) * 0.05, 0.05 + (n % 3) * 0.02); q.material.uniforms.uOpacity.value = 0.7 * (1 - t / 1.1) * k; }
+  });
   // porta che respira: l'anta si gonfia verso di te
   const pos = d.leaf.geometry.attributes.position;
   if (has('respiro')) {
     const s = (0.5 - 0.5 * Math.cos(T * 2.6 + gd.seed)) * cl.respiro;
     for (let v = 0; v < pos.count; v++) { const x = d.base[v * 3], y = d.base[v * 3 + 1]; pos.setZ(v, 0.3 * s * Math.cos(x / DWm * Math.PI) * Math.cos(y / DHm * Math.PI)); }
     pos.needsUpdate = true; d.leaf.geometry.computeVertexNormals(); d.bulged = true;
+    d.hw.forEach(h => { h.o.position.z = h.z0 + 0.3 * s * Math.min(1, h.f * 1.3) + 0.004; });
     setEm(d.leafMat, [0.1, 0.09, 0.08], s * k);
   } else if (d.bulged) {
     for (let v = 0; v < pos.count; v++) pos.setZ(v, 0);
     pos.needsUpdate = true; d.leaf.geometry.computeVertexNormals(); d.bulged = false; setEm(d.leafMat, [0, 0, 0], 0);
+    d.hw.forEach(h => { h.o.position.z = h.z0; });
   }
-  if (b && b.lit === i && b.litT > 0) setEm(d.leafMat, [1, 0.85, 0.5], clampf(b.litT / 0.3, 0, 1)); else if (!d.bulged) setEm(d.leafMat, [0, 0, 0], 0);
+  if (b && b.lit === i && b.litT > 0) setEm(d.leafMat, [1.6, 1.3, 0.75], clampf(b.litT / 0.15, 0, 1)); else if (!d.bulged) setEm(d.leafMat, [0, 0, 0], 0);
   // targa storta
   d.plateG.rotation.z = has('targa') ? -1.05 + Math.sin(T * 2.4) * 0.22 : 0;
   op(d.graffi, has('graffi') ? cl.graffi : 0);
@@ -254,11 +296,12 @@ function updateDoor(d, i, room, dt, lit, T) {
   op(d.puddle, has('liquido') ? cl.liquido : 0);
   if (d.puddle.visible) { const gp = clampf(0.55 + room.t / 2.5, 0.55, 1); d.puddle.scale.set(gp, gp, 1); d.puddle.position.z = 0.44 * gp; }
   // luce sotto la porta: calda e ferma = sicura ; fredda con un'ombra che si muove = qualcuno e' li'
-  const warm = has('calda'), cold = has('ombra');
+  const gift = room.glow > 0 && !gd.creature && d.open < 0.3;      // regalo: luce calda forte sotto la porta sicura
+  const warm = has('calda') || gift, cold = has('ombra') && !gift;
   d.gap.visible = warm || cold; d.glow.visible = warm || cold;
   if (warm || cold) {
-    const a = (warm ? cl.calda : cl.ombra) * k, c = warm ? [1.5, 1.0, 0.42] : [0.62, 0.72, 0.7];
-    const pulse = warm ? 0.9 + 0.1 * Math.sin(T * 3 + gd.seed) : 1;
+    const a = (gift ? 1.5 * clampf(room.glow, 0, 1) : warm ? cl.calda : cl.ombra) * k, c = warm ? [1.5, 1.0, 0.42] : [0.62, 0.72, 0.7];
+    const pulse = gift ? 0.8 + 0.2 * Math.sin(T * 7) : warm ? 0.9 + 0.1 * Math.sin(T * 3 + gd.seed) : 1;
     setEm(d.gap.material, c, a * pulse); setEm(d.glow.material, c, a * pulse);
   }
   const sx = Math.sin(T * 1.5 + gd.seed) * 0.22;
@@ -269,10 +312,10 @@ function updateDoor(d, i, room, dt, lit, T) {
     const w = 2.2 + (n % 4) * 0.7, ph = gd.seed + n * 1.7;
     f.position.set(Math.cos(T * w + ph) * (0.22 + (n % 3) * 0.1), 1.25 + Math.sin(T * w * 1.31 + ph * 2) * (0.5 + (n % 2) * 0.2), 0.12 + (n % 4) * 0.07);
   });
-  // regalo: la porta sicura si illumina
-  const gl = room.glow > 0 && !gd.creature && d.open < 0.3;
-  d.eye.visible = gl; d.frame.forEach(f => { f.visible = gl; });
-  if (gl) d.eye.material.uniforms.uOpacity.value = clampf(room.glow, 0, 1) * (0.7 + 0.3 * Math.sin(T * 10));
+  // voti della chat
+  const vc = S.voteCounts || [0, 0], vt = Math.max(6, vc[0] + vc[1]);
+  const nv = (S.state === 'room' || S.state === 'boss') ? Math.round(6 * vc[i] / vt) : 0;
+  d.votes.forEach((q, n) => { q.visible = n < nv; });
   // applique sopra la porta
   const on = (has('luce') ? flick(T, gd.seed) : true) ? 1 : 0;
   setEm(d.bulbMat, [1, 0.8, 0.5], on * k);
@@ -282,7 +325,11 @@ function updateDoor(d, i, room, dt, lit, T) {
 let frames = 0, fpsT = performance.now(), fps = 0;
 function render() {
   const now = performance.now(), dt = Math.min(0.1, (now - lastNow) / 1000); lastNow = now;
-  frames++; if (now - fpsT >= 1000) { fps = frames * 1000 / (now - fpsT); frames = 0; fpsT = now; }
+  frames++;
+  if (now - fpsT >= 1000) {
+    fps = frames * 1000 / (now - fpsT); frames = 0; fpsT = now; fpsSecs++;
+    if (!RES_Q && IW > 360 && fpsSecs > 2 && !document.hidden) { slowSecs = fps < 24 ? slowSecs + 1 : 0; if (slowSecs >= 3) setRes(360, 640); }
+  }
   const room = S.room, st = S.state, T = S.time, b = room.boss;
   if (!seg || seg.themeIdx !== S.theme.idx) buildSegment(S.theme.idx);
   if (room !== lastRoom || room.doors !== lastDoors) {
@@ -311,7 +358,7 @@ function render() {
   const kc = snapCam ? 1 : 1 - Math.exp(-dt * 10);
   cam.x += (tx - cam.x) * kc; cam.z += (tz - cam.z) * kc;
   const sh = S.shake * 0.06 + (st === 'scare' ? 0.03 * (1 - S.t / DUR.scare) : 0);
-  camera.position.set(cam.x + Math.sin(T * 0.5) * 0.025 + (Math.random() - 0.5) * sh, CAM_Y + bob + Math.sin(T * 0.83) * 0.01 + (Math.random() - 0.5) * sh, cam.z);
+  camera.position.set(cam.x + Math.sin(T * 0.5) * 0.025 + (Math.random() - 0.5) * sh, CAM_Y + bob + Math.sin(T * 1.15) * 0.012 + (Math.random() - 0.5) * sh, cam.z);
   camera.rotation.set(PITCH + (st === 'safe' || st === 'scare' ? 0.06 : 0) * (st === 'safe' ? clampf(S.t / DUR.safe * 2, 0, 1) : 1), Math.sin(T * 0.29) * 0.012 - cam.x * 0.05, Math.sin(T * 0.37) * 0.006);
   camera.updateMatrixWorld(); camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
 
@@ -323,9 +370,21 @@ function render() {
   const fl = 0.93 + 0.05 * Math.sin(T * 11.3) + 0.035 * Math.sin(T * 23.7 + 1.3) - (light < 0.25 && Math.sin(T * 13) > 0.6 ? 0.25 : 0);
   const LI = LOOK.light, ti = (0.16 + 1.7 * light) * fl * (lit ? 1 : 0.3) * LI;
   G.uLPos.value[0].set(0.16, -0.28, 0.05); G.uLCol.value[0].setRGB(1.5 * ti, 1.08 * ti, 0.66 * ti);       // torcia = like
-  const lc = seg.th.lamp, li = 0.8 * LI * k * dim * (0.45 + 0.55 * light);
+  // il tempo che finisce: la lampada si abbassa e sfarfalla sempre piu' in fretta
+  const timed = st === 'room' || (st === 'boss' && b && (b.phase === 'input' || b.phase === 'pick'));
+  const tf = timed ? timerFrac() : 1, ur = 1 - tf;
+  let lampK = 0.42 + 0.58 * tf;
+  if (ur > 0.35 && Math.sin(T * (14 + 50 * ur)) + Math.sin(T * (9 + 31 * ur) + 1.7) > 1.5 - ur * 1.5) lampK *= 0.3;
+  fx.vig = ur * ur;
+  const chase0 = S.caccia.left > 0 || !!(b && b.type === 'fuga' && st === 'boss');
+  const lc0 = seg.th.lamp, lc = chase0 ? [lc0[0] * 1.15, lc0[1] * 0.55, lc0[2] * 0.45] : lc0;
+  const li = 0.78 * LI * k * dim * (0.45 + 0.55 * light) * lampK;
   G.uLPos.value[1].set(0, HH - 0.25, -3.4).applyMatrix4(camera.matrixWorldInverse); G.uLCol.value[1].setRGB(lc[0] * li, lc[1] * li, lc[2] * li);
-  setEm(seg.lampMat, [0.9 * lc[0], 0.9 * lc[1], 0.9 * lc[2]], k);
+  setEm(seg.lampMat, [0.9 * lc[0], 0.9 * lc[1], 0.9 * lc[2]], k * lampK);
+  G.uDownVS.value.set(0, -1, 0).transformDirection(camera.matrixWorldInverse);
+  const nl = st === 'title' ? CONFIG.lives : S.lives;
+  seg.candles.forEach((c, n) => { c.visible = n < nl; c.scale.y = 0.85 + 0.2 * Math.sin(T * 9 + n * 2.1); });
+  seg.charms.forEach((c, n) => { c.visible = st !== 'title' && n < S.amulets; c.rotation.z = Math.sin(T * 1.3 + n) * 0.06; });
   setEm(seg.exitMat, [0.75, 0.95, 0.8], lit ? 1 : 0.5);
   seg.doors.forEach((d, i) => {
     const on = updateDoor(d, i, room, dt, lit, T) * k * dim;
@@ -333,7 +392,7 @@ function render() {
     G.uLCol.value[2 + i].setRGB(0.8 * on, 0.6 * on, 0.34 * on);
   });
   const amb = k * (0.45 + 0.55 * light) * dim;
-  G.uAmbient.value.setRGB(LOOK.amb[0] * amb, LOOK.amb[1] * amb, LOOK.amb[2] * amb);
+  G.uAmbient.value.setRGB(LOOK.amb[0] * amb * 0.6, LOOK.amb[1] * amb * 0.6, LOOK.amb[2] * amb * 0.6);
   const chase = S.caccia.left > 0 || (b && b.type === 'fuga' && st === 'boss');
   const fg = seg.th.fog;
   const fk = (lit ? 1 : 0.2) * (0.35 + 0.65 * light);
@@ -350,13 +409,13 @@ function render() {
   const showFig = (st === 'reveal' && behind) || st === 'scare';
   F.group.visible = showFig;
   if (showFig) {
-    const base = S.chosen >= 0 ? tmpV.set(DXm[S.chosen], 0, -L - 0.95) : tmpV.set(0, 0, camera.position.z - 3.4);
+    const base = S.chosen >= 0 ? tmpV.set(DXm[S.chosen], 0, -L - 1.5) : tmpV.set(0, 0, camera.position.z - 3.4);
     const kk = st === 'scare' ? smooth((S.t / DUR.scare - 0.16) / 0.26) : 0;
-    const tzc = camera.position.z - 0.9, tyc = camera.position.y - FIG_EYE;
+    const tzc = camera.position.z - 1.1, tyc = camera.position.y - FIG_EYE;
     F.group.position.set(base.x + (camera.position.x - base.x) * kk, tyc * kk, base.z + (tzc - base.z) * kk);
     F.group.rotation.y = Math.atan2(camera.position.x - F.group.position.x, camera.position.z - F.group.position.z);
     // da lontano sembra una persona; da vicino la testa si piega troppo
-    F.update({ breathe: Math.sin(T * 1.25), sway: Math.sin(T * 0.6), blink: (T % 4.3) > 4.17 ? 0.1 : 1, tilt: 0.05 + kk * 0.5 + Math.sin(T * 9) * 0.02 * kk });
+    F.update({ time: T, breathe: Math.sin(T * 1.25), sway: Math.sin(T * 0.6), blink: (T % 4.3) > 4.17 ? 0.1 : 1, tilt: 0.05 + kk * 0.5 + Math.sin(T * 9) * 0.02 * kk });
   }
 
   // ----- passate: scena 360x640 -> normali/profondita' (contorno solo sulla creatura, foschia) -> bloom -> post
@@ -377,8 +436,8 @@ function render() {
   renderer.setRenderTarget(null);
   renderer.render(post.scene, post.camera);
   fx.fade = clampf(fade, 0, 1);
-  fx.red = chase && st !== 'gameover' ? 0.3 + 0.16 * Math.sin(T * 8) : (st === 'scare' ? 0.22 : 0);
-  fx.flash = S.flash * 0.3 + S.amuletFx * 0.1;
+  fx.red = chase && st !== 'gameover' && st !== 'scare' ? 0.16 + 0.06 * Math.sin(T * 5) : 0;
+  fx.flash = S.flash * 0.2 + S.amuletFx * 0.12;
 }
 
-window.Scene3D = { render, fx, G, post, get fps() { return fps; }, renderer };
+window.Scene3D = { render, fx, G, post, get fps() { return fps; }, get res() { return IW + 'x' + IH; }, renderer };

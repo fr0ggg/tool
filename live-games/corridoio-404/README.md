@@ -1,6 +1,6 @@
 # Corridoio 404
 
-Mini-gioco horror per le LIVE di TikTok. Un corridoio in 3D (stile PS1/PS2 con texture in pixel art),
+Mini-gioco horror per le LIVE di TikTok. Un corridoio in 3D (stile PS2/PS1, quasi realistico, senza interfaccia),
 in fondo due porte: dietro una c'è qualcosa. Guarda gli indizi, scegli, vai avanti.
 Lo streamer gioca, la chat vota e i regali aiutano o sabotano.
 
@@ -18,29 +18,35 @@ Nessuna installazione, nessuna build, nessuna dipendenza da internet (three.js �
 
 ## Comandi
 
+Sullo schermo non ci sono bottoni: le porte sono i bottoni.
+
 | Azione | Tasti / tocco |
 |---|---|
-| Porta sinistra | `←` oppure `A`, o tocca la metà sinistra |
-| Porta destra | `→` oppure `D`, o tocca la metà destra |
+| Porta sinistra | tocca la porta (o la metà sinistra dello schermo), `←` oppure `A` |
+| Porta destra | tocca la porta (o la metà destra), `→` oppure `D` |
 | Inizia | tocco, `Invio` o `Spazio` |
 | Audio on/off | `M` |
 | Pannello di test | `` ` `` oppure `F2` |
 
-## Cosa fa la chat
+## Come si legge lo schermo (quasi niente interfaccia)
 
-- Commento `1` / `sinistra` / `sx` oppure `2` / `destra` / `dx`: voto (barra a due colori). È solo un consiglio;
-  se il tempo scade si apre la porta più votata.
-- Like: ricaricano la torcia (la scena si illumina davvero). Follow e condivisioni danno una ricarica più grande.
-- Regali (diamanti × quantità):
+- **Tempo**: la lampada del corridoio si abbassa e sfarfalla sempre più in fretta, il battito sale, i bordi si chiudono.
+- **Luce (like)**: è la luminosità vera della scena e della torcia. Follow e condivisioni ricaricano di più.
+- **Vite**: tre candele sulla mensola tra le due porte; si spengono.
+- **Voti della chat** (`1` / `sinistra` / `sx`, `2` / `destra` / `dx`): puntini fiochi sull'architrave di ogni porta.
+  È solo un consiglio; se il tempo scade si apre la porta più votata.
+- **Stanza**: numero piccolo in alto a sinistra e targhe sulle porte. Il record compare solo a fine partita.
+- **Amuleto**: un ciondolo appeso alla lampada; si spezza al posto tuo.
+- **Regali**: una riga piccola (avatar + nome) per 2 secondi in alto a destra; l'effetto si vede nel mondo.
 
-| Diamanti | Effetto |
+| Diamanti (× quantità) | Effetto |
 |---|---|
 | 1–9 | Ricarica la luce |
-| 10–49 | Aiuto: un amuleto (assorbe un incontro) oppure la porta sicura si illumina |
+| 10–49 | Aiuto: un amuleto, oppure una luce calda forte sotto la porta sicura |
 | 50–199 | Sabotaggio: buio, porte scambiate, tempo dimezzato o indizio falso |
-| 200+ | LA CACCIA: per 5 stanze il tempo è dimezzato e compare il nome di chi l'ha lanciata |
+| 200+ | LA CACCIA: per 5 stanze il tempo è dimezzato, la luce diventa rossa e un'ombra ti segue |
 
-Ogni 10 stanze c'è una prova (ripeti la sequenza di porte che lampeggiano, oppure scelte veloci in fuga)
+Ogni 10 stanze c'è una prova (le porte si illuminano in sequenza: ripetila; oppure scelte veloci in fuga)
 e cambia l'ambiente: hotel, ospedale, scuola, cantina, poi varianti.
 
 ## Parametri URL
@@ -52,6 +58,7 @@ e cambia l'ambiente: hotel, ospedale, scuola, cantina, poi varianti.
 | `autoplay=1` | Gioca da solo (`skill=0..1` quanto è bravo, default 0.8) |
 | `speed=N` | Velocità del tempo di gioco (per i test) |
 | `room=N` | Parte dalla stanza N |
+| `res=360` | Forza la risoluzione interna bassa (360x640). Di default è 480x854 e scende da sola se il PC è lento |
 
 ## Eventi in ingresso
 

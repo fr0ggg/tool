@@ -5,7 +5,7 @@
 import * as THREE from '../vendor/three.module.js';
 
 const LIGHT_GLSL = /* glsl */`
-uniform vec3 uLPos[4]; uniform vec3 uLCol[4]; uniform vec3 uAmbient;
+uniform vec3 uLPos[4]; uniform vec3 uLCol[4]; uniform vec3 uAmbient, uDownVS;
 vec3 lightAt(vec3 p, vec3 n){
   vec3 s = uAmbient;
   for (int i = 0; i < 4; i++) {
@@ -14,8 +14,9 @@ vec3 lightAt(vec3 p, vec3 n){
     float k = i == 0 ? 0.10 : (i == 1 ? 0.45 : 1.5);
     if (i == 0) {                                                       // torcia: cono in avanti, da vicino non brucia
       a *= smoothstep(0.72, 0.95, dot(-dn, vec3(0.0, 0.0, -1.0))) * 0.9 + 0.1;
-      a *= mix(0.3, 1.0, smoothstep(1.0, 4.5, r));
+      a *= mix(0.18, 1.0, smoothstep(1.0, 4.5, r));
     }
+    if (i == 1) a *= max(smoothstep(0.25, 0.85, dot(-dn, uDownVS)), 0.16);   // lampada: una pozza di luce sul pavimento
     s += uLCol[i] * a / (1.0 + k * r * r);
   }
   return s;
@@ -89,7 +90,7 @@ export function createMaterials(texOf) {
     uTone: { value: 0 }, uAO: { value: 0 }, uRoom: { value: new THREE.Vector3(1, 2.6, 6) },
     uLPos: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) },
     uLCol: { value: [0, 1, 2, 3].map(() => new THREE.Color().setRGB(0, 0, 0)) },
-    uAmbient: { value: new THREE.Color().setRGB(0, 0, 0) }
+    uAmbient: { value: new THREE.Color().setRGB(0, 0, 0) }, uDownVS: { value: new THREE.Vector3(0, -1, 0) }
   };
   const col = (c) => (c && c.isColor) ? c.clone() : Array.isArray(c) ? new THREE.Color().setRGB(c[0], c[1], c[2]) : new THREE.Color(c == null ? 0xffffff : c);
   // firma compatibile con world.M di style-lab: M(tex, colore, { emissive, opacity, transparent, fog, side, char, fig })

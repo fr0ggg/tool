@@ -119,15 +119,20 @@ const DRAW = {
     speck(c, r, 400, ['#2a2826', '#56544e'], 0.4);
   },
   // ---------- decal degli indizi (con alpha) ----------
-  scratch(c, r) {
+  scratch(c, r) {      // solchi scavati nel legno: fondo scuro, bordo di legno vivo, schegge
     for (let i = 0; i < 4; i++) {
-      let x = 10 + i * 11;
-      for (let y = 6 + (i % 2) * 3; y < 58 - (i % 2) * 4; y++) {
-        if (y % 5 === 0) x += 1;
-        P(c, '#0a0606', x - 1, y, 4, 1); P(c, '#f1e6d2', x, y, 2, 1);
-        if (r() > 0.8) P(c, '#f1e6d2', x + 2, y, 1, 1);
+      let x = 11 + i * 11 + (r() * 3 | 0);
+      const y0 = 5 + (r() * 8 | 0), y1 = 52 + (r() * 8 | 0);
+      for (let y = y0; y < y1; y++) {
+        if (r() > 0.7) x += r() > 0.35 ? 1 : -1;
+        const w = y < y0 + 5 || y > y1 - 7 ? 1 : 2 + (r() > 0.8 ? 1 : 0);
+        c.globalAlpha = 0.55; P(c, '#b08a58', x - 1, y, w + 2, 1);
+        c.globalAlpha = 0.95; P(c, '#120904', x, y, w, 1);
+        c.globalAlpha = 0.7; if (r() > 0.86) P(c, '#c9a674', x + w + 1, y, 1 + (r() * 2 | 0), 1);
       }
+      c.globalAlpha = 0.6; for (let q = 0; q < 6; q++) P(c, '#c9a674', x - 2 + (r() * 6 | 0), y1 + (r() * 4 | 0), 1, 1);
     }
+    c.globalAlpha = 1;
   },
   frost(c, r) {
     for (let i = 0; i < 700; i++) {
@@ -154,21 +159,12 @@ const DRAW = {
     [[14, 52, 4, 10], [30, 54, 5, 9], [46, 50, 4, 12]].forEach(t => { P(c, '#050308', t[0], t[1] - 6, t[2], t[3]); });
     P(c, '#8a78c8', 18, 14, 10, 1); P(c, '#8a78c8', 22, 16, 5, 1); P(c, '#6a5aa8', 40, 20, 6, 1);
   },
-  wave(c) {
-    c.strokeStyle = '#ffffff'; c.lineWidth = 2;
-    [8, 15, 22].forEach((rad, i) => { c.globalAlpha = 1 - i * 0.22; c.beginPath(); c.arc(2, 16, rad, -0.85, 0.85); c.stroke(); });
-    c.globalAlpha = 1;
-  },
   glow(c) {      // luce che esce da sotto la porta, sul pavimento (bianca: il colore lo da' il materiale)
     for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
       const w = 12 + y * 0.28, a = Math.max(0, 1 - y / 30) * (Math.abs(x - 16) < w ? 1 : 0);
       if (a > 0 && ((x + y) % 2 === 0 || a > 0.5)) { c.globalAlpha = Math.min(1, a * 1.1); P(c, '#ffffff', x, y, 1, 1); }
     }
     c.globalAlpha = 1;
-  },
-  eye(c) {
-    c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.beginPath(); c.moveTo(3, 16); c.quadraticCurveTo(16, 4, 29, 16); c.quadraticCurveTo(16, 28, 3, 16); c.stroke();
-    c.fillStyle = '#ffffff'; c.beginPath(); c.arc(16, 16, 4, 0, 7); c.fill();
   },
   fly(c) {
     P(c, '#e8e8e8', 0, 1, 3, 2); P(c, '#e8e8e8', 5, 1, 3, 2); P(c, '#000000', 2, 2, 4, 4); P(c, '#000000', 3, 6, 2, 1);
@@ -202,23 +198,35 @@ const DEFS = {
   doorHotel: [64, 53], doorHosp: [64, 54], doorSchool: [64, 55], doorCellar: [64, 56],
   wallHosp: [64, 12], wallSchool: [64, 13], wallCellar: [64, 14],
   floorHosp: [64, 24], floorSchool: [64, 25], floorCellar: [64, 26], ceilCellar: [64, 33],
-  scratch: [64, 3], frost: [64, 4], puddle: [64, 5], wave: [32, 1], glow: [32, 1], eye: [32, 1],
+  scratch: [64, 3], frost: [64, 4], puddle: [64, 5], glow: [32, 1],
   fly: [8, 1], human: [[32, 64], 1], painting: [32, 7], clock: [32, 1], locker: [[32, 64], 8]
 };
-function finish(cv) {
+function finish(cv, smooth) {
   const t = new THREE.CanvasTexture(cv);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
+  if (smooth) { t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; }
+  else { t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; }
   return t;
 }
+const SURF = { doorHotel: 1, doorHosp: 1, doorSchool: 1, doorCellar: 1, wallHosp: 1, wallSchool: 1, wallCellar: 1, floorHosp: 1, floorSchool: 1, floorCellar: 1, ceilCellar: 1, locker: 1, painting: 1 };
 export function makeGameTextures() {
-  const T = {};
+  const T = {}, K = 4;       // disegnate a 64 px logici, rasterizzate a 256 e poi sporcate a grana fine
   for (const k in DEFS) {
     const [size, seed] = DEFS[k], w = Array.isArray(size) ? size[0] : size, h = Array.isArray(size) ? size[1] : size;
-    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const cv = document.createElement('canvas'); cv.width = w * K; cv.height = h * K;
     const c = cv.getContext('2d'); c.imageSmoothingEnabled = false;
+    c.scale(K, K);
     DRAW[k](c, rng(seed));
-    T[k] = finish(cv);
+    if (SURF[k]) {           // usura credibile: grana, graffi fini, colature, battiscopa consumato
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      const r = rng(seed + 900), W2 = w * K, H2 = h * K;
+      for (let i = 0; i < W2 * H2 * 0.35; i++) { c.globalAlpha = 0.05 + r() * 0.07; c.fillStyle = r() > 0.5 ? '#000' : '#fff'; c.fillRect((r() * W2) | 0, (r() * H2) | 0, 1, 1); }
+      for (let i = 0; i < 26; i++) { c.globalAlpha = 0.06 + r() * 0.1; c.fillStyle = '#0a0806'; const x = (r() * W2) | 0, y = (r() * H2) | 0; c.fillRect(x, y, 1, 6 + (r() * 40 | 0)); }
+      for (let i = 0; i < 60; i++) { c.globalAlpha = 0.1 + r() * 0.14; c.fillStyle = r() > 0.6 ? '#d8d0bc' : '#0a0806'; c.fillRect((r() * W2) | 0, H2 - 1 - (r() * H2 * 0.12 | 0), 2 + (r() * 14 | 0), 1); }
+      const g = c.createLinearGradient(0, H2 * 0.8, 0, H2); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.22)');
+      c.globalAlpha = 1; c.fillStyle = g; c.fillRect(0, H2 * 0.8, W2, H2 * 0.2);
+    }
+    T[k] = finish(cv, true);
   }
   return T;
 }
