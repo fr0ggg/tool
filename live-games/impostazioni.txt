@@ -1,0 +1,5 @@
+# Il tuo nome utente TikTok (senza @). Lascia vuoto per la modalita' di prova con eventi finti.
+username=
+
+# Gioco da aprire subito: corridoio-404 oppure la-veglia. Lascia vuoto per il menu.
+gioco=

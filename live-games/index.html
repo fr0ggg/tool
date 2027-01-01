@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Giochi Live</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b0a09;color:#e9dcc0;font-family:system-ui,sans-serif}
+  main{height:100%;display:flex;flex-direction:column;gap:4vh;align-items:center;justify-content:center}
+  a{display:flex;align-items:center;justify-content:center;width:min(78vw,420px);height:28vh;border:3px solid #6b5a3a;
+    border-radius:14px;color:inherit;text-decoration:none;font-size:clamp(22px,5vw,34px);font-weight:800;letter-spacing:.04em;
+    background:radial-gradient(circle at 50% 120%,#3a2a12,#14110d 70%);transition:.15s}
+  a:hover,a:focus{border-color:#f2b84b;transform:scale(1.03);outline:none}
+</style></head>
+<body><main>
+  <a id="c" href="corridoio-404/">CORRIDOIO 404</a>
+  <a id="v" href="la-veglia/">LA VEGLIA</a>
+</main>
+<script>for (const a of document.querySelectorAll('a')) a.href += location.search;</script>
+</body></html>
