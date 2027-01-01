@@ -1,16 +1,13 @@
 // Adattatore per "la cosa dietro la porta sbagliata".
-// Il gioco parla solo con questa interfaccia; dietro puo' esserci:
-//   - un mostro di retro/monsters.js (buildMonster(id, kit, opts) -> { group, update, setState, dispose, height })
-//   - oppure, finche' monsters.js non c'e', una persona di retro/figure.js come segnaposto.
-// Per attivare i mostri: copiare style-lab/src/monsters.js in retro/ e mettere USE_MONSTERS = true qui sotto.
-import * as THREE from '../vendor/three.module.js';
+// Il gioco parla solo con questa interfaccia; dietro ci sono i mostri di retro/monsters.js
+// (buildMonster(id, kit, opts)) oppure, se il modulo manca o USE_MONSTERS e' false, una persona di retro/figure.js.
 import { buildFigure } from '../retro/figure.js';
 
-export const USE_MONSTERS = false;
+export const USE_MONSTERS = true;
 
-// Chi compare, e quando. I nomi sono gli id del roster di monsters.js; quelli che mancano vengono ignorati.
+// Chi compare, e quando. Gli id sono quelli del roster di monsters.js; quelli che mancano vengono ignorati.
 export const PLAN = {
-  tiers: [                      // dal piu' "leggero" al peggiore: piu' vai avanti, piu' se ne sbloccano
+  tiers: [                      // piu' vai avanti, piu' se ne sbloccano (e i peggiori escono piu' spesso)
     ['senzavolto', 'bocca'],            // stanze 1+
     ['piegato', 'tremito'],             // 6+
     ['stirato', 'lenzuolo'],            // 12+
@@ -19,7 +16,28 @@ export const PLAN = {
   ],
   tierFrom: [1, 6, 12, 20, 30],
   boss: ['mani', 'doppio', 'stirato'],  // fissi per le prove ogni 10 stanze (a rotazione)
-  chase: ['lungo', 'soffitto']          // quello che ti segue durante la caccia
+  chase: ['lungo', 'soffitto'],         // quelli che ti seguono nel corridoio (caccia e avvistamenti lontani)
+  dim: ['senzavolto', 'lenzuolo', 'tremito']   // sagoma debole: meglio nelle stanze buie o con la luce che salta
+};
+
+// Inquadratura dello scatto, mostro per mostro. Il mostro porta la testa (o le mani) a circa mezzo metro
+// dal "bersaglio" = gli occhi di chi guarda; qui si decide dove mettere quel bersaglio rispetto alla camera:
+//   back = metri PRIMA della camera (piu' grande = il mostro si ferma piu' lontano e si vede piu' corpo)
+//   up   = metri sopra/sotto l'altezza degli occhi,  side = metri di lato
+//   torch = quanto resta accesa la torcia durante lo scatto (da vicino brucia i toni chiari)
+export const FRAME = {
+  default:    { back: 0.45, up: 0, side: 0, torch: 0.6, peek: true },
+  senzavolto: { back: 0.5, up: -0.06 },                  // la testa liscia tra le mani che cercano
+  bocca:      { back: 0.7, up: 0.08 },                   // il nero della bocca, ma con la testa intorno
+  piegato:    { back: 0.5 },                             // la faccia rovesciata tra i palmi
+  tremito:    { back: 0.4, torch: 0.9 },                 // vestito scuro: serve piu' luce per vedere la testa che vibra
+  stirato:    { back: 0.55 },                            // la testa arriva prima del corpo
+  lenzuolo:   { back: 1.5, up: 0.1, peek: false },       // troppo largo per sbirciare: resta fermo sulla soglia
+  doppio:     { back: 0.75, up: 0.02 },                  // le due teste insieme
+  cucito:     { back: 0.45 },
+  mani:       { back: 0.95, up: 0.05 },                  // le braccia che si aprono intorno allo stipite
+  lungo:      { back: 0.55 },
+  soffitto:   { back: 0.5 }
 };
 
 function hash(n) { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
@@ -28,16 +46,19 @@ export async function createCreatures({ scene, kit, door, room }) {
   let mod = null;
   if (USE_MONSTERS) { try { mod = await import('../retro/monsters.js'); } catch (e) { console.warn('monsters.js non disponibile, uso il segnaposto'); } }
   const have = (id) => !!(mod && mod.MONSTERS[id]);
-  const cache = new Map();      // id -> creatura costruita (al massimo 3 in memoria)
+  const forced = new URLSearchParams(location.search).get('mon');      // solo per le prove: ?mon=<id>
+  const cache = new Map();      // chiave -> creatura costruita (al massimo 3 in memoria)
 
-  function wrapMonster(id) {
-    const m = mod.buildMonster(id, kit, { door: { hw: door.hw, h: door.h, z: 0.12 }, room: { hw: room.hw, h: room.h }, target: [0, 1.5, 1.95], shadow: false });     // la camera e' a 2.42 m dalla porta aperta: il mostro si ferma mezzo metro prima
+  function wrapMonster(id, side) {
+    const m = mod.buildMonster(id, kit, { door: { hw: door.hw, h: door.h, z: 0.12 }, room: { hw: room.hw, h: room.h }, side, shadow: false });
     const meta = mod.MONSTERS[id];
     return {
-      id, monster: true, group: m.group, height: m.height || meta.altezza || 1.8, eye: Math.min(1.6, (m.height || meta.altezza || 1.8) * 0.88),
-      states: meta.stati || mod.MONSTER_STATES, doorZ: -0.12,
-      setState(s, t) { if (this.states.includes(s)) m.setState(s, t); else m.setState('idle', t); },
+      id, monster: true, group: m.group, height: m.height, states: (FRAME[id] && FRAME[id].peek === false) ? m.states.filter(s => s !== 'peek') : m.states, place: meta.posto, doorZ: -0.2,
+      frame: { ...FRAME.default, ...(FRAME[id] || {}) },
+      setState(s, t) { return m.setState(s, t); },
+      aim(x, y, z) { m.setTarget(x, y, z); },
       update(T) { m.update({ time: T }); },
+      triangles() { return m.triangles(); },
       dispose() { m.dispose(); }
     };
   }
@@ -46,37 +67,46 @@ export async function createCreatures({ scene, kit, door, room }) {
       anomalies: { neckTilt: 0.52, armLength: 1.3, wideSmile: true } }, kit);
     let st = 'idle', t0 = 0;
     return {
-      id: 'segnaposto', monster: false, group: f.group, height: 1.72, eye: 1.6, states: ['idle', 'approach', 'reveal', 'lunge', 'peek'], doorZ: -1.5,
-      setState(s, t) { st = s; t0 = t; },
+      id: 'segnaposto', monster: false, group: f.group, height: 1.72, eye: 1.6, states: ['idle', 'approach', 'reveal', 'lunge', 'peek'], place: 'porta', doorZ: -1.5,
+      frame: { ...FRAME.default },
+      setState(s, t) { st = s; t0 = t; return true; },
+      aim() {},
       update(T) {
         const k = st === 'lunge' ? Math.min(1, (T - t0) / 0.5) : 0;
         f.update({ time: T, breathe: Math.sin(T * 1.25), sway: Math.sin(T * 0.6), blink: (T % 4.3) > 4.17 ? 0.1 : 1, tilt: 0.05 + k * 0.5 });
       },
+      triangles() { return f.triangles ? (typeof f.triangles === 'function' ? f.triangles() : f.triangles) : 0; },
       dispose() { f.dispose(); }
     };
   }
-  function get(id) {
-    if (cache.has(id)) { const c = cache.get(id); cache.delete(id); cache.set(id, c); return c; }
-    const c = id === 'segnaposto' ? wrapFigure() : wrapMonster(id);
-    c.group.visible = false; scene.add(c.group);
-    cache.set(id, c);
-    if (cache.size > 3) { const old = cache.keys().next().value; const o = cache.get(old); cache.delete(old); scene.remove(o.group); o.dispose(); }
+  function get(id, side = 1, keep = []) {
+    const key = id + (side < 0 ? '-' : '+');
+    if (cache.has(key)) { const c = cache.get(key); cache.delete(key); cache.set(key, c); return c; }
+    const c = id === 'segnaposto' ? wrapFigure() : wrapMonster(id, side);
+    c.key = key; c.group.visible = false; scene.add(c.group);
+    cache.set(key, c);
+    if (cache.size > 3) for (const [k, o] of cache) { if (o === c || keep.includes(o) || o.group.visible) continue; cache.delete(k); scene.remove(o.group); o.dispose(); break; }
     return c;
   }
-  // quale creatura per questa stanza
-  function pickId(roomN, ctx) {
+  // quale creatura dietro la porta di questa stanza. ctx: { boss, dim }
+  function pickId(roomN, ctx = {}) {
     if (!mod) return 'segnaposto';
+    if (forced && have(forced)) return forced;
     const ok = (list) => list.filter(have);
-    if (ctx.chase) { const l = ok(PLAN.chase); if (l.length) return l[0]; }
     if (ctx.boss) { const l = ok(PLAN.boss); if (l.length) return l[Math.floor(roomN / 10) % l.length]; }
     let pool = [], last = [];
-    PLAN.tiers.forEach((t, i) => { if (roomN >= PLAN.tierFrom[i]) { const l = ok(t).filter(id => mod.MONSTERS[id].stati.includes('peek')); if (l.length) { last = l; pool = pool.concat(l); } } });
+    PLAN.tiers.forEach((t, i) => { if (roomN >= PLAN.tierFrom[i]) { const l = ok(t); if (l.length) { last = l; pool = pool.concat(l); } } });
     if (!pool.length) pool = Object.keys(mod.MONSTERS);
-    // i piu' recenti (i peggiori sbloccati) escono piu' spesso
-    const r = hash(roomN);
-    return r < 0.5 && last.length ? last[Math.floor(hash(roomN + 7) * last.length)] : pool[Math.floor(hash(roomN + 13) * pool.length)];
+    // stanza buia o luce che salta: tocca a quelli che da lontano sembrano quasi una persona
+    if (ctx.dim) { const l = pool.filter(id => PLAN.dim.includes(id)); if (l.length) return l[Math.floor(hash(roomN + 3) * l.length)]; }
+    // meta' delle volte esce uno degli ultimi sbloccati (i peggiori)
+    return hash(roomN) < 0.5 && last.length ? last[Math.floor(hash(roomN + 7) * last.length)] : pool[Math.floor(hash(roomN + 13) * pool.length)];
   }
-  function chaseId() { if (!mod) return 'segnaposto'; const l = PLAN.chase.filter(have); return l.length ? l[0] : pickId(1, {}); }
-
-  return { get, pickId, chaseId, hasMonsters: !!mod, roster: mod ? Object.keys(mod.MONSTERS) : [] };
+  // chi ti segue: di solito Il Lungo; nelle stanze dispari quello che cammina sul soffitto
+  function chaseId(roomN = 0) {
+    if (!mod) return 'segnaposto';
+    const l = PLAN.chase.filter(have); if (!l.length) return pickId(1);
+    return l[roomN % 2 ? Math.min(1, l.length - 1) : 0];
+  }
+  return { get, pickId, chaseId, hasMonsters: !!mod, roster: mod ? Object.keys(mod.MONSTERS) : [], meta: mod ? mod.MONSTERS : {} };
 }

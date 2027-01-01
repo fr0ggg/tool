@@ -49,6 +49,16 @@ Sullo schermo non ci sono bottoni: le porte sono i bottoni.
 Ogni 10 stanze c'è una prova (le porte si illuminano in sequenza: ripetila; oppure scelte veloci in fuga)
 e cambia l'ambiente: hotel, ospedale, scuola, cantina, poi varianti.
 
+## Chi c'è dietro la porta sbagliata
+
+Non una persona: una delle aberrazioni di `retro/monsters.js`. Prima sbircia dallo stipite, poi si mostra sulla soglia, poi ti viene addosso. Niente sangue: fanno paura la forma e il movimento a scatti.
+
+- Più vai avanti, peggiori sono: dalla stanza 1 Senza Volto e La Bocca; dalla 6 Il Piegato e Il Tremito; dalla 12 Lo Stirato e Sotto il Lenzuolo; dalla 20 Il Doppio e Il Cucito; dalla 30 Le Mani.
+- Nelle stanze buie o con la luce che salta escono quelli dalla sagoma quasi normale (Senza Volto, Sotto il Lenzuolo, Il Tremito).
+- Prove ogni 10 stanze: mostro fisso, a rotazione Il Doppio, Lo Stirato, Le Mani.
+- La Caccia: entrando in ogni stanza ti volti e vedi chi ti segue in fondo al corridoio, Il Lungo oppure Quello sul Soffitto. Ogni tanto uno dei due si vede anche fermo nel buio oltre la porta giusta.
+- Chi esce, quando, e l'inquadratura dello scatto di ogni mostro si cambiano in cima a `js3d/creature.js` (`PLAN` e `FRAME`).
+
 ## Parametri URL
 
 | Parametro | Significato |
@@ -59,6 +69,9 @@ e cambia l'ambiente: hotel, ospedale, scuola, cantina, poi varianti.
 | `speed=N` | Velocità del tempo di gioco (per i test) |
 | `room=N` | Parte dalla stanza N |
 | `res=360` | Forza la risoluzione interna bassa (360x640). Di default è 480x854 e scende da sola se il PC è lento |
+| `res=480` | Blocca la risoluzione a 480x854 (niente discesa automatica) |
+| `mon=<id>` | Solo per le prove: dietro la porta sbagliata c'è sempre quel mostro (`senzavolto`, `bocca`, `piegato`, `tremito`, `stirato`, `lenzuolo`, `doppio`, `cucito`, `mani`, `lungo`, `soffitto`) |
+| `sight=1` | Solo per le prove: l'avvistamento lontano oltre la porta giusta a ogni stanza |
 
 ## Eventi in ingresso
 
@@ -75,6 +88,11 @@ Messaggi JSON sul WebSocket, gestiti da `handleLiveEvent(evt)` in `js/game.js`:
 ## File
 
 - `js/` logica, audio, HUD 2D, collegamento live (script classici)
-- `js3d/` scena three.js: `world.js` (corridoio, porte, indizi, creatura, camera), `material.js`, `tex.js`
-- `retro/` copie non modificate dei moduli di `style-lab` (stile 8 "PSX ibrido": `post.js`, `textures.js`, `figure.js`, `icons.js`, `pipeline.js`...): per aggiornare il look basta ricopiarli
+- `js3d/` scena three.js: `world.js` (corridoio, porte, indizi, camera, messa in scena dei mostri), `creature.js` (quale mostro, quando, inquadratura), `material.js`, `tex.js`
+- `retro/` copie non modificate dei moduli di `style-lab` (stile 8 "PSX ibrido": `post.js`, `textures.js`, `figure.js`, `human-base.js`, `monsters.js`, `icons.js`, `pipeline.js`...): per aggiornare il look basta ricopiarli
 - `vendor/` three.js
+
+## Crediti
+
+- Corpo umano di base (`retro/human-base.js`): derivato dalla base mesh, dallo scheletro e dai pesi di MakeHuman (https://github.com/makehumancommunity/makehuman), Copyright (c) 2020-2021 Data Collection AB, Joel Palmius, Jonas Hauquier, licenza CC0 1.0 Universal. Dettagli e testi della licenza in `retro/assets/CREDITS.md` e `retro/assets/makehuman/`.
+- three.js (`vendor/`): licenza MIT.

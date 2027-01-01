@@ -27,7 +27,7 @@ const W = 1080, H = 1920;
 const DOOR_X = [270, 810], DW = 300, DH = 700, DT = 520, DB = DT + DH;
 const SCENE_Y = 300, SCENE_H = 1100;
 const BTN = [{ x: 48, y: 1470, w: 452, h: 210 }, { x: 580, y: 1470, w: 452, h: 210 }];
-const DUR = { walk: 1.4, reveal: 0.8, safe: 1.0, scare: 1.8, bossend: 1.6, bossIntro: 2.0 };
+const DUR = { walk: 1.4, reveal: 0.8, revealBad: 1.5, safe: 1.0, scare: 2.1, bossend: 1.6, bossIntro: 2.0 };
 
 // ---------- indizi ----------
 // Tutti indicano la porta della creatura, tranne 'calda' (luce calda sotto la porta = porta sicura).
@@ -228,6 +228,11 @@ function choose(pos) {
   creditVotes();
   AudioSys.creak();
   setState('reveal');
+}
+// se dietro la porta scelta c'e' qualcosa, la porta resta aperta un po' di piu': il tempo di vederlo sbirciare
+function revealDur() {
+  const d = S.room && S.chosen >= 0 ? S.room.doors[S.chosen] : null;
+  return d && d.creature ? DUR.revealBad : DUR.reveal;
 }
 function startScare() {
   const saved = S.amulets > 0;
@@ -505,7 +510,7 @@ function update(dt) {
       break;
     case 'reveal':
       room.t += dt;
-      if (S.t >= DUR.reveal) {
+      if (S.t >= revealDur()) {
         const d = room.doors[S.chosen];
         if (d.creature) startScare();
         else {

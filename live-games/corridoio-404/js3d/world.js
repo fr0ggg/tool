@@ -225,15 +225,14 @@ function buildSegment(ti) {
 }
 
 // ---------- la creatura: una persona qualunque con qualcosa di sbagliato (retro/figure.js) ----------
+const figND = [];                    // pezzi delle creature da nascondere nella passata normali (non si svuota col cambio di tema)
 const figMul = { value: 0.5 };       // la creatura resta piu' scura dell'ambiente, in parte in ombra
-const figKit = { M: (tex, color, o) => { const m = M(tex, color, o); if (o && o.fig) m.uniforms.uMul = figMul; return m; }, T: T0, noND };
+const figKit = { M: (tex, color, o) => { const m = M(tex, color, o); if (o && o.fig) m.uniforms.uMul = figMul; return m; }, T: T0, noND: figND };
 // tutte le creature passano dall'adattatore js3d/creature.js (mostri di monsters.js oppure segnaposto)
 const creatures = await createCreatures({ scene, kit: figKit, door: { hw: E, h: DHm }, room: { hw: HW, h: HH } });
-let cur = null, curState = '', chaser = null, chaserState = '';
-function setCreatureState(c, name, T, which) {
-  if (which === 'cur') { if (curState !== name) { curState = name; c.setState(name, T); } }
-  else if (chaserState !== name) { chaserState = name; c.setState(name, T); }
-}
+let torchK = 1;
+let cur = null, curState = '', chaser = null, chaserState = '', wasShow = false, far = null, farRoom = -1;
+const SIGHT = new URLSearchParams(location.search).get('sight') === '1';      // solo per le prove: avvistamento a ogni stanza
 
 // ---------- post-processing (retro/post.js, stile 8) ----------
 const rtColor = new THREE.WebGLRenderTarget(IW, IH, { depthBuffer: true, generateMipmaps: false, magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter });
@@ -349,7 +348,7 @@ function render() {
     const p = clampf(S.t / DUR.walk, 0, 1), e = 1 - (1 - p) * (1 - p);
     tz = 1.0 + (CAM_Z - 1.0) * e; bob = Math.sin(p * Math.PI * 5) * 0.04 * (1 - p * 0.6); fade = clampf(1 - p * 2.6, 0, 1); snapCam = true;
   } else if (st === 'reveal') {
-    const p = smooth(S.t / DUR.reveal); tx = dx * 0.8 * p; tz = CAM_Z + (-3.7 - CAM_Z) * p; bob = Math.sin(p * Math.PI * 3) * 0.025; snapCam = true;
+    const p = smooth(S.t / revealDur()); tx = dx * 0.8 * p; tz = CAM_Z + (-3.7 - CAM_Z) * p; bob = Math.sin(p * Math.PI * 3) * 0.025; snapCam = true;
   } else if (st === 'safe') {
     const p = clampf(S.t / DUR.safe, 0, 1);
     if (S.chosen >= 0) { tx = dx * (0.8 + 0.2 * p); tz = -3.7 + (-L - 1.7 + 3.7) * p; snapCam = true; } else tz = CAM_Z - 2 * p;
@@ -375,7 +374,8 @@ function render() {
   const light = st === 'title' ? 0.8 : S.light;
   const fl = 0.93 + 0.05 * Math.sin(T * 11.3) + 0.035 * Math.sin(T * 23.7 + 1.3) - (light < 0.25 && Math.sin(T * 13) > 0.6 ? 0.25 : 0);
   const LI = LOOK.light, ti = (0.16 + 1.7 * light) * fl * (lit ? 1 : 0.3) * LI;
-  G.uLPos.value[0].set(0.16, -0.28, 0.05); G.uLCol.value[0].setRGB(1.5 * ti, 1.08 * ti, 0.66 * ti);       // torcia = like
+  const tq = ti * torchK;
+  G.uLPos.value[0].set(0.16, -0.28, 0.05); G.uLCol.value[0].setRGB(1.5 * tq, 1.08 * tq, 0.66 * tq);       // torcia = like
   // il tempo che finisce: la lampada si abbassa e sfarfalla sempre piu' in fretta
   const timed = st === 'room' || (st === 'boss' && b && (b.phase === 'input' || b.phase === 'pick'));
   const tf = timed ? timerFrac() : 1, ur = 1 - tf;
@@ -413,46 +413,79 @@ function render() {
   const ci = room.doors[0].creature ? 0 : room.doors[1].creature ? 1 : -1;
   const behind = S.chosen >= 0 && S.chosen === ci;
   const showFig = (st === 'reveal' && behind) || st === 'scare';
-  // scelta per stanza: piu' vai avanti, peggiori sono; fisse per prove e caccia
-  const wantId = creatures.pickId(Math.max(1, S.roomN), { boss: !!b, chase: S.caccia.left > 0 });
-  if (!cur || (cur.id !== wantId && !showFig)) { if (cur) cur.group.visible = false; cur = creatures.get(wantId); curState = ''; }
-  cur.group.visible = showFig;
+  // chi c'e': deciso nel momento in cui compare, poi resta quello
+  //  - prova (ogni 10 stanze): mostro fisso;  - preso durante la caccia senza scegliere: quello che ti seguiva
+  //  - stanze buie o con la luce che salta: quelli dalla sagoma debole;  - altrimenti per profondita'
+  if (showFig && !wasShow) {
+    const n = Math.max(1, S.roomN), atDoor0 = S.chosen >= 0;
+    const id = !atDoor0 && S.caccia.left > 0 ? creatures.chaseId(n)
+      : creatures.pickId(n, { boss: !!b, dim: room.mode === 'weak' || room.mode === 'flicker' || room.blackout || room.dark > 0.2 });
+    if (cur) cur.group.visible = false;
+    cur = creatures.get(id, S.chosen === 1 ? -1 : 1, [chaser, far]); curState = '';
+  }
+  wasShow = showFig;
+  if (cur) cur.group.visible = showFig;
+  let torchT = 1;
   if (showFig) {
-    const atDoor = S.chosen >= 0;
-    const base = atDoor ? tmpV.set(DXm[S.chosen], 0, -L + cur.doorZ) : tmpV.set(0, 0, camera.position.z - (cur.monster ? 2.42 : 3.4));
-    const sp = st === 'scare' ? S.t / DUR.scare : 0;
-    // nella porta: prima sbircia, poi si mostra, poi ti viene addosso
-    const stName = st === 'reveal' ? (cur.states.includes('peek') ? 'peek' : 'idle') : sp < 0.2 ? (atDoor ? 'reveal' : 'approach') : 'lunge';
-    setCreatureState(cur, stName, T, 'cur');
-    // i mostri si lanciano da soli verso la camera (bersaglio dato alla costruzione): il gioco non li sposta
-    const kk = st === 'scare' && !cur.monster ? smooth((sp - 0.2) / 0.26) : 0;
-    const dist = 1.1;
-    const tzc = camera.position.z - dist, tyc = cur.monster ? 0 : camera.position.y - cur.eye;
-    cur.group.position.set(base.x + (camera.position.x - base.x) * kk, tyc * kk, base.z + (tzc - base.z) * kk);
-    cur.group.rotation.y = Math.atan2(camera.position.x - cur.group.position.x, camera.position.z - cur.group.position.z) * (cur.monster && kk < 0.05 ? 0 : 1);
+    const atDoor = S.chosen >= 0, mon = cur.monster;
+    const sp = st === 'scare' ? S.t / DUR.scare : 0, LUNGE_AT = mon ? 0.22 : 0.2;
+    // nella porta: prima sbircia dallo stipite, poi si mostra, poi ti viene addosso
+    const canPeek = cur.states.includes('peek');
+    const stName = st === 'reveal' ? (canPeek ? 'peek' : 'idle') : sp < LUNGE_AT ? (atDoor ? 'reveal' : 'approach') : 'lunge';
+    // lo sbirciare parte gia' avviato (la porta e' aperta da un attimo)
+    if (curState !== stName) { curState = stName; cur.setState(stName, stName === 'peek' ? T - 0.35 : T); }
+    if (mon) {
+      // i mostri si lanciano da soli verso il "bersaglio" (gli occhi di chi guarda): il gioco li mette sulla soglia
+      // oppure, se non hai scelto nessuna porta, li fa arrivare dal fondo del corridoio
+      const ap = clampf(sp / LUNGE_AT, 0, 1);
+      if (atDoor) cur.group.position.set(DXm[S.chosen], 0, -L + cur.doorZ);
+      else cur.group.position.set(camera.position.x * 0.5, 0, camera.position.z - 4.2 + 1.9 * smooth(ap));
+      cur.group.rotation.y = 0;
+      const f = cur.frame;
+      cur.aim(camera.position.x - cur.group.position.x + (f.side || 0), camera.position.y + f.up, camera.position.z - cur.group.position.z - f.back);
+      if (stName === 'lunge') torchT = f.torch;
+    } else {
+      const base = atDoor ? tmpV.set(DXm[S.chosen], 0, -L + cur.doorZ) : tmpV.set(0, 0, camera.position.z - 3.4);
+      const kk = st === 'scare' ? smooth((sp - 0.2) / 0.26) : 0;
+      const tzc = camera.position.z - 1.1, tyc = camera.position.y - cur.eye;
+      cur.group.position.set(base.x + (camera.position.x - base.x) * kk, tyc * kk, base.z + (tzc - base.z) * kk);
+      cur.group.rotation.y = Math.atan2(camera.position.x - cur.group.position.x, camera.position.z - cur.group.position.z);
+    }
     cur.update(T);
   }
-  // durante la caccia quello che ti segue si vede davvero, lontano alle tue spalle, quando ti volti entrando
+  torchK += (torchT - torchK) * (1 - Math.exp(-dt * 9));
+  // durante la caccia quello che ti segue si vede davvero, lontano alle tue spalle, quando ti volti entrando:
+  // Il Lungo piegato sotto il soffitto, oppure (stanze dispari) quello che cammina sul soffitto
   const showChaser = S.caccia.left > 0 && st === 'walk';
   if (showChaser) {
-    const cid = creatures.chaseId();
-    if (!chaser || chaser.id !== cid) { chaser = creatures.get(cid); chaserState = ''; }
-    setCreatureState(chaser, 'approach', T, 'chaser');
+    const cid = creatures.chaseId(Math.max(1, S.roomN));
+    if (!chaser || chaser.id !== cid) { if (chaser && chaser !== cur) chaser.group.visible = false; chaser = creatures.get(cid, 1, [cur, far]); chaserState = ''; }
+    if (chaserState !== 'approach') { chaserState = 'approach'; chaser.setState('approach', T); }
     const p = clampf(S.t / DUR.walk, 0, 1);
-    chaser.group.position.set(Math.sin(T * 0.7) * 0.1, 0, cam.z + 5.2 - p * 0.9);
+    chaser.group.position.set(Math.sin(T * 0.7) * 0.1, 0, cam.z + 5.4 - p * 1.1);
     chaser.group.rotation.y = Math.PI;
     chaser.update(T);
   }
-  if (chaser && chaser !== cur) chaser.group.visible = showChaser; else if (chaser && chaser === cur && showChaser) chaser.group.visible = true;
+  if (chaser && !(chaser === cur && showFig)) chaser.group.visible = showChaser;
+  // avvistamento lontano: ogni tanto, oltre la porta giusta, in fondo al corridoio buio c'e' qualcuno fermo
+  const sightRoom = creatures.hasMonsters && st === 'safe' && S.chosen >= 0 && S.caccia.left <= 0 && !b
+    && (SIGHT || (S.roomN >= 4 && ((S.roomN * 7919) % 9) === 0));
+  if (sightRoom) {
+    if (farRoom !== S.roomN) { farRoom = S.roomN; far = creatures.get(creatures.chaseId(S.roomN >> 1), 1, [cur, chaser]); far.setState('idle', T); }
+    far.group.position.set(DXm[S.chosen], 0, -L - DEEP + 0.7); far.group.rotation.y = 0;
+    far.update(T);
+  }
+  if (far && !(far === cur && showFig) && !(far === chaser && showChaser)) far.group.visible = !!sightRoom;
 
   // ----- passate: scena 360x640 -> normali/profondita' (contorno solo sulla creatura, foschia) -> bloom -> post
   G.uPass.value = 0;
   renderer.setRenderTarget(rtColor); renderer.setClearColor(0x000000, 1);
   renderer.render(scene, camera);
   // senza la creatura in scena la passata serve solo alla foschia: basta aggiornarla un frame si' e uno no
-  if ((cur && cur.group.visible) || (chaser && chaser.group.visible) || (frames & 1) === 0) {
+  if ((cur && cur.group.visible) || (chaser && chaser.group.visible) || (far && far.group.visible) || (frames & 1) === 0) {
     const hidden = [];
     noND.forEach(m => { if (m.visible) { m.visible = false; hidden.push(m); } });
+    figND.forEach(m => { if (m.visible) { m.visible = false; hidden.push(m); } });
     G.uPass.value = 1;
     renderer.setRenderTarget(rtND); renderer.setClearColor(ndClear, 0);
     renderer.render(scene, camera);
@@ -467,4 +500,4 @@ function render() {
   fx.flash = S.flash * 0.2 + S.amuletFx * 0.12;
 }
 
-window.Scene3D = { render, fx, G, post, get fps() { return fps; }, get res() { return IW + 'x' + IH; }, renderer };
+window.Scene3D = { render, fx, G, post, creatures, get creature() { return cur; }, get fps() { return fps; }, get res() { return IW + 'x' + IH; }, renderer };
