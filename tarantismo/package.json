@@ -1,6 +1,6 @@
 {
   "name": "tarantismo",
   "private": true,
-  "description": "60s illustrated 2.5D history short, drawn entirely in code",
+  "description": "60s stylised 3D history short, sculpted and animated entirely in code",
   "dependencies": { "three": "*", "@fontsource/cinzel": "*", "playwright": "*" }
 }

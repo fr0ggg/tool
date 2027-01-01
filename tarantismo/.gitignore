@@ -1,3 +1,6 @@
 node_modules/
 *.wav
 *.mp4
+tex/
+models/
+__pycache__/

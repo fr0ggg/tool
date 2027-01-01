@@ -1,0 +1,10 @@
+// node render.js stills <dir> <module|-> t...   |   node render.js out.mp4 fps f0 f1
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),{spawn}=require('child_process');
+const D=path.join(__dirname,'..'),N=process.env.NM||path.join(D,'node_modules'),a=process.argv.slice(2),st=a[0]=='stills',mod=st&&a[2]!='-'?'?m=./'+a[2]:'?s='+(process.env.RS||1);
+const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0],f=u.startsWith('/three/')?N+u:u.startsWith('/fonts/')?N+'/@fontsource/cinzel/files/'+u.slice(7):D+u;fs.readFile(f,(e,b)=>{r.writeHead(e?404:200,{'content-type':{'.js':'text/javascript','.html':'text/html','.jpg':'image/jpeg'}[path.extname(f)]||'application/octet-stream'});r.end(b)})}).listen(0,async()=>{
+ const b=await chromium.launch({args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:1080,height:1920}});p.setDefaultTimeout(0);p.on('pageerror',e=>{console.log('ERR',e.message,(e.stack||'').slice(0,600));process.exit(1)});p.on('console',m=>/error|warn|log/i.test(m.type())&&!/GPU stall|GL Driver/.test(m.text())&&console.log(m.text().slice(0,1200)));
+ await p.goto(`http://localhost:${srv.address().port}/v2/render.html${mod}`);await p.waitForFunction(()=>document.title=='ok',null,{timeout:150000});
+ if(st){for(const t of a.slice(3)){const s=Date.now();const d=await p.evaluate(t=>grab(t),+t);fs.writeFileSync(`${a[1]}/${(+t).toFixed(2).padStart(5,'0')}.jpg`,Buffer.from(d.split(',')[1],'base64'));console.log(t,Date.now()-s,'ms')}}
+ else{const[o,fps,f0,f1]=[a[0],+a[1],+a[2],+a[3]];const ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-c:v','mjpeg','-r',fps,'-i','-','-c:v','libx264','-preset','veryfast','-crf','14','-pix_fmt','yuv420p','-threads','1',o],{stdio:['pipe','inherit','inherit']});
+  for(let f=f0;f<f1;f++){const d=await p.evaluate(t=>grab(t),f/fps);if(!ff.stdin.write(Buffer.from(d.split(',')[1],'base64')))await new Promise(r=>ff.stdin.once('drain',r));if(f%30==0)console.log(f)}ff.stdin.end();await new Promise(r=>ff.on('close',r))}
+ await b.close();srv.close()});
