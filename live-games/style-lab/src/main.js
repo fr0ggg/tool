@@ -26,8 +26,13 @@ pipe.gb = q.get('gb') === 'freddo' ? 'freddo' : 'verde';
 const demo = {};
 if (q.get('cam') === 'close') { demo.camZ = -(L + 0.16) + 1.28; demo.camDY = -0.02; }
 if (q.get('cam') === 'mid') { demo.camZ = -1.1; }
+if (q.get('cam') === 'porta') { demo.camZ = -(L + 0.16) + 2.7; }
+if (q.get('cam') === 'ombra') { demo.camZ = -(L + 0.16) + 2.3; demo.camDY = 0.55; demo.camPitch = -0.5; }
+if (q.get('cam') === 'viso') { demo.camZ = -(L + 0.16) + 0.62; demo.camDY = 0.12; }
 if (FIGURE_PRESETS[q.get('fig')]) pipe.world.setFigure(FIGURE_PRESETS[q.get('fig')]);
 if (q.get('door') === 'open') pipe.world.setDoorOpen(true);
+if (q.get('pose') && pipe.world.getFigure()) pipe.world.getFigure().setPose(q.get('pose'), true);
+window.__world = pipe.world;
 if (q.get('hud') === '1') for (const name of ['porta', 'lanterna']) hud.appendChild(drawIcon(name, 4));
 
 let style = 0;
