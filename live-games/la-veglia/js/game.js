@@ -139,6 +139,7 @@
     }
     const v = { user, mimic, boss: !!spec.boss, extra: !!spec.boss || !!spec.double || !!spec.forcedMimic, double: !!spec.double, tell: null,
       look: Art.randomLook(), t: 0, cardName: user.name, seq: S.seq, zones: null, hits: 0, slipAt: 1.3, slipDur: 0, knockAnim: 1 };
+    if (S.forceMon) v.look.monster = S.forceMon;
     if (v.boss) { v.tell = 'boss'; v.look.hat = 1; v.look.coat = '#2a2026'; v.look.bw = 235; v.look.headR = 128; v.look.h = 20; v.look.scarf = '#7a1e1e'; }
     else if (mimic) {
       let pool = tellPool(curHour(), S.night);
@@ -223,7 +224,9 @@
       } else {
         r = { type: 'breach', who: 'mask', good: false, timeout: kind === 'timeout' };
         S.lives--; S.roster.push(member(v));
-        Au.scare(); S.shake = 1.2; S.result = r; v.outcome = r.type; setPhase('scare', window.VScene && window.VScene.monsters ? 2.1 : 0.95); return;
+        const mon = !!(window.VScene && window.VScene.monsters); S.lunged = !mon;
+        if (mon) { Au.sting(); S.shake = 0.35; } else { Au.scare(); S.shake = 1.2; }
+        S.result = r; v.outcome = r.type; setPhase('scare', mon ? 2.2 : 0.95); return;
       }
     } else {
       if (kind === 'apri') {
@@ -400,7 +403,9 @@
         if (S.phase === 'decide' && S.timer <= 0) resolve('timeout');
         break;
       }
-      case 'scare': if (S.pt >= S.pdur) setPhase('result', 2.6); break;
+      case 'scare':
+        if (!S.lunged && S.pt >= window.VScene.monsterReveal) { S.lunged = true; Au.scare(); S.shake = 1.2; }      // lo scatto
+        if (S.pt >= S.pdur) setPhase('result', 2.6); break;
       case 'result': if (S.pt >= S.pdur) endRound(); break;
       case 'lineup': {
         S.timer -= dt; const Lp = S.lineup;
@@ -479,7 +484,7 @@
       doorOpen: !!v && ((S.phase === 'result' && ((v.outcome === 'saved' && S.pt < 1.35) || (v.outcome === 'breach' && S.pt < 0.5))) || S.phase === 'scare'),
       planks: S.planks, scare: S.phase === 'scare' ? clamp(S.pt / 0.28, 0.01, 1) : 0, scareT: S.pt,
       lives: S.lives, coats: S.roster.filter(m => !m.mimic).map(m => (m.look && m.look.coat) || '#55565c'), clock: mins,
-      dawn: S.phase === 'dawn' ? ease(S.pt / 3) : 0
+      dawn: S.phase === 'dawn' ? ease(S.pt / 3) : 0, title: S.phase === 'title', bossCalm: S.phase !== 'decide'
     });
     const r3 = (z) => z && [z[0] * K, z[1] * K, z[2] * K];
     if (v && A.zones) v.zones = { head: r3(A.zones.head), hand: r3(A.zones.hand), mouth: r3(A.zones.mouth), shadow: r3(A.zones.shadow) };
@@ -649,7 +654,7 @@
     peek() {
       const v = S.visitor, Lp = S.lineup;
       return {
-        phase: S.phase, night: S.night, clock: clockStr(), lives: S.lives, souls: souls(), roster: S.roster.length,
+        phase: S.phase, pt: S.pt, night: S.night, clock: clockStr(), lives: S.lives, souls: souls(), roster: S.roster.length,
         hiddenMimics: S.roster.filter(m => m.mimic).length, lantern: Math.round(S.lantern), queue: S.queue.length, special: S.special.length,
         timer: +S.timer.toFixed(2), runs: S.runs, record: store.record.souls, flash: S.flashT > 0, halveNext: S.halveNext,
         votes: { a: S.votes.a, c: S.votes.c }, banners: S.banners.concat(S.bannerQueue).map(b => b.user.name + ':' + b.icons.join('+')).reverse(),
@@ -661,6 +666,7 @@
     },
     debug: {
       force(kind) { S.force = kind; },
+      forceMonster(id) { S.forceMon = id || null; },
       forceTell(tell) { S.special.push({ tell, forcedMimic: true }); },
       sabotage(kind) { S.forceSabotage = kind; },
       setLantern(n) { S.lantern = clamp(n, 0, 100); },

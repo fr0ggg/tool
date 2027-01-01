@@ -10,7 +10,11 @@ import { idle } from '../lab/src/layout.js';
 import { canvasTexture } from '../lab/src/textures.js';
 import { HUMAN_BASE } from '../lab/src/human-base.js';
 
-const LOW = new URLSearchParams(location.search).get('low') === '1';      // ?low=1: 360x640 per computer lenti
+// ?low=1: 360x640 per computer lenti; ?low=0: sempre 480x854. Senza parametro decide il gioco: se sulla schermata
+// iniziale gli fps restano sotto 24 lo ricorda (localStorage) e riparte a 360x640.
+const QSP = new URLSearchParams(location.search), LOWQ = QSP.get('low'), LOWKEY = 'laVeglia.low';
+let lowStored = null; try { lowStored = localStorage.getItem(LOWKEY); } catch (e) { /* ignora */ }
+const LOW = LOWQ === '1' || (LOWQ !== '0' && lowStored === '1');
 const RW = LOW ? 360 : 480, RH = LOW ? 640 : 854;          // lato PS2 dell'ibrido: più risoluzione, grana più fine
 const canvas = document.getElementById('gl');
 let pipe = null;
@@ -282,15 +286,24 @@ if (pipe) {
   // Alla porta il mimic resta una persona con un solo dettaglio sbagliato; la vera forma si vede quando entra
   // (reveal -> lunge), quando viene buttato fuori dal controllo, e sempre per il boss. Se la libreria manca o
   // è spenta (MON.on = false) resta lo spavento di prima. Per accenderla di default basta cambiare MON.on.
-  const MON = { on: new URLSearchParams(location.search).get('monsters') === '1', lib: null, REVEAL: 0.95 };
+  const MON = { on: QSP.get('monsters') !== '0', lib: null, REVEAL: 0.95 };      // ?monsters=0 torna allo spavento semplice
+  // il dettaglio sbagliato era un indizio vero: la forma finale gli somiglia
+  const TRUE_FORM = { neck: ['stirato'], smile: ['bocca'], arm: ['mani', 'lungo'], fingers: ['mani', 'cucito'], noshadow: ['tremito', 'lenzuolo'], breath: ['senzavolto'],
+    eyes: ['doppio', 'senzavolto'], third: ['cucito', 'doppio'], tilt: ['piegato'], shadow: ['lenzuolo', 'tremito', 'piegato', 'doppio'], boss: ['mani'] };
+  // inquadratura dello scatto: dove finisce il mostro rispetto alla camera [x, y, z] perché la faccia (o la cosa peggiore) riempia lo schermo
+  const FRAME = {};
+  // chi nello scatto resta sulla soglia viene portato avanti dal gioco: [metri verso la camera, spostamento in altezza]
+  const ADV = { mani: [1.5, -0.22], lenzuolo: [0.8, -0.1], tremito: [1.5, -0.5], senzavolto: [0.45, 0] };
   if (MON.on) import('../lab/src/monsters.js').then((m) => { MON.lib = m; }).catch((e) => console.warn('mostri non disponibili', e));
   function monsterOf(v, e) {
     if (!MON.lib) return null;
     if (!e.mon) {
-      const ids = Object.keys(MON.lib.MONSTERS).filter((id) => MON.lib.MONSTERS[id].posto === 'porta');
-      const id = ids[Math.floor(hsh((v.look.seed || 0) * 3.3 + 1) * ids.length) % ids.length], n0 = world.mats.length;
-      const m = MON.lib.buildMonster(id, { M, T: world.T, noND: world.noND }, { shadow: false, seed: v.look.seed, door: { hw: DW / 2, h: DH, z: 0.14 }, room: { hw: HW, h: RHGT } });
-      world.setTex('px'); world.mats.splice(n0);
+      const all = MON.lib.MONSTERS, pool = (TRUE_FORM[v.boss ? 'boss' : v.tell] || []).filter((id) => all[id]);
+      const ids = pool.length ? pool : Object.keys(all).filter((id) => all[id].posto === 'porta');
+      let id = ids[Math.floor(hsh((v.look.seed || 0) * 3.3 + 1) * ids.length) % ids.length];
+      if (v.look.monster && all[v.look.monster]) id = v.look.monster;
+      const m = MON.lib.buildMonster(id, { M, T: world.T, noND: world.noND, mats: world.mats }, { shadow: false, seed: v.look.seed, door: { hw: DW / 2, h: DH, z: 0.14 }, room: { hw: HW, h: RHGT } });
+      world.setTex('px');
       m.group.visible = false; root.add(m.group); e.mon = { m, state: null };
     }
     return e.mon;
@@ -353,7 +366,7 @@ if (pipe) {
     G.uAmbient.value.setRGB(am[0] * k + fl + dw * 0.34, am[1] * k + fl + dw * 0.25, am[2] * k + fl * 0.9 + dw * 0.14);
   };
 
-  let doorAng = 0, lastT = 0, frames = 0, fpsT0 = performance.now(), fps = 0;
+  let doorAng = 0, lastT = 0, frames = 0, fpsT0 = performance.now(), fps = 0, fpsMark = performance.now() + 1500, slow = 0, monScare = false, bossShow = false;
   const out = { handle: [354, 430, 80], bar: [64, 444, 80], name: [240, 560], souls: [40, 180], glass: [126, 153, 228, 262], zones: null, inside: null, fps: 0 };
   const BIG = 1.12, SINK = 0.2;       // alla porta la persona è resa più grande (e affondata) per leggere bene il volto
 
@@ -364,12 +377,13 @@ if (pipe) {
     // lanterna (like) e lampada delle scale
     const l = st.lantern, dk = 1 - l;
     let flick = a.flick; if (l < 0.25) flick *= 0.8 + 0.2 * Math.sin(t * 31);
-    a.flick = flick * (0.1 + 0.9 * l);
+    a.flick = flick * (0.1 + 0.9 * l) * (st.scare && MON.lib ? 0.3 : 1);       // lanterna bassa durante lo spavento: il mostro vicino non brucia
     let lamp = 1 - dk * 0.4; const lh = hsh(Math.floor(t * 6) + 40.5);
     if (dk > 0.55 && lh > 0.78) lamp *= 0.5; else if (lh > 0.94) lamp *= 0.75;
     const ur = st.urgency || 0;       // il tempo che scade si vede: la luce delle scale trema sempre di più
     if (ur > 0.35 && hsh(Math.floor(t * (7 + ur * 12)) + 3.3) < (ur - 0.35) * 0.75) lamp *= 0.3;
     if (st.scare) lamp = 0.25;
+    if (bossShow) lamp = 2.1; bossShow = false;
     const dw = st.dawn || 0; lamp = lamp * (1 - dw) + 1.9 * dw;
     a.lamp = lamp;
     // candele = vite, cappotti = persone salvate, lancette = ora
@@ -407,14 +421,17 @@ if (pipe) {
       if (mo && st.scare) {  // la vera forma: si rivela sulla soglia, poi ti arriva addosso
         const ts = st.scareT || 0, mg = mo.m.group;
         g.visible = false; e.shadow.visible = false;
-        mg.scale.setScalar(1); mg.position.set(0, 0, -L - 0.14); mg.rotation.set(0, 0, 0);
-        mo.m.setTarget(0, CAMY - 0.05, L + 0.14 - 0.35);
+        const adv = ADV[mo.m.id] || [0, 0], ka = ease((ts - MON.REVEAL) / 0.3);
+        mg.scale.setScalar(1); mg.position.set(0, adv[1] * ka, -L - 0.14 + adv[0] * ka); mg.rotation.set(0, 0, 0);
+        { const fr = FRAME[mo.m.id] || [0, 0, 0]; mo.m.setTarget(fr[0], CAMY - 0.05 + fr[1] - adv[1], L + 0.14 - 0.35 + fr[2] - adv[0]); }
+        monScare = true;
         showMonster(mo, ts < MON.REVEAL ? 'reveal' : 'lunge', v.t, ts < MON.REVEAL ? null : v.t - (ts - MON.REVEAL));
       } else if (mo && v.boss) {   // il boss è un mostro fin dall'inizio, contro il vetro
         const mg = mo.m.group;
         g.visible = false; e.shadow.visible = false;
         mg.scale.setScalar(BIG); mg.rotation.set(0, 0, 0); mg.position.set(-(1 - ap) * 1.15, -SINK, -L - 0.3 - (1 - ap) * 0.2);
-        if (ap > 0.01) showMonster(mo, v.tellOn ? 'reveal' : 'idle', v.t);
+        if (ap > 0.01) showMonster(mo, v.tellOn ? 'reveal' : 'idle', v.t);       // nel momento buono mostra la faccia (e la luce delle scale si alza)
+        bossShow = v.tellOn && !st.bossCalm;
         out.zones = { head: proj(tmpW.set(0, 1.5, -L - 0.3).clone(), 0.3), hand: null, mouth: null, shadow: null };
       } else if (st.scare) {        // il mimic è entrato: ti arriva addosso
         const k = ease(st.scare);
@@ -473,8 +490,12 @@ if (pipe) {
     frames++; const now = performance.now();
     if (now - fpsT0 >= 1000) { fps = frames * 1000 / (now - fpsT0); frames = 0; fpsT0 = now; }
     out.fps = fps;
+    if (fps > 0 && now - fpsMark >= 1000) {       // qualità automatica
+      fpsMark = now; slow = fps < 24 ? slow + 1 : 0;
+      if (!LOW && LOWQ === null && slow >= 4) { try { localStorage.setItem(LOWKEY, '1'); } catch (e) { slow = -1e9; } if (st.title && slow > 0) location.reload(); }
+    }
     return out;
   }
 
-  window.VScene = { get monsters() { return !!MON.lib; }, monsterReveal: MON.REVEAL, render, RW, RH, pipe, get fps() { return fps; }, info: () => pipe.renderer.info.render };
+  window.VScene = { get monsters() { return !!MON.lib; }, get monsterIds() { return MON.lib ? Object.keys(MON.lib.MONSTERS) : []; }, low: LOW, monsterReveal: MON.REVEAL, render, RW, RH, pipe, get fps() { return fps; }, info: () => pipe.renderer.info.render };
 }

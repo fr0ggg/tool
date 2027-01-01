@@ -45,6 +45,14 @@ L'audio (tutto generato con WebAudio) parte dopo il primo tocco o tasto.
 - 3 candele = 3 errori. A zero: schermata finale (ora, notte, anime, record, classifiche) e ripartenza automatica dopo ~8 s. All'alba (06:00) +1 candela e la notte dopo è più difficile.
 - Record e classifiche (top 5 anime salvate, top 5 regali) restano in `localStorage` e si vedono solo nella schermata finale.
 
+### La vera forma
+
+Alla porta un mimic sembra una persona qualunque con un solo dettaglio sbagliato. Se gli apri, sulla soglia si trasforma
+in un mostro (senza sangue: fanno paura forma e movimento) e ti arriva addosso; il dettaglio era un indizio vero
+(collo lungo → Lo Stirato, sorriso → La Bocca, troppe dita → Le Mani o Il Cucito, niente ombra → Il Tremito o Sotto il Lenzuolo...).
+Il mimic nascosto, quando lo butti fuori, se ne va con la sua vera forma. Il boss è un mostro fin dall'inizio, contro il vetro:
+sbarra quando scosta i capelli e mostra la faccia (la luce delle scale si alza).
+
 ### I dettagli sbagliati (tutti visivi, nessuno da leggere)
 
 troppe dita · sorriso troppo largo · collo piegato · terzo occhio · braccio troppo lungo · collo troppo lungo ·
@@ -83,8 +91,8 @@ Niente dipende da tempi stretti della chat: gli eventi possono arrivare in ritar
 - `?autoplay=1` — un'IA preme i tasti (sbagliando ogni tanto).
 - `?speed=N` — velocità del tempo (per i test).
 - `?mute=1` — senza audio.
-- `?low=1` — scena a 360x640 invece di 480x854.
-- `?monsters=1` — (in prova) i mimic mostrano la vera forma: quando entrano, quando vengono buttati fuori dal controllo, e il boss è un mostro fin dall'inizio.
+- `?low=1` — scena a 360x640 invece di 480x854; `?low=0` — sempre 480x854. Senza parametro il gioco decide da solo: se sulla schermata iniziale resta sotto 24 fps per qualche secondo, lo ricorda e riparte a 360x640.
+- `?monsters=0` — spegne i mostri e torna allo spavento semplice.
 
 ## Eventi
 
