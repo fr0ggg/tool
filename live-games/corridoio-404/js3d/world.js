@@ -5,7 +5,7 @@
 import * as THREE from '../vendor/three.module.js';
 import { makeTextures } from '../retro/textures.js';
 import { createPost, createBloom } from '../retro/post.js';
-import { buildFigure as buildFigureRaw } from '../retro/figure.js';
+import { createCreatures } from './creature.js';
 import { PSX_IBRIDO } from '../retro/pipeline.js';
 import { createMaterials } from './material.js';
 import { makeGameTextures, makePlate } from './tex.js';
@@ -14,7 +14,7 @@ import { makeGameTextures, makePlate } from './tex.js';
 // se il computer non regge (meno di ~24 fps per qualche secondo) scende da sola a 360x640.
 const RES_Q = +(new URLSearchParams(location.search).get('res') || 0);
 let IW = RES_Q === 360 ? 360 : 480, IH = RES_Q === 360 ? 640 : 854;
-const HW = 1.3, HH = 2.6, L = 6, BACK = 1.8, DEEP = 4.5;
+const HW = 1.3, HH = 2.6, L = 6, BACK = 7.5, DEEP = 4.5;
 const CAM_Y = 1.5, CAM_Z = -1.5, PITCH = -0.07, FOV = 62;
 const DXm = [-0.62, 0.62], DWm = 0.88, DHm = 2.05, E = DWm / 2;
 
@@ -147,6 +147,7 @@ function buildSegment(ti) {
   rect(g, 'xl', -HW, -BACK, L + DEEP, 0, HH, mWall, wallUVz);
   rect(g, 'xr', HW, -BACK, L + DEEP, 0, HH, mWall, wallUV);
   rect(g, 'z', -L - DEEP, -HW, HW, 0, HH, mDark, wallUV);
+  const bw = rect(g, 'z', BACK, -HW, HW, 0, HH, mWall, wallUV); bw.rotation.y = Math.PI;      // fondo del corridoio alle tue spalle
   // parete di fondo con i due vani
   rect(g, 'z', -L, -HW, DXm[0] - E, 0, HH, mWall, wallUV);
   rect(g, 'z', -L, DXm[0] + E, DXm[1] - E, 0, HH, mWall, wallUV);
@@ -226,10 +227,13 @@ function buildSegment(ti) {
 // ---------- la creatura: una persona qualunque con qualcosa di sbagliato (retro/figure.js) ----------
 const figMul = { value: 0.5 };       // la creatura resta piu' scura dell'ambiente, in parte in ombra
 const figKit = { M: (tex, color, o) => { const m = M(tex, color, o); if (o && o.fig) m.uniforms.uMul = figMul; return m; }, T: T0, noND };
-const F = buildFigureRaw({ clothing: 'cardigan', hair: 'sidepart', pose: 'stand', shadow: false, build: 'slim',
-  anomalies: { neckTilt: 0.52, armLength: 1.28, wideSmile: true } }, figKit);
-scene.add(F.group); F.group.visible = false;
-const FIG_EYE = 1.58;
+// tutte le creature passano dall'adattatore js3d/creature.js (mostri di monsters.js oppure segnaposto)
+const creatures = await createCreatures({ scene, kit: figKit, door: { hw: E, h: DHm }, room: { hw: HW, h: HH } });
+let cur = null, curState = '', chaser = null, chaserState = '';
+function setCreatureState(c, name, T, which) {
+  if (which === 'cur') { if (curState !== name) { curState = name; c.setState(name, T); } }
+  else if (chaserState !== name) { chaserState = name; c.setState(name, T); }
+}
 
 // ---------- post-processing (retro/post.js, stile 8) ----------
 const rtColor = new THREE.WebGLRenderTarget(IW, IH, { depthBuffer: true, generateMipmaps: false, magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter });
@@ -359,7 +363,9 @@ function render() {
   cam.x += (tx - cam.x) * kc; cam.z += (tz - cam.z) * kc;
   const sh = S.shake * 0.06 + (st === 'scare' ? 0.03 * (1 - S.t / DUR.scare) : 0);
   camera.position.set(cam.x + Math.sin(T * 0.5) * 0.025 + (Math.random() - 0.5) * sh, CAM_Y + bob + Math.sin(T * 1.15) * 0.012 + (Math.random() - 0.5) * sh, cam.z);
-  camera.rotation.set(PITCH + (st === 'safe' || st === 'scare' ? 0.06 : 0) * (st === 'safe' ? clampf(S.t / DUR.safe * 2, 0, 1) : 1), Math.sin(T * 0.29) * 0.012 - cam.x * 0.05, Math.sin(T * 0.37) * 0.006);
+  const lookBack = S.caccia.left > 0 && st === 'walk' ? Math.PI * (1 - smooth((S.t / DUR.walk - 0.42) / 0.45)) : 0;
+  camera.rotation.order = 'YXZ';
+  camera.rotation.set(PITCH + (st === 'safe' || st === 'scare' ? 0.06 : 0) * (st === 'safe' ? clampf(S.t / DUR.safe * 2, 0, 1) : 1), Math.sin(T * 0.29) * 0.012 - cam.x * 0.05 + lookBack, Math.sin(T * 0.37) * 0.006);
   camera.updateMatrixWorld(); camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
 
   // ----- luci
@@ -407,23 +413,44 @@ function render() {
   const ci = room.doors[0].creature ? 0 : room.doors[1].creature ? 1 : -1;
   const behind = S.chosen >= 0 && S.chosen === ci;
   const showFig = (st === 'reveal' && behind) || st === 'scare';
-  F.group.visible = showFig;
+  // scelta per stanza: piu' vai avanti, peggiori sono; fisse per prove e caccia
+  const wantId = creatures.pickId(Math.max(1, S.roomN), { boss: !!b, chase: S.caccia.left > 0 });
+  if (!cur || (cur.id !== wantId && !showFig)) { if (cur) cur.group.visible = false; cur = creatures.get(wantId); curState = ''; }
+  cur.group.visible = showFig;
   if (showFig) {
-    const base = S.chosen >= 0 ? tmpV.set(DXm[S.chosen], 0, -L - 1.5) : tmpV.set(0, 0, camera.position.z - 3.4);
-    const kk = st === 'scare' ? smooth((S.t / DUR.scare - 0.16) / 0.26) : 0;
-    const tzc = camera.position.z - 1.1, tyc = camera.position.y - FIG_EYE;
-    F.group.position.set(base.x + (camera.position.x - base.x) * kk, tyc * kk, base.z + (tzc - base.z) * kk);
-    F.group.rotation.y = Math.atan2(camera.position.x - F.group.position.x, camera.position.z - F.group.position.z);
-    // da lontano sembra una persona; da vicino la testa si piega troppo
-    F.update({ time: T, breathe: Math.sin(T * 1.25), sway: Math.sin(T * 0.6), blink: (T % 4.3) > 4.17 ? 0.1 : 1, tilt: 0.05 + kk * 0.5 + Math.sin(T * 9) * 0.02 * kk });
+    const atDoor = S.chosen >= 0;
+    const base = atDoor ? tmpV.set(DXm[S.chosen], 0, -L + cur.doorZ) : tmpV.set(0, 0, camera.position.z - (cur.monster ? 2.42 : 3.4));
+    const sp = st === 'scare' ? S.t / DUR.scare : 0;
+    // nella porta: prima sbircia, poi si mostra, poi ti viene addosso
+    const stName = st === 'reveal' ? (cur.states.includes('peek') ? 'peek' : 'idle') : sp < 0.2 ? (atDoor ? 'reveal' : 'approach') : 'lunge';
+    setCreatureState(cur, stName, T, 'cur');
+    // i mostri si lanciano da soli verso la camera (bersaglio dato alla costruzione): il gioco non li sposta
+    const kk = st === 'scare' && !cur.monster ? smooth((sp - 0.2) / 0.26) : 0;
+    const dist = 1.1;
+    const tzc = camera.position.z - dist, tyc = cur.monster ? 0 : camera.position.y - cur.eye;
+    cur.group.position.set(base.x + (camera.position.x - base.x) * kk, tyc * kk, base.z + (tzc - base.z) * kk);
+    cur.group.rotation.y = Math.atan2(camera.position.x - cur.group.position.x, camera.position.z - cur.group.position.z) * (cur.monster && kk < 0.05 ? 0 : 1);
+    cur.update(T);
   }
+  // durante la caccia quello che ti segue si vede davvero, lontano alle tue spalle, quando ti volti entrando
+  const showChaser = S.caccia.left > 0 && st === 'walk';
+  if (showChaser) {
+    const cid = creatures.chaseId();
+    if (!chaser || chaser.id !== cid) { chaser = creatures.get(cid); chaserState = ''; }
+    setCreatureState(chaser, 'approach', T, 'chaser');
+    const p = clampf(S.t / DUR.walk, 0, 1);
+    chaser.group.position.set(Math.sin(T * 0.7) * 0.1, 0, cam.z + 5.2 - p * 0.9);
+    chaser.group.rotation.y = Math.PI;
+    chaser.update(T);
+  }
+  if (chaser && chaser !== cur) chaser.group.visible = showChaser; else if (chaser && chaser === cur && showChaser) chaser.group.visible = true;
 
   // ----- passate: scena 360x640 -> normali/profondita' (contorno solo sulla creatura, foschia) -> bloom -> post
   G.uPass.value = 0;
   renderer.setRenderTarget(rtColor); renderer.setClearColor(0x000000, 1);
   renderer.render(scene, camera);
   // senza la creatura in scena la passata serve solo alla foschia: basta aggiornarla un frame si' e uno no
-  if (F.group.visible || (frames & 1) === 0) {
+  if ((cur && cur.group.visible) || (chaser && chaser.group.visible) || (frames & 1) === 0) {
     const hidden = [];
     noND.forEach(m => { if (m.visible) { m.visible = false; hidden.push(m); } });
     G.uPass.value = 1;
