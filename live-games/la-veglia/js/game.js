@@ -85,6 +85,7 @@
   function NEWAU() { return typeof Au.play === 'function'; }
   function opt(fn, a, b) { try { if (typeof Au[fn] === 'function') return Au[fn](a, b); } catch (e) { /* audio mai bloccante */ } }
   function sfx(name, o, old) { try { if (NEWAU()) Au.play(name, o || {}); else if (old && typeof Au[old] === 'function') Au[old](); } catch (e) { /* ignora */ } }
+  function knockAt(v, heavy) { if (window.VScene && !v.boss) { v.knockN = (v.knockN || 0) + 1; v.knockHard = !!heavy; } else knocks(v.boss ? 3 : 2, heavy); }      // il suono parte quando il pugno tocca la porta
   function knocks(n, heavy) {
     if (NEWAU()) { for (let i = 0; i < n; i++) sfx(heavy ? 'knockHard' : 'knock', { delay: i * (heavy ? 0.24 : 0.19), pan: -0.05, dist: 1, rate: 0.96 + Math.random() * 0.08 }); }
     else opt('knock', n, heavy);
@@ -172,22 +173,22 @@
     const v = makeVisitor(spec); S.visitor = v; S.result = null; S.planks = []; S.openFx = 0;
     S.votes = { a: 0, c: 0, users: new Set() };
     const sd = v.look.seed || 0, old = (sd * 7.3) % 1 < 0.2;
-    v.gait = v.boss ? 'walk' : v.double ? 'walkHurry' : (v.mimic && Math.random() < 0.18) ? 'limp' : old ? 'walkOld' : Math.random() < 0.25 ? 'walkHurry' : 'walk';
+    const mg = Math.random(); v.gait = v.boss ? 'walk' : v.double ? 'walkHurry' : v.mimic && mg < 0.16 ? 'limp' : v.mimic && mg < 0.26 ? 'walkHunched' : old ? 'walkOld' : Math.random() < 0.25 ? 'walkHurry' : 'walk';
     S.crack = 0; S.scare = null;
-    setPhase('arrive', v.boss ? 2.8 : v.double ? 1.9 : v.gait === 'walkOld' || v.gait === 'limp' ? 3.5 : v.gait === 'walkHurry' ? 2.4 : 3.0);
+v.arrived = false; setPhase('arrive', 3);
     if (v.boss) { sfx('boom', { vol: 0.8 }, 'boom'); S.shake = 0.6; banner(v.user, ['boss'], 'boss'); }
   }
   function beginKnock() {
     const v = S.visitor;
     if (v.boss) { setPhase('knock', 1.5); knocks(3, true); S.shake = 1; }
-    else { setPhase('knock', v.double ? 0.7 : 1.1); knocks(v.double ? 2 : 3); }
+    else { setPhase('knock', v.double ? 0.7 : 1.1); knockAt(v, v.double); }
   }
   function beginDecide() {
     const v = S.visitor;
     let tm = v.boss ? C.timer.boss : baseTimer();
     if (v.double) tm = Math.max(3, tm * C.timer.doubleFactor);
     if (S.halveNext && !v.boss) { tm = Math.max(2.5, tm / 2); S.halveNext = false; v.halved = true; }
-    S.timer = S.timerMax = tm; S.hbNext = 0; S.knockNext = 1.6;
+    S.timer = S.timerMax = tm; S.hbNext = 0; S.knockNext = 3.0;
     v.slipDur = Math.max(0.6, 0.95 - 0.06 * S.night);
     setPhase('decide', 0); opt('setBreath', 1);
     if (AUTOPLAY) {
@@ -233,7 +234,6 @@
     if (kind === 'coats') { sfx('cloth', { pan: -0.6, vol: 0.5 }); later(1.4, () => sfx('cloth', { pan: -0.6, vol: 0.4, rate: 0.9 })); }
     if (kind === 'lurker') later(0.5, () => sfx('breath', { pan: -0.7, vol: 0.5 }));
     if (kind === 'slot') { sfx('doorCreak', { rate: 1.5, vol: 0.45 }); later(1.2, () => sfx('scratch', { vol: 0.5 })); }
-    if (kind === 'shadow') for (let i = 0; i < 4; i++) later(0.3 + i * 0.7, () => sfx('stepStone', { vol: 0.35, dist: 2, pan: (a.seed < 0.5 ? 1 : -1) * (-0.5 + i * 0.33) }));
   }
   function atmoPool(empty) {
     let pool = empty ? ['slot', 'shadow'] : ['power', 'timer', 'upstairs', 'intercom', 'clock', 'candle', 'thunder', 'thunder'];
@@ -287,7 +287,7 @@
     if (NEWAU()) { sfx('lock', { vol: 0.7 }); sfx('handle', { delay: 0.05 }); sfx('chain', { delay: 0.1 }); sfx('doorOpen', { delay: 0.22 }); } else opt('creak');
   }
   // cinque coreografie di spavento: attesa/silenzio, colpo, tenuta viva, buio
-  const SCARES = { rush: { hit: 0.95, dur: 2.6 }, empty: { hit: 2.3, dur: 3.9 }, glass: { hit: 1.4, dur: 3.0 }, morph: { hit: 1.7, dur: 3.3 }, inside: { hit: 3.1, dur: 4.7 } };
+  const SCARES = { rush: { hit: 0.95, dur: 2.6 }, empty: { hit: 2.3, dur: 3.9 }, glass: { hit: 1.4, dur: 3.0 }, morph: { hit: 2.75, dur: 4.3 }, inside: { hit: 3.1, dur: 4.7 } };
   function startScare(v, timeout) {
     const mon = !!(window.VScene && window.VScene.monsters);
     let pool = timeout ? ['glass', 'rush', 'glass'] : ['rush', 'empty', 'morph', 'inside'];
@@ -304,7 +304,7 @@
     if (kind === 'rush') { sfx('reverse', { vol: 0.7 }); if (timeout) later(sc.hit - 0.12, () => sfx('doorSlam', {}, 'slam')); }
     if (kind === 'empty') { later(0.9, () => sfx('wind', { vol: 0.35 })); later(sc.hit - 0.75, () => { sfx('whisper', { pan: 0.6 }); auMon('breath', { pan: 0.6 }); }); }
     if (kind === 'glass') { later(0.1, () => { sfx('glassHand', {}); sfx('crack', { delay: 0.05 }); S.shake = 0.6; }); later(0.75, () => sfx('crack', { rate: 1.2, vol: 0.7 })); later(sc.hit - 0.12, () => sfx('doorSlam', {}, 'slam')); }
-    if (kind === 'morph') { for (const d of [0.25, 0.6, 0.95, 1.3]) later(d, () => { sfx('crack', { rate: 0.7 + Math.random() * 0.3, vol: 0.7 }); S.shake = Math.max(S.shake, 0.2); }); later(0.4, () => sfx('cloth', {})); later(0.2, () => auMon('reveal')); }
+    if (kind === 'morph') { for (const d of [0.95, 1.3, 1.62, 1.85]) later(d, () => { sfx('crack', { rate: 0.7 + Math.random() * 0.3, vol: 0.7 }); S.shake = Math.max(S.shake, 0.2); }); later(1.15, () => sfx('breathClose', { vol: 0.5, rate: 0.7 })); later(sc.hit - 0.42, () => auMon('reveal')); }
     if (kind === 'inside') { later(0.9, () => sfx('wind', { vol: 0.3 })); later(1.3, () => sfx('doorClose', {})); later(1.75, () => sfx('lock', {})); later(sc.hit - 0.7, () => sfx('breathClose', { vol: 0.6, pan: -0.4 })); }
     later(sc.hit, hitFx);
   }
@@ -321,7 +321,7 @@
         if (S.forceLeave && !v.boss) v.leaveKind = S.forceLeave;
         S.lantern = clamp(S.lantern + C.lantern.correctBonus, 0, 100);
         if (v.leaveKind === 'drop') later(1.75, () => sfx('drag', { vol: 0.6 }));
-        if (v.leaveKind === 'still') later(2.2, () => sfx('switch', { vol: 0.7 }));
+        if (v.leaveKind === 'still' || v.leaveKind === 'back') later(2.75, () => sfx('switch', { vol: 0.7 }));
       } else {
         r = { type: 'breach', who: 'mask', good: false, timeout: kind === 'timeout' };
         S.lives--; S.roster.push(member(v));
@@ -342,7 +342,7 @@
         S.lives--; later(kind === 'sbarra' ? 1.0 : 0.2, () => sfx('candleOut', {}, 'sting')); S.shake = 0.5;
       }
     }
-    v.outcome = r.type; S.result = r; setPhase('result', r.type === 'saved' ? 2.5 : 3.1);
+    v.outcome = r.type; S.result = r; setPhase('result', r.type === 'saved' ? 2.9 : v.leaveKind === 'walk' ? 6 : 3.6);
   }
 
   function endRound() {
@@ -364,13 +364,13 @@
     sfx('doorCreak', { vol: 0.5 }); nextSuspect();
   }
   function nextSuspect() {
-    const Lp = S.lineup; Lp.i++;
+    const Lp = S.lineup; Lp.prev = Lp.fig; Lp.i++;
     if (Lp.i >= Lp.suspects.length) return lineupResolve(null);
     const m = Lp.suspects[Lp.i];
     Lp.fig = { user: m.user, mimic: m.mimic, tell: m.tell, look: m.look || Art.randomLook(), cardName: m.cardName || m.user.name, boss: m.boss, t: rnd(0, 5), zones: null };
-    Lp.glitchAt = rnd(0.45, 0.9); Lp.glitchDur = Math.max(0.55, 0.85 - 0.06 * S.night);
-    S.timer = S.timerMax = C.timer.lineup; setPhase('lineup', 0);
-    if (AUTOPLAY) S.ai = { at: rnd(1.3, 2.4), action: Math.random() < 0.75 ? (m.mimic ? 'sbarra' : 'apri') : (m.mimic ? 'apri' : 'sbarra') };
+    Lp.glitchAt = rnd(1.15, 1.6); Lp.glitchDur = Math.max(0.55, 0.85 - 0.06 * S.night);
+    S.timer = S.timerMax = C.timer.lineup + 0.8; setPhase('lineup', 0);
+    if (AUTOPLAY) S.ai = { at: rnd(1.9, 3), action: Math.random() < 0.75 ? (m.mimic ? 'sbarra' : 'apri') : (m.mimic ? 'apri' : 'sbarra') };
   }
   function lineupGlitch() { const Lp = S.lineup; return !!Lp && S.phase === 'lineup' && S.pt >= Lp.glitchAt && S.pt < Lp.glitchAt + Lp.glitchDur; }
   function lineupAct(kind) {
@@ -477,6 +477,7 @@
     while (S.banners.length < 1 && S.bannerQueue.length) S.banners.push(S.bannerQueue.shift());
     S.shake = Math.max(0, S.shake - dt * 2.2); S.likePulse = Math.max(0, S.likePulse - dt * 2); S.early = Math.max(0, S.early - dt); S.hitFx = Math.max(0, (S.hitFx || 0) - dt); S.knockFx = Math.max(0, (S.knockFx || 0) - dt * 1.6);
     S.flashT = Math.max(0, S.flashT - dt); S.openFx = Math.max(0, S.openFx - dt * 0.8);
+    for (const k in pressFx) pressFx[k] = Math.max(0, pressFx[k] - dt * 2.6);
     for (const p of S.planks) p.t += dt;
     if (S.act) S.act.t += dt;
     if (S.cues.length) { const due = S.cues.filter(c => c.at <= S.time); if (due.length) { S.cues = S.cues.filter(c => c.at > S.time); for (const c of due) if (c.run === S.runs && c.seq === S.seq) c.fn(); } }
@@ -485,19 +486,19 @@
     if (active) S.lantern = clamp(S.lantern - C.lantern.decayPerSec * dt, 0, 100);
     const v = S.visitor;
     if (v) v.t += dt;
-    if (S.lineup && S.lineup.fig) S.lineup.fig.t += dt;
+    if (S.lineup && S.lineup.fig) { S.lineup.fig.t += dt; if (S.lineup.prev) S.lineup.prev.t += dt; }
 
     switch (S.phase) {
       case 'title': if ((AUTOPLAY || DEMO) && S.pt > 1.5) startRun(); break;
       case 'hour': if (S.pt >= S.pdur) spawn(null); break;
-      case 'arrive': if (S.pt >= S.pdur) beginKnock(); break;
+      case 'arrive': if (v.arrived || S.pt >= (window.VScene ? 9 : S.pdur)) beginKnock(); break;      // finisce quando i passi sono arrivati alla porta
       case 'lull': if (S.pt >= S.pdur) nextStep(); break;
       case 'knock': v.knockAnim = Math.max(0, 1 - S.pt / S.pdur); if (S.pt >= S.pdur) beginDecide(); break;
       case 'decide': {
         S.timer -= dt;
         const f = 1 - S.timer / S.timerMax; opt('setTension', f);
         if (f > 0.3 && S.time >= S.hbNext) { sfx('heart', { vol: 0.35 + 0.65 * f }, null); if (!NEWAU()) opt('heartbeat', f); S.hbNext = S.time + (1.05 - 0.72 * f); }
-        if (!v.boss && S.pt >= S.knockNext) { knocks(f > 0.6 ? 3 : 2, f > 0.8); S.knockFx = 1; S.knockNext = S.pt + (3.0 - 2.2 * f); }
+        if (!v.boss && S.pt >= S.knockNext) { knockAt(v, f > 0.7); S.knockNext = S.pt + (4.6 - 2.2 * f); }
         if (v.boss && S.pt >= v.slipAt + v.slipDur) v.slipAt = S.pt + rnd(0.8, 1.7);
         if (v.mimic && !v.boss && !v.whisp && S.pt > 2.2 && Math.random() < dt * 0.25) { v.whisp = true; sfx(Math.random() < 0.5 ? 'scratch' : 'whisper', { dist: 1.5, vol: 0.5, pan: -0.1 }); }
         if (v.boss) S.crack = clamp(f * 1.15 - v.hits * 0.12, 0, 1);
@@ -514,7 +515,7 @@
       case 'scare':
         if (S.scare && S.scare.kind === 'glass') S.crack = clamp(S.pt < 0.1 ? 0 : 0.55 + S.pt * 0.4, 0, 1);
         if (S.pt >= S.pdur) { setPhase('result', 2.6); sfx('candleOut', {}, 'sting'); opt('ambience', 'casa'); } break;
-      case 'result': if (S.pt >= S.pdur) endRound(); break;
+      case 'result': if (S.pt >= S.pdur || (v && v.gone && S.pt > 2.6)) endRound(); break;
       case 'lineup': {
         S.timer -= dt; const Lp = S.lineup;
         if (S.pt >= Lp.glitchAt + Lp.glitchDur) Lp.glitchAt = S.pt + rnd(0.5, 0.9);
@@ -538,7 +539,7 @@
   const INK = '#e8e2d0';
   const pressFx = { apri: 0, sbarra: 0 };
   let hintDecide = 3, hintLineup = 1, hintA = 0;
-  let A = null, K = W / 480;
+  let A = null, K = W / 480, darkNow = 0;
   const DEF = { handle: [354, 430, 80], bar: [64, 444, 80], name: [240, 560], souls: [40, 180] };
   function txt(s, x, y, size, alpha, align, color, maxW) {
     if (alpha <= 0.005) return 0;
@@ -578,24 +579,24 @@
       v.leave = res && v.leaveKind ? { kind: v.leaveKind, k: clamp((S.pt - 0.75) / (S.pdur - 0.95), 0, 1), t0: v.leaveT0 } : null;
     }
     if (insp) { insp.tellOn = lineupGlitch() || (S.phase === 'lineupResult' && S.lineup.res.ok); const mon = !!sc && sc.monsters && S.phase === 'lineupResult' && S.lineup.res.ok;
-      insp.reveal = mon; insp.appear = S.phase === 'lineup' ? ease(S.pt / 0.25) : (S.lineup.res && S.lineup.res.thrown ? clamp(1 - (S.pt - (mon ? 0.9 : 0)) / (mon ? 0.7 : 0.5), 0, 1) : 1); }
+      insp.reveal = mon; insp.appear = S.phase === 'lineup' || !(S.lineup.res && S.lineup.res.thrown) ? 1 : mon ? -clamp((S.pt - 0.9) / 0.7, 0.001, 1) : -1; }
     if (!sc) { A = null; return; }
     K = W / sc.RW;
     let flash = S.hitFx > 0 ? S.hitFx * 1.2 : 0;
     if (S.flashT > C.flashSec - 0.3) flash = Math.max(flash, (S.flashT - (C.flashSec - 0.3)) / 0.3 * 0.7);
     const SC = S.phase === 'scare' ? S.scare : null, breachRes = S.phase === 'result' && v && v.outcome === 'breach';      // un solo lampo per spavento (mai più di 3 al secondo)
-    let dark = 0;
-    if (SC && SC.mon) dark = clamp((S.pt - (SC.dur - 0.3)) / 0.25, 0, 1); else if (breachRes) dark = clamp(1 - (S.pt - 0.45) / 0.7, 0, 1);
+    let dark = 0; darkNow = 0;
+    if (SC && SC.mon) dark = clamp((S.pt - (SC.dur - 0.3)) / 0.25, 0, 1); else if (breachRes) dark = clamp(1 - (S.pt - 0.25) / 0.6, 0, 1);
     if (S.atmo && S.atmo.kind === 'lurker' && (S.atmo.t < 0.13 || S.atmo.dur - S.atmo.t < 0.13)) dark = 1;
-    const lv = v && v.leave, still = lv && lv.kind === 'still' && lv.k > 0.74 && lv.k < 0.9;
+    darkNow = dark; const lv = v && v.leave, still = lv && (lv.kind === 'still' || lv.kind === 'back') && lv.k > 0.74 && lv.k < 0.9;
     const kn = S.phase === 'knock' ? Math.abs(Math.sin(S.pt * 9)) * (v ? v.knockAnim : 0) : Math.abs(Math.sin((S.knockFx || 0) * 10)) * (S.knockFx || 0);
     const mins = S.phase === 'dawn' ? 360 : Math.min(S.done, C.hours * C.visitorsPerHour) * (60 / C.visitorsPerHour);
     A = sc.render({
       time: S.time, lantern: S.flashT > 0 ? 1 : S.lantern / 100, flash, shake: S.shake,
-      visitor: S.phase === 'dawn' ? null : v, inside: insp, knock: kn, urgency: S.phase === 'decide' ? urgency() : 0,
+      visitor: S.phase === 'dawn' ? null : v, inside: insp, insidePrev: insp && S.lineup.prev, knock: kn, urgency: S.phase === 'decide' ? urgency() : 0,
       doorOpen: !!v && !breachRes && ((S.phase === 'result' && v.outcome === 'saved' && S.pt < 1.8) || (!!SC && (!SC.mon || (SC.kind === 'inside' ? S.pt < 1.25 : SC.timeout || SC.kind === 'glass' ? S.pt >= SC.hit - 0.12 : true)))),
       doorSlam: !!SC && (SC.timeout || SC.kind === 'glass'), doorShake: SC && SC.timeout && S.pt < SC.hit - 0.12 ? 1 : (v && v.boss && S.phase === 'decide' ? 0.25 : 0),
-      planks: S.planks, scare: SC ? clamp(S.pt / 0.28, 0.01, 1) : 0, scareT: S.pt, scareKind: SC ? SC.kind : null, scareHit: SC ? SC.hit : 0,
+      planks: S.planks, scare: SC ? clamp(S.pt / 0.28, 0.01, 1) : 0, scareT: S.pt, scareKind: SC ? SC.kind : null, scareShut: !!SC && (SC.timeout || SC.kind === 'glass'), scareHit: SC ? SC.hit : 0,
       scareLamp: SC && S.pt < SC.hit ? ({ empty: 0.8, morph: 0.6, glass: 0.45, inside: 0.75 }[SC.kind] || 0.25) : 0.25,
       act: S.act, atmo: S.atmo, dark, lampOff: !!still, crack: S.crack,
       lurker: S.atmo && S.atmo.kind === 'lurker' && S.atmo.t > 0.12 && S.atmo.dur - S.atmo.t > 0.12 ? S.roster.find(m => m.mimic) : null,
@@ -606,7 +607,7 @@
     for (const ev of A.ev || []) {          // cose che succedono nella scena e fanno rumore
       const far = v && v.arr != null ? 1 - v.arr : 0.5;
       if (ev === 'stair') sfx('stairs', { pan: 0.25, dist: 2 + far * 3, vol: 0.7 }); else if (ev === 'step') sfx('stepStone', { pan: 0.1, dist: 1 + far * 2, vol: 0.7 });
-      else if (ev === 'stepIn') sfx('stepWood', { pan: 0.3, vol: 0.7 }); else if (ev === 'hand') { sfx('glassHand', { pan: (Math.random() - 0.5) * 0.6 }); auMon('hand'); S.shake = Math.max(S.shake, 0.16); }
+      else if (ev === 'stepIn') sfx('stepWood', { pan: 0.2, vol: 0.7 }); else if (ev === 'knock' || ev === 'knockHard') { sfx(ev, { pan: -0.05, dist: 1, rate: 0.96 + Math.random() * 0.08 }); S.shake = Math.max(S.shake, ev === 'knock' ? 0.04 : 0.12); } else if (ev === 'hand') { sfx('glassHand', { pan: (Math.random() - 0.5) * 0.6 }); auMon('hand'); S.shake = Math.max(S.shake, 0.16); }
       else if (ev === 'handle') { sfx('handle', {}); sfx('doorShake', { delay: 0.12, vol: 0.5 }); } else if (ev === 'shut') sfx('doorClose', { vol: 0.5 }); else if (ev === 'bang') sfx('doorSlam', { vol: 0.5 });
     }
     const r3 = (z) => z && [z[0] * K, z[1] * K, z[2] * K];
@@ -631,15 +632,14 @@
     txt(label, x0 + 58, y + 2, 40, alpha * 0.86, 'left', INK, 520);
     if (res != null) mark(x0 + tot + 34, y, res, alpha * 0.8);
   }
+  const vig = document.getElementById('vig'); let vigO = '';
   function vignette(extra) {
-    const g = ctx.createRadialGradient(W / 2, H * 0.42, H * 0.2, W / 2, H * 0.42, H * 0.72);
-    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${clamp(0.3 + extra, 0, 0.92)})`);
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const o = clamp(0.3 + extra, 0, 0.92).toFixed(2); if (vig && o !== vigO) { vigO = o; vig.style.opacity = o; }      // livello CSS: niente da ridisegnare a ogni fotogramma
   }
   function hints() {      // due glifi piccoli, senza cornice, solo nei primi turni
     const act = (S.phase === 'decide' && hintDecide > 0) || (S.phase === 'lineup' && hintLineup > 0) || (S.phase === 'decide' && S.visitor && S.visitor.boss && S.visitor.hits === 0);
     hintA += ((act ? 0.42 : 0) - hintA) * 0.08;
-    if (hintA < 0.01) return;
+    if (hintA < 0.01 || darkNow > 0.2) return;
     const y = H - 170;
     ctx.save(); ctx.translate(0, y); ctx.scale(1.35, 1.35); ctx.translate(0, -y);
     let x = 150 / 1.35;      // sinistra: sbarra
@@ -660,15 +660,15 @@
     if (v && S.phase === 'result' && v.outcome === 'repelled' && !v.boss && S.pt < 1.5) ring(zoneOf(v));
     if (Lp && S.phase === 'lineupResult' && Lp.res.ok && S.pt < 1.5 && !Lp.fig.reveal) ring(zoneOf(Lp.fig));
     // risposta al tocco
-    for (const key of ['apri', 'sbarra']) { const f = pressFx[key]; if (f > 0.01) { glowAt(key === 'apri' ? han : bar, 180 + (1 - f) * 160, '255,236,200', 0.35 * f); pressFx[key] = f - 0.05; } }
+    for (const key of ['apri', 'sbarra']) { const f = pressFx[key]; if (f > 0.01) glowAt(key === 'apri' ? han : bar, 180 + (1 - f) * 160, '255,236,200', 0.35 * f); }
   }
   function drawNames() {
     const v = S.visitor, insp = currentFigure();
-    if (v && ['knock', 'decide', 'result'].includes(S.phase) && !(S.phase === 'result' && v.outcome === 'breach') && !(v.leave && v.leave.k > 0.25)) {
-      const a = S.phase === 'knock' ? ease(S.pt / S.pdur) : (S.phase === 'result' ? clamp((S.pdur - S.pt) / 0.4, 0, 1) : 1);
+    if (v && ['knock', 'decide', 'result'].includes(S.phase) && !(S.phase === 'result' && v.outcome === 'breach')) {
+      const a = S.phase === 'knock' ? ease(S.pt / S.pdur) : (S.phase === 'result' ? clamp(((v.outcome === 'saved' ? 0.9 : v.leaveKind === 'walk' ? 2.6 : S.pdur) - S.pt) / 0.4, 0, 1) : 1);
       nameLine(v.user, v.user.name, a * (1 - darkness() * 0.25), S.phase === 'result' && S.result ? S.result.good : null);
     }
-    if (insp) nameLine(insp.user, insp.user.name, S.phase === 'lineup' ? ease(S.pt / 0.3) : 1, null);
+    if (insp && S.phase === 'lineup') nameLine(insp.user, insp.user.name, ease((S.pt - 0.5) / 0.3), null);
     if (S.phase === 'lineupResult' && S.lineup && S.lineup.res && S.lineup.res.user) { const r = S.lineup.res, y = H * 0.5; avatar(r.user, W / 2 - 40, y, 26, 0.75, { invert: r.ok, flip: r.ok }); mark(W / 2 + 30, y, r.ok, 0.8); }
     if (S.phase === 'result' && v && v.outcome === 'breach') { avatar(v.user, W / 2 - 40, H * 0.5, 26, 0.75, { invert: true, flip: true }); mark(W / 2 + 30, H * 0.5, false, 0.8); }
     const n = souls(), sp = (A && A.souls) || DEF.souls;
@@ -719,7 +719,8 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, W, H);
     renderScene();                                   // scena 3D (canvas WebGL sotto)
     if (!A) { ctx.fillStyle = '#0b0a09'; ctx.fillRect(0, 0, W, H); }
-    if (S.phase === 'scare') return;
+    if (darkNow > 0) { ctx.fillStyle = `rgba(0,0,0,${darkNow})`; ctx.fillRect(0, 0, W, H); }
+    if (S.phase === 'scare') return vignette(-0.3);
     const u = urgency();
     vignette(u * u * 0.5 + (S.early > 0 ? S.early * 0.5 : 0));
     if (S.phase === 'dawn') { drawDawn(); drawNotices(); return; }
@@ -731,8 +732,11 @@
   }
 
   // ---------- loop ----------
+  // 30 disegni al secondo: bastano per lo stile, per la diretta (30 fps) e dimezzano il lavoro sugli schermi a 60 Hz. ?fps=60 toglie il limite
+  const STEP = 1000 / (Number(new URLSearchParams(location.search).get('fps')) || 30) - 6;
   let last = performance.now();
   function loop(nowMs) {
+    if (nowMs - last < STEP) return requestAnimationFrame(loop);
     let dt = Math.min(0.1, (nowMs - last) / 1000) * SPEED; last = nowMs;
     while (dt > 0) { const st = Math.min(0.04, dt); update(st); dt -= st; }
     S.frame++; draw();
@@ -792,8 +796,10 @@
       forceMonster(id) { S.forceMon = id || null; },
       forceScare(kind) { S.forceScare = kind || null; },
       atmo(kind) { if (ATMO[kind]) S.forceAtmo = kind; },
-forceLeave(k) { S.forceLeave = k || null; },
-            timeout() { if (S.phase === 'decide') S.timer = 0.01; },
+      humanOpen() { act('apri'); }, bar() { act('sbarra'); },
+      setLives(n) { S.lives = n; },
+      forceLeave(k) { S.forceLeave = k || null; },
+      timeout() { if (S.phase === 'decide') S.timer = 0.01; },
       forceTell(tell) { S.special.push({ tell, forcedMimic: true }); },
       sabotage(kind) { S.forceSabotage = kind; },
       setLantern(n) { S.lantern = clamp(n, 0, 100); },

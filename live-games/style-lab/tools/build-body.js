@@ -31,6 +31,7 @@ const BUDGET = { head: 1350, handL: 430, handR: 430, footL: 110, footR: 110, bod
     KEEP.push(`clavicle.${s}`, `upperarm01.${s}`, `lowerarm01.${s}`, `wrist.${s}`, `upperleg01.${s}`, `lowerleg01.${s}`, `foot.${s}`);
     for (let f = 1; f <= 5; f++) for (let j = 1; j <= 3; j++) KEEP.push(`finger${f}-${j}.${s}`);
   }
+  KEEP.push('jaw');                                  // appended last so the older bone indices stay the same
   const keepIdx = new Map(KEEP.map((n, i) => [n, i]));
   const mapTo = (n) => { while (!keepIdx.has(n)) n = sk.bones[n].parent; return n; };
   const bones = KEEP.map((n) => { const b = sk.bones[n]; return { name: n, parent: b.parent ? keepIdx.get(mapTo(b.parent)) : -1, head: joint(b.head), tail: joint(b.tail) }; });
@@ -42,7 +43,7 @@ const BUDGET = { head: 1350, handL: 430, handR: 430, footL: 110, footR: 110, bod
   for (const [bn, list] of Object.entries(W)) { if (!sk.bones[bn]) continue; const k = keepIdx.get(mapTo(bn)); for (const [vi, w] of list) vw[vi].set(k, (vw[vi].get(k) || 0) + w); }
   const headB = keepIdx.get('head');
   for (const key of ['eyeL', 'eyeR']) for (const i of faces[key]) vw[i] = new Map([[headB, 1]]);
-  const grp = (k) => { const n = KEEP[k]; return n === 'head' ? 'head' : /^(wrist|finger)/.test(n) ? 'hand' + n.slice(-1) : /^foot/.test(n) ? 'foot' + n.slice(-1) : 'body'; };
+  const grp = (k) => { const n = KEEP[k]; return n === 'head' || n === 'jaw' ? 'head' : /^(wrist|finger)/.test(n) ? 'hand' + n.slice(-1) : /^foot/.test(n) ? 'foot' + n.slice(-1) : 'body'; };
   const region = V.map((_, i) => { const acc = {}; for (const [k, w] of vw[i]) acc[grp(k)] = (acc[grp(k)] || 0) + w; let best = 'body', bw = 0; for (const r in acc) if (acc[r] > bw) { bw = acc[r]; best = r; } return best; });
   // ---- decimate per region with locked borders so the pieces still join
   const pos = new Float32Array(V.length * 3); V.forEach((p, i) => pos.set(p, i * 3));
@@ -68,6 +69,8 @@ const BUDGET = { head: 1350, handL: 430, handR: 430, footL: 110, footR: 110, bod
     top.forEach(([k, w], j) => { BI[i * 4 + j] = k; BW[i * 4 + j] = w / sum; });
   });
   const I = new Uint16Array(out.map((v) => remap.get(v)));
+  const eyeSet = { L: new Set(faces.eyeL), R: new Set(faces.eyeR) };
+  const EYEF = new Int8Array(used.map((v) => (eyeSet.L.has(v) ? 1 : eyeSet.R.has(v) ? -1 : 0)));
   const b64 = (a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength).toString('base64');
   const r4 = (p) => N(p).map((x) => +x.toFixed(4));
   const data = { bones: bones.map((b) => ({ name: b.name, parent: b.parent, head: r4(b.head), tail: r4(b.tail) })), marks: Object.fromEntries(Object.entries(marks).map(([k, m]) => [k, { head: r4(m.head), tail: r4(m.tail) }])) };
@@ -83,6 +86,7 @@ export const HUMAN_BASE = {
   indices: dec('${b64(I)}', Uint16Array),
   boneIndex: dec('${b64(BI)}', Uint8Array),
   boneWeight: dec('${b64(BW)}', Float32Array),
+  eye: dec('${b64(EYEF)}', Int8Array),      // +1 / -1 on the vertices of the left / right eyeball
 };
 `;
   fs.writeFileSync(path.join(__dirname, '..', 'src', 'human-base.js'), js);

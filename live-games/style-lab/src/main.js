@@ -16,7 +16,8 @@ const c2d = document.getElementById('c2d');
 const label = document.getElementById('label');
 const rec = document.getElementById('rec'), stamp = document.getElementById('stamp'), hud = document.getElementById('hud');
 if (q.get('label') === '0') label.style.display = 'none';
-const freeze = q.has('t') ? parseFloat(q.get('t')) : null;
+let freeze = q.has('t') ? parseFloat(q.get('t')) : null;
+window.__setT = (t) => { freeze = t; };            // tests: move the frozen clock
 
 const pipe = createPipeline(glCanvas);
 const pixel = createPixel2D(c2d);
@@ -29,11 +30,14 @@ if (q.get('cam') === 'mid') { demo.camZ = -1.1; }
 if (q.get('cam') === 'porta') { demo.camZ = -(L + 0.16) + 2.7; }
 if (q.get('cam') === 'ombra') { demo.camZ = -(L + 0.16) + 2.3; demo.camDY = 0.55; demo.camPitch = -0.5; }
 if (q.get('cam') === 'chart') { demo.camZ = -(L + 0.16) + 3.3; demo.camDY = -0.6; }
+if (q.get('cam') === 'strip') { demo.camZ = -(L + 0.16) + 3.6; demo.camDY = -0.55; }
 if (q.get('cam') === 'viso') { demo.camZ = -(L + 0.16) + 0.62; demo.camDY = 0.12; }
-if (FIGURE_PRESETS[q.get('fig')]) pipe.world.setFigure(FIGURE_PRESETS[q.get('fig')]);
+if (FIGURE_PRESETS[q.get('fig')] || q.get('fo')) pipe.world.setFigure({ ...(FIGURE_PRESETS[q.get('fig')] || {}), ...(q.get('fo') ? JSON.parse(q.get('fo')) : {}) });   // ?fo={"build":"heavy"}: extra figure options
+window.__presets = FIGURE_PRESETS;
 if (q.get('door') === 'open') pipe.world.setDoorOpen(true);
 if (q.get('pose') && pipe.world.getFigure()) pipe.world.getFigure().setPose(q.get('pose'), true);
 if (q.get('rot') && pipe.world.getFigure()) pipe.world.getFigure().group.rotation.y = +q.get('rot') * Math.PI / 180;
+if (q.get('motion') && pipe.world.getFigure()) pipe.world.getFigure().setMotion(q.get('motion'), { fade: 0, at: +(q.get('mt') || 0) });
 window.__world = pipe.world;
 if (q.get('hud') === '1') for (const name of ['porta', 'lanterna']) hud.appendChild(drawIcon(name, 4));
 

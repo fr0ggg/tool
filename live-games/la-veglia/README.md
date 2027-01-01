@@ -33,7 +33,7 @@ Il mondo è il comando: non ci sono tasti disegnati.
 | Pannello debug | | `D` |
 
 Nei primi turni due piccoli segni in basso (spranga a sinistra, porta a destra) ricordano i due lati, poi spariscono.
-L'audio (tutto generato con WebAudio) parte dopo il primo tocco o tasto.
+L'audio (campioni veri in `sfx/`) parte dopo il primo tocco o tasto.
 
 ## Regole in breve
 
@@ -52,6 +52,12 @@ in un mostro (senza sangue: fanno paura forma e movimento) e ti arriva addosso; 
 (collo lungo → Lo Stirato, sorriso → La Bocca, troppe dita → Le Mani o Il Cucito, niente ombra → Il Tremito o Sotto il Lenzuolo...).
 Il mimic nascosto, quando lo butti fuori, se ne va con la sua vera forma. Il boss è un mostro fin dall'inizio, contro il vetro:
 sbarra quando scosta i capelli e mostra la faccia (la luce delle scale si alza).
+
+### Movimento, spaventi, atmosfera
+
+- Chi arriva sale davvero le scale (clip di motion capture), attraversa il pianerottolo, bussa (il suono parte quando il pugno tocca la porta) e aspetta: guarda l'orologio, rabbrividisce, si aggiusta la borsa, spia dal vetro con le mani attorno agli occhi. Il corpo avanza sempre quanto camminano i piedi. Se sbarri un umano sussulta, si volta e scende; un mimic arretra fissandoti, cade di colpo sotto il vetro, o resta immobile finché la luce salta.
+- Cinque spaventi, mai due uguali di fila: `rush` (si mostra e ti arriva addosso), `empty` (nessuno... poi si affaccia), `glass` (il vetro si crepa e la porta cede), `morph` (testa che si piega troppo, mandibola che cede, arti che si allungano a scatti, un calo di luce ed è un mostro), `inside` (era vuoto, la porta si richiude... è già dentro). Un solo lampo per spavento.
+- Atmosfera, rara e più fitta verso l'alba: luce che salta, luce delle scale a tempo, passi al piano di sopra, citofono, orologio che impazzisce, candela che trema, tuono, cappotti che oscillano, il mimic nascosto fermo nell'ingresso, maniglia che prova da sola, occhi o dita dalla buca delle lettere, un'ombra che passa.
 
 ### I dettagli sbagliati (tutti visivi, nessuno da leggere)
 
@@ -92,6 +98,7 @@ Niente dipende da tempi stretti della chat: gli eventi possono arrivare in ritar
 - `?speed=N` — velocità del tempo (per i test).
 - `?mute=1` — senza audio.
 - `?low=1` — scena a 360x640 invece di 480x854; `?low=0` — sempre 480x854. Senza parametro il gioco decide da solo: se sulla schermata iniziale resta sotto 24 fps per qualche secondo, lo ricorda e riparte a 360x640.
+- `?fps=60` — toglie il limite di 30 disegni al secondo (il limite dimezza il lavoro della scheda video e basta per una diretta a 30 fps).
 - `?monsters=0` — spegne i mostri e torna allo spavento semplice.
 
 ## Eventi
@@ -110,6 +117,6 @@ Un'unica funzione `handleLiveEvent(evt)` (globale), chiamata dal WebSocket (un J
 
 - `index.html` — due canvas sovrapposti: WebGL (scena) e 2D (i pochi segni sopra).
 - `js/config.js` — tutti i numeri. `js/game.js` — regole, stato, segni 2D. `js/live.js` — WebSocket, demo, pannello debug.
-- `js/audio.js` — suoni procedurali. `js/art.js` — avatar e piccole icone della schermata finale.
+- `js/audio.js` e `sfx/` — suoni. `js/art.js` — avatar e piccole icone della schermata finale.
 - `js/scene3d.js` — l'ingresso dell'appartamento, la porta, candele, orologio, cappotti, i visitatori 3D e i loro dettagli sbagliati.
-- `lab/` — copia **non modificata** di `style-lab/src`, `style-lab/vendor` e `style-lab/assets` (pipeline "PSX ibrido", materiali, texture, `buildFigure`, `buildMonster`). Per aggiornare basta ricopiare quelle cartelle. I corpi usano la mesh base di MakeHuman (CC0): crediti e licenze in `lab/assets/CREDITS.md` e `lab/assets/makehuman/`.
+- `lab/` — copia **non modificata** di `style-lab/src`, `style-lab/vendor` e `style-lab/assets` (pipeline "PSX ibrido", materiali, texture, `buildFigure`, `buildMonster`, clip di movimento `motion-data.js`). Per aggiornare basta ricopiare quelle cartelle. I corpi usano la mesh base di MakeHuman (CC0): i movimenti vengono dal database CMU Mocap: crediti e licenze in `lab/assets/CREDITS.md` e `lab/assets/makehuman/`.

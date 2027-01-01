@@ -199,10 +199,11 @@ if (pipe) {
   const land = new THREE.Group(); root.add(land);
   const LD = 1.5, SX0 = 0.0, SXM = 0.5, SX1 = 1.0, NST = 9, RISE = 0.17, RUN = 0.27, ZS = -L - LD, ZF = ZS - NST * RUN - 0.9;
   const mPlaster = M('ceiling', col(0.62, 0.66, 0.6)), mDado = M('ceiling', col(0.3, 0.38, 0.33)), mStep = M('ceiling', col(0.5, 0.52, 0.5)), mRail = M('wood', col(0.5, 0.36, 0.26));
+  const mTread = M('ceiling', col(0.7, 0.7, 0.64)), mNose = M('ceiling', col(0.2, 0.2, 0.18)), mShadowOut = M('ceiling', col(0.13, 0.14, 0.13));
   const ident = (a, b) => [a, b];
   const landLow = new THREE.Group(); land.add(landLow);
   const mLFloor = M('ceiling', col(0.5, 0.52, 0.5)), mNDoor = M('wood', col(0.62, 0.5, 0.4));
-  const LANDM = [[mPlaster, 0.2, 0.2, 0.15], [mDado, 0.07, 0.1, 0.08], [mStep, 0.13, 0.13, 0.11], [mRail, 0.1, 0.07, 0.04], [mLFloor, 0.12, 0.12, 0.1], [mNDoor, 0.12, 0.09, 0.06]];
+  const LANDM = [[mPlaster, 0.24, 0.225, 0.16], [mDado, 0.08, 0.11, 0.08], [mStep, 0.13, 0.125, 0.1], [mTread, 0.3, 0.285, 0.21], [mNose, 0.04, 0.04, 0.03], [mRail, 0.16, 0.1, 0.055], [mLFloor, 0.19, 0.18, 0.14], [mNDoor, 0.17, 0.115, 0.07], [mShadowOut, 0.04, 0.038, 0.03]];
   rect(landLow, mLFloor, 'yf', -0.002, -1.5, 1.5, L, L + LD, ident);
   rect(land, mPlaster, 'yc', RHGT + 0.05, -1.5, 1.5, L, -ZF, ident);
   rect(land, mPlaster, 'xl', -1.5, L, L + LD, 0, RHGT + 0.05, ident); rect(land, mPlaster, 'xr', 1.5, L, L + LD, 0, RHGT + 0.05, ident);
@@ -214,13 +215,15 @@ if (pipe) {
   box(landLow, M('cloth', col(0.3, 0.26, 0.22)), -0.62, 0.01, ZS + 0.3, 0.7, 0.02, 0.4);
   // applique delle scale
   const mBulb = M('white', 0x000000, { emissive: col(1.2, 1.05, 0.7), fog: 0 });
-  box(land, mt.lampBase, -0.09, 2.08, ZS + 0.03, 0.09, 0.05, 0.06); const bulb = new THREE.Mesh(SPH, mBulb); bulb.position.set(-0.09, 2.0, ZS + 0.07); bulb.scale.set(0.12, 0.13, 0.1); land.add(bulb);
+  box(land, mt.lampBase, 0.36, 2.46, ZS + 0.12, 0.012, 0.6, 0.012); box(land, mt.lampBase, 0.36, 2.2, ZS + 0.12, 0.07, 0.05, 0.07); const bulb = new THREE.Mesh(SPH, mBulb); bulb.position.set(0.36, 2.12, ZS + 0.12); bulb.scale.set(0.15, 0.15, 0.15); land.add(bulb);
   // vano scale: pareti, rampe, corrimano, muro in fondo con la finestra
   rect(land, mPlaster, 'xl', SX0, -ZS, -ZF, -NST * RISE - 0.2, RHGT + 0.05, ident); rect(land, mPlaster, 'xr', SX1, -ZS, -ZF, -NST * RISE - 0.2, RHGT + 0.05, ident);
   for (let i = 0; i < NST; i++) {
     const zc = ZS - (i + 0.5) * RUN;
     box(landLow, mStep, (SX0 + SXM) / 2, -(i + 1) * RISE - 0.4, zc, SXM - SX0, 0.8 + RISE, RUN);             // scende
     box(land, mStep, (SXM + SX1) / 2, (i + 1) * RISE - 0.4, zc, SX1 - SXM, 0.8 + RISE, RUN);              // sale
+    rect(landLow, mTread, 'yf', -(i + 1) * RISE + RISE / 2 + 0.003, SX0, SXM, -zc - RUN / 2, -zc + RUN / 2, ident); box(landLow, mNose, (SX0 + SXM) / 2, -(i + 1) * RISE + RISE / 2 - 0.006, zc - RUN / 2 + 0.01, SXM - SX0, 0.03, 0.012);
+    rect(land, mTread, 'yf', (i + 1) * RISE + RISE / 2 + 0.003, SXM, SX1, -zc - RUN / 2, -zc + RUN / 2, ident); box(land, mNose, (SXM + SX1) / 2, (i + 1) * RISE + RISE / 2 - 0.018, zc + RUN / 2 + 0.004, SX1 - SXM, 0.04, 0.012);
   }
   box(landLow, mStep, (SX0 + SXM) / 2, -NST * RISE - 0.1, ZF + 0.45, SXM - SX0, 0.2, 0.9);                    // pianerottolo di sotto
   { const len = Math.hypot(NST * RUN, NST * RISE), ang = Math.atan2(NST * RISE, NST * RUN);
@@ -228,6 +231,7 @@ if (pipe) {
     const r2 = box(land, mRail, SXM, 0.92 + NST * RISE / 2, ZS - NST * RUN / 2, 0.05, 0.05, len); r2.rotation.x = ang;
     const w1 = box(land, mDado, SXM, 0.42 - NST * RISE / 2, ZS - NST * RUN / 2, 0.03, 0.95, len); w1.rotation.x = -ang;
     box(land, mRail, SXM, 0.5, ZS + 0.03, 0.075, 1.0, 0.075); box(land, mRail, SXM, 1.02, ZS + 0.03, 0.1, 0.04, 0.1); }
+  rect(land, mPlaster, 'z', ZF, SXM, SX1, 0, RHGT + 0.05, ident);
   rect(land, mPlaster, 'z', ZF, SX0, SXM + 0.02, -NST * RISE - 0.2, RHGT + 0.05, ident);
   { const t = canvasTexture(32, (c) => {        // finestra: cielo, telaio, gocce
       c.fillStyle = '#9aa4b8'; c.fillRect(0, 0, 32, 32);
@@ -239,21 +243,16 @@ if (pipe) {
   const win = rect(land, mWin, 'z', ZF + 0.01, SX0 + 0.06, SXM - 0.04, -0.55, 0.75, (a, b) => [(a - SX0 - 0.06) / (SXM - SX0 - 0.1), (b + 0.55) / 1.3]);
   // percorso di chi arriva: dal pianerottolo di sotto, su per la rampa, fino alla porta
   const PATH = [[0.25, -8 * RISE, ZS - 8 * RUN], [0.25, 0, ZS - 0.05], [0.1, 0, ZS + 0.55]];
-  function pathAt(k, end, outV) {      // k 0..1 lungo PATH + punto finale davanti alla porta
-    const pts = PATH.concat([end]); let tot = 0; const len = [];
-    for (let i = 0; i < pts.length - 1; i++) { const d = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1], pts[i + 1][2] - pts[i][2]); len.push(d); tot += d; }
-    let d = Math.max(0, Math.min(1, k)) * tot, i = 0; while (i < len.length - 1 && d > len[i]) { d -= len[i]; i++; }
-    const f = Math.min(1, d / len[i]), a = pts[i], b = pts[i + 1];
-    outV.set(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f);
-    return { yaw: Math.atan2(b[0] - a[0], b[2] - a[2]), seg: i, f, last: i === len.length - 1 ? f : 0, tot };
+  const DX = -0.03, PTS = PATH.concat([[DX, 0, -L - 0.5]]), LEN = PTS.slice(1).map((p, i) => Math.hypot(p[0] - PTS[i][0], p[1] - PTS[i][1], p[2] - PTS[i][2])), PTOT = LEN.reduce((a, b) => a + b, 0);
+  function pathAt(d, outV) {      // d = metri percorsi dal fondo della rampa
+    let i = 0; d = Math.max(0, Math.min(PTOT, d)); while (i < LEN.length - 1 && d > LEN[i]) { d -= LEN[i]; i++; }
+    const f = d / LEN[i], a = PTS[i], b = PTS[i + 1]; outV.set(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f);
+    return { yaw: Math.atan2(b[0] - a[0], b[2] - a[2]), seg: i, last: i === LEN.length - 1 ? f : 0 };
   }
   const LAMP = new THREE.Vector3(-0.15, 2.45, -L - 0.1);
 
   // ombra che attraversa il pianerottolo; mani che sbattono sul vetro (boss)
-  const mDark = M('white', 0x000000, { emissive: col(0.012, 0.014, 0.016), fog: 0 });
-  const ghost = new THREE.Group(); ghost.visible = false; root.add(ghost);
-  { const h = new THREE.Mesh(SPH, mDark); h.position.y = 1.66; h.scale.set(0.2, 0.25, 0.2); ghost.add(h); box(ghost, mDark, 0, 1.47, 0, 0.09, 0.1, 0.09);
-    const sh = new THREE.Mesh(SPH, mDark); sh.position.y = 1.32; sh.scale.set(0.5, 0.3, 0.24); ghost.add(sh); box(ghost, mDark, 0, 0.75, 0, 0.42, 1.2, 0.2); }
+  let ghost = null;      // ombra che attraversa il pianerottolo: una persona vera in controluce, costruita alla prima occorrenza
   const mPale = M('white', col(0.66, 0.64, 0.58), { emissive: col(0.1, 0.1, 0.09) });
   const slapHands = [];
   for (const sx of [-1, 1]) {
@@ -284,13 +283,13 @@ if (pipe) {
 
   const mFog = M('fogdot', 0x000000, { transparent: true, emissive: col(0.86, 0.9, 0.88), fog: 0, opacity: 0.8 });
   const fog = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mFog); fog.renderOrder = 6; fog.visible = false; root.add(fog); world.noND.push(fog);
-  const mShadowOut = M('white', 0x000000, { emissive: col(0.035, 0.045, 0.04), fog: 0 }), mShadowIn = M('white', 0x000000, { emissive: col(0.012, 0.014, 0.016), fog: 0 });
+  const mShadowIn = M('ceiling', col(0.24, 0.24, 0.16), { emissive: col(0.022, 0.022, 0.014), fog: 0 });
   world.setTex('px');
 
   // ---------- persone ----------
   // persone comuni, tutte diverse: corporatura, età, capelli, barba, sciarpa, berretto, borsa, posa, ritmo dei gesti
   const CLOTHES = ['coat', 'cardigan', 'shirt', 'jacket', 'hoodie', 'coat', 'jacket'], HAIRS = [['bald', 'short'], ['short', 'fringe', 'sidepart'], ['long', 'long', 'fringe'], ['bun', 'sidepart']];
-  const BUILDS = ['average', 'slim', 'heavy', 'average'], POSES = ['knock', 'lean', 'knock', 'shiver', 'lean', 'knock'];      // ('wave' esce dal vetro)
+  const BUILDS = ['average', 'slim', 'heavy', 'average'];
   const ANOM = { fingers: { fingers: 7 }, smile: { wideSmile: true }, tilt: { neckTilt: 0.62 }, breath: { noBreath: true }, third: { extraEye: true }, monster: { wideSmile: true, extraEye: true } };
   function optsOf(v, kind) {
     const Lk = v.look, sd = Lk.seed || 0, r = (i) => hsh(sd * 13.7 + i * 3.1), pk = (arr, i) => arr[Math.floor(r(i) * arr.length) % arr.length];
@@ -298,14 +297,13 @@ if (pipe) {
     let hgt = 1.72 + (Lk.h || 0) * 0.0044 + (age === 'old' ? -0.04 : 0) + (v.boss ? 0.04 : 0);
     if (kind === 'neck' || kind === 'arm') hgt = Math.min(hgt, 1.68);
     const eyeTell = kind === 'third' || kind === 'monster';
-    let pose = pk(POSES, 7);
-    if (kind === 'fingers') pose = 'lean';            // tutte e due le mani aperte contro il vetro
+    const pose = 'knock';
     return {
       clothing: Lk.hat === 1 ? 'hoodie' : pk(CLOTHES, 2), bag: Lk.bag ? 'shoulder' : (Lk.umbrella ? 'backpack' : null),
       height: hgt, skin: Lk.skin, hairColor: age === 'old' ? pk(['#9a968e', '#b4b0a6', '#6e6a64'], 3) : Lk.hairCol, clothColor: Lk.coat,
       hair: eyeTell && (Lk.hair | 0) === 2 ? 'long' : pk(hs, 4), build: pk(BUILDS, 5), age, beard: (Lk.hair | 0) < 2 && r(6) < 0.4 ? (r(6) < 0.2 ? 'beard' : 'stubble') : null,
       scarf: Lk.scarf || null, cap: !eyeTell && Lk.hat >= 2 ? Lk.hatCol : null, trouserColor: pk(['#2a2a33', '#33302a', '#1f2530', '#3a3f35'], 8), eyeColor: pk(['#3b2a1e', '#2a3a44', '#3a4030', '#1e1712'], 9),
-      seed: sd + 0.37, pose, bust: (Lk.hair | 0) >= 2 ? 0.45 + r(10) * 0.5 : r(10) * 0.35, shadow: false, anomalies: Object.assign({}, ANOM[kind] || {})
+      seed: sd + 0.37, pose: kind === 'arm' ? pose : 'stand', mimic: v.mimic && !v.boss ? pk([null, 'late', 'sync', 'still', 'loop'], 12) : null, bust: (Lk.hair | 0) >= 2 ? 0.45 + r(10) * 0.5 : r(10) * 0.35, shadow: false, anomalies: Object.assign({}, ANOM[kind] || {})
     };
   }
   const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -326,29 +324,23 @@ if (pipe) {
     const fig = world.buildFigure(optsOf(v, kind)), P = fig.parts, head = P.head, ms = fig.measure(), x = { fig, kind, third: null, slits: null };
     const FO = { fig: true, char: true };
     const hy = (y) => y - HEAD0.y, eyeZ = EYE0.z - HEAD0.z, eyeX = Math.abs(EYE0.x);
-    if (kind === 'smile' || kind === 'monster') {       // sorriso da orecchio a orecchio, in rilievo: denti chiusi, niente sangue
-      const R = ms.headWidth * 0.5 + 0.004, g = new THREE.Group(); g.position.set(0, hy(ms.mouth) + 0.004, eyeZ + 0.018 - R); head.add(g);
-      const mD = M('white', col(0.16, 0.05, 0.05), FO), mT = M('white', col(0.92, 0.89, 0.8), { ...FO, emissive: col(0.4, 0.38, 0.33) });
-      for (let i = -3; i <= 3; i++) {
-        const a = i * 0.3, y = Math.abs(i) * Math.abs(i) * 0.0045, seg = new THREE.Group();
-        seg.position.set(Math.sin(a) * R, y, Math.cos(a) * R); seg.rotation.y = a; seg.rotation.z = -i * 0.16; g.add(seg);
-        box(seg, mD, 0, 0, 0, 0.029, 0.028, 0.008); if (Math.abs(i) < 3) { box(seg, mT, -0.0065, 0, 0.004, 0.01, 0.019, 0.008); box(seg, mT, 0.0065, 0, 0.004, 0.01, 0.019, 0.008); }
-      }
+    // il sorriso dipinto dalla libreria si perde dietro il vetro: una fessura scura da guancia a guancia, coi denti appena visibili
+    if (kind === 'smile') {
+      const Rr = ms.headWidth * 0.5 + 0.002, g = new THREE.Group(); g.position.set(0, hy(ms.mouth) + 0.002, eyeZ + 0.0155 - Rr); head.add(g);
+      const mD = M('white', col(0.1, 0.035, 0.03), FO), mT = M('white', col(0.5, 0.45, 0.35), FO);
+      for (let i = -7; i <= 7; i++) { const a = i * 0.125, seg = new THREE.Group(), th = 1 - Math.abs(i) / 9; seg.position.set(Math.sin(a) * Rr, i * i * 0.0009, Math.cos(a) * Rr); seg.rotation.y = a; seg.rotation.z = i * 0.125; g.add(seg); box(seg, mD, 0, 0, 0, 0.0125, 0.013 * th + 0.003, 0.004); if (Math.abs(i) < 6) box(seg, mT, 0, 0.001, 0.001, 0.0075, 0.008 * th, 0.004); }
     }
-    if (kind === 'third' || kind === 'monster') {       // sporge dalla fronte
-      const g = new THREE.Group(); g.position.set(0, hy(ms.eyes) + 0.043, eyeZ + 0.016); g.rotation.x = -0.25; head.add(g);
-      box(g, M('white', col(0.05, 0.04, 0.04), FO), 0, 0, 0, 0.06, 0.04, 0.012);
-      box(g, M('white', col(0.9, 0.88, 0.8), { ...FO, emissive: col(0.5, 0.48, 0.42) }), 0, 0, 0.005, 0.048, 0.028, 0.012);
-      box(g, M('white', col(0.03, 0.02, 0.02), FO), 0, 0, 0.01, 0.016, 0.028, 0.01);
-      x.third = g;
+    // il terzo occhio è un bulbo vero, appena sporgente, che ogni tanto si chiude
+    if (kind === 'third' || kind === 'monster') {
+      const g = new THREE.Group(); g.position.set(0, hy(ms.eyes) + 0.041, eyeZ + 0.006); g.rotation.x = -0.2; head.add(g); x.third = g;
+      for (const [m, z, w, h, d] of [[M('white', col(0.3, 0.17, 0.13), FO), -0.005, 0.042, 0.03, 0.02], [M('white', col(0.78, 0.74, 0.66), { ...FO, emissive: col(0.1, 0.09, 0.08) }), 0, 0.034, 0.021, 0.022], [M('white', col(0.1, 0.06, 0.04), FO), 0.0075, 0.013, 0.015, 0.009]]) { const o = new THREE.Mesh(SPH, m); o.position.z = z; o.scale.set(w, h, d); g.add(o); }
     }
     if (kind === 'eyes' || kind === 'monster') {        // occhi gialli con pupilla a fessura: sbattono di lato, uno alla volta
       x.slits = [];
       for (const s of [-1, 1]) {
         const g = new THREE.Group(); g.position.set(s * eyeX, hy(ms.eyes), eyeZ + 0.014); g.rotation.y = s * 0.22; head.add(g);
-        box(g, M('white', col(0.05, 0.04, 0.03), FO), 0, 0, 0, 0.04, 0.028, 0.008);
-        box(g, M('white', col(0.95, 0.85, 0.3), { ...FO, emissive: col(0.75, 0.62, 0.15) }), 0, 0, 0.004, 0.032, 0.02, 0.008);
-        box(g, M('white', col(0.02, 0.02, 0.02), FO), 0, 0, 0.008, 0.007, 0.02, 0.008);
+        const ball = (m, z, w, h, d) => { const o = new THREE.Mesh(SPH, m); o.position.z = z; o.scale.set(w, h, d); g.add(o); };
+        ball(M('white', col(0.8, 0.66, 0.2), { ...FO, emissive: col(0.34, 0.26, 0.05) }), -0.004, 0.031, 0.018, 0.02); ball(M('white', col(0.02, 0.02, 0.02), FO), 0.0035, 0.005, 0.0165, 0.008);
         x.slits.push(g);
       }
     }
@@ -359,11 +351,12 @@ if (pipe) {
       aimQ(a.to.el, w1, a.dF, f, a.palmN, palm, 0.55); w2.multiplyQuaternions(w1, a.to.el);
       aimQ(a.to.hand, w2, a.dH, V3(-0.05, 1, 0.02), a.palmN, palm, 1); a.to.curl = 0.1;
       for (const k of ['cur', 'from']) { a[k].sh.copy(a.to.sh); a[k].el.copy(a.to.el); a[k].hand.copy(a.to.hand); a[k].curl = 0.1; }
-      x.fixed = true; x.armDir = f; x.foreLen = ms.forearm;
+      x.fixed = true; x.foreLen = ms.forearm; x.armV = null; fig.update({ time: 0 }); stretch(x, 0);
     }
     world.setTex('px');
+    fig.opts.onEvent = (n, d) => { if (!x.quiet) { if (n === 'step') out.ev.push(x.floor || 'step'); else if (n === 'knock' && d) out.ev.push(d === 2 ? 'knockHard' : 'knock'); } };
     x.mats = world.mats.splice(n0);          // i materiali della persona non restano nell'elenco globale
-    fig.group.visible = false; root.add(fig.group);
+    order(fig.group, -6); fig.group.visible = false; chars.add(fig.group);
     return x;
   }
   // ritocchi dopo lo skinning (il corpo è una mesh unica): collo, avambraccio e mani si allungano spostando i vertici
@@ -376,14 +369,9 @@ if (pipe) {
       for (const o of P.head.children) o.matrixWorldNeedsUpdate = true;
       P.head.matrix.elements[13] += D; P.head.matrixWorldNeedsUpdate = true;
     } else if (x.kind === 'arm') {
-      const W = _a.setFromMatrixPosition(P.arms.r.hand.matrix), d = x.armDir, L = x.foreLen, S = L * 1.15;
-      const ex = W.x - d.x * L, ey = W.y - d.y * L, ez = W.z - d.z * L;
-      for (let i = 0; i < n; i++) {
-        const px = arr[i * 3] - ex, py = arr[i * 3 + 1] - ey, pz = arr[i * 3 + 2] - ez, tt = px * d.x + py * d.y + pz * d.z;
-        if (tt < 0.02 || tt > L + 0.3) continue;
-        const rx = px - d.x * tt, ry = py - d.y * tt, rz = pz - d.z * tt; if (rx * rx + ry * ry + rz * rz > 0.013) continue;
-        const k = S * sst(0.02, L, tt); arr[i * 3] += d.x * k; arr[i * 3 + 1] += d.y * k; arr[i * 3 + 2] += d.z * k;
-      }
+      const L = x.foreLen, S = L * 1.15, W = _a.setFromMatrixPosition(P.arms.r.hand.matrix), E = f.group.worldToLocal(f.jointWorld('lowerarm01.L', _c)), d = _b.copy(W).sub(E).normalize();
+      if (x.armV === null) { x.armV = []; const U = f.group.worldToLocal(f.jointWorld('upperarm01.L')).sub(E), ul = U.length(); U.divideScalar(ul); for (let i = 0; i < n; i++) { const px = arr[i * 3] - E.x, py = arr[i * 3 + 1] - E.y, pz = arr[i * 3 + 2] - E.z, tt = px * d.x + py * d.y + pz * d.z; if (tt > 0.02 && tt < L + 0.3 && px * px + py * py + pz * pz - tt * tt < 0.013) { const r2 = px * px + py * py + pz * pz, tu = Math.max(0, Math.min(ul, px * U.x + py * U.y + pz * U.z)), du = r2 - 2 * tu * (px * U.x + py * U.y + pz * U.z) + tu * tu; if (du > r2 - tt * tt) x.armV.push(i); } } }
+      for (const i of x.armV) { const k = S * sst(0.02, L, (arr[i * 3] - E.x) * d.x + (arr[i * 3 + 1] - E.y) * d.y + (arr[i * 3 + 2] - E.z) * d.z); arr[i * 3] += d.x * k; arr[i * 3 + 1] += d.y * k; arr[i * 3 + 2] += d.z * k; }
       const e = P.arms.r.hand.matrix.elements; e[12] += d.x * S; e[13] += d.y * S; e[14] += d.z * S;
     } else if (x.kind === 'fingers') {
       for (const a of [P.arms.r, P.arms.l]) {
@@ -397,16 +385,19 @@ if (pipe) {
     } else return;
     pos.needsUpdate = true;
   }
+  // ombra sul muro: la sagoma vera della persona (stessa geometria, schiacciata), quindi si muove con lei
   function buildShadow(hgt) {
-    const g = new THREE.Group(), k = hgt / 1.72, SY = 1.4;
-    const flat = (geo, x, y, w, h, rz, par) => { const o = new THREE.Mesh(geo, mShadowOut); o.position.set(x, y, 0); o.scale.set(w, h, 0.004); o.rotation.z = rz || 0; (par || g).add(o); return o; };
-    flat(BOX, 0, SY - 0.42, 0.4, 0.84, 0); flat(SPH, 0, SY - 0.03, 0.47, 0.2, 0); flat(BOX, 0, SY + 0.05, 0.1, 0.14, 0);
-    flat(SPH, 0, SY + 0.2, 0.22, 0.27, 0); flat(BOX, 0, (SY - 0.8) / 2, 0.3, SY - 0.8, 0); flat(BOX, 0.27, SY - 0.14, 0.09, 0.34, -0.5);
-    const wrong = new THREE.Group(); g.add(wrong);
-    for (const s of [-1, 1]) { flat(BOX, s * 0.095, SY + 0.41, 0.06, 0.3, -s * 0.38, wrong); flat(BOX, s * 0.18, SY + 0.56, 0.04, 0.18, -s * 0.9, wrong); }
-    flat(BOX, -0.36, SY + 0.1, 0.075, 0.6, 0.75, wrong);
-    for (let i = 0; i < 4; i++) flat(BOX, -0.58 - i * 0.03, SY + 0.4 + i * 0.01, 0.02, 0.2, 0.5 + i * 0.32, wrong);
-    g.userData.wrong = wrong; g.userData.k = k; root.add(g); return g;
+    const g = new THREE.Group(), k = hgt / 1.76, body = new THREE.Mesh(BOX, mShadowOut); g.add(body);
+    const flat = (geo, x, y, w, h, rz, par) => { const o = new THREE.Mesh(geo, mShadowOut); o.position.set(x, y, 0); o.scale.set(w, h, 0.004); o.rotation.z = rz || 0; par.add(o); return o; };
+    const wrong = new THREE.Group(); g.add(wrong);                 // quello che la persona non ha: corna, un braccio in più con le dita lunghe
+    for (const s of [-1, 1]) { flat(CONE, s * 0.09, 1.86 * k, 0.05, 0.34, -s * 0.38, wrong); flat(CONE, s * 0.19, 2.04 * k, 0.035, 0.22, -s * 0.9, wrong); }
+    flat(BOX, -0.34, 1.5 * k, 0.055, 0.62, 0.75, wrong);
+    for (let i = 0; i < 4; i++) flat(CONE, -0.58 - i * 0.03, 1.8 * k + i * 0.01, 0.028, 0.26, 0.5 + i * 0.32, wrong);
+    g.userData.wrong = wrong; g.userData.k = 1; g.userData.body = body; root.add(g); return g;
+  }
+  function castShadow(e, x, mat) {
+    const b = e.shadow.userData.body, k0 = x.fig.opts.height / 1.76; b.geometry = x.fig.parts.mesh.geometry; b.frustumCulled = false; b.scale.set(k0, k0, 0.006);
+    e.shadow.traverse((o) => { if (o.isMesh) o.material = mat; });
   }
   // ---------- mostri: adattatore per lab/src/monsters.js ----------
   // Alla porta il mimic resta una persona con un solo dettaglio sbagliato; la vera forma si vede quando entra
@@ -417,7 +408,7 @@ if (pipe) {
   const TRUE_FORM = { neck: ['stirato'], smile: ['bocca'], arm: ['mani', 'lungo'], fingers: ['mani', 'cucito'], noshadow: ['tremito', 'lenzuolo'], breath: ['senzavolto'],
     eyes: ['doppio', 'senzavolto'], third: ['cucito', 'doppio'], tilt: ['piegato'], shadow: ['lenzuolo', 'tremito', 'piegato', 'doppio'], boss: ['mani'] };
   // inquadratura dello scatto: dove finisce il mostro rispetto alla camera [x, y, z] perché la faccia (o la cosa peggiore) riempia lo schermo
-  const FRAME = {};
+  const FRAME = { bocca: [0, 0, -0.6] };
   // chi nello scatto resta sulla soglia viene portato avanti dal gioco: [metri verso la camera, spostamento in altezza]
   const ADV = { mani: [1.5, -0.22], lenzuolo: [0.8, -0.1], tremito: [1.5, -0.5], senzavolto: [0.45, 0] };
   if (MON.on) import('../lab/src/monsters.js').then((m) => { MON.lib = m; }).catch((e) => console.warn('mostri non disponibili', e));
@@ -430,7 +421,7 @@ if (pipe) {
       if (v.look.monster && all[v.look.monster]) id = v.look.monster;
       const m = MON.lib.buildMonster(id, { M, T: world.T, noND: world.noND, mats: world.mats }, { shadow: false, seed: v.look.seed, door: { hw: DW / 2, h: DH, z: 0.14 }, room: { hw: HW, h: RHGT } });
       world.setTex('px');
-      m.group.visible = false; root.add(m.group); e.mon = { m, state: null };
+      order(m.group, -6); m.group.visible = false; chars.add(m.group); e.mon = { m, state: null };
     }
     return e.mon;
   }
@@ -438,44 +429,72 @@ if (pipe) {
     if (mo.state !== state) { mo.state = state; mo.m.setState(state, at == null ? t : at); }
     mo.m.group.visible = true; mo.m.update({ time: t });
   }
+  const chars = new THREE.Group(); root.add(chars);        // persone e mostri: gli unici con il contorno
+  // dal più vicino al più lontano: la porta chiusa copre quasi tutto il pianerottolo, così quei pixel non si calcolano nemmeno
+  const order = (o, n) => o.traverse((m) => { if (m.isMesh && !m.renderOrder && !m.material.transparent) m.renderOrder = n; });
+  if (QSP.get('ord') !== '0') { order(lan, -9); order(land, -4); for (const c of root.children) if (c !== land && c !== chars) order(c, c === leaf ? -8 : -7); }
   const people = new Map();
   function entry(v) {
     let e = people.get(v);
-    if (!e) { e = { vars: {}, cur: null, shadow: buildShadow(optsOf(v, '').height), seed: v.look.seed || 0 }; people.set(v, e); }
+    if (!e) { e = { vars: {}, cur: null, taps: [], shadow: buildShadow(optsOf(v, '').height), seed: v.look.seed || 0 }; people.set(v, e); }
     e.seen = true; if (e.mon) e.mon.m.group.visible = false; return e;
   }
-  // trasformazione a vista: il collo si allunga, le braccia scendono
-  function morph(x, k, t) {
-    const P = x.fig.parts, pos = P.mesh.geometry.attributes.position, arr = pos.array, n = pos.count;
-    const y0 = P.neck.matrix.elements[13] + 0.005, D = (x.kind === 'neck' ? 0.12 : 0.3) * k * (1 + 0.06 * Math.sin(t * 23)), ySh = y0 - 0.07, A = 0.6 * k;
+  // trasformazione a vista: testa oltre il limite, mandibola che cede col buio dentro, braccia e gambe che si allungano a scatti
+  const mGround = M('shadow', 0x000000, { transparent: true, opacity: 0.7, fog: 0.3 }); mGround.polygonOffset = true; mGround.polygonOffsetFactor = mGround.polygonOffsetUnits = -2;
+  const grounds = [0, 1].map(() => { const q = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.46), mGround); q.rotation.x = -Math.PI / 2; q.renderOrder = 2; q.position.y = -60; root.add(q); return q; });
+  const mVoid = M('white', 0x000000, { emissive: col(0.004, 0.003, 0.003), fog: 0 });
+  function deform(x, t, T) {
+    const f = x.fig, P = f.parts, pos = P.mesh.geometry.attributes.position, arr = pos.array, n = pos.count, ms = x.ms || (x.ms = f.measure());
+    const tilt = 1.02 * sst(0.55, 1.5, t) + 0.05 * Math.sin(t * 27) * sst(1.2, 1.6, t), jaw = 0.085 * sst(1.15, T - 0.1, t), side = x.kind === 'tilt' ? -1 : 1;
+    let jk = 0; for (const a of [0.95, 1.3, 1.62, 1.85]) jk += 0.25 * ease((t - a) / 0.07);      // quattro scatti
+    const N = _a.setFromMatrixPosition(P.neck.matrix).clone(), H = _b.setFromMatrixPosition(P.head.matrix).clone(), iH = x.iH || (x.iH = new THREE.Matrix4()); iH.copy(P.head.matrix).invert();
+    const ySh = N.y - 0.1, yk = 0.5, A = 0.42 * jk, my = ms.mouth - HEAD0.y, cy = ms.chin - HEAD0.y, pz = EYE0.z - HEAD0.z, q = new THREE.Vector3(), rise = 0.16 * jk, pv = N.y + 0.05;
     for (let i = 0; i < n; i++) {
-      const y = arr[i * 3 + 1], ax = Math.abs(arr[i * 3]);
-      if (y > y0) arr[i * 3 + 1] = y + D * sst(y0, y0 + 0.085, y);
-      else if (ax > 0.19 && y < ySh) arr[i * 3 + 1] = ySh - (ySh - y) * (1 + A * sst(0.19, 0.26, ax));
+      let px = arr[i * 3], py = arr[i * 3 + 1], z = arr[i * 3 + 2]; const ax = Math.abs(px);
+      if (py > N.y - 0.02) {
+        q.set(px, py, z).applyMatrix4(iH);                              // spazio della testa: sotto la bocca scende la mandibola
+        const jw = sst(my + 0.008, my - 0.012, q.y) * sst(-0.02, 0.05, q.z) * sst(cy - 0.07, cy - 0.01, q.y); if (jw > 0) { q.y -= jaw * jw; q.z -= jaw * 0.25 * jw; q.applyMatrix4(P.head.matrix); px = q.x; py = q.y; z = q.z; }
+        const w = sst(N.y, N.y + 0.11, arr[i * 3 + 1]), an = -side * tilt * w, c = Math.cos(an), sn = Math.sin(an), dx = px - N.x, dy = py - pv; px = N.x + dx * c - dy * sn; py = pv + dx * sn + dy * c;
+      } else if (ax > 0.19 && py < ySh && py > 0.35) py = ySh - (ySh - py) * (1 + A * sst(0.19, 0.26, ax));
+      py += rise * sst(0.08, 0.85, arr[i * 3 + 1]);                      // le gambe si allungano: i piedi restano a terra
+      arr[i * 3] = px; arr[i * 3 + 1] = py; arr[i * 3 + 2] = z;
     }
+    const m = P.head.matrix, an = -side * tilt, R4 = new THREE.Matrix4().makeTranslation(N.x, pv + rise, N.z).multiply(new THREE.Matrix4().makeRotationZ(an)).multiply(new THREE.Matrix4().makeTranslation(-N.x, -pv, -N.z)); m.premultiply(R4); P.head.matrixWorldNeedsUpdate = true;
     for (const o of P.head.children) o.matrixWorldNeedsUpdate = true;
-    P.head.matrix.elements[13] += D; P.head.matrixWorldNeedsUpdate = true; pos.needsUpdate = true;
+    if (!x.hole) { x.hole = new THREE.Mesh(SPH, mVoid); P.head.add(x.hole); }
+    x.hole.visible = jaw > 0.004; x.hole.position.set(0, my - jaw * 0.5, pz + 0.004); x.hole.scale.set(0.042 - jaw * 0.1, 0.012 + jaw * 1.05, 0.03);
+    pos.needsUpdate = true;
   }
-  // movimento: con la libreria nuova (setMotion) sono clip veri, altrimenti le pose base + passo procedurale
-  const POSE_OF = { idle: 'stand', walk: 'stand', walkOld: 'stand', walkHurry: 'stand', limp: 'stand', look: 'lookback', shiver: 'shiver', checkWatch: 'stand', adjustBag: 'stand', peekGlass: 'lean', knock: 'knock', knockHard: 'knock', startle: 'lookback', stepBack: 'stand', wave: 'wave' };
-  function motion(x, name) {
-    const f = x.fig; if (x.fixed) return;
-    if (f.setMotion) { if (x.motion !== name) { x.motion = name; try { f.setMotion(name, { fade: 0.25, loop: !/startle|stepBack|turn/.test(name) }); } catch (e) { const p = POSE_OF[name] || 'stand'; if (f.opts.pose !== p) f.setPose(p); } } }
-    else { const p = POSE_OF[name] || 'stand'; if (f.opts.pose !== p) f.setPose(p); }
+  // ---------- movimento: clip veri (setMotion di lab/src/figure.js); il gruppo avanza esattamente quanto camminano i piedi ----------
+  const PACE = { walk: 0.95, walkHurry: 0.9, walkOld: 1.3, limp: 1.4, walkHunched: 1.6, stepBack: 1.15 };      // ritmo: qui non c'è tempo per passi lentissimi
+  function play(x, name, o) {
+    if (x.motion === name && !(o && o.again)) return;
+    x.motion = name; x.fig.setMotion(name, Object.assign({ fade: 0.3, speed: PACE[name] || 1 }, o || {}));
   }
-  const WAITS = ['idle', 'look', 'shiver', 'checkWatch', 'peekGlass', 'adjustBag', 'idle', 'look'];
-  function gesture(v, e, st, tell) {
-    if ((st.knock || 0) > 0.05) return v.boss ? 'knockHard' : 'knock';
-    if (tell === 'fingers') return 'peekGlass';
-    const i = Math.floor((v.t + e.seed * 3) / 2.7), g = WAITS[Math.floor(hsh(i * 7.7 + e.seed * 31) * WAITS.length) % WAITS.length];
-    if (v.mimic && hsh(e.seed * 5.1) < 0.6) return i % 3 ? 'idle' : 'peekGlass';        // certi mimic restano fermi troppo a lungo
-    return g;
+  const speedOf = (x, name) => x.fig.motionSpeed(name, PACE[name] || 1);
+  // quanto sporge in avanti ogni gesto (m, persona di 1,76): il corpo si mette alla distanza giusta prima, così le mani toccano la porta e non la attraversano
+  const REACH = { knock: 0.56, knockHard: 0.6, peekGlass: 0.5, shiver: 0.3, checkWatch: 0.42, adjustBag: 0.34, startle: 0.45, wave: 0.4, scared: 0.5, look: 0.25 };
+  const DUR = { idle: 3.2, idleSway: 3.4, idleOld: 3.2, look: 3.6, shiver: 2.6, checkWatch: 3.5, adjustBag: 2.4, peekGlass: 4.2, lookAround: 4.0, scared: 3.4 };
+  function gesture(v, e, x, st, tell) {            // un gesto alla volta, fino in fondo; poi un altro
+    if ((v.knockN || 0) !== (e.knockN || 0)) { e.knockN = v.knockN; if (!x.fixed) { e.gest = v.knockHard ? 'knockHard' : 'knock'; e.gUntil = v.t + (v.knockHard ? 1.75 : 1.45); play(x, e.gest, { at: 0.2, fade: 0.2, again: true }); } else for (let i = 0; i < 3; i++) e.taps.push(v.t + 0.35 + i * 0.27); }
+    while (e.taps.length && e.taps[0] <= v.t) { e.taps.shift(); out.ev.push('knock'); }
+    if (x.fixed) { play(x, null); return 'arm'; }
+    if (v.t >= (e.gUntil || 0)) {
+      const i = e.gi = (e.gi || 0) + 1, r = hsh(i * 7.7 + e.seed * 31), old = x.fig.opts.age === 'old', calm = old ? 'idleOld' : i % 4 < 2 ? 'idleSway' : null;
+      let pool = [calm, calm, 'look', 'shiver', 'checkWatch', 'peekGlass', calm]; if (x.fig.opts.bag) pool.push('adjustBag', 'adjustBag');
+      if (v.mimic && hsh(e.seed * 5.1) < 0.5) pool = [null, null, 'peekGlass'];       // certi mimic restano fermi troppo a lungo
+      if (['smile', 'third', 'eyes', 'tilt', 'breath'].includes(tell)) pool = pool.filter((g) => g !== 'peekGlass' && g !== 'checkWatch' && g !== 'look');      // le mani non coprono il dettaglio sbagliato
+      if (tell === 'fingers') pool = ['peekGlass'];
+      let g = pool[Math.floor(r * pool.length) % pool.length]; if (g === e.gest && g && tell !== 'fingers') g = calm;
+      e.gest = g; e.gUntil = v.t + (DUR[g] || 2.6) * (0.9 + 0.2 * r); play(x, g, { fade: 0.45, again: true, at: g === 'peekGlass' ? 0.5 : 0 });
+    }
+    return e.gest;
   }
-  // le mani non attraversano mai la porta chiusa: se un gesto le porta avanti, il corpo arretra di quanto serve
-  function clearDoor(x, g) {
-    const A = x.fig.parts.arms; g.updateWorldMatrix(true, true); let mz = -99;
-    for (const a of [A.l, A.r]) { tmpV.copy(a.dH).multiplyScalar(0.19); a.hand.localToWorld(tmpV); if (tmpV.z > mz) mz = tmpV.z; tmpV.set(0, 0, 0); a.hand.localToWorld(tmpV); if (tmpV.z > mz) mz = tmpV.z; }
-    const over = mz - (-L - 0.035); if (over > 0) { g.position.z -= over; g.updateWorldMatrix(true, true); }
+  // rete di sicurezza: nessun vertice passa oltre la porta chiusa
+  function clearDoor(x, g, e, dt) {
+    const arr = x.fig.parts.mesh.geometry.attributes.position.array, sc = g.scale.z; let mz = -9;
+    for (let i = 2; i < arr.length; i += 3) if (arr[i] > mz) mz = arr[i];
+    const over = Math.max(0, g.position.z + mz * sc - (-L - 0.03)); e.over = Math.max(over, (e.over || 0) - dt * 0.25); g.position.z -= e.over;
   }
   const KINDS = ['fingers', 'smile', 'tilt', 'third', 'arm', 'neck', 'eyes', 'breath'];
   function pickVariant(v, e, on, monster) {
@@ -486,12 +505,11 @@ if (pipe) {
     if (e.cur !== x) { if (e.cur) e.cur.fig.group.visible = false; e.cur = x; }
     x.fig.group.visible = true; return x;
   }
-  function animate(x, e, t, knock, pose) {
+  const CAMP = new THREE.Vector3(0, 1.5, 0);
+  function animate(x, e, t, still) {               // t = tempo della persona
     const f = x.fig, s = e.seed;
-    if (pose) motion(x, pose);
-    f.update({ time: t + s * 7, knock: knock > 0.02 ? knock * 1.6 : undefined, tilt: 0.52 + 0.04 * Math.sin(t * 0.8) });
-    stretch(x, t);
-    if (x.third) x.third.scale.y = ((t * 1.3 + s) % 2.3) < 0.12 ? 0.15 : 1;
+    f.update({ time: t + s * 7, tilt: 0.52 + 0.04 * Math.sin(t * 0.8) }); stretch(x, t);
+    if (x.third) { const c = ((t * 0.7 + s) % 2.3) < 0.1 ? 0.15 : 1; for (let i = 1; i < 3; i++) x.third.children[i].visible = c === 1; }
     if (x.slits) { const ph = Math.floor(t * 2.4) % 4; x.slits[0].scale.x = ph === 0 ? 0.12 : 1; x.slits[1].scale.x = ph === 2 ? 0.12 : 1; }
   }
   const tmpV = new THREE.Vector3(), tmpW = new THREE.Vector3();
@@ -509,8 +527,23 @@ if (pipe) {
   const ease = (x) => { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); };
   const hsh = (n) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 
+  // disegno: come pipe.render, ma il passaggio dei contorni riusa la profondità già calcolata e ridisegna solo i personaggi
+  // (prima ridisegnava tutta la stanza). Così si rifà a ogni fotogramma e le linee non restano mai indietro rispetto ai corpi.
+  const draw = (() => {
+    const R = pipe.renderer, near = { depthBuffer: true, generateMipmaps: false, magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter };
+    const dt1 = new THREE.DepthTexture(RW, RH), dt2 = dt1, rtC = new THREE.WebGLRenderTarget(RW, RH, { ...near, depthTexture: dt1 }), rtN = new THREE.WebGLRenderTarget(RW, RH, { ...near, depthTexture: dt2 });
+    const u = pipe.post.u, far = new THREE.Color(0, 0, 1), black = new THREE.Color(0); u.tColor.value = rtC.texture; u.tND.value = rtN.texture;
+    return (a, t) => {
+      const s = pipe.cfg; world.update(a, s); world.setNDPass(false);
+      R.setRenderTarget(rtC); R.setClearColor(black, 1); R.render(scene, camera);
+      const off = []; for (const o of scene.children) if (o !== root && o.visible) { o.visible = false; off.push(o); } for (const o of root.children) if (o !== chars && o.visible) { o.visible = false; off.push(o); }
+      world.setNDPass(true); R.setRenderTarget(rtN); R.autoClear = false; R.setClearColor(far, 0); R.clear(true, false, false); R.render(scene, camera); R.autoClear = true;
+      world.setNDPass(false); for (const o of off) o.visible = true;
+      pipe.bloom.render(R, rtC.texture, s.w, s.h); u.uTime.value = t; R.setRenderTarget(null); R.render(pipe.post.scene, pipe.post.camera);
+    };
+  })();
+
   // dopo l'aggiornamento della libreria (camera, luci) si applicano i valori del gioco
-  const NDCFG = !!pipe.cfg.nd && QSP.get('nd') !== '1';
   let frameSt = null; const FX = { amb: 1, bolt: 0, swing: 0, sv: 0 };
   const baseUpdate = world.update;
   world.update = (a, s) => {
@@ -527,7 +560,7 @@ if (pipe) {
     lan.rotation.z = FX.swing; lan.rotation.x = FX.swing * 0.4;
   };
 
-  let doorAng = 0, doorVel = 0, lastT = 0, frames = 0, fpsT0 = performance.now(), fps = 0, fpsMark = performance.now() + 1500, slow = 0, monScare = false, bossShow = false, ndTick = 0, prevShake = 0, prevTry = -1, stepN = -1;
+  let doorAng = 0, doorVel = 0, lastT = 0, frames = 0, fpsT0 = performance.now(), fps = 0, fpsMark = performance.now() + 1500, slow = 0, monScare = false, bossShow = false, prevShake = 0, prevTry = -1, stepN = -1;
   const out = { handle: [354, 430, 80], bar: [64, 444, 80], name: [240, 560], souls: [40, 180], glass: [126, 153, 228, 262], zones: null, inside: null, fps: 0, ev: [] };
   const BIG = 1.12, SINK = 0.2;       // alla porta la persona è resa più grande (e affondata) per leggere bene il volto
   const P3 = new THREE.Vector3(), lerp = (a, b, k) => a + (b - a) * k, c01 = (x) => Math.max(0, Math.min(1, x));
@@ -553,12 +586,13 @@ if (pipe) {
     // lanterna (like) e lampada delle scale
     const l = st.lantern, dk = 1 - l;
     let flick = a.flick; if (l < 0.25) flick *= 0.8 + 0.2 * Math.sin(t * 31);
-    a.flick = flick * (0.1 + 0.9 * l) * (st.scare && MON.lib ? 0.3 : 1) * (1 - dark);       // lanterna bassa durante lo spavento: il mostro vicino non brucia
+    a.flick = flick * (0.3 + 0.7 * l) * (st.scare && MON.lib ? 0.62 : 1) * (st.inside ? 0.72 : 1) * (1 - dark);       // lanterna bassa durante lo spavento: il mostro vicino non brucia
     let lamp = 1 - dk * 0.4; const lh = hsh(Math.floor(t * 6) + 40.5);
     if (dk > 0.55 && lh > 0.78) lamp *= 0.5; else if (lh > 0.94) lamp *= 0.75;
     const ur = st.urgency || 0;       // il tempo che scade si vede: la luce delle scale trema sempre di più
     if (ur > 0.35 && hsh(Math.floor(t * (7 + ur * 12)) + 3.3) < (ur - 0.35) * 0.75) lamp *= 0.3;
     if (st.scare) lamp = st.scareLamp == null ? 0.25 : st.scareLamp;
+    const tS = st.scareT || 0; if (st.scare && MON.lib && !st.scareShut && (tS > 0.14 && tS < 0.34 || (st.scareKind === 'morph' && tS > st.scareHit - 0.56 && tS < st.scareHit - 0.34))) lamp = 0.03;      // un solo calo di luce: lì avviene lo scambio
     if (bossShow) lamp = 2.1; bossShow = false;
     let amb = 1, bolt = 0, bulbOn = 1;
     if (ak === 'power') { const on = atT < 0.12 ? 1 : atT < 0.24 ? 0 : atT < 0.36 ? 1 : (at.dur - atT < 0.12 ? 1 : 0); lamp *= on; bulbOn = on; amb = 0.28 + 0.72 * on; }
@@ -567,10 +601,10 @@ if (pipe) {
     if (ak === 'upstairs' && ((atT * 1.7) % 1) < 0.12) lamp *= 0.8;
     if (st.lampOff) { lamp *= 0.08; bulbOn = 0; }
     const dw = st.dawn || 0; lamp = lamp * (1 - dw) + 1.9 * dw;
-    a.lamp = lamp * (1 - dark); FX.amb = amb * (1 - dark * 0.85); FX.bolt = bolt;
+    a.lamp = lamp * 0.66 * (1 - dark); FX.amb = amb * (1 - dark * 0.85); FX.bolt = bolt;
     const mins = st.clock || 0, day = Math.max(dw, c01((mins - 285) / 75) * 0.8);
     mBulb.uniforms.uEmissive.value.copy(BULBC).multiplyScalar(bulbOn * (st.scare ? 0.5 : 1) * (1 - dark));
-    { const LL = (0.2 + 1.5 * bulbOn * Math.min(1.3, lamp)) * (1 - dark) * (st.scare && lamp < 0.4 ? 1.6 : 1) + day * 0.5 + bolt * 1.5; for (const m of LANDM) m[0].uniforms.uEmissive.value.setRGB(m[1] * LL, m[2] * LL, m[3] * LL + bolt * 0.04); }
+    { const LL = (0.2 + 1.5 * bulbOn * Math.min(1.3, lamp)) * (1 - dark) * (st.scare && lamp < 0.4 ? 1.6 : 1) + day * 0.5 + bolt * 1.5, open = 1 + 0.9 * c01(doorAng / 0.5); for (const m of LANDM) m[0].uniforms.uEmissive.value.setRGB(m[1] * LL * open, m[2] * LL * open, m[3] * LL * open + bolt * 0.04); }
     mWin.uniforms.uEmissive.value.copy(NIGHT).lerp(DAWNC, day).multiplyScalar(1 + bolt * 7);
     mLed.uniforms.uEmissive.value.setRGB(ak === 'intercom' && Math.floor(atT * 5) % 2 === 0 ? 3 : (ak === 'power' && bulbOn === 0 ? 0 : 0.05), ak === 'intercom' && Math.floor(atT * 5) % 2 === 0 ? 0.5 : 0.01, 0.01);
     // candele = vite, cappotti = persone salvate, lancette = ora
@@ -618,14 +652,17 @@ if (pipe) {
       for (const ht of [0.42, 0.64, 0.86]) { const d = tt - ht; if (d >= 0 && d < 0.12) { z += 0.014 * (1 - d / 0.12); rz += sgn * 0.012 * (1 - d / 0.12); } }
       m.position.set(-0.615 * (1 - k), 0.62 + (h - 0.62) * k + arc * 0.1, z); m.rotation.z = rz;
     }
-    bar.visible = !flying;
+    bar.visible = !flying && !(st.planks && st.planks.length);
     // ---- atmosfera: buca delle lettere, ombra sul pianerottolo ----
     { const open = ak === 'slot' ? sst(0, 0.2, atK) * (1 - sst(0.82, 1, atK)) : 0;
       flap.rotation.x = -1.45 * open; slotEyes.visible = open > 0.6 && at.seed < 0.5; slotFingers.visible = open > 0.45 && at.seed >= 0.5;
       if (slotEyes.visible) { slotEyes.position.x = cx + Math.sin(atT * 2.2) * 0.03; slotEyes.scale.y = ((atT * 0.9) % 1) < 0.06 ? 0.1 : 1; }
       if (slotFingers.visible) slotFingers.children.forEach((f, i) => { f.rotation.x = 0.5 + Math.sin(atT * 5 + i * 1.3) * 0.25; }); }
-    ghost.visible = ak === 'shadow';
-    if (ghost.visible) { const d = at.seed < 0.5 ? 1 : -1, q = atK + 0.1 * Math.sin(atK * Math.PI * 2); ghost.position.set(d * (-1.05 + 2.1 * q), -SINK + Math.abs(Math.sin(atT * 3.6)) * 0.02, -L - 0.5); ghost.scale.setScalar(BIG); ghost.rotation.z = Math.sin(atT * 3.6) * 0.02; }
+    if (ak === 'shadow') {
+      if (!ghost) { const n0 = world.mats.length; ghost = world.buildFigure({ clothing: 'coat', hair: 'long', height: 1.84, build: 'slim', age: 'adult', shadow: false, seed: 3.3, pose: 'stand', anomalies: {} }); for (const m of world.mats.splice(n0)) { m.uniforms.uColor.value.setRGB(0.05, 0.055, 0.055); m.uniforms.uEmissive.value.setRGB(0.012, 0.014, 0.016); } ghost.opts.onEvent = (n) => { if (n === 'step') out.ev.push('step'); }; world.setTex('px'); root.add(ghost.group); }
+      const d = at.seed < 0.5 ? 1 : -1, sp = ghost.motionSpeed('walkOld', 1.05), g = ghost.group; if (at.g !== ghost) { at.g = ghost; at.gx = -1.3 * d; ghost.setMotion('walkOld', { speed: 1.05, fade: 0 }); }
+      at.gx += d * sp * dt; g.visible = true; g.position.set(at.gx, 0, -L - 0.62); g.rotation.y = d * Math.PI / 2; ghost.update({ time: t });
+    } else if (ghost) ghost.group.visible = false;
     landLow.visible = doorAng > 0.01;
     // lanterna che reagisce ai colpi
     { const sh = st.shake || 0; if (sh > prevShake + 0.05) FX.sv += (sh - prevShake) * 1.4 * (hsh(t) > 0.5 ? 1 : -1); prevShake = sh;
@@ -638,33 +675,45 @@ if (pipe) {
     const v = st.visitor && !st.visitor.hidden ? st.visitor : null;
     if (v) {
       const e = entry(v), ts = st.scareT || 0, HT = st.scareHit || MON.REVEAL, kind = st.scareKind || 'rush';
-      const x = pickVariant(v, e, v.tellOn, !!st.scare && (kind !== 'morph' || ts > HT * 0.45) && kind !== 'glass'), f = x.fig, g = f.group, k0 = f.opts.height / 1.76;
-      const tell = v.mimic && v.tellOn ? v.tell : '', lv = v.leave, arr = v.arr == null ? 1 : v.arr;
-      const mo = (st.scare || v.boss) ? monsterOf(v, e) : null;
-      let name = 'idle', tm = v.t;
-      if (arr < 1) name = v.gait || 'walk'; else if (lv) name = lv.kind === 'walk' ? (lv.k < 0.14 ? 'startle' : (v.gait || 'walk')) : 'idle'; else if (v.walkIn != null) name = 'walk'; else if (!st.scare) name = gesture(v, e, st, tell);
-      if (st.scare) name = kind === 'glass' ? 'peekGlass' : 'idle';
-      if (lv && (lv.kind === 'still' || lv.kind === 'drop')) tm = lv.t0;               // immobile: nemmeno respira
-      if (!x.fixed) motion(x, name);
-      f.update({ time: tm + e.seed * 7, knock: (st.knock || 0) > 0.02 ? st.knock * 1.6 : undefined, tilt: 0.52 + 0.04 * Math.sin(tm * 0.8) });
-      stretch(x, tm);
-      if (x.third) x.third.scale.y = ((tm * 1.3 + e.seed) % 2.3) < 0.12 ? 0.15 : 1;
-      if (x.slits) { const ph = Math.floor(tm * 2.4) % 4; x.slits[0].scale.x = ph === 0 ? 0.12 : 1; x.slits[1].scale.x = ph === 2 ? 0.12 : 1; }
-      const wantBack = x.fixed ? 0 : f.opts.pose === 'lean' ? 0.56 : f.opts.pose === 'knock' || name === 'knock' ? 0.2 : 0.04;      // chi si appoggia al vetro sta un passo più indietro
-      e.back = e.back == null ? wantBack : e.back + (wantBack - e.back) * Math.min(1, dt * (wantBack > e.back ? 14 : 2.2)); const back = e.back;
-      const DX = -0.03, DZ = -L - 0.24 - back;
-      g.rotation.set(0, 0, 0); g.visible = true; e.shadow.visible = false;
-      const walkTo = (k, yawAdd, bob) => {           // lungo le scale e il pianerottolo; gli ultimi passi portano alla scala "da porta"
-        const info = pathAt(k, [DX, 0, DZ], P3), q = ease(info.last), d = k * info.tot, ph = d / 0.62;
-        g.scale.setScalar(k0 * lerp(1, BIG, q)); g.position.copy(P3); g.position.y -= SINK * q;
-        if (bob && !f.setMotion) { g.position.y -= Math.abs(Math.sin(ph * Math.PI)) * 0.03; g.rotation.z = Math.sin(ph * Math.PI) * 0.035; }
-        g.rotation.y = yawAdd;
-        const n = Math.floor(ph); if (bob && n !== stepN) { stepN = n; out.ev.push(info.seg === 0 ? 'stair' : 'step'); }
-        return q;
-      };
+      const x = pickVariant(v, e, v.tellOn, false), f = x.fig, g = f.group, k0 = f.opts.height / 1.76;
+      const tell = v.mimic && v.tellOn ? v.tell : '', lv = v.leave, mo = (st.scare || v.boss) ? monsterOf(v, e) : null;
+      const arriving = v.arr != null, entering = v.walkIn != null; let tm = v.t, name = null;
+      if (e.d == null) { e.d = ['walkOld', 'limp', 'walkHunched'].includes(v.gait) ? LEN[0] * 0.2 : LEN[0] * 0.06; e.yaw = 0; e.big = 0; if (!arriving) e.d = PTOT; }
+      // ---- passi: velocità del corpo = velocità del clip ----
+      if (arriving && !v.boss) {
+        const gait = v.gait || 'walk', r = PTOT - e.d, sp = speedOf(x, gait); x.floor = e.d < LEN[0] ? 'stair' : 'step';
+        if (r > sp * 0.3) play(x, gait); else play(x, null, { fade: 0.35 });
+        e.d = Math.min(PTOT, e.d + Math.min(sp, r / 0.22 + 0.02) * dt); if (r < 0.02) v.arrived = true;
+        name = gait;
+      } else if (lv) {
+        if (e.lt == null) { e.lt = v.t; e.dir = e.seed > 0.5 ? 1 : -1; } const lt = v.t - e.lt;
+        if (lv.kind === 'walk') {          // sussulto, si volta, se ne va giù per le scale
+          const gait = v.gait === 'walk' ? 'walkHurry' : v.gait; x.floor = e.d < LEN[0] ? 'stair' : 'step';
+          if (lt < 0.95) play(x, 'startle', { fade: 0.08 });
+          else if (lt < 1.65) { play(x, e.dir > 0 ? 'turnL' : 'turnR', { speed: 2, fade: 0.2 }); e.yaw += e.dir * Math.abs(f.motionTurn('turnL', 2)) * dt; }
+          else { play(x, gait, { fade: 0.25 }); e.yaw += e.dir * Math.min(5 * dt, Math.max(0, Math.PI - Math.abs(e.yaw))); e.d -= speedOf(x, gait) * dt * c01((lt - 1.65) / 0.3); if (e.d < LEN[0] * 0.14) v.gone = true; }
+        } else if (lv.kind === 'back') {   // arretra senza voltarsi, con gli occhi addosso
+          x.floor = 'step'; if (lt < 0.8) play(x, null, { fade: 0.2 }); else { play(x, 'stepBack', { loop: true }); e.d -= Math.abs(speedOf(x, 'stepBack')) * dt * c01((lt - 0.8) / 0.3); }
+        } else tm = lv.t0;                 // immobile: nemmeno respira
+      } else if (entering) {
+        x.floor = 'stepIn'; const inT = e.it = (e.it || 0) + dt;
+        if (inT < 0.12) play(x, null, { fade: 0.15 }); else play(x, v.gait === 'walkHurry' || v.gait === 'limp' ? 'walk' : v.gait || 'walk', { fade: 0.25, again: false });
+      } else if (st.scare) { if (!e.sc) { e.sc = 1; play(x, kind === 'glass' ? 'peekGlass' : null, { fade: 0.5 }); } if (kind === 'morph') tm = e.stT = e.stT == null ? v.t : e.stT + dt * 0.15; }
+      else if (!v.boss) name = gesture(v, e, x, st, tell);
+      f.lookAt(entering || (lv && lv.kind === 'walk') || (!v.mimic && name === 'look') ? null : tmpW.set(CAMP.x, CAMP.y, arriving ? -L : 0).clone());
+      if (!(mo && (v.boss || (st.scare && ts >= HT && !e.morphing)))) animate(x, e, tm);      // figure nascoste: niente skinning
+      const reach = ((REACH[name] || 0.2) + 0.03) * k0 * BIG, wantBack = arriving ? 0.24 : x.fixed ? 0.3 : Math.max(0.2, reach);
+      e.back = e.back == null ? 0.24 : e.back + (wantBack - e.back) * Math.min(1, dt * (wantBack > e.back ? 9 : 1.8));
+      // vicino al vetro la persona è un po' più grande; appena la porta si apre torna alla misura vera, coi piedi per terra
+      const wantBig = st.scare && kind === 'glass' ? 1 : doorAng > 0.01 || apri || entering ? 0 : arriving ? pathAt(e.d, P3).last : lv && lv.kind === 'walk' ? c01(pathAt(e.d, P3).last) : lv && lv.kind === 'back' ? pathAt(e.d, P3).last : 1;
+      e.big += (wantBig - e.big) * Math.min(1, dt * 9);
+      const DZ = -L - 0.1 - e.back;
+      g.rotation.set(0, e.yaw, 0); g.visible = true; e.shadow.visible = false; g.scale.setScalar(k0 * lerp(1, BIG, e.big));
+      const onPath = () => { const info = pathAt(e.d, P3); g.position.copy(P3); g.position.z = lerp(P3.z, DZ, info.last); g.position.y -= SINK * e.big; return info; };
       if (st.scare && mo) {                 // ---- la vera forma: cinque coreografie ----
         const mg = mo.m.group, hit = ts >= HT, th = ts - HT; monScare = true; g.visible = false;
         mg.scale.setScalar(1); mg.rotation.set(0, 0, 0);
+        if (!hit && !st.scareShut && ts < 0.24 && kind !== 'morph' && kind !== 'glass') { g.visible = true; onPath(); }
         if (hit) lungeAt(mo, th, v.t, kind === 'inside');
         if (kind === 'inside') {            // la soglia era vuota, la porta si è richiusa... è già dentro
           if (hit) { const up = ease(th / 0.16); mg.position.y -= (1 - up) * 1.0; mg.position.z -= (1 - up) * 0.25; }
@@ -673,20 +722,22 @@ if (pipe) {
         } else if (kind === 'glass') {      // la faccia di colpo contro il vetro
           if (!hit) { g.visible = true; const j = hsh(Math.floor(v.t * 13)) - 0.5; g.scale.setScalar(k0 * 1.3); const hy = 1.6 * k0 * 1.3;
             g.position.set(DX + 0.02 + j * 0.006, 1.5 - hy + j * 0.004, -L - 0.1 - 0.56); g.rotation.z = -0.06 + Math.sin(v.t * 2) * 0.02; }
-        } else if (kind === 'morph') {      // si trasforma davanti a te
-          if (!hit) { g.visible = true; const q = c01(ts / (HT - 0.08)), j = (hsh(Math.floor(v.t * 15)) - 0.5) * q; morph(x, q * q * (3 - 2 * q), v.t);
-            g.scale.setScalar(k0 * BIG); g.position.set(DX + j * 0.02, -SINK + j * 0.008, DZ + q * 0.1); g.rotation.z = j * 0.05 + q * 0.12 * Math.sin(v.t * 3.3); }
-        } else if (!hit) {                   // 'rush': si rivela sulla soglia (o dietro il vetro), poi ti arriva addosso
+        } else if (kind === 'morph') {      // sta troppo fermo; la testa si piega oltre il limite; la mandibola cede; gli arti si allungano a scatti
+          const swap = HT - 0.42;
+          if (ts < swap) { g.visible = true; onPath(); g.position.z -= 0.12; g.position.x += x.kind === 'tilt' ? 0.16 : 0.05; deform(x, ts, swap); }
+          else if (!hit) { mg.position.set(0, 0, -L - 0.34); mg.rotation.z = Math.sin(v.t * 31) * 0.006; showMonster(mo, 'reveal', v.t, v.t - (ts - swap) - 1.2); }
+        } else if (!hit && (st.scareShut || ts >= 0.24)) {                   // 'rush': si rivela sulla soglia (o dietro il vetro), poi ti arriva addosso
           mg.position.set(0, 0, -L - 0.14); mg.rotation.z = Math.sin(v.t * 2.3) * 0.02; showMonster(mo, 'reveal', v.t);
         }
       } else if (mo && v.boss) {   // ---- il boss: preme sul vetro, batte le mani, cerca uno spiraglio; quando si scopre si tira indietro ----
         const mg = mo.m.group, slip = v.tellOn && !st.bossCalm; g.visible = false;
         e.slipK = (e.slipK || 0) + ((slip ? 1 : 0) - (e.slipK || 0)) * Math.min(1, dt * 11); const sk = e.slipK, press = 1 - sk;
-        const q = arr < 1 ? walkTo(arr, 0, true) : 1; g.visible = false;
-        const sx = Math.sin(v.t * 1.25) * 0.17 + Math.sin(v.t * 2.9) * 0.05;
-        if (arr < 1) { mg.scale.setScalar(lerp(1, BIG, q)); mg.position.copy(g.position); mg.rotation.set(0, 0, g.rotation.z); }
+        const arr = arriving ? 0 : 1, sx = Math.sin(v.t * 1.25) * 0.17 + Math.sin(v.t * 2.9) * 0.05, hasWalk = mo.m.states && mo.m.states.includes('walk');
+        if (arriving) { const sp = (mo.m.gait && mo.m.gait.walk) || 1.35; e.d = Math.min(PTOT, e.d + Math.min(sp, (PTOT - e.d) / 0.2 + 0.02) * dt); if (PTOT - e.d < 0.02) v.arrived = true;
+          const info = pathAt(e.d, P3), n = Math.floor(e.d / 0.55); if (n !== stepN) { stepN = n; out.ev.push(info.seg === 0 ? 'stair' : 'step'); }
+          mg.scale.setScalar(lerp(1, BIG, info.last)); mg.position.copy(P3); mg.position.y -= SINK * info.last; mg.rotation.set(0, info.yaw * 0.5, hasWalk ? 0 : Math.sin(e.d / 0.55 * Math.PI) * 0.05); }
         else { mg.scale.setScalar(BIG * (1 + sk * 0.06)); mg.position.set(sx * press, -SINK + sk * 0.1 + Math.abs(Math.sin(v.t * 2.2)) * 0.02 * press, -L - 0.3 - sk * 0.42); mg.rotation.set(-sk * 0.16, sx * 0.5 * press, Math.sin(v.t * 0.83) * 0.09 * press); }
-        showMonster(mo, slip ? 'reveal' : (arr < 1 && mo.m.states && mo.m.states.includes('walk') ? 'walk' : 'idle'), v.t);
+        showMonster(mo, slip ? 'reveal' : arriving && hasWalk ? 'walk' : 'idle', v.t);
         bossShow = slip;
         if (arr >= 1 && !st.bossCalm) for (let i = 0; i < 2; i++) {      // mani che sbattono sul vetro, a turno
           const h = slapHands[i], per = 1.1, ph = ((v.t + i * per / 2) % per), n = Math.floor((v.t + i * per / 2) / per);
@@ -702,28 +753,26 @@ if (pipe) {
         g.scale.setScalar(k0); g.position.set(0, 0, 0);
         const hy = anchor(x, 'head').y;
         g.position.set((Math.random() - 0.5) * 0.015, CAMY - hy - 0.025 + (Math.random() - 0.5) * 0.015, -1.5 + k * 1.08);
-      } else if (v.walkIn != null) {   // umano accolto: entra, ti passa accanto
-        const k = v.walkIn, q = Math.min(1, k * 2.2), sc = BIG + (1 - BIG) * q, ph = k * 5;
-        g.scale.setScalar(k0 * sc); g.position.set(DX + k * k * 0.95, -SINK * (1 - q) - (f.setMotion ? 0 : Math.abs(Math.sin(ph * Math.PI)) * 0.03), DZ + back * q + k * 2.6); g.rotation.set(0, k * 0.35, f.setMotion ? 0 : Math.sin(ph * Math.PI) * 0.03);
-        const n = Math.floor(ph); if (n !== stepN) { stepN = n; out.ev.push('stepIn'); }
-        g.visible = k < 0.97;
-      } else if (arr < 1) {            // sale le scale, attraversa il pianerottolo
-        if (walkTo(arr, 0, true) > 0.3) clearDoor(x, g);
-      } else if (lv) {                 // se ne va: l'umano scende le scale; il mimic no
-        const k = lv.k;
-        if (lv.kind === 'walk') { const kt = c01((k - 0.14) / 0.2); walkTo(1 - c01((k - 0.2) / 0.8), Math.PI * ease(kt) * (e.seed > 0.5 ? 1 : -1), k > 0.2); }
-        else if (lv.kind === 'back') walkTo(1 - c01((k - 0.25) / 0.75) * 0.8, 0, false);                 // arretra senza voltarsi, senza un passo
-        else if (lv.kind === 'drop') { g.scale.setScalar(k0 * BIG); const q = c01((k - 0.6) / 0.1); g.position.set(DX, -SINK - q * q * 2.2, DZ); g.visible = q < 1; }
-        else { g.scale.setScalar(k0 * BIG); g.position.set(DX, -SINK, DZ); g.visible = k < 0.8; }         // resta immobile... poi la luce salta e non c'è più
+      } else if (entering) {           // accolto: varca la soglia, piega verso destra ed esce di lato
+        if (e.px == null) { e.px = DX; e.pz = DZ; }
+        const sp = x.motion ? speedOf(x, x.motion) * c01((e.it - 0.12) / 0.3) : 0; e.yaw += ((e.pz > -L + 0.3 ? 1.05 : 0.06) - e.yaw) * Math.min(1, dt * 3.2);
+        e.px += Math.sin(e.yaw) * sp * dt; e.pz += Math.cos(e.yaw) * sp * dt;
+        g.rotation.y = e.yaw; g.position.set(e.px, -SINK * e.big, e.pz); g.visible = e.px < 1.15 && e.pz < -0.5;
+      } else if (arriving) { const info = onPath(); e.yaw += (info.yaw * (1 - info.last) - e.yaw) * Math.min(1, dt * 5); g.rotation.y = e.yaw; if (info.last > 0) clearDoor(x, g, e, dt); }
+      else if (lv) {                   // se ne va: l'umano scende le scale; il mimic no
+        const k = lv.k; onPath(); if (lv.kind === 'walk' && v.t - e.lt < 1.1) clearDoor(x, g, e, dt); else if (e.over) { e.over = Math.max(0, e.over - dt * 0.5); g.position.z -= e.over; }
+        if (lv.kind === 'drop') { const q = c01((k - 0.5) / 0.1); g.position.y -= q * q * 2.2; g.rotation.z = q * 0.25; g.visible = q < 1; }
+        else if (lv.kind === 'still') g.visible = k < 0.8;         // resta immobile... poi la luce salta e non c'è più
+        else if (lv.kind === 'back') g.visible = k < 0.9;
       } else {                         // alla porta
-        g.scale.setScalar(k0 * BIG); g.position.set(DX, -SINK, DZ); if (!x.fixed) clearDoor(x, g);
+        onPath(); clearDoor(x, g, e, dt);
         e.shadow.visible = tell !== 'noshadow'; e.shadow.userData.wrong.visible = tell === 'shadow';
-        e.shadow.traverse(o => { if (o.isMesh) o.material = mShadowOut; });
+        castShadow(e, x, mShadowOut);
         e.shadow.position.set(g.position.x - 0.42, -0.42, ZS + 0.09); e.shadow.scale.setScalar(e.shadow.userData.k * 1.36);
         if (tell !== 'breath') {      // il fiato appanna il vetro
           const mp = anchor(x, 'mouth'), p = 0.5 + 0.5 * Math.sin(v.t * 2.4 + e.seed), cz = -L + 0.03, kx = (cz - camera.position.z) / (mp.z - camera.position.z);
-          fog.position.set(camera.position.x + (mp.x - camera.position.x) * kx, camera.position.y + (mp.y - 0.035 - camera.position.y) * kx, cz);
-          const s = 0.07 + p * 0.07; fog.scale.set(s * 1.25, s, 1); mFog.uniforms.uOpacity.value = 0.6 + p * 0.4;
+          fog.position.set(camera.position.x + (mp.x - camera.position.x) * kx, camera.position.y + (mp.y - 0.075 - camera.position.y) * kx, cz);
+          const s = 0.11 + p * 0.09; fog.scale.set(s * 1.35, s * 0.9, 1); mFog.uniforms.uOpacity.value = (0.12 + p * 0.26) * (0.45 + 0.55 * l);
         }
         out.zones = { head: proj(anchor(x, 'head'), 0.25), hand: proj(anchor(x, 'hand'), 0.2), mouth: proj(anchor(x, 'mouth').add(tmpV.set(-0.13, -0.06, 0.2)), 0.2), shadow: proj(tmpW.set(e.shadow.position.x, 1.62, ZS + 0.09).clone(), 0.42) };
       }
@@ -731,41 +780,48 @@ if (pipe) {
     // il mimic nascosto, fermo nel posto sbagliato (solo per un attimo)
     if (st.lurker && !st.inside) {
       const m = st.lurker, e = entry(m), x = pickVariant(m, e, false, false), g = x.fig.group, k0 = x.fig.opts.height / 1.76;
-      motion(x, 'idle'); x.fig.update({ time: t * 0.15 + e.seed * 7, tilt: 0.5 }); stretch(x, 3);
+      play(x, null); x.fig.lookAt(CAMP); animate(x, e, t * 0.15);
       g.scale.setScalar(k0); g.rotation.set(0, 0.5, 0.03); g.position.set(-0.55, 0, -2.12); e.shadow.visible = false;
     }
     // sospetto dentro casa (controllo nel rifugio)
     const ins = st.inside;
+    // chi è già stato guardato esce a sinistra mentre il prossimo entra da destra
+    const sideWalk = (p, e, x, dir, from) => {           // dir 0 = entra da destra fino al centro, 1 = esce a sinistra
+      const f = x.fig, sp = speedOf(x, 'walkHurry'); if (e.sx == null) { e.sx = from; e.yaw = dir ? 0 : -1.45; } x.floor = 'stepIn';
+      if (dir) { play(x, 'walkHurry', { fade: 0.2 }); e.yaw += (-1.5 - e.yaw) * Math.min(1, dt * 7); e.sx += Math.sin(e.yaw) * sp * dt; }
+      else if (e.sx > 0.3) { play(x, 'walkHurry'); e.sx -= sp * dt; }
+      else { play(x, null, { fade: 0.35 }); e.yaw += (0 - e.yaw) * Math.min(1, dt * 8); e.sx += (0 - e.sx) * Math.min(1, dt * 6); }
+      f.lookAt(dir || e.sx > 0.3 ? null : CAMP); animate(x, e, p.t); f.group.scale.setScalar(f.opts.height / 1.76); f.group.rotation.set(0, e.yaw, 0); f.group.position.set(e.sx, 0, -1.62 - (dir ? 0.25 : 0));
+    };
+    const pv = st.insidePrev;
+    if (pv && pv !== ins) { const e = entry(pv), x = pickVariant(pv, e, false, false); e.shadow.visible = false; if ((e.sx || 0) > -1.1) sideWalk(pv, e, x, 1, 0); else x.fig.group.visible = false; }
     if (ins) {
-      const e = entry(ins), ap = ins.appear == null ? 1 : ins.appear;
-      const x = pickVariant(ins, e, ins.tellOn, false), g = x.fig.group, k0 = x.fig.opts.height / 1.76;
-      animate(x, e, ins.t, 0, 'idle');
-      g.scale.setScalar(k0); g.rotation.set(0, 0, 0); g.position.set((1 - ap) * 1.3, 0, -1.62);
+      const e = entry(ins), out1 = ins.appear != null && ins.appear < 0, x = pickVariant(ins, e, ins.tellOn, false), g = x.fig.group, k0 = x.fig.opts.height / 1.76;
+      sideWalk(ins, e, x, out1 && !ins.reveal ? 1 : 0, 0.95); const ap = ins.reveal ? c01(1 + (ins.appear || 0)) : Math.abs(e.sx) < 0.08 && !out1 ? 1 : 0;
       const mo = ins.reveal ? monsterOf(ins, e) : null;
       if (mo) {              // scoperto: mostra la vera forma mentre se ne va
-        g.visible = false; mo.m.group.scale.setScalar(1); mo.m.group.rotation.set(0, 0.5 * (1 - ap), 0); mo.m.group.position.copy(g.position);
+        g.visible = false; mo.m.group.scale.setScalar(1); mo.m.group.rotation.set(0, 0.5 * (1 - ap), 0); mo.m.group.position.set((1 - ap) * 1.3, 0, -1.62);
         showMonster(mo, 'reveal', ins.t);
       }
       const tell = ins.mimic && ins.tellOn ? ins.tell : '';
       e.shadow.visible = tell !== 'noshadow' && ap > 0.9; e.shadow.userData.wrong.visible = tell === 'shadow';
-      e.shadow.traverse(o => { if (o.isMesh) o.material = mShadowIn; });
+      castShadow(e, x, mShadowIn);
       e.shadow.position.set(g.position.x - 0.62, 0.0, -L + 0.085); e.shadow.scale.setScalar(e.shadow.userData.k * 1.12);
-      if (tell !== 'breath') {      // nuvolette di fiato nell'aria fredda
+      if (tell !== 'breath' && ap === 1 && !mo) {      // nuvolette di fiato nell'aria fredda
         const mp = anchor(x, 'mouth'), p = (ins.t * 0.55 + e.seed) % 1;
         if (p < 0.7) { const q = p / 0.7; fog.position.set(mp.x - 0.05 - q * 0.06, mp.y - 0.03 + q * 0.1, mp.z + 0.06 + q * 0.12); const s = 0.07 + q * 0.13; fog.scale.set(s, s, 1); mFog.uniforms.uOpacity.value = 0.8 * (1 - q); }
       }
       out.inside = { head: proj(anchor(x, 'head'), 0.23), hand: proj(anchor(x, 'hand'), 0.19), mouth: proj(anchor(x, 'mouth').add(tmpV.set(-0.05, 0.02, 0.1)), 0.2), shadow: proj(tmpW.set(e.shadow.position.x - 0.05, 1.55, -L + 0.085).clone(), 0.34) };
     }
     for (const [k, e] of people) if (!e.seen) { for (const n in e.vars) { e.vars[n].fig.dispose(); for (const m of e.vars[n].mats) m.dispose(); } if (e.mon) e.mon.m.dispose(); root.remove(e.shadow); people.delete(k); }
+    { let n = 0; for (const q of grounds) q.position.y = -60; for (const o of chars.children) if (o.visible && n < 2 && Math.abs(o.position.y) < 0.02) { const q = grounds[n++]; q.position.set(o.position.x, 0.006 + n * 0.002, o.position.z); } }
     leaf.updateWorldMatrix(true, true);
     out.handle = proj(handle, 0.3); out.bar = proj(tmpW.set(-0.62, 0.9, -L + 0.1).clone(), 0.3);
     out.name = ins && out.inside ? [out.inside.head[0], Math.min(RH - 60, out.inside.head[1] + out.inside.head[2] * 3.6)] : proj(tmpW.set(0, GY0 - 0.075, -L + 0.03).clone(), 0);
     out.souls = proj(tmpW.set(-0.7, 1.83, -L + 0.03).clone(), 0);
     { const p0 = proj(tmpW.set(-GW / 2, GY1, -L).clone(), 0), p1 = proj(tmpW.set(GW / 2, GY0, -L).clone(), 0); out.glass = [p0[0], p0[1], p1[0] - p0[0], p1[1] - p0[1]]; }
 
-    // il secondo passaggio (contorni) si rifà un fotogramma sì e uno no: nessuno se ne accorge, e costa la metà
-    if (NDCFG) { ndTick++; pipe.cfg.nd = !!(st.scare || (ndTick & 1)); }
-    pipe.render(a, t);
+    VScene.rig.draw(a, t);
     frames++; const now = performance.now();
     if (now - fpsT0 >= 1000) { fps = frames * 1000 / (now - fpsT0); frames = 0; fpsT0 = now; }
     out.fps = fps;
@@ -776,5 +832,5 @@ if (pipe) {
     return out;
   }
 
-  window.VScene = { dbg: { land, world, people }, monsterId(v) { const e = people.get(v); return e && e.mon ? e.mon.m.id : null; }, get monsters() { return !!MON.lib; }, get monsterIds() { return MON.lib ? Object.keys(MON.lib.MONSTERS) : []; }, low: LOW, monsterReveal: MON.REVEAL, render, RW, RH, pipe, get fps() { return fps; }, info: () => pipe.renderer.info.render };
+  window.VScene = { dbg: { land, world, people, chars }, monsterId(v) { const e = people.get(v); return e && e.mon ? e.mon.m.id : null; }, get monsters() { return !!MON.lib; }, get monsterIds() { return MON.lib ? Object.keys(MON.lib.MONSTERS) : []; }, low: LOW, monsterReveal: MON.REVEAL, render, RW, RH, pipe, rig: { draw }, get fps() { return fps; }, info: () => pipe.renderer.info.render };
 }
