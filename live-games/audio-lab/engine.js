@@ -1,0 +1,199 @@
+// Motore dei campioni: registrazioni CC0 in sfx/ (vedi sfx/CREDITS.md).
+// Blocco generato da audio-lab/engine.js + manifest.json con "node audio-lab/inject.js": modificare la', non qui.
+function makeSfx(cfg) {
+  const MAN = {/*MANIFEST*/};
+  const X = { ready: false, force: false, errors: [], scareLead: { rush: 0.35, still: 0.75, crawl: 0.55, top: 0.45 } };
+  let c = null, bus = null, wetIn = null, conv = null, out = null, music = null, muted = false, t0 = 0;
+  const bufs = {}, bytes = {}, pend = {}, last = {}, busy = {}, waitLoops = [], live = new Set();
+  const rnd = (a, b) => a + Math.random() * (b - a), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), num = (x, d) => (Number.isFinite(x) ? x : d);
+
+  // ---- caricamento: i byte si scaricano appena la pagina e' tranquilla, la decodifica parte al primo gesto
+  const FIRST = ['step', 'doorOpen', 'doorClose', 'knock', 'knockHard', 'heart', 'scareRush', 'scareStill', 'scareCrawl', 'scareTop', 'doorSlam', 'thunder', 'boom'];
+  const files = n => { const m = MAN[n], a = []; for (let i = 1; i <= m.n; i++) a.push(n + '_' + i); if (m.loop) a.push(n + '_loop'); return a; };
+  const all = () => { const k = Object.keys(MAN), o = FIRST.filter(n => MAN[n]).concat(k.filter(n => !FIRST.includes(n))); return [].concat(...o.map(files)); };
+  function grab(f) {
+    return bytes[f] || (bytes[f] = fetch(cfg.base + f + '.ogg').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .catch(e => { X.errors.push(f + ': ' + e.message); return null; }));
+  }
+  function need(f) {
+    if (bufs[f] || !c) return Promise.resolve(bufs[f] || null);
+    return pend[f] || (pend[f] = grab(f).then(b => (b ? c.decodeAudioData(b.slice(0)) : null)).then(b => { bufs[f] = b; bytes[f] = Promise.resolve(null); return b; })
+      .catch(e => { X.errors.push(f + ': ' + (e && e.message)); return null; }));
+  }
+  function pool(list, fn, k) { let i = 0; const go = () => (i < list.length ? fn(list[i++]).then(go) : null); return Promise.all(Array.from({ length: k }, go)); }
+  X.loadAll = () => pool(all(), need, 6);
+  if (typeof window !== 'undefined' && typeof fetch === 'function' && /^http/.test(cfg.base)) {
+    const pre = () => setTimeout(() => pool(all(), grab, 4), 400);
+    if (document.readyState === 'complete') pre(); else window.addEventListener('load', pre, { once: true });
+  }
+
+  // ---- catena: effetti -> limitatore -> muto -> tetto morbido finale (mai sopra 0 dB). La musica passa di lato, intatta.
+  X.attach = function (ctx, musicGain, isMuted) {
+    c = ctx; music = musicGain; muted = !!isMuted; t0 = Date.now();
+    bus = c.createGain(); bus.gain.value = cfg.level || 1;
+    const lim = c.createDynamicsCompressor();
+    lim.threshold.value = -4; lim.knee.value = 2; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.16;
+    const back = c.createGain(); back.gain.value = 0.86;            // toglie il guadagno automatico del compressore
+    out = c.createGain(); out.gain.value = muted ? 0 : 1;
+    bus.connect(lim); lim.connect(back); back.connect(out); out.connect(X.sum);
+    wetIn = c.createGain(); X.room(cfg.room);
+    X.ready = true;
+    waitLoops.splice(0).forEach(f => f());
+    X.loadAll();
+  };
+  // nodo finale comune (anche per la musica): lineare fino a 0.8, poi curva dolce che si ferma a 0.97
+  X.makeSum = function (ctx) {
+    const pre = ctx.createGain(), sh = ctx.createWaveShaper(), N = 8193, cv = new Float32Array(N); pre.gain.value = 0.25;
+    for (let i = 0; i < N; i++) { const x = (i / (N - 1) * 2 - 1) * 4, a = Math.abs(x); cv[i] = a <= 0.8 ? x : Math.sign(x) * (0.8 + 0.17 * Math.tanh((a - 0.8) / 0.17)); }
+    sh.curve = cv; pre.connect(sh); sh.connect(ctx.destination); X.sum = pre; return pre;
+  };
+  X.mute = m => { muted = m; if (out) out.gain.setTargetAtTime(m ? 0 : 1, c.currentTime, 0.02); };
+
+  // ---- stanza: [durata, secondi prima del primo riflesso, taglio acuti, quantita']
+  const ROOMS = { hotel: [0.9, 0.012, 2400, 0.16], ospedale: [1.7, 0.02, 4200, 0.24], scuola: [1.6, 0.022, 3800, 0.24], cantina: [1.9, 0.016, 2000, 0.28], casa: [0.42, 0.006, 2600, 0.12], scale: [2.3, 0.024, 3600, 0.3] };
+  X.room = function (name) {
+    if (!c) { cfg.room = name; return; }
+    const r = ROOMS[name] || ROOMS[cfg.room] || ROOMS.hotel, sr = c.sampleRate, L = Math.ceil(r[0] * sr), b = c.createBuffer(2, L, sr), p = Math.floor(r[1] * sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = b.getChannelData(ch); let y = 0, e = 0;
+      for (let i = p; i < L; i++) { const k = (i - p) / (L - p), a = clamp(r[2] * 6.28 * (1 - 0.6 * k) / sr, 0, 1); y += a * (Math.random() * 2 - 1 - y); d[i] = y * Math.exp(-6.5 * k); }
+      for (let j = 0; j < 5; j++) { const q = p + Math.floor((0.004 + 0.011 * j + Math.random() * 0.006) * sr); if (q < L) d[q] += (j % 2 ? -0.5 : 0.5) / (1 + j); }
+      for (let i = 0; i < L; i++) e += d[i] * d[i];
+      e = 1 / Math.sqrt(e || 1); for (let i = 0; i < L; i++) d[i] *= e;
+    }
+    const n = c.createConvolver(), g = c.createGain(), old = conv; n.normalize = false; n.buffer = b; g.gain.value = 1;
+    wetIn.connect(n); n.connect(g); g.connect(bus); conv = { n, g, wet: r[3] };
+    if (old) { old.g.gain.setTargetAtTime(0, c.currentTime, 0.4); setTimeout(() => { wetIn.disconnect(old.n); old.g.disconnect(); }, 2500); }
+  };
+
+  // ---- abbassa la musica per uno spavento e poi la fa rientrare
+  X.duck = function (to, hold, back) {
+    if (!music) return; const g = music.gain, t = c.currentTime;
+    g.cancelScheduledValues(t); g.setTargetAtTime(to, t, 0.03); g.setTargetAtTime(1, t + hold, (back || 2) / 3);
+  };
+
+  const canPlay = () => X.ready && (X.force || c.state === 'running' || Date.now() - t0 < 600);
+  function choose(n) {                                                   // a caso, mai due volte di fila la stessa
+    const m = MAN[n].n; if (m === 1) return 1; let i; do i = 1 + Math.floor(Math.random() * m); while (i === last[n] || (m > 4 && i === last[n + '2']));
+    last[n + '2'] = last[n]; last[n] = i; return i;
+  }
+  const FIXED = { gift: 1, buzz: 1, clock: 1, dawn: 1, flies: 1, heart: 1 };
+  function strip(o) {                                                    // volume, distanza, posizione, riverbero
+    const g = c.createGain(), d = Math.max(0, num(o.dist, 0)), send = c.createGain(), nodes = [g, send]; let end = g;
+    const near = 1 / (1 + Math.pow(d / 5, 1.35));
+    if (d > 0.5) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 0.3; f.frequency.value = Math.max(420, 19000 * Math.exp(-d / 5.5)); g.connect(f); end = f; nodes.push(f); }
+    let p = null;
+    if (c.createStereoPanner) { p = c.createStereoPanner(); p.pan.value = clamp(num(o.pan, 0), -1, 1) * 0.9; end.connect(p); p.connect(bus); nodes.push(p); } else end.connect(bus);
+    const w = clamp((conv ? conv.wet : 0.15) * (1 + d * 0.16), 0, 0.75) * (o.dry ? 0.3 : 1);
+    send.gain.value = w; end.connect(send); send.connect(wetIn);
+    g.gain.value = Math.max(0, num(o.vol, 1)) * near;
+    return { g, p, near, free() { nodes.forEach(x => x.disconnect()); } };
+  }
+  function start(name, b, o, late) {
+    const s = c.createBufferSource(), st = strip(o), jit = FIXED[name] || o.fixed ? 0 : 0.045;
+    s.buffer = b; s.playbackRate.value = clamp(num(o.rate, 1) * (1 + rnd(-jit, jit)), 0.1, 4);
+    st.g.gain.value *= 1 + rnd(-0.12, 0.06) * (o.fixed ? 0 : 1);
+    s.connect(st.g); const at = c.currentTime + Math.max(0, num(o.delay, 0) - (late || 0));
+    s.start(at); live.add(s);
+    s.onended = () => { live.delete(s); st.free(); };
+    return { dur: b.duration / s.playbackRate.value, stop(f) { f = num(f, 0.1); const t = c.currentTime; st.g.gain.setTargetAtTime(0, t, f / 3 + 0.001); try { s.stop(t + f + 0.05); } catch (e) { /* gia' finito */ } } };
+  }
+  const NONE = { dur: 0, stop() {} };
+  X.play = function (name, o) {
+    o = o || {};
+    if (!MAN[name] || !canPlay() || (live.size > 44 && !o.top)) return NONE;
+    const f = name + '_' + choose(name), b = bufs[f];
+    if (b) return start(name, b, o);
+    // non ancora pronto: aspetta un attimo, poi ripiega sul vecchio suono sintetico
+    const t1 = Date.now(); let h = null, dead = false, done = false;
+    const go = x => { if (done || dead) return; done = true; if (x) h = start(name, x, o, (Date.now() - t1) / 1000); else if (cfg.synth) { try { cfg.synth(name, o); } catch (e) { /* audio non critico */ } } };
+    need(f).then(go); setTimeout(go, 350);
+    return { dur: 0, stop(x) { dead = true; if (h) h.stop(x); } };
+  };
+  X.loop = function (name, o) {
+    o = Object.assign({ vol: 1, pan: 0 }, o); let s = null, st = null, dead = false;
+    const h = {
+      set(n) { Object.assign(o, n || {}); if (!st) return h; const t = c.currentTime;
+        st.g.gain.setTargetAtTime(Math.max(0, num(o.vol, 1)) * st.near, t, 0.12); if (st.p) st.p.pan.setTargetAtTime(clamp(num(o.pan, 0), -1, 1) * 0.9, t, 0.08);
+        s.playbackRate.setTargetAtTime(clamp(num(o.rate, 1), 0.1, 4), t, 0.1); return h; },
+      stop(f) { if (dead) return; dead = true; if (!s) return; f = num(f, 0.3); const t = c.currentTime; st.g.gain.cancelScheduledValues(t); st.g.gain.setTargetAtTime(0, t, f / 3 + 0.001); s.stop(t + f + 0.1); }
+    };
+    if (!MAN[name]) return h;
+    const run = () => need(MAN[name].loop ? name + '_loop' : name + '_1').then(b => {
+      if (dead || !b) return; s = c.createBufferSource(); s.buffer = b; s.loop = true; st = strip(o); const v = st.g.gain.value; st.g.gain.value = 0;
+      st.g.gain.setTargetAtTime(v, c.currentTime, 0.1); s.playbackRate.value = clamp(num(o.rate, 1), 0.1, 4); s.connect(st.g); s.start(c.currentTime, Math.random() * b.duration); const q = st; s.onended = () => q.free();
+    });
+    if (X.ready) run(); else waitLoops.push(run);
+    return h;
+  };
+
+  // ---- mostri: ogni id ha una famiglia di voce e una sua intonazione fissa
+  const FAM = { lungo: 'low', senzavolto: 'breath', piegato: 'dry', doppio: 'many', bocca: 'breath', cucito: 'dry', mani: 'many', stirato: 'low', soffitto: 'dry', lenzuolo: 'many', tremito: 'whisper' };
+  const FAMS = ['dry', 'breath', 'low', 'whisper', 'many'], BODY = { dry: [1.12, 0.8], breath: [1, 0.9], low: [0.8, 1.15], whisper: [1.08, 0.55], many: [0.95, 1] };
+  function hash(s) { let h = 2166136261; s = String(s); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
+  X.family = id => FAM[id] || FAMS[hash(id) % 5];
+  X.monster = function (id, ev, o) {
+    o = Object.assign({}, o); if (!canPlay()) return NONE;
+    const f = X.family(id), b = BODY[f], own = 0.93 + (hash(id + '#') % 100) / 100 * 0.14, r = num(o.rate, 1), v = num(o.vol, 1), P = (n, vol, rate, x) => X.play(n, Object.assign({}, o, { vol: v * vol, rate: r * rate }, x));
+    const now = Date.now(), K = id + ev;
+    if (now < (busy[K] || 0)) return NONE;                                // niente voci accavallate dello stesso mostro
+    switch (ev) {
+      case 'step': busy[K] = now + 90; if (f === 'dry' && Math.random() < 0.35) P('crack', 0.35, 1.1, { delay: num(o.delay, 0) + 0.04 }); if (f === 'many') P('mStep', 0.55, b[0] * 1.1, { delay: num(o.delay, 0) + rnd(0.05, 0.12) }); return P('mStep', b[1], b[0] * own);
+      case 'hand': busy[K] = now + 60; return P('mHand', 0.9 * b[1], b[0] * own);
+      case 'drag': busy[K] = now + 700; return P('drag', 0.9, b[0] * own);
+      case 'crack': busy[K] = now + 70; return P('crack', f === 'dry' ? 1 : 0.75, own * (f === 'low' ? 0.8 : 1));
+      case 'cloth': busy[K] = now + 250; return P('cloth', 0.9, own);
+      case 'attack': busy[K] = now + 500; X.duck(0.12, 0.9, 2.4); return P('v_' + f + '_attack', 1, own, { top: 1 });
+      case 'hold': case 'reveal': { const h = P('v_' + f + '_' + ev, 1, own); busy[K] = now + Math.max(600, h.dur * 700); return h; }
+      case 'breath': case 'idle': { const h = P('v_' + f + '_' + ev, 0.9, own); busy[K] = now + Math.max(500, h.dur * 900); return h; }
+      default: return NONE;
+    }
+  };
+
+  // ---- spaventi. Il colpo parte SUBITO (allineato all'immagine). Con {lead:true} prima c'e' il vuoto: il colpo arriva dopo .hit secondi.
+  const SC = { rush: 'scareRush', still: 'scareStill', crawl: 'scareCrawl', top: 'scareTop' }; let scareT = 0;
+  X.scare = function (kind, o) {
+    o = o || {}; if (!SC[kind]) kind = Object.keys(SC)[Math.floor(Math.random() * 4)];
+    const hit = o.lead ? X.scareLead[kind] : 0, now = Date.now();
+    if (!canPlay() || now - scareT < 350) return { hit, kind }; scareT = now;
+    X.duck(0.02, hit + 1.1, 3.2);
+    if (hit) X.play(SC[kind] + 'Pre', { vol: 1, fixed: 1, top: 1 });
+    X.play(SC[kind], { vol: num(o.vol, 1) * 1.05, pan: num(o.pan, 0) * 0.4, delay: hit, fixed: 1, top: 1, dry: 1 });
+    if (kind === 'still' || kind === 'top') X.play('heart', { vol: 0.5, delay: hit + 2.2 }), X.play('heart', { vol: 0.4, delay: hit + 3 });
+    return { hit, kind };
+  };
+
+  // ---- ambiente: pochi rumori lontani, a caso. [nome, peso, volume, distanza min, max, velocita']
+  const AMB = {
+    hotel: [['doorClose', 3, 0.9, 9, 16, 0.95], ['pipe', 2, 0.8, 4, 10, 1], ['step', 2, 1.3, 8, 13, 0.92], ['doorCreak', 2, 0.7, 7, 14, 0.9], ['flicker', 2, 0.5, 2, 6, 1], ['wind', 1, 0.5, 4, 8, 0.9], ['knock', 1, 0.8, 9, 14, 0.9], ['handle', 1, 0.8, 5, 9, 0.9]],
+    ospedale: [['flicker', 3, 0.7, 1, 5, 1], ['metal', 3, 0.9, 8, 15, 0.9], ['stepStone', 2, 1.3, 9, 15, 0.95], ['drip', 2, 0.9, 3, 8, 1], ['doorClose', 2, 0.9, 10, 16, 0.85], ['breath', 1, 0.6, 7, 11, 0.9], ['pipe', 1, 0.8, 5, 10, 1]],
+    scuola: [['doorClose', 3, 1, 10, 17, 0.9], ['stepStone', 3, 1.3, 9, 15, 1], ['flicker', 2, 0.5, 2, 6, 1], ['metal', 2, 0.8, 9, 15, 1.1], ['clock', 2, 1, 2, 5, 1], ['wind', 1, 0.6, 5, 9, 1], ['boardDrop', 1, 0.7, 11, 16, 0.9]],
+    cantina: [['drip', 4, 1, 2, 8, 0.9], ['pipe', 4, 1, 3, 9, 0.85], ['chain', 1, 0.9, 7, 12, 0.85], ['metal', 2, 0.9, 7, 14, 0.8], ['stairs', 1, 1, 7, 12, 0.9], ['drag', 1, 0.7, 10, 15, 0.8], ['scratch', 1, 0.6, 6, 11, 0.8]],
+    casa: [['pipe', 2, 0.8, 4, 9, 1], ['stairs', 3, 0.9, 6, 11, 0.9], ['wind', 3, 0.6, 3, 7, 0.95], ['doorCreak', 2, 0.6, 7, 12, 0.9], ['clock', 1, 0.9, 2, 4, 1], ['drip', 2, 0.8, 4, 9, 1], ['stepWood', 2, 1, 8, 12, 0.9], ['doorClose', 1, 0.8, 11, 16, 0.9]],
+    scale: [['stairs', 3, 1.1, 7, 14, 0.9], ['stepStone', 3, 1.2, 10, 17, 0.95], ['doorSlam', 1, 0.7, 14, 20, 0.85], ['pipe', 2, 0.9, 5, 11, 0.9], ['wind', 2, 0.6, 4, 9, 0.9], ['handle', 1, 0.9, 8, 13, 0.9]]
+  };
+  const ALIAS = { archivio: 'cantina', condominio: 'scale', uffici: 'scuola', lavanderia: 'ospedale', corridoio: 'hotel', soffitta: 'casa', appartamento: 'casa' };
+  let amb = null, ambTimer = 0;
+  X.ambience = function (theme) {
+    const k = theme == null || theme === false ? '' : String(theme).toLowerCase(), t = k && (AMB[k] ? k : ALIAS[k] || cfg.theme);
+    if (t === amb) return t; amb = t; clearTimeout(ambTimer); X.room(t || cfg.room);
+    if (t) ambTimer = setTimeout(tick, rnd(4000, 9000)); return t;
+  };
+  X.ambienceOnce = function () {
+    const l = AMB[amb] || AMB[cfg.theme]; let w = Math.random() * l.reduce((a, x) => a + x[1], 0), e = l[0];
+    for (const x of l) { w -= x[1]; if (w <= 0) { e = x; break; } }
+    if (e[0] === last.amb) e = l[(l.indexOf(e) + 1) % l.length]; last.amb = e[0];
+    const pan = rnd(-0.9, 0.9), dist = rnd(e[3], e[4]), o = { vol: e[2] * 0.8, rate: e[5], pan, dist };
+    if (/^st/.test(e[0])) for (let i = 0, k = 3 + Math.floor(Math.random() * 3); i < k; i++) X.play(e[0], Object.assign({}, o, { dist: dist + i * 0.9, delay: i * rnd(0.62, 0.74) }));
+    else if (e[0] === 'clock') for (let i = 0; i < 5; i++) X.play('clock', Object.assign({}, o, { delay: i * 0.74 }));
+    else if (e[0] === 'drip') for (let i = 0; i < 3; i++) X.play('drip', Object.assign({}, o, { delay: i * rnd(0.9, 1.3), vol: o.vol * (1 - i * 0.2) }));
+    else X.play(e[0], o);
+  };
+  function tick() {
+    if (canPlay() && !muted && !document.hidden && Date.now() - scareT > 5000) X.ambienceOnce();
+    ambTimer = setTimeout(tick, rnd(7000, 19000));
+  }
+  X.names = () => Object.keys(MAN);
+  X.state = () => ({ loaded: Object.keys(bufs).filter(k => bufs[k]).length, total: all().length, live: live.size, errors: X.errors.slice() });
+  return X;
+}
