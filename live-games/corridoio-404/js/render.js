@@ -38,7 +38,10 @@ function pad3(n) { return ('000' + n).slice(-3); }
 function easeOut(p) { p = clamp(p, 0, 1); return 1 - (1 - p) * (1 - p); }
 
 // ---------- funzioni condivise con la scena 3D ----------
-function flick(T, seed) { return Math.sin(T * 31 + seed) + Math.sin(T * 17.3 + seed * 2) + Math.sin(T * 7.1 + seed * 3) > 0.25; }
+function flick(T, seed) {      // lampadina che salta: al massimo un calo ogni 0,4 s (mai piu' di tre lampi al secondo)
+  const t = T / 0.4 + seed, c = Math.floor(t), h = k => { const s = Math.sin(c * 12.9898 + k * 78.233 + seed) * 43758.5453; return s - Math.floor(s); };
+  const f = t - c, a = h(2) * 0.4; return !(h(1) < 0.85 && f > a && f < a + 0.25 + h(3) * 0.3);
+}
 function clueA(c, room) {
   let a = c.weak ? 0.5 : 1;
   if (room.brief && room.t > 1.6 && (room.t - 1.6) % 2.8 < 2.1) a = 0;     // compare solo per brevi momenti

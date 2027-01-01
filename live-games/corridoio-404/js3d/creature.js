@@ -106,7 +106,8 @@ export async function createCreatures({ scene, kit, door, room }) {
   function pickId(roomN, ctx = {}) {
     if (!mod) return 'segnaposto';
     if (forced && have(forced)) return forced;
-    const ok = (list) => list.filter(have);
+    const low = (id) => !ctx.maxH || (mod.MONSTERS[id].altezza || mod.MONSTERS[id].height || 1.8) <= ctx.maxH;      // chi deve passare sotto un'apertura
+    const ok = (list) => list.filter(id => have(id) && low(id));
     if (ctx.boss) { const l = ok(PLAN.boss); if (l.length) return l[Math.floor(roomN / 10) % l.length]; }
     let pool = [], last = [];
     PLAN.tiers.forEach((t, i) => { if (roomN >= PLAN.tierFrom[i]) { const l = ok(t); if (l.length) { last = l; pool = pool.concat(l); } } });

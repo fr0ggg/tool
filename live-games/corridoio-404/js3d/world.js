@@ -3,6 +3,8 @@
 // camera, porte, indizi, luci e creatura. Look: stile 8 "PSX ibrido" di style-lab (copie non modificate in retro/):
 // scena 360x640 -> passata normali/profondita' -> bloom -> retro/post.js (uStyle 8) -> upscale nearest.
 import * as THREE from '../vendor/three.module.js';
+import { createSide, makeFeetTex, dip, SIDE, BACKDOOR_Z } from './side.js';
+import { createLoops } from './loops.js';
 import { makeTextures } from '../retro/textures.js';
 import { createPost, createBloom } from '../retro/post.js';
 import { createCreatures } from './creature.js';
@@ -10,7 +12,7 @@ import { createWalker } from './walk.js';
 import { createScares } from './scares.js';
 import { createAtmo } from './atmo.js';
 import { PSX_IBRIDO } from '../retro/pipeline.js';
-import { createMaterials } from './material.js';
+import { createMaterials, quality } from './material.js';
 import { makeGameTextures, makePlate } from './tex.js';
 
 // risoluzione interna: 480x854 (lato PS2 dell'ibrido). ?res=360 la forza piu' bassa; senza parametro,
@@ -72,6 +74,7 @@ const smooth = (p) => { p = clampf(p, 0, 1); return p * p * (3 - 2 * p); };
 
 // ---------- segmento di corridoio + porte (ricostruito a ogni cambio tema) ----------
 let seg = null;
+const side = createSide({ THREE, M, box, rect, plane, K: { HW, HH, DHm, BACK, L } }), loops = createLoops(), feetTex = makeFeetTex(THREE);
 const noND = [];
 function decal(g, w, h, x, y, z, tex, o, floor) {
   const m = plane(g, w, h, x, y, z, M(tex, o.color || [0, 0, 0], { transparent: true, decal: true, emissive: o.emissive || [0, 0, 0], side: THREE.DoubleSide, fog: o.fog == null ? 0.6 : o.fog }), floor);
@@ -120,7 +123,7 @@ function buildDoor(i, th, g) {
   d.glow.material.uniforms.uOpacity.value = 0.75;
   const blackM = M('white', [0, 0, 0], { fog: 0 });
   d.feet = [-1, 1].map(() => { const b = box(f, 0.11, 0.075, 0.02, 0, 0.037, 0.03, blackM); b.visible = false; return b; });
-  d.feetSh = [-1, 1].map(() => { const s = plane(f, 0.15, 0.95, 0, 0.013, 0.5, M('white', [0, 0, 0], { transparent: true, opacity: 0.8, fog: 0 }), true); s.visible = false; s.renderOrder = 4; noND.push(s); return s; });
+  d.feetSh = [-1, 1].map(() => { const s = plane(f, 0.19, 0.95, 0, 0.013, 0.5, M(feetTex, [0, 0, 0], { transparent: true, opacity: 0.9, fog: 0 }), true); s.visible = false; s.renderOrder = 4; noND.push(s); return s; });
   d.flies = [];
   for (let k = 0; k < 10; k++) d.flies.push(decal(f, 0.075, 0.075, 0, 1.4, 0.2, 'fly', { color: [1, 1, 1], emissive: [0.3, 0.3, 0.3], fog: 0.2 }));
   // polvere che cade quando qualcuno bussa da dentro
@@ -179,8 +182,7 @@ function buildSegment(ti) {
   // guscio del corridoio (continua oltre le porte: e' il prossimo tratto)
   rect(g, 'yf', 0, -HW, HW, -BACK, L + DEEP, mFloor, floorUV);
   rect(g, 'yc', HH, -HW, HW, -BACK, L + DEEP, mCeil, (a, b) => [a + HW, b]);
-  rect(g, 'xl', -HW, -BACK, L + DEEP, 0, HH, mWall, wallUVz);
-  rect(g, 'xr', HW, -BACK, L + DEEP, 0, HH, mWall, wallUV);
+  side.walls(g, mWall, mFloor, mCeil, mTrim, mDark, L + DEEP, wallUVz, wallUV, floorUV);      // pareti laterali, ognuna con un passaggio chiuso da una tenda
   rect(g, 'z', -L - DEEP, -HW, HW, 0, HH, mDark, wallUV);
   const bw = rect(g, 'z', BACK, -HW, HW, 0, HH, mWall, wallUV); bw.rotation.y = Math.PI;      // fondo del corridoio alle tue spalle
   // parete di fondo con i due vani
@@ -231,7 +233,7 @@ function buildSegment(ti) {
     box(g, 0.1, 0.22, 0.1, HW - 0.16, 0.86, -2.7, M('white', [0.45, 0.16, 0.14]));
   }
   if (P.includes('orologio')) { const q = plane(g, 0.42, 0.42, -HW + 0.02, 2.0, -4.3, M('clock', [1, 1, 1], { transparent: true })); q.rotation.y = Math.PI / 2; noND.push(q); }
-  if (P.includes('corrimano')) [-1, 1].forEach(sd => box(g, 0.05, 0.05, L + BACK, sd * (HW - 0.07), 0.92, (BACK - L) / 2, grey));
+  if (P.includes('corrimano')) [-1, 1].forEach(sd => box(g, 0.05, 0.05, SIDE.a0 - 0.06 + BACK, sd * (HW - 0.07), 0.92, (BACK - SIDE.a0 + 0.06) / 2, grey));
   if (P.includes('armadietti')) for (let k = 0; k < 4; k++) {
     const q = plane(g, 0.62, 1.85, -HW + 0.31, 0.925, -2.6 - k * 0.63, M('locker', [1, 1, 1])); q.rotation.y = Math.PI / 2;
     box(g, 0.3, 1.85, 0.62, -HW + 0.15, 0.925, -2.6 - k * 0.63, M('white', [0.22, 0.31, 0.39])).position.x = -HW + 0.14;
@@ -263,7 +265,8 @@ function buildSegment(ti) {
   // ombra di qualcuno alle tue spalle (caccia / boss)
   const shadow = plane(g, 1.3, 3.2, 0, 0.011, -3.6, M(shadowTex, [0, 0, 0], { transparent: true, opacity: 0.5, fog: 0 }), true);
   shadow.visible = false; shadow.renderOrder = 2; noND.push(shadow);
-  mergeStatic(g);
+  const sd = side.build(g, ti, th, mWall, mTrim, lampMat); sd.curtains.forEach(c => { c.m.userData.dyn = true; });
+  mergeStatic(g); mergeStatic(sd.back);
   atmo.build(g, th, mCeil, camera);
   seg = { group: g, themeIdx: ti, th, painting, pictureDown: false, lampMat, exitMat, shadow, candles, charms, doors: [buildDoor(0, th, g), buildDoor(1, th, g)] };
 }
@@ -279,7 +282,7 @@ let torchK = 1;
 const mod = {};
 function resetMod() {
   mod.dz = 0; mod.back = 0; mod.yaw = 0; mod.pitch = 0; mod.roll = 0; mod.black = 0; mod.torch = 1; mod.shake = 0;
-  mod.look = 0; mod.lookAt = null; mod.dark = 0; mod.hit = 0; mod.hitDone = true; mod.lamp = 1; mod.sc = [1, 1]; mod.amb = 0; mod.run = false;
+  mod.look = 0; mod.lookAt = null; mod.dark = 0; mod.hit = 0; mod.hitDone = true; mod.lamp = 1; mod.sc = [1, 1]; mod.amb = 0; mod.run = false; mod.wind = 0; mod.cross = null; mod.backAng = 0.02; mod.glance = 0; mod.glowFig = 0;
 }
 const camS = { bx: 0, bz: CAM_Z, eye: new THREE.Vector3(0, CAM_Y, CAM_Z) };
 const stepName = () => { const f = seg ? seg.th.floor : 'carpet'; return f === 'carpet' ? 'step' : /School/.test(f) ? 'stepWood' : 'stepStone'; };
@@ -331,7 +334,7 @@ function doorMotion(d, i, isOpen, dt, T) {
     let target = 0, ks = 34, cs = 5.2, lev = 0;
     const hand = (a, b) => smooth((t - a) / 0.16) * (1 - smooth((t - b) / 0.25));
     if (k === 'creak') { lev = hand(0.62, 1.5); target = 1.5 * smooth((t - 0.9) / 1.6) + (t > 0.9 && t < 2.5 ? 0.02 * Math.sin(t * 19) : 0); ks = 80; cs = 18; once('h', 0.62, 'handle'); once('o', 0.9, 'doorCreak'); }
-    else if (k === 'stuck') { lev = hand(0.62, 2.1); target = t > 1.85 ? 1.7 : ((t > 0.9 && t < 1.02) || (t > 1.32 && t < 1.44) ? 0.07 : 0); ks = t > 1.85 ? 90 : 300; cs = t > 1.85 ? 6 : 30; once('h', 0.62, 'handle'); once('s1', 0.9, 'doorShake'); once('s2', 1.32, 'doorShake'); once('o', 1.85, 'doorOpen', { vol: 1 }); }
+    else if (k === 'stuck') { lev = hand(0.62, 2.1); target = t > 1.85 ? 1.7 : ((t > 0.9 && t < 1.05) || (t > 1.32 && t < 1.49) ? 0.2 : 0); ks = t > 1.85 ? 90 : 300; cs = t > 1.85 ? 6 : 30; once('h', 0.62, 'handle'); once('s1', 0.9, 'doorShake'); once('s2', 1.32, 'doorShake'); once('o', 1.85, 'doorOpen', { vol: 1 }); }
     else if (k === 'pushed') { target = t > 0.8 ? 1.75 : 0; ks = 150; cs = 7; once('o', 0.8, 'doorSlam', { vol: 0.8 }); }
     else if (k === 'long') { lev = hand(0.62, 3.0); target = t > 2.5 ? 1.55 : (t > 0.95 ? 0.035 : 0); ks = t > 2.5 ? 12 : 200; cs = t > 2.5 ? 5 : 25; once('h', 0.62, 'handle'); once('l', 0.95, 'lock'); once('o', 2.5, 'doorCreak'); }
     else { lev = hand(0.62, 1.25); target = t > 0.88 ? 1.62 : 0; once('h', 0.62, 'handle'); once('o', 0.88, 'doorOpen'); }
@@ -360,6 +363,7 @@ function updateDoor(d, i, room, dt, lit, T) {
     ph = (room.t + 0.01) % 2.4;
     [0, 0.25, 0.5].forEach(o => { if (ph >= o && ph < o + 0.2) jolt = Math.sin((ph - o) / 0.2 * 30) * 0.045 * (1 - (ph - o) / 0.2) * cl.colpi; });
   }
+  if (isOpen && d.kind === 'stuck' && !d.quick && T - d.tO > 0.95) ph = T - d.tO - 0.95;      // strattoni: polvere dallo stipite
   jolt += d.atmoJolt || 0;
   d.leafG.position.z = Math.abs(jolt); d.leafG.rotation.y = jolt * 0.5;
   d.dust.forEach((q, n) => {
@@ -428,6 +432,10 @@ function render() {
   if (now - fpsT >= 1000) {
     fps = frames * 1000 / (now - fpsT); frames = 0; fpsT = now; fpsSecs++;
     if (!RES_Q && IW > 360 && fpsSecs > 2 && !document.hidden) { slowSecs = fps < 24 ? slowSecs + 1 : 0; if (slowSecs >= 3) setRes(360, 640); }
+    else if (!RES_Q && !quality.vlit && fpsSecs > 2 && !document.hidden) {      // ancora lento a 360: luci per vertice ovunque (quasi identico, un decimo in meno di lavoro)
+      slowSecs = fps < 24 ? slowSecs + 1 : 0;
+      if (slowSecs >= 6) { quality.vlit = true; seg.group.traverse(o => { const m = o.material; if (m && m.defines && !m.defines.VLIT) { m.defines.VLIT = 1; m.needsUpdate = true; } }); }
+    }
   }
   const room = S.room, st = S.state, T = S.time, b = room.boss, plan = S.plan;
   if (!seg || seg.themeIdx !== S.theme.idx) { buildSegment(S.theme.idx); Snd.ambience(S.theme.nome || null); }
@@ -454,6 +462,9 @@ function render() {
     if (chaseOn) baseYaw = Math.PI * 0.95 * (smooth((p - 0.26) / 0.14) - smooth((p - 0.74) / 0.2));
   } else if (st === 'reveal') {              // due passi fino alla porta, poi la mano sulla maniglia
     const p = smooth(S.t / 0.85); tx = dx * 0.8 * p; tz = CAM_Z + (-3.7 - CAM_Z) * p; snapCam = true;
+    if (plan.door === 'stuck') [0.9, 1.32].forEach((a, n) => {      // due strattoni: tiri con tutto il peso
+      const e = S.t - a; if (e > 0 && e < 0.5) { const j = Math.exp(-e * 9) * Math.sin(Math.min(1, e / 0.07) * Math.PI / 2); mod.dz += 0.1 * j; mod.roll += (n ? -0.035 : 0.03) * j * (S.chosen ? -1 : 1); mod.pitch -= 0.03 * j; mod.shake = Math.max(mod.shake, 0.45 * j); }
+    });
   } else if (st === 'safe') {                // attraverso la porta, dentro il buio del tratto dopo
     snapCam = true;
     const hold = plan.safe === 'false' ? 1.9 : 0, tt = S.t - hold;
@@ -483,7 +494,8 @@ function render() {
   const w = walker.o;
   camS.bx = cam.x; camS.bz = cam.z;
   // ----- sguardo: deriva lenta, rollio del passo, spaventi
-  if (chaseGl.t >= 0 && st === 'room') { const g = smooth(chaseGl.t / 0.24) * (1 - smooth((chaseGl.t - 0.78) / 0.26)); mod.yaw += chaseGl.side * Math.PI * 0.97 * g; mod.torch = 1 + 1.4 * g; mod.lamp = 1 + 0.6 * g; }
+  if (chaseGl.t >= 0 && st === 'room') { const g = smooth(chaseGl.t / 0.24) * (1 - smooth((chaseGl.t - 0.95) / 0.26)); mod.yaw += chaseGl.side * Math.PI * 0.97 * g; mod.glance = g; mod.torch = 1 + 1.5 * g; }
+  else if (chaseOn && st === 'walk') mod.glance = clampf(baseYaw / Math.PI, 0, 1);
   let yaw = baseYaw + mod.yaw - cam.x * 0.05 + 0.016 * Math.sin(T * 0.23) + 0.01 * Math.sin(T * 0.61 + 1.3);
   let pitch = PITCH + mod.pitch + w.pitch + 0.01 * Math.sin(T * 0.31 + 2) + (st === 'safe' ? 0.05 * clampf(S.t * 2, 0, 1) : 0);
   const roll = w.roll + mod.roll + Math.sin(T * 0.37) * 0.005;
@@ -497,6 +509,7 @@ function render() {
     yaw += angDiff(Math.atan2(-ax, -az), yaw) * mod.look;
     pitch += (clampf(Math.atan2(ay, Math.hypot(ax, az)), -0.7, 0.8) - pitch) * mod.look;
   }
+  const backView = Math.abs(angDiff(yaw, 0)) > Math.PI / 2;      // guardi dietro: la lampada che conta e' l'altra, a specchio
   camera.rotation.order = 'YXZ';
   camera.rotation.set(pitch, yaw, roll);
   camera.updateMatrixWorld();
@@ -518,18 +531,22 @@ function render() {
   const timed = st === 'room' || (st === 'boss' && b && (b.phase === 'input' || b.phase === 'pick'));
   const tf = timed ? timerFrac() : 1, ur = 1 - tf;
   let lampK = (0.42 + 0.58 * tf) * mod.lamp * blackK * darkK;
-  if (ur > 0.35 && Math.sin(T * (14 + 50 * ur)) + Math.sin(T * (9 + 31 * ur) + 1.7) > 1.5 - ur * 1.5) lampK *= 0.3;
-  fx.vig = ur * ur;
+  if (ur > 0.35 && dip(T, 0.15 + ur * 0.8)) lampK *= 0.35;
+  lampK += (1 - lampK) * mod.glance * blackK * darkK;
+  figMul.value = 0.5 + 0.4 * mod.glance + mod.glowFig;
+  fx.vig = ur * ur * (1 - 0.85 * mod.glance);
   const chase = chaseOn || !!(b && b.type === 'fuga' && st === 'boss');
   const lc0 = seg.th.lamp, lc = chase ? [lc0[0] * 1.15, lc0[1] * 0.55, lc0[2] * 0.45] : lc0;
   const li = 0.78 * LI * k * dim * (0.45 + 0.55 * light) * lampK;
-  G.uLPos.value[1].set(0, HH - 0.25, -3.4).applyMatrix4(camera.matrixWorldInverse); G.uLCol.value[1].setRGB(lc[0] * li, lc[1] * li, lc[2] * li);
+  G.uLPos.value[1].set(0, HH - 0.25, backView ? (st === 'scare' ? cam.z + 0.45 : 0.4) : -3.4).applyMatrix4(camera.matrixWorldInverse); G.uLCol.value[1].setRGB(lc[0] * li, lc[1] * li, lc[2] * li);
   setEm(seg.lampMat, [0.9 * lc[0], 0.9 * lc[1], 0.9 * lc[2]], k * lampK);
   G.uDownVS.value.set(0, -1, 0).transformDirection(camera.matrixWorldInverse);
   const nl = st === 'title' ? CONFIG.lives : S.lives + (st === 'scare' && !mod.hitDone && S.scare && !S.scare.saved ? 1 : 0);
   seg.candles.forEach((c, n) => { c.visible = n < nl; c.scale.y = 0.85 + 0.2 * Math.sin(T * 9 + n * 2.1); });
   seg.charms.forEach((c, n) => { c.visible = st !== 'title' && n < S.amulets; c.rotation.z = Math.sin(T * 1.3 + n) * 0.06; });
   setEm(seg.exitMat, [0.75, 0.95, 0.8], (lit ? 1 : 0.5) * (0.25 + 0.75 * blackK));
+  side.update(T, dt, mod.wind, mod.cross, { show: backView && !chaseOn, ang: mod.backAng });
+  loops.update({ st, t: S.t - (st === 'scare' ? 1.5 : 0), hit: mod.hitDone, theme: seg.themeIdx % 4, hum: k * lampK, tf, chase, wind: mod.wind, depth: Math.min(1, room.n / 40), light });
   seg.doors.forEach((d, i) => {
     const on = updateDoor(d, i, room, dt, lit, T) * k * dim * mod.sc[i] * blackK * darkK;
     if (mod.sc[i] * blackK < 0.5) setEm(d.bulbMat, [1, 0.8, 0.5], 0.03);
@@ -544,7 +561,7 @@ function render() {
   G.uFogDen.value = LOOK.fog[0] + room.dark * 0.1 + (1 - light) * 0.03 + dark * dark * 3.2;
   G.uFogCol.value.setRGB((fg[0] + (chase ? 0.05 : 0)) * fk, fg[1] * fk, fg[2] * fk);
   // ombra alle spalle
-  const sw = chase && (st === 'room' || st === 'boss');
+  const sw = chase && mod.glance < 0.05 && (st === 'room' || st === 'boss');
   seg.shadow.visible = sw;
   if (sw) { const u = 1 - timerFrac(), run = Math.sin(T * 9); seg.shadow.position.set(cam.x * 0.5 + Math.sin(T * 4.5) * 0.07, 0.011, cam.z - 1.9 - u * 1.3); seg.shadow.scale.set(0.8 + u * 0.5 + run * 0.03, 0.7 + u * 0.75 + run * 0.025, 1); seg.shadow.material.uniforms.uOpacity.value = (0.6 + u * 0.4) * (lit ? 1 : 0.4); }
 
@@ -560,7 +577,7 @@ function render() {
     if (st === 'room') {
       if (room !== chaseGl.room) { chaseGl.room = room; chaseGl.n = 0; chaseGl.t = -1; }
       if (chaseGl.t < 0 && ((chaseGl.n === 0 && tf < 0.6) || (chaseGl.n === 1 && tf < 0.28))) { chaseGl.n++; chaseGl.t = 0; chaseGl.side = chaseGl.n % 2 ? 1 : -1; }
-      if (chaseGl.t >= 0) { chaseGl.t += dt; if (chaseGl.t > 1.05) chaseGl.t = -1; }
+      if (chaseGl.t >= 0) { chaseGl.t += dt; if (chaseGl.t > 1.22) chaseGl.t = -1; }
     }
     showChaser = looking;
     const stn = chaser.states.includes('run') ? 'run' : 'approach';
@@ -582,7 +599,7 @@ function render() {
     far.group.position.set(DXm[S.chosen], 0, -L - 5.2); far.group.rotation.y = 0; far.group.visible = true;
     far.update(T);
   } else if (far && !(st === 'safe' && plan.safe === 'false' && S.t < 1.95) && !(far === scares.cur && st === 'scare') && !(far === chaser && showChaser)) far.group.visible = false;
-  const anyone = (scares.cur && scares.cur.group.visible) || (chaser && chaser.group.visible) || (far && far.group.visible);
+  const anyone = (scares.cur && scares.cur.group.visible) || (chaser && chaser.group.visible) || (far && far.group.visible) || atmo.walkerOn;
 
   // ----- passate: scena -> normali/profondita' (contorno solo sulle creature, foschia) -> bloom -> post
   G.uPass.value = 0;
@@ -607,9 +624,9 @@ function render() {
   if (mod.hit) hitFlash = 1;
   hitFlash = Math.max(0, hitFlash - dt * 3.2);
   fx.fade = clampf(Math.max(fadeMin, smooth((dark - 0.72) / 0.28), mod.black * 0.9), 0, 1);
-  fx.red = chase && st !== 'gameover' && st !== 'scare' ? 0.16 + 0.06 * Math.sin(T * 5) : 0;
+  fx.red = chase && st !== 'gameover' && st !== 'scare' ? (0.16 + 0.06 * Math.sin(T * 5)) * (1 - 0.7 * mod.glance) : 0;
   fx.flash = hitFlash * 0.22 + S.amuletFx * 0.12;
 }
 let calls = 0, lastT = 0, frameN = 0, slamAt = -1, slamK = 0;
 
-window.Scene3D = { render, fx, G, post, creatures, scares, atmo, get chaseN() { return chaseGl.n; }, mod, dbg, get calls() { return calls; }, get creature() { return scares.cur; }, get chaser() { return chaser; }, get fps() { return fps; }, get res() { return IW + 'x' + IH; }, renderer };
+window.Scene3D = { quality, render, side, loops, chaseGl, fx, G, post, creatures, scares, atmo, get chaseN() { return chaseGl.n; }, mod, dbg, get calls() { return calls; }, get creature() { return scares.cur; }, get chaser() { return chaser; }, get fps() { return fps; }, get res() { return IW + 'x' + IH; }, renderer };

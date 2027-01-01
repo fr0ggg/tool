@@ -86,7 +86,7 @@ void main(){
   gl_FragColor = vec4(c, tex.a * uOpacity);
 }`;
 
-const VL_ALL = new URLSearchParams(location.search).get('vlit') === '1';
+export const quality = { vlit: new URLSearchParams(location.search).get('vlit') === '1' };      // vlit = tutte le luci per vertice (macchine lente)
 export function createMaterials(texOf) {
   const G = {
     uSnap: { value: new THREE.Vector2(0, 0) }, uAffine: { value: 0 }, uVertexLit: { value: 0 },
@@ -102,7 +102,7 @@ export function createMaterials(texOf) {
   function M(tex, color, o) {
     o = o || {};
     return new THREE.ShaderMaterial({
-      vertexShader: VERT, fragmentShader: FRAG, defines: (o.vlit || VL_ALL) ? { VLIT: 1 } : {},
+      vertexShader: VERT, fragmentShader: FRAG, defines: (o.vlit || quality.vlit) ? { VLIT: 1 } : {},
       uniforms: Object.assign({}, G, {
         map: { value: texOf(tex) },
         uColor: { value: col(color) },

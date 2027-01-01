@@ -1,3 +1,4 @@
+import { dip } from './side.js';
 // Spaventi: sei coreografie diverse (piu' quella del corridoio e il falso spavento), ognuna con
 // attesa in silenzio -> colpo -> tenuta -> dopo (camera buttata indietro, torcia che salta, respiro).
 // Qui non si disegna niente: si decide dove sta il mostro, in che stato e' e come si muove la camera (oggetto mod).
@@ -14,7 +15,10 @@ export function createScares({ THREE, creatures, K, mod, cam }) {
   const snd = (n, o) => { if (typeof Snd !== 'undefined') Snd.play(n, o); };
   const pan = () => (doorI < 0 ? 0 : doorI ? 0.45 : -0.45);
   const has = (s) => cur.states.includes(s);
-  function st(name, T, lead) { if (stName !== name) { stName = name; cur.setState(name, T - (lead || 0)); } }
+  function st(name, T, lead) { if (stName !== name) { stName = name; cur.setState(name, T - (lead || 0)); voice(name); } }
+  // se il mostro non segnala da solo i suoi rumori, la voce segue lo stato
+  const VOICE = { peek: 'breath', idle: 'idle', reveal: 'reveal', unfold: 'crack', lunge: 'attack', lunge2: 'attack' };
+  function voice(name) { if (!cur.ev && VOICE[name] && typeof Snd !== 'undefined') Snd.monster(cur.id, VOICE[name], { pan: pan(), dist: name === 'idle' || name === 'peek' ? 4 : 1.5 }); }
   function place(x, z, r) { P.set(x, 0, z); rot = r; cur.group.position.copy(P); cur.group.rotation.y = r; }
   // bersaglio dello scatto = gli occhi di chi guarda, nello spazio del mostro
   function aim(eye) {
@@ -48,7 +52,7 @@ export function createScares({ THREE, creatures, K, mod, cam }) {
     switch (kind) {
       case 'rush': {                 // sbircia dallo stipite, si mostra, ti viene addosso
         mod.dz = -0.25 * sm(t / 0.9);
-        place(dx, doorZ, 0);
+        { const sd = doorI === 1 ? -1 : 1, q = has('peek') ? 1 - sm((t - 0.75) / 0.3) : 0; place(dx - sd * 0.24 * q, doorZ - 0.22 * q, 0); }      // sbircia stando dentro il vano: la testa non deve bucare il muro
         if (t < 0.95) st(has('peek') ? 'peek' : 'idle', T, 0.35); else if (t < hT) st('reveal', T); else st('lunge', T);
         break;
       }
@@ -56,8 +60,9 @@ export function createScares({ THREE, creatures, K, mod, cam }) {
         mod.dz = -0.7 * sm(t / 1.1);
         once('br', () => snd('breathClose', { delay: 1.0, vol: 0.9 }));
         mod.yaw = Math.PI * sm((t - 1.38) / 0.4);
+        mod.glance = 0.75 * sm((t - 1.5) / 0.25);                      // la torcia e la lampada lo illuminano in faccia
         vis = t > 1.25;
-        place(cam.bx * 0.6, cam.bz - 0.7 + 1.75, Math.PI);
+        mod.backAng = 0.5; place(cam.bx * 0.6, cam.bz - 0.7 + 1.75, Math.PI);      // la porta da cui sei entrato ora e' socchiusa
         if (t < hT) st(has('unfold') ? 'unfold' : 'reveal', T, 0.3); else st('lunge', T);
         break;
       }
@@ -118,7 +123,7 @@ export function createScares({ THREE, creatures, K, mod, cam }) {
       if (t > tb) {
         once('af', () => snd('breath', { vol: 0.9 }));
         mod.back = 0.6 * e; mod.pitch += 0.3 * e; mod.roll = 0.13 * e * (doorI === 1 ? -1 : 1);
-        mod.torch *= Math.sin(T * 43) + Math.sin(T * 29) > 0.3 ? 1 : 0.2;
+        mod.torch *= dip(T, 1) ? 0.2 : 1;
         look *= 1 - e;
       }
       mod.dark = sm((t - (dur - 0.3)) / 0.3);

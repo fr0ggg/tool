@@ -1,3 +1,4 @@
+import { dip, SIDE, BACKDOOR_Z } from './side.js';
 // Atmosfera: cose rare e diverse, una sola alla volta, e molte stanze del tutto ferme.
 // Ogni evento dura pochi secondi, succede solo mentre si sceglie la porta e non cambia le regole del gioco.
 // In piu', sempre: pulviscolo nel fascio della torcia, falene intorno alla lampada (alcune stanze), macchie che crescono con la profondita'.
@@ -5,7 +6,7 @@ const sm = (p) => { p = Math.max(0, Math.min(1, p)); return p * p * (3 - 2 * p);
 const bump = (t, a, b, e) => sm((t - a) / e) * (1 - sm((t - b) / e));
 const hash = (n) => { const s = Math.sin(n * 91.7 + 13.1) * 43758.5453; return s - Math.floor(s); };
 export const EVENTS = {
-  lampDie: 4.2, lightsToward: 3.6, handleTry: 2.2, doorBehind: 2.0, crossing: 2.6, underDoor: 2.4,
+  lampDie: 4.2, lightsToward: 3.6, handleTry: 2.2, doorBehind: 2.9, crossing: 3.9, underDoor: 2.4,
   pictureFall: 2.0, tile: 3.0, draught: 3.4, mist: 3.2, thunder: 2.2
 };
 
@@ -31,7 +32,7 @@ export function createAtmo({ THREE, M, box, plane, K, mod, creatures, noND }) {
     a.moths = []; for (let i = 0; i < 2; i++) { const q = plane(g, 0.013, 0.011, 0, 2, -3.4, M('white', [0.5, 0.46, 0.38], { transparent: true, opacity: 0.8, emissive: [0.35, 0.32, 0.24], fog: 0.3 })); noND.push(q); a.moths.push(q); }
     a.stains = [];
     for (let i = 0; i < 8; i++) {
-      const onFloor = i % 3 === 0, sd = i % 2 ? 1 : -1, z = -0.4 - hash(i * 3.1) * 5;
+      const onFloor = i % 3 === 0, sd = i % 2 ? 1 : -1, z = -2.3 - hash(i * 3.1) * (onFloor ? 3.1 : 2.0);      // mai accanto alla camera: voltandosi si vedrebbero i pixel
       const q = plane(g, 0.7 + hash(i) * 0.6, 0.6 + hash(i + 9) * 0.7, onFloor ? sd * hash(i + 4) * 0.8 : sd * (HW - 0.006), onFloor ? 0.006 : 0.5 + hash(i + 2) * 1.6, z,
         M('puddle', [0.1, 0.09, 0.07], { transparent: true, opacity: 0.55, fog: 1 }), onFloor);
       if (!onFloor) q.rotation.y = -sd * Math.PI / 2;
@@ -95,7 +96,7 @@ export function createAtmo({ THREE, M, box, plane, K, mod, creatures, noND }) {
     const doors = seg.doors;
     doors.forEach(d => { d.atmoLev = 0; d.atmoJolt = 0; d.atmoSh = null; });
     A.mist.visible = false; A.dust.forEach(q => { q.visible = false; });
-    if (walker && !(ev && ev.name === 'crossing' && ev.t >= 0)) walker.group.visible = false;
+    if (walker && !(ev && (ev.name === 'crossing' || ev.name === 'doorBehind') && ev.t >= 0)) walker.group.visible = false;
     if (!ev || st !== 'room') { if (ev && ev.t >= 0) ev = null; return; }
     if (ev.t < 0) { if (room.t < ev.at) return; ev.t = 0; } else ev.t += dt;
     const t = ev.t, dur = EVENTS[ev.name];
@@ -103,7 +104,7 @@ export function createAtmo({ THREE, M, box, plane, K, mod, creatures, noND }) {
     switch (ev.name) {
       case 'lampDie': {              // la lampada muore, resta il buio, poi riparte a fatica
         once('a', 0, () => snd('flicker'));
-        const fl = Math.sin(T * 47) + Math.sin(T * 31) > 0.4 ? 0.25 : 1;
+        const fl = dip(T, 1) ? 0.25 : 1;
         if (t < 0.9) mod.lamp = fl; else if (t < 2.9) { mod.lamp = 0.02; once('b', 0.9, () => snd('powerDown')); }
         else if (t < 3.7) { mod.lamp = fl * 0.7; once('c', 2.9, () => snd('buzz', { vol: 0.5 })); } else once('d', 3.7, () => snd('powerUp', { vol: 0.6 }));
         break;
@@ -120,24 +121,35 @@ export function createAtmo({ THREE, M, box, plane, K, mod, creatures, noND }) {
         once('a', 0.1, () => snd('handle', { pan, dist: 4 })); once('b', 0.55, () => snd('handle', { pan, dist: 4 })); once('c', 1.2, () => snd('doorShake', { pan, dist: 4 }));
         break;
       }
-      case 'doorBehind': {           // una porta si chiude alle tue spalle: ti volti a meta'
-        once('a', 0.05, () => snd('doorClose', { vol: 0.9, dist: 6 }));
-        mod.shake = Math.max(mod.shake, 0.25 * Math.exp(-Math.max(0, t - 0.05) * 6));
-        mod.yaw += (ev.r < 0.5 ? 1 : -1) * 0.55 * bump(t, 0.35, 1.3, 0.35); mod.pitch += 0.03 * bump(t, 0.35, 1.3, 0.35);
+      case 'doorBehind': {           // un cigolio alle spalle: ti volti e la porta da cui sei entrato si sta chiudendo
+        once('a', 0.02, () => snd('doorCreak', { vol: 0.9, dist: 4 })); once('b', 1.52, () => snd('doorSlam', { vol: 0.8, dist: 4 }));
+        const sd = ev.r < 0.5 ? 1 : -1, g = bump(t, 0.22, 2.2, 0.42), c = Math.max(0, (t - 0.25) / 1.27);
+        mod.backAng = t < 1.52 ? 0.02 + 1.15 * (1 - c * c) : 0.02 + 0.035 * Math.exp(-(t - 1.52) * 9) * Math.abs(Math.sin((t - 1.52) * 26));
+        mod.yaw += sd * Math.PI * 0.985 * g; mod.pitch += 0.03 * g; mod.torch = 1 + 0.9 * g;
+        if (t > 1.52) mod.shake = Math.max(mod.shake, 0.3 * Math.exp(-(t - 1.52) * 7));
+        // piu' avanti, nello spiraglio c'e' qualcuno
+        if (room.n >= 6 && creatures.hasMonsters && (ev.r * 10) % 1 < 0.6) {
+          if (!ev.f.w) { ev.f.w = 1; walker = creatures.get(creatures.pickId(room.n, { maxH: 2.0 }), 1, keep); walker.setState('idle', T); }
+          walker.group.visible = t > 0.3 && t < 1.53; walker.group.position.set(-0.16, 0, BACKDOOR_Z + 1.05); walker.group.rotation.y = Math.PI;
+          if (walker.group.visible) { walker.dist = 5; walker.update(T); }
+        }
         break;
       }
-      case 'crossing': {             // la luce cala: qualcosa attraversa il fondo del corridoio
-        if (!ev.f.w) { ev.f.w = 1; walker = creatures.get(creatures.pickId(room.n + 3, {}), 1, keep); walker.setState(walker.states.includes('walk') ? 'walk' : 'approach', T); snd('powerDown', { vol: 0.5 }); }
-        const k = bump(t, 0.0, 2.3, 0.25), dir = ev.r < 0.5 ? 1 : -1, p = (t - 0.35) / 1.75;
-        mod.lamp = 1 - 0.97 * k; mod.torch = 1 - 0.8 * k;
-        walker.group.visible = p > 0 && p < 1;
-        walker.group.position.set(dir * (-1.55 + 3.1 * p), 0, -L + 0.75); walker.group.rotation.y = dir * Math.PI / 2;
-        if (walker.group.visible) { walker.dist = 4.5; walker.update(T); }
-        once('z', 2.3, () => snd('powerUp', { vol: 0.5 }));
+      case 'crossing': {             // la luce cala: qualcosa esce da una tenda laterale ed entra nell'altra
+        if (!ev.f.w) { ev.f.w = 1; walker = creatures.get(creatures.pickId(room.n + 3, { maxH: 2.0 }), 1, keep); walker.setState(walker.states.includes('walk') ? 'walk' : 'approach', T); snd('powerDown', { vol: 0.5 }); }
+        const k = bump(t, 0.0, 3.5, 0.3), dir = ev.r < 0.5 ? 1 : -1, x = dir * (-2.45 + 4.9 * (t - 0.35) / 3.0);
+        mod.lamp = 1 - 0.62 * k; mod.torch = 1 - 0.25 * k; mod.glowFig = 0.35 * k;
+        mod.yaw += -x * 0.075 * k;                                  // lo segui con gli occhi
+        once('c1', 0.7, () => snd('cloth', { pan: -dir * 0.8, dist: 4 })); once('c2', 2.45, () => snd('cloth', { pan: dir * 0.8, dist: 4 }));
+        walker.group.visible = Math.abs(x) < 2.4;
+        walker.group.position.set(x, 0, -SIDE.mid); walker.group.rotation.y = dir * Math.PI / 2;
+        mod.cross = { x, dir };
+        if (walker.group.visible) { walker.dist = 4.2; walker.pan = Math.max(-0.8, Math.min(0.8, x * 0.5)); walker.update(T); }
+        once('z', 3.4, () => snd('powerUp', { vol: 0.5 }));
         break;
       }
       case 'underDoor': {            // un'ombra passa sotto la porta sbagliata
-        doors[ev.door].atmoSh = { x: -0.5 + 1.0 * sm((t - 0.3) / 1.8), a: bump(t, 0.1, 2.2, 0.25) };
+        doors[ev.door].atmoSh = { x: -0.27 + 0.54 * sm((t - 0.3) / 1.8), a: bump(t, 0.1, 2.2, 0.25) };
         once('a', 0.3, () => snd('drag', { pan: ev.door ? 0.6 : -0.6, dist: 5, vol: 0.6 }));
         break;
       }
@@ -159,9 +171,10 @@ export function createAtmo({ THREE, M, box, plane, K, mod, creatures, noND }) {
       case 'draught': {              // uno spiffero: le candele si piegano, la lampada esita
         once('a', 0, () => snd('wind', { vol: 0.8 }));
         const k = bump(t, 0.2, 2.8, 0.5);
+        mod.wind = k;
         seg.candles.forEach((c, n) => { c.rotation.z = 0.7 * k * (0.7 + 0.3 * Math.sin(T * 13 + n)); c.scale.y *= 1 - 0.55 * k; });
         seg.charms.forEach((c, n) => { c.rotation.z += 0.3 * k * Math.sin(T * 3 + n); });
-        mod.lamp = 1 - 0.55 * k * (0.5 + 0.5 * Math.sin(T * 17));
+        mod.lamp = 1 - 0.55 * k * (0.5 + 0.5 * Math.sin(T * 9));
         break;
       }
       case 'mist': {                 // il fiato si vede
@@ -178,5 +191,5 @@ export function createAtmo({ THREE, M, box, plane, K, mod, creatures, noND }) {
       }
     }
   }
-  return { build, dispose, update, get event() { return ev && ev.t >= 0 ? ev.name : ''; }, get still() { return still; } };
+  return { build, dispose, update, get event() { return ev && ev.t >= 0 ? ev.name : ''; }, get still() { return still; }, get walkerOn() { return !!walker && walker.group.visible; } };
 }
