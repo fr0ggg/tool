@@ -6,6 +6,9 @@ import * as THREE from '../vendor/three.module.js';
 import { makeTextures } from '../retro/textures.js';
 import { createPost, createBloom } from '../retro/post.js';
 import { createCreatures } from './creature.js';
+import { createWalker } from './walk.js';
+import { createScares } from './scares.js';
+import { createAtmo } from './atmo.js';
 import { PSX_IBRIDO } from '../retro/pipeline.js';
 import { createMaterials } from './material.js';
 import { makeGameTextures, makePlate } from './tex.js';
@@ -14,7 +17,7 @@ import { makeGameTextures, makePlate } from './tex.js';
 // se il computer non regge (meno di ~24 fps per qualche secondo) scende da sola a 360x640.
 const RES_Q = +(new URLSearchParams(location.search).get('res') || 0);
 let IW = RES_Q === 360 ? 360 : 480, IH = RES_Q === 360 ? 640 : 854;
-const HW = 1.3, HH = 2.6, L = 6, BACK = 7.5, DEEP = 4.5;
+const HW = 1.3, HH = 2.6, L = 6, BACK = 7.5, DEEP = 8;
 const CAM_Y = 1.5, CAM_Z = -1.5, PITCH = -0.07, FOV = 62;
 const DXm = [-0.62, 0.62], DWm = 0.88, DHm = 2.05, E = DWm / 2;
 
@@ -57,7 +60,8 @@ function rect(g, axis, c, a0, a1, b0, b1, mat, uvfn) {
   if (axis === 'yc') { m.rotation.x = Math.PI / 2; m.position.set((a0 + a1) / 2, c, -(b0 + b1) / 2); }
   return m;
 }
-function box(g, w, h, d, x, y, z, mat) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); g.add(m); return m; }
+function box(g, w, h, d, x, y, z, mat) { if (mat.defines && !mat.defines.VLIT && Math.max(w, h, d) < 1.2) { mat.defines.VLIT = 1; mat.needsUpdate = true; }      // oggetti piccoli: luce per vertice (costa meno, non si nota)
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); g.add(m); return m; }
 function plane(g, w, h, x, y, z, mat, floor) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z);
   if (floor) m.rotation.x = -Math.PI / 2;
@@ -79,11 +83,12 @@ function buildDoor(i, th, g) {
   const dir = i === 0 ? 1 : -1;
   const pivot = new THREE.Group(); pivot.position.set(DXm[i] - dir * E, 0, -L + 0.012); g.add(pivot);
   const leafG = new THREE.Group(); leafG.position.x = dir * E; pivot.add(leafG);
-  const leafMat = M(th.door, [1, 1, 1], { side: THREE.DoubleSide });
-  const leaf = new THREE.Mesh(new THREE.PlaneGeometry(DWm, DHm, 6, 10), leafMat); leaf.position.y = DHm / 2; leafG.add(leaf);
+  const leafMat = M(th.door, [1, 1, 1], { side: THREE.DoubleSide, vlit: true });
+  const leaf = new THREE.Mesh(new THREE.PlaneGeometry(DWm, DHm, 8, 16), leafMat); leaf.position.y = DHm / 2; leafG.add(leaf);
   const d = { dir, pivot, leafG, leaf, leafMat, base: leaf.geometry.attributes.position.array.slice(), open: 0, bulged: false };
   const brass = M('white', [0.75, 0.6, 0.3]);
-  box(leafG, 0.05, 0.16, 0.02, dir * 0.33, 1.0, 0.012, brass); box(leafG, 0.14, 0.028, 0.03, dir * 0.28, 1.02, 0.045, brass);
+  box(leafG, 0.05, 0.16, 0.02, dir * 0.33, 1.0, 0.012, brass); d.lever = new THREE.Group(); d.lever.position.set(dir * 0.33, 1.02, 0.045); leafG.add(d.lever); box(d.lever, 0.14, 0.028, 0.03, -dir * 0.055, 0, 0, brass);
+  d.ang = 0; d.vel = 0; d.tO = -1; d.fl = {};
   d.plate = makePlate();
   d.plateG = new THREE.Group(); d.plateG.position.set(-0.16, 1.82, 0.016); leafG.add(d.plateG);
   plane(d.plateG, 0.32, 0.16, 0.16, -0.08, 0, M(d.plate.tex, [1, 1, 1], { emissive: [0.16, 0.13, 0.08] }));
@@ -127,12 +132,42 @@ function buildDoor(i, th, g) {
   return d;
 }
 
+// Unisce in una sola mesh tutti i pezzi fermi che usano lo stesso materiale (pareti, cornici, oggetti): meno chiamate di disegno.
+function mergeStatic(g) {
+  const groups = new Map();
+  g.children.slice().forEach(o => { if (o.isMesh && !o.userData.dyn && o.visible && o.renderOrder === 0) { if (!groups.has(o.material)) groups.set(o.material, []); groups.get(o.material).push(o); } });
+  groups.forEach((list, mat) => {
+    if (list.length < 2) return;
+    const P = [], N = [], U = []; const v = new THREE.Vector3(), nm = new THREE.Matrix3();
+    list.forEach(o => {
+      o.updateMatrix(); nm.getNormalMatrix(o.matrix);
+      const ge = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, p = ge.attributes.position, n = ge.attributes.normal, u = ge.attributes.uv;
+      for (let i = 0; i < p.count; i++) {
+        v.fromBufferAttribute(p, i).applyMatrix4(o.matrix); P.push(v.x, v.y, v.z);
+        v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); N.push(v.x, v.y, v.z);
+        U.push(u.getX(i), u.getY(i));
+      }
+      g.remove(o); o.geometry.dispose(); if (ge !== o.geometry) ge.dispose();
+    });
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+    g.add(new THREE.Mesh(geo, mat));
+  });
+}
+// ombra di chi ti segue: una sagoma morbida, senza bordi
+const shadowTex = (() => {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 128; const x = c.getContext('2d');
+  const blob = (cx, cy, rx, ry, a) => { x.save(); x.translate(cx, cy); x.scale(rx, ry); const gr = x.createRadialGradient(0, 0, 0, 0, 0, 1); gr.addColorStop(0, 'rgba(255,255,255,' + a + ')'); gr.addColorStop(0.55, 'rgba(255,255,255,' + a * 0.6 + ')'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(-1, -1, 2, 2); x.restore(); };
+  blob(32, 22, 11, 13, 0.75); blob(32, 50, 21, 20, 0.8); blob(32, 84, 17, 34, 0.8); blob(22, 60, 9, 30, 0.45); blob(42, 60, 9, 30, 0.45);
+  return new THREE.CanvasTexture(c);
+})();
 function buildSegment(ti) {
   if (seg) {
     scene.remove(seg.group);
     seg.group.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.dispose) o.material.dispose(); });
     seg.doors.forEach(d => d.plate.tex.dispose());
     noND.length = 0;
+    atmo.dispose(camera);
   }
   const th = THEMES3D[ti % THEMES3D.length], tint = TINTS[Math.floor(ti / THEMES3D.length) % TINTS.length];
   const g = new THREE.Group(); scene.add(g);
@@ -154,7 +189,13 @@ function buildSegment(ti) {
   rect(g, 'z', -L, DXm[1] + E, HW, 0, HH, mWall, wallUV);
   rect(g, 'z', -L, DXm[0] - E, DXm[0] + E, DHm, HH, mWall, wallUV);
   rect(g, 'z', -L, DXm[1] - E, DXm[1] + E, DHm, HH, mWall, wallUV);
-  box(g, 0.1, HH, DEEP, 0, HH / 2, -L - DEEP / 2 - 0.05, mDark);            // divisorio dietro le porte
+  rect(g, 'xr', -0.05, L, L + DEEP, 0, HH, mWall, wallUV); rect(g, 'xl', 0.05, L, L + DEEP, 0, HH, mWall, wallUVz);      // divisorio: parete vera da tutte e due le parti
+  const mFix = M('white', [0.2, 0.2, 0.19]), mFar = M('white', [0, 0, 0], { emissive: [0.55, 0.45, 0.28], fog: 0.75 });
+  DXm.forEach(x => {
+    box(g, 0.42, 0.04, 0.15, x * 1.05, HH - 0.02, -L - 2.1, mFix); box(g, 0.36, 0.03, 0.1, x * 1.05, HH - 0.05, -L - 2.1, M('white', [0.16, 0.16, 0.15]));      // lampada morta
+    box(g, 0.3, 0.025, 0.08, x * 1.05, HH - 0.05, -L - 6.6, mFar);                                                                                    // un lume in fondo, mangiato dalla nebbia
+    box(g, 0.05, 0.12, L * 0.0 + DEEP - 0.3, x * 2.02, 0.06, -L - DEEP / 2, mTrim);                                                                   // battiscopa
+  });
   box(g, 2 * HW, HH, 0.08, 0, HH / 2 + DHm, -L - 0.05, mDark).scale.y = 0.001;
   // stipiti
   DXm.forEach(x => {
@@ -171,6 +212,7 @@ function buildSegment(ti) {
   box(g, 0.3, 0.16, 0.05, 0, 2.32, -L + 0.04, M('white', [0.1, 0.25, 0.14]));
   rect(g, 'z', -L + 0.067, -0.14, 0.14, 2.25, 2.39, exitMat, (a, b) => [(a + 0.14) / 0.28, (b - 2.25) / 0.14 * 0.82 + 0.09]);
   // oggetti di scena
+  let painting = null;
   const P = th.props, red = M('white', [0.75, 0.1, 0.08]), grey = M('white', [0.72, 0.7, 0.62]);
   if (P.includes('estintore')) {
     const ex = new THREE.Group(); ex.position.set(HW - 0.1, 0, -4.1); g.add(ex);
@@ -184,7 +226,7 @@ function buildSegment(ti) {
     box(rad, 0.03, 0.03, 0.78, 0, 0.16, 0, grey);
   }
   if (P.includes('quadro')) {
-    const q = plane(g, 0.7, 0.7, HW - 0.02, 1.55, -4.2, M('painting', [1, 1, 1])); q.rotation.y = -Math.PI / 2;
+    const q = plane(g, 0.7, 0.7, HW - 0.02, 1.55, -4.2, M('painting', [1, 1, 1], { side: THREE.DoubleSide })); q.rotation.y = -Math.PI / 2; painting = q;
     box(g, 0.3, 0.75, 0.9, HW - 0.16, 0.375, -2.7, mTrim);      // consolle
     box(g, 0.1, 0.22, 0.1, HW - 0.16, 0.86, -2.7, M('white', [0.45, 0.16, 0.14]));
   }
@@ -219,20 +261,38 @@ function buildSegment(ti) {
   // interruttore
   box(g, 0.075, 0.075, 0.012, HW - 0.12, 1.2, -L + 0.006, M('white', [0.7, 0.68, 0.58])); box(g, 0.02, 0.03, 0.008, HW - 0.12, 1.2, -L + 0.016, M('white', [0.35, 0.33, 0.28]));
   // ombra di qualcuno alle tue spalle (caccia / boss)
-  const shadow = plane(g, 1.5, 3.0, 0, 0.011, -3.6, M('human', [0, 0, 0], { transparent: true, opacity: 0.8, fog: 0 }), true);
+  const shadow = plane(g, 1.3, 3.2, 0, 0.011, -3.6, M(shadowTex, [0, 0, 0], { transparent: true, opacity: 0.5, fog: 0 }), true);
   shadow.visible = false; shadow.renderOrder = 2; noND.push(shadow);
-  seg = { group: g, themeIdx: ti, th, lampMat, exitMat, shadow, candles, charms, doors: [buildDoor(0, th, g), buildDoor(1, th, g)] };
+  mergeStatic(g);
+  atmo.build(g, th, mCeil, camera);
+  seg = { group: g, themeIdx: ti, th, painting, pictureDown: false, lampMat, exitMat, shadow, candles, charms, doors: [buildDoor(0, th, g), buildDoor(1, th, g)] };
 }
 
 // ---------- la creatura: una persona qualunque con qualcosa di sbagliato (retro/figure.js) ----------
 const figND = [];                    // pezzi delle creature da nascondere nella passata normali (non si svuota col cambio di tema)
 const figMul = { value: 0.5 };       // la creatura resta piu' scura dell'ambiente, in parte in ombra
-const figKit = { M: (tex, color, o) => { const m = M(tex, color, o); if (o && o.fig) m.uniforms.uMul = figMul; return m; }, T: T0, noND: figND };
+const figKit = { M: (tex, color, o) => { const m = M(tex, color, Object.assign({ vlit: true }, o || {})); if (o && o.fig) m.uniforms.uMul = figMul; return m; }, T: T0, noND: figND };
 // tutte le creature passano dall'adattatore js3d/creature.js (mostri di monsters.js oppure segnaposto)
 const creatures = await createCreatures({ scene, kit: figKit, door: { hw: E, h: DHm }, room: { hw: HW, h: HH } });
 let torchK = 1;
-let cur = null, curState = '', chaser = null, chaserState = '', wasShow = false, far = null, farRoom = -1;
-const SIGHT = new URLSearchParams(location.search).get('sight') === '1';      // solo per le prove: avvistamento a ogni stanza
+// tutto cio' che in un frame sposta la camera o le luci oltre al percorso base (spaventi, atmosfera)
+const mod = {};
+function resetMod() {
+  mod.dz = 0; mod.back = 0; mod.yaw = 0; mod.pitch = 0; mod.roll = 0; mod.black = 0; mod.torch = 1; mod.shake = 0;
+  mod.look = 0; mod.lookAt = null; mod.dark = 0; mod.hit = 0; mod.hitDone = true; mod.lamp = 1; mod.sc = [1, 1]; mod.amb = 0; mod.run = false;
+}
+const camS = { bx: 0, bz: CAM_Z, eye: new THREE.Vector3(0, CAM_Y, CAM_Z) };
+const stepName = () => { const f = seg ? seg.th.floor : 'carpet'; return f === 'carpet' ? 'step' : /School/.test(f) ? 'stepWood' : 'stepStone'; };
+const walker = createWalker((side, amp, run) => Snd.play(run ? 'stepRun' : stepName(), { vol: 0.4 + 0.5 * amp, pan: side * 0.12 }));
+const atmo = createAtmo({ THREE, M, box, plane, K: { HW, HH, L, DXm }, mod, creatures, noND });
+const scares = createScares({ THREE, creatures, K: { L, DXm, DEEP }, mod, cam: camS });
+let chaser = null, chaserState = '', far = null, farRoom = -1, wasScare = false, hitFlash = 0, lagYaw = 0, lagPitch = 0, prevX = 0, prevZ = CAM_Z;
+const QS = new URLSearchParams(location.search);
+const SIGHT = QS.get('sight') === '1';      // solo per le prove: avvistamento a ogni stanza
+const angDiff = (a, b) => { let d = (a - b) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
+const dbg = { nd: true, bloom: true, post: true };
+const chaseGl = { room: null, n: 0, t: -1, side: 1 };
+let chaseStep = 0;
 
 // ---------- post-processing (retro/post.js, stile 8) ----------
 const rtColor = new THREE.WebGLRenderTarget(IW, IH, { depthBuffer: true, generateMipmaps: false, magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter });
@@ -255,11 +315,40 @@ let lastRoom = null, lastDoors = null, lastNow = performance.now();
 const tmpV = new THREE.Vector3();
 const setEm = (mat, c, k) => mat.uniforms.uEmissive.value.setRGB(c[0] * k, c[1] * k, c[2] * k);
 
+// Ogni porta ha un carattere: la maniglia scende, lo scrocco cede, l'anta parte con il suo peso e va un filo oltre.
+//   normal = si apre e basta;  creak = lenta, cigola;  stuck = incastrata, due strattoni, poi cede di colpo;
+//   pushed = spinta da dentro, sbatte;  long = la maniglia scende... e per un po' non succede niente.
+function doorMotion(d, i, isOpen, dt, T) {
+  const pan = i ? 0.5 : -0.5;
+  if (!isOpen) {
+    if (d.tO >= 0) { d.tO = -1; d.fl = {}; }
+    d.ang += (0 - d.ang) * (1 - Math.exp(-dt * 30)); d.vel = 0;
+    d.lever.rotation.z += (-d.dir * 0.6 * (d.atmoLev || 0) - d.lever.rotation.z) * Math.min(1, dt * 20);
+  } else {
+    if (d.tO < 0) { d.tO = T; d.kind = (S.plan && S.plan.door) || 'normal'; d.quick = S.state !== 'reveal'; }
+    const t = T - d.tO + (d.quick ? 0.78 : 0), k = d.kind;
+    const once = (key, at, name, o) => { if (t >= at && !d.fl[key]) { d.fl[key] = 1; if (!d.quick || at > 0.75) Snd.play(name, Object.assign({ pan }, o || {})); } };
+    let target = 0, ks = 34, cs = 5.2, lev = 0;
+    const hand = (a, b) => smooth((t - a) / 0.16) * (1 - smooth((t - b) / 0.25));
+    if (k === 'creak') { lev = hand(0.62, 1.5); target = 1.5 * smooth((t - 0.9) / 1.6) + (t > 0.9 && t < 2.5 ? 0.02 * Math.sin(t * 19) : 0); ks = 80; cs = 18; once('h', 0.62, 'handle'); once('o', 0.9, 'doorCreak'); }
+    else if (k === 'stuck') { lev = hand(0.62, 2.1); target = t > 1.85 ? 1.7 : ((t > 0.9 && t < 1.02) || (t > 1.32 && t < 1.44) ? 0.07 : 0); ks = t > 1.85 ? 90 : 300; cs = t > 1.85 ? 6 : 30; once('h', 0.62, 'handle'); once('s1', 0.9, 'doorShake'); once('s2', 1.32, 'doorShake'); once('o', 1.85, 'doorOpen', { vol: 1 }); }
+    else if (k === 'pushed') { target = t > 0.8 ? 1.75 : 0; ks = 150; cs = 7; once('o', 0.8, 'doorSlam', { vol: 0.8 }); }
+    else if (k === 'long') { lev = hand(0.62, 3.0); target = t > 2.5 ? 1.55 : (t > 0.95 ? 0.035 : 0); ks = t > 2.5 ? 12 : 200; cs = t > 2.5 ? 5 : 25; once('h', 0.62, 'handle'); once('l', 0.95, 'lock'); once('o', 2.5, 'doorCreak'); }
+    else { lev = hand(0.62, 1.25); target = t > 0.88 ? 1.62 : 0; once('h', 0.62, 'handle'); once('o', 0.88, 'doorOpen'); }
+    for (let n = 0; n < 2; n++) {
+      const h = dt / 2; d.vel += (ks * (target - d.ang) - cs * d.vel) * h; d.ang += d.vel * h;
+      if (d.ang > 1.92) { d.ang = 1.92; d.vel *= -0.35; } if (d.ang < 0) { d.ang = 0; d.vel *= -0.3; }
+    }
+    d.lever.rotation.z = -d.dir * 0.6 * lev;
+  }
+  d.open = clampf(d.ang / 1.5, 0, 1);
+  d.pivot.rotation.y = d.dir * d.ang;
+}
+
 function updateDoor(d, i, room, dt, lit, T) {
   const gd = room.doors[i], st = S.state, b = room.boss;
   const isOpen = S.chosen === i && (st === 'reveal' || st === 'safe' || st === 'scare') && !(b && b.type === 'rito');
-  d.open += ((isOpen ? 1 : 0) - d.open) * (1 - Math.exp(-dt * (isOpen ? 5 : 30)));
-  d.pivot.rotation.y = d.dir * d.open * 1.75;
+  doorMotion(d, i, isOpen, dt, T);
   const cl = {};
   gd.clues.forEach(c => { cl[c.type] = clueA(c, room); });
   const has = t => cl[t] !== undefined && cl[t] > 0 && d.open < 0.3;
@@ -271,6 +360,7 @@ function updateDoor(d, i, room, dt, lit, T) {
     ph = (room.t + 0.01) % 2.4;
     [0, 0.25, 0.5].forEach(o => { if (ph >= o && ph < o + 0.2) jolt = Math.sin((ph - o) / 0.2 * 30) * 0.045 * (1 - (ph - o) / 0.2) * cl.colpi; });
   }
+  jolt += d.atmoJolt || 0;
   d.leafG.position.z = Math.abs(jolt); d.leafG.rotation.y = jolt * 0.5;
   d.dust.forEach((q, n) => {
     const t = ph - 0.05 - (n % 3) * 0.25;
@@ -310,6 +400,11 @@ function updateDoor(d, i, room, dt, lit, T) {
   const sx = Math.sin(T * 1.5 + gd.seed) * 0.22;
   d.feet.forEach((f, n) => { f.visible = cold; f.position.x = sx + (n ? 0.09 : -0.09); });
   d.feetSh.forEach((f, n) => { f.visible = cold; f.position.x = sx * 1.15 + (n ? 0.11 : -0.11); });
+  if (d.atmoSh && !warm && !cold) {      // atmosfera: un'ombra attraversa la fessura
+    d.gap.visible = true; setEm(d.gap.material, [0.62, 0.72, 0.7], 0.9 * d.atmoSh.a * k); d.glow.visible = true; setEm(d.glow.material, [0.62, 0.72, 0.7], 0.8 * d.atmoSh.a * k);
+    d.feet.forEach((f, n) => { f.visible = true; f.position.x = d.atmoSh.x * 0.8 + (n ? 0.09 : -0.09); });
+    d.feetSh.forEach((f, n) => { f.visible = true; f.position.x = d.atmoSh.x + (n ? 0.11 : -0.11); f.material.uniforms.uOpacity.value = 0.8 * d.atmoSh.a; });
+  }
   d.flies.forEach((f, n) => {
     op(f, has('mosche') ? cl.mosche : 0);
     const w = 2.2 + (n % 4) * 0.7, ph = gd.seed + n * 1.7;
@@ -327,162 +422,176 @@ function updateDoor(d, i, room, dt, lit, T) {
 
 let frames = 0, fpsT = performance.now(), fps = 0;
 function render() {
-  const now = performance.now(), dt = Math.min(0.1, (now - lastNow) / 1000); lastNow = now;
+  const now = performance.now(); lastNow = now;
+  const dt = clampf(S.time - lastT, 0, 0.1); lastT = S.time;      // tempo di gioco (segue ?speed=)
   frames++;
   if (now - fpsT >= 1000) {
     fps = frames * 1000 / (now - fpsT); frames = 0; fpsT = now; fpsSecs++;
     if (!RES_Q && IW > 360 && fpsSecs > 2 && !document.hidden) { slowSecs = fps < 24 ? slowSecs + 1 : 0; if (slowSecs >= 3) setRes(360, 640); }
   }
-  const room = S.room, st = S.state, T = S.time, b = room.boss;
-  if (!seg || seg.themeIdx !== S.theme.idx) buildSegment(S.theme.idx);
+  const room = S.room, st = S.state, T = S.time, b = room.boss, plan = S.plan;
+  if (!seg || seg.themeIdx !== S.theme.idx) { buildSegment(S.theme.idx); Snd.ambience(S.theme.nome || null); }
+  let teleport = false;
   if (room !== lastRoom || room.doors !== lastDoors) {
     const snap = room !== lastRoom;
     lastRoom = room; lastDoors = room.doors;
-    seg.doors.forEach((d, i) => { d.plate.set(room.plates[i]); d.open = 0; });
-    if (snap) { cam.x = 0; cam.z = 1.0; }
+    seg.doors.forEach((d, i) => { d.plate.set(room.plates[i]); d.open = 0; d.ang = 0; d.vel = 0; d.tO = -1; d.fl = {}; });
+    if (snap) { cam.x = 0; cam.z = 1.6; teleport = true; slamAt = (st === 'walk' && !(S.caccia.left > 0) && S.roomN > 1 && Math.random() < 0.3) ? 0.3 : -1; }
   }
-  // ----- camera: la camminata in 3D
-  let tx = 0, tz = CAM_Z, bob = 0, fade = 0, snapCam = false;
+  resetMod();
+  // ogni tanto la porta da cui sei passato si richiude di schianto alle tue spalle
+  if (slamAt >= 0 && st === 'walk' && S.t >= slamAt) { slamAt = -1; slamK = 1; Snd.play('doorSlam', { dist: 3, vol: 0.9 }); }
+  slamK *= Math.exp(-dt * 6); mod.shake = slamK * 0.35;
+  const keep = [scares.cur, chaser, far];
+  const chaseOn = S.caccia.left > 0;
+  // ----- percorso base della camera
+  let tx = 0, tz = CAM_Z, snapCam = false, dark = 0, baseYaw = 0, fadeMin = 0;
   const dx = S.chosen >= 0 ? DXm[S.chosen] : 0;
-  if (st === 'walk') {
-    const p = clampf(S.t / DUR.walk, 0, 1), e = 1 - (1 - p) * (1 - p);
-    tz = 1.0 + (CAM_Z - 1.0) * e; bob = Math.sin(p * Math.PI * 5) * 0.04 * (1 - p * 0.6); fade = clampf(1 - p * 2.6, 0, 1); snapCam = true;
-  } else if (st === 'reveal') {
-    const p = smooth(S.t / revealDur()); tx = dx * 0.8 * p; tz = CAM_Z + (-3.7 - CAM_Z) * p; bob = Math.sin(p * Math.PI * 3) * 0.025; snapCam = true;
-  } else if (st === 'safe') {
-    const p = clampf(S.t / DUR.safe, 0, 1);
-    if (S.chosen >= 0) { tx = dx * (0.8 + 0.2 * p); tz = -3.7 + (-L - 1.7 + 3.7) * p; snapCam = true; } else tz = CAM_Z - 2 * p;
-    bob = Math.sin(p * Math.PI * 4) * 0.035; fade = clampf((p - 0.55) / 0.45, 0, 1);
+  if (st === 'walk') {                       // esci dal buio nel tratto nuovo; durante la caccia ti volti a guardare
+    const p = clampf(S.t / walkDur(), 0, 1), e = 1 - (1 - p) * (1 - p);
+    tz = 1.6 + (CAM_Z - 1.6) * e; snapCam = true; dark = 1 - smooth(p / (chaseOn ? 0.14 : 0.3));
+    if (chaseOn && p > 0.2 && p < 0.8) mod.torch = 1.7;      // ti volti con la torcia puntata
+    if (chaseOn) baseYaw = Math.PI * 0.95 * (smooth((p - 0.26) / 0.14) - smooth((p - 0.74) / 0.2));
+  } else if (st === 'reveal') {              // due passi fino alla porta, poi la mano sulla maniglia
+    const p = smooth(S.t / 0.85); tx = dx * 0.8 * p; tz = CAM_Z + (-3.7 - CAM_Z) * p; snapCam = true;
+  } else if (st === 'safe') {                // attraverso la porta, dentro il buio del tratto dopo
+    snapCam = true;
+    const hold = plan.safe === 'false' ? 1.9 : 0, tt = S.t - hold;
+    if (S.chosen < 0) { const p = clampf(S.t / plan.safeDur, 0, 1); tz = CAM_Z - 2 * p; dark = smooth((p - 0.5) / 0.5); }
+    else if (tt < 0) { tx = dx * 0.8; tz = -3.7; far = scares.updateFalse(S, S.t, T, keep); }
+    else {
+      const p = clampf(tt / (plan.safeDur - hold), 0, 1), e = 0.45 * p + 0.55 * p * p;
+      tx = dx * (0.8 + 0.25 * smooth(p * 2.5)); tz = -3.7 + (-L - 3.2 + 3.7) * e; dark = smooth((p - 0.6) / 0.4);
+    }
   } else if (st === 'scare') {
+    snapCam = true;
     if (S.chosen >= 0) { tx = dx * 0.8; tz = -3.7; }
-    const p = S.t / DUR.scare; fade = p > 0.88 ? (p - 0.88) / 0.12 : 0;
-  } else if (b && b.phase === 'gap') { const p = clampf(b.pt / 0.45, 0, 1); tz = CAM_Z - 1.4 * p; fade = p; bob = Math.sin(p * 12) * 0.04; }
-  else if (st === 'gameover') fade = 0.55;
+    if (!wasScare) { scares.begin(S, room, b, T, keep); lagYaw = 0; }
+    scares.update(S, S.t, plan.scareDur, T, dt);
+    dark = mod.dark;
+  } else if (b && b.phase === 'gap') { const p = clampf(b.pt / 0.45, 0, 1); tz = CAM_Z - 1.4 * p; dark = p; }
+  else if (st === 'gameover') fadeMin = 0.55;
+  if (st !== 'scare' && scares.cur) scares.cur.group.visible = false;
+  if (st !== 'safe' || plan.safe !== 'false' || S.t > 1.95) scares.hideFake();
+  wasScare = st === 'scare';
+  atmo.update(S, room, seg, st, T, dt, cam.x, cam.z, keep);
   const kc = snapCam ? 1 : 1 - Math.exp(-dt * 10);
   cam.x += (tx - cam.x) * kc; cam.z += (tz - cam.z) * kc;
-  const sh = S.shake * 0.06 + (st === 'scare' ? 0.03 * (1 - S.t / DUR.scare) : 0);
-  camera.position.set(cam.x + Math.sin(T * 0.5) * 0.025 + (Math.random() - 0.5) * sh, CAM_Y + bob + Math.sin(T * 1.15) * 0.012 + (Math.random() - 0.5) * sh, cam.z);
-  const lookBack = S.caccia.left > 0 && st === 'walk' ? Math.PI * (1 - smooth((S.t / DUR.walk - 0.42) / 0.45)) : 0;
+  const moved = teleport ? 0.03 : Math.hypot(cam.x - prevX, cam.z + mod.dz - prevZ);
+  prevX = cam.x; prevZ = cam.z + mod.dz;
+  walker.update(dt, Math.min(moved, 0.4), mod.run);
+  const w = walker.o;
+  camS.bx = cam.x; camS.bz = cam.z;
+  // ----- sguardo: deriva lenta, rollio del passo, spaventi
+  if (chaseGl.t >= 0 && st === 'room') { const g = smooth(chaseGl.t / 0.24) * (1 - smooth((chaseGl.t - 0.78) / 0.26)); mod.yaw += chaseGl.side * Math.PI * 0.97 * g; mod.torch = 1 + 1.4 * g; mod.lamp = 1 + 0.6 * g; }
+  let yaw = baseYaw + mod.yaw - cam.x * 0.05 + 0.016 * Math.sin(T * 0.23) + 0.01 * Math.sin(T * 0.61 + 1.3);
+  let pitch = PITCH + mod.pitch + w.pitch + 0.01 * Math.sin(T * 0.31 + 2) + (st === 'safe' ? 0.05 * clampf(S.t * 2, 0, 1) : 0);
+  const roll = w.roll + mod.roll + Math.sin(T * 0.37) * 0.005;
+  const sh = S.shake * 0.05 + mod.shake * 0.06;
+  camera.position.set(
+    cam.x + w.x * Math.cos(yaw) + Math.sin(yaw) * mod.back + (Math.random() - 0.5) * sh,
+    CAM_Y + w.y + Math.sin(T * 1.15) * 0.008 + (Math.random() - 0.5) * sh,
+    cam.z + mod.dz - w.x * Math.sin(yaw) + Math.cos(yaw) * mod.back);
+  if (mod.look > 0 && mod.lookAt) {
+    const ax = mod.lookAt.x - camera.position.x, ay = mod.lookAt.y - camera.position.y, az = mod.lookAt.z - camera.position.z;
+    yaw += angDiff(Math.atan2(-ax, -az), yaw) * mod.look;
+    pitch += (clampf(Math.atan2(ay, Math.hypot(ax, az)), -0.7, 0.8) - pitch) * mod.look;
+  }
   camera.rotation.order = 'YXZ';
-  camera.rotation.set(PITCH + (st === 'safe' || st === 'scare' ? 0.06 : 0) * (st === 'safe' ? clampf(S.t / DUR.safe * 2, 0, 1) : 1), Math.sin(T * 0.29) * 0.012 - cam.x * 0.05 + lookBack, Math.sin(T * 0.37) * 0.006);
-  camera.updateMatrixWorld(); camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
-
+  camera.rotation.set(pitch, yaw, roll);
+  camera.updateMatrixWorld();
+  camS.eye.copy(camera.position);
+  // la torcia e' in mano: segue lo sguardo con un attimo di ritardo e dondola col passo
+  lagYaw += angDiff(yaw, lagYaw) * (1 - Math.exp(-dt * 7)); lagPitch += (pitch - lagPitch) * (1 - Math.exp(-dt * 7));
+  G.uTorchDir.value.set(Math.sin(clampf(angDiff(yaw, lagYaw), -0.6, 0.6)) + w.hx, -(pitch - lagPitch) - w.hy, -1).normalize();
   // ----- luci
   const inPlay = st === 'room' || st === 'reveal';
   const lit = lightOn(room) || !inPlay;
   const k = lit ? 1 : 0.05, dim = 1 - room.dark * 1.6;
   const light = st === 'title' ? 0.8 : S.light;
+  const blackK = 1 - mod.black, darkK = 1 - dark;
   const fl = 0.93 + 0.05 * Math.sin(T * 11.3) + 0.035 * Math.sin(T * 23.7 + 1.3) - (light < 0.25 && Math.sin(T * 13) > 0.6 ? 0.25 : 0);
-  const LI = LOOK.light, ti = (0.16 + 1.7 * light) * fl * (lit ? 1 : 0.3) * LI;
-  const tq = ti * torchK;
-  G.uLPos.value[0].set(0.16, -0.28, 0.05); G.uLCol.value[0].setRGB(1.5 * tq, 1.08 * tq, 0.66 * tq);       // torcia = like
+  torchK += (mod.torch - torchK) * (1 - Math.exp(-dt * 12));
+  const LI = LOOK.light, tq = (0.16 + 1.7 * light) * fl * (lit ? 1 : 0.3) * LI * torchK * blackK * (1 - dark * 0.8);
+  G.uLPos.value[0].set(0.16 + w.hx, -0.28 - w.hy, 0.05); G.uLCol.value[0].setRGB(1.5 * tq, 1.08 * tq, 0.66 * tq);       // torcia = like
   // il tempo che finisce: la lampada si abbassa e sfarfalla sempre piu' in fretta
   const timed = st === 'room' || (st === 'boss' && b && (b.phase === 'input' || b.phase === 'pick'));
   const tf = timed ? timerFrac() : 1, ur = 1 - tf;
-  let lampK = 0.42 + 0.58 * tf;
+  let lampK = (0.42 + 0.58 * tf) * mod.lamp * blackK * darkK;
   if (ur > 0.35 && Math.sin(T * (14 + 50 * ur)) + Math.sin(T * (9 + 31 * ur) + 1.7) > 1.5 - ur * 1.5) lampK *= 0.3;
   fx.vig = ur * ur;
-  const chase0 = S.caccia.left > 0 || !!(b && b.type === 'fuga' && st === 'boss');
-  const lc0 = seg.th.lamp, lc = chase0 ? [lc0[0] * 1.15, lc0[1] * 0.55, lc0[2] * 0.45] : lc0;
+  const chase = chaseOn || !!(b && b.type === 'fuga' && st === 'boss');
+  const lc0 = seg.th.lamp, lc = chase ? [lc0[0] * 1.15, lc0[1] * 0.55, lc0[2] * 0.45] : lc0;
   const li = 0.78 * LI * k * dim * (0.45 + 0.55 * light) * lampK;
   G.uLPos.value[1].set(0, HH - 0.25, -3.4).applyMatrix4(camera.matrixWorldInverse); G.uLCol.value[1].setRGB(lc[0] * li, lc[1] * li, lc[2] * li);
   setEm(seg.lampMat, [0.9 * lc[0], 0.9 * lc[1], 0.9 * lc[2]], k * lampK);
   G.uDownVS.value.set(0, -1, 0).transformDirection(camera.matrixWorldInverse);
-  const nl = st === 'title' ? CONFIG.lives : S.lives;
+  const nl = st === 'title' ? CONFIG.lives : S.lives + (st === 'scare' && !mod.hitDone && S.scare && !S.scare.saved ? 1 : 0);
   seg.candles.forEach((c, n) => { c.visible = n < nl; c.scale.y = 0.85 + 0.2 * Math.sin(T * 9 + n * 2.1); });
   seg.charms.forEach((c, n) => { c.visible = st !== 'title' && n < S.amulets; c.rotation.z = Math.sin(T * 1.3 + n) * 0.06; });
-  setEm(seg.exitMat, [0.75, 0.95, 0.8], lit ? 1 : 0.5);
+  setEm(seg.exitMat, [0.75, 0.95, 0.8], (lit ? 1 : 0.5) * (0.25 + 0.75 * blackK));
   seg.doors.forEach((d, i) => {
-    const on = updateDoor(d, i, room, dt, lit, T) * k * dim;
+    const on = updateDoor(d, i, room, dt, lit, T) * k * dim * mod.sc[i] * blackK * darkK;
+    if (mod.sc[i] * blackK < 0.5) setEm(d.bulbMat, [1, 0.8, 0.5], 0.03);
     G.uLPos.value[2 + i].set(DXm[i], 2.15, -L + 0.35).applyMatrix4(camera.matrixWorldInverse);
     G.uLCol.value[2 + i].setRGB(0.8 * on, 0.6 * on, 0.34 * on);
   });
-  const amb = k * (0.45 + 0.55 * light) * dim;
-  G.uAmbient.value.setRGB(LOOK.amb[0] * amb * 0.6, LOOK.amb[1] * amb * 0.6, LOOK.amb[2] * amb * 0.6);
-  const chase = S.caccia.left > 0 || (b && b.type === 'fuga' && st === 'boss');
+  const roomL = 0.3 + 0.7 * Math.min(1, mod.lamp) * (0.5 + 0.25 * (mod.sc[0] + mod.sc[1]));      // se le lampade muoiono, resta solo la torcia
+  const amb = k * (0.45 + 0.55 * light) * dim * blackK * darkK * roomL;
+  G.uAmbient.value.setRGB(LOOK.amb[0] * amb * 0.6 + mod.amb * 0.55, LOOK.amb[1] * amb * 0.6 + mod.amb * 0.62, LOOK.amb[2] * amb * 0.6 + mod.amb * 0.8);
   const fg = seg.th.fog;
-  const fk = (lit ? 1 : 0.2) * (0.35 + 0.65 * light);
-  G.uFogDen.value = LOOK.fog[0] + room.dark * 0.1 + (1 - light) * 0.03;
+  const fk = (lit ? 1 : 0.2) * (0.35 + 0.65 * light) * blackK * darkK * roomL;
+  G.uFogDen.value = LOOK.fog[0] + room.dark * 0.1 + (1 - light) * 0.03 + dark * dark * 3.2;
   G.uFogCol.value.setRGB((fg[0] + (chase ? 0.05 : 0)) * fk, fg[1] * fk, fg[2] * fk);
   // ombra alle spalle
-  const sw = !!chase && (st === 'room' || st === 'boss' || st === 'walk');
+  const sw = chase && (st === 'room' || st === 'boss');
   seg.shadow.visible = sw;
-  if (sw) { const u = 1 - timerFrac(); seg.shadow.position.set(cam.x + Math.sin(T * 2) * 0.05, 0.011, cam.z - 3.0 - u * 0.5); seg.shadow.scale.set(0.9 + u * 0.4, 0.9 + u * 0.5, 1); seg.shadow.material.uniforms.uOpacity.value = 0.55 + u * 0.4; }
+  if (sw) { const u = 1 - timerFrac(), run = Math.sin(T * 9); seg.shadow.position.set(cam.x * 0.5 + Math.sin(T * 4.5) * 0.07, 0.011, cam.z - 1.9 - u * 1.3); seg.shadow.scale.set(0.8 + u * 0.5 + run * 0.03, 0.7 + u * 0.75 + run * 0.025, 1); seg.shadow.material.uniforms.uOpacity.value = (0.6 + u * 0.4) * (lit ? 1 : 0.4); }
 
-  // ----- creatura
-  const ci = room.doors[0].creature ? 0 : room.doors[1].creature ? 1 : -1;
-  const behind = S.chosen >= 0 && S.chosen === ci;
-  const showFig = (st === 'reveal' && behind) || st === 'scare';
-  // chi c'e': deciso nel momento in cui compare, poi resta quello
-  //  - prova (ogni 10 stanze): mostro fisso;  - preso durante la caccia senza scegliere: quello che ti seguiva
-  //  - stanze buie o con la luce che salta: quelli dalla sagoma debole;  - altrimenti per profondita'
-  if (showFig && !wasShow) {
-    const n = Math.max(1, S.roomN), atDoor0 = S.chosen >= 0;
-    const id = !atDoor0 && S.caccia.left > 0 ? creatures.chaseId(n)
-      : creatures.pickId(n, { boss: !!b, dim: room.mode === 'weak' || room.mode === 'flicker' || room.blackout || room.dark > 0.2 });
-    if (cur) cur.group.visible = false;
-    cur = creatures.get(id, S.chosen === 1 ? -1 : 1, [chaser, far]); curState = '';
-  }
-  wasShow = showFig;
-  if (cur) cur.group.visible = showFig;
-  let torchT = 1;
-  if (showFig) {
-    const atDoor = S.chosen >= 0, mon = cur.monster;
-    const sp = st === 'scare' ? S.t / DUR.scare : 0, LUNGE_AT = mon ? 0.22 : 0.2;
-    // nella porta: prima sbircia dallo stipite, poi si mostra, poi ti viene addosso
-    const canPeek = cur.states.includes('peek');
-    const stName = st === 'reveal' ? (canPeek ? 'peek' : 'idle') : sp < LUNGE_AT ? (atDoor ? 'reveal' : 'approach') : 'lunge';
-    // lo sbirciare parte gia' avviato (la porta e' aperta da un attimo)
-    if (curState !== stName) { curState = stName; cur.setState(stName, stName === 'peek' ? T - 0.35 : T); }
-    if (mon) {
-      // i mostri si lanciano da soli verso il "bersaglio" (gli occhi di chi guarda): il gioco li mette sulla soglia
-      // oppure, se non hai scelto nessuna porta, li fa arrivare dal fondo del corridoio
-      const ap = clampf(sp / LUNGE_AT, 0, 1);
-      if (atDoor) cur.group.position.set(DXm[S.chosen], 0, -L + cur.doorZ);
-      else cur.group.position.set(camera.position.x * 0.5, 0, camera.position.z - 4.2 + 1.9 * smooth(ap));
-      cur.group.rotation.y = 0;
-      const f = cur.frame;
-      cur.aim(camera.position.x - cur.group.position.x + (f.side || 0), camera.position.y + f.up, camera.position.z - cur.group.position.z - f.back);
-      if (stName === 'lunge') torchT = f.torch;
-    } else {
-      const base = atDoor ? tmpV.set(DXm[S.chosen], 0, -L + cur.doorZ) : tmpV.set(0, 0, camera.position.z - 3.4);
-      const kk = st === 'scare' ? smooth((sp - 0.2) / 0.26) : 0;
-      const tzc = camera.position.z - 1.1, tyc = camera.position.y - cur.eye;
-      cur.group.position.set(base.x + (camera.position.x - base.x) * kk, tyc * kk, base.z + (tzc - base.z) * kk);
-      cur.group.rotation.y = Math.atan2(camera.position.x - cur.group.position.x, camera.position.z - cur.group.position.z);
-    }
-    cur.update(T);
-  }
-  torchK += (torchT - torchK) * (1 - Math.exp(-dt * 9));
-  // durante la caccia quello che ti segue si vede davvero, lontano alle tue spalle, quando ti volti entrando:
-  // Il Lungo piegato sotto il soffitto, oppure (stanze dispari) quello che cammina sul soffitto
-  const showChaser = S.caccia.left > 0 && st === 'walk';
-  if (showChaser) {
+  // ----- la caccia: chi ti segue corre davvero, col suo passo, e si avvicina mentre il tempo finisce.
+  // Lo vedi quando ti volti entrando, e in due occhiate alle spalle mentre scegli (a 60% e a 28% del tempo).
+  let showChaser = false;
+  if (chaseOn && (st === 'walk' || st === 'room')) {
     const cid = creatures.chaseId(Math.max(1, S.roomN));
-    if (!chaser || chaser.id !== cid) { if (chaser && chaser !== cur) chaser.group.visible = false; chaser = creatures.get(cid, 1, [cur, far]); chaserState = ''; }
-    if (chaserState !== 'approach') { chaserState = 'approach'; chaser.setState('approach', T); }
-    const p = clampf(S.t / DUR.walk, 0, 1);
-    chaser.group.position.set(Math.sin(T * 0.7) * 0.1, 0, cam.z + 5.4 - p * 1.1);
+    if (!chaser || chaser.id !== cid) { if (chaser && chaser !== scares.cur) chaser.group.visible = false; chaser = creatures.get(cid, 1, keep); chaserState = ''; }
+    let D, looking;
+    if (st === 'walk') { const p = clampf(S.t / walkDur(), 0, 1); D = 5.4 - 2.2 * p; looking = p > 0.15 && p < 0.97; }
+    else { D = 1.7 + 4.6 * tf; looking = chaseGl.t >= 0; }
+    if (st === 'room') {
+      if (room !== chaseGl.room) { chaseGl.room = room; chaseGl.n = 0; chaseGl.t = -1; }
+      if (chaseGl.t < 0 && ((chaseGl.n === 0 && tf < 0.6) || (chaseGl.n === 1 && tf < 0.28))) { chaseGl.n++; chaseGl.t = 0; chaseGl.side = chaseGl.n % 2 ? 1 : -1; }
+      if (chaseGl.t >= 0) { chaseGl.t += dt; if (chaseGl.t > 1.05) chaseGl.t = -1; }
+    }
+    showChaser = looking;
+    const stn = chaser.states.includes('run') ? 'run' : 'approach';
+    if (chaserState !== stn) { chaserState = stn; chaser.setState(stn, T); }
+    chaser.group.position.set(Math.sin(T * 0.7) * 0.12, 0, cam.z + D);
     chaser.group.rotation.y = Math.PI;
-    chaser.update(T);
-  }
-  if (chaser && !(chaser === cur && showFig)) chaser.group.visible = showChaser;
-  // avvistamento lontano: ogni tanto, oltre la porta giusta, in fondo al corridoio buio c'e' qualcuno fermo
-  const sightRoom = creatures.hasMonsters && st === 'safe' && S.chosen >= 0 && S.caccia.left <= 0 && !b
+    chaser.dist = D; chaser.pan = 0;
+    if (looking) chaser.update(T);
+    // i suoi passi si sentono sempre, piu' forti da vicino (se il mostro non li segnala da solo)
+    chaseStep -= dt;
+    if (chaseStep <= 0) { chaseStep = 0.26 + 0.12 * clampf(D / 6, 0, 1); if (!chaser.ev) Snd.monster(cid, 'step', { dist: D, pan: 0 }); }
+  } else chaseGl.t = -1;
+  if (chaser && !(chaser === scares.cur && st === 'scare')) chaser.group.visible = showChaser;
+  // avvistamento lontano: ogni tanto, oltre la porta giusta, in fondo al buio c'e' qualcuno fermo
+  const sightRoom = creatures.hasMonsters && st === 'safe' && plan.safe !== 'false' && S.chosen >= 0 && !chaseOn && !b
     && (SIGHT || (S.roomN >= 4 && ((S.roomN * 7919) % 9) === 0));
   if (sightRoom) {
-    if (farRoom !== S.roomN) { farRoom = S.roomN; far = creatures.get(creatures.chaseId(S.roomN >> 1), 1, [cur, chaser]); far.setState('idle', T); }
-    far.group.position.set(DXm[S.chosen], 0, -L - DEEP + 0.7); far.group.rotation.y = 0;
+    if (farRoom !== S.roomN) { farRoom = S.roomN; far = creatures.get(creatures.chaseId(S.roomN >> 1), 1, keep); far.setState('idle', T); }
+    far.group.position.set(DXm[S.chosen], 0, -L - 5.2); far.group.rotation.y = 0; far.group.visible = true;
     far.update(T);
-  }
-  if (far && !(far === cur && showFig) && !(far === chaser && showChaser)) far.group.visible = !!sightRoom;
+  } else if (far && !(st === 'safe' && plan.safe === 'false' && S.t < 1.95) && !(far === scares.cur && st === 'scare') && !(far === chaser && showChaser)) far.group.visible = false;
+  const anyone = (scares.cur && scares.cur.group.visible) || (chaser && chaser.group.visible) || (far && far.group.visible);
 
-  // ----- passate: scena 360x640 -> normali/profondita' (contorno solo sulla creatura, foschia) -> bloom -> post
+  // ----- passate: scena -> normali/profondita' (contorno solo sulle creature, foschia) -> bloom -> post
   G.uPass.value = 0;
+  if (!dbg.post) { renderer.setRenderTarget(null); renderer.setClearColor(0x000000, 1); renderer.render(scene, camera); return; }
   renderer.setRenderTarget(rtColor); renderer.setClearColor(0x000000, 1);
   renderer.render(scene, camera);
-  // senza la creatura in scena la passata serve solo alla foschia: basta aggiornarla un frame si' e uno no
-  if ((cur && cur.group.visible) || (chaser && chaser.group.visible) || (far && far.group.visible) || (frames & 1) === 0) {
+  calls = renderer.info.render.calls;
+  frameN++;
+  if (dbg.nd && (anyone || (frameN & 3) === 0)) {      // senza creature serve solo alla foschia: un frame su quattro
     const hidden = [];
     noND.forEach(m => { if (m.visible) { m.visible = false; hidden.push(m); } });
     figND.forEach(m => { if (m.visible) { m.visible = false; hidden.push(m); } });
@@ -491,13 +600,16 @@ function render() {
     renderer.render(scene, camera);
     G.uPass.value = 0; hidden.forEach(m => { m.visible = true; });
   }
-  bloom.render(renderer, rtColor.texture, IW, IH);
+  if (dbg.bloom && (frameN & 1) === 0) bloom.render(renderer, rtColor.texture, IW, IH);      // l'alone cambia piano: un frame su due
   post.u.uTime.value = T;
   renderer.setRenderTarget(null);
   renderer.render(post.scene, post.camera);
-  fx.fade = clampf(fade, 0, 1);
+  if (mod.hit) hitFlash = 1;
+  hitFlash = Math.max(0, hitFlash - dt * 3.2);
+  fx.fade = clampf(Math.max(fadeMin, smooth((dark - 0.72) / 0.28), mod.black * 0.9), 0, 1);
   fx.red = chase && st !== 'gameover' && st !== 'scare' ? 0.16 + 0.06 * Math.sin(T * 5) : 0;
-  fx.flash = S.flash * 0.2 + S.amuletFx * 0.12;
+  fx.flash = hitFlash * 0.22 + S.amuletFx * 0.12;
 }
+let calls = 0, lastT = 0, frameN = 0, slamAt = -1, slamK = 0;
 
-window.Scene3D = { render, fx, G, post, creatures, get creature() { return cur; }, get fps() { return fps; }, get res() { return IW + 'x' + IH; }, renderer };
+window.Scene3D = { render, fx, G, post, creatures, scares, atmo, get chaseN() { return chaseGl.n; }, mod, dbg, get calls() { return calls; }, get creature() { return scares.cur; }, get chaser() { return chaser; }, get fps() { return fps; }, get res() { return IW + 'x' + IH; }, renderer };

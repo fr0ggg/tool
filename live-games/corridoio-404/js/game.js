@@ -6,6 +6,7 @@ function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 function rnd(a, b) { return b === undefined ? Math.random() * a : a + Math.random() * (b - a); }
 function rint(n) { return Math.floor(Math.random() * n); }
 function pick(a) { return a[rint(a.length)]; }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rint(i + 1); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
 const Q = new URLSearchParams(location.search);
 const OPT = {
@@ -14,7 +15,8 @@ const OPT = {
   autoplay: Q.get('autoplay') === '1',
   skill: Q.has('skill') ? clamp(parseFloat(Q.get('skill')) || 0, 0, 1) : 0.8,
   startRoom: Math.max(1, parseInt(Q.get('room'), 10) || 1),
-  ws: Q.get('ws') || CONFIG.ws
+  ws: Q.get('ws') || CONFIG.ws,
+  scare: Q.get('scare') || '', door: Q.get('door') || '', safe: Q.get('safe') || ''      // solo per le prove
 };
 
 const Store = {
@@ -27,7 +29,7 @@ const W = 1080, H = 1920;
 const DOOR_X = [270, 810], DW = 300, DH = 700, DT = 520, DB = DT + DH;
 const SCENE_Y = 300, SCENE_H = 1100;
 const BTN = [{ x: 48, y: 1470, w: 452, h: 210 }, { x: 580, y: 1470, w: 452, h: 210 }];
-const DUR = { walk: 1.4, reveal: 0.8, revealBad: 1.5, safe: 1.0, scare: 2.1, bossend: 1.6, bossIntro: 2.0 };
+const DUR = { walk: 1.7, reveal: 0.8, revealBad: 1.5, safe: 1.0, scare: 2.1, bossend: 1.6, bossIntro: 2.0 };
 
 // ---------- indizi ----------
 // Tutti indicano la porta della creatura, tranne 'calda' (luce calda sotto la porta = porta sicura).
@@ -187,14 +189,14 @@ function nextRoom() {
   if (S.roomN > S.record) { S.record = S.roomN; S.newRecord = true; Store.set('record', S.record); }
   S.theme = themeFor(S.roomN);
   S.room = S.roomN % CONFIG.boss.every === 0 ? genBoss(S.roomN) : genRoom(S.roomN);
-  S.votes = {}; S.voteCounts = [0, 0]; S.chosen = -1; S.scare = null; S.ai = null;
+  S.votes = {}; S.voteCounts = [0, 0]; S.chosen = -1; S.scare = null; S.ai = null; S.plan = makePlan(-1, true);
   S.stepAcc = 0; S.knockAcc = 0;
   setState('walk');
 }
 function beginRoom() {
   const room = S.room;
   room.t = 0;
-  if (room.boss) { room.boss.phase = 'intro'; room.boss.pt = 0; setState('boss'); AudioSys.thunder(); return; }
+  if (room.boss) { room.boss.phase = 'intro'; room.boss.pt = 0; setState('boss'); Snd.play('thunder', { vol: 0.7 }); return; }
   S.timerMax = S.timer = roomTimer(room.n);
   setState('room');
   if (S.pendingReveal) { S.pendingReveal = false; room.glow = CONFIG.revealSecs; }
@@ -222,30 +224,49 @@ function creditVotes() {
   if (any) lbSave();
   S.votes = {}; S.voteCounts = [0, 0];
 }
+// ---------- il "copione" di ogni porta aperta ----------
+// Come si apre la porta NON dipende da cosa c'e' dietro: stessa attesa per la porta giusta e per quella sbagliata
+// (ogni tanto un'attesa lunga anche su quella giusta). I tempi sono qui, la messa in scena e' in js3d/.
+const DOOR_KINDS = { normal: { d: 1.7, w: 40 }, creak: { d: 2.7, w: 20 }, stuck: { d: 2.6, w: 15 }, pushed: { d: 1.6, w: 10 }, long: { d: 3.5, w: 15 } };
+const SCARE_KINDS = { rush: 3.0, behind: 4.2, blink: 4.6, drop: 3.6, sprint: 4.4, grab: 3.6, corridor: 2.8 };
+const SCARE_BAG = ['rush', 'behind', 'blink', 'drop', 'sprint', 'grab'];
+let scareBag = [];
+function nextScare() {
+  if (SCARE_KINDS[OPT.scare]) return OPT.scare;
+  if (!scareBag.length) { scareBag = SCARE_BAG.slice(); shuffle(scareBag); }      // tutte e sei prima di ripetersi
+  return scareBag.pop();
+}
+function makePlan(pos, quick) {
+  let door = 'normal';
+  if (DOOR_KINDS[OPT.door]) door = OPT.door;
+  else if (quick) door = 'pushed';
+  else { let r = Math.random() * 100; for (const k in DOOR_KINDS) { r -= DOOR_KINDS[k].w; if (r < 0) { door = k; break; } } }
+  const bad = pos >= 0 && S.room.doors[pos].creature;
+  const scare = pos < 0 ? (OPT.scare === 'behind' || (!OPT.scare && Math.random() < 0.5) ? 'behind' : 'corridor') : quick ? 'rush' : nextScare();
+  // falso spavento: ogni tanto, oltre la porta giusta, qualcosa c'e'... e se ne va
+  const fake = !bad && pos >= 0 && !quick && (OPT.safe === 'false' || (!OPT.safe && S.roomN >= 3 && Math.random() < 0.12));
+  return { door: door, reveal: quick ? 0 : DOOR_KINDS[door].d, scare: scare, scareDur: SCARE_KINDS[scare], safe: fake ? 'false' : 'walk', safeDur: fake ? 3.6 : 1.7 };
+}
+function walkDur() { return S.caccia.left > 0 ? 2.6 : DUR.walk; }
 function choose(pos) {
   if (S.state !== 'room' || pos < 0 || pos > 1) return;
   S.chosen = pos; S.btnFlash[pos] = 1;
   creditVotes();
-  AudioSys.creak();
+  S.plan = makePlan(pos, false);
   setState('reveal');
 }
-// se dietro la porta scelta c'e' qualcosa, la porta resta aperta un po' di piu': il tempo di vederlo sbirciare
-function revealDur() {
-  const d = S.room && S.chosen >= 0 ? S.room.doors[S.chosen] : null;
-  return d && d.creature ? DUR.revealBad : DUR.reveal;
-}
+function revealDur() { return S.plan ? S.plan.reveal : DUR.reveal; }
 function startScare() {
   const saved = S.amulets > 0;
   if (saved) { S.amulets--; S.amuletFx = 1; } else S.lives--;
   S.scare = { saved: saved, name: S.caccia.left > 0 ? S.caccia.name : '' };
-  S.shake = 1; S.flash = 1;
-  AudioSys.sting();
+  if (S.state !== 'reveal') S.plan = makePlan(S.chosen, true);      // prove: nessuna attesa davanti alla porta
   setState('scare');
 }
 function gameOver() {
   lbSave();
   S.caccia.left = 0;
-  AudioSys.setBuzz(false);
+  Snd.call('setBuzz', false);
   setState('gameover');
 }
 
@@ -253,7 +274,7 @@ function gameOver() {
 function applySab(kind, fromQueue) {
   const room = S.room;
   if (S.state !== 'room' || !room || room.boss) { S.pendingSab.push(kind); return false; }
-  if (kind === 'blackout') { room.blackout = true; AudioSys.thunder(); }
+  if (kind === 'blackout') { room.blackout = true; Snd.play('powerDown'); }
   else if (kind === 'shuffle') room.shuffleAt = room.t + (fromQueue ? 2.2 : 0.6);
   else if (kind === 'timer') S.timer *= CONFIG.timer.sabotageMul;
   else if (kind === 'fake') {
@@ -267,19 +288,19 @@ function applySab(kind, fromQueue) {
 function doShuffle(room) {
   const t = room.doors[0]; room.doors[0] = room.doors[1]; room.doors[1] = t;
   room.shuf = { t: 0 };
-  AudioSys.noise(0.5, { ft: 'bandpass', f: 400, fto: 1200, vol: 0.3 });
+  Snd.play('wind', { vol: 0.6 });
 }
 
 // ---------- boss ----------
 function bossPhase(b, ph) { b.phase = ph; b.pt = 0; }
-function bossFlash(b, pos) { b.lit = pos; b.litT = 0.45; AudioSys.note(pos * 2); }
+function bossFlash(b, pos) { b.lit = pos; b.litT = 0.45; Snd.play('switch', { pan: pos ? 0.7 : -0.7, rate: pos ? 1.2 : 0.85 }); }
 function bossEnd(win) {
   const b = S.room.boss;
   b.phase = 'done';
   if (win) {
     S.light = 1;
     if (S.amulets < CONFIG.amulet.max) S.amulets++;
-    AudioSys.gift();
+    Snd.play('matchLight');
     setState('bossend');
   } else startScare();
 }
@@ -301,7 +322,7 @@ function bossKey(pos) {
     S.btnFlash[pos] = 1; S.chosen = pos;
     creditVotes();
     if (S.room.doors[pos].creature) { bossEnd(false); return; }
-    b.r++; AudioSys.note(1); AudioSys.step();
+    b.r++; Snd.play('doorClose', { vol: 0.7 });
     S.chosen = -1;
     if (b.r >= b.total) bossEnd(true); else bossPhase(b, 'gap');
   }
@@ -420,9 +441,9 @@ function applyGift(u, total) {
   } else {
     S.caccia = { left: CONFIG.caccia.rooms, name: u.name, fresh: true };
     banner(u, 'caccia', 'bad');
-    S.shake = 1; AudioSys.sting();
+    S.shake = 1; Snd.play('riser');
   }
-  if (tier !== 'big') AudioSys.gift();
+  if (tier !== 'big') Snd.play('gift');
   return tier;
 }
 function onGift(u, name, diamonds, count) {
@@ -475,14 +496,12 @@ function update(dt) {
   // musica della caccia
   if (S.caccia.left > 0 && S.state !== 'gameover' && S.state !== 'title') {
     S.beatAcc += dt;
-    if (S.beatAcc >= 0.2) { S.beatAcc = 0; AudioSys.chaseBeat(S.beatI++); }
+    if (S.beatAcc >= 0.2) { S.beatAcc = 0; Snd.call('chaseBeat', S.beatI++); }
   }
 
   switch (S.state) {
     case 'walk':
-      S.stepAcc += dt;
-      if (S.stepAcc >= 0.36) { S.stepAcc = 0; AudioSys.step(); }
-      if (S.t >= DUR.walk) beginRoom();
+      if (S.t >= walkDur()) beginRoom();
       break;
     case 'room': {
       room.t += dt;
@@ -493,15 +512,15 @@ function update(dt) {
       if (S.knockAcc <= 0) {
         S.knockAcc = 2.4;
         room.doors.forEach((d, i) => {
-          if (d.clues.some(c => c.type === 'colpi')) [0, 0.25, 0.5].forEach(o => AudioSys.tone(120, 0.16, { vol: 0.8, to: 55, pan: i ? 0.85 : -0.85, at: o }));
+          if (d.clues.some(c => c.type === 'colpi')) [0, 0.25, 0.5].forEach(o => Snd.play('knock', { pan: i ? 0.85 : -0.85, delay: o, dist: 4 }));
         });
       }
       const fr = timerFrac();
       if (fr < 0.6) {
         S.heartAcc -= dt;
-        if (S.heartAcc <= 0) { S.heartAcc = 0.38 + fr * 1.1; AudioSys.heart(1 - fr * 0.8); }
+        if (S.heartAcc <= 0) { S.heartAcc = 0.38 + fr * 1.1; Snd.play('heart', { vol: 1 - fr * 0.8 }); }
       }
-      AudioSys.setTension(1 - fr);
+      Snd.call('setTension', 1 - fr);
       if (S.timer <= 0) choose(topVoted());
       break;
     }
@@ -515,19 +534,16 @@ function update(dt) {
         if (d.creature) startScare();
         else {
           setState('safe');
-          AudioSys.chime();
           if (d.item === 'amuleto' && S.amulets < CONFIG.amulet.max) S.amulets++;
           else if (d.item) S.light = clamp(S.light + CONFIG.light.found, 0, 1);
         }
       }
       break;
     case 'safe':
-      S.stepAcc += dt;
-      if (S.stepAcc >= 0.36) { S.stepAcc = 0; AudioSys.step(); }
-      if (S.t >= DUR.safe) nextRoom();
+      if (S.t >= S.plan.safeDur) nextRoom();
       break;
     case 'scare':
-      if (S.t >= DUR.scare) { if (S.lives <= 0) gameOver(); else nextRoom(); }
+      if (S.t >= S.plan.scareDur) { if (S.lives <= 0) gameOver(); else nextRoom(); }
       break;
     case 'bossend':
       if (S.t >= DUR.bossend) nextRoom();
@@ -541,7 +557,7 @@ function update(dt) {
   if (room) {
     room.doors.forEach((d, i) => { d.x += (DOOR_X[i] - d.x) * Math.min(1, dt * 9); });
     const flies = (S.state === 'room' || S.state === 'boss') && room.doors.some(d => d.clues.some(c => c.type === 'mosche'));
-    if (flies !== S.buzzOn) { S.buzzOn = flies; AudioSys.setBuzz(flies); }
+    if (flies !== S.buzzOn) { S.buzzOn = flies; Snd.call('setBuzz', flies); }
   }
   if (typeof liveUpdate === 'function') liveUpdate(dt);
 }
@@ -550,4 +566,5 @@ function update(dt) {
 resetRun();
 S.theme = themeFor(1);
 S.room = genRoom(1);
+S.plan = makePlan(-1, true);
 setState('title');

@@ -14,8 +14,8 @@ function resize() {
   const s = Math.min(ww / W, wh / H);
   const cw = Math.max(1, Math.floor(W * s)), ch = Math.max(1, Math.floor(H * s));
   cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const bw = Math.min(Math.round(cw * dpr), 1620);
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);      // sopra la scena ci sono solo sfumature e un numero: non serve di piu'
+  const bw = Math.min(Math.round(cw * dpr), 1080);
   cv.width = bw; cv.height = Math.round(bw * H / W);
   const gl = document.getElementById('gl'); if (gl) { gl.style.width = cw + 'px'; gl.style.height = ch + 'px'; }
   RS = bw / W;

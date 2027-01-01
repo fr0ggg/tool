@@ -49,6 +49,16 @@ Sullo schermo non ci sono bottoni: le porte sono i bottoni.
 Ogni 10 stanze c'è una prova (le porte si illuminano in sequenza: ripetila; oppure scelte veloci in fuga)
 e cambia l'ambiente: hotel, ospedale, scuola, cantina, poi varianti.
 
+## Movimento, porte, spaventi, atmosfera
+
+- **Camminata in prima persona** (`js3d/walk.js`): i passi nascono dai metri percorsi (oscillazione, peso da un piede all'altro, piccolo colpo all'appoggio), lo sguardo deriva piano, la torcia segue con un attimo di ritardo. Il suono del passo cambia col pavimento (moquette, legno, pietra).
+- **Oltre la porta** c'è un tratto vero di corridoio (pareti, soffitto, lampada morta, un lume in fondo nella nebbia): ci entri camminando nel buio e ne esci nel tratto successivo, senza stacco.
+- **Porte con carattere**: normale, lenta che cigola, incastrata (due strattoni e cede), spinta da dentro, maniglia che scende e poi una lunga attesa. Il modo in cui si apre **non dipende** da cosa c'è dietro. Ogni tanto la porta si richiude di schianto alle tue spalle.
+- **Spaventi** (`js3d/scares.js`), sei coreografie a rotazione: ti viene addosso dalla soglia; dentro non c'è niente e poi è dietro di te; buio-luce ed è più vicino, tre volte; scende dall'alto; in fondo, lento, poi corre; gira intorno allo stipite mentre entri. Più l'arrivo dal corridoio (prove) e un **falso spavento** oltre la porta giusta. Ognuna: attesa, colpo, tenuta, camera buttata indietro. Un solo lampo per spavento, mai più di 3 bui al secondo.
+- **Atmosfera** (`js3d/atmo.js`), rara, una cosa alla volta, molte stanze ferme: lampada che muore e riparte, luci che si spengono verso di te, una maniglia che si muove da sola, una porta che si chiude alle spalle, qualcosa che attraversa il fondo, un'ombra sotto la porta, il quadro che cade, un pannello del soffitto che si sposta, uno spiffero, il fiato che si vede, un lampo da fuori. Sempre: pulviscolo, falene intorno alla lampada in alcune stanze, macchie che aumentano con la profondità.
+- **La Caccia**: chi ti segue corre davvero e si avvicina mentre il tempo finisce; lo vedi quando ti volti entrando e in due occhiate alle spalle mentre scegli.
+- Parametri per le prove: `scare=rush|behind|blink|drop|sprint|grab|corridor`, `door=normal|creak|stuck|pushed|long`, `safe=false`, `atmo=<evento>`, `vlit=1` (tutta la luce per vertice).
+
 ## Chi c'è dietro la porta sbagliata
 
 Non una persona: una delle aberrazioni di `retro/monsters.js`. Prima sbircia dallo stipite, poi si mostra sulla soglia, poi ti viene addosso. Niente sangue: fanno paura la forma e il movimento a scatti.
@@ -88,9 +98,11 @@ Messaggi JSON sul WebSocket, gestiti da `handleLiveEvent(evt)` in `js/game.js`:
 ## File
 
 - `js/` logica, audio, HUD 2D, collegamento live (script classici)
-- `js3d/` scena three.js: `world.js` (corridoio, porte, indizi, camera, messa in scena dei mostri), `creature.js` (quale mostro, quando, inquadratura), `material.js`, `tex.js`
+- `js3d/` scena three.js: `world.js` (corridoio, porte, indizi, camera, luci), `walk.js`, `scares.js`, `atmo.js`, `creature.js` (quale mostro, quando, inquadratura), `material.js`, `tex.js`
 - `retro/` copie non modificate dei moduli di `style-lab` (stile 8 "PSX ibrido": `post.js`, `textures.js`, `figure.js`, `human-base.js`, `monsters.js`, `icons.js`, `pipeline.js`...): per aggiornare il look basta ricopiarli
 - `vendor/` three.js
+
+- `js/snd.js` ponte verso l'audio: il gioco chiama solo `Snd.*`, che usa `AudioSys.play/loop/monster/scare/ambience`.
 
 ## Crediti
 

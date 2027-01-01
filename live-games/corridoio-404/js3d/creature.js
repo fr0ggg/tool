@@ -50,10 +50,14 @@ export async function createCreatures({ scene, kit, door, room }) {
   const cache = new Map();      // chiave -> creatura costruita (al massimo 3 in memoria)
 
   function wrapMonster(id, side) {
-    const m = mod.buildMonster(id, kit, { door: { hw: door.hw, h: door.h, z: 0.12 }, room: { hw: room.hw, h: room.h }, side, shadow: false });
+    let self = null;
+    const m = mod.buildMonster(id, kit, { door: { hw: door.hw, h: door.h, z: 0.12 }, room: { hw: room.hw, h: room.h }, side, shadow: false,
+      onEvent: (name, data) => { const w = self; if (w) w.ev = true; if (w && w.group.visible && typeof Snd !== 'undefined') Snd.monster(id, name, { pan: w.pan || 0, dist: w.dist == null ? 3 : w.dist }); } });
     const meta = mod.MONSTERS[id];
-    return {
-      id, monster: true, group: m.group, height: m.height, states: (FRAME[id] && FRAME[id].peek === false) ? m.states.filter(s => s !== 'peek') : m.states, place: meta.posto, doorZ: -0.2,
+    return self = {
+      id, monster: true, gait: meta.gait || { speed: 0.8, runSpeed: 4 }, durations: meta.durations || {}, variants: meta.scare || [],
+      face: typeof m.facePoint === 'function' ? (v) => m.facePoint(v) : null,
+      group: m.group, height: m.height, states: (FRAME[id] && FRAME[id].peek === false) ? m.states.filter(s => s !== 'peek') : m.states, place: meta.posto, doorZ: -0.32,
       frame: { ...FRAME.default, ...(FRAME[id] || {}) },
       setState(s, t) { return m.setState(s, t); },
       aim(x, y, z) { m.setTarget(x, y, z); },
@@ -67,7 +71,7 @@ export async function createCreatures({ scene, kit, door, room }) {
       anomalies: { neckTilt: 0.52, armLength: 1.3, wideSmile: true } }, kit);
     let st = 'idle', t0 = 0;
     return {
-      id: 'segnaposto', monster: false, group: f.group, height: 1.72, eye: 1.6, states: ['idle', 'approach', 'reveal', 'lunge', 'peek'], place: 'porta', doorZ: -1.5,
+      id: 'segnaposto', monster: false, gait: { speed: 0.8, runSpeed: 4 }, durations: {}, variants: [], face: null, group: f.group, height: 1.72, eye: 1.6, states: ['idle', 'approach', 'reveal', 'lunge', 'peek'], place: 'porta', doorZ: -1.5,
       frame: { ...FRAME.default },
       setState(s, t) { st = s; t0 = t; return true; },
       aim() {},
@@ -89,6 +93,16 @@ export async function createCreatures({ scene, kit, door, room }) {
     return c;
   }
   // quale creatura dietro la porta di questa stanza. ctx: { boss, dim }
+  // mostri nuovi (monsters.js v2) non ancora nella tabella: distribuiti sulla profondita' in ordine di elenco
+  if (mod) {
+    const known = new Set([].concat(...PLAN.tiers, PLAN.chase));
+    const extra = Object.keys(mod.MONSTERS).filter(id => !known.has(id) && mod.MONSTERS[id].posto !== 'corridoio');
+    extra.forEach((id, k) => { PLAN.tiers[1 + (k % (PLAN.tiers.length - 1))].push(id); });
+    Object.keys(mod.MONSTERS).filter(id => !known.has(id) && mod.MONSTERS[id].posto === 'corridoio').forEach(id => PLAN.chase.push(id));
+  }
+  const recent = [];            // gli ultimi usciti: lo stesso mostro non torna prima di circa 6 stanze
+  function note(id, roomN) { recent.push({ id, n: roomN }); while (recent.length > 6) recent.shift(); }
+  const fresh = (list, roomN) => { const l = list.filter(id => !recent.some(r => r.id === id && Math.abs(roomN - r.n) < 6)); return l.length ? l : list; };
   function pickId(roomN, ctx = {}) {
     if (!mod) return 'segnaposto';
     if (forced && have(forced)) return forced;
@@ -98,8 +112,9 @@ export async function createCreatures({ scene, kit, door, room }) {
     PLAN.tiers.forEach((t, i) => { if (roomN >= PLAN.tierFrom[i]) { const l = ok(t); if (l.length) { last = l; pool = pool.concat(l); } } });
     if (!pool.length) pool = Object.keys(mod.MONSTERS);
     // stanza buia o luce che salta: tocca a quelli che da lontano sembrano quasi una persona
-    if (ctx.dim) { const l = pool.filter(id => PLAN.dim.includes(id)); if (l.length) return l[Math.floor(hash(roomN + 3) * l.length)]; }
+    if (ctx.dim) { const l = fresh(pool.filter(id => PLAN.dim.includes(id)), roomN); if (l.length && !recent.some(r => r.id === l[0] && l.length === 1)) return l[Math.floor(hash(roomN + 3) * l.length)]; }
     // meta' delle volte esce uno degli ultimi sbloccati (i peggiori)
+    last = fresh(last, roomN); pool = fresh(pool, roomN);
     return hash(roomN) < 0.5 && last.length ? last[Math.floor(hash(roomN + 7) * last.length)] : pool[Math.floor(hash(roomN + 13) * pool.length)];
   }
   // chi ti segue: di solito Il Lungo; nelle stanze dispari quello che cammina sul soffitto
@@ -108,5 +123,5 @@ export async function createCreatures({ scene, kit, door, room }) {
     const l = PLAN.chase.filter(have); if (!l.length) return pickId(1);
     return l[roomN % 2 ? Math.min(1, l.length - 1) : 0];
   }
-  return { get, pickId, chaseId, hasMonsters: !!mod, roster: mod ? Object.keys(mod.MONSTERS) : [], meta: mod ? mod.MONSTERS : {} };
+  return { get, pickId, chaseId, note, has: have, hasMonsters: !!mod, roster: mod ? Object.keys(mod.MONSTERS) : [], meta: mod ? mod.MONSTERS : {} };
 }
