@@ -42,6 +42,7 @@ export const FIGURE_DEFAULTS = {
   eyeColor: '#3b2a1e',
   seed: null,                // personality seed (null = different for every figure)
   bust: 0.3,                 // 0 flat chest .. 1 full bust of the base mesh
+  face: null,                // null = seeded; or { jaw, cheek, nose, noseW, brow, chin } each -1..1 (only the ones given are fixed)
   onEvent: null,             // (name, data) => {} for 'step' (data: +1 left / -1 right foot), 'knock', 'cloth', 'breath', 'end'
   mimic: null,               // null | 'still' (barely moves, never blinks) | 'loop' (idle loops too perfectly)
                              // | 'late' (head and eyes follow lookAt() half a second late) | 'sync' (repeats every gesture identically)
@@ -153,7 +154,8 @@ function hairTop(o, an, x) {
   else if (o.hair === 'bun') h = 0.06 - ax * 0.06;
   else h = 0.066 - ax * 0.12 + 0.002 * Math.sin(x * 900);
   if (an.extraEye && ax < 0.026) h = Math.max(h, 0.064);       // never hide the third eye
-  if (ax > 0.058) h = Math.min(h, o.hair === 'long' ? -0.3 : 0.014);   // temples / curtains
+  if (o.hair === 'long') { if (ax > 0.056) h = -0.3; }                                          // curtains
+  else if (ax > 0.046) h = lerp(h, Math.min(h, 0.006), ss(0.046, 0.062, ax));                    // temples curve down to the sideburns
   return h;
 }
 const hairBack = (o) => (o.hair === 'bald' ? 9 : o.hair === 'long' ? -0.3 : o.hair === 'bun' ? -0.034 : -0.05);
@@ -174,7 +176,7 @@ function drawFace(c, o, an, mode) {
   const mDy = MOUTH_Y - EYE_Y, nDy = NOSE_Y - EYE_Y, chinDy = HY0 + 0.004 - EYE_Y;
   R(0, 0, FACE_W, FACE_H, S);
   // form: sides of the head fall away from the light, forehead and cheekbones catch it
-  for (let px = 0; px < 128; px++) { const ax = Math.abs(px - 63.5) / FK; if (ax > 0.07) R(px, 0, 1, FACE_H, SD); else if (ax > 0.056) { c.fillStyle = SD; for (let j = (px & 1); j < FACE_H; j += 2) c.fillRect(px, j, 1, 1); } }
+  for (let px = 0; px < 128; px++) { const ax = Math.abs(px - 63.5) / FK; const SF = css(skin, 0.93, [1, 0.98, 0.97]); if (ax > 0.07) R(px, 0, 1, FACE_H, SF); else if (ax > 0.056) { c.fillStyle = SF; for (let j = (px & 1); j < FACE_H; j += 2) c.fillRect(px, j, 1, 1); } }
   MD(0, 0.052, 0.05, 0.02, SL); MD(-0.043, -0.022, 0.018, 0.01, SL); MD(0.043, -0.022, 0.018, 0.01, SL); MD(0, -0.006, 0.006, 0.028, SL);
   MD(0, mDy - 0.03, 0.09, 0.03, SD); M(0, mDy - 0.046, 0.1, 0.03, SD);                                  // under the jaw
   MD(0, mDy - 0.02, 0.02, 0.008, SL, 1);                                                               // chin
@@ -199,9 +201,10 @@ function drawFace(c, o, an, mode) {
   const BR = o.hair === 'bald' && !old ? SDD : HD;
   for (const s of [-1, 1]) for (let k = 0; k <= 1; k += 0.04) { const x = s * (0.013 + k * 0.034), dy = 0.0195 + 0.0045 * Math.sin(k * 2.6) - (k > 0.8 ? (k - 0.8) * 0.02 : 0); M(x, dy + 0.002, 0.0022, k < 0.7 ? 0.0046 : 0.003, BR); }
   // nose: the mesh has the shape; paint the side planes, nostrils and the shadow underneath
-  MD(-0.0105, -0.008, 0.004, -nDy - 0.004, SD); MD(0.0105, -0.008, 0.004, -nDy - 0.004, SD, 1);
-  M(-0.0075, nDy - 0.0075, 0.0055, 0.0034, SDD); M(0.0075, nDy - 0.0075, 0.0055, 0.0034, SDD);
-  MD(0, nDy - 0.011, 0.024, 0.004, SD);
+  const SN = css(skin, 0.91, [1, 0.96, 0.94]), SNN = css(skin, 0.72, [1, 0.88, 0.85]);
+  MD(-0.0105, -0.012, 0.004, -nDy - 0.012, SN); MD(0.0105, -0.012, 0.004, -nDy - 0.012, SN, 1);
+  M(-0.0068, nDy - 0.0082, 0.0042, 0.0024, SNN); M(0.0068, nDy - 0.0082, 0.0042, 0.0024, SNN);
+  MD(0, nDy - 0.0112, 0.022, 0.003, SN);
   // mouth on the real lip line
   if (an.wideSmile) {
     const W2 = 0.047, top = (x) => mDy - 0.001 + Math.pow(Math.abs(x) / W2, 2.6) * 0.04;
@@ -227,9 +230,9 @@ function drawFace(c, o, an, mode) {
     const x0 = Math.round(X(-0.075)), x1 = Math.round(X(0.075)), y0 = Math.round(Y(nDy - 0.004)), y1 = Math.round(Y(chinDy - 0.02));
     for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) {
       const x = (i + 0.5 - 64) / FK, dy = EYE_Y ? (HY1 - (j + 0.5) / FKY) - EYE_Y : 0;
-      const lips = !an.wideSmile && Math.abs(x) < 0.026 && dy < mDy + 0.007 && dy > mDy - 0.01;
-      const mous = dy > mDy + 0.005 && Math.abs(x) < 0.03 && dy < nDy - 0.012;
-      const jaw = dy < mDy - 0.012 || Math.abs(x) > 0.03 + (dy - mDy) * 0.35;
+      const lips = !an.wideSmile && (x / 0.027) ** 2 + ((dy - mDy + 0.0012) / 0.0088) ** 2 < 1;
+      const mous = dy > mDy + 0.002 && Math.abs(x) < 0.036 && dy < nDy - 0.012 - x * x * 6;
+      const jaw = dy < mDy - 0.009 || Math.abs(x) > 0.026 + Math.max(0, dy - mDy) * 0.6;
       if (lips || !(mous || jaw) || (an.wideSmile && dy > mDy - 0.012 && Math.abs(x) < 0.05)) continue;
       if (o.beard === 'beard') R(i, j, 1, 1, (i * 3 + j) % 5 === 0 ? HD : HC); else if (dith(i, j)) R(i, j, 1, 1, BA);
     }
@@ -238,8 +241,9 @@ function drawFace(c, o, an, mode) {
   // hair is also painted under the hair shell so no scalp shows through
   if (o.hair !== 'bald') {
     for (let px = 0; px < 128; px++) {
-      const x = (px + 0.5 - 64) / FK, r = Math.round(Y(hairTop(o, an, x)));
+      const x = (px + 0.5 - 64) / FK, r0 = Y(hairTop(o, an, x)), tip = h1(Math.floor(px / 2) * 3.1 + 7) * 4 + h1(px * 1.7) * 2, r = Math.round(r0 - 1 + tip * (o.hair === 'fringe' ? 1.3 : 0.8));
       R(px, 0, 1, Math.min(FACE_H, r), HC);
+      if (!(px & 1)) R(px, r, 1, 2, css(skin, 0.7, [1, 0.93, 0.9]));                                   // thinning roots: the line is never a hard edge
       if (px % 3 === 0) R(px, Math.max(0, r - 12 - (px * 5) % 7), 1, 8, HD);
       if (px % 7 === 2) R(px, Math.max(0, r - 18), 1, 6, HL);
     }
@@ -339,11 +343,11 @@ const BODY_KEYS = ['lean', 'yaw', 'headYaw', 'headPitch', 'shrug', 'tremble'];
 // key poses used only by gestures (s > 0 is the figure's left arm, the one at +x)
 const REST2 = (s) => ARM_REST(s);
 Object.assign(POSES, {
-  knockUp: { arms: (s) => (s > 0 ? { u: V(0.42, -0.8, 0.42), f: V(-0.22, 0.82, 0.5), h: V(-0.1, 0.95, 0.2), palm: V(-1, 0, -0.2), curl: 2.1 } : REST2(s)), lean: 0.04, headYaw: -0.06 },
-  knockHit: { arms: (s) => (s > 0 ? { u: V(0.4, -0.72, 0.56), f: V(-0.2, 0.6, 0.78), h: V(-0.08, 0.75, 0.62), palm: V(-1, 0, -0.2), curl: 2.1 } : REST2(s)), lean: 0.06, headYaw: -0.06 },
-  knockHardUp: { arms: (s) => (s > 0 ? { u: V(0.5, -0.55, 0.25), f: V(-0.25, 0.95, 0.2), h: V(-0.1, 1, 0.0), palm: V(-1, 0, -0.2), curl: 2.3 } : REST2(s)), lean: -0.02, shrug: 0.01 },
-  knockHardHit: { arms: (s) => (s > 0 ? { u: V(0.38, -0.6, 0.7), f: V(-0.18, 0.45, 0.88), h: V(-0.05, 0.5, 0.85), palm: V(-1, 0, -0.2), curl: 2.3 } : REST2(s)), lean: 0.13, headPitch: 0.05 },
-  waveA: { arms: (s) => (s > 0 ? { u: V(0.78, -0.58, 0.22), f: V(0.32, 1, 0.2), h: V(0.42, 1, 0.02), palm: V(0, 0, 1), curl: 0.15 } : REST2(s)), headYaw: -0.1 },
+  knockUp: { arms: (s) => (s > 0 ? { u: V(0.42, -0.8, 0.42), f: V(-0.22, 0.82, 0.5), h: V(-0.1, 0.95, 0.2), palm: V(-1, 0, -0.2), curl: 2.1 } : REST2(s)), lean: 0.04, headYaw: -0.06, yaw: 0.05 },
+  knockHit: { arms: (s) => (s > 0 ? { u: V(0.4, -0.72, 0.56), f: V(-0.2, 0.6, 0.78), h: V(-0.08, 0.75, 0.62), palm: V(-1, 0, -0.2), curl: 2.1 } : REST2(s)), lean: 0.06, headYaw: -0.06, yaw: -0.1, headPitch: 0.04 },
+  knockHardUp: { arms: (s) => (s > 0 ? { u: V(0.5, -0.55, 0.25), f: V(-0.25, 0.95, 0.2), h: V(-0.1, 1, 0.0), palm: V(-1, 0, -0.2), curl: 2.3 } : REST2(s)), lean: -0.02, shrug: 0.01, yaw: 0.14, headYaw: -0.14 },
+  knockHardHit: { arms: (s) => (s > 0 ? { u: V(0.38, -0.6, 0.7), f: V(-0.18, 0.45, 0.88), h: V(-0.05, 0.5, 0.85), palm: V(-1, 0, -0.2), curl: 2.3 } : REST2(s)), lean: 0.13, headPitch: 0.05, yaw: -0.2, headYaw: 0.14 },
+  waveA: { arms: (s) => (s > 0 ? { u: V(0.78, -0.58, 0.22), f: V(0.32, 1, 0.2), h: V(0.42, 1, 0.02), palm: V(0, 0, 1), curl: 0.15 } : REST2(s)), headYaw: -0.1, yaw: -0.05, shrug: 0.008 },
   waveB: { arms: (s) => (s > 0 ? { u: V(0.72, -0.62, 0.22), f: V(-0.22, 1, 0.22), h: V(-0.36, 1, 0.02), palm: V(0, 0, 1), curl: 0.15 } : REST2(s)), headYaw: -0.1 },
   peek: { arms: (s) => ({ u: V(s * 0.3, -0.1, 0.95), f: V(-s * 0.6, 0.8, 0.0), h: V(-s * 0.25, 0.8, 0.5), palm: V(-s, 0, 0.15), curl: 0.75 }), lean: 0.3, headPitch: -0.14, shrug: 0.012 },
   peekL: { arms: (s) => ({ u: V(s * 0.3, -0.1, 0.95), f: V(-s * 0.6, 0.8, 0.0), h: V(-s * 0.25, 0.8, 0.5), palm: V(-s, 0, 0.15), curl: 0.75 }), lean: 0.32, headPitch: -0.14, shrug: 0.012, yaw: 0.16, headYaw: 0.1 },
@@ -352,8 +356,11 @@ Object.assign(POSES, {
   watchTurn: { arms: (s) => (s < 0 ? { u: V(-0.3, -0.86, 0.42), f: V(0.78, 0.4, 0.48), h: V(0.9, 0.3, 0.3), palm: V(0, -0.45, -0.9), curl: 1.2 } : REST2(s)), headPitch: 0.46, headYaw: -0.14 },
   bagReach: { arms: (s) => (s > 0 ? { u: V(0.3, -0.85, 0.42), f: V(-0.6, 0.72, 0.32), h: V(-0.6, 0.6, 0.2), palm: V(0.2, 0, -1), curl: 1.7 } : REST2(s)), headPitch: 0.18, headYaw: 0.2 },
   bagTug: { arms: (s) => (s > 0 ? { u: V(0.36, -0.8, 0.46), f: V(-0.52, 0.82, 0.22), h: V(-0.5, 0.75, 0.1), palm: V(0.2, 0, -1), curl: 1.9 } : REST2(s)), headPitch: 0.1, headYaw: 0.12, shrug: 0.022 },
-  startle: { arms: (s) => ({ u: V(s * 0.55, -0.62, 0.5), f: V(-s * 0.15, 0.9, 0.42), h: V(0, 1, 0.15), palm: V(0, 0, 1), curl: 0.25 }), lean: -0.16, shrug: 0.04, headPitch: -0.12, tremble: 0.5 },
-  startleHold: { arms: (s) => ({ u: V(s * 0.45, -0.85, 0.3), f: V(-s * 0.2, 0.5, 0.75), h: V(-s * 0.1, 0.7, 0.6), palm: V(0, 0, 1), curl: 0.6 }), lean: -0.08, shrug: 0.028, headPitch: -0.05, tremble: 0.25 },
+  shiverA: { arms: (s) => ({ u: V(s * 0.24, -1, 0.34), f: V(-s * 0.9, 0.34, 0.4), h: V(-s * 0.8, 0.52, 0.1), palm: V(0, 0, -1), curl: 0.8 }), shrug: 0.036, lean: 0.1, yaw: 0.05, headYaw: 0.1, tremble: 1.1, headPitch: 0.16 },
+  shiverB: { arms: (s) => ({ u: V(s * 0.36, -1, 0.24), f: V(-s * 0.9, s > 0 ? 0.02 : 0.24, 0.44), h: V(-s * 0.88, s > 0 ? 0.2 : 0.4, 0.1), palm: V(0, 0, -1), curl: 0.62 }), shrug: 0.026, lean: 0.06, yaw: -0.05, headYaw: -0.12, tremble: 0.7, headPitch: 0.08 },
+  // a start is never symmetrical: one hand flies up in front of the face, the other to the chest
+  startle: { arms: (s) => (s > 0 ? { u: V(0.5, -0.7, 0.55), f: V(-0.28, 0.78, 0.55), h: V(-0.1, 0.9, 0.35), palm: V(0, 0, 1), curl: 0.3 } : { u: V(-0.42, -0.95, 0.12), f: V(0.55, 0.3, 0.75), h: V(0.5, 0.55, 0.45), palm: V(0.1, 0, 1), curl: 0.5 }), lean: -0.16, yaw: 0.14, headYaw: -0.12, shrug: 0.04, headPitch: -0.08, tremble: 0.5 },
+  startleHold: { arms: (s) => (s > 0 ? { u: V(0.28, -0.98, 0.22), f: V(-0.72, 0.5, 0.45), h: V(-0.8, 0.4, 0.05), palm: V(0, 0, -1), curl: 0.7 } : { u: V(-0.3, -1, 0.05), f: V(0.1, -0.6, 0.75), h: V(0.1, -0.35, 0.8), palm: V(0.2, -0.9, 0.3), curl: 0.9 }), lean: -0.06, yaw: 0.08, headYaw: -0.06, shrug: 0.028, headPitch: 0.04, tremble: 0.25 },
   lookL: { arms: (s) => REST2(s), yaw: 0.28, headYaw: 0.8 },
   lookR: { arms: (s) => REST2(s), yaw: -0.28, headYaw: -0.8 },
   lookUp: { arms: (s) => REST2(s), headPitch: -0.32, headYaw: 0.15 },
@@ -364,7 +371,7 @@ const GESTURES = {
   knockHard: { keys: [[0, 'stand'], [0.4, 'knockHardUp'], [0.5, 'knockHardHit', 'hit'], [0.68, 'knockHardUp'], [0.78, 'knockHardHit', 'hit'], [0.96, 'knockHardUp'], [1.06, 'knockHardHit', 'hit'], [1.24, 'knockHardUp'], [1.34, 'knockHardHit', 'hit'], [1.7, 'knockHardUp'], [2.3, 'stand']], events: [[0.5, 'knock', 2], [0.78, 'knock', 2], [1.06, 'knock', 2], [1.34, 'knock', 2]] },
   wave: { keys: [[0, 'stand'], [0.5, 'waveA'], [0.78, 'waveB'], [1.06, 'waveA'], [1.34, 'waveB'], [1.62, 'waveA'], [1.9, 'waveB'], [2.7, 'stand']], events: [[0.3, 'cloth', 0]] },
   peekGlass: { keys: [[0, 'stand'], [0.9, 'peek'], [1.8, 'peek'], [2.5, 'peekL'], [3.3, 'peekL'], [4.1, 'peekR'], [4.9, 'peekR'], [5.5, 'peek'], [6.4, 'stand']], events: [[0.5, 'cloth', 0], [0.9, 'knock', 0]] },
-  shiver: { loop: true, keys: [[0, 'shiver'], [1.5, 'shiver']], events: [[0.2, 'breath', { phase: 'shiver' }]] },
+  shiver: { loop: true, keys: [[0, 'shiver'], [0.45, 'shiverA'], [0.85, 'shiver'], [1.3, 'shiverB'], [1.7, 'shiverA'], [2.2, 'shiverA'], [2.65, 'shiverB'], [3.2, 'shiver']], events: [[0.2, 'breath', { phase: 'shiver' }], [1.3, 'cloth', 0]] },
   checkWatch: { keys: [[0, 'stand'], [0.7, 'watch'], [1.5, 'watch'], [1.9, 'watchTurn'], [2.7, 'watchTurn'], [3.5, 'stand']], events: [[0.3, 'cloth', 0]] },
   adjustBag: { keys: [[0, 'stand'], [0.6, 'bagReach'], [0.85, 'bagTug'], [1.1, 'bagReach'], [1.32, 'bagTug'], [1.7, 'bagReach'], [2.4, 'stand']], events: [[0.85, 'cloth', 1], [1.32, 'cloth', 1]] },
   startle: { keys: [[0, 'stand'], [0.14, 'startle', 'hit'], [0.55, 'startle'], [1.1, 'startleHold'], [1.9, 'startleHold'], [2.7, 'stand']], events: [[0.05, 'breath', { phase: 'gasp' }], [0.1, 'cloth', 2]] },
@@ -408,6 +415,8 @@ function computeNormals(P, tris, N, count) {
   }
   for (let i = 0; i < count * 3; i += 3) { const l = Math.hypot(N[i], N[i + 1], N[i + 2]) || 1; N[i] /= l; N[i + 1] /= l; N[i + 2] /= l; }
 }
+
+const _n = new THREE.Vector3(), _n2 = new THREE.Vector3();
 
 export function buildFigure(opts = {}, kit) {
   const o = { ...FIGURE_DEFAULTS, ...opts, anomalies: undefined };
@@ -456,7 +465,7 @@ export function buildFigure(opts = {}, kit) {
   // build: real proportions per region (trunk girth, belly depth, shoulder and hip width, limb girth, neck, jowls)
   const BK = heavy ? 1 : slim ? -0.6 : 0;
   if (BK) {
-    const hb = (n) => heads[BI[n]], shX = Math.abs(hb('upperarm01.L').x), hipX = Math.abs(hb('upperleg01.L').x), kSh = BK * 0.07, kHip = BK * 0.1, p = new THREE.Vector3(), ax = new THREE.Vector3(), c = new THREE.Vector3();
+    const hb = (n) => heads[BI[n]], shX = Math.abs(hb('upperarm01.L').x), hipX = Math.abs(hb('upperleg01.L').x), kSh = BK * (heavy ? 0.035 : 0.07), kHip = BK * 0.1, p = new THREE.Vector3(), ax = new THREE.Vector3(), c = new THREE.Vector3();
     const radial = (i, a, b, k) => { ax.copy(b).sub(a); const u = clamp01(p.set(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]).sub(a).dot(ax) / ax.lengthSq()); c.copy(a).addScaledVector(ax, u); for (let j = 0; j < 3; j++) P[i * 3 + j] = c.getComponent(j) + (P[i * 3 + j] - c.getComponent(j)) * k; };
     for (let i = 0; i < NV; i++) {
       const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], s = A.side[i] >= 0 ? 1 : -1, S = s > 0 ? 'L' : 'R';
@@ -470,6 +479,24 @@ export function buildFigure(opts = {}, kit) {
       if (A.head[i] > 0.5 && y < EYE_Y) P[i * 3] *= 1 + BK * 0.06 * ss(EYE_Y, EYE_Y - 0.09, y);
     }
     HB.bones.forEach((b, i) => { if (!SIDE[i] || b.name.startsWith('clavicle')) return; if (CLS[i] === 'arm' || CLS[i] === 'hand') heads[i].x += SIDE[i] * kSh * shX; if (CLS[i] === 'leg' || CLS[i] === 'foot') heads[i].x += SIDE[i] * kHip * hipX; });
+  }
+  // a face of one's own: small seeded differences in the bones and the soft parts (the features stay on the same landmarks)
+  const fc = (k, n) => (o.face && o.face[k] !== undefined ? o.face[k] : h1(seed * 1.37 + n * 11.9) * 2 - 1);
+  const F = { jaw: fc('jaw', 1), cheek: fc('cheek', 2), nose: fc('nose', 3), noseW: fc('noseW', 4), brow: fc('brow', 5), chin: fc('chin', 6) };
+  for (let i = 0; i < NV; i++) {
+    if (A.head[i] < 0.5 || HB.eye[i]) continue;
+    let x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; const ax = Math.abs(x), fr = ss(HEAD_ZC, HEAD_ZC + 0.05, z), sx2 = Math.sign(x), cy = EYE_Y - 0.03;
+    const low = ss(EYE_Y - 0.02, MOUTH_Y - 0.01, y);
+    x *= 1 + F.jaw * 0.075 * low;                                                                    // jaw width
+    x += sx2 * F.cheek * 0.0035 * gauss(ax, 0.05, 0.022) * gauss(y, cy - 0.004, 0.016) * fr;            // cheekbones
+    z -= (old ? 0.005 : slim ? 0.003 : 0) * gauss(ax, 0.044, 0.016) * gauss(y, MOUTH_Y + 0.018, 0.018) * fr;   // hollow cheeks
+    if (old) { x += sx2 * 0.0035 * gauss(ax, 0.046, 0.014) * gauss(y, MOUTH_Y - 0.022, 0.014) * fr; y -= 0.002 * gauss(ax, 0.04, 0.016) * gauss(y, MOUTH_Y - 0.015, 0.016) * fr; }   // jowls
+    const ng = gauss(x, 0, 0.014) * fr;
+    z += ng * ((F.nose * 0.0038 + (old ? 0.0028 : 0)) * gauss(y, NOSE_Y + 0.003, 0.014) + F.nose * 0.002 * gauss(y, NOSE_Y + 0.022, 0.012));
+    if (ax < 0.022) x *= 1 + (F.noseW * 0.17 + (old ? 0.06 : 0)) * gauss(y, NOSE_Y - 0.002, 0.011) * fr;
+    z += (F.brow * 0.5 + 0.2) * 0.003 * gauss(y, EYE_Y + 0.02, 0.008) * ss(0.045, 0.03, ax) * fr;
+    z += F.chin * 0.0045 * gauss(y, HY0 + 0.022, 0.014) * gauss(ax, 0, 0.022) * fr;
+    P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z;
   }
   computeNormals(P, baseTris, N, NV);
   // clothing and build: inflate the covered regions along the normal
@@ -488,6 +515,18 @@ export function buildFigure(opts = {}, kit) {
     breathW[i] = (1 - arm) * (1 - clamp01(A.neck[i] * 2)) * gauss(y, 1.3, 0.13) * clamp01(N[i * 3 + 2] + 0.2);
   }
   computeNormals(P, baseTris, N, NV);
+  // light the face like soft flesh, not like carved planes: normals lean towards those of a smooth head, most around the nose
+  // hair: normals turned a little towards the front, so the stepped light does not cut it into a dark cap with a pale window
+  const N0 = N.slice(0, NV * 3);
+  for (let i = 0; i < NV; i++) { if (A.head[i] < 0.5) continue; const fr = ss(HEAD_ZC - 0.05, HEAD_ZC + 0.05, P[i * 3 + 2]); _n.set(N0[i * 3], N0[i * 3 + 1] * (1 - 0.5 * fr), N0[i * 3 + 2] + 0.9 * fr).normalize(); N0[i * 3] = _n.x; N0[i * 3 + 1] = _n.y; N0[i * 3 + 2] = _n.z; }
+  for (let i = 0; i < NV; i++) {
+    if (A.head[i] < 0.5 || HB.eye[i]) continue;
+    const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], fr = ss(HEAD_ZC - 0.03, HEAD_ZC + 0.05, z); if (fr <= 0) continue;
+    _n.set(x / 0.0058, (y - (EYE_Y - 0.01)) / 0.022, (z - HEAD_ZC + 0.04) / 0.0095).normalize();
+    const k = fr * (0.5 + 0.2 * gauss(x, 0, 0.022) * gauss(y, NOSE_Y + 0.008, 0.03));
+    _n.multiplyScalar(k).add(_n2.set(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]).multiplyScalar(1 - k)).normalize();
+    N[i * 3] = _n.x; N[i * 3 + 1] = _n.y; N[i * 3 + 2] = _n.z;
+  }
 
   // triangles of the figure: [a, b, c, material]  (0 body atlas, 1 head, 2 hair)
   const tris = [];
@@ -519,10 +558,14 @@ export function buildFigure(opts = {}, kit) {
       const nv = [a, b, c].map((v) => {
         if (!map.has(v)) {
           const cov = covered(v), y = P[v * 3 + 1];
-          let d = cov ? th + 0.007 * ss(EYE_Y + 0.06, HY1, y) : -0.006;
+          // thin at the hairline, full above it, with uneven locks: hair, not a helmet
+          const fr = P[v * 3 + 2] > HEAD_ZC - 0.012, edge = y - EYE_Y - (fr ? hairTop(o, an, P[v * 3]) : hairBack(o));
+          if (o.cap && y > EYE_Y + 0.05) { map.set(v, addVert(v, P[v * 3] - N0[v * 3] * 0.004, y - N0[v * 3 + 1] * 0.004, P[v * 3 + 2] - N0[v * 3 + 2] * 0.004, N0[v * 3], N0[v * 3 + 1], N0[v * 3 + 2])); return map.get(v); }      // pressed flat under the cap
+          const lock = 0.72 + 0.56 * h1(v * 0.731 + seed);
+          let d = cov ? (0.0022 + (th - 0.0022) * ss(0, o.hair === 'fringe' ? 0.012 : 0.032, edge)) * lock + 0.006 * ss(EYE_Y + 0.06, HY1, y) : -0.006;
           if (cov && o.hair === 'sidepart' && P[v * 3] > 0) d += 0.005;
           if (cov && o.hair === 'long' && y < EYE_Y) d += 0.006;
-          map.set(v, addVert(v, P[v * 3] + N[v * 3] * d, y + N[v * 3 + 1] * d, P[v * 3 + 2] + N[v * 3 + 2] * d + (cov && o.hair === 'fringe' && P[v * 3 + 2] > HEAD_ZC + 0.05 ? 0.004 : 0), N[v * 3], N[v * 3 + 1], N[v * 3 + 2]));
+          map.set(v, addVert(v, P[v * 3] + N0[v * 3] * d, y + N0[v * 3 + 1] * d, P[v * 3 + 2] + N0[v * 3 + 2] * d + (cov && o.hair === 'fringe' && P[v * 3 + 2] > HEAD_ZC + 0.05 ? 0.004 : 0), N0[v * 3], N0[v * 3 + 1], N0[v * 3 + 2]));
         }
         return map.get(v);
       });
@@ -542,14 +585,17 @@ export function buildFigure(opts = {}, kit) {
     const s = uvSrc[v], x = P[s * 3], y = P[s * 3 + 1];
     if (chart < 2) { const u = clamp01(x / BX * 0.5 + 0.5); rvUV.push(chart === 0 ? 0.002 + u * 0.496 : 0.502 + (1 - u) * 0.496, clamp01(y / BY1)); }
     else if (chart < 4) { const u = clamp01(x / HX * 0.5 + 0.5); rvUV.push(chart === 2 ? 0.002 + u * 0.496 : 0.502 + (1 - u) * 0.496, clamp01((y - HY0) / (HY1 - HY0))); }
-    else rvUV.push(0.5, 0.5);
+    else {                                            // hair: strands run from the crown down, front and back sheets
+      const r2 = Math.hypot(x, y - EYE_Y, P[s * 3 + 2] - HEAD_ZC) || 1, u = clamp01(x / HX * 0.5 + 0.5);
+      rvUV.push(chart === 4 ? 0.02 + u * 0.46 : 0.52 + (1 - u) * 0.46, 1 - Math.acos(Math.max(-1, Math.min(1, (y - EYE_Y) / r2))) / Math.PI);
+    }
     return r;
   };
   const atlasTris = [];
   for (const [a, b, c, m] of tris) {
     const ux = P[b * 3] - P[a * 3], uy = P[b * 3 + 1] - P[a * 3 + 1], vx = P[c * 3] - P[a * 3], vy = P[c * 3 + 1] - P[a * 3 + 1];
     const front = ux * vy - uy * vx >= 0;
-    const chart = m === 2 ? 4 : m * 2 + (front ? 0 : 1);
+    const chart = m * 2 + (front ? 0 : 1);
     const r = [rv(a, chart), rv(b, chart), rv(c, chart)];
     index[m].push(r[0], r[1], r[2]);
     if (m === 0) atlasTris.push(r);
@@ -561,6 +607,12 @@ export function buildFigure(opts = {}, kit) {
   const reg = (k, t) => { T[k] = { low: t, hi: t, px: t }; keys.push(k); return k; };
   const kFace = {};
   for (const m of ['o', 'h', 'b']) kFace[m] = reg(`face${id}${m}`, canvasTexture(FACE_W, (c) => drawFace(c, o, an, m), FACE_H));
+  const kHair = reg(`hair${id}`, canvasTexture(128, (c) => {      // greyscale strands, tinted by the hair colour
+    for (let x = 0; x < 128; x++) {
+      const lk = h1(Math.floor(x / 5) * 1.9 + seed), b0 = 0.62 + 0.2 * lk + 0.16 * h1(x * 2.3 + seed);
+      for (let y = 0; y < 64; y++) { const sh = 0.1 * Math.exp(-(((y - 15 - lk * 5) / 5) ** 2)), cut = h1(x * 7.7 + Math.floor((y + lk * 20) / 9) * 3.3) > 0.82 ? -0.16 : 0; const g = Math.round(255 * clamp01(b0 + sh + cut + (y > 40 ? -0.06 : 0))); c.fillStyle = `rgb(${g},${g},${g})`; c.fillRect(x, y, 1, 1); }
+    }
+  }, 64));
   // body atlas: rasterise the mesh into the texture so every pixel knows which part of the body it is on
   const AW = 512, AH = 512, NA = 11;
   const kBody = reg(`body${id}`, canvasTexture(AW, (c) => {
@@ -587,7 +639,7 @@ export function buildFigure(opts = {}, kit) {
     }
     const tones = (col) => [rgb(col), rgb(col, 0.8), rgb(col, 0.6), rgb(col, 1.14)];
     const CL = tones(clothC), TR = tones(trouserC), SH = tones(shoeC), SK = [rgb(skinC), rgb(skinC, 0.84, [1, 0.95, 0.93]), rgb(skinC, 0.66, [1, 0.9, 0.88]), rgb(skinC, 1.08)];
-    const knit = o.clothing === 'cardigan' || o.clothing === 'hoodie', TWD = 0.2 + TH;
+    const INNER = tones(o.scarf ? raw(o.scarf) : raw(o.shirtColor)), knit = o.clothing === 'cardigan' || o.clothing === 'hoodie', TWD = 0.2 + TH;
     const img = c.getImageData(0, 0, AW, AH), D = img.data;
     for (let y = 0; y < AH; y++) for (let x = 0; x < AW; x++) {
       const k = y * AW + x; if (!cover[k]) continue;
@@ -595,21 +647,23 @@ export function buildFigure(opts = {}, kit) {
       const back = x >= AW / 2, dz = ((x + y) & 1) === 0;
       let col, tone = 0;
       if (foot > 0.5 || (tL > 1.93 && by < 0.2)) { col = SH; tone = by < 0.02 ? 2 : (by < 0.05 && dz) ? 1 : 0; }
-      else if (hand > 0.42 || (arm > 0.5 && tA > 1.93)) { col = SK; tone = 0; }
-      else if (up > 0.5 && arm > 0.5) {                                        // sleeve
+      else if (arm > 0.5 && tA > 1.9) { col = SK; tone = 0; }
+      else if (arm > 0.5) {                                                    // sleeve
         col = CL; tone = (knit ? ((x % 4 === 0 && y % 2 === 0) || (x % 4 === 2 && y % 2 === 1)) : ((x * 7 + y * 13) % 11 === 0)) ? 1 : 0;
         if (Math.abs(tA - 0.95) < 0.014 || Math.abs(tA - 1.06) < 0.012 || (Math.abs(tA - 1.13) < 0.01 && dz) || (Math.abs(tA - 0.2) < 0.012 && dz)) tone = 2;
         if (tA > 1.82) tone = knit ? ((x & 1) ? 1 : 0) : 0; if (tA > 1.8 && tA < 1.82) tone = 1;
-      } else if (up > 0.5) {                                                    // torso: sample the painted garment
+      } else if (neck < 0.45 && by > HEM_Y - 0.014) {                                                    // torso: sample the painted garment
         const u = clamp01(bx / TWD * 0.5 + 0.5), row = Math.max(0, Math.min(63, Math.floor((1.51 - by) / (1.51 - (HEM_Y - 0.02)) * 64)));
         const cx = back ? 64 + Math.min(63, Math.floor((1 - u) * 64)) : Math.min(63, Math.floor(u * 64)), q = (row * 128 + cx) * 4;
         col = [[TC[q], TC[q + 1], TC[q + 2]]]; tone = 0;
-      } else if (neck > 0.4 || by > 1.42) { col = SK; tone = by > EYE_Y - 0.16 ? (dz ? 1 : 2) : by > 1.47 ? 1 : 0; }
+      } else if (by > 1.3 && by < (o.clothing === 'shirt' ? 1.452 : 1.474) + bx * bx * 2) { col = o.clothing === 'hoodie' || o.clothing === 'shirt' ? CL : INNER; tone = dz ? 1 : 0; }
+      else if (by > 1.3) { col = SK; tone = by > EYE_Y - 0.16 ? (dz ? 1 : 2) : by > 1.47 ? 1 : 0; }
       else {                                                                    // trousers
-        col = TR; tone = ((x * 5 + y * 11) % 13 === 0) ? 1 : 0;
+        col = o.clothing === 'coat' && by > 0.58 ? CL : TR; tone = ((x * 5 + y * 11) % 13 === 0) ? 1 : 0;
         if (Math.abs(tL - 0.95) < 0.012 || Math.abs(tL - 1.05) < 0.012 || (Math.abs(tL - 0.1) < 0.012 && dz)) tone = 1;
         if (tL > 1.86 && tL < 1.885) tone = 2;
-        if (by > HEM_Y - 0.035 && by < HEM_Y + 0.03) { col = [[26, 21, 18], [26, 21, 18], [14, 11, 10], [160, 150, 120]]; tone = (!back && Math.abs(bx) < 0.014) ? 3 : 0; }
+        if (o.clothing === 'shirt' && by > HEM_Y - 0.034) { col = [[26, 21, 18], [26, 21, 18], [14, 11, 10], [160, 150, 120]]; tone = (!back && Math.abs(bx) < 0.014) ? 3 : 0; }
+        else if (by > HEM_Y - 0.026) tone = dz ? 2 : 1;                         // shade under the hem
         else if (!back && Math.abs(bx) < 0.004 && by > 0.8) tone = 2;
       }
       let px = col[Math.min(tone, col.length - 1)];
@@ -633,8 +687,8 @@ export function buildFigure(opts = {}, kit) {
 
   const mt = {
     body: M(kBody, raw('#ffffff'), { ...FO, emissive: raw('#1c1b1a') }),
-    head: M(kFace.o, raw('#ffffff'), { ...FO, emissive: raw('#201f1e') }),
-    hair: M('white', hairC, { ...FO, emissive: glow(hairC, 0.1) }),
+    head: M(kFace.o, raw('#ffffff'), { ...FO, emissive: raw('#272422') }),
+    hair: M(kHair, glow(hairC, 1.24), { ...FO, emissive: glow(hairC, 0.12) }),
     sleeve: M('white', clothC, { ...FO, emissive: glow(clothC, 0.1) }),
     cloth2: M('white', glow(clothC, 0.72), { ...FO, emissive: glow(clothC, 0.07) }),
     shirt: M('white', raw(o.shirtColor), { ...FO, emissive: glow(raw(o.shirtColor), 0.1) }),
@@ -727,7 +781,7 @@ export function buildFigure(opts = {}, kit) {
   } else if (o.hair === 'bun') blob(0.046, mt.hair, 'head', 0, HY1 - 0.035, HEAD_ZC - 0.085, 1, 0.9, 1, 8, 6);
   if (o.cap) {
     const cy = EYE_Y + 0.052;
-    const dome = mesh(new THREE.SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI * 0.5), mt.cap, 'head', 0, cy, HEAD_ZC + 0.004); dome.scale.set(HX - 0.004, HY1 - cy + 0.016, 0.116);
+    const dome = mesh(new THREE.SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI * 0.5), mt.cap, 'head', 0, cy, HEAD_ZC + 0.004); dome.scale.set(HX + 0.007, HY1 - cy + 0.018, 0.124);
     const visor = mesh(new THREE.CylinderGeometry(0.074, 0.074, 0.008, 10, 1, false, -Math.PI / 2, Math.PI), mt.cap, 'head', 0, cy + 0.006, HEAD_ZC + 0.085); visor.scale.set(1, 1, 1.2); visor.rotation.x = 0.14;
   }
 
@@ -840,6 +894,7 @@ export function buildFigure(opts = {}, kit) {
     const fadeOut = (L) => { L.out = true; L.w0 = L.w; L.t1 = t; L.fade = m.fade; };
     if (m.kind === 'clip') {
       const c = MOTION_CLIPS[m.name];
+      if (c.loop && !c.speed && m.at == null && !sync && !loop) { m.at = h1(seed * 2.1 + 5) * c.n / MOTION_FPS; m.speed *= 0.93 + 0.14 * h1(seed + 9); }      // two people idling never move together
       layers.push({ name: m.name, clip: c, ts: t, t0: t - (m.at || 0) / m.speed, speed: m.speed, fade: m.fade, loop: m.loop ?? c.loop, w: 0, last: (m.at || 0) - 1e-4, out: false });
       if (layers.length > 3) layers.shift();
       if (gest) { gestOut = gest; gestOut.t1 = t; gestOut.fade = m.fade; gest = null; }
@@ -947,6 +1002,11 @@ export function buildFigure(opts = {}, kit) {
     rootPos.set(rootRest.x + w * 0.032, rootRest.y - 0.012 - 0.012 * (1 - Math.abs(w)) - tr * 0.01 - Math.abs(B.lean) * 0.03, rootRest.z + 0.02 * B.lean);
     q[BI.root].setFromEuler(_e.set(0.01 + B.lean * 0.25, w * 0.07 + B.yaw * 0.35, w * 0.06));
     fk(BI.root);
+    {                                                  // people stand on straight legs: lift the pelvis until the loaded leg is almost extended
+      let top = 9; const ext = old ? 0.993 : 0.9978;
+      for (const L of LEG) { _a.copy(heads[L.up]).sub(heads[BI.root]).applyQuaternion(Qw[BI.root]).add(tw[BI.root]); const R = (L.L1 + L.L2) * ext, h2 = Math.hypot(_a.x - L.foot.x, _a.z - L.foot.z); top = Math.min(top, rootPos.y + L.foot.y + Math.sqrt(Math.max(0, R * R - h2 * h2)) - _a.y); }
+      rootPos.y = top - tr * 0.01 - Math.abs(B.lean) * 0.03; fk(BI.root);
+    }
     const sxr = (0.02 + stoop + B.lean * 0.75 + slow2 * 0.012) / 5, syr = (-w * 0.05 + B.yaw * 0.65 + slow * 0.02) / 5, szr = (-w * 0.088 + shake * 0.004) / 5;
     for (const b of SPINE) { q[b].setFromEuler(_e.set(sxr, syr, szr)); fk(b); }
     const yawIdle = (loop ? Math.sin(tl) * 0.12 : (sn(t * PS.look + PS.lPh) * 0.22 + sn(t * PS.look * 2.7 + 3) * 0.06) * amp) * PS.calm * (look.target || gestActive ? 0.25 : 1);
@@ -982,12 +1042,18 @@ export function buildFigure(opts = {}, kit) {
     // ---- motion-capture clips over the standing body
     let clipW = 0;
     for (let i = 0; i < layers.length; i++) {
-      const L = layers[i], tm = (t - L.t0) * L.speed;
+      const L = layers[i], tm = (t - L.t0) * L.speed * (still && L.loop && !L.clip.speed ? 0.05 : 1);     // a 'still' mimic hardly idles at all
       L.w = L.out ? (L.fade > 0 ? L.w0 * (1 - ss(0, 1, (t - L.t1) / L.fade)) : 0) : L.fade > 0 ? ss(0, 1, (t - L.ts) / L.fade) : 1;
       if (L.out && L.w <= 0) { layers.splice(i--, 1); continue; }
       const dur = sampleClip(L, tm, L.w);
       if (!L.out) { fire(L.clip.events, L.last * MOTION_FPS, tm * MOTION_FPS, L.clip.n, L.loop, 1); L.last = tm; if (!L.loop && tm >= dur && !L.done) { L.done = true; state.motionDone = true; emit('end', { motion: L.name }); } }
       clipW = Math.max(clipW, L.w);
+    }
+    if (clipW > 0 && !syncK) {                        // the captured body keeps its own breath, glances and small corrections
+      const go = layers.some((L) => !L.out && L.clip.speed) ? 0.45 : 1, kb = clipW * go;
+      q[BI.spine01].multiply(_q.setFromEuler(_e.set(-breath * 0.011 * clipW, slow * 0.016 * kb, slow2 * 0.01 * kb)));
+      for (const Ar of [ARM[1], ARM[-1]]) { q[Ar.clav].multiply(_q.setFromEuler(_e.set(0, 0, Ar.s * breath * 0.02 * clipW))); q[Ar.wr].multiply(_q.setFromEuler(_e.set(sn(t * 0.47 + PS.fPh + Ar.s * 3) * 0.09 * amp * kb, 0, sn(t * 0.33 + PS.fPh + Ar.s * 11) * 0.07 * amp * kb))); }
+      q[BI.head].multiply(_q.setFromEuler(_e.set(slow2 * 0.035 * kb, look.target ? 0 : sn(t * PS.look + PS.lPh) * 0.11 * amp * kb * PS.calm, slow * 0.022 * kb)));
     }
     { const top = layers[layers.length - 1]; if (top && !top.out && top.w >= 1 && layers.length > 1) layers = [top]; }
     // ---- gaze: eyes first, then the head; a 'late' mimic reacts half a second after everyone else
@@ -1061,13 +1127,19 @@ export function buildFigure(opts = {}, kit) {
     posA.needsUpdate = true; norA.needsUpdate = true;
     // the skirt of the coat follows each thigh, so a stride opens it instead of poking through
     if (skirt) {
-      const ra = skirt.rest, pa2 = skirt.pos.array, iq = _q.copy(Qw[BI.root]).invert(), D = [];
-      for (const L of LEG) { _a.copy(tw[L.lo]).sub(tw[L.up]).normalize().applyQuaternion(iq); D.push([_a.x - L.d1.x, _a.z - L.d1.z, heads[L.up].y - skirt.oy, -L.d1.y, L.s]); }
+      const ra = skirt.rest, pa2 = skirt.pos.array, iq = _q.copy(Qw[BI.root]).invert(), D = [], C = [];
+      for (const L of LEG) { _a.copy(tw[L.lo]).sub(tw[L.up]).normalize().applyQuaternion(iq); D.push([_a.x - L.d1.x, _a.z - L.d1.z, heads[L.up].y - skirt.oy, -L.d1.y, L.s]);
+        _b.copy(tw[L.ft]).sub(tw[L.lo]).normalize().applyQuaternion(iq); const hu = heads[L.up], ky = hu.y + _a.y * L.L1; C.push([hu.x, hu.y - skirt.oy, hu.z - skirt.oz, _a.x, _a.y, _a.z, ky - skirt.oy, hu.x + _a.x * L.L1, hu.z + _a.z * L.L1 - skirt.oz, _b.x, Math.min(-0.3, _b.y), _b.z]); }
       for (let i = 0; i < ra.length; i += 3) {
         const x = ra[i], y = ra[i + 1], wl = clamp01(0.5 + x / 0.14);
         let dx = 0, dz = 0;
         for (const d of D) { const wgt = d[4] > 0 ? wl : 1 - wl, len = Math.max(0, d[2] - y) / d[3]; dx += d[0] * len * wgt; dz += d[1] * len * wgt; }
-        pa2[i] = x + dx * 0.6; pa2[i + 2] = ra[i + 2] + dz;
+        let X = x + dx * (dx * x > 0 ? 1 : 0.5), Z = ra[i + 2] + dz;
+        for (const c of C) {                         // never let a thigh or a shin through the cloth
+          const th = y > c[6], k = th ? Math.max(0, (y - c[1]) / Math.min(-0.3, c[4])) : (y - c[6]) / c[10], cx = th ? c[0] + c[3] * k : c[7] + c[9] * k, cz = th ? c[2] + c[5] * k : c[8] + c[11] * k;
+          const R = (th ? lerp(0.126, 0.096, clamp01(k / 0.42)) : 0.092) * (heavy ? 1.14 : 1) * ss(0.05, -0.05, y), ex = X - cx, ez = Z - cz, d = Math.hypot(ex, ez); if (d < R && d > 1e-4) { X = cx + ex / d * R; Z = cz + ez / d * R; }
+        }
+        pa2[i] = X; pa2[i + 2] = Z;
       }
       skirt.pos.needsUpdate = true;
     }
