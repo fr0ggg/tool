@@ -24,7 +24,7 @@ export const MONSTERS = {
   mani: { nome: 'Le Mani', descrizione: 'Otto braccia dalla schiena afferrano lo stipite. Il corpo resta appeso in mezzo.', altezza: 2.1, posto: 'porta', stati: ['idle', 'approach', 'reveal', 'lunge', 'peek'] },
   stirato: { nome: 'Lo Stirato', descrizione: 'Un collo lungo più di un metro. La testa arriva molto prima del corpo.', altezza: 2.3, posto: 'porta', stati: ['idle', 'approach', 'reveal', 'lunge', 'peek'] },
   soffitto: { nome: 'Quello sul Soffitto', descrizione: 'Aggrappato al soffitto, la testa pende rovesciata e i capelli cadono dritti.', altezza: 2.6, posto: 'corridoio', stati: ['idle', 'approach', 'reveal', 'lunge'] },
-  lenzuolo: { nome: 'Sotto il Lenzuolo', descrizione: 'Una forma sotto un lenzuolo. Sotto ci sono troppe cose, e si muovono.', altezza: 1.9, posto: 'porta', stati: ['idle', 'approach', 'reveal', 'lunge', 'peek'] },
+  lenzuolo: { nome: 'Sotto il Lenzuolo', descrizione: 'Una forma sotto un lenzuolo. Sotto ci sono troppe teste, troppe braccia, troppi piedi.', altezza: 1.9, posto: 'porta', stati: ['idle', 'approach', 'reveal', 'lunge', 'peek'] },
   tremito: { nome: 'Il Tremito', descrizione: 'Il corpo è immobile. La testa vibra così forte che non si vede più.', altezza: 1.78, posto: 'porta', stati: ['idle', 'approach', 'reveal', 'lunge', 'peek'] },
 };
 export const MONSTER_STATES = ['idle', 'approach', 'reveal', 'lunge', 'peek'];
@@ -76,7 +76,7 @@ const hexc = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 25
 // 5-tone ramp from one base colour; the dark end drifts cold, the way old sprite ramps do
 const ramp = (h) => { const c = typeof h === 'string' ? hexc(h) : h;
   return [[0.36, 0.9, 1.0, 1.05], [0.54, 0.94, 1.0, 1.03], [0.76, 0.98, 1, 1], [1, 1, 1, 1], [1.13, 1.02, 1, 0.97]].map(([k, r, g, b]) => [c[0] * k * r, c[1] * k * g, c[2] * k * b]); };
-const pick = (R, v, x, y) => R[clamp(Math.floor(clamp(v, 0, 0.999) * (R.length - 1) + dth(x, y)), 0, R.length - 1)];
+const pick = (R, v, x, y, amt = 1) => R[clamp(Math.floor(clamp(v, 0, 0.999) * (R.length - 1) + 0.5 + (dth(x, y) - 0.5) * amt), 0, R.length - 1)];
 const INK = [5, 5, 6], SEAM = [26, 22, 22];
 
 function makeAtlas(size = 256) {
@@ -138,6 +138,7 @@ function paintTorso(o) {
       const u = (x + 0.5) / w, fy = (y + 0.5) / h, front = 0.5 + 0.5 * Math.cos((u - 0.5) * TAU), cx = Math.abs(u - 0.5);
       let v = 0.3 + 0.52 * front + (vn2(x * 0.3 + seed * 7, y * 0.25) - 0.5) * 0.22, R;
       const bare = o.bare && fy > o.bare[0] && fy < o.bare[1] + h1(x * 1.9) * 0.03;
+      if (o.shirt && fy >= 0.1 && fy < 0.46 && cx < (0.46 - fy) * 0.3) { R = o.shirt; v += 0.1; if (cx > (0.46 - fy) * 0.3 - 0.02) v -= 0.5; if (fy < 0.15) v += 0.15; if (o.tie && cx < 0.022) { R = o.tie; v -= 0.25; } put(x, y, pick(R, v, x, y)); continue; }
       if (fy < 0.1 || bare || (o.vneck && cx < (0.17 - fy) * 0.9)) { R = o.skin; if (bare && Math.abs(fy - (o.bare[0] + o.bare[1]) / 2) < 0.02 && cx < 0.015) v -= 0.4; }
       else if (fy < topTo) {
         R = o.top;
@@ -169,8 +170,15 @@ function paintFace(o) {
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const lon = (x + 0.5) / w * 360 - 180, al = Math.abs(lon), fy = (y + 0.5) / h, front = 0.5 + 0.5 * Math.cos(lon * Math.PI / 180);
       let v = 0.32 + 0.56 * front + (vn2(x * 0.3 + seed * 5, y * 0.3) - 0.5) * 0.18;
+      if (!o.blank && al > 80 && al < 100 && fy > 0.44 && fy < 0.58) v -= 0.18;                // ear shadow
       if (o.gaunt && al > 22 && al < 58 && fy > 0.55 && fy < 0.78) v -= 0.16;               // hollow cheeks
-      if (al < 62 && fy > 0.4 && fy < 0.45) v -= 0.1;                                       // brow shadow
+      if (!o.blank && al < 62 && fy > 0.4 && fy < 0.45) v -= 0.1;                           // brow shadow
+      if (o.blank && al < 60) {                                                             // skin pulled tight over whatever is underneath
+        if (x % 5 === 0 && fy > 0.3 && fy < 0.8 && h1(x * 2.1 + y * 0.31) > 0.35) v += 0.13;
+        const ex = (al - 23) / 9, eyy = (fy - 0.47) / 0.05, ed = ex * ex + eyy * eyy;
+        if (ed < 1) v += 0.16 * (1 - ed); else if (ed < 2.4 && fy > 0.47) v -= 0.1;
+        if (al < 6 && fy > 0.5 && fy < 0.6) v += 0.1;
+      }
       let line = al < 52 ? 0.25 : al < 100 ? lerp(0.25, 0.56, (al - 52) / 48) : 0.68;
       line += (h1(x * 1.3 + seed) - 0.5) * 0.035;
       if (hair.style === 'parted' && lon > -25 && lon < 52) line += 0.05 * gauss(lon, 18, 22);
@@ -196,7 +204,7 @@ function paintFace(o) {
       put(fx(0) - 1, fyOf(-0.04), S[0]); put(fx(0) + 2, fyOf(-0.04), S[0]);
     }
     const my = fyOf(-0.064);
-    if (o.mouth === 'line') { for (let x = -4; x <= 4; x++) put(fx(0) + x * k, my + (Math.abs(x) > 3 ? 1 : 0), x % 2 ? S[0] : INK); for (let x = -2; x <= 2; x++) put(fx(0) + x, my + 2, S[1]); }
+    if (o.mouth === 'line') { for (let x = -6; x <= 6; x++) put(fx(0) + x * k, my + (Math.abs(x) > 5 ? 1 : 0), Math.abs(x) > 4 ? S[0] : INK); for (let x = -3; x <= 3; x++) put(fx(0) + x, my + 2, S[1]); }
     else if (o.mouth === 'dent') ell(fx(0), my + 1, 5 * k, 3 * k, (x, y, d) => { if (dth(x, y) > 0.3 + d * 0.5) put(x, y, S[1]); });
     else if (o.mouth === 'open') ell(fx(0), my + 1, 3.4 * k, 3 * k, (x, y) => put(x, y, INK));
     else if (o.mouth === 'smear') { for (let x = -13; x <= 13; x++) if (h1(x * 5.1) > 0.3) put(fx(0) + x * k, my + (h1(x) > 0.7 ? 1 : 0), Math.abs(x) < 6 ? INK : S[0]); }
@@ -358,10 +366,12 @@ function writeTube(tb) {
 function headShape(o = {}) {
   const jaw = o.jaw ?? 1, tall = o.tall ?? 1, smooth = o.smooth ?? 0;
   return (dx, dy, dz) => {
-    let x = dx * 0.077, y = dy * 0.118, z = dz * 0.096;
-    if (dy < -0.1) { const k = ss(-0.1, -1, dy); x *= 1 - 0.42 * k * jaw; z *= dz > 0 ? 1 - 0.1 * k : 1 - 0.52 * k; if (dz > 0) z += 0.007 * k; }
+    let x = dx * 0.08, y = dy * 0.118, z = dz * 0.096;
+    if (dy < 0) x *= 1 + 0.3 * ss(-0.15, -0.8, dy);                 // a jaw, not an egg
+    if (dy < -0.1) { const k = ss(-0.1, -1, dy); x *= 1 - 0.22 * k * jaw; z *= dz > 0 ? 1 - 0.1 * k : 1 - 0.52 * k; if (dz > 0) z += 0.007 * k; }
     if (dz < 0 && dy > -0.3) z *= 1.08;
     x *= 1 + 0.05 * gauss(y, -0.018, 0.03);
+    if (!smooth && Math.abs(dz) < 0.3) x *= 1 + 0.13 * gauss(y, -0.005, 0.026) * gauss(dz, -0.05, 0.16);     // ears
     if (dz > 0.2) {
       const so = gauss(x, 0.032, 0.018) + gauss(x, -0.032, 0.018);
       z -= (smooth ? 0.004 : 0.008) * so * gauss(y, 0.008, 0.014);
@@ -457,8 +467,8 @@ function makeBody(sk, at, cfg = {}) {
   const b = { c, SK, TOP, BOT, o: {} };
   b.rSkin = at.rect(24, 32, paintPart({ skin: SK, seed }));
   b.rFinger = at.rect(8, 16, (put, w, h) => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) put(x, y, pick(SK, 0.35 + 0.5 * (0.5 + 0.5 * Math.cos(((x + 0.5) / w - 0.5) * TAU)) - (y % 5 === 4 ? 0.2 : 0) - (c.dirtyHands ? (y / h) * 0.35 : 0), x, y)); });
-  b.torso = sk.tube({ n: 7, sub: 3, cols: c.cols, dir: 'up', rect: at.rect(48, 64, paintTorso({ skin: SK, top: TOP, bottom: BOT, pattern: c.pattern, buttons: c.buttons, tie: c.tie && ramp(c.tie), vneck: c.vneck, bare: c.bare, stitches: c.torsoStitches, topTo: c.topTo, seed })),
-    R: [[0.085, 0.075], [c.pelvisW, c.pelvisD], [c.waistW, c.waistD], [c.chestW, c.chestD], [c.shW * 0.97, c.chestD * 0.9], [c.shW * 0.5, 0.068], [c.neckR * 1.25, c.neckR * 1.25]] });
+  b.torso = sk.tube({ n: 7, sub: 3, cols: c.cols, dir: 'up', rect: at.rect(48, 64, paintTorso({ skin: SK, top: TOP, bottom: BOT, pattern: c.pattern, buttons: c.buttons, tie: c.tie && ramp(c.tie), shirt: c.shirt && ramp(c.shirt), vneck: c.vneck, bare: c.bare, stitches: c.torsoStitches, topTo: c.topTo, seed })),
+    R: [[0.085, 0.075], [c.pelvisW, c.pelvisD], [c.waistW, c.waistD], [c.chestW, c.chestD], [c.shW * 0.98, c.chestD * 0.9], [c.shW * 0.8, 0.075], [c.neckR * 1.25, c.neckR * 1.25]] });
   if (c.neckN) b.neck = sk.tube({ n: c.neckN, sub: c.neckN > 4 ? 2 : 3, cols: 8, dir: 'up', rect: c.neckRect || b.rSkin, R: Array.from({ length: c.neckN }, () => c.neckR), capA: false, capB: false });
   if (c.head) {
     b.rHead = at.rect(96, 64, paintFace({ skin: SK, seed, ...c.face }));
@@ -471,7 +481,7 @@ function makeBody(sk, at, cfg = {}) {
   b.arms = [null, null]; b.hands = [null, null, null, null]; b.legs = [null, null]; b.feet = [null, null];
   for (let i = 0; i < 2; i++) {
     if (c.arms[i]) {
-      b.arms[i] = sk.tube({ n: 5, sub: 3, cols: 8, tension: 0.25, R: armR(c.armK[i]), capB: false,
+      b.arms[i] = sk.tube({ n: 5, sub: 3, cols: 8, tension: 0.25, R: armR(c.armK[i]), capB: false, cap: 0.55,
         rect: at.rect(20, 64, paintPart({ skin: SK, cloth: c.sleeve[i] > 0 ? TOP : null, to: c.sleeve[i], pattern: c.pattern, cuff: true, fray: c.fray, stitches: c.armStitches?.[i], seed: seed + i, dirtFrom: c.dirtyHands ? 0.7 : null })) });
       if (c.hands[i]) b.hands[i] = makeHand(sk, b.rSkin, b.rFinger, { k: c.handK[i], fl: c.fl[i], ...(c.hand || {}) });
     }
@@ -505,17 +515,17 @@ function makeBody(sk, at, cfg = {}) {
     for (let i = 0; i < 2; i++) {
       const sg = i ? 1 : -1;
       if (b.arms[i]) {
-        const sh = p.chest.clone().addScaledVector(x, sg * c.shW).addScaledVector(s, -0.02 + (p.breath || 0) * 0.004); if (p.shOff?.[i]) sh.add(p.shOff[i]);
+        const sh = p.chest.clone().addScaledVector(x, sg * (c.shW - 0.02)).addScaledVector(s, -0.05 + (p.breath || 0) * 0.004); if (p.shOff?.[i]) sh.add(p.shOff[i]);
         const wr = p.hand[i], pole = p.pole?.[i] || f.clone().multiplyScalar(-0.8).addScaledVector(s, -0.3).addScaledVector(x, sg * 0.35);
         const el = ik(sh, wr, c.upArm[i], c.foreArm[i], pole), A = b.arms[i];
-        A.P[0].copy(sh); A.P[1].copy(mixv(sh, el, 0.5)); A.P[2].copy(el); A.P[3].copy(mixv(el, wr, 0.5)); A.P[4].copy(wr); A.side.copy(x);
+        A.P[0].copy(sh); A.P[1].copy(mixv(sh, el, 0.5)); A.P[2].copy(el); A.P[3].copy(mixv(el, wr, 0.5)); A.P[4].copy(wr); A.side.copy(x).negate();
         o.sh[i] = sh; o.el[i] = el; o.wr[i] = wr;
         if (b.hands[i]) b.hands[i].set(wr, p.handDir?.[i] || wr.clone().sub(el), p.palm?.[i] || x.clone().multiplyScalar(-sg), p.curl?.[i] ?? 0.28, p.spread?.[i] ?? 0.08, p.thumb?.[i] ?? sg);
       }
       if (b.legs[i]) {
         const hip = p.pelvis.clone().addScaledVector(x, sg * c.hipW).addScaledVector(s, -0.03), an = p.foot[i];
         const kn = ik(hip, an, c.thigh[i], c.shin[i], p.knee?.[i] || f), Lg = b.legs[i];
-        Lg.P[0].copy(hip); Lg.P[1].copy(mixv(hip, kn, 0.5)); Lg.P[2].copy(kn); Lg.P[3].copy(mixv(kn, an, 0.5)); Lg.P[4].copy(an); Lg.side.copy(x);
+        Lg.P[0].copy(hip); Lg.P[1].copy(mixv(hip, kn, 0.5)); Lg.P[2].copy(kn); Lg.P[3].copy(mixv(kn, an, 0.5)); Lg.P[4].copy(an); Lg.side.copy(x).negate();
         o.hip[i] = hip; o.kn[i] = kn;
         const toe = nrm(p.toe?.[i] || V(sg * 0.16, 0, 1)), fu = p.footUp?.[i] || UP, aH = c.ankleH;
         if (b.feet[i]) { const F = b.feet[i];
@@ -568,15 +578,15 @@ const DEFS = {};
 DEFS.lungo = {
   fps: 8,
   build({ sk, at, room, door, target }) {
-    const b = makeBody(sk, at, { skin: '#b4b1a4', top: '#6b7064', bottom: '#2f2e2b', buttons: true, sleeve: 0.34, trouser: 0.56, fray: true, feet: 'bare', footLen: 1.25, dirtyHands: true,
-      thigh: 0.8, shin: 0.79, spine: 0.46, upArm: 0.92, foreArm: 0.9, armK: 0.6, legK: 0.64, shW: 0.15, chestW: 0.148, waistW: 0.118, pelvisW: 0.132, hipW: 0.072,
+    const b = makeBody(sk, at, { skin: '#b4b1a4', top: '#46503f', bottom: '#26252a', buttons: true, sleeve: 0.34, trouser: 0.56, fray: true, feet: 'bare', footLen: 1.25, dirtyHands: true,
+      thigh: 0.84, shin: 0.84, spine: 0.5, upArm: 0.95, foreArm: 0.95, armK: 0.6, legK: 0.64, shW: 0.15, chestW: 0.148, waistW: 0.118, pelvisW: 0.132, hipW: 0.072,
       neckN: 5, neckR: 0.034, headK: 0.78, fl: 2.4, handK: 1.12, face: { eyes: 'sunken', mouth: 'line', gaunt: true, hair: { style: 'thin', color: '#2a2622' } } });
     const c = b.c;
     return ({ t, ts, st }) => {
       const p = b.stand(t), sway = sn(t * 0.13) * 0.025, tw = twitch(t, 3, 1.1, 0.86);
       p.pelvis.x += sway; lean(p, c, 0.13, -sway * 0.8);
       p.breath = Math.sin(t * 0.55);
-      let hp = V(p.chest.x + 0.2 + tw * 0.05, room.h - 0.078, p.chest.z + 0.13), hu = V(1, 0.1, 0), hf = V(0.05, -0.28, 1), neckUp = 0.22;
+      let hp = V(p.chest.x + 0.19 + tw * 0.05, room.h - 0.072, p.chest.z + 0.1), hu = V(1, 0.06, 0), hf = V(0.05, -0.3, 1), neckUp = 0.16;
       for (let i = 0; i < 2; i++) { const sg = i ? 1 : -1;
         p.hand[i].set(p.chest.x + sg * 0.25, 0.27, 0.12 + sn(t * 0.2 + i) * 0.04); p.handDir[i] = V(sg * 0.1, -1, 0.2); p.palm[i] = V(0, -0.2, -1);
         p.curl[i] = (f) => 0.32 + 0.12 * sn(t * 1.1 + f * 2.3 + i * 7) + (twitch(t, f + i * 5, 2, 0.8) > 0 ? 0.35 : 0); p.spread[i] = 0.1; }
@@ -596,7 +606,7 @@ DEFS.lungo = {
         const k = ss(0.4, 1.5, ts), X = door.hw;
         p.pelvis.set(X + 0.42, p.pelvis.y, door.z - 0.34); lean(p, c, 0.05, -0.55 * k);
         p.foot[0].set(X + 0.36, c.ankleH, door.z - 0.3); p.foot[1].set(X + 0.55, c.ankleH, door.z - 0.36);
-        hp = V(lerp(X + 0.2, X - 0.15, k) + tw * 0.02, door.h - 0.16, door.z + 0.02); hu = V(-1, 0.12, 0); hf = V(-0.15, -0.1, 1);
+        hp = V(lerp(X + 0.2, X - 0.22, k) + tw * 0.02, door.h - 0.17, door.z + 0.04); hu = V(-1, 0.12, 0); hf = V(-0.1, -0.1, 1);
         [1.42, 0.45].forEach((y, i) => { const kk = ss(i * 0.5, i * 0.5 + 0.4, ts);
           p.hand[i].set(X + 0.16 - 0.13 * kk, y + tw * 0.03 * i, door.z - 0.02); p.handDir[i] = V(-1, 0.08, 0.3); p.palm[i] = V(0, 0, 1); p.pole[i] = V(0.3, i ? -1 : 1, -1);
           p.curl[i] = (f) => 0.62 + 0.1 * sn(t * 0.9 + f * 3 + i); p.spread[i] = 0.09; });
@@ -614,37 +624,37 @@ DEFS.lungo = {
 DEFS.senzavolto = {
   fps: 10,
   build({ sk, at, door, target }) {
-    const b = makeBody(sk, at, { skin: '#c0b8a8', top: '#74663f', bottom: '#34363b', pattern: 'knit', vneck: true, neckR: 0.062, neckLen: 0.06, headK: 1.07, headShape: { smooth: 1, tall: 1.13, jaw: 0.75 }, fl: 1.45,
-      face: { eyes: 'dent', mouth: 'dent', hair: { style: 'parted', color: '#3a2a1c' } } });
+    const b = makeBody(sk, at, { skin: '#c4bcad', top: '#5e5230', bottom: '#2b2d33', pattern: 'knit', vneck: true, neckR: 0.056, neckLen: 0.06, headK: 1.1, headShape: { smooth: 1, jaw: 0.8 }, fl: 1.8, handK: 1.12,
+      face: { eyes: 'none', mouth: 'none', blank: true, hair: { style: 'parted', color: '#33251a' } } });
     const c = b.c;
     return ({ t, ts, st }) => {
       const p = b.stand(t), w = sn(t * 0.21) * 0.03;
-      p.pelvis.x += w; lean(p, c, 0.06, -w * 0.7); p.breath = Math.sin(t * 0.8);
-      let yaw = sn(t * 0.17) * 0.75, pitch = 0.3, reachZ = 0.36, open = 0, hx = 0;
-      if (twitch(t, 11, 0.9, 0.82)) { yaw = 0; pitch = 0.02; }                       // it heard you
-      const feel = (i) => (f) => 0.3 + 0.3 * sn(t * 0.9 + f * 2.1 + i * 5.3) - open * 0.5;
-      for (let i = 0; i < 2; i++) { const sg = i ? 1 : -1;
-        p.hand[i].set(sg * 0.17 + sn(t * 0.23 + i * 9) * 0.07, 1.3 + sn(t * 0.19 + i * 4) * 0.08, reachZ + sn(t * 0.27 + i * 2) * 0.06);
-        p.handDir[i] = V(sg * 0.15, 0.8, 0.5); p.palm[i] = V(0, -0.3, 1); p.curl[i] = feel(i); p.spread[i] = 0.14; p.pole[i] = V(sg * 0.5, -1, -0.2); }
+      p.pelvis.x += w - 0.05; lean(p, c, 0.1, -w * 0.7 + 0.05); p.breath = Math.sin(t * 0.8);
+      let yaw = 0.75 * Math.sign(sn(Math.floor(t * 0.35) * 3.3) || 1) + sn(t * 0.3) * 0.12, pitch = 0.22, open = 0, hx = -0.18 * Math.sign(yaw);
+      if (twitch(t, 11, 0.9, 0.84)) { yaw = 0; pitch = 0.02; hx = 0; }                // it heard you
+      const feel = (i) => (f) => 0.32 + 0.3 * sn(t * 0.9 + f * 2.1 + i * 5.3) - open * 0.5;
+      // one hand reads the air in front of it, the other reads the door frame
+      p.hand[0].set(-0.2 + sn(t * 0.23) * 0.1, 1.28 + sn(t * 0.19) * 0.1, 0.5 + sn(t * 0.27) * 0.06); p.handDir[0] = V(-0.1, 0.45, 1); p.palm[0] = V(0.1, -0.5, 1); p.curl[0] = feel(0); p.spread[0] = 0.16; p.pole[0] = V(-0.5, -1, -0.2);
+      p.hand[1].set(door.hw - 0.05, 1.18 + 0.3 * sn(t * 0.16), door.z + 0.0); p.handDir[1] = V(0.55, 0.7, 0.3); p.palm[1] = V(1, 0, 0.2); p.curl[1] = feel(1); p.spread[1] = 0.13; p.pole[1] = V(0.5, -1, -0.3);
       if (st === 'approach') {
         const ph = t * 5; b.walk(p, ph, 0.1, 0.03);
-        for (let i = 0; i < 2; i++) p.hand[i].x += Math.sin(ph * 0.5 + i * 2) * 0.12;
+        p.hand[1].set(0.22 + Math.sin(ph * 0.5) * 0.12, 1.2, 0.45); p.handDir[1] = V(0.1, 0.45, 1); p.palm[1] = V(-0.1, -0.5, 1); p.hand[0].x += Math.sin(ph * 0.5 + 2) * 0.1;
       } else if (st === 'reveal') {
-        if (ts >= 0.3) { yaw = 0; pitch = -0.04; open = 1; const k = snap((ts - 0.3) / 0.2); for (let i = 0; i < 2; i++) { p.hand[i].z = 0.36 + 0.22 * k; p.hand[i].y = 1.38; p.hand[i].x = (i ? 1 : -1) * 0.2; p.spread[i] = 0.3; } }
-        else { yaw *= 0.3; }
+        if (ts >= 0.3) { yaw = 0; pitch = -0.04; hx = 0; open = 1; const k = snap((ts - 0.3) / 0.2); p.hand[0].set(-0.16, 1.42, 0.5 + 0.2 * k); p.spread[0] = 0.3; p.hand[1].set(lerp(door.hw - 0.05, 0.2, k), 1.3, lerp(door.z, 0.6, k)); p.handDir[1] = V(0, 0.5, 1); p.palm[1] = V(0, -0.5, 1); p.spread[1] = 0.3; }
+        else yaw *= 0.5;
       } else if (st === 'lunge') {
         const k = ts < 0.1 ? -0.3 * (ts / 0.1) : snap((ts - 0.1) / 0.25), kk = clamp(k);
-        p.pelvis.z += 0.42 * k; p.pelvis.y -= 0.06 * kk; lean(p, c, 0.06 + 0.42 * k); p.foot[1].z += 0.4 * kk; yaw = 0; pitch = 0.05; open = 1;
+        p.pelvis.z += 0.42 * k; p.pelvis.y -= 0.06 * kk; lean(p, c, 0.1 + 0.4 * k); p.foot[1].z += 0.4 * kk; yaw = 0; pitch = 0.05; hx = 0; open = 1;
         p.headPos = target.clone().add(V(0, -0.02, -0.5)).lerp(p.chest.clone().add(V(0, 0.24, 0.05)), 1 - kk);
-        for (let i = 0; i < 2; i++) { const sg = i ? 1 : -1; p.hand[i].lerp(target.clone().add(V(sg * 0.2, -0.03, -0.2)), kk); p.handDir[i] = V(-sg * 0.25, 0.45, 1); p.palm[i] = V(-sg, -0.2, 0.5); p.spread[i] = 0.3; }
+        for (let i = 0; i < 2; i++) { const sg = i ? 1 : -1; p.hand[i].lerp(target.clone().add(V(sg * 0.14, -0.22, -0.36)), kk); p.handDir[i] = V(-sg * 0.25, 0.8, 0.6); p.palm[i] = V(-sg, -0.2, 0.5); p.spread[i] = 0.3; p.pole[i] = V(sg, -0.4, -0.3); }
       } else if (st === 'peek') {
         const k = ss(0.8, 1.6, ts), X = door.hw;
         p.pelvis.set(X + 0.3, p.pelvis.y, door.z - 0.26); lean(p, c, 0.05, -0.22 * k);
         p.foot[0].set(X + 0.22, c.ankleH, door.z - 0.26); p.foot[1].set(X + 0.42, c.ankleH, door.z - 0.26);
         p.hand[0].set(X + 0.04, 1.22 + 0.16 * Math.sin(t * 1.3), door.z - 0.02); p.handDir[0] = V(-1, 0.25, 0.25); p.palm[0] = V(0, 0, 1);
         p.curl[0] = (f) => 0.55 + 0.3 * Math.sin(t * 5 + f * 1.6); p.pole[0] = V(0.2, -1, -1);
-        p.hand[1].set(X + 0.5, 0.95, door.z - 0.2); p.curl[1] = 0.3; p.handDir[1] = null; p.palm[1] = null;
-        p.headPos = V(lerp(X + 0.16, X - 0.05, k), 1.6, door.z - 0.01); yaw = -0.35; pitch = 0.05; hx = -0.3;
+        p.hand[1].set(X + 0.5, 0.95, door.z - 0.2); p.curl[1] = 0.3; p.handDir[1] = null; p.palm[1] = null; p.pole[1] = null;
+        p.headPos = V(lerp(X + 0.16, X - 0.06, k), 1.6, door.z - 0.01); yaw = -0.3; pitch = 0.05; hx = -0.3;
       }
       p.headFwd = V(Math.sin(yaw), pitch, Math.cos(yaw)); p.headUp = V(hx, 1, -pitch * 0.5);
       p.headScale = [1, 1, 1 + 0.035 * Math.sin(t * 0.8)];                            // the skin is sucked in with every breath
@@ -660,7 +670,7 @@ DEFS.piegato = {
   build({ sk, at, door, target }) {
     const b = makeBody(sk, at, { skin: '#bdb6a6', top: '#8a8f86', bottom: '#4a5058', pattern: 'stripe', bare: [0.52, 0.8], sleeve: 0.5, trouser: 0.82, feet: 'bare',
       upArm: 0.39, foreArm: 0.36, armK: 0.82, legK: 0.85, neckN: 4, neckR: 0.042, fl: 1.5, handK: 1.1,
-      face: { eyes: 'pin', mouth: 'line', hair: { style: 'long', color: '#17120f' } }, hairLong: { n: 6, len: 0.5, w: 0.05, arc: [-2.6, 2.6] } });
+      face: { eyes: 'pin', mouth: 'line', hair: { style: 'long', color: '#17120f' } }, hairLong: { n: 6, len: 0.5, w: 0.05, arc: [-1.9, 1.9] } });
     const c = b.c, peekM = new THREE.Matrix4();
     return ({ t, ts, st }) => {
       const p = b.stand(t), br = Math.sin(t * 0.5), tw = twitch(t, 5, 1.2, 0.84);
@@ -678,11 +688,11 @@ DEFS.piegato = {
         const k = ts < 0.1 ? 0 : snap((ts - 0.1) / 0.3), kk = clamp(k); gait(8, 0.05);
         p.chest.set(0, 0.74 + 0.38 * k, 0.29 + 0.25 * k); p.pelvis.z += 0.3 * kk; p.pelvis.y -= 0.12 * kk; p.foot[0].z += 0.25 * kk; p.foot[1].z += 0.25 * kk;
         hp = mixv(hp, target.clone().add(V(0, -0.1, -0.42)), kk); hu = mixv(hu, V(0, -1, 0.3), kk); hf = V(0, 0.12, 1);
-        for (let i = 0; i < 2; i++) { const sg = i ? -1 : 1; p.hand[i].lerp(target.clone().add(V(sg * 0.3, -0.22, -0.28)), kk); if (kk > 0.3) { p.handDir[i] = V(-sg * 0.2, 0.5, 1); p.palm[i] = V(-sg, 0, 0.4); p.spread[i] = 0.3; p.pole[i] = V(sg, -0.3, -0.5); } }
+        for (let i = 0; i < 2; i++) { const sg = i ? -1 : 1; p.hand[i].lerp(target.clone().add(V(sg * 0.15, -0.2, -0.36)), kk); if (kk > 0.3) { p.handDir[i] = V(-sg * 0.2, 0.8, 0.6); p.palm[i] = V(-sg, 0, 0.4); p.spread[i] = 0.3; p.pole[i] = V(sg, -0.3, -0.5); } }
       } else if (st === 'peek') {          // the whole bridge is turned so the head end comes round the jamb at floor level
         const k = ss(0.3, 1.4, ts);
         peekM.makeRotationY(-Math.PI / 2 + 0.25).setPosition(door.hw + lerp(0.75, 0.2, k), 0, door.z - 0.12); p.xf = peekM;
-        hf = V(0.55, 0.05, 0.8); hp.y += 0.04; if (ts > 1.5) gait(1.2, 0.04);
+        hf = V(0.2, 0.05, 1); hp.y += 0.04; if (ts > 1.5) gait(1.2, 0.04);
       }
       hu.applyAxisAngle(nrm(hf), roll);
       p.headPos = hp; p.headUp = hu; p.headFwd = hf;
@@ -698,37 +708,39 @@ DEFS.piegato = {
 DEFS.doppio = {
   fps: 9,
   build({ sk, at, door, target }) {
-    const shared = { skin: '#b9b2a4', top: '#4b4740', bottom: '#2e2f33', buttons: true, pelvisW: 0.2, hipW: 0.105, waistW: 0.135, fl: 1.2 };
-    const A = makeBody(sk, at, { ...shared, arms: [true, false], torsoStitches: [[0.12, 0.8, 0.78, 0.72]], face: { eyes: 'pin', mouth: 'line', gaunt: true, hair: { style: 'short', color: '#231b16' } } });
-    const B = makeBody(sk, at, { ...shared, seed: 4, legs: false, arms: [false, true], torsoStitches: [[0.12, 0.8, 0.22, 0.28]],
-      face: { eyes: 'closed', mouth: 'line', hair: { style: 'parted', color: '#4a4238' } }, face2: { eyes: 'hollow', mouth: 'open', hair: { style: 'parted', color: '#4a4238' } } });
+    const shared = { skin: '#b9b2a4', top: '#3f3b36', bottom: '#25262b', buttons: true, pelvisW: 0.19, hipW: 0.1, waistW: 0.135 };
+    const A = makeBody(sk, at, { ...shared, arms: [true, false], torsoStitches: [[0.45, 0.8, 0.8, 0.7]], face: { eyes: 'pin', mouth: 'line', gaunt: true, hair: { style: 'short', color: '#231b16' } } });
+    const B = makeBody(sk, at, { ...shared, seed: 4, legs: false, spine: 0.47, shW: 0.165, chestW: 0.155, headK: 0.93, upArm: 0.34, foreArm: 0.33, armK: 0.85, fl: 1.5, sleeve: 0.72, torsoStitches: [[0.45, 0.8, 0.2, 0.3]],
+      face: { eyes: 'closed', mouth: 'line', hair: { style: 'parted', color: '#4a4238' } }, face2: { eyes: 'hollow', mouth: 'line', gaunt: true, hair: { style: 'parted', color: '#4a4238' } } });
     const c = A.c;
-    const half = (b, sg, t, st, ts, base) => {          // sg: -1 = A (leans to -x), +1 = B
-      const p = b.stand(t), late = sg > 0;
+    // sg: -1 = A, the one that is awake; +1 = B, which grows out of A's side and mostly hangs there
+    const half = (b, sg, t, st, ts, base) => {
+      const p = b.stand(t), late = sg > 0, cc = b.c;
       p.pelvis.copy(base.pelvis); p.foot = base.foot; p.knee = base.knee;
-      let a = 0.43 + 0.035 * sn(t * 0.2 + sg), fw = 0.04, awake = !late;
-      let hf = V(-sg * 0.25, 0, 1), hu = V(sg * 0.1, 1, 0), hp = null;
-      if (late) { hu = V(0.6 + 0.05 * Math.sin(t * 0.5), 0.8, 0.15); hf = V(0.1, -0.4, 0.9); if (twitch(t, 23, 0.7, 0.86)) { hu = V(0.2, 1, 0); hf = V(0.5, -0.1, 0.8); } }
-      else if (twitch(t, 7, 0.8, 0.8)) hf = V(0.5, 0, 0.8);
-      p.hand[late ? 1 : 0].x = 0; p.curl = [0.3 + (late ? 0.3 * Math.max(0, twitch(t, 31, 2.2, 0.7)) : 0), 0.3];
-      if (st === 'approach') { a += 0.06 * Math.sin(t * 4.4 - (late ? 1.4 : 0)); fw = 0.1; }
-      else if (st === 'reveal') { if (ts >= (late ? 0.55 : 0.1)) { awake = true; hf = V(-sg * 0.32, -0.02, 1); hu = V(sg * 0.12, 1, 0); a += 0.05; } }
-      else if (st === 'lunge') { const k = ts < 0.1 ? -0.2 * ts / 0.1 : snap((ts - (late ? 0.18 : 0.1)) / 0.25), kk = clamp(k); awake = true; a += 0.42 * k; fw = 0.04 + 0.5 * k;
-        hp = target.clone().add(V(sg * 0.2, -0.02 - (late ? 0.1 : 0), -0.45)); hf = V(-sg * 0.45, 0, 1); hu = V(sg * 0.25, 1, 0);
-        p._hand = target.clone().add(V(sg * 0.47, -0.12, -0.16)); p._k = kk; }
-      else if (st === 'peek') { const k = ss(late ? 1.3 : 0.4, late ? 1.8 : 1.1, ts); awake = true; a = late ? -0.35 - 0.5 * k : 0.5 + 0.25 * k; fw = 0.05;
-        hp = late ? V(door.hw + lerp(0.25, -0.09, k), 1.93, door.z + 0.0) : V(door.hw + lerp(0.25, -0.13, k), 1.5, door.z + 0.02);
-        hu = late ? V(-1, 0.25, 0) : V(-0.45, 1, 0); hf = V(-0.2, 0, 1); }
-      const dir = V(sg * Math.sin(a), Math.cos(a), 0).multiplyScalar(Math.cos(fw)); dir.z = Math.sin(fw);
-      p.chest.copy(p.pelvis).addScaledVector(dir, c.spine); p.breath = Math.sin(t * (late ? 0.45 : 0.9));
-      const i = late ? 1 : 0, sh = p.chest.clone().add(V(sg * c.shW, 0, 0));
-      p.hand[i].set(sh.x + sg * 0.1, sh.y - 0.55, 0.04 + fw * 0.3); if (p._hand) { p.hand[i].lerp(p._hand, p._k); if (p._k > 0.3) { p.handDir[i] = V(-sg * 0.3, 0.3, 1); p.palm[i] = V(-sg, 0, 0.3); p.spread[i] = 0.28; p.curl[i] = 0.1; } }
-      p.headFwd = hf; p.headUp = hu; if (hp) p.headPos = hp.lerp(p.chest.clone().addScaledVector(nrm(dir), 0.24), st === 'lunge' ? 1 - (p._k ?? 1) : 0);
+      let a = late ? 0.86 + 0.04 * sn(t * 0.2) : -0.13 + 0.02 * sn(t * 0.17), fw = late ? 0.3 : 0.03, awake = !late, limp = late ? 1 : 0;
+      let hf = V(0.12, 0, 1), hu = V(-0.1, 1, 0), hp = null, reach = null, rk = 0;
+      if (late) { hu = V(0.75 + 0.05 * Math.sin(t * 0.5), 0.35, 0.3); hf = V(0.2, -0.75, 0.6); if (twitch(t, 23, 0.7, 0.86)) { hu = V(0.5, 0.8, 0); hf = V(0.4, -0.2, 0.8); } }
+      else if (twitch(t, 7, 0.8, 0.8)) hf = V(0.55, -0.1, 0.8);                     // A glances at the other one
+      if (st === 'approach') { a += (late ? 0.08 : 0.04) * Math.sin(t * 4.4 - (late ? 1.4 : 0)); fw += 0.06; }
+      else if (st === 'reveal') { if (ts >= (late ? 0.6 : 0.1)) { awake = true; limp = 0; if (late) { a = 0.55; fw = 0.1; } hf = V(-sg * 0.3, -0.02, 1); hu = V(sg * 0.12, 1, 0); } }
+      else if (st === 'lunge') { const k = ts < 0.1 ? -0.2 * ts / 0.1 : snap((ts - (late ? 0.2 : 0.1)) / 0.25); rk = clamp(k); awake = true; limp = 0; a = late ? lerp(0.86, 0.5, rk) : -0.13 - 0.25 * rk; fw += 0.45 * k;
+        hp = target.clone().add(V(sg * 0.09, 0.01 - (late ? 0.09 : 0), -0.52)); hf = V(-sg * 0.2, 0, 1); hu = V(sg * 0.35, 1, 0); reach = target.clone().add(V(sg * 0.17, -0.24, -0.38)); }
+      else if (st === 'peek') { const k = ss(late ? 1.3 : 0.4, late ? 1.8 : 1.1, ts); awake = true; limp = 0; a = late ? -0.55 - 0.35 * k : -0.5 - 0.2 * k; fw = 0.05;
+        hp = late ? V(door.hw + lerp(0.25, -0.1, k), 0.98, door.z + 0.02) : V(door.hw + lerp(0.25, -0.13, k), 1.56, door.z + 0.02);
+        hu = late ? V(-1, -0.2, 0) : V(-0.45, 1, 0); hf = V(-0.2, 0, 1); }
+      const dir = V(Math.sin(a) * Math.cos(fw), Math.cos(a) * Math.cos(fw), Math.sin(fw));
+      p.chest.copy(p.pelvis).addScaledVector(dir, cc.spine); p.breath = Math.sin(t * (late ? 0.45 : 0.9));
+      const xax = nrm(dir.clone().cross(V(0, 0, 1)));
+      for (let i = 0; i < 2; i++) { if (!b.arms[i]) continue; const s2 = i ? 1 : -1, sh = p.chest.clone().addScaledVector(xax, s2 * cc.shW), len = (cc.upArm[i] + cc.foreArm[i]) * 0.97;
+        p.hand[i].copy(sh).add(limp ? V(0.02 * s2 + 0.03 * Math.sin(t * 0.8), -len, 0.06) : V(s2 * 0.09, -len * 0.98, 0.05)); p.curl[i] = 0.3 + (limp ? 0.3 * Math.max(0, twitch(t, 31 + i, 2.2, 0.7)) : 0);
+        if (reach && rk > 0) { p.hand[i].lerp(reach.clone().add(V(0, i === (late ? 0 : 1) ? -0.3 : 0, 0)), rk); if (rk > 0.3) { p.handDir[i] = V(-sg * 0.3, 0.3, 1); p.palm[i] = V(-sg, 0, 0.3); p.spread[i] = 0.28; p.curl[i] = 0.1; } } }
+      p.headFwd = hf; p.headUp = hu;
+      if (hp) p.headPos = st === 'lunge' ? hp.lerp(p.chest.clone().addScaledVector(dir, 0.24), 1 - rk) : hp;
       p.face2 = late && awake;
       b.apply(p);
     };
     return ({ t, ts, st }) => {
-      const base = A.stand(t); base.pelvis.x += sn(t * 0.15) * 0.02;
+      const base = A.stand(t); base.pelvis.x += sn(t * 0.15) * 0.02 - 0.08; base.foot[0].x -= 0.06; base.foot[1].x -= 0.04;
       if (st === 'approach') A.walk(base, t * 4.4, 0.17, 0.05);
       if (st === 'lunge') { const kk = clamp((ts - 0.1) / 0.25); base.pelvis.z += 0.3 * kk; base.pelvis.y -= 0.08 * kk; base.foot[0].z += 0.35 * kk; }
       if (st === 'peek') { base.pelvis.set(door.hw + 0.42, base.pelvis.y, door.z - 0.3); base.foot[0].set(door.hw + 0.3, c.ankleH, door.z - 0.3); base.foot[1].set(door.hw + 0.55, c.ankleH, door.z - 0.3); }
@@ -765,7 +777,7 @@ DEFS.bocca = {
     });
     const jaw = sk.tube({ n: 6, sub: 3, cols: 14, rect: rFace, tension: 0.5, R: [[0.05, 0.06], [0.075, 0.09], [0.075, 0.09], [0.066, 0.078], [0.062, 0.06], [0.04, 0.036]] });
     const skirt = sk.tube({ n: 4, sub: 3, cols: 14, rect: at.rect(48, 48, paintPart({ skin: SK, cloth: b.TOP, to: 1, fray: true, seed: 8 })), R: [[0.15, 0.11], [0.19, 0.14], [0.22, 0.17], [0.235, 0.185]], capA: false, capB: false });
-    const hair = makeHair(sk, at.rect(8, 32, (put, w, h) => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) put(x, y, pick(HR, 0.3 + 0.4 * h1(x * 3.1) + (x % 3 === 0 ? 0.15 : 0), x, y)); }), { n: 6, len: 0.62, w: 0.045, arc: [-2.5, 2.5] });
+    const hair = makeHair(sk, at.rect(8, 32, (put, w, h) => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) put(x, y, pick(HR, 0.3 + 0.4 * h1(x * 3.1) + (x % 3 === 0 ? 0.15 : 0), x, y)); }), { n: 6, len: 0.62, w: 0.045, arc: [-1.75, 1.75] });
     let swing = 0;
     return ({ t, ts, st }) => {
       const p = b.stand(t), w = sn(t * 0.18) * 0.025;
@@ -789,10 +801,10 @@ DEFS.bocca = {
       jaw.P[0].copy(hc).addScaledVector(u, 0.105); jaw.P[1].copy(hc).addScaledVector(u, 0.05); jaw.P[2].copy(hc).addScaledVector(u, -0.025);
       jaw.P[3].copy(hc).addScaledVector(u, -0.09).addScaledVector(f, 0.012);
       jaw.P[4].copy(jaw.P[3]).addScaledVector(g, drop * 0.55).addScaledVector(f, 0.03 + wide * 0.05); jaw.P[5].copy(jaw.P[3]).addScaledVector(g, drop).addScaledVector(f, 0.02 + wide * 0.03);
-      jaw.side.copy(H.right); jaw.R[3][0] = 0.066 * (1 + wide * 0.5); jaw.R[4][0] = 0.062 * (1 + wide * 1.1); jaw.R[4][1] = 0.06 * (1 + wide * 0.4); jaw.R[5][0] = 0.04 * (1 + wide * 0.8);
+      jaw.side.copy(H.right).negate(); jaw.R[3][0] = 0.066 * (1 + wide * 0.5); jaw.R[4][0] = 0.062 * (1 + wide * 1.1); jaw.R[4][1] = 0.06 * (1 + wide * 0.4); jaw.R[5][0] = 0.04 * (1 + wide * 0.8);
       hair.set(H, t, 1);
       const sw = V(swing * 1.5, 0, 0);
-      skirt.P[0].copy(p.pelvis).add(V(0, 0.02, 0)); skirt.P[1].copy(p.pelvis).add(V(0, -0.2, 0.01)).addScaledVector(sw, 0.5); skirt.P[2].copy(p.pelvis).add(V(0, -0.42, 0.02)).add(sw); skirt.P[3].set(p.pelvis.x + sw.x * 2, 0.34, 0.03); skirt.side.copy(o.x);
+      skirt.P[0].copy(p.pelvis).add(V(0, 0.02, 0)); skirt.P[1].copy(p.pelvis).add(V(0, -0.2, 0.01)).addScaledVector(sw, 0.5); skirt.P[2].copy(p.pelvis).add(V(0, -0.42, 0.02)).add(sw); skirt.P[3].set(p.pelvis.x + sw.x * 2, 0.34, 0.03); skirt.side.copy(o.x).negate();
       return p.pelvis;
     };
   },
@@ -812,7 +824,7 @@ DEFS.cucito = {
     const rib = sk.tube({ n: 5, sub: 3, cols: 8, tension: 0.25, rect: at.rect(20, 64, paintPart({ skin: SK, stitches: [0.06], seed: 6 })), R: [[0.04, 0.04], [0.036, 0.034], [0.03, 0.03], [0.03, 0.028], [0.024, 0.02]], capB: false });
     const ribHand = makeHand(sk, b.rSkin, b.rFinger, { k: 1, fl: 1.3 });
     const head = sk.blob({ rect: at.rect(96, 64, paintFace({ skin: SK, eyes: 'pin', mouth: 'line', gaunt: true, eyeDY: [0, 3], hair: { style: 'long', color: '#2a211a' } })), shape: headShape({}) });
-    const hair = makeHair(sk, at.rect(8, 32, (put, w, h) => { const HR = ramp('#2a211a'); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) put(x, y, pick(HR, 0.3 + 0.4 * h1(x * 3.1) + (x % 3 === 0 ? 0.15 : 0), x, y)); }), { n: 5, len: 0.34, w: 0.04, arc: [-2.3, 2.3] });
+    const hair = makeHair(sk, at.rect(8, 32, (put, w, h) => { const HR = ramp('#2a211a'); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) put(x, y, pick(HR, 0.3 + 0.4 * h1(x * 3.1) + (x % 3 === 0 ? 0.15 : 0), x, y)); }), { n: 5, len: 0.34, w: 0.04, arc: [-1.8, 1.8] });
     return ({ t, ts, st }) => {
       const p = b.stand(t), w = sn(t * 0.2) * 0.02, tw = twitch(t, 13, 1.4, 0.8);
       p.pelvis.y = 0.03 + 0.87 * 0.97; p.pelvis.x += w; lean(p, c, 0.1, 0.1 - w);
@@ -859,7 +871,7 @@ DEFS.mani = {
   fps: 10,
   build({ sk, at, door, room, target }) {
     const b = makeBody(sk, at, { skin: '#bcb6a8', top: '#7f8288', bottom: '#7f8288', topTo: 1.1, arms: false, trouser: 0, feet: 'bare', legK: 0.78, shW: 0.15, chestW: 0.15, waistW: 0.12, pelvisW: 0.15,
-      neckN: 4, neckR: 0.04, face: { eyes: 'hollow', mouth: 'line', gaunt: true, hair: { style: 'long', color: '#14100e' } }, hairLong: { n: 7, len: 0.42, w: 0.05, arc: [-3.0, 3.0] } });
+      neckN: 4, neckR: 0.04, face: { eyes: 'hollow', mouth: 'line', gaunt: true, hair: { style: 'long', color: '#14100e' } }, hairLong: { n: 7, len: 0.42, w: 0.05, arc: [-2.0, 2.0] } });
     const c = b.c, SK = b.SK, N = 8;
     const rArm = at.rect(20, 64, paintPart({ skin: SK, cloth: b.TOP, to: 0.08, fray: true, seed: 9, dirtFrom: 0.75 }));
     const skirt = sk.tube({ n: 3, sub: 3, cols: 12, rect: at.rect(48, 32, paintPart({ skin: SK, cloth: b.TOP, to: 1, fray: true, seed: 8 })), R: [[0.15, 0.11], [0.17, 0.13], [0.18, 0.14]], capA: false, capB: false });
@@ -872,14 +884,14 @@ DEFS.mani = {
       let py = 1.02 + 0.03 * sw, pz = corridor ? 0 : door.z - 0.42, px = sw * 0.04, fw = 0.12, look = 0, k = 0;
       if (st === 'approach') { py += 0.05 * Math.sin(t * 6); px = 0.08 * Math.sin(t * 3); fw = 0.3; }
       if (st === 'reveal') look = ts < 0.3 ? 0 : Math.min(1, Math.floor((ts - 0.3) * 10) / 3);
-      if (st === 'lunge') { k = ts < 0.12 ? -0.3 * ts / 0.12 : snap((ts - 0.12) / 0.28); pz += 0.75 * k; py += 0.12 * clamp(k); fw = 0.12 + 0.5 * clamp(k); look = clamp(k * 2); }
+      if (st === 'lunge') { k = ts < 0.12 ? -0.3 * ts / 0.12 : snap((ts - 0.12) / 0.28); pz += 0.75 * k; py -= 0.14 * clamp(k); fw = 0.12 + 0.5 * clamp(k); look = clamp(k * 2); }
       if (st === 'peek') { px = door.hw + 0.55; pz = door.z - 0.45; }
       p.pelvis.set(px, py, pz); lean(p, c, fw, -sw * 0.05);
       p.foot = [V(px - 0.07, py - 0.82, pz - 0.05 - fw * 0.3), V(px + 0.08, py - 0.8, pz + 0.02 - fw * 0.3)]; p.toe = [V(-0.1, -1, 0.25), V(0.1, -1, 0.3)]; p.footUp = [V(0, 0.3, 1), V(0, 0.3, 1)];
       p.headFwd = mixv(V(sw * 0.1, -0.85, 0.5), V(0, -0.05, 1), look); p.headUp = mixv(V(0, 0.6, 0.8), V(sw * 0.05, 1, 0), look);
       p.headPos = p.chest.clone().add(mixv(V(0, 0.16, 0.12), V(0, 0.24, 0.05), look)); p.breath = Math.sin(t * 0.6);
       const o = b.apply(p);
-      skirt.P[0].copy(p.pelvis).add(V(0, 0.03, 0)); skirt.P[1].copy(p.pelvis).add(V(0, -0.2, -fw * 0.05)); skirt.P[2].copy(p.pelvis).add(V(sw * 0.02, -0.4, -fw * 0.12)); skirt.side.copy(o.x);
+      skirt.P[0].copy(p.pelvis).add(V(0, 0.03, 0)); skirt.P[1].copy(p.pelvis).add(V(0, -0.2, -fw * 0.05)); skirt.P[2].copy(p.pelvis).add(V(sw * 0.02, -0.4, -fw * 0.12)); skirt.side.copy(o.x).negate();
       arms.forEach((a, i) => {
         const [sd, q] = GRIP[i], root = p.chest.clone().add(V((i % 2 ? 1 : -1) * (0.05 + 0.02 * (i >> 1)), -0.02 - 0.07 * (i >> 1), -0.09));
         // one hand at a time lets go and takes a new hold
@@ -914,33 +926,31 @@ DEFS.mani = {
 DEFS.stirato = {
   fps: 10,
   build({ sk, at, door, target }) {
-    const nRect = { paint: null };
-    const b0 = { skin: '#c1b9aa', top: '#9c9a8c', bottom: '#2c2d33', buttons: true, tie: '#4a2226', neckN: 9, neckR: 0.04, fl: 1.1,
+    const b0 = { skin: '#c1b9aa', top: '#55616a', bottom: '#24252b', shirt: '#a7a596', tie: '#4a1d22', buttons: true, neckN: 10, neckR: 0.038, fl: 1.1,
       face: { eyes: 'pin', mouth: 'line', hair: { style: 'parted', color: '#2b2019' } } };
     const SK = ramp(b0.skin);
-    b0.neckRect = at.rect(16, 96, (put, w, h) => { const pp = paintPart({ skin: SK, seed: 6 }); pp(put, w, h);
-      for (let y = 6; y < h; y += 9) for (let x = 0; x < w; x++) { const fr = Math.abs((x + 0.5) / w - 0.5); if (fr > 0.22) put(x, y + (x % 2), SK[1]); if (fr > 0.36) put(x, y + 1, SK[0]); } });   // vertebrae pressing against the skin
-    void nRect;
+    b0.neckRect = at.rect(16, 96, (put, w, h) => { paintPart({ skin: SK, seed: 6 })(put, w, h);
+      for (let y = 5; y < h; y += 8) for (let x = 0; x < w; x++) { const fr = Math.abs((x + 0.5) / w - 0.5); if (fr < 0.3) put(x, y + (x % 2), SK[1]); if (fr < 0.14) put(x, y + 1, SK[0]); } });   // vertebrae and tendons pressing against the skin
     const b = makeBody(sk, at, b0), c = b.c;
-    let hold = V(0.1, 1.5, 0.55);
     return ({ t, ts, st }) => {
-      const p = b.stand(t), w = sn(t * 0.2) * 0.035;
-      p.pelvis.x += w; lean(p, c, 0.1, -w); p.breath = Math.sin(t * 0.9);
-      // the head holds its place in the air like a bird's while the body drifts under it
-      const slot = Math.floor(t * 0.45), tw = twitch(t, 17, 1.5, 0.85);
-      hold = V(0.12 * sn(slot * 3.1) + 0.02 * tw, 1.44 + 0.12 * sn(slot * 5.7), 0.52 + 0.1 * sn(slot * 1.3));
-      let hp = hold.clone(), hf = V(-hold.x * 0.6, 0.02, 1), hu = V(0.35 * sn(slot * 2.2), 1, 0), rise = 0.75, back = -0.12, arrive = 0.5;
-      if (st === 'approach') { b.walk(p, t * 4.8, 0.16, 0.05); hp = V(0.05 * Math.sin(t * 0.7), 1.5, 0.95); hf = V(0, 0, 1); hu = V(0.1, 1, 0); arrive = 0.6; }
-      else if (st === 'reveal') { const k = ts < 0.3 ? 0 : snap((ts - 0.3) / 0.2); hf = mixv(V(1, 0, 0.25), V(0, 0, 1), k); hu = mixv(V(0, 1, 0), V(-0.42, 1, 0), ss(0.9, 1.6, ts)); hp = V(0.04, 1.5, 0.5 + 0.4 * ss(0.6, 1.8, ts)); }
-      else if (st === 'lunge') { const k = ts < 0.14 ? -0.35 * ts / 0.14 : snap((ts - 0.14) / 0.22), kk = clamp(k);
-        hp = mixv(V(0.04, 1.5, 0.5 + 0.5 * k), target.clone().add(V(0, 0.0, -0.36)), kk); hf = V(0, 0, 1); hu = V(0.5 * kk, 1, 0); rise = lerp(0.75, 0.25, kk); arrive = lerp(0.5, 0.15, kk); lean(p, c, 0.1 + 0.25 * kk); }
+      const p = b.stand(t), w = sn(t * 0.2) * 0.03;
+      p.pelvis.x += w; lean(p, c, 0.08, -w); p.breath = Math.sin(t * 0.9);
+      // idle: the neck pours forward off the shoulders and the head hangs at knee height, upright, swinging
+      const sw = Math.sin(t * 0.9) * 0.16, tw = twitch(t, 17, 1.2, 0.85);
+      let hp = V(0.02 + sw, 0.6 + 0.03 * Math.abs(sw) * 6, 0.44), hf = V(-sw * 0.8 + tw * 0.5, 0.28, 1), hu = V(sw * 1.3, 1, -0.1), dA = V(0, 0.3, 0.3), into = V(-sw * 0.5, 1, 0.25), arrive = 0.42;
+      if (st === 'approach') { b.walk(p, t * 4.8, 0.16, 0.05); hp = V(0.12 * Math.sin(t * 0.7), 0.42, 0.95); hf = V(0, 0.35, 1); hu = V(0.1, 1, -0.2); dA = V(0, 0.1, 0.5); into = V(0, 0.45, 1); arrive = 0.5; }
+      else if (st === 'reveal') { const k = ts < 0.3 ? 0 : Math.min(1, Math.floor((ts - 0.3) * 10) / 12), e = k * k * (3 - 2 * k);
+        hp = V(0.02 + 0.2 * Math.sin(e * 5), lerp(0.6, 1.86, e), lerp(0.44, 0.5, e)); hf = V(0, lerp(0.28, -0.2, e), 1); hu = V(0.3 * Math.sin(e * 5 + 1), 1, 0); dA = V(0.25 * e, 0.16 + 0.3 * e, 0.36); into = V(-0.3 * e, 1, 0.2); arrive = 0.42; }
+      else if (st === 'lunge') { const k = ts < 0.14 ? -0.3 * ts / 0.14 : snap((ts - 0.14) / 0.22), kk = clamp(k);
+        hp = mixv(V(0.02, 0.6 - 0.1 * Math.min(0, k) * -3, 0.44 + 0.3 * Math.min(0, k)), target.clone().add(V(0, 0.0, -0.36)), kk); hf = V(0, lerp(0.28, 0, kk), 1); hu = V(0.5 * kk, 1, 0);
+        dA = V(0, 0.16, 0.36 + 0.3 * kk); into = V(0, lerp(1, 0.25, kk), lerp(0.25, 1, kk)); arrive = lerp(0.42, 0.3, kk); lean(p, c, 0.08 + 0.25 * kk); }
       else if (st === 'peek') { const k = ss(0.2, 2.0, ts), X = door.hw;
         p.pelvis.set(X + 0.5, p.pelvis.y, door.z - 0.32); lean(p, c, 0.02, -0.12); p.foot[0].set(X + 0.4, c.ankleH, door.z - 0.32); p.foot[1].set(X + 0.6, c.ankleH, door.z - 0.32);
         p.hand[0].set(X + 0.3, 0.88, door.z - 0.3); p.hand[1].set(X + 0.72, 0.88, door.z - 0.3);
-        hp = V(lerp(X + 0.12, -0.12, k) + 0.015 * tw, 1.42 + 0.05 * Math.sin(k * 6), door.z + 0.1); hf = V(-0.25 + 0.25 * k, 0, 1); hu = V(-0.75, 0.66, 0); rise = 0.1; back = -0.05; arrive = 0.25 + 0.2 * k; }
+        hp = V(lerp(X + 0.12, -0.14, k) + 0.015 * tw, 1.42 + 0.05 * Math.sin(k * 6), door.z + 0.1); hf = V(-0.25 + 0.25 * k, 0, 1); hu = V(-0.75, 0.66, 0); dA = V(-0.18, 0.12, 0.12); into = V(-1, 0.15, 0.1); arrive = 0.25 + 0.2 * k; }
       p.headPos = hp; p.headFwd = hf; p.headUp = hu;
-      const nb = p.chest.clone().add(V(0, 0.04, 0)), H = nrm(hu), F = nrm(hf), into = st === 'peek' ? V(-1, 0.15, 0.1) : H.clone().multiplyScalar(0.35).addScaledVector(F, 0.9).normalize();
-      p.neck = curve(9, nb, st === 'peek' ? V(-0.18, 0.12, 0.12) : V(0, rise, back), hp.clone().addScaledVector(H, -0.06).addScaledVector(F, -0.03), into.multiplyScalar(arrive));
+      const nb = p.chest.clone().add(V(0, 0.04, 0.01)), H = nrm(hu), F = nrm(hf);
+      p.neck = curve(10, nb, dA, hp.clone().addScaledVector(H, -0.06).addScaledVector(F, -0.03), nrm(into).multiplyScalar(arrive));
       b.apply(p);
       return p.pelvis;
     };
@@ -986,38 +996,39 @@ DEFS.soffitto = {
 DEFS.lenzuolo = {
   fps: 8,
   build({ sk, at, door, target }) {
-    const ROWS = 30, COLS = 32, SH = ramp('#b9b6a8'), SK = ramp('#b9b2a2');
+    const ROWS = 30, COLS = 32, SH = ramp('#8b887d'), SK = ramp('#b9b2a2');
     const rSheet = at.rect(128, 128, (put, w, h) => {
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
         const u = (x + 0.5) / w, fy = (y + 0.5) / h, front = 0.5 + 0.5 * Math.cos((u - 0.5) * TAU), fold = Math.sin(7 * u * TAU + 1.3 + 2 * Math.sin(3 * u * TAU));
         let v = 0.42 + 0.42 * front + (vn2(x * 0.11, y * 0.09) - 0.5) * 0.2 - ss(0.25, 1, fy) * (fold < -0.2 ? 0.26 : fold < 0.3 ? 0.08 : 0);
         if (x % 12 < 2 && y % 2) v -= 0.1;                                    // faded ticking stripes
-        if (vn2(x * 0.06 + 3, y * 0.05) > 0.68) v -= 0.14;                    // damp
+        if (vn2(x * 0.06 + 3, y * 0.05) > 0.72) v -= 0.08;                    // damp
         if (fy > 0.9) v -= (fy - 0.9) * 3.2;                                   // dirty hem
-        put(x, y, pick(SH, v, x, y));
+        const ax = Math.abs(u - 0.5), sm = (ax / 0.022) ** 2 + ((fy - 0.16) / 0.024) ** 2;
+        if (sm < 1) v -= 0.5 * (1 - sm * 0.5);                                 // wet where the mouth pulls the cloth in
+        put(x, y, pick(SH, v, x, y, 0.55));
       }
     });
     const blobs = [], dents = [];
-    let top = 1.86, leanF = 0, cx = 0;
+    let top = 1.86, leanF = 0, cx = 0, hem = 0.13;
     const vrow = Array.from({ length: ROWS }, (_, i) => Math.min(1, i / (ROWS - 2)));
     const rad = new Float32Array(ROWS * COLS), tmp = new Float32Array(ROWS * COLS), ys = new Float32Array(ROWS);
     sk.grid({ rows: ROWS, cols: COLS, rect: rSheet, vrow, write(buf) {
-      const hem = 0.07;
       for (let i = 0; i < ROWS; i++) {
         const k = Math.min(1, i / (ROWS - 2)), y = i === ROWS - 1 ? hem + 0.03 : top + 0.012 - (top + 0.012 - hem) * (k * (0.55 + 0.45 * k)); ys[i] = y;
         for (let j = 0; j < COLS; j++) {
-          const ph = TAU * j / COLS, dx = -Math.sin(ph), dz = -Math.cos(ph); let r = 0.004;
+          const ph = TAU * j / COLS, dx = Math.sin(ph), dz = -Math.cos(ph); let r = 0.004;
           for (const b of blobs) { const dy = y - b.y; if (dy >= b.r) continue; const e = b.x * dx + b.z * dz + (dy > 0 ? Math.sqrt(b.r * b.r - dy * dy) : b.r + -dy * (b.f ?? 0.045)); if (e > r) r = e; }
           rad[i * COLS + j] = r;
         }
       }
-      for (let pass = 0; pass < 2; pass++) {            // cloth does not follow every bump: relax the surface
+      for (let pass = 0; pass < 1; pass++) {            // cloth does not follow every bump: relax the surface
         for (let i = 0; i < ROWS; i++) for (let j = 0; j < COLS; j++) { const a = rad[i * COLS + (j + 1) % COLS], b = rad[i * COLS + (j + COLS - 1) % COLS], c = rad[Math.max(i - 1, 0) * COLS + j], d = rad[Math.min(i + 1, ROWS - 1) * COLS + j], m = rad[i * COLS + j];
           tmp[i * COLS + j] = Math.max(m * 0.97, (a + b + c + d + m * 2) / 6); }
         rad.set(tmp);
       }
       for (let i = 0; i < ROWS; i++) for (let j = 0; j <= COLS; j++) {
-        const jj = j % COLS, ph = TAU * jj / COLS, dx = -Math.sin(ph), dz = -Math.cos(ph), y = ys[i], fold = ss(top - 0.5, hem, y);
+        const jj = j % COLS, ph = TAU * jj / COLS, dx = Math.sin(ph), dz = -Math.cos(ph), y = ys[i], fold = ss(top - 0.5, hem, y);
         let r = rad[i * COLS + jj] * (1 + fold * 0.085 * Math.sin(7 * ph + 1.3 + 2 * Math.sin(3 * ph))) + 0.035 * fold * fold;
         for (const d of dents) { let da = ph - d.a; da = Math.atan2(Math.sin(da), Math.cos(da)); r -= d.d * gauss(da, 0, d.w) * gauss(y, d.y, d.h); }
         if (i === ROWS - 1) r *= 0.5; if (i === 0) r = 0.003;
@@ -1028,39 +1039,50 @@ DEFS.lenzuolo = {
     // what shows under the hem: three bare feet, and later an arm
     const rLeg = at.rect(16, 32, paintPart({ skin: SK, seed: 2, dirtFrom: 0.4 }));
     const feet = [0, 1, 2].map(() => sk.tube({ n: 4, sub: 2, cols: 8, rect: rLeg, R: [[0.03, 0.03], [0.038, 0.046], [0.047, 0.027], [0.036, 0.016]], cap: 0.7 }));
+    const shins = [0, 1, 2].map(() => sk.tube({ n: 3, sub: 2, cols: 8, rect: rLeg, R: [0.06, 0.05, 0.034], capA: false, capB: false }));
     const rSkin = at.rect(24, 32, paintPart({ skin: SK, seed: 1 })), rFinger = at.rect(8, 16, (put, w, h) => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) put(x, y, pick(SK, 0.55 - (y % 5 === 4 ? 0.2 : 0), x, y)); });
-    const arm = sk.tube({ n: 5, sub: 3, cols: 8, tension: 0.25, rect: at.rect(20, 64, paintPart({ skin: SK, seed: 7, dirtFrom: 0.6 })), R: [0.04, 0.036, 0.03, 0.03, 0.023], capB: false }), hand = makeHand(sk, rSkin, rFinger, { k: 1.1, fl: 1.7 });
+    const rArm = at.rect(20, 64, paintPart({ skin: SK, seed: 7, dirtFrom: 0.6 }));
+    const arms = [0, 1, 2, 3].map(() => ({ tube: sk.tube({ n: 5, sub: 3, cols: 8, tension: 0.25, rect: rArm, R: [0.04, 0.036, 0.03, 0.03, 0.023], capB: false }), hand: makeHand(sk, rSkin, rFinger, { k: 1.1, fl: 1.7 }) }));
     const setFoot = (F, x, z, yaw, y = 0) => { const toe = V(Math.sin(yaw), 0, Math.cos(yaw)), an = V(x, 0.075 + y, z);
-      F.P[0].copy(an).addScaledVector(toe, -0.065).add(V(0, -0.045, 0)); F.P[1].copy(an).addScaledVector(toe, 0.02).add(V(0, -0.025, 0)); F.P[2].copy(an).addScaledVector(toe, 0.125).add(V(0, -0.045, 0)); F.P[3].copy(an).addScaledVector(toe, 0.2).add(V(0, -0.055, 0)); F.side.copy(toe.clone().cross(UP)); };
+      F.P[0].copy(an).addScaledVector(toe, -0.065).add(V(0, -0.045, 0)); F.P[1].copy(an).addScaledVector(toe, 0.02).add(V(0, -0.025, 0)); F.P[2].copy(an).addScaledVector(toe, 0.125).add(V(0, -0.045, 0)); F.P[3].copy(an).addScaledVector(toe, 0.2).add(V(0, -0.055, 0)); F.side.copy(toe.clone().cross(UP));
+      const S = shins[feet.indexOf(F)]; S.P[2].copy(an); S.P[1].copy(an).add(V(-toe.x * 0.02, 0.32, -toe.z * 0.02)); S.P[0].copy(an).add(V(-toe.x * 0.08 - (x - cx) * 0.4, 0.78, -toe.z * 0.08 - z * 0.6)); S.side.set(-1, 0, 0); };
     return ({ t, ts, st }) => {
       const br = Math.sin(t * 0.7), tw = twitch(t, 4, 1.0, 0.8);
-      let grow = 0, push = 0, second = 0.15 + 0.1 * sn(t * 0.2), out = 0; cx = 0; leanF = 0.02;
-      if (st === 'approach') { cx = Math.sin(t * 2.4) * 0.03; leanF = 0.07; }
-      if (st === 'reveal') { grow = ts < 0.4 ? 0 : Math.min(1, Math.floor((ts - 0.4) * 8) / 7); second = lerp(second, 1, grow); }
-      if (st === 'lunge') { const k = ts < 0.1 ? -0.2 * ts / 0.1 : snap((ts - 0.1) / 0.3); push = clamp(k); leanF = 0.02 + 0.3 * k; grow = 0.35 * push; second = 0.8 * push; out = push; }
-      if (st === 'peek') { cx = lerp(door.hw + 0.4, door.hw + 0.02, ss(0.3, 1.6, ts)); second = 0.5; out = ss(1.4, 2, ts) * 0.6; }
-      top = 1.86 + 0.5 * grow + 0.008 * br;
-      const hy = top - 0.115, hz = 0.04 + 0.1 * push, wander = (k, a) => sn(t * 0.35 + k * 7.7) * a;
+      let grow = 0, push = 0, rise = 0.12 * sn(t * 0.2), lift = 0, duck = 0; cx = 0; leanF = 0.02;
+      if (st === 'approach') { cx = Math.sin(t * 2.4) * 0.03; leanF = 0.06; lift = 0.12; }
+      if (st === 'reveal') { grow = ts < 0.4 ? 0 : Math.min(1, Math.floor((ts - 0.4) * 8) / 7); rise = grow; lift = grow; }
+      if (st === 'lunge') { const k = ts < 0.1 ? -0.2 * ts / 0.1 : snap((ts - 0.1) / 0.3); push = clamp(k); duck = 0.27 * push; rise = 0.3 * push; lift = 0.5 * push; }
+      if (st === 'peek') { cx = lerp(door.hw + 0.45, door.hw + 0.08, ss(0.3, 1.6, ts)); rise = 0.3; }
+      top = 1.86 + 0.42 * grow - duck + 0.008 * br; hem = 0.13 + 0.5 * lift;
+      const hy = top - 0.115, hz = 0.04 + 0.5 * push, wander = (k, a) => sn(t * 0.35 + k * 7.7) * a;
       blobs.length = 0; dents.length = 0;
-      blobs.push({ x: 0.0, y: hy, z: hz, r: 0.112 });                                                     // head
-      blobs.push({ x: -0.21, y: hy - 0.24, z: 0, r: 0.085 }, { x: 0.21, y: hy - 0.25, z: 0, r: 0.085 });   // shoulders
-      blobs.push({ x: 0.17 + 0.05 * second, y: hy - 0.26 + 0.27 * second, z: 0.05, r: 0.1 });              // a second head that should not be there
-      blobs.push({ x: -0.3 - 0.1 * grow, y: 1.12 + 0.2 * grow, z: 0.06, r: 0.06 }, { x: 0.32 + 0.12 * grow, y: 0.95 + 0.3 * grow, z: 0.02, r: 0.06 });   // elbows
-      // hands pressing the sheet from inside, wandering; in the lunge they come straight at you
-      blobs.push({ x: -0.13 + wander(1, 0.06), y: 1.28 + wander(2, 0.12) + 0.2 * push, z: 0.23 + 0.03 * tw + 0.3 * push, r: 0.055, f: 0.02 });
-      blobs.push({ x: 0.14 + wander(3, 0.06), y: 1.02 + wander(4, 0.12) + 0.5 * push, z: 0.22 + 0.3 * push, r: 0.055, f: 0.02 });
-      blobs.push({ x: wander(5, 0.12), y: 0.62 + wander(6, 0.08), z: 0.2 + 0.05 * Math.max(0, tw), r: 0.05, f: 0.02 });
-      blobs.push({ x: 0, y: 0.5, z: -0.02, r: 0.2, f: 0.02 });                                            // the bulk of it
-      // the cloth is drawn into the sockets and the mouth with every breath
-      const suck = 0.016 + 0.014 * Math.max(0, br) + 0.03 * push;
-      dents.push({ a: Math.PI - 0.3, y: hy + 0.015, d: suck, w: 0.13, h: 0.028 }, { a: Math.PI + 0.3, y: hy + 0.015, d: suck, w: 0.13, h: 0.028 }, { a: Math.PI, y: hy - 0.055 - 0.02 * push, d: suck * (1.3 + push), w: 0.16 + 0.1 * push, h: 0.03 + 0.03 * push });
+      blobs.push({ x: -0.03, y: hy, z: hz, r: 0.112, f: 0.02 });                                           // a head, where a head should be
+      blobs.push({ x: -0.21, y: hy - 0.25, z: hz * 0.5, r: 0.072, f: 0.02 }, { x: 0.15, y: hy - 0.26, z: hz * 0.5, r: 0.072, f: 0.02 });
+      // ...and two more heads where nothing should be, rocking slowly; they stand up when it has seen you
+      blobs.push({ x: 0.27 + 0.03 * sn(t * 0.3), y: hy - 0.4 + 0.33 * rise + 0.02 * Math.sin(t * 0.8), z: 0.05, r: 0.105, f: 0.01 });
+      blobs.push({ x: -0.3 + 0.03 * sn(t * 0.27 + 4), y: hy - 0.78 + 0.5 * rise + 0.02 * Math.sin(t * 0.6 + 2), z: 0.1, r: 0.1, f: 0.01 });
+      // hands pressing the sheet from inside, wandering
+      blobs.push({ x: -0.13 + wander(1, 0.05), y: 1.22 + wander(2, 0.1), z: 0.22 + 0.03 * tw + 0.3 * push, r: 0.052, f: 0.02 });
+      blobs.push({ x: 0.1 + wander(3, 0.05), y: 0.98 + wander(4, 0.1), z: 0.22 + 0.2 * push, r: 0.052, f: 0.02 });
+      blobs.push({ x: 0, y: 0.75, z: -0.02, r: 0.15, f: 0.03 });                                           // the bulk of it
+      // the cloth is drawn into the mouth with every breath, and sits in the sockets
+      const suck = 0.022 + 0.022 * Math.max(0, br) + 0.03 * push, ha = Math.PI + 0.3;
+      dents.push({ a: ha - 0.3, y: hy + 0.018, d: suck * 0.6, w: 0.13, h: 0.026 }, { a: ha + 0.3, y: hy + 0.018, d: suck * 0.6, w: 0.13, h: 0.026 }, { a: ha, y: hy - 0.055 - 0.02 * push, d: suck * (1.3 + push), w: 0.16 + 0.08 * push, h: 0.03 + 0.025 * push });
       const sh = st === 'approach' ? Math.floor(t * 3) % 2 : 0;
-      setFoot(feet[0], cx - 0.12, 0.13 + sh * 0.06, -0.2, sh * 0.02); setFoot(feet[1], cx + 0.1, 0.15 - sh * 0.04, 0.15, (1 - sh) * 0.0); setFoot(feet[2], cx + 0.23, 0.08, 1.45 + 0.1 * tw);
-      const a0 = V(cx - 0.18, 0.3 + 0.5 * out, 0.1), aw = mixv(V(cx - 0.3, 0.06, 0.2), st === 'lunge' ? target.clone().add(V(-0.25, -0.3, -0.25)) : V(cx - 0.42, 0.035, 0.45), out);
-      const ae = ik(a0, aw, 0.42, 0.42, V(-0.6, 0.8, 0.3));
-      arm.P[0].copy(a0); arm.P[1].copy(mixv(a0, ae, 0.5)); arm.P[2].copy(ae); arm.P[3].copy(mixv(ae, aw, 0.5)); arm.P[4].copy(aw); arm.side.set(1, 0, 0);
-      hand.set(aw, st === 'lunge' ? V(0.2, 0.4, 1) : V(-0.35, -0.1, 1), st === 'lunge' ? V(1, 0, 0.3) : V(0, -1, 0), (f) => 0.15 + 0.25 * Math.max(0, sn(t * 1.4 + f * 2)), 0.22, 1);
-      arm.visible = out > 0.02; hand.show(out > 0.02);
+      setFoot(feet[0], cx - 0.13, 0.2 + sh * 0.06, -0.2, sh * 0.02); setFoot(feet[1], cx + 0.08, 0.22 - sh * 0.04, 0.15, 0); setFoot(feet[2], cx + 0.27, 0.16, 1.3 + 0.1 * tw);
+      // under the hem: more arms than one body has. Two rest on the floor; the others show when the sheet lifts
+      arms.forEach((a, i) => {
+        const sg = i % 2 ? 1 : -1, show = i < 2 || lift > 0.25 || st === 'peek';
+        a.tube.visible = show; a.hand.show(show); if (!show) return;
+        const creep = Math.max(0, twitch(t, 40 + i, 1.6, 0.78)) * 0.05;
+        const a0 = V(cx + [-0.2, 0.18, -0.05, 0.3][i], 0.34 + 0.55 * lift, [0.1, 0.08, 0.14, 0.02][i] + 0.3 * push);
+        let aw = V(cx + [-0.5, 0.46, -0.22, 0.4][i], 0.035, [0.4, 0.34, 0.52, 0.5][i] + creep), D = V(sg * 0.5, -0.1, 1), Nn = V(0, -1, 0), pole = V(sg * 0.8, 0.2 + 0.5 * lift, 0.35);
+        if (st === 'peek' && i === 0) { const k = ss(1.2, 1.9, ts); aw = mixv(aw, V(door.hw - 0.02, 1.15, door.z - 0.02), k); if (k > 0.5) { D = V(-1, 0.1, 0.3); Nn = V(0, 0, 1); pole = V(0, -1, -0.5); } }
+        if (st === 'lunge' && i >= 2) { aw = mixv(aw, target.clone().add(V(sg * 0.15, -0.22, -0.36)), push); if (push > 0.3) { D = V(-sg * 0.2, 0.8, 0.6); Nn = V(-sg, 0, 0.3); pole = V(sg, -0.5, -0.3); } }
+        const ae = ik(a0, aw, 0.45, 0.45, pole), T = a.tube;
+        T.P[0].copy(a0); T.P[1].copy(mixv(a0, ae, 0.5)); T.P[2].copy(ae); T.P[3].copy(mixv(ae, aw, 0.5)); T.P[4].copy(aw); T.side.set(1, 0, 0);
+        a.hand.set(aw, D, Nn, (f) => (st === 'peek' && i === 0 ? 0.6 : 0.12) + 0.22 * Math.max(0, sn(t * 1.4 + f * 2 + i * 3)), 0.22, sg);
+      });
       return V(cx, 0, 0);
     };
   },
@@ -1069,34 +1091,34 @@ DEFS.lenzuolo = {
 // 11. IL TREMITO: a man standing far too still, and a head that is never in one place.
 DEFS.tremito = {
   fps: 30,
-  build({ sk, at, door, target }) {
-    const b = makeBody(sk, at, { skin: '#bfb7a8', top: '#2e3034', bottom: '#2a2b2f', buttons: true, tie: '#1a1a1c', neckR: 0.046, upArm: 0.31, foreArm: 0.3,
-      face: { eyes: 'smear', mouth: 'smear', hair: { style: 'short', color: '#1d1714' } }, face2: { eyes: 'wide', mouth: 'open', gaunt: true, hair: { style: 'short', color: '#1d1714' } } });
-    const c = b.c, ghosts = Array.from({ length: 5 }, () => sk.blob({ rect: b.rHead, shape: headShape({}) }));
+  build({ sk, at, door, target, ghostSkin }) {
+    const b = makeBody(sk, at, { skin: '#bfb7a8', top: '#23262b', bottom: '#1f2024', shirt: '#b3b0a3', tie: '#2a1012', neckR: 0.046, upArm: 0.31, foreArm: 0.3,
+      face: { eyes: 'hollow', mouth: 'open', hair: { style: 'short', color: '#1d1714' } }, face2: { eyes: 'hollow', mouth: 'line', gaunt: true, hair: { style: 'short', color: '#1d1714' } } });
+    const c = b.c, gs = ghostSkin(0.34), NG = 9, ghosts = Array.from({ length: NG }, () => gs.blob({ rect: b.rHead, shape: headShape({}), ws: 16, hs: 12 }));
     return ({ t, ts, st, raw }) => {
       const body = Math.floor(raw * 6) / 6;                  // the body itself moves on sixes
       const p = b.stand(body);
       p.shOff = [V(0, 0.035, 0), V(0, 0.035, 0)]; p.curl = [1.0, 1.0]; p.foot[0].x = -0.06; p.foot[1].x = 0.06; p.toe = [V(0, 0, 1), V(0, 0, 1)];
       for (let i = 0; i < 2; i++) { p.hand[i].x = (i ? 1 : -1) * 0.235; p.hand[i].z = 0; }
       let amp = 1, still = false, shake = 0;
-      if (st === 'reveal') { still = ts >= 0.4; amp = ts < 0.4 ? 1.4 : 0; }
-      else if (st === 'lunge') { const k = ts < 0.08 ? 0 : 1; amp = 2.2 * k; shake = k; p.pelvis.z += 0.55 * k; lean(p, c, 0.25 * k); p.foot[1].z += 0.5 * k;
-        for (let i = 0; i < 2; i++) { p.hand[i].lerp(target.clone().add(V((i ? 1 : -1) * 0.3, -0.25, -0.3)), k); p.curl[i] = 0.1; p.spread[i] = 0.3; if (k) { p.handDir[i] = V(0, 0.3, 1); p.palm[i] = V(i ? -1 : 1, 0, 0.3); } } }
+      if (st === 'reveal') { still = ts >= 0.4; amp = ts < 0.4 ? 1.5 : 0; }
+      else if (st === 'lunge') { const k = ts < 0.08 ? 0 : 1; amp = 1.8 * k + 1; shake = k; p.pelvis.z += 0.55 * k; lean(p, c, 0.25 * k); p.foot[1].z += 0.5 * k;
+        for (let i = 0; i < 2; i++) { p.hand[i].lerp(target.clone().add(V((i ? 1 : -1) * 0.3, -0.25, -0.3)), k); if (k) { p.curl[i] = 0.1; p.spread[i] = 0.3; p.handDir[i] = V(0, 0.3, 1); p.palm[i] = V(i ? -1 : 1, 0, 0.3); } } }
       else if (st === 'peek') { const k = ss(0.3, 0.9, ts), X = door.hw; p.pelvis.set(lerp(X + 0.4, X + 0.1, k), p.pelvis.y, door.z - 0.22); lean(p, c, 0);
         p.foot[0].set(p.pelvis.x - 0.06, c.ankleH, door.z - 0.22); p.foot[1].set(p.pelvis.x + 0.06, c.ankleH, door.z - 0.22); for (let i = 0; i < 2; i++) p.hand[i].set(p.pelvis.x + (i ? 1 : -1) * 0.235, p.hand[i].y, door.z - 0.22); }
-      else if (st === 'approach') { p.pelvis.z += (Math.floor(raw * 2.5) % 2) * 0.0; amp = 1.3; }   // it does not walk: the game moves it between frames
+      else if (st === 'approach') amp = 1.3;                 // it does not walk: the game moves it between frames
       if (shake) { const j = (k) => (h1(raw * 91.7 + k) - 0.5) * 0.05; p.pelvis.x += j(1); p.chest.x += j(2); for (let i = 0; i < 2; i++) { p.hand[i].x += j(3 + i) * 2; p.hand[i].y += j(5 + i) * 2; } }
       p.headFwd = V(0, 0, 1); p.headUp = V(0, 1, 0); p.face2 = still;
-      if (st === 'lunge') p.headPos = target.clone().add(V(0, -0.02, -0.48));
+      if (st === 'lunge' && shake) p.headPos = target.clone().add(V(0, -0.02, -0.48));
       const o = b.apply(p), H = o.head;
-      b.head.visible = true; if (still) b.head.visible = false;
+      b.head.visible = false; if (b.head2) b.head2.visible = still;
+      // the smear: the same head in nine places at once, translucent, different every frame, widest side to side
       ghosts.forEach((g, i) => {
         g.visible = !still; if (still) return;
-        const r = (k) => h1(raw * 53.1 + i * 7.3 + k) - 0.5, a = amp * (0.6 + 0.4 * i / 4);
-        const fw = V(r(1) * 1.3 * a, r(2) * 0.8 * a, 1), up = V(r(3) * 0.9 * a, 1, r(4) * 0.5 * a);
-        g.place(H.pos.clone().add(V(r(5) * 0.13 * a, r(6) * 0.07 * a, r(7) * 0.05 * a)), fw, up, 1 + r(8) * 0.12);
+        const r = (k) => h1(raw * 53.1 + i * 7.3 + k) - 0.5, side = (i / (NG - 1) - 0.5) * 2, a = amp * (0.75 + 0.5 * h1(Math.floor(raw * 3) + i));
+        const fw = V(side * 1.1 * a + r(1) * 0.6, r(2) * 0.5 * a, 1), up = V(side * 0.45 * a + r(3) * 0.4, 1, r(4) * 0.3);
+        g.place(H.pos.clone().add(V((side * 0.1 + r(5) * 0.05) * a, r(6) * 0.05 * a - Math.abs(side) * 0.025 * a, r(7) * 0.03)), fw, up, 1 + r(8) * 0.08);
       });
-      if (!still) b.head.place(H.pos.clone().add(V((h1(raw * 77) - 0.5) * 0.06 * amp, 0, 0)), V((h1(raw * 31) - 0.5) * amp, 0, 1), UP, 1);
       return p.pelvis;
     };
   },
@@ -1116,13 +1138,19 @@ export function buildMonster(id, kit, opts = {}) {
   const door = { hw: 0.55, h: 2.1, z: 0.12, ...(opts.door || {}) }, room = { hw: 0.8, h: 2.6, ...(opts.room || {}) };
   const target = V(0, 1.5, 1.25); if (opts.target) target.set(...opts.target);
   const sk = createSkin(), at = makeAtlas(256);
-  const pose = def.build({ sk, at, door, room, target, opts: o });
+  const ctx = { sk, at, door, room, target, opts: o, ghost: null, ghostSkin(opacity) { ctx.ghost = createSkin(); ctx.ghostOpacity = opacity; return ctx.ghost; } };
+  const pose = def.build(ctx);
   const key = `monster${++uid}`, tex = at.texture();
   kit.T[key] = { low: tex, hi: tex, px: tex };
   const mat = kit.M(key, 0xffffff, { fig: true, char: true, emissive: new THREE.Color(o.glow) });
   const root = new THREE.Group(), inner = new THREE.Group();
   root.scale.setScalar(o.scale); root.add(inner); inner.add(sk.build(mat, at.size));
   const extraMats = [mat];
+  if (ctx.ghost) {          // translucent copies (Il Tremito's head): same shader, hidden from the outline pass
+    const gm = kit.M(key, 0xffffff, { fig: true, emissive: new THREE.Color(o.glow), transparent: true, opacity: ctx.ghostOpacity });
+    const gmesh = ctx.ghost.build(gm, at.size); gmesh.userData.noND = true; gmesh.renderOrder = 3; inner.add(gmesh); extraMats.push(gm);
+    if (kit.noND) kit.noND.push(gmesh); ctx.gmesh = gmesh;
+  }
   let shadow = null;
   if (o.shadow && kit.T.shadow) {
     const sm = kit.M('shadow', 0x000000, { transparent: true, opacity: 0.78, fog: 0.3 });
@@ -1150,15 +1178,15 @@ export function buildMonster(id, kit, opts = {}) {
       if (step === lastStep && !dirty) return;
       lastStep = step; dirty = false;
       const ground = pose({ t: step / o.fps, ts: Math.max(0, Math.floor((t - t0) * o.fps + 1e-4) / o.fps), st: state, raw: t });
-      sk.flush();
+      sk.flush(); if (ctx.ghost) ctx.ghost.flush();
       if (shadow && ground) shadow.position.set(ground.x, 0.006, ground.z + 0.03);
     },
-    triangles: () => sk.triangles + (shadow ? 2 : 0),
+    triangles: () => sk.triangles + (ctx.ghost ? ctx.ghost.triangles : 0) + (shadow ? 2 : 0),
     dispose() {
       root.removeFromParent();
       root.traverse((m) => { if (m.geometry) m.geometry.dispose(); });
       tex.dispose(); delete kit.T[key];
-      if (shadow && kit.noND) { const i = kit.noND.indexOf(shadow); if (i >= 0) kit.noND.splice(i, 1); }
+      for (const m of [shadow, ctx.gmesh]) if (m && kit.noND) { const i = kit.noND.indexOf(m); if (i >= 0) kit.noND.splice(i, 1); }
       for (const m of extraMats) { m.dispose(); if (kit.mats) { const i = kit.mats.indexOf(m); if (i >= 0) kit.mats.splice(i, 1); } }
     },
   };
