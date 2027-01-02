@@ -175,7 +175,7 @@ function makeSfx(cfg) {
   X.monster = function (id, ev, o) {
     o = Object.assign({}, o); if (!canPlay()) return NONE;
     // la musica resta com'e' durante la carica (richiesta esplicita): si abbassa solo sul colpo. I versi della carica salgono un po' per farsi sentire.
-    if (/^lunge/.test(o.st || '') && ev === 'windup') o.vol = num(o.vol, 1) * 1.5;
+    if (/^lunge/.test(o.st || '') && ev === 'windup') o.vol = num(o.vol, 1) * ({ sfasato: 2.5, groviglio: 2, compasso: 2 }[id] || 1.5);
     if (OWN[id]) return own(id, ev, o);
     const f = X.family(id), b = BODY[f], mine = 0.93 + (hash(id + '#') % 100) / 100 * 0.14, r = num(o.rate, 1), v = num(o.vol, 1), P = (n, vol, rate, x) => X.play(n, Object.assign({}, o, { vol: v * vol, rate: r * rate }, x));
     const now = Date.now() + num(o.delay, 0) * 1000, K = id + ev, wait = num(o.wait, 0);
