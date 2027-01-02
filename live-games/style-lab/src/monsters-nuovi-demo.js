@@ -8,7 +8,7 @@ import { idle, L } from './layout.js';
 import { MONSTERS, buildMonster } from './monsters-core.js';
 import { NUOVI } from './monsters-nuovi.js';
 
-const LOCO = { walk: 1, approach: 1, run: 1, retreat: -1 }, B = { ids: Object.keys(NUOVI), MONSTERS, errors: [] };
+const LOCO = { walk: 1, approach: 1, run: 1, retreat: -1 }, B = { ids: Object.keys(MONSTERS), MONSTERS, errors: [] };
 const sheet = (n, w, h, cols) => { const c = document.createElement('canvas'), rows = Math.ceil(n / cols); c.width = cols * w; c.height = rows * (h + 12); const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.font = '10px monospace'; x.fillStyle = '#fff'; return [c, x]; };
 const kitS = { T: {}, M(key, col, o) { const m = new THREE.MeshStandardMaterial({ map: kitS.T[key] && kitS.T[key].low, roughness: 1, side: THREE.DoubleSide }); return m; } };
 const speed = (id, st) => (LOCO[st] || 0) * (st === 'run' ? MONSTERS[id].gait.runSpeed : MONSTERS[id].gait.speed);
@@ -31,7 +31,7 @@ B.studio = (id, list, o = {}) => {
     dl.position.copy(cam.position).add(new THREE.Vector3(2, 5, 1)); dl.target.position.copy(fp); dl.target.updateMatrixWorld();
     R.render(sc, cam); const X = (i % (o.cols || 8)) * w, Y = Math.floor(i / (o.cols || 8)) * (h + 12); x.drawImage(R.domElement, X, Y); x.fillText(`${f.st} t${f.t.toFixed(2)} y${f.yaw || 0}`, X + 2, Y + h + 9);
   });
-  if (m) m.dispose(); return c.toDataURL('image/png');
+  if (m) m.dispose(); return c.toDataURL(o.png ? 'image/png' : 'image/jpeg', 0.82);
 };
 let pipe = null, kit = null; const gl = document.getElementById('gl');
 B.scena = (id, list, o = {}) => {
@@ -47,11 +47,11 @@ B.scena = (id, list, o = {}) => {
     play(m, id, st, f.t, lo, z, lt); lt = f.t; const a = idle(f.t); a.flick = Math.max(a.flick, 0.9); pipe.render(a, f.t);
     const X = (i % (o.cols || 8)) * w, Y = Math.floor(i / (o.cols || 8)) * (h + 12); x.filter = `brightness(${o.gain || 1})`; x.drawImage(gl, X, Y, w, h); x.filter = 'none'; x.fillText(`${st} ${f.t.toFixed(2)}${f.side ? ' s' + f.side : ''}`, X + 2, Y + h + 9);
   });
-  if (m) m.dispose(); return c.toDataURL('image/png');
+  if (m) m.dispose(); return c.toDataURL(o.png ? 'image/png' : 'image/jpeg', 0.82);
 };
-B.misura = (id) => {
+B.misura = (id, solo) => {
   const out = {}, M0 = MONSTERS[id];
-  for (const st of M0.stati) {
+  for (const st of solo ? M0.stati.filter((x) => solo.test(x)) : M0.stati) {
     const ev = {}, m = buildMonster(id, kitS, { shadow: false, onEvent: (n) => { ev[n] = (ev[n] || 0) + 1; } }); out.tri = m.triangles(); m.setState(st, 0);
     const T = LOCO[st] ? 3 * M0.durations[st] : M0.durations[st], anchor = {}; let slide = 0, who = '', pen = 0, worst = 0, ms = 0, n = 0, bad = false;
     for (let t = 0; t < T; t += 1 / 60) {

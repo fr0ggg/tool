@@ -1,5 +1,7 @@
 // Monster animation kit (round 2): procedural outfits and face sculpts for the base mesh, the biped gait
 // with world-locked feet, the shared jumpscare choreographies and the generic biped state machine.
+import { recita, durata, tempiDi } from './monsters-atto.js';
+import { arti } from './monsters-posa.js';
 import { V, clamp, ss, lerp, fr, noise, hash, TAU, ramp, tone, cyc, makeBody, makeGrid, makeChain, MARK } from './monsters-rig.js';
 
 export const snap = (x) => { x = clamp(x); const s = 1 - (1 - x) ** 3; return s + Math.sin(x * Math.PI) * 0.12 * (1 - x); };   // fast in, small overshoot
@@ -42,7 +44,7 @@ export function outfit(o0) {
         const dy = s.y - MARK.eye.y, ag = o.age == null ? 0.5 : o.age;
         v -= ag * 0.3 * ss(0.006, 0, Math.abs(Math.hypot(ax - 0.033, dy - 0.004) - 0.027)) * ss(0.004, -0.01, dy);                            // bags under the eyes
         v -= ag * 0.34 * ss(0.0042, 0, Math.abs(ax - 0.019 - (1.596 - s.y) * 0.52)) * ss(1.542, 1.56, s.y) * ss(1.602, 1.588, s.y);               // nasolabial fold
-        v -= ag * 0.2 * ss(0.0026, 0, Math.abs(fr((s.y + 0.1 * ax * ax * 20) * 92) - 0.5) * 0.011) * ss(1.672, 1.682, s.y) * ss(0.055, 0.03, ax) * ss(1.715, 1.7, s.y);   // forehead
+        v -= ag * 0.07 * ss(-0.1, 0.3, noise(s.x * 30, 43)) * ss(0.0026, 0, Math.abs(fr((s.y + 0.1 * ax * ax * 20) * 92) - 0.5) * 0.011) * ss(1.672, 1.682, s.y) * ss(0.055, 0.03, ax) * ss(1.715, 1.7, s.y);   // forehead
         v -= ag * 0.3 * ss(0.0025, 0, Math.abs(ax - 0.006)) * ss(0.012, 0.0, Math.abs(s.y - 1.655));                                         // frown
         v -= (0.1 + ag * 0.24) * ss(0.03, 0.005, Math.hypot((ax - 0.056) * 0.8, s.y - 1.572 - (ax - 0.056) * 0.5));                               // hollow cheek
         v += 0.1 * ss(0.014, 0, Math.hypot((ax - 0.052) * 0.5, s.y - 1.607 - (ax - 0.05) * 0.2));                                              // cheekbone
@@ -125,7 +127,7 @@ export const GAIT = { S: 1.1, beta: [0.62, 0.62], off: [0, 0.5], width: 0.1, lif
 export function gaitPose(B, G, d, a, ov = {}) {
   const yaw = ov.yaw || 0, A = TAU * (fr(d / G.S + G.off[0]) - G.beta[0] / 2), feet = {};
   for (const s of [1, -1]) {
-    const k = s > 0 ? 0 : 1, c = cyc(d, G.S, G.off[k], G.beta[k]), fy = ov.footYaw ? ov.footYaw[s] : yaw, f = { ball: V(), pitch: 0, yaw: fy + s * G.toe, roll: 0, planted: true, c };
+    const k = s > 0 ? 0 : 1, c = cyc(d, G.S, G.off[k], G.beta[k]), fy = ov.footYaw ? ov.footYaw[s] : yaw, f = { ball: V(), pitch: 0, yaw: fy + s * G.toe, roll: 0, planted: true, prova: true, c };
     let y = 0, pt = 0;
     if (a) {
       if (c.st) pt = c.k < 0.12 ? -0.25 * (1 - c.k / 0.12) : 0.75 * ss(0.6, 1, c.k);
@@ -169,7 +171,7 @@ export function pinPose(B, o) {
   const root = B.Pw[0], lead = o.lead || 1, w = o.width || 0.12;
   for (const s of [1, -1]) {
     const f = (o.feet && o.feet[s]) || { ball: ry(V(s * w, 0, s === lead ? 0.14 : -0.42 * Math.min(1, root.y / B.hip + 0.2)), yaw).add(V(root.x, 0, root.z)), yaw: yaw + s * 0.15, pitch: s === lead ? 0 : 0.5, planted: true };
-    f.ball.y = Math.max(0, f.ball.y || 0);
+    f.ball.y = Math.max(0, f.ball.y || 0); if (o.memo) { if (o.memo[s]) f.ball.copy(o.memo[s]); else o.memo[s] = f.ball.clone(); f.prova = true; }
     B.leg(s, f, ry(V(s * 0.25, 0, 1), yaw), { inv: o.inv });
     const a = o.arm && o.arm[s];
     if (a && a.p) B.arm(s, a.p, a.pole, a.o || {});
@@ -235,7 +237,7 @@ export function bipedDef(spec) {
     build(ctx) {
       const B = makeBody(ctx.rig, spec.cfg), G = { ...GAIT, ...spec.G }, GR = { ...G, S: G.S * 1.75, beta: [0.4, 0.4], lift: 0.2, lean: G.lean + 0.25, armA: 0.3, bob: 0.05, curl: 0.6, ...spec.run };
       const after = spec.extras ? spec.extras(ctx, B, G) : null;
-      const F0 = V(); gaitPose(B, G, 0, 0); B.face(F0);
+      const F0 = V(), feet0 = gaitPose(B, G, 0, 0, { yaw: spec.yaw0 || 0 }).feet; B.face(F0);
       const api = { B, G, GR, F0, ctx };
       const SC = (spec.K && spec.K.scare) || { lunge: ['rush'], lunge2: ['rise'] };
       return (c) => {
@@ -243,6 +245,8 @@ export function bipedDef(spec) {
         B.m.jaw = spec.jaw0 || 0;
         const br = Math.sin(t * TAU / 3.4), idleOv = () => { ov.sp[0] += -0.025 * br; ov.shrug = [0.03 + 0.03 * br, 0.03 + 0.03 * br]; ov.x = 0.012 * Math.sin(t * 0.7); ov.hd[1] += 0.1 * noise(t * 0.35, 2); ov.hd[2] += 0.05 * noise(t * 0.3, 4); c.P(3.4, 'breath'); if (spec.idle) spec.idle(c, ov, api); };
         if (spec.states && spec.states[st]) { if (spec.states[st](c, B, api, ov) !== false) { c.face.copy(B.face()); if (after) after(c, B, st, api); return; } }
+        if (spec.recita && spec.recita[st]) { const P = {}; api.z = recita(B, c, P, spec.recita[st], (ctx.x && ctx.x.F0) || F0, feet0, { yaw: spec.yaw0 || 0, base: spec.base0, jaw0: spec.jaw0 }); arti(B, P); c.face.copy(B.face()); if (after) after(c, B, st, api); return; }
+        api.z = null;
         if (SC[st]) { const r = scare(B, c, SC[st][0], SC[st][1], F0); if (spec.onScare) spec.onScare(c, B, r, api); }
         else if (st === 'walk' || st === 'approach' || st === 'retreat' || st === 'run') {
           const g = st === 'run' ? GR : G;
@@ -253,7 +257,7 @@ export function bipedDef(spec) {
         } else if (st === 'turn') {
           // back to the viewer, then round on the spot: the head arrives first, the feet follow one at a time
           const D = def.durations.turn, u = clamp(ts / D), yb = Math.PI * (1 - ss(0.25, 0.95, u)), yh = Math.PI * (1 - ss(0.0, 0.5, u));
-          const fs = (a, b) => Math.PI * (1 - clamp(Math.floor(ss(a, b, u) * 3 + 0.001) / 3)), lf = (a, b) => { const x = fr(ss(a, b, u) * 3); return u > a && u < b && x > 0.05 && x < 0.6 ? 0.06 : 0; };
+          const pg = (a, b) => { const x = clamp((u - a) / (b - a)) * 3, i = Math.min(2, Math.floor(x)); return [i, ss(0.1, 0.75, x - i)]; }, fs = (a, b) => { const [i, q] = pg(a, b); return Math.PI * (1 - (i + q) / 3); }, lf = (a, b) => { const q = pg(a, b)[1]; return q > 0 && q < 1 ? 0.06 * Math.sin(q * Math.PI) : 0; };   // a foot turns only while it is in the air
           ov.yaw = yb; ov.footYaw = { 1: fs(0.25, 0.8), [-1]: fs(0.4, 0.95) }; ov.footLift = { 1: lf(0.25, 0.8), [-1]: lf(0.4, 0.95) };
           const dy = clamp(yh - yb, -1.9, 1.9); ov.nk[1] = dy * 0.5; ov.hd[1] = dy * 0.5; ov.sp[1] = dy * 0.25; ov.hd[2] = 0.25 * Math.sin(u * Math.PI);
           c.E(0.1, 'crack'); c.E(D * 0.45, 'crack');
@@ -269,7 +273,7 @@ export function bipedDef(spec) {
           gaitPose(B, G, 0, 0, ov);
         } else if (st === 'peek') {
           const P = { lean: 0.55, y: 1.3, ...(spec.K && spec.K.peek) }, e = ss(0, 0.9, ts), hw = c.door.hw, w2 = 0.5 + 0.5 * Math.sin(ts * 0.8);
-          ov.at = V(hw + 0.3 - 0.06 * e, 0, -0.06); ov.roll = P.lean * 0.35 * e; ov.sp[2] = P.lean * (0.75 * e + 0.08 * w2); ov.nk[2] = 0.2 * e; ov.hd[2] = 0.15 * e + 0.1 * w2; ov.hd[1] = -0.12; ov.y = -0.04 * e;
+          ov.at = V(hw + 0.24, 0, -0.06); ov.x = 0.06 * (1 - e); ov.roll = P.lean * 0.35 * e; ov.sp[2] = P.lean * (0.75 * e + 0.08 * w2); ov.nk[2] = 0.2 * e; ov.hd[2] = 0.15 * e + 0.1 * w2; ov.hd[1] = -0.12; ov.y = -0.04 * e;
           const hy = Math.min(P.y, B.hip + B.shY);
           ov.arm[-1] = { p: V(hw + 0.02, hy * (0.85 + 0.15 * e), c.door.z + 0.01), pole: V(0.6, -0.6, -0.5), o: { curl: 0.45 * e, dir: V(-1, 0.15, 0.25), nrm: V(0.1, 0, -1) } };
           c.E(0.35, 'hand', { side: -1 }); c.P(3.4, 'breath');
@@ -284,6 +288,7 @@ export function bipedDef(spec) {
   };
   const SC = (spec.K && spec.K.scare) || { lunge: ['rush'], lunge2: ['rise'] };
   for (const k in SC) def.durations[k] = scareLen(SC[k][0], SC[k][1]);
+  for (const k in spec.recita || {}) { def.durations[k] = durata(spec.recita[k].t); (def.tempi = def.tempi || {})[k] = tempiDi(spec.recita[k].t); }
   const G = { ...GAIT, ...spec.G };
   Object.assign(def.durations, { idle: 3.4, walk: +(G.S / def.speed).toFixed(2), approach: +(G.S / def.speed).toFixed(2), retreat: +(G.S / def.speed).toFixed(2), run: +(G.S * 1.75 / def.runSpeed).toFixed(2), turn: 2.4, unfold: 2.6, peek: 0.9, reveal: 1.6, ...(spec.durations || {}) });
   def.states = ['idle', 'approach', 'walk', 'run', 'turn', 'unfold', 'retreat', 'reveal', 'peek', ...Object.keys(SC)].filter((s) => !(spec.no || []).includes(s)).concat(spec.more || []);
