@@ -89,7 +89,7 @@ const headU = (x, z) => { const a = Math.atan2(x, z - 0.04) / Math.PI, m = Math.
 // Painting an atlas is most of the build time. With PAINT.defer = [] the painting is queued as { n, fn(i) } jobs instead of run at once:
 // the caller runs them in order, a few per frame, then calls rig.repaint(). Default (null): everything at once, as before.
 export const PAINT = { defer: null };
-const paintJob = (n, fn) => { if (PAINT.defer) PAINT.defer.push({ n, fn, i: 0 }); else for (let i = 0; i < n; i++) fn(i); };
+export const paintJob = (n, fn) => { if (PAINT.defer) PAINT.defer.push({ n, fn, i: 0 }); else for (let i = 0; i < n; i++) fn(i); };
 
 // ------------------------------------------------------------------ rig container
 export function createRig(sets = 1) {
@@ -102,6 +102,7 @@ export function createRig(sets = 1) {
     W, H, data, mask, uv, idx, parts, pos: null, nor: null, mesh: null, prev: null, blend: 1,
     alloc(n) { const b = nv; nv += n; return b; },
     nextSet() { return Math.min(sets - 1, bodies++); },
+    riserva(s) { for (const f of free) if (f.x === s * AW + 421) f.h = 0; },
     rect(w, h) {
       for (const f of free) {
         if (f.cx + w > f.w) { f.cx = 0; f.cy += f.rh; f.rh = 0; }
@@ -213,6 +214,7 @@ export function makeBody(rig, cfg = {}) {
     cav[b] -= (RN[b * 3] * dx + RN[b * 3 + 1] * dy + RN[b * 3 + 2] * dz) / l; cn[b]++;
   }
   for (let i = 0; i < NV; i++) if (cn[i]) cav[i] /= cn[i];
+  if (c.testaGrande) rig.riserva(set);      // a head alone in its set gets the charts of the missing body: three times finer
   const ox = set * AW, dupKey = new Map(), dupOrig = [], duv = [], ptx = [], bidx = [];
   const mouthR = c.hidden ? null : rig.rect(34, 26);
   const chartOf = (a, b, d) => {
@@ -232,6 +234,7 @@ export function makeBody(rig, cfg = {}) {
     if (ch > 8) return [CH.e[0] + (ch - 9) * CH.e[2] + 2 + (z + 0.042) * 260, CH.e[1] + 2 + ((Math.abs(x) - 0.15) * 0.728 + (y - 1.42) * 0.686 + 0.057) * 260];
     if (ch > 4) return [CH.a[0] + (ch - 5) * CH.a[2] + 2 + ((Math.abs(x) - 0.15) * 0.686 + (1.44 - y) * 0.728 + 0.074) * 260, CH.a[1] + 2 + (z + 0.042) * 260];
     let u = headU(x, z); if (wrap && u < 0.5) u += 1; u = Math.min(u, 1.2);
+    if (c.testaGrande) return [4 + u * 586, 2 + (1.765 - y) / 0.33 * 590];
     return [CH.h[0] + 4 + u * 340, CH.h[1] + 2 + (1.765 - y) / 0.33 * 186];
   };
   const base0 = rig.uv.length / 2;
@@ -261,6 +264,13 @@ export function makeBody(rig, cfg = {}) {
       if (seen.has(s)) continue; const loop = []; let a = s;
       while (a !== undefined && !seen.has(a)) { seen.add(a); loop.push(a); a = nxt.get(a); }
       if (loop.length < 3) continue;
+      if (c.capPiano && loop.length > 3) {   // a long flat cut (a body split lengthways): filled by ear clipping in its own plane, every corner stays on its own bones
+        const nn = V(); for (let k = 0; k < loop.length; k++) { const a0 = loop[k] * 3, b0 = loop[(k + 1) % loop.length] * 3; nn.x += (R[a0 + 1] - R[b0 + 1]) * (R[a0 + 2] + R[b0 + 2]); nn.y += (R[a0 + 2] - R[b0 + 2]) * (R[a0] + R[b0]); nn.z += (R[a0] - R[b0]) * (R[a0 + 1] + R[b0 + 1]); }
+        nn.normalize(); const ux = V(Math.abs(nn.x) > 0.8 ? 0 : 1, Math.abs(nn.x) > 0.8 ? 1 : 0, 0); ux.addScaledVector(nn, -ux.dot(nn)).normalize(); const uy = V().crossVectors(nn, ux), pv = V();
+        const ld = loop.map((i) => { const d = dupOrig.length; dupOrig.push(i); duv.push(cu, cv2); ptx.push(-1, -1); return d; });
+        for (const f of THREE.ShapeUtils.triangulateShape(loop.map((i) => { pv.set(R[i * 3], R[i * 3 + 1], R[i * 3 + 2]); return new THREE.Vector2(pv.dot(ux), pv.dot(uy)); }), [])) bidx.push(ld[f[0]], ld[f[1]], ld[f[2]]);
+        continue;
+      }
       const cen = V(); for (const i of loop) cen.add(tV.set(R[i * 3], R[i * 3 + 1], R[i * 3 + 2])); cen.multiplyScalar(1 / loop.length);
       const ci = dupOrig.length; dupOrig.push(NV + extra.length); duv.push(cu, cv2); ptx.push(-1, -1);
       let bb = 0, bw = -1; for (let j = 0; j < 4; j++) if (WW[loop[0] * 4 + j] > bw) { bw = WW[loop[0] * 4 + j]; bb = WI[loop[0] * 4 + j]; }
@@ -411,7 +421,7 @@ export function makeBody(rig, cfg = {}) {
       B.ik('leg', s, an, pole || tV3.set(Math.sin(yaw) + s * 0.12, 0, Math.cos(yaw)), o);
       Qw[L.e].copy(Qf);
       const c2 = B.contacts[s > 0 ? 'footL' : 'footR'] || (B.contacts[s > 0 ? 'footL' : 'footR'] = { p: V(), planted: false });
-      c2.p.set(0, -ANK, B.ball).applyQuaternion(Qf).add(Pw[L.e]); c2.planted = !!f.planted && pt >= 0;
+      c2.p.set(0, -ANK, B.ball).applyQuaternion(Qf).add(Pw[L.e]); c2.planted = !!f.planted && pt >= 0 && !(f.prova && dd > mx + 0.008);
       return B;
     },
     // lower the pelvis until both ankles are reachable (call after torso(), before leg())
@@ -455,6 +465,8 @@ export function makeBody(rig, cfg = {}) {
   };
   // jaw: { gape: m } drops the lower jaw straight down besides the rotation (long, unhinged mouths)
   if (jw.gape) addMorph('_gape', (p, i, f) => { if (!f.jw) return false; p.y -= jw.gape * f.jw; });
+  // gaze: the eyeballs turn (B.m.occhiX / occhiY, -1..1); set by monsters-core.js every frame
+  if (!c.cieco) { const giro = (ax) => (p, i, f) => { if (!f.eye) return false; const s = p.x > 0 ? 1 : -1, x = p.x - s * 0.0335, y = p.y - 1.634, cz = 0.137, z = p.z - cz, a = 0.42, C = Math.cos(a), N2 = Math.sin(a); if (ax) { p.x += x * C + z * N2 - x; p.z = cz + z * C - x * N2; } else { p.y += y * C + z * N2 - y; p.z = cz + z * C - y * N2; } }; addMorph('occhiX', giro(1)); addMorph('occhiY', giro(0)); }
   // standing measures
   B.hip = N[0].y - (N[BI['foot.L']].y - ANK);
   B.hipDrop = N[0].y - N[BI['upperleg01.L']].y;

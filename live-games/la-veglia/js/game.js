@@ -1,7 +1,7 @@
 // La Veglia — logica di gioco, stato e i pochi segni 2D sopra la scena 3D.
 (function () {
   'use strict';
-  const C = window.CONFIG, Art = window.VArt, Au = window.VAudio;
+  const C = window.CONFIG, Art = window.VArt, Au = window.VAudio, VE = window.VEventi;
   // ---------- telefono: la pagina imposta window.MOBILE prima degli script. Una persona sola, a tutto schermo, niente diretta ----------
   const MOB = !!window.MOBILE;
   const W = C.W; let H = C.H;
@@ -48,7 +48,7 @@
     'vitto_pace', 'mati_donati', 'checco_brt', 'aurora.neri', 'lele_caruso', 'simo_villa', 'rebi.fabbri', 'ciccio_amato', 'dani_orlando'];
 
   // ---------- persistenza ----------
-  let store = { record: { souls: 0, night: 1, clock: '00:00' }, saved: {}, gifters: {} };
+  let store = { record: { souls: 0, night: 1, clock: '00:00' }, saved: {}, gifters: {}, scn: {}, rare: {} };
   try {
     const raw = JSON.parse(localStorage.getItem(C.storageKey) || 'null');
     if (raw && typeof raw === 'object') {
@@ -56,6 +56,7 @@
       if (typeof raw.best === 'number') store.best = raw.best;
       if (raw.saved && typeof raw.saved === 'object') store.saved = raw.saved;
       if (raw.gifters && typeof raw.gifters === 'object') store.gifters = raw.gifters;
+      for (const k of ['scn', 'rare']) if (raw[k] && typeof raw[k] === 'object') store[k] = raw[k];
     }
   } catch (e) { /* storage non disponibile */ }
   let saveDirty = false;
@@ -122,9 +123,9 @@
   function resetRun() {
     S.night = 1; S.done = 0; S.lives = C.lives; S.roster = []; S.lantern = C.lantern.start;
     S.special = []; S.seq = 0; S.hourShown = -1; S.visitor = null; S.flashT = 0; S.halveNext = false;
-    S.history = []; S.lineup = null; S.planks = []; S.runSaved = 0; S.over = null; S.cues = []; S.act = null; S.atmo = null; S.atmoNext = S.time + rnd(12, 18); S.scare = null; S.crack = 0; S.lulled = false;
+    S.history = []; S.lineup = null; S.planks = []; S.runSaved = 0; S.over = null; S.cues = []; S.act = null; S.atmo = null; S.atmoNext = S.time + rnd(12, 18); S.scare = null; S.crack = 0; S.lulled = false; S.rare = null; S.veil = 0; S.checks = 0; S.streak = 0; S.rareSeq = -1; beds(null);
   }
-  function startRun() { resetRun(); S.runs++; if (MOB) soloPlan(); nextStep(); }
+  function startRun() { resetRun(); S.runs++; planScenari(); if (MOB) soloPlan(); nextStep(); }
 
   // ---------- da soli: la notte ha un suo copione (sabotaggi, qualcuno di troppo in casa, il boss), con tempi sempre diversi ----------
   function soloPlan() {
@@ -132,7 +133,7 @@
     S.plan = { sab: [j(4, 6), j(9, 11), j(15, 17), j(20, 22)], sneak: [j(7, 9)].concat(n > 1 ? [j(17, 19)] : []), boss: (n > 1 ? [j(5, 8)] : []).concat([j(13, 14), j(21, 22)]) };
   }
   function soloStep() {         // vero = il passo è già stato preso
-    if (S.pendingLineup) { const m = S.pendingLineup; S.pendingLineup = null; if (S.roster.includes(m) && souls() >= 1) { startLineup(m); return true; } S.roster = S.roster.filter((x) => x !== m); }
+    if (S.pendingLineup) { const m = S.pendingLineup; S.pendingLineup = null; if (S.roster.includes(m) && souls() >= 1 && S.checks < 3) { startLineup(m); return true; } S.roster = S.roster.filter((x) => x !== m); }
     if (!S.plan) soloPlan();
     const P = S.plan, due = (l) => l.length && l[0] <= S.done && l.shift() != null;
     if (S.special.length) return false;
@@ -147,6 +148,55 @@
     }
     if (due(P.sab)) { let k = pick(['gust', 'halve', 'double'].filter((x) => x !== S.lastSab)); S.lastSab = k; applySabotage(k); if (k !== 'double') { S.visitor = null; S.lulled = true; startAtmo(k === 'gust' ? 'candle' : 'clock'); setPhase('lull', 2.6); return true; } }
     return false;
+  }
+
+  // ---------- scenari unici ed eventi rari (copione in js/eventi.js, scena in js/scenari.js) ----------
+  const FORCE = { scn: (params.get('scenario') || '').split(',').filter((k) => VE.SCN[k]), rare: (params.get('evento') || '').split(',').filter((k) => VE.RARE[k]) };      // ?scenario=acqua,campo  ?evento=occhio
+  let bedL = [];
+  function beds(list) { for (const b of bedL) try { b.stop(0.6); } catch (e) { /* ignora */ } bedL = []; if (list && typeof Au.loop === 'function') for (const [n, vol, rate] of list) try { bedL.push(Au.loop(n, { vol, rate })); } catch (e) { /* audio non critico */ } }
+  const play1 = (n, o) => sfx(n, o || {});
+  function planScenari() {        // uno ogni ora, a volte due; mai i primissimi della prima notte
+    S.scnAt = []; const n = C.visitorsPerHour; S.checks = 0;
+    for (let h = 0; h < C.hours; h++) { const lo = h || S.night > 1 ? 0 : 2, a = h * n + lo + Math.floor(Math.random() * (n - lo)); S.scnAt.push(a); if (h && Math.random() < 0.4) { const b = h * n + Math.floor(Math.random() * n); if (Math.abs(b - a) > 1) S.scnAt.push(b); } }
+  }
+  const sceneReady = () => !!(window.VScene && window.VScene.monsters);
+  function spawnNext() {
+    const forced = FORCE.scn.length > 0, i = S.scnAt ? S.scnAt.indexOf(S.done) : -1;
+    if (sceneReady() && (forced || i >= 0)) {
+      if (i >= 0) S.scnAt.splice(i, 1); let id = null;
+      if (forced) { id = FORCE.scn[0]; FORCE.scn.push(FORCE.scn.shift()); } else id = VE.least(Object.keys(VE.SCN).filter((k) => !VE.SCN[k].need || souls() >= VE.SCN[k].need), store.scn, S.lastScn);
+      if (id && VE.SCN[id].need && souls() < VE.SCN[id].need) id = null;
+      if (id) return spawn({ scn: id });
+    }
+    spawn(null);
+  }
+  function dressScenario(v) {     // chi altro c'è in scena
+    const D = VE.SCN[v.scn]; store.scn[v.scn] = (store.scn[v.scn] || 0) + 1; S.lastScn = v.scn; persist();
+    if (v.scn === 'coppia') v.twin = { look: v.mimic ? Object.assign({}, v.look) : Object.assign(Art.randomLook(), { h: -18 }), mimic: false, tell: null, t: v.t, user: poolUser() };
+    if (v.scn === 'ritorno') {    // due uguali: quello col dettaglio sbagliato è il falso, dentro o fuori
+      const m = pick(S.roster.filter((x) => !x.mimic)); v.of = m; v.user = m.user; v.cardName = m.cardName; const tell = pick(['smile', 'third', 'neck', 'tilt']), look = m.look || v.look;
+      if (v.mimic) v.tell = tell; v.look = Object.assign({}, look, { monster: null }); v.twin = { look: Object.assign({}, look, { monster: null }), mimic: !v.mimic, tell, tellOn: true, t: 0, user: m.user };
+    }
+    if (sceneReady() && (v.mimic || D.twoSided)) { v.form = window.VScene.pickMonster(v.scn === 'ritorno' ? (v.mimic ? v.tell : v.twin.tell) : v.tell, S.forceMon, D.mon && v.scn, D.mon); v.look.monster = v.form.id; }
+  }
+  function rareDue() {
+    if (!sceneReady() || S.rareSeq === S.seq || S.special.length) return null; S.rareSeq = S.seq;
+    if (FORCE.rare.length) { const id = FORCE.rare[0]; FORCE.rare.push(FORCE.rare.shift()); return id; }
+    if (!S.wantRare && S.runs < 2 && S.night === 1 && S.done < 3) return null;
+    const r = Math.random(), R = VE.RATE, t = r < R.u ? 'u' : r < R.u + R.r ? 'r' : r < R.u + R.r + R.c ? 'c' : S.wantRare ? (Math.random() < 0.3 ? 'r' : 'c') : null; S.wantRare = false;
+    return t && VE.least(Object.keys(VE.RARE).filter((k) => VE.RARE[k].tier === t), store.rare, S.lastRare);
+  }
+  function startRare(id) {
+    const D = VE.RARE[id]; store.rare[id] = (store.rare[id] || 0) + 1; S.lastRare = id; persist(); S.visitor = null; S.atmo = null; S.planks = []; S.act = null;
+    S.rare = { id, t: 0, dur: D.dur, run: S.time, pressed: null }; opt('setBreath', 0); setPhase('rare', D.dur); D.go(play1);
+  }
+  function endRare() {
+    const r = S.rare, D = VE.RARE[r.id]; S.rare = null; if (D.cut || r.id === 'rara') S.veil = 1;
+    if (D.fx) D.fx({ candle(n) { const a = S.lives; S.lives = clamp(S.lives + n, 1, C.lives); if (S.lives < a) sfx('candleOut', { pan: 0.5 }); else if (S.lives > a) sfx('matchLight', { pan: 0.5 }); }, light(n) { S.lantern = clamp(S.lantern + n, MOB ? C.lantern.floor : 0, 100); } }, r.pressed != null);
+    nextStep();
+  }
+  function rareTick(dt) {
+    const r = S.rare; r.t += dt; if (r.pressed != null) { r.pressed += dt; if (r.pressed > 1.1) return endRare(); } if (r.t >= r.dur) endRare();
   }
 
   // ---------- visitatori ----------
@@ -189,7 +239,7 @@
     }
     const v = { user, mimic, boss: !!spec.boss, extra: !!spec.boss || !!spec.double || !!spec.forcedMimic, double: !!spec.double, tell: null,
       look: Art.randomLook(), t: 0, cardName: user.name, seq: S.seq, zones: null, hits: 0, slipAt: 1.3, slipDur: 0, knockAnim: 1 };
-    if (S.forceMon) v.look.monster = S.forceMon;
+    if (S.forceMon) v.look.monster = S.forceMon; if (spec.scn) v.scn = spec.scn;
     if (v.boss) { v.tell = 'boss'; v.look.hat = 1; v.look.coat = '#2a2026'; v.look.bw = 235; v.look.headR = 128; v.look.h = 20; v.look.scarf = '#7a1e1e'; }
     else if (mimic) {
       let pool = tellPool(curHour(), S.night);
@@ -202,7 +252,8 @@
       if (v.tell === 'third') { if (v.look.hat === 2 || v.look.hat === 3) v.look.hat = 0; if (v.look.hair === 0) v.look.hair = 1; }
     }
     const sc = window.VScene && window.VScene.monsters ? window.VScene : null;
-    if (sc && mimic) { v.form = sc.pickMonster(v.tell, v.look.monster); v.look.monster = v.form.id; if (!v.boss) v.look.coat = v.form.cloth; }
+    if (v.scn) dressScenario(v);
+    else if (sc && mimic) { v.form = sc.pickMonster(v.tell, v.look.monster); v.look.monster = v.form.id; if (!v.boss) v.look.coat = v.form.cloth; }
     else if (sc && Math.random() < 0.5) v.look.coat = pick(['#35353c', '#415258', '#3c4845', '#484d43', '#4c5054', '#33414d', '#4d4240', '#635f54']);      // anche gli umani vestono così: il colore non è un indizio
     return v;
   }
@@ -215,12 +266,15 @@
     const sd = v.look.seed || 0, old = (sd * 7.3) % 1 < 0.2;
     const mg = Math.random(); v.gait = v.boss ? 'walk' : v.double ? 'walkHurry' : v.mimic && mg < 0.16 ? 'limp' : v.mimic && mg < 0.26 ? 'walkHunched' : old ? 'walkOld' : Math.random() < 0.25 ? 'walkHurry' : 'walk';
     S.crack = 0; S.scare = null;
-v.arrived = false; setPhase('arrive', 3);
+    v.arrived = false; setPhase('arrive', v.scn ? VE.SCN[v.scn].arrive : 3); S.atmo = v.scn ? null : S.atmo;
+    if (v.scn) { const D = VE.SCN[v.scn]; D.start(play1); later(D.cut, () => beds(D.beds)); }
     if (v.boss) { sfx('boom', { vol: 0.8 }, 'boom'); S.shake = 0.6; banner(v.user, ['boss'], 'boss'); }
   }
+  function scnKnock(v, heavy) { v.knockN = (v.knockN || 0) + 1; v.knockHard = heavy; S.scnKn = 1; buzz(heavy ? [40, 90, 40] : [18, 110, 18]); VE.SCN[v.scn].knock(play1, heavy); S.shake = Math.max(S.shake, heavy ? 0.12 : 0.05); }
   function beginKnock() {
     const v = S.visitor;
     if (v.boss) { setPhase('knock', 1.5); knocks(3, true); S.shake = 1; }
+    else if (v.scn) { setPhase('knock', 1.1); scnKnock(v, false); }
     else { setPhase('knock', v.double ? 0.7 : 1.1); knockAt(v, v.double); }
   }
   function beginDecide() {
@@ -228,6 +282,7 @@ v.arrived = false; setPhase('arrive', 3);
     let tm = v.boss ? C.timer.boss : baseTimer();
     if (v.double) tm = Math.max(3, tm * C.timer.doubleFactor);
     if (S.halveNext && !v.boss) { tm = Math.max(2.5, tm / 2); S.halveNext = false; v.halved = true; }
+    if (v.scn) tm += VE.SCN[v.scn].extra * (S.night > 1 ? 0.7 : 1);
     S.timer = S.timerMax = tm; S.hbNext = 0; S.knockNext = 3.0;
     v.slipDur = Math.max(0.6, 0.95 - 0.06 * S.night);
     setPhase('decide', 0); opt('setBreath', 1);
@@ -248,10 +303,11 @@ v.arrived = false; setPhase('arrive', 3);
     S.lulled = false;
     if (MOB && S.lives > 0 && soloStep()) return;
     if (S.special.length) return spawn(S.special.shift());
+    { const id = S.done < C.hours * C.visitorsPerHour ? rareDue() : null; if (id) return startRare(id); }
     if (S.done >= C.hours * C.visitorsPerHour) return dawn();
     const hour = Math.floor(S.done / C.visitorsPerHour);
     if (S.done % C.visitorsPerHour === 0 && S.hourShown !== hour) { S.hourShown = hour; return hourIntro(hour); }
-    spawn(null);
+    spawnNext();
   }
   function hourIntro(hour) {
     S.visitor = null; opt('setBreath', 0); S.hourInfo = { hour };
@@ -293,7 +349,8 @@ v.arrived = false; setPhase('arrive', 3);
   }
   function atmoTick(dt) {
     if (S.atmo) { S.atmo.t += dt; if (S.atmo.t >= S.atmo.dur) atmoDone(); return; }
-    const v = S.visitor, ok = (S.phase === 'decide' && v && !v.boss && S.pt > 0.8 && S.timer > 3.2) || (S.phase === 'arrive' && v && !v.boss);
+    const v = S.visitor; if (v && v.scn) return;
+    const ok = (S.phase === 'decide' && v && !v.boss && S.pt > 0.8 && S.timer > 3.2) || (S.phase === 'arrive' && v && !v.boss);
     if (!ok) return;
     if (S.forceAtmo && !EMPTY_ONLY.includes(S.forceAtmo) && ATMO[S.forceAtmo]) { const k = S.forceAtmo; S.forceAtmo = null; return startAtmo(k); }
     if (S.time >= S.atmoNext) { const pool = atmoPool(false); if (pool.length) startAtmo(pick(pool)); }
@@ -302,6 +359,7 @@ v.arrived = false; setPhase('arrive', 3);
   // ---------- decisioni ----------
   function act(kind) {
     if (S.phase === 'lineup') return lineupAct(kind);
+    if (S.phase === 'rare' && S.rare.pressed == null && VE.RARE[S.rare.id].key && S.pt > 0.6 && S.pt < S.pdur - 1.2) { S.rare.pressed = 0; buzz(50); sfx('boardHit', {}, 'slam'); sfx('crack', { delay: 0.05, rate: 1.3 }); S.shake = 0.5; return; }
     if (S.phase !== 'decide' || S.pt < 0.12) return;
     const v = S.visitor;
     if (v.boss) {
@@ -329,40 +387,52 @@ v.arrived = false; setPhase('arrive', 3);
   }
   // cinque coreografie di spavento: attesa/silenzio, colpo, tenuta viva, buio
   const SCARES = { rush: 1, empty: 1, glass: 1, morph: 1, inside: 1 };
+  const SCAREMAX = 4.1, scareClock = (sc) => (sc.L0 > 0 && sc.k < 1 ? (S.pt < sc.lead ? S.pt / sc.k : S.pt - sc.lead + sc.L0) : S.pt);      // la messa in scena legge questo orologio: l'attesa si accorcia, lo scatto resta a velocità vera
   function startScare(v, timeout) {
     const mon = !!(window.VScene && window.VScene.monsters);
     let pool = timeout ? ['glass', 'rush', 'glass'] : ['rush', 'empty', 'morph', 'inside'];
     if (pool.length > 1) pool = pool.filter(k => k !== S.lastScare);
     let kind = mon ? pick(pool) : 'rush';
     if (S.forceScare && SCARES[S.forceScare] && mon) kind = S.forceScare;
-    S.lastScare = kind;
-    const f = v.form || { att: [1, 1.3], dur: [3.2, 3.5], id: '' }, seen = S.scareVar[f.id];      // i due scatti di ogni mostro si alternano; chi si affaccia preferisce il secondo (di lato, dal basso, dall'alto)
+    if (v.scn && mon) kind = 'scn'; else S.lastScare = kind;
+    const f = v.form || { id: '' }, seen = S.scareVar[f.id];      // i due scatti di ogni mostro si alternano; chi si affaccia preferisce il secondo (di lato, dal basso, dall'alto)
     const vi = S.forceVar != null ? S.forceVar : seen == null ? (kind === 'empty' || kind === 'inside' ? 1 : Math.random() < 0.5 ? 1 : 0) : 1 - seen; S.scareVar[f.id] = vi;
-    const att = f.att[vi], hit = !mon ? 0.1 : { rush: Math.max(0.95, att + 0.45), empty: att + 2.35, glass: 1.4, morph: att + 2.33, inside: att + 2.2 }[kind];
-    const sc = S.scare = { kind, hit, att, var: vi ? 'lunge2' : 'lunge', dur: mon ? hit + clamp(f.dur[vi] - att - 0.6, 1.1, 1.7) : 0.95, timeout, mon };
+    // tutto si misura sulla recita del mostro (tempi della libreria): attesa prima dello scatto + scatto + presenza al viso, mai oltre 4 s
+    // chi si è già fatto vedere (porta vuota, trasformazione, dentro casa, vetro) salta il momento in cui ti nota
+    const T = (f.tempi && f.tempi[vi]) || { windup: 0.35, beat: 0.7, attack: 0.9, hold: 1.1, exit: 2.2 }, skip = kind === 'rush' || kind === 'scn' ? 0 : T.windup, att = T.hold - skip, tail0 = T.exit - T.hold + 0.2;
+    const leadOf = (k) => ({ rush: Math.max(0.95 - att, 0.45), empty: 2.35, glass: 1.4 - att, morph: 2.33, inside: 2.2, scn: v.scn ? VE.SCN[v.scn].lead : 0 }[k]);
+    const room = (tail) => SCAREMAX - att - tail; if (mon && kind !== 'scn' && !S.forceScare && leadOf(kind) > 0 && room(0.9) < leadOf(kind) * 0.55) kind = S.lastScare = timeout ? 'glass' : 'rush';
+    const L0 = mon ? leadOf(kind) : 0, tail = Math.max(Math.min(tail0, 0.9), Math.min(tail0, SCAREMAX - att - L0 * 0.8)), lead = L0 > 0 ? clamp(room(tail), Math.min(0.28, L0), L0) : L0, hit = mon ? lead + att : 0.1;
+    const sc = S.scare = { kind, hit, att, lead, k: L0 > 0 ? lead / L0 : 1, L0, var: vi ? 'lunge2' : 'lunge', skip, dur: mon ? hit + tail : 0.95, timeout, mon, beat: mon ? { start: Math.max(0, L0), windup: L0 + T.windup - skip, beat: L0 + T.beat - skip, attack: L0 + T.attack - skip } : null };
     setPhase('scare', sc.dur); S.atmo = null;
-    if (!timeout) openDoor(); else sfx('doorShake', { vol: 0.9 });
+    if (v.scn) S.act = null; else if (!timeout) openDoor(); else sfx('doorShake', { vol: 0.9 });
     const hitFx = () => { buzz([90, 40, 220]); auScare(kind); S.shake = 1.2; S.hitFx = 0.3; later(0.7, () => sfx('breathClose', { vol: 0.7 })); };
     if (!mon) { opt('scare'); S.shake = 1.2; return; }
     S.shake = 0.3;
+    if (kind === 'scn') { sfx('reverse', { vol: 0.6, rate: 0.85 }); later(Math.max(0, sc.hit - sc.att - 0.3), () => { sfx('doorSlam', { vol: 0.7 }, 'slam'); auMon('reveal'); S.shake = Math.max(S.shake, 0.3); }); }
     if (kind === 'rush') { sfx('reverse', { vol: 0.7 }); if (timeout) later(Math.max(0, sc.hit - sc.att - 0.05), () => sfx('doorSlam', {}, 'slam')); }
-    if (kind === 'empty') { later(0.9, () => sfx('wind', { vol: 0.35 })); later(sc.hit - sc.att - 1.3, () => { sfx('whisper', { pan: 0.6 }); auMon('breath', { pan: 0.6 }); }); }
+    if (kind === 'empty') { later(0.9 * sc.k, () => sfx('wind', { vol: 0.35 })); later(Math.max(0.1, sc.hit - sc.att - 1.3 * sc.k), () => { sfx('whisper', { pan: 0.6 }); auMon('breath', { pan: 0.6 }); }); }
     if (kind === 'glass') { later(0.1, () => { sfx('glassHand', {}); sfx('crack', { delay: 0.05 }); S.shake = 0.6; }); later(0.75, () => sfx('crack', { rate: 1.2, vol: 0.7 })); later(sc.hit - 0.12, () => sfx('doorSlam', {}, 'slam')); }
-    if (kind === 'morph') { for (const d of [0.95, 1.3, 1.62, 1.85]) later(d, () => { sfx('crack', { rate: 0.7 + Math.random() * 0.3, vol: 0.7 }); S.shake = Math.max(S.shake, 0.2); }); later(1.15, () => sfx('breathClose', { vol: 0.5, rate: 0.7 })); later(sc.hit - sc.att, () => auMon('reveal')); }
-    if (kind === 'inside') { later(0.9, () => sfx('wind', { vol: 0.3 })); later(1.3, () => sfx('doorClose', {})); later(1.75, () => sfx('lock', {})); later(sc.hit - sc.att - 0.2, () => sfx('breathClose', { vol: 0.6, pan: -0.4 })); }
+    if (kind === 'morph') { for (const d of [0.95, 1.3, 1.62, 1.85]) later(d * sc.k, () => { sfx('crack', { rate: 0.7 + Math.random() * 0.3, vol: 0.7 }); S.shake = Math.max(S.shake, 0.2); }); later(1.15 * sc.k, () => sfx('breathClose', { vol: 0.5, rate: 0.7 })); later(sc.hit - sc.att, () => auMon('reveal')); }
+    if (kind === 'inside') { later(0.9 * sc.k, () => sfx('wind', { vol: 0.3 })); later(1.3 * sc.k, () => sfx('doorClose', {})); later(1.75 * sc.k, () => sfx('lock', {})); later(sc.hit - sc.att - 0.2, () => sfx('breathClose', { vol: 0.6, pan: -0.4 })); }
     later(sc.hit, hitFx);
   }
 
   function resolve(kind) {
     const v = S.visitor; let r;
     opt('setBreath', 0); opt('setTension', 0);
-    v.leaveT0 = v.t;
+    v.leaveT0 = v.t; if (v.scn) beds(null);
+    if (v.scn === 'ritorno' && !v.mimic) {       // il falso era quello in casa
+      S.roster = S.roster.filter((m) => m !== v.of);
+      if (kind === 'apri') { S.roster.push(v.of); S.lives = Math.min(C.lives, S.lives + 1); S.lantern = clamp(S.lantern + 25, 0, 100); openDoor(); later(0.55, () => { auMon('reveal'); S.shake = 0.3; }); later(1.9, () => { sfx('doorClose', {}); opt('ambience', 'casa'); }); S.result = { type: 'saved', who: 'heart', good: true }; v.outcome = 'saved'; return setPhase('result', 3.3); }
+      S.lives--; if (MOB) S.lantern = clamp(S.lantern - C.lantern.wrong, 0, 100); S.result = { type: 'breach', who: 'mask', good: false, timeout: kind === 'timeout' }; v.outcome = 'breach'; return startScare(v, kind === 'timeout');
+    }
     if (v.mimic) {
       if (kind === 'sbarra') {
         r = { type: 'repelled', who: 'mask', good: true };
         if (!v.boss) barDoor(); else if (MOB) { S.lantern = clamp(S.lantern + 20, 0, 100); S.lives = Math.min(C.lives, S.lives + 1); }      // respinto il boss: una candela torna accesa
         v.leaveKind = v.boss ? 'back' : pick(['still', 'back', 'drop', 'walk', 'back', 'drop']);
-        if (S.forceLeave && !v.boss) v.leaveKind = S.forceLeave;
+        if (S.forceLeave && !v.boss) v.leaveKind = S.forceLeave; if (v.scn) v.leaveKind = 'still';
         S.lantern = clamp(S.lantern + C.lantern.correctBonus, 0, 100);
         if (v.leaveKind === 'drop') later(1.75, () => sfx('drag', { vol: 0.6 }));
         if (v.leaveKind === 'still' || v.leaveKind === 'back') later(2.75, () => sfx('switch', { vol: 0.7 }));
@@ -374,7 +444,7 @@ v.arrived = false; setPhase('arrive', 3);
     } else {
       if (kind === 'apri') {
         r = { type: 'saved', who: 'heart', good: true };
-        S.roster.push(member(v)); S.runSaved++;
+        S.roster.push(member(v)); S.runSaved++; if (v.scn === 'coppia') { S.roster.push(member(Object.assign({}, v, { user: v.twin.user, look: v.twin.look, cardName: v.twin.user.name }))); S.runSaved++; }
         S.openFx = 1; openDoor(); S.lantern = clamp(S.lantern + C.lantern.correctBonus, 0, 100);
         later(1.75, () => { sfx('doorClose', {}); opt('ambience', 'casa'); }); later(1.6, () => sfx('cloth', { pan: -0.5 }));
         if (v.user.real) bump(store.saved, v.user, 1);
@@ -382,27 +452,29 @@ v.arrived = false; setPhase('arrive', 3);
       } else {
         r = { type: kind === 'timeout' ? 'left' : 'lost', who: 'broken', good: false, timeout: kind === 'timeout' };
         if (kind === 'sbarra') barDoor();
-        v.leaveKind = 'walk';
+        v.leaveKind = v.scn ? 'still' : 'walk';
         if (MOB) S.lantern = clamp(S.lantern - C.lantern.wrong, 0, 100);
         S.lives--; later(kind === 'sbarra' ? 1.0 : 0.2, () => sfx('candleOut', {}, 'sting')); S.shake = 0.5;
       }
     }
-    v.outcome = r.type; S.result = r; setPhase('result', r.type === 'saved' ? 2.9 : v.leaveKind === 'walk' ? 6 : 3.6);
+    v.outcome = r.type; S.result = r; setPhase('result', r.type === 'saved' ? (v.scn === 'coppia' ? 3.9 : v.scn ? 3.3 : 2.9) : v.leaveKind === 'walk' ? 6 : 3.6);
   }
 
   function endRound() {
     const v = S.visitor;
-    if (v && !v.extra) S.done++;
+    if (MOB && v && S.result) { S.streak = S.result.good ? (S.streak || 0) + 1 : 0; if (S.streak >= (S.night === 1 ? 4 : 8 + 2 * S.night)) { S.streak = 0; if (S.lives < C.lives && S.lives > 0) { S.lives++; sfx('matchLight', { pan: 0.5 }); } } }      // da soli: una bella serie di scelte giuste riaccende una candela
+    if (v && !v.extra) S.done++; if (v && v.scn) { S.veil = 1; beds(null); }
     S.seq++; S.visitor = null; S.planks = []; S.crack = 0; S.scare = null;
     if (S.lives <= 0) return gameOver();
     const hidden = S.roster.find(m => m.mimic && m.seq <= S.seq - 2);
-    if (hidden) return startLineup(hidden);
+    if (hidden) { if (S.checks < 3) return startLineup(hidden); S.roster = S.roster.filter((m) => m !== hidden); }
     nextStep();
   }
 
   // ---------- controllo nel rifugio: i sospetti sfilano uno alla volta, stessi due tasti ----------
   // APRI = resta dentro, SBARRA = buttato fuori. Un solo tentativo: si chiude al primo "fuori".
   function startLineup(m) {
+    S.checks = (S.checks || 0) + 1;
     const humans = S.roster.filter(x => !x.mimic).sort(() => Math.random() - 0.5).slice(0, 2);
     const suspects = humans.concat([m]).sort(() => Math.random() - 0.5);
     S.lineup = { mimic: m, suspects, i: -1, res: null, fig: null, victim: null };
@@ -503,6 +575,7 @@ v.arrived = false; setPhase('arrive', 3);
           else if (total >= C.gifts.sabotageMin) { fx = applySabotage(S.forceSabotage || pick(['gust', 'halve', 'double'])); kind = 'boss'; }
           else if (total >= C.gifts.flashMin) { S.flashT = C.flashSec; fx = 'bolt'; sfx('switch', {}, 'flash'); }
           else { S.lantern = clamp(S.lantern + C.lantern.oil, 0, 100); fx = 'drop'; sfx('gift', { vol: 0.6 }, 'blip'); }
+          if (total >= (C.gifts.rareMin || 100) && Math.random() < 0.5) S.wantRare = true;       // un regalo grande può far succedere qualcosa di raro
           S.forceSabotage = null;
           banner(u, ['gift', fx], kind);
           break;
@@ -525,27 +598,28 @@ v.arrived = false; setPhase('arrive', 3);
     S.shake = Math.max(0, S.shake - dt * 2.2); S.likePulse = Math.max(0, S.likePulse - dt * 2); S.early = Math.max(0, S.early - dt); S.hitFx = Math.max(0, (S.hitFx || 0) - dt); S.knockFx = Math.max(0, (S.knockFx || 0) - dt * 1.6);
     S.flashT = Math.max(0, S.flashT - dt); S.openFx = Math.max(0, S.openFx - dt * 0.8);
     for (const k in pressFx) pressFx[k] = Math.max(0, pressFx[k] - dt * 2.6);
-    for (const p of S.planks) p.t += dt;
+    for (const p of S.planks) p.t += dt; S.veil = Math.max(0, (S.veil || 0) - dt / 0.5); S.scnKn = Math.max(0, (S.scnKn || 0) - dt * 1.4);
     if (S.act) S.act.t += dt;
     if (S.cues.length) { const due = S.cues.filter(c => c.at <= S.time); if (due.length) { S.cues = S.cues.filter(c => c.at > S.time); for (const c of due) if (c.run === S.runs && c.seq === S.seq) c.fn(); } }
     atmoTick(dt);
-    const active = ['arrive', 'lull', 'knock', 'decide', 'result', 'lineup', 'lineupResult', 'hour', 'scare'].includes(S.phase);
+    const active = ['arrive', 'lull', 'knock', 'decide', 'result', 'lineup', 'lineupResult', 'hour', 'scare', 'rare'].includes(S.phase);
     if (active) S.lantern = clamp(S.lantern - C.lantern.decayPerSec * (MOB ? 1 + 0.1 * curHour() + 0.12 * (S.night - 1) : 1) * dt, MOB ? C.lantern.floor : 0, 100);
     const v = S.visitor;
-    if (v) v.t += dt;
+    if (v) { v.t += dt; if (v.twin) v.twin.t += dt; }
     if (S.lineup && S.lineup.fig) { S.lineup.fig.t += dt; if (S.lineup.prev) S.lineup.prev.t += dt; }
 
     switch (S.phase) {
       case 'title': if ((AUTOPLAY || DEMO) && S.pt > 1.5) startRun(); break;
-      case 'hour': if (S.pt >= S.pdur) spawn(null); break;
-      case 'arrive': if (v.arrived || S.pt >= (window.VScene ? 9 : S.pdur)) beginKnock(); break;      // finisce quando i passi sono arrivati alla porta
+      case 'hour': if (S.pt >= S.pdur) spawnNext(); break;
+      case 'rare': rareTick(dt); break;
+      case 'arrive': if (v.scn ? S.pt >= S.pdur : v.arrived || S.pt >= (window.VScene ? 9 : S.pdur)) beginKnock(); break;      // finisce quando i passi sono arrivati alla porta
       case 'lull': if (S.pt >= S.pdur) nextStep(); break;
       case 'knock': v.knockAnim = Math.max(0, 1 - S.pt / S.pdur); if (S.pt >= S.pdur) beginDecide(); break;
       case 'decide': {
         S.timer -= dt;
         const f = 1 - S.timer / S.timerMax; opt('setTension', f);
         if (f > 0.3 && S.time >= S.hbNext) { sfx('heart', { vol: 0.35 + 0.65 * f }, null); if (!NEWAU()) opt('heartbeat', f); S.hbNext = S.time + (1.05 - 0.72 * f); }
-        if (!v.boss && S.pt >= S.knockNext) { knockAt(v, f > 0.7); S.knockNext = S.pt + (4.6 - 2.2 * f); }
+        if (!v.boss && S.pt >= S.knockNext) { if (v.scn) scnKnock(v, f > 0.7); else knockAt(v, f > 0.7); S.knockNext = S.pt + (4.6 - 2.2 * f); }
         if (v.boss && S.pt >= v.slipAt + v.slipDur) v.slipAt = S.pt + rnd(0.8, 1.7);
         if (v.mimic && !v.boss && !v.whisp && S.pt > 2.2 && Math.random() < dt * 0.25) { v.whisp = true; sfx(Math.random() < 0.5 ? 'scratch' : 'whisper', { dist: 1.5, vol: 0.5, pan: -0.1 }); }
         if (v.boss) S.crack = clamp(f * 1.15 - v.hits * 0.12, 0, 1);
@@ -572,7 +646,7 @@ v.arrived = false; setPhase('arrive', 3);
       }
       case 'lineupResult': if (S.pt >= S.pdur) { S.lineup = null; nextStep(); } break;
       case 'dawn':
-        if (S.pt >= S.pdur) { S.night++; S.done = 0; S.hourShown = -1; S.lives = Math.min(C.lives, S.lives + 1); S.history = []; if (MOB) soloPlan(); nextStep(); }
+        if (S.pt >= S.pdur) { S.night++; S.done = 0; S.hourShown = -1; S.lives = Math.min(C.lives, S.lives + 1); S.history = []; planScenari(); if (MOB) soloPlan(); nextStep(); }
         break;
       case 'gameover': if (S.pt >= S.pdur && !MOB) startRun(); break;
     }
@@ -635,22 +709,28 @@ v.arrived = false; setPhase('arrive', 3);
     let dark = 0; darkNow = 0;
     if (SC && SC.mon) dark = clamp((S.pt - (SC.dur - 0.3)) / 0.25, 0, 1); else if (breachRes) dark = clamp(1 - (S.pt - 0.25) / 0.6, 0, 1);
     if (S.atmo && S.atmo.kind === 'lurker' && (S.atmo.t < 0.13 || S.atmo.dur - S.atmo.t < 0.13)) dark = 1;
-    darkNow = dark; const lv = v && v.leave, still = lv && (lv.kind === 'still' || lv.kind === 'back') && lv.k > 0.74 && lv.k < 0.9;
+    const D = v && v.scn && !breachRes ? VE.SCN[v.scn] : null, sOn = !!D && (S.phase !== 'arrive' || S.pt >= D.cut), rr = S.rare;
+    if (D) { if (S.phase === 'arrive') dark = Math.max(dark, S.pt < D.cut ? Math.pow(clamp((S.pt - 0.15) / (D.cut - 0.25), 0, 1), 1.6) : clamp(1 - (S.pt - D.cut) / 0.5, 0, 1)); if (S.phase === 'result') dark = Math.max(dark, clamp((S.pt - (S.pdur - 0.4)) / 0.35, 0, 1)); }
+    if (rr && VE.RARE[rr.id].cut) dark = Math.max(dark, clamp(1 - Math.abs(rr.t - 0.16) / 0.2, 0, 1), clamp((rr.t - rr.dur + 0.3) / 0.25, 0, 1));
+    dark = Math.max(dark, S.veil || 0);
+    darkNow = dark; const lv = v && v.leave, still = lv && !D && (lv.kind === 'still' || lv.kind === 'back') && lv.k > 0.74 && lv.k < 0.9;
     const kn = S.phase === 'knock' ? Math.abs(Math.sin(S.pt * 9)) * (v ? v.knockAnim : 0) : Math.abs(Math.sin((S.knockFx || 0) * 10)) * (S.knockFx || 0);
-    const mins = S.phase === 'dawn' ? 360 : Math.min(S.done, C.hours * C.visitorsPerHour) * (60 / C.visitorsPerHour);
+    const falseDawn = rr && rr.id === 'alba' ? clamp((rr.t - 0.5) / 2.4, 0, 1) * clamp((7.9 - rr.t) / 0.4, 0, 1) : 0;
+    const mins = S.phase === 'dawn' ? 360 : falseDawn ? 360 : Math.min(S.done, C.hours * C.visitorsPerHour) * (60 / C.visitorsPerHour);
     A = sc.render({
       time: S.time, lantern: S.flashT > 0 ? 1 : S.lantern / 100, flash, shake: S.shake,
       visitor: S.phase === 'dawn' ? null : v, inside: insp, insidePrev: insp && S.lineup.prev, knock: kn, urgency: S.phase === 'decide' ? urgency() : 0,
-      doorOpen: !!v && !breachRes && ((S.phase === 'result' && v.outcome === 'saved' && S.pt < 1.8) || (!!SC && (!SC.mon || (SC.kind === 'inside' ? S.pt < 1.25 : SC.kind === 'glass' ? S.pt >= SC.hit - 0.14 : SC.timeout ? S.pt >= SC.hit - SC.att - 0.05 : true)))),
+      doorOpen: !!v && !breachRes && ((S.phase === 'result' && v.outcome === 'saved' && S.pt < 1.8) || (!!SC && (!SC.mon || (SC.kind === 'inside' ? S.pt < 1.25 * SC.k : SC.kind === 'glass' ? S.pt >= SC.hit - 0.14 : SC.kind === 'scn' ? (v.scn !== 'ritorno' || v.mimic) && S.pt >= SC.hit - SC.att - 0.3 : SC.timeout ? S.pt >= SC.hit - SC.att - 0.05 : true)))),
       doorSlam: !!SC && (SC.timeout || SC.kind === 'glass'), doorShake: SC && SC.timeout && S.pt < (SC.kind === 'glass' ? SC.hit - 0.14 : SC.hit - SC.att - 0.05) ? 1 : (v && v.boss && S.phase === 'decide' ? 0.25 : 0),
-      planks: S.planks, scare: SC ? clamp(S.pt / 0.28, 0.01, 1) : 0, scareT: S.pt, scareKind: SC ? SC.kind : null, scareShut: !!SC && (SC.timeout || SC.kind === 'glass'), scareHit: SC ? SC.hit : 0, scareAtt: SC ? SC.att : 0, scareVar: SC ? SC.var : null, quiet: ['title', 'hour', 'gameover', 'dawn'].includes(S.phase),
-      scareLamp: SC && S.pt < SC.hit ? ({ empty: 0.8, morph: 0.6, glass: 0.45, inside: 0.75 }[SC.kind] || 0.55) : 0.5,
+      planks: S.planks, scare: SC ? clamp(S.pt / 0.28, 0.01, 1) : 0, scareT: SC ? scareClock(SC) : 0, scareBeat: SC ? SC.beat : null, scareSkip: SC ? SC.skip : 0, scareKind: SC ? SC.kind : null, scareShut: !!SC && (SC.timeout || SC.kind === 'glass'), scareHit: SC ? (SC.mon ? SC.L0 + SC.att : SC.hit) : 0, scareAtt: SC ? SC.att : 0, scareVar: SC ? SC.var : null, quiet: ['title', 'hour', 'gameover', 'dawn'].includes(S.phase),
+      scareLamp: SC && S.pt < SC.hit ? ({ empty: 0.8, morph: 0.6, glass: 0.45, inside: 0.75, scn: 0.7 }[SC.kind] || 0.55) : 0.5,
       prep: MOB ? ((S.lineup && S.lineup.mimic) || S.pendingLineup || { look: {} }).look.monster : null,
       act: S.act, atmo: S.atmo, dark, lampOff: !!still, crack: S.crack,
       lurker: S.atmo && S.atmo.kind === 'lurker' && S.atmo.t > 0.12 && S.atmo.dur - S.atmo.t > 0.12 ? S.roster.find(m => m.mimic) : null,
       coatNew: S.phase === 'result' && v && v.outcome === 'saved' ? S.pt - 1.6 : null,
       lives: S.lives + (SC && SC.mon ? 1 : 0), coats: S.roster.filter(m => !m.mimic).slice(0, S.phase === 'result' && v && v.outcome === 'saved' && S.pt < 1.6 ? -1 : undefined).map(m => (m.look && m.look.coat) || '#55565c'), clock: mins,
-      dawn: S.phase === 'dawn' ? ease(S.pt / 3) : 0, title: S.phase === 'title', bossCalm: S.phase !== 'decide'
+      dawn: S.phase === 'dawn' ? ease(S.pt / 3) : falseDawn,
+      scn: sOn ? { id: v.scn, on: true, s: v.t - D.cut, ph: S.phase, pt: S.pt, knock: S.scnKn || 0, out: S.phase === 'result' ? (v.outcome === 'saved' ? 'saved' : v.outcome === 'repelled' ? 'repelled' : 'lost') : null, k: S.phase === 'result' ? clamp(S.pt / (S.pdur - 0.3), 0, 1) : 0 } : null, rare: rr, title: S.phase === 'title', bossCalm: S.phase !== 'decide'
     });
     for (const ev of A.ev || []) {          // cose che succedono nella scena e fanno rumore
       if (ev.mon) { try { if (typeof Au.monster === 'function') Au.monster(ev.mon, ev.n, { pan: 0, dist: S.phase === 'scare' ? 1 : 1.6, rate: ev.d && ev.d.heavy ? 0.9 : 1 }); } catch (e) { /* audio non critico */ } if ((ev.n === 'hand' || ev.n === 'step') && v && v.boss) S.shake = Math.max(S.shake, ev.n === 'hand' ? 0.16 : 0.1); continue; }
@@ -693,10 +773,10 @@ v.arrived = false; setPhase('arrive', 3);
   }
   const tapRing = (x, y, p, a) => { ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.globalAlpha = Math.max(0, a * (1 - p)); ctx.beginPath(); ctx.arc(x, y, 60 + p * 90, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); };
   function touchHints() {
-    const boss = S.phase === 'decide' && S.visitor && S.visitor.boss, on = S.phase === 'decide' || S.phase === 'lineup';
+    const boss = S.phase === 'decide' && S.visitor && S.visitor.boss, rk = S.phase === 'rare' && VE.RARE[S.rare.id].key && S.pt > 0.6 && S.rare.pressed == null, on = S.phase === 'decide' || S.phase === 'lineup' || rk;
     hintA += ((on ? 1 : 0) - hintA) * 0.12; if (hintA < 0.02 || darkNow > 0.2) return;
     const y = H - 165 - MV.sab, learn = S.phase === 'lineup' ? hintLineup > 0 : hintDecide > 0 && !boss, cyc = S.pt / 0.95, turn = Math.floor(cyc) % 2, p = cyc % 1;
-    let L = 0.5, Rr = 0.5; if (learn) { L = turn ? 0.5 : 1; Rr = turn ? 1 : 0.5; } if (boss) { Rr = 0.12; L = slipActive(S.visitor) ? 1 : 0.34; }
+    let L = 0.5, Rr = 0.5; if (learn) { L = turn ? 0.5 : 1; Rr = turn ? 1 : 0.5; } if (boss) { Rr = 0.12; L = slipActive(S.visitor) ? 1 : 0.34; } if (rk) { L = 1; Rr = 0.12; }
     glyph('sbarra', 180, y, 1.75, L * hintA * 0.95); glyph('apri', W - 180, y, 1.75, Rr * hintA * 0.95);
     if (learn && on) tapRing(turn ? W - 180 : 180, y, p, 0.8 * hintA); if (boss && slipActive(S.visitor)) tapRing(180, y, ((S.pt - S.visitor.slipAt) / 0.45) % 1, 0.9);
   }
@@ -708,7 +788,7 @@ v.arrived = false; setPhase('arrive', 3);
   }
   function hints() {      // due glifi piccoli, senza cornice, solo nei primi turni
     if (MOB) return touchHints();
-    const act = (S.phase === 'decide' && hintDecide > 0) || (S.phase === 'lineup' && hintLineup > 0) || (S.phase === 'decide' && S.visitor && S.visitor.boss && S.visitor.hits === 0);
+    const act = (S.phase === 'rare' && VE.RARE[S.rare.id].key && S.rare.pressed == null) || (S.phase === 'decide' && hintDecide > 0) || (S.phase === 'lineup' && hintLineup > 0) || (S.phase === 'decide' && S.visitor && S.visitor.boss && S.visitor.hits === 0);
     hintA += ((act ? 0.42 : 0) - hintA) * 0.08;
     if (hintA < 0.01 || darkNow > 0.2) return;
     const y = H - 170;
@@ -728,7 +808,7 @@ v.arrived = false; setPhase('arrive', 3);
     if (tot > 0 && S.phase === 'decide') { const pa = S.votes.a / tot, k = Math.min(1, 0.5 + tot / 12); glowAt(han, 320, '255,214,150', 0.42 * pa * k); glowAt(bar, 320, '255,214,150', 0.42 * (1 - pa) * k); }
     // lampo (regalo): cerchia il dettaglio sbagliato, oppure illumina il lato giusto
     if (v && S.phase === 'decide' && S.flashT > 0 && !v.boss) { const a = 0.3 + 0.12 * Math.sin(S.time * 7); if (v.mimic) { ring(zoneOf(v)); glowAt(bar, 320, '255,230,180', a); } else glowAt(han, 320, '255,230,180', a); }
-    if (v && S.phase === 'result' && v.outcome === 'repelled' && !v.boss && S.pt < 1.5) ring(zoneOf(v));
+    if (v && S.phase === 'result' && v.outcome === 'repelled' && !v.boss && !v.scn && S.pt < 1.5) ring(zoneOf(v));
     if (Lp && S.phase === 'lineupResult' && Lp.res.ok && S.pt < 1.5 && !Lp.fig.reveal) ring(zoneOf(Lp.fig));
     // risposta al tocco
     for (const key of ['apri', 'sbarra']) { const f = pressFx[key]; if (f > 0.01) glowAt(key === 'apri' ? han : bar, 180 + (1 - f) * 160, '255,236,200', 0.35 * f); }
@@ -744,7 +824,7 @@ v.arrived = false; setPhase('arrive', 3);
     else if (S.phase === 'lineupResult' && S.lineup && S.lineup.res && S.lineup.res.user) { const r = S.lineup.res, y = H * 0.5; avatar(r.user, W / 2 - 40, y, 26, 0.75, { invert: r.ok, flip: r.ok }); mark(W / 2 + 30, y, r.ok, 0.8); }
     if (!MOB && S.phase === 'result' && v && v.outcome === 'breach') { avatar(v.user, W / 2 - 40, H * 0.5, 26, 0.75, { invert: true, flip: true }); mark(W / 2 + 30, H * 0.5, false, 0.8); }
     const n = souls(), sp = (A && A.souls) || DEF.souls;
-    if (n > 0) txt(String(n), sp[0] * K, sp[1] * K, MOB ? 50 : 34, MOB ? 0.62 : 0.42);
+    if (n > 0 && !(A && A.plain) && !S.rare && !(v && v.scn && S.phase !== 'arrive')) txt(String(n), sp[0] * K, sp[1] * K, MOB ? 50 : 34, MOB ? 0.62 : 0.42);
   }
   function drawNotices() {      // regali, follow, share: una riga piccola che svanisce in un angolo; l'effetto si vede nel mondo
     S.banners.forEach((b, i) => {
@@ -910,7 +990,7 @@ v.arrived = false; setPhase('arrive', 3);
     peek() {
       const v = S.visitor, Lp = S.lineup;
       return {
-        phase: S.phase, pt: S.pt, atmo: S.atmo ? S.atmo.kind : null, scare: S.scare ? S.scare.kind : null, leave: v && v.leaveKind || null, night: S.night, clock: clockStr(), lives: S.lives, souls: souls(), roster: S.roster.length,
+        phase: S.phase, pt: S.pt, scn: v && v.scn || null, rare: S.rare ? S.rare.id : null, checks: S.checks || 0, atmo: S.atmo ? S.atmo.kind : null, scare: S.scare ? S.scare.kind : null, leave: v && v.leaveKind || null, night: S.night, clock: clockStr(), lives: S.lives, souls: souls(), roster: S.roster.length,
         hiddenMimics: S.roster.filter(m => m.mimic).length, lantern: Math.round(S.lantern), queue: S.queue.length, special: S.special.length,
         timer: +S.timer.toFixed(2), runs: S.runs, record: store.record.souls, flash: S.flashT > 0, halveNext: S.halveNext,
         votes: { a: S.votes.a, c: S.votes.c }, banners: S.banners.concat(S.bannerQueue).map(b => b.user.name + ':' + b.icons.join('+')).reverse(),
@@ -921,6 +1001,7 @@ v.arrived = false; setPhase('arrive', 3);
       };
     },
     debug: {
+      scenario(id, kind) { if (!id) S.scnAt = []; FORCE.scn = id ? [].concat(id).filter((k) => VE.SCN[k]) : []; if (kind) S.force = kind; }, evento(id) { FORCE.rare = id ? [].concat(id).filter((k) => VE.RARE[k]) : []; }, seen: () => ({ scn: store.scn, rare: store.rare }),
       plan(p) { if (p) S.plan = p; return S.plan; }, size: () => Object.assign({ H }, MV, { safe: null, stage: null }),
       force(kind) { S.force = kind; },
       forceMonster(id) { S.forceMon = id || null; },
@@ -937,7 +1018,7 @@ v.arrived = false; setPhase('arrive', 3);
       skipHour() { S.done = Math.min(C.hours * C.visitorsPerHour, (Math.floor(S.done / C.visitorsPerHour) + 1) * C.visitorsPerHour); },
       loseLife() { S.lives = Math.max(0, S.lives - 1); },
       start() { if (S.phase === 'title') startRun(); },
-      resetStore() { store = { record: { souls: 0, night: 1, clock: '00:00' }, saved: {}, gifters: {} }; try { localStorage.removeItem(C.storageKey); } catch (e) { /* ignora */ } }
+      resetStore() { store = { record: { souls: 0, night: 1, clock: '00:00' }, saved: {}, gifters: {}, scn: {}, rare: {} }; try { localStorage.removeItem(C.storageKey); } catch (e) { /* ignora */ } }
     }
   };
 

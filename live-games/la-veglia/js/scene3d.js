@@ -5,6 +5,7 @@
 // il legame con lo stato di gioco e i dettagli sbagliati che la libreria non ha (collo lungo, occhi, ombra...).
 // game.js chiama VScene.render(stato) a ogni frame e riceve i punti proiettati per l'interfaccia 2D.
 import * as THREE from '../lab/vendor/three.module.js';
+import { createScenari } from './scenari.js';
 import { createPipeline } from '../lab/src/pipeline.js';
 import { idle } from '../lab/src/layout.js';
 import { canvasTexture } from '../lab/src/textures.js';
@@ -409,21 +410,19 @@ if (pipe) {
   // (reveal -> lunge), quando viene buttato fuori dal controllo, e sempre per il boss. Se la libreria manca o
   // è spenta (MON.on = false) resta lo spavento di prima. Per accenderla di default basta cambiare MON.on.
   const MON = { on: QSP.get('monsters') !== '0', lib: null, REVEAL: 0.95 };      // ?monsters=0 torna allo spavento semplice
-  // il dettaglio sbagliato era un indizio vero: la forma finale gli somiglia (tutti e 18 i mostri hanno almeno un dettaglio)
-  const TRUE_FORM = { neck: ['stirato', 'lungo'], smile: ['bocca', 'portatesta'], arm: ['lungo', 'strascico', 'mani'], fingers: ['mani', 'cucito', 'tre'], noshadow: ['lenzuolo', 'tremito', 'soffitto'], breath: ['senzavolto', 'valigia', 'portatesta'],
-    eyes: ['doppio', 'parete', 'rovescio'], third: ['doppio', 'tre', 'cucito'], tilt: ['torto', 'rovescio', 'stirato', 'piegato'], shadow: ['lenzuolo', 'parete', 'soffitto', 'piegato'], typo: ['valigia', 'senzavolto', 'torto'], boss: ['mani', 'mani', 'tre'] };
+  // il dettaglio sbagliato era un indizio vero: la forma finale gli somiglia (tutti i mostri, tranne quello raro, hanno almeno un dettaglio)
+  const TRUE_FORM = { neck: ['stirato', 'lungo', 'colonna'], smile: ['bocca', 'portatesta'], arm: ['lungo', 'strascico', 'mani', 'compasso', 'groviglio'], fingers: ['mani', 'cucito', 'tre', 'groviglio'], noshadow: ['lenzuolo', 'tremito', 'soffitto', 'cappotto', 'sfasato'], breath: ['senzavolto', 'valigia', 'portatesta', 'cappotto'],
+    eyes: ['doppio', 'parete', 'rovescio', 'sfasato'], third: ['doppio', 'tre', 'cucito', 'colonna'], tilt: ['torto', 'rovescio', 'stirato', 'piegato', 'compasso', 'sedia'], shadow: ['lenzuolo', 'parete', 'soffitto', 'piegato', 'sfasato', 'sedia'], typo: ['valigia', 'senzavolto', 'torto'], boss: ['mani', 'mani', 'tre'] };
   const BOSSES = ['mani', 'tre'];
   // tinta dei vestiti: il mimic porta già i colori del mostro che nasconde, così il cambio non stacca
-  const CLOTH = { lungo: '#35353c', senzavolto: '#36373d', piegato: '#415258', doppio: '#6f7378', bocca: '#332e34', cucito: '#3c4845', mani: '#3f4a45', stirato: '#484d43', soffitto: '#4c5054', lenzuolo: '#8d8676', tremito: '#3f5258', torto: '#33414d', rovescio: '#4d4240', portatesta: '#31323b', parete: '#45453a', strascico: '#635f54', valigia: '#39424b', tre: '#35423f' };
-  // istante in cui la faccia (o la cosa peggiore) ti è addosso, dentro i due scatti di ogni mostro: misurato, il suono del colpo cade qui
-  const ATT = { lungo: [1.3, 1.5], senzavolto: [1.25, 1.2], piegato: [1.08, 1.35], doppio: [0.98, 1.2], bocca: [0.98, 1.4], cucito: [1.1, 1.43], mani: [1.18, 1.45], stirato: [1.08, 1.48], soffitto: [1.15, 1.75], lenzuolo: [1.18, 1.5], tremito: [1.13, 1.53], torto: [1.15, 1.43], rovescio: [0.97, 1.4], portatesta: [1.05, 1.85], parete: [1.22, 1.5], strascico: [1.13, 2], valigia: [1.22, 2.08], tre: [1.25, 1.47] };
+  const CLOTH = { lungo: '#35353c', senzavolto: '#36373d', piegato: '#415258', doppio: '#6f7378', bocca: '#332e34', cucito: '#3c4845', mani: '#3f4a45', stirato: '#484d43', soffitto: '#4c5054', lenzuolo: '#8d8676', tremito: '#3f5258', torto: '#33414d', rovescio: '#4d4240', portatesta: '#31323b', parete: '#45453a', strascico: '#635f54', valigia: '#39424b', tre: '#35423f', compasso: '#5b5449', colonna: '#4a5146', groviglio: '#3f4a4c', sfasato: '#3d3832', cappotto: '#46453d', sedia: '#3e4a45' };
   if (MON.on) import('../lab/src/monsters.js').then((m) => { MON.lib = m; }).catch((e) => console.warn('mostri non disponibili', e));
   const cast = new Map(), used = {};                 // un esemplare per mostro, costruito una volta sola (0,2-0,4 s)
   // mo.h = dove sta; m.group si muove solo quando cammina davvero (il passo conta i metri)
   function getMonster(id, lazy) {
     let mo = cast.get(id); if (mo) { mo.used = ++castN; if (!lazy) finishPaint(mo); return mo; }
     if (MOB) { trimCast(); MON.lib.PAINT.defer = []; }
-    const m = MON.lib.buildMonster(id, { M, T: world.T, noND: world.noND, mats: world.mats }, { shadow: false, door: { hw: DW / 2, h: DH, z: 0.14 }, room: { hw: HW, h: RHGT }, target: [0, CAMY, L + 0.14],
+    const m = MON.lib.buildMonster(id, { M, T: world.T, noND: world.noND, mats: world.mats }, { shadow: false, door: { hw: DW / 2, h: DH, z: 0.14 }, room: { hw: id === 'parete' ? 0.5 : HW, h: RHGT }, target: [0, CAMY, L + 0.14],
       onEvent: (n, d) => { if (mo && mo.m.group.visible) out.ev.push({ mon: id, n, d }); } });
     world.setTex('px'); order(m.group, -6); m.group.visible = false; const h = new THREE.Group(); h.add(m.group); h.userData.mon = m.group; h.userData.rig = m.rig; chars.add(h); mo = { m, h, state: null, used: ++castN, jobs: MOB ? MON.lib.PAINT.defer : null }; cast.set(id, mo);
     const tx = m.material.uniforms && m.material.uniforms.map; if (!MOB && tx && tx.value) pipe.renderer.initTexture(tx.value);
@@ -441,12 +440,13 @@ if (pipe) {
     while (cast.size >= 7) { const keep = frameSt && frameSt.visitor && frameSt.visitor.look.monster; const prep = frameSt && frameSt.prep; let old = null; for (const [k, mo] of cast) if (k !== keep && k !== prep && !BOSSES.includes(k) && !mo.m.group.visible && (!old || mo.used < old[1].used)) old = [k, mo]; if (!old) return; old[1].m.dispose(); old[1].h.removeFromParent(); cast.delete(old[0]); }
   }
   function prebuild() {           // nei momenti fermi (titolo, ora, fine partita): uno alla volta
-    if (!MON.lib) return false; const id = BOSSES.concat(Object.keys(MON.lib.MONSTERS)).find((k) => !cast.has(k)); if (!id) return false; getMonster(id); return true;
+    if (!MON.lib) return false; const id = BOSSES.concat(Object.keys(MON.lib.MONSTERS)).find((k) => !cast.has(k) && !MON.lib.MONSTERS[k].rara); if (!id) return false; getMonster(id); return true;
   }
-  function pickMonster(tell, want) {      // tra quelli adatti al dettaglio, il meno visto
+  function pickMonster(tell, want, scn, list) {      // tra quelli adatti al dettaglio (o allo scenario), il meno visto
     if (!MON.lib) return null; const all = MON.lib.MONSTERS; let id = want && all[want] ? want : null;
-    if (!id) { const pool = (TRUE_FORM[tell] || []).filter((k) => all[k]), c = pool.length ? pool : Object.keys(all); if (tell === 'boss') id = c[Math.floor(Math.random() * c.length)]; else { const lo = Math.min(...c.map((k) => used[k] || 0)), q = c.filter((k) => (used[k] || 0) === lo); id = q[Math.floor(Math.random() * q.length)]; } }
-    used[id] = (used[id] || 0) + 1; return { id, cloth: CLOTH[id], att: ATT[id] || [1, 1.3], dur: ['lunge', 'lunge2'].map((k) => all[id].durations[k]) };
+    if (!id && scn) { const A = Object.keys(all).filter((k) => !all[k].rara), c = (list || []).filter((k) => all[k]), q0 = c.length ? c : A, lo = Math.min(...q0.map((k) => used[k] || 0)), q = q0.filter((k) => (used[k] || 0) === lo); id = q[Math.floor(Math.random() * q.length)]; }
+    if (!id) { const pool = (TRUE_FORM[tell] || []).filter((k) => all[k]), c = pool.length ? pool : Object.keys(all).filter((k) => !all[k].rara); if (tell === 'boss') id = c[Math.floor(Math.random() * c.length)]; else { const lo = Math.min(...c.map((k) => used[k] || 0)), q = c.filter((k) => (used[k] || 0) === lo); id = q[Math.floor(Math.random() * q.length)]; } }
+    used[id] = (used[id] || 0) + 1; return { id, cloth: CLOTH[id], tempi: ['lunge', 'lunge2'].map((k) => all[id].tempi[k]) };
   }
   function monsterOf(v, e) {
     if (!MON.lib) return null;
@@ -468,6 +468,8 @@ if (pipe) {
   // dal più vicino al più lontano: la porta chiusa copre quasi tutto il pianerottolo, così quei pixel non si calcolano nemmeno
   const order = (o, n) => o.traverse((m) => { if (m.isMesh && !m.renderOrder && !m.material.transparent) m.renderOrder = n; });
   if (QSP.get('ord') !== '0') { order(lan, -9); order(land, -4); for (const c of root.children) if (c !== land && c !== chars) order(c, c === leaf ? -8 : -7); }
+  // tutto l'ingresso in un gruppo solo: gli scenari possono nasconderlo o copiarlo
+  const hall = new THREE.Group(); for (const c of root.children.slice()) if (c !== land && c !== chars && c !== bar && c !== fog && !planks.includes(c) && !slapHands.some((h) => h.g === c)) hall.add(c); root.add(hall);
   const people = new Map();
   function entry(v) {
     let e = people.get(v);
@@ -565,7 +567,7 @@ if (pipe) {
 
   // disegno: come pipe.render, ma il passaggio dei contorni riusa la profondità già calcolata e ridisegna solo i personaggi
   // (prima ridisegnava tutta la stanza). Così si rifà a ogni fotogramma e le linee non restano mai indietro rispetto ai corpi.
-  let resizeRT = null;
+  let resizeRT = null, lens = null;
   const draw = (() => {
     const R = pipe.renderer, near = { depthBuffer: true, generateMipmaps: false, magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter };
     const dt1 = new THREE.DepthTexture(RW, RH), dt2 = dt1, rtC = new THREE.WebGLRenderTarget(RW, RH, { ...near, depthTexture: dt1 }), rtN = new THREE.WebGLRenderTarget(RW, RH, { ...near, depthTexture: dt2 });
@@ -577,7 +579,17 @@ if (pipe) {
       const off = []; for (const o of scene.children) if (o !== root && o.visible) { o.visible = false; off.push(o); } for (const o of root.children) if (o !== chars && o.visible) { o.visible = false; off.push(o); }
       world.setNDPass(true); R.setRenderTarget(rtN); R.autoClear = false; R.setClearColor(far, 0); R.clear(true, false, false); R.render(scene, camera); R.autoClear = true;
       world.setNDPass(false); for (const o of off) o.visible = true;
-      pipe.bloom.render(R, rtC.texture, s.w, s.h); u.uTime.value = t; R.setRenderTarget(null); R.render(pipe.post.scene, pipe.post.camera);
+      pipe.bloom.render(R, rtC.texture, s.w, s.h); u.uTime.value = t;
+      if (FX.lens > 0) {       // spioncino: bolla, bordo nero, colori che si separano appena
+        if (!lens) { const m = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t: { value: null }, asp: { value: 1 }, ir: { value: 1 } }, vertexShader: 'varying vec2 q; void main(){ q = position.xy; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+            fragmentShader: `uniform sampler2D t; uniform float asp, ir; varying vec2 q;
+              void main(){ vec2 p = vec2(q.x, (q.y - 0.02) * asp) / 0.94; float r = length(p); if (r > ir) { gl_FragColor = vec4(vec3(0.006, 0.006, 0.005) + 0.05 * vec3(1.0, 0.8, 0.45) * smoothstep(0.05, 0.0, r - ir) * step(0.5, ir), 1.0); return; }
+                float k = 0.34 + 0.66 * pow(r, 2.4); vec2 d = p * k * 0.98; vec3 c; for (int i = 0; i < 3; i++) { vec2 e = d * (1.0 + (float(i) - 1.0) * 0.012 * r); vec2 uv = vec2(e.x, e.y / asp) * 0.5 + 0.5; c[i] = texture2D(t, uv)[i]; }
+                c *= 1.15 * (1.0 - smoothstep(0.55, 1.02, r) * 0.92); c += vec3(0.05, 0.055, 0.045) * smoothstep(0.12, 0.0, abs(length(p - vec2(-0.5, 0.52)) - 0.14)) * step(p.y, 0.72); gl_FragColor = vec4(c, 1.0); }` });
+          lens = { m, sc: new THREE.Scene(), rt: new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false, generateMipmaps: false }) }; const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); q.frustumCulled = false; lens.sc.add(q); }
+        if (lens.rt.width !== s.w || lens.rt.height !== s.h) lens.rt.setSize(s.w, s.h);
+        R.setRenderTarget(lens.rt); R.render(pipe.post.scene, pipe.post.camera); lens.m.uniforms.t.value = lens.rt.texture; lens.m.uniforms.asp.value = s.h / s.w; lens.m.uniforms.ir.value = FX.iris; R.setRenderTarget(null); R.render(lens.sc, pipe.post.camera);
+      } else { R.setRenderTarget(null); R.render(pipe.post.scene, pipe.post.camera); }
     };
   })();
 
@@ -605,19 +617,27 @@ if (pipe) {
   canvas.addEventListener('webglcontextrestored', () => { glLost = false; Q.busy = 10; });
 
   // dopo l'aggiornamento della libreria (camera, luci) si applicano i valori del gioco
-  let frameSt = null; const FX = { amb: 1, bolt: 0, swing: 0, sv: 0 };
+  let frameSt = null; const FX = { amb: 1, bolt: 0, swing: 0, sv: 0, cam: { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, zoom: 1, far: 14 } };
+  const FOG0 = G.uFogDen.value, hide = {}, NOHIDE = { hall: false, land: false, lan: false, bar: false, low: false, noLow: false, bulb: false, flap: 0 };
+  function fxReset() { Object.assign(FX, { flick: 1, lampK: 1, ambK: 1, ambTint: null, l1: null, l2: null, l2col: null, fog: null, lens: 0, iris: 1 }); Object.assign(FX.cam, { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, zoom: 1, far: 14 }); Object.assign(hide, NOHIDE); }
+  fxReset(); let camZoom = 1;
+  function aim(a, sh) {          // camera: respiro, scosse, e lo spostamento chiesto da scenari ed eventi
+    const c = FX.cam, j = () => (sh ? (Math.random() - 0.5) * sh : 0);
+    camera.position.set(a.camX * 0.4 + j() * 0.05 + c.x, CAMY + a.camY * 0.5 + j() * 0.05 + c.y, c.z); camera.rotation.set(c.pitch, a.camYaw * 0.5 + c.yaw, a.camRoll * 0.6 + j() * 0.02 + c.roll);
+    if (c.zoom !== camZoom || camera.far !== c.far) { camZoom = c.zoom; camera.far = c.far; camera.fov = 2 * Math.atan(FULL_H / 2 / (F * camZoom)) * 180 / Math.PI; camera.updateProjectionMatrix(); }
+    camera.updateMatrixWorld(); camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+  }
   const baseUpdate = world.update;
   world.update = (a, s) => {
     baseUpdate(a, s);
     const st = frameSt, sh = st.shake || 0;
-    camera.position.set(a.camX * 0.4 + (Math.random() - 0.5) * sh * 0.05, CAMY + a.camY * 0.5 + (Math.random() - 0.5) * sh * 0.05, 0);
-    camera.rotation.set(0, a.camYaw * 0.5, a.camRoll * 0.6 + (Math.random() - 0.5) * sh * 0.02);
-    camera.updateMatrixWorld(); camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
-    G.uL1Pos.value.set(LAN[0], LAN[1] + 0.09, LAN[2]);
-    G.uL2Pos.value.copy(LAMP).applyMatrix4(camera.matrixWorldInverse);
+    aim(a, sh);
+    if (FX.l1) G.uL1Pos.value.copy(FX.l1).applyMatrix4(camera.matrixWorldInverse); else G.uL1Pos.value.set(LAN[0], LAN[1] + 0.09, LAN[2]);
+    G.uL2Pos.value.copy(FX.l2 || LAMP).applyMatrix4(camera.matrixWorldInverse); if (FX.l2col) G.uL2Col.value.setRGB(FX.l2col[0] * 1.9 * a.lamp, FX.l2col[1] * 1.9 * a.lamp, FX.l2col[2] * 1.9 * a.lamp);
+    G.uFogDen.value = FX.fog == null ? FOG0 : FX.fog; G.uL2Spot.value = FX.l2 ? 0 : 1;
     G.uDownVS.value.set(0, -1, 0).transformDirection(camera.matrixWorldInverse);
     const fl = st.flash || 0, am = s.amb, k = (0.75 + 0.25 * st.lantern) * FX.amb, dw = st.dawn || 0, bo = FX.bolt;
-    G.uAmbient.value.setRGB(am[0] * k + fl + dw * 0.34 + bo * 0.5, am[1] * k + fl + dw * 0.25 + bo * 0.58, am[2] * k + fl * 0.9 + dw * 0.14 + bo * 0.8);
+    G.uAmbient.value.setRGB(am[0] * k + fl + dw * 0.34 + bo * 0.5, am[1] * k + fl + dw * 0.25 + bo * 0.58, am[2] * k + fl * 0.9 + dw * 0.14 + bo * 0.8); if (FX.ambTint) { const q = G.uAmbient.value; q.setRGB(q.r * FX.ambTint[0], q.g * FX.ambTint[1], q.b * FX.ambTint[2]); }
     lan.rotation.z = FX.swing; lan.rotation.x = FX.swing * 0.4;
   };
 
@@ -631,8 +651,14 @@ if (pipe) {
   function lungeAt(mo, st, ts, t, z) {
     const mg = place(mo), t0 = st.scareHit - st.scareAtt; mg.scale.setScalar(1); mg.rotation.set(0, 0, 0); mg.position.set(0, 0, z);
     if (mo.tz !== z) { mo.tz = z; mo.m.setTarget(0, CAMY - 0.02, -z); }
-    showMonster(mo, st.scareVar || 'lunge', t, t - (ts - t0));
+    showMonster(mo, st.scareVar || 'lunge', t, t - (ts - t0) - (st.scareSkip || 0));
   }
+
+  const SCN = createScenari({ THREE, M, mt, T, world, root, box, rect, canvasTexture, mergeStatic, G, FX, DW, DH, GW, GY0, GY1, L, HW, RHGT, CAMY, BIG, SINK, c01, ease, lerp, hsh, sst,
+    entry, pickVariant, animate, play, gesture, clearDoor, anchor, proj, speedOf, monsterOf, getMonster, place, walkFree, showMonster, lan, leaf, chain, landLow, coatG: COATG, hide, handGeo: (sx) => slapHands[sx < 0 ? 0 : 1].g.children[0].geometry,
+    anchorLocalHead: (x) => { const q = x.fig.parts.head.matrix.elements; return q[13] + EYE0.y - HEAD0.y; },
+    raraId: () => { if (!MON.lib) return null; const A = MON.lib.MONSTERS; return Object.keys(A).find((k) => A[k].rara) || 'tre'; },
+    hallStatic(last) { const q = hall.clone(true), at = (o) => q.children[hall.children.indexOf(o)], lf = at(leaf), ck = at(clock); lf.visible = true; lf.rotation.y = last ? 0 : -1.22; at(chain).visible = false; q.visible = true; q.userData = { min: ck.children[clock.children.indexOf(minHand)], hour: ck.children[clock.children.indexOf(hourHand)] }; return q; } });
 
   function render(st) {
     const t = st.time, dt = Math.min(0.1, Math.max(0, t - lastT)); lastT = t; frameSt = st; out.ev.length = 0;
@@ -654,8 +680,15 @@ if (pipe) {
     }
     a.flick *= flickDip;
     if (bossShow) lamp = 2.1; bossShow = false;
-    let amb = 1, bolt = 0, bulbOn = 1;
-    if (ak === 'power') { const on = atT < 0.12 ? 1 : atT < 0.24 ? 0 : atT < 0.36 ? 1 : (at.dur - atT < 0.12 ? 1 : 0); lamp *= on; bulbOn = on; amb = 0.28 + 0.72 * on; }
+    fxReset(); leaf.visible = chain.visible = true; if (st.scn || st.rare || SCN.dirty) SCN.frame(st, t, dt, doorAng);
+    if (st.scareBeat && st.scare) {       // luce e camera seguono la recita del mostro: si carica, resta fermo un attimo, colpisce
+      const B = st.scareBeat, ts = st.scareT, w = c01((ts - B.windup) / 0.25) * (1 - c01((ts - B.attack) / 0.08)), h = c01((ts - B.beat) / 0.3) * (1 - c01((ts - B.attack) / 0.1)), q = Math.max(0, ts - B.attack);
+      const p0 = c01((ts - B.start) / 0.5) * (1 - c01((ts - B.attack) / 0.2)); FX.flick *= 1 - 0.2 * w; FX.lampK *= 1 + 0.25 * p0 - 0.35 * h; const near = st.scareKind === 'inside' || (st.visitor && st.visitor.scn === 'ritorno' && !st.visitor.mimic), p = ease((ts - B.start) / Math.max(0.4, B.beat - B.start)) * (1 - c01((ts - B.attack) / 0.16)), low = st.visitor && MON.lib && st.visitor.look.monster && (MON.lib.MONSTERS[st.visitor.look.monster].altezza < 1.5 || st.visitor.look.monster === 'valigia') ? 1 : 0;
+      FX.cam.z -= (near ? 0.1 : 0.62) * p + 0.07 * h; FX.cam.y -= 0.02 * w + (near ? 0 : 0.28 * low * p); FX.cam.pitch -= (near ? 0.1 : ['strascico', 'valigia'].includes(st.visitor && st.visitor.look.monster) ? 0.34 : 0.05) * low * p; if (q > 0) FX.cam.z += 0.1 * Math.exp(-q * 2.4) * c01(q / 0.08);
+    }
+    const SX = SCN.c; hall.visible = !hide.hall; land.visible = !hide.land; lan.visible = !hide.lan; a.flick *= FX.flick; lamp *= FX.lampK;
+    let amb = FX.ambK, bolt = 0, bulbOn = hide.bulb ? 0 : 1;
+    if (ak === 'power') { const on = atT < 0.12 ? 1 : atT < 0.24 ? 0 : atT < 0.36 ? 1 : (at.dur - atT < 0.12 ? 1 : 0); lamp *= on; bulbOn = on; amb *= 0.28 + 0.72 * on; }
     if (ak === 'timer') { const on = atK < 0.1 || atK > 0.86 ? 1 : 0; lamp *= on * 0.9 + 0.1; bulbOn = on; }
     if (ak === 'thunder') bolt = atT < 0.1 ? 1 : atT < 0.42 ? 0 : atT < 0.55 ? 0.7 : Math.max(0, 0.25 - (atT - 0.55) * 0.5);
     if (ak === 'upstairs' && atT < 0.2) lamp *= 0.05;
@@ -684,11 +717,10 @@ if (pipe) {
     }
     { const m2 = ak === 'clock' ? at.m0 - Math.min(1, atT * 3) * 4 * (atK < 0.9 ? 1 : 0) + Math.sin(atT * 19) * 1.2 * (atK < 0.9 ? 1 : 0) : mins; minHand.rotation.z = -(m2 % 60) / 60 * Math.PI * 2; hourHand.rotation.z = -(m2 / 720) * Math.PI * 2; }
     // camera e matrici servono già ora per i punti di ancoraggio: stesso calcolo di world.update
-    camera.position.set(a.camX * 0.4, CAMY + a.camY * 0.5, 0); camera.rotation.set(0, a.camYaw * 0.5, a.camRoll * 0.6);
-    camera.updateMatrixWorld(); camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+    aim(a, 0);
     // ---- porta: maniglia, catenella, anta con inerzia ----
     const act = st.act, aT = act ? act.t : 9, apri = !!act && act.kind === 'apri';
-    const wantOpen = st.doorOpen && !(apri && aT < 0.2), tgt = wantOpen ? 1.22 : 0;
+    const wd = st.scn || st.rare ? SCN.wantDoor() : null, wantOpen = wd != null && !st.scare ? wd === 1 : st.doorOpen && !(apri && aT < 0.2), tgt = wantOpen ? 1.22 : 0;
     const kS = st.doorSlam ? 260 : wantOpen ? 60 : 90, cS = st.doorSlam ? 13 : wantOpen ? 9 : 15;
     doorVel += ((tgt - doorAng) * kS - doorVel * cS) * dt; doorAng += doorVel * dt;
     if (doorAng < 0) { doorAng = 0; if (doorVel < -0.8) out.ev.push('shut'); doorVel = -doorVel * 0.2; }
@@ -712,10 +744,10 @@ if (pipe) {
       for (const ht of [0.42, 0.64, 0.86]) { const d = tt - ht; if (d >= 0 && d < 0.12) { z += 0.014 * (1 - d / 0.12); rz += sgn * 0.012 * (1 - d / 0.12); } }
       m.position.set(-0.615 * (1 - k), 0.62 + (h - 0.62) * k + arc * 0.1, z); m.rotation.z = rz;
     }
-    bar.visible = !flying && !(st.planks && st.planks.length);
+    bar.visible = !flying && !(st.planks && st.planks.length) && !hide.hall && !hide.bar;
     // ---- atmosfera: buca delle lettere, ombra sul pianerottolo ----
     { const open = ak === 'slot' ? sst(0, 0.2, atK) * (1 - sst(0.82, 1, atK)) : 0;
-      flap.rotation.x = -1.45 * open; slotEyes.visible = open > 0.6 && at.seed < 0.5; slotFingers.visible = open > 0.45 && at.seed >= 0.5;
+      flap.rotation.x = -1.45 * Math.max(open, hide.flap); slotEyes.visible = open > 0.6 && at.seed < 0.5; slotFingers.visible = open > 0.45 && at.seed >= 0.5;
       if (slotEyes.visible) { slotEyes.position.x = cx + Math.sin(atT * 2.2) * 0.03; slotEyes.scale.y = ((atT * 0.9) % 1) < 0.06 ? 0.1 : 1; }
       if (slotFingers.visible) slotFingers.children.forEach((f, i) => { f.rotation.x = 0.5 + Math.sin(atT * 5 + i * 1.3) * 0.25; }); }
     if (ak === 'shadow' || ak === 'upstairs') {
@@ -728,7 +760,7 @@ if (pipe) {
       at.gx += d * sp * dt; g.visible = true; g.position.set(at.gx, 0, -L - 0.62); g.rotation.y = d * Math.PI / 2; ghost.update({ time: t });
       }
     } else if (ghost) ghost.group.visible = false;
-    landLow.visible = doorAng > 0.01;
+    landLow.visible = (doorAng > 0.01 || hide.low) && !hide.noLow;
     // lanterna che reagisce ai colpi
     { const sh = st.shake || 0; if (sh > prevShake + 0.05) FX.sv += (sh - prevShake) * 1.4 * (hsh(t) > 0.5 ? 1 : -1); prevShake = sh;
       FX.sv += (-FX.swing * 34 - FX.sv * 2.2) * dt; FX.swing = Math.max(-0.5, Math.min(0.5, FX.swing + FX.sv * dt)); }
@@ -738,7 +770,10 @@ if (pipe) {
 
     // ---- visitatore ----
     const v = st.visitor && !st.visitor.hidden ? st.visitor : null;
-    if (v) {
+    if (SX && v && !SX.free) {           // ---- scenario: la messa in scena è di scenari.js; da t0 in poi lo scatto è quello della libreria ----
+      const e0 = people.get(v), e = e0 && e0.seen ? e0 : entry(v), ts = SX.ts; if (st.scare && ts >= SX.t0) { const mo = monsterOf(v, e); if (e.cur) e.cur.fig.group.visible = false; if (mo) lungeAt(mo, st, ts, v.t, v.scn === 'ritorno' && !v.mimic ? -L + 0.62 : -L - 0.14); }
+      if (SX.head) out.zones = { head: SX.head, hand: SX.head, mouth: SX.head, shadow: SX.head };
+    } else if (v && !(v.scn && !SX)) {
       const e = entry(v), ts = st.scareT || 0, HT = st.scareHit || MON.REVEAL, kind = st.scareKind || 'rush';
       const x = pickVariant(v, e, v.tellOn, false), f = x.fig, g = f.group, k0 = f.opts.height / 1.76;
       const tell = v.mimic && v.tellOn ? v.tell : '', lv = v.leave, mo = (st.scare || v.boss) ? monsterOf(v, e) : null;
@@ -885,6 +920,7 @@ if (pipe) {
     out.souls = proj(tmpW.set(-0.7, 1.83, -L + 0.03).clone(), 0);
     { const p0 = proj(tmpW.set(-GW / 2, GY1, -L).clone(), 0), p1 = proj(tmpW.set(GW / 2, GY0, -L).clone(), 0); out.glass = [p0[0], p0[1], p1[0] - p0[0], p1[1] - p0[1]]; }
 
+    out.plain = hide.hall; if (SX) { out.name = [RW / 2, RH * 0.655]; out.handle = [RW * 0.84, RH * 0.55, 60]; out.bar = [RW * 0.16, RH * 0.55, 60]; }
     VScene.rig.draw(a, t);
     if (MON.lib && st.visitor && st.visitor.form && !cast.has(st.visitor.form.id) && !st.scare) { getMonster(st.visitor.form.id, MOB); Q.busy = 3; }      // mai durante lo spavento: si costruisce mentre è ancora sulle scale
     if (MOB) {
