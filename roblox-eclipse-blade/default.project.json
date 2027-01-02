@@ -1,0 +1,11 @@
+{
+  "name": "EclipseBlade",
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": {
+      "EclipseBlade": {
+        "$path": "src/EclipseBlade"
+      }
+    }
+  }
+}

@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eclipse Blade — anteprima</title>
+<meta name="claude:search" content="Anteprima riproducibile delle mosse di Eclipse Blade, un set di attacchi cinematografici con la spada per Roblox. Per ogni mossa mostra coreografia, inquadrature, tempi e impact frame ricostruiti eseguendo gli script veri in un Roblox simulato. Si sceglie la mossa da un menu, si può mettere in pausa, avanzare un fotogramma alla volta, cambiare velocità e muovere la camera.">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #0b0c10; color: #e8e6f0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 14px 12px 40px; }
+  h1 { font-size: 20px; margin: 4px 0 2px; letter-spacing: .02em; }
+  p.sub { margin: 0 0 12px; color: #a9a6b8; font-size: 13.5px; }
+  #stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; touch-action: none; }
+  #c { width: 100%; height: 100%; display: block; }
+  #msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; color: #cfcbe0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+  button, select { font: inherit; color: inherit; background: #1b1c26; border: 1px solid #343548; border-radius: 8px; padding: 9px 13px; min-height: 42px; cursor: pointer; }
+  button:active { background: #2a2b3b; }
+  button[aria-pressed="true"] { background: #4a2f8f; border-color: #7d5be0; }
+  input[type=range] { flex: 1 1 100%; width: 100%; height: 34px; accent-color: #9a7bff; margin: 6px 0 0; }
+  #time { font-variant-numeric: tabular-nums; color: #bdb9d0; min-width: 9.5em; }
+  #beat { color: #c9b6ff; font-weight: 600; }
+  details { margin-top: 16px; background: #14151d; border: 1px solid #262738; border-radius: 10px; padding: 10px 14px; }
+  summary { cursor: pointer; font-weight: 600; }
+  li { margin: 4px 0; }
+  .note { color: #a9a6b8; font-size: 13.5px; }
+  #moverow { margin: 0 0 10px; }
+  #moverow label { color: #a9a6b8; font-size: 13.5px; }
+  #move { flex: 1 1 200px; max-width: 420px; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Eclipse Blade — anteprima delle mosse</h1>
+  <p class="sub">Ricostruzione semplificata fatta girando gli script veri in un Roblox simulato. Personaggi a blocchi, niente texture: serve a vedere coreografia, camera, tempi e impact frame. In Studio l'aspetto sarà quello di Roblox.</p>
+  <div class="row" id="moverow"><label for="move">Mossa</label><select id="move" aria-label="Mossa"></select></div>
+  <div id="stage"><canvas id="c" width="1280" height="720"></canvas><div id="msg">Carico la scena…</div></div>
+  <input id="seek" type="range" min="0" max="100" value="0" step="1" aria-label="Posizione nella scena">
+  <div class="row">
+    <button id="play" aria-label="Riproduci o metti in pausa">▶ Play</button>
+    <button id="prev" aria-label="Fotogramma precedente">◀ 1f</button>
+    <button id="next" aria-label="Fotogramma successivo">1f ▶</button>
+    <select id="speed" aria-label="Velocità">
+      <option value="1">1×</option><option value="0.5">0.5×</option><option value="0.25">0.25×</option><option value="0.1">0.1×</option>
+    </select>
+    <button id="mode" aria-pressed="false">Camera libera</button>
+    <span id="time"></span><span id="beat"></span>
+  </div>
+  <details>
+    <summary>Come leggere l'anteprima</summary>
+    <ul>
+      <li><b>◀ 1f / 1f ▶</b> avanza di un fotogramma (1/60 s): è il modo giusto per guardare gli impact frame uno a uno.</li>
+      <li><b>Camera libera</b>: stacca la regia e ti fa girare intorno alla scena trascinando col dito.</li>
+      <li class="note">Il mondo qui è un pavimento a griglia. Luci, ombre, materiali, texture delle particelle e suoni si vedono/sentono solo in Roblox.</li>
+    </ul>
+  </details>
+</main>
+/*DATA*/
+<script>
+'use strict';
+(function () {
+const W = 1280, H = 720, NEAR = 0.35;
+const canvas = document.getElementById('c');
+const g = canvas.getContext('2d');
+let REC = null;
+let partDefs = null;
+
+// ---------------------------------------------------------------- matematica
+function quatMat(x, y, z, w) {
+  return [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w), 2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w), 2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)];
+}
+function lookMat(from, to) {
+  let bx = from[0] - to[0], by = from[1] - to[1], bz = from[2] - to[2];
+  const bl = Math.hypot(bx, by, bz) || 1; bx /= bl; by /= bl; bz /= bl;
+  let rx = bz, ry = 0, rz = -bx; // up(0,1,0) x back
+  const rl = Math.hypot(rx, rz) || 1; rx /= rl; rz /= rl;
+  const ux = by * rz - bz * ry, uy = bz * rx - bx * rz, uz = bx * ry - by * rx;
+  return [rx, ux, bx, ry, uy, by, rz, uz, bz];
+}
+const hexOf = (c) => '#' + c.toString(16).padStart(6, '0');
+const rgbOf = (c) => [(c >> 16) & 255, (c >> 8) & 255, c & 255];
+function mulberry(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// ---------------------------------------------------------------- camera
+const cam = { p: [0, 10, 20], m: [1, 0, 0, 0, 1, 0, 0, 0, 1], f: 600 };
+function setCam(p, m, fov) {
+  cam.p = p; cam.m = m; cam.f = (H / 2) / Math.tan((fov * Math.PI) / 360);
+}
+// mondo -> spazio camera (x destra, y su, z = profondita' positiva davanti)
+function toCam(x, y, z) {
+  const dx = x - cam.p[0], dy = y - cam.p[1], dz = z - cam.p[2], m = cam.m;
+  return [m[0] * dx + m[3] * dy + m[6] * dz, m[1] * dx + m[4] * dy + m[7] * dz, -(m[2] * dx + m[5] * dy + m[8] * dz)];
+}
+function clipNear(poly) {
+  let needs = false;
+  for (let i = 0; i < poly.length; i++) if (poly[i][2] < NEAR) { needs = true; break; }
+  if (!needs) return poly;
+  const out = [];
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i], b = poly[(i + 1) % poly.length];
+    const ain = a[2] >= NEAR, bin = b[2] >= NEAR;
+    if (ain) out.push(a);
+    if (ain !== bin) {
+      const t = (NEAR - a[2]) / (b[2] - a[2]);
+      out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, NEAR]);
+    }
+  }
+  return out;
+}
+const sx = (c) => W / 2 + (c[0] * cam.f) / c[2];
+const sy = (c) => H / 2 - (c[1] * cam.f) / c[2];
+function tracePoly(poly) {
+  g.moveTo(sx(poly[0]), sy(poly[0]));
+  for (let i = 1; i < poly.length; i++) g.lineTo(sx(poly[i]), sy(poly[i]));
+  g.closePath();
+}
+
+// ---------------------------------------------------------------- geometria delle parti
+const LIGHT = (() => { const v = [0.45, 0.8, 0.38]; const l = Math.hypot(...v); return v.map((k) => k / l); })();
+const BOX_FACES = [[0, 1, 3, 2, 0, -1], [4, 6, 7, 5, 0, 1], [0, 4, 5, 1, 1, -1], [2, 3, 7, 6, 1, 1], [0, 2, 6, 4, 2, -1], [1, 5, 7, 3, 2, 1]];
+// vertici: indice bit0 = +x, bit1 = +y, bit2 = +z ; facce: [v..., asse, segno]
+const BOX_FACE_DEF = [
+  [[0, 2, 6, 4], 0, -1], [[1, 5, 7, 3], 0, 1],
+  [[0, 4, 5, 1], 1, -1], [[2, 3, 7, 6], 1, 1],
+  [[0, 1, 3, 2], 2, -1], [[4, 6, 7, 5], 2, 1],
+];
+const CYL_N = 14;
+
+// produce le facce (in spazio camera) di una parte. out: lista di {poly, depth, shade}
+function partFaces(P, i, out, flat) {
+  const id = P[i], hx = P[i + 1] / 2, hy = P[i + 2] / 2, hz = P[i + 3] / 2;
+  const px = P[i + 4], py = P[i + 5], pz = P[i + 6];
+  const m = quatMat(P[i + 7], P[i + 8], P[i + 9], P[i + 10]);
+  const color = P[i + 11], alpha = P[i + 12];
+  const def = partDefs[id] || [0, 0, '', ''];
+  const shape = def[0], neon = def[1];
+  const world = (lx, ly, lz) => [px + m[0] * lx + m[1] * ly + m[2] * lz, py + m[3] * lx + m[4] * ly + m[5] * lz, pz + m[6] * lx + m[7] * ly + m[8] * lz];
+  const push = (pts, nx, ny, nz) => {
+    // pts: punti mondo; normale mondo
+    let cx = 0, cy = 0, cz = 0;
+    for (const p of pts) { cx += p[0]; cy += p[1]; cz += p[2]; }
+    cx /= pts.length; cy /= pts.length; cz /= pts.length;
+    if (!flat && (cx - cam.p[0]) * nx + (cy - cam.p[1]) * ny + (cz - cam.p[2]) * nz >= 0) return;
+    let poly = pts.map((p) => toCam(p[0], p[1], p[2]));
+    poly = clipNear(poly);
+    if (poly.length < 3) return;
+    let depth = 0;
+    for (const p of poly) depth += p[2];
+    const shade = neon ? 1 : 0.5 + 0.5 * Math.max(0, nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]);
+    out.push({ k: 0, poly, depth: depth / poly.length, color, alpha, shade, neon });
+  };
+  if (shape === 1) {
+    const c = toCam(px, py, pz);
+    if (c[2] < NEAR) return;
+    out.push({ k: 1, c, r: Math.min(hx, hy, hz), depth: c[2], color, alpha, neon });
+    return;
+  }
+  if (shape === 2) {
+    const r = Math.min(hy, hz);
+    const ringA = [], ringB = [];
+    for (let s = 0; s < CYL_N; s++) {
+      const a = (s / CYL_N) * Math.PI * 2;
+      ringA.push(world(-hx, Math.cos(a) * r, Math.sin(a) * r));
+      ringB.push(world(hx, Math.cos(a) * r, Math.sin(a) * r));
+    }
+    push(ringA.slice().reverse(), -m[0], -m[3], -m[6]);
+    push(ringB, m[0], m[3], m[6]);
+    for (let s = 0; s < CYL_N; s++) {
+      const n = (s + 1) % CYL_N, a = ((s + 0.5) / CYL_N) * Math.PI * 2;
+      const ny = Math.cos(a), nz = Math.sin(a);
+      push([ringA[s], ringB[s], ringB[n], ringA[n]], m[1] * ny + m[2] * nz, m[4] * ny + m[5] * nz, m[7] * ny + m[8] * nz);
+    }
+    return;
+  }
+  const v = [];
+  for (let k = 0; k < 8; k++) v.push(world(k & 1 ? hx : -hx, k & 2 ? hy : -hy, k & 4 ? hz : -hz));
+  if (shape === 3) {
+    // cuneo: base piena, parete verticale a +Z, pendenza che sale da -Z a +Z
+    push([v[0], v[4], v[5], v[1]], -m[1], -m[4], -m[7]);
+    push([v[4], v[6], v[7], v[5]], m[2], m[5], m[8]);
+    const sl = Math.hypot(hy, hz) || 1, ny = hz / sl, nz = -hy / sl;
+    push([v[0], v[1], v[7], v[6]], m[1] * ny + m[2] * nz, m[4] * ny + m[5] * nz, m[7] * ny + m[8] * nz);
+    push([v[0], v[6], v[4]], -m[0], -m[3], -m[6]);
+    push([v[1], v[5], v[7]], m[0], m[3], m[6]);
+    return;
+  }
+  for (const [idx, axis, sign] of BOX_FACE_DEF) {
+    push(idx.map((k) => v[k]), m[axis] * sign, m[3 + axis] * sign, m[6 + axis] * sign);
+  }
+}
+
+// ---------------------------------------------------------------- stato simulato dal player (particelle, scie)
+const sprites = new Map();
+function sprite(color) {
+  let s = sprites.get(color);
+  if (!s) {
+    s = document.createElement('canvas');
+    s.width = s.height = 48;
+    const c = s.getContext('2d');
+    const [r, gg, b] = rgbOf(color);
+    const grad = c.createRadialGradient(24, 24, 0, 24, 24, 24);
+    grad.addColorStop(0, `rgba(${r},${gg},${b},1)`);
+    grad.addColorStop(0.35, `rgba(${r},${gg},${b},0.75)`);
+    grad.addColorStop(1, `rgba(${r},${gg},${b},0)`);
+    c.fillStyle = grad;
+    c.fillRect(0, 0, 48, 48);
+    sprites.set(color, s);
+  }
+  return s;
+}
+const sim = { frame: -1, particles: [], trails: new Map(), world: null };
+function resetSim() { sim.frame = -1; sim.particles = []; sim.trails = new Map(); sim.world = null; }
+
+function stepSim(fi) {
+  const F = REC.frames[fi];
+  const dt = 1 / 60;
+  if (F.parts) sim.world = F;
+  // particelle esistenti
+  const ps = sim.particles;
+  let w = 0;
+  for (let i = 0; i < ps.length; i++) {
+    const p = ps[i];
+    p.age += dt;
+    if (p.age >= p.life) continue;
+    const k = Math.exp(-p.drag * dt);
+    p.vx = (p.vx + p.ax * dt) * k; p.vy = (p.vy + p.ay * dt) * k; p.vz = (p.vz + p.az * dt) * k;
+    p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+    ps[w++] = p;
+  }
+  ps.length = w;
+  if (F.em) {
+    F.em.forEach((e, ei) => {
+      const rnd = mulberry(fi * 977 + ei * 131 + 7);
+      const n = Math.min(e[6], 120);
+      const up = [e[3], e[4], e[5]];
+      // base ortonormale attorno a "up"
+      let tx = Math.abs(up[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+      let bx = [up[1] * tx[2] - up[2] * tx[1], up[2] * tx[0] - up[0] * tx[2], up[0] * tx[1] - up[1] * tx[0]];
+      const bl = Math.hypot(...bx) || 1; bx = bx.map((q) => q / bl);
+      const by = [up[1] * bx[2] - up[2] * bx[1], up[2] * bx[0] - up[0] * bx[2], up[0] * bx[1] - up[1] * bx[0]];
+      const maxAng = Math.min(180, e[11]) * Math.PI / 180;
+      for (let i = 0; i < n && ps.length < 2600; i++) {
+        const cosA = 1 - rnd() * (1 - Math.cos(maxAng));
+        const sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
+        const phi = rnd() * Math.PI * 2;
+        const d = [0, 1, 2].map((q) => up[q] * cosA + (bx[q] * Math.cos(phi) + by[q] * Math.sin(phi)) * sinA);
+        const sp = e[9] + (e[10] - e[9]) * rnd();
+        const ext = e[25] * 0.5;
+        ps.push({
+          x: e[0] + (rnd() * 2 - 1) * ext, y: e[1] + (rnd() * 2 - 1) * ext, z: e[2] + (rnd() * 2 - 1) * ext,
+          vx: d[0] * sp, vy: d[1] * sp, vz: d[2] * sp, ax: e[12], ay: e[13], az: e[14], drag: e[15],
+          age: 0, life: e[7] + (e[8] - e[7]) * rnd(), s0: e[16], s1: e[17], s2: e[18], a0: 1 - e[19], a1: 1 - e[20], a2: 1 - e[21], c0: e[22], c1: e[23], le: e[24],
+        });
+      }
+    });
+  }
+  if (F.trails) {
+    for (const t of F.trails) {
+      let h = sim.trails.get(t[0]);
+      if (!h) { h = { pts: [], c0: t[8], c1: t[9], life: t[10] }; sim.trails.set(t[0], h); }
+      h.life = t[10];
+      if (t[1]) h.pts.push({ a: [t[2], t[3], t[4]], b: [t[5], t[6], t[7]], t: F.t });
+      else if (h.pts.length && !h.pts[h.pts.length - 1].gap) h.pts.push({ gap: true, t: F.t });
+    }
+  }
+  for (const h of sim.trails.values()) while (h.pts.length && F.t - h.pts[0].t > h.life) h.pts.shift();
+  sim.frame = fi;
+}
+function advanceTo(fi) {
+  if (fi < sim.frame || fi - sim.frame > 400) {
+    resetSim();
+    sim.frame = Math.max(-1, fi - 150);
+    for (let k = sim.frame; k >= 0; k--) if (REC.frames[k].parts) { sim.world = REC.frames[k]; break; }
+  }
+  while (sim.frame < fi) stepSim(sim.frame + 1);
+}
+
+// ---------------------------------------------------------------- disegno
+const view = { mode: 'cine', yaw: 0.9, pitch: 0.28, dist: 30, focus: 'M', base: 0 };
+function centerOf(tag) {
+  const P = sim.world ? sim.world.parts : null;
+  if (!P) return null;
+  let x = 0, y = 0, z = 0, n = 0;
+  for (let i = 0; i < P.length; i += 13) {
+    const d = partDefs[P[i]];
+    if (d && d[2] === tag && d[3] === 'UpperTorso') { x += P[i + 4]; y += P[i + 5]; z += P[i + 6]; n++; }
+  }
+  return n ? [x / n, y / n, z / n] : null;
+}
+
+function drawGround() {
+  // cielo
+  const sky = g.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, '#5f7fb0'); sky.addColorStop(0.55, '#a9bcd6'); sky.addColorStop(1, '#c9d3df');
+  g.fillStyle = sky;
+  g.fillRect(0, 0, W, H);
+  const S = 900, cx = Math.round(cam.p[0] / 8) * 8, cz = Math.round(cam.p[2] / 8) * 8;
+  let poly = [[cx - S, 0, cz - S], [cx + S, 0, cz - S], [cx + S, 0, cz + S], [cx - S, 0, cz + S]].map((p) => toCam(p[0], p[1], p[2]));
+  poly = clipNear(poly);
+  if (poly.length >= 3) {
+    g.beginPath(); tracePoly(poly);
+    g.fillStyle = '#5b6068';
+    g.fill();
+  }
+  g.lineWidth = 1;
+  const R = 160;
+  for (let k = -R; k <= R; k += 8) {
+    for (const seg of [[[cx + k, 0, cz - R], [cx + k, 0, cz + R]], [[cx - R, 0, cz + k], [cx + R, 0, cz + k]]]) {
+      let line = seg.map((p) => toCam(p[0], p[1], p[2]));
+      if (line[0][2] < NEAR && line[1][2] < NEAR) continue;
+      if (line[0][2] < NEAR || line[1][2] < NEAR) {
+        const a = line[0][2] < NEAR ? line[1] : line[0], b = line[0][2] < NEAR ? line[0] : line[1];
+        const t = (NEAR - a[2]) / (b[2] - a[2]);
+        line = [a, [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, NEAR]];
+      }
+      g.strokeStyle = 'rgba(30,32,38,0.33)';
+      g.beginPath(); g.moveTo(sx(line[0]), sy(line[0])); g.lineTo(sx(line[1]), sy(line[1])); g.stroke();
+    }
+  }
+}
+
+function drawBlobShadows(P) {
+  g.fillStyle = 'rgba(0,0,0,0.28)';
+  for (let i = 0; i < P.length; i += 13) {
+    const d = partDefs[P[i]];
+    if (!d || d[3] !== 'UpperTorso') continue;
+    const h = Math.max(0, P[i + 5]);
+    const r = 1.9 * Math.max(0.45, 1 - h / 40);
+    let poly = [];
+    for (let s = 0; s < 14; s++) {
+      const a = (s / 14) * Math.PI * 2;
+      poly.push(toCam(P[i + 4] + Math.cos(a) * r, 0.02, P[i + 6] + Math.sin(a) * r));
+    }
+    poly = clipNear(poly);
+    if (poly.length < 3) continue;
+    g.beginPath(); tracePoly(poly); g.fill();
+  }
+}
+
+function bez(b, t) {
+  const u = 1 - t, a = u * u * u, c = 3 * u * u * t, d = 3 * u * t * t, e = t * t * t;
+  return [a * b[0] + c * b[3] + d * b[6] + e * b[9], a * b[1] + c * b[4] + d * b[7] + e * b[10], a * b[2] + c * b[5] + d * b[8] + e * b[11]];
+}
+function mixColor(c0, c1, t) {
+  const a = rgbOf(c0), b = rgbOf(c1);
+  return [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t), Math.round(a[2] + (b[2] - a[2]) * t)];
+}
+
+function drawStrip(pts) {
+  // pts: [{c:[cam xyz], w: larghezza in studs, col:[r,g,b], a}]
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const p = pts[i], q = pts[i + 1];
+    if (p.c[2] < NEAR || q.c[2] < NEAR) continue;
+    const x0 = sx(p.c), y0 = sy(p.c), x1 = sx(q.c), y1 = sy(q.c);
+    let nx = -(y1 - y0), ny = x1 - x0;
+    const nl = Math.hypot(nx, ny);
+    if (nl < 1e-3) continue;
+    nx /= nl; ny /= nl;
+    const w0 = Math.max(0.6, (p.w / 2) * cam.f / p.c[2]), w1 = Math.max(0.6, (q.w / 2) * cam.f / q.c[2]);
+    const a = (p.a + q.a) / 2;
+    if (a <= 0.01) continue;
+    g.fillStyle = `rgba(${p.col[0]},${p.col[1]},${p.col[2]},${a})`;
+    g.beginPath();
+    g.moveTo(x0 + nx * w0, y0 + ny * w0); g.lineTo(x1 + nx * w1, y1 + ny * w1); g.lineTo(x1 - nx * w1, y1 - ny * w1); g.lineTo(x0 - nx * w0, y0 - ny * w0);
+    g.closePath(); g.fill();
+  }
+}
+
+function drawWorld(fi) {
+  const F = REC.frames[fi];
+  const Wf = sim.world;
+  if (view.mode === 'cine') {
+    setCam([F.cam[0], F.cam[1], F.cam[2]], quatMat(F.cam[3], F.cam[4], F.cam[5], F.cam[6]), F.cam[7]);
+  } else {
+    const a = centerOf('A'), t = centerOf('T');
+    let c = view.focus === 'A' ? a : view.focus === 'T' ? t : (a && t ? [(a[0] + t[0]) / 2, (a[1] + t[1]) / 2, (a[2] + t[2]) / 2] : a || t);
+    c = c || [0, 3, 0];
+    const yaw = view.yaw + view.base;
+    const p = [c[0] + Math.sin(yaw) * Math.cos(view.pitch) * view.dist, Math.max(0.6, c[1] + Math.sin(view.pitch) * view.dist), c[2] + Math.cos(yaw) * Math.cos(view.pitch) * view.dist];
+    setCam(p, lookMat(p, c), 60);
+  }
+  g.globalCompositeOperation = 'source-over';
+  g.globalAlpha = 1;
+  drawGround();
+  if (!Wf) return;
+  const P = Wf.parts;
+  drawBlobShadows(P);
+
+  const items = [];
+  for (let i = 0; i < P.length; i += 13) partFaces(P, i, items, false);
+  if (Wf.beams) {
+    for (const b of Wf.beams) {
+      const pts = [];
+      let depth = 0;
+      for (let s = 0; s <= 14; s++) {
+        const t = s / 14, w = bez(b, t), c = toCam(w[0], w[1], w[2]);
+        const col = t < 0.5 ? mixColor(b[14], b[15], t * 2) : mixColor(b[15], b[16], (t - 0.5) * 2);
+        const ai = Math.min(3, Math.floor(t * 4)), af = t * 4 - ai;
+        pts.push({ c, w: b[12] + (b[13] - b[12]) * t, col, a: b[17][ai] + (b[17][ai + 1] - b[17][ai]) * af });
+        depth += c[2];
+      }
+      items.push({ k: 2, pts, depth: depth / pts.length });
+    }
+  }
+  // scie: un nastro teso tra i due attacchi della lama, fotogramma dopo fotogramma
+  for (const h of sim.trails.values()) {
+    for (let i = 0; i + 1 < h.pts.length; i++) {
+      const p = h.pts[i], q = h.pts[i + 1];
+      if (p.gap || q.gap) continue;
+      const age = Math.min(1, (F.t - p.t) / h.life);
+      let poly = [p.a, p.b, q.b, q.a].map((v) => toCam(v[0], v[1], v[2]));
+      poly = clipNear(poly);
+      if (poly.length < 3) continue;
+      let depth = 0;
+      for (const v of poly) depth += v[2];
+      items.push({ k: 4, poly, depth: depth / poly.length, col: mixColor(h.c0, h.c1, age), a: 0.5 * (1 - age) });
+    }
+  }
+  for (const p of sim.particles) {
+    const c = toCam(p.x, p.y, p.z);
+    if (c[2] < NEAR) continue;
+    items.push({ k: 3, c, p, depth: c[2] });
+  }
+  items.sort((a, b) => b.depth - a.depth);
+
+  for (const it of items) {
+    if (it.k === 0) {
+      const [r, gg, b] = rgbOf(it.color);
+      g.globalCompositeOperation = it.neon && it.alpha < 0.999 ? 'lighter' : 'source-over';
+      g.globalAlpha = it.alpha;
+      g.fillStyle = `rgb(${Math.round(r * it.shade)},${Math.round(gg * it.shade)},${Math.round(b * it.shade)})`;
+      g.beginPath(); tracePoly(it.poly); g.fill();
+      if (!it.neon && it.alpha > 0.9) { g.strokeStyle = g.fillStyle; g.lineWidth = 0.7; g.stroke(); }
+    } else if (it.k === 1) {
+      const x = sx(it.c), y = sy(it.c), rad = Math.max(0.5, (it.r * cam.f) / it.c[2]);
+      const [r, gg, b] = rgbOf(it.color);
+      g.globalCompositeOperation = it.neon && it.alpha < 0.999 ? 'lighter' : 'source-over';
+      g.globalAlpha = it.alpha;
+      if (it.neon || (r + gg + b) < 40) g.fillStyle = `rgb(${r},${gg},${b})`;
+      else {
+        const grad = g.createRadialGradient(x - rad * 0.3, y - rad * 0.35, rad * 0.1, x, y, rad);
+        grad.addColorStop(0, `rgb(${r},${gg},${b})`);
+        grad.addColorStop(1, `rgb(${Math.round(r * 0.5)},${Math.round(gg * 0.5)},${Math.round(b * 0.5)})`);
+        g.fillStyle = grad;
+      }
+      g.beginPath(); g.arc(x, y, rad, 0, Math.PI * 2); g.fill();
+    } else if (it.k === 2) {
+      g.globalCompositeOperation = 'lighter';
+      g.globalAlpha = 1;
+      drawStrip(it.pts);
+    } else if (it.k === 4) {
+      g.globalCompositeOperation = 'lighter';
+      g.globalAlpha = it.a;
+      g.fillStyle = `rgb(${it.col[0]},${it.col[1]},${it.col[2]})`;
+      g.beginPath(); tracePoly(it.poly); g.fill();
+    } else {
+      const p = it.p, t = p.age / p.life;
+      const size = t < 0.5 ? p.s0 + (p.s1 - p.s0) * t * 2 : p.s1 + (p.s2 - p.s1) * (t - 0.5) * 2;
+      const al = t < 0.5 ? p.a0 + (p.a1 - p.a0) * t * 2 : p.a1 + (p.a2 - p.a1) * (t - 0.5) * 2;
+      const rad = (size * 0.5 * cam.f) / it.c[2];
+      if (rad < 0.3 || al <= 0.01) continue;
+      g.globalCompositeOperation = p.le >= 0.5 ? 'lighter' : 'source-over';
+      g.globalAlpha = Math.min(1, al) * (p.le >= 0.5 ? 0.9 : 0.55);
+      const rr = Math.max(1.2, rad * 1.5);
+      g.drawImage(sprite(t < 0.5 ? p.c0 : p.c1), sx(it.c) - rr, sy(it.c) - rr, rr * 2, rr * 2);
+    }
+  }
+  g.globalCompositeOperation = 'source-over';
+  g.globalAlpha = 1;
+}
+
+function drawPost(fi) {
+  const F = REC.frames[fi];
+  if (F.cc) {
+    for (const c of F.cc) {
+      const [b, , s, tint] = c;
+      if (s < 0) { g.globalCompositeOperation = 'saturation'; g.globalAlpha = Math.min(1, -s); g.fillStyle = '#808080'; g.fillRect(0, 0, W, H); }
+      if (c[1] > 0.05) { g.globalCompositeOperation = 'overlay'; g.globalAlpha = Math.min(1, c[1]) * 0.6; g.drawImage(canvas, 0, 0); }
+      if (b > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, b); g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H); }
+      if (b < 0) { g.globalCompositeOperation = 'source-over'; g.globalAlpha = Math.min(1, -b); g.fillStyle = '#000000'; g.fillRect(0, 0, W, H); }
+      if (tint !== 0xffffff) { g.globalCompositeOperation = 'multiply'; g.globalAlpha = 1; g.fillStyle = hexOf(tint); g.fillRect(0, 0, W, H); }
+    }
+    g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = 1;
+  }
+  if (F.hl && sim.world) {
+    const P = sim.world.parts;
+    const index = new Map();
+    for (let i = 0; i < P.length; i += 13) index.set(P[i], i);
+    for (const h of F.hl) {
+      const faces = [];
+      for (const id of h[4]) {
+        const i = index.get(id);
+        if (i !== undefined) partFaces(P, i, faces, true);
+      }
+      g.beginPath();
+      for (const f of faces) {
+        if (f.k === 0) tracePoly(f.poly);
+        else if (f.k === 1) { const x = sx(f.c), y = sy(f.c), r = (f.r * cam.f) / f.c[2]; g.moveTo(x + r, y); g.arc(x, y, r, 0, Math.PI * 2); }
+      }
+      g.lineJoin = 'round';
+      if (h[3] > 0.01) { g.globalAlpha = h[3]; g.strokeStyle = hexOf(h[2]); g.lineWidth = 5; g.stroke(); }
+      if (h[1] > 0.01) {
+        g.globalAlpha = h[1]; g.fillStyle = hexOf(h[0]);
+        for (const f of faces) {
+          g.beginPath();
+          if (f.k === 0) tracePoly(f.poly);
+          else if (f.k === 1) g.arc(sx(f.c), sy(f.c), (f.r * cam.f) / f.c[2], 0, Math.PI * 2);
+          g.fill();
+        }
+      }
+      g.globalAlpha = 1;
+    }
+  }
+  if (F.gui) {
+    for (const r of F.gui) {
+      const [cx, cy, w, h, rot, color, alpha, corner, , grad] = r;
+      g.save();
+      g.translate(cx, cy);
+      if (rot) g.rotate((rot * Math.PI) / 180);
+      if (alpha > 0.003) {
+        const [cr, cg, cb] = rgbOf(color);
+        if (grad) {
+          const lg = g.createLinearGradient(-w / 2, 0, w / 2, 0);
+          for (const k of grad) lg.addColorStop(k[0], `rgba(${cr},${cg},${cb},${(1 - k[1]) * alpha})`);
+          g.fillStyle = lg;
+        } else g.fillStyle = `rgba(${cr},${cg},${cb},${alpha})`;
+        g.beginPath();
+        if (corner && g.roundRect) g.roundRect(-w / 2, -h / 2, w, h, Math.min(w, h) / 2);
+        else g.rect(-w / 2, -h / 2, w, h);
+        g.fill();
+      }
+      if (r.length > 10) {
+        g.globalAlpha = r[12];
+        g.fillStyle = hexOf(r[11]);
+        g.font = `900 ${Math.round(h * 0.86)}px "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic", system-ui, sans-serif`;
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(r[10], 0, h * 0.04);
+      }
+      g.restore();
+    }
+  }
+}
+
+function draw(fi) {
+  advanceTo(fi);
+  drawWorld(fi);
+  if (view.mode === 'cine' || view.overlay) drawPost(fi);
+}
+
+// ---------------------------------------------------------------- interfaccia
+const ui = { move: document.getElementById('move'), moverow: document.getElementById('moverow'), seek: document.getElementById('seek'), play: document.getElementById('play'), prev: document.getElementById('prev'), next: document.getElementById('next'), speed: document.getElementById('speed'), mode: document.getElementById('mode'), time: document.getElementById('time'), beat: document.getElementById('beat'), msg: document.getElementById('msg') };
+const player = { frame: 0, playing: false, acc: 0, last: 0, first: 0, lastFrame: 0 };
+function show(fi) {
+  player.frame = Math.max(player.first, Math.min(player.lastFrame, Math.round(fi)));
+  draw(player.frame);
+  ui.seek.value = String(player.frame);
+  const F = REC.frames[player.frame];
+  ui.time.textContent = `${(F.t - REC.frames[player.first].t).toFixed(2)} s · f ${player.frame - player.first}`;
+  ui.beat.textContent = F.gui && F.gui.some((r) => r[8] === 3 || r[8] === 4) ? 'IMPACT FRAME' : '';
+}
+function tick(now) {
+  if (player.playing) {
+    const dtime = Math.min(0.1, (now - player.last) / 1000);
+    player.acc += dtime * 60 * Number(ui.speed.value);
+    const steps = Math.floor(player.acc);
+    if (steps > 0) {
+      player.acc -= steps;
+      let f = player.frame + steps;
+      if (f >= player.lastFrame) { f = player.lastFrame; setPlaying(false); }
+      show(f);
+    }
+  }
+  player.last = now;
+  requestAnimationFrame(tick);
+}
+function setPlaying(p) {
+  player.playing = p;
+  ui.play.textContent = p ? '❚❚ Pausa' : '▶ Play';
+}
+ui.play.addEventListener('click', () => {
+  if (!REC) return;
+  if (!player.playing && player.frame >= player.lastFrame) show(player.first);
+  setPlaying(!player.playing);
+});
+ui.prev.addEventListener('click', () => { if (REC) { setPlaying(false); show(player.frame - 1); } });
+ui.next.addEventListener('click', () => { if (REC) { setPlaying(false); show(player.frame + 1); } });
+ui.seek.addEventListener('input', () => { if (REC) show(Number(ui.seek.value)); });
+ui.mode.addEventListener('click', () => {
+  view.mode = view.mode === 'cine' ? 'orbit' : 'cine';
+  ui.mode.setAttribute('aria-pressed', view.mode === 'orbit' ? 'true' : 'false');
+  if (REC) show(player.frame);
+});
+let drag = null;
+canvas.addEventListener('pointerdown', (e) => { if (view.mode === 'orbit') { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); } });
+canvas.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  view.yaw -= (e.clientX - drag.x) * 0.008;
+  view.pitch = Math.max(-0.1, Math.min(1.4, view.pitch + (e.clientY - drag.y) * 0.006));
+  drag = { x: e.clientX, y: e.clientY };
+  if (REC && !player.playing) show(player.frame);
+});
+canvas.addEventListener('pointerup', () => { drag = null; });
+canvas.addEventListener('wheel', (e) => { if (view.mode === 'orbit') { e.preventDefault(); view.dist = Math.max(8, Math.min(90, view.dist * (e.deltaY > 0 ? 1.1 : 0.9))); if (REC && !player.playing) show(player.frame); } }, { passive: false });
+
+// Le parti arrivano compresse "per differenza" (vedi build-preview.js): qui tornano 13 numeri l'una.
+function unpackParts(rec) {
+  const G = [[1, 4], [4, 7], [7, 11], [11, 13]];
+  let prevP = null, prevIdx = new Map();
+  for (const f of rec.frames) {
+    if (!f.pp) continue;
+    const src = f.pp, P = [], idx = new Map();
+    let i = 0;
+    while (i < src.length) {
+      const id = src[i++], mask = src[i++], at = P.length, o = prevIdx.get(id);
+      P.push(id, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+      for (let g = 0; g < 4; g++) {
+        const a = G[g][0], b = G[g][1];
+        if (mask & (1 << g)) for (let k = a; k < b; k++) P[at + k] = src[i++];
+        else for (let k = a; k < b; k++) P[at + k] = prevP[o + k];
+      }
+      idx.set(id, at);
+    }
+    f.parts = P;
+    delete f.pp;
+    prevP = P;
+    prevIdx = idx;
+  }
+}
+const blocks = [...document.querySelectorAll('script.data')];
+for (const el of blocks) {
+  const o = document.createElement('option');
+  o.value = el.dataset.id;
+  o.textContent = el.dataset.name || el.dataset.id;
+  ui.move.appendChild(o);
+}
+if (blocks.length < 2) ui.moverow.style.display = 'none';
+let ticking = false;
+async function load(id) {
+  const el = blocks.find((b) => b.dataset.id === id) || blocks[0];
+  setPlaying(false);
+  ui.msg.style.display = 'flex';
+  ui.msg.textContent = 'Carico la scena…';
+  // i dati stanno dentro la pagina oppure, nella versione pubblicata, in un file accanto (data-src)
+  let b64 = el.textContent.trim();
+  if (!b64 && el.dataset.src) {
+    const res = await fetch(el.dataset.src);
+    if (!res.ok) throw new Error('Non riesco a scaricare questa mossa. Riprova.');
+    b64 = (await res.text()).trim();
+  }
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  if (typeof DecompressionStream === 'undefined') throw new Error('Questo browser è troppo vecchio per aprire l\'anteprima.');
+  const text = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'))).text();
+  REC = JSON.parse(text);
+  unpackParts(REC);
+  partDefs = REC.partDefs;
+  resetSim();
+  ui.move.value = el.dataset.id;
+  // taglia i tempi morti: da poco prima dell'inizio a poco dopo la fine
+  const fr = REC.frames;
+  let a = fr.findIndex((f) => f.gui || f.cc), b = fr.length - 1;
+  while (b > 0 && !(fr[b].gui || fr[b].cc)) b--;
+  player.first = Math.max(0, (a < 0 ? 0 : a) - 20);
+  player.lastFrame = Math.min(fr.length - 1, b + 50);
+  ui.seek.min = String(player.first);
+  ui.seek.max = String(player.lastFrame);
+  // direzione della scena (bersaglio -> attaccante) per orientare la camera libera
+  advanceTo(Math.min(fr.length - 1, player.first + 60));
+  const ca = centerOf('A'), ct = centerOf('T');
+  if (ca && ct) view.base = Math.atan2(ca[0] - ct[0], ca[2] - ct[2]);
+  ui.msg.style.display = 'none';
+  show(player.first);
+  if (!ticking) { ticking = true; requestAnimationFrame(tick); }
+}
+const fail = (e) => { ui.msg.style.display = 'flex'; ui.msg.textContent = e.message; throw e; };
+ui.move.addEventListener('change', () => { load(ui.move.value).catch(fail); });
+window.EB = { ready: load(new URLSearchParams(location.search).get('m') || (blocks[0] && blocks[0].dataset.id)).catch(fail), load, show, view, player, get rec() { return REC; }, canvas, moves: blocks.map((b) => b.dataset.id) };
+})();
+</script>
+</body>
+</html>

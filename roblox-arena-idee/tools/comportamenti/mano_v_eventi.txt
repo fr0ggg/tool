@@ -1,0 +1,6 @@
+# EVENTI SPECIALI scritti a mano (vincono sulle altre righe: i file mano_* sono letti in ordine di nome)
+# formato: id ; movimento ; azioni ; TITOLO ; etichette ; suono@intonazione ; passive ; voce
+virus_informatico ; jitter ; show k=screen tx=01_10_ERROR_0x0F_HACK c=22ff55 c2=ff3355 dur=3 an=tremble cs=zap2@1.4 | hex st=confuse stt=2 rg=18 d=6 | show k=label tx=HACKED! c=22ff55 on=enemies s=blip@1.6 | show k=glyphs tx=01 c=22ff55 mode=rain n=30 r=8 dur=3 | chain d=8 n=4 rg=14 fx=shock ; SYSTEM INFECTED ; tech,electric,screen,trick ; zap2@1.3+blip@1.8 ; intro act=show k=glitch c=22ff55 c2=ff2266 dur=1.5 ; beep@1.6+blip@2
+antivirus ; hover ; show k=holo tx=SCANNING... c=40c8ff mode=ball dur=2.5 | shield amt=1.6 t=5 | show k=label tx=CLEAN! c=40ff90 | heal amt=14 r=10 ; FULL SCAN ; tech,shield,clean,screen ; ding2@1.2 ; intro act=show k=ring c=40c8ff n=3 r=8 ; blip@1.2
+glitch ; jitter ; show k=glitch c=ff00aa c2=00ffff dur=2 | blink d=10 | show k=glyphs tx=▓░▒█ c=ff00aa c2=00ffff mode=burst n=20 r=6 | mimic d=6 stt=1.5 ; MISSINGNO ; tech,trick,screen ; zap2@0.7+shatter@1.6 ; dodge n=1 ; blip@0.6
+hacker ; creep ; show k=screen tx=sudo_rm_-rf_ACCESS_GRANTED_root c=33ff66 dur=2.5 | hex st=stun stt=1.2 rg=16 | show k=label tx=ACCESS_DENIED c=ff4040 on=enemies | drain d=7 rg=16 ; ROOT ACCESS ; human,tech,trick,screen ; blip@1.4+click@1.8 ; dodge n=1 ; click@2

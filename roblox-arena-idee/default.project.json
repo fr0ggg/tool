@@ -1,0 +1,11 @@
+{
+  "name": "ArenaIdee",
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": {
+      "ArenaIdee": {
+        "$path": "src/ArenaIdee"
+      }
+    }
+  }
+}

@@ -1,0 +1,126 @@
+-- WORMHOLE (stella E, movimento): sotto i tuoi piedi si apre un buco viola che gira e un secondo buco
+-- si apre sotto il nemico, con due cerchi attorno: il buco d'uscita comincia a risucchiare verso il
+-- centro chi c'e' vicino... "SLURP!": SCAMBIO DI POSTO. Chi era al centro fa il viaggio al contrario e
+-- viene sputato fuori dal tuo buco, lontano, a gambe all'aria e confuso ("PLOP!"), mentre tu sbuchi
+-- dall'uscita; chi era solo vicino viene sbalzato via. Poi i due buchi si richiudono.
+return function(G, S)
+	local UP = Vector3.new(0, 1, 0)
+	local PURPLE = Color3.fromRGB(150, 60, 230)
+	local CYAN = Color3.fromRGB(80, 230, 255)
+
+	local function hole(pos, c)
+		local disc = S.part({ shape = "Cylinder", size = Vector3.new(0.2, 0.5, 0.5), color = Color3.fromRGB(15, 5, 30), life = 3.4 })
+		local rim = S.part({ shape = "Cylinder", size = Vector3.new(0.15, 0.6, 0.6), color = c, neon = true, transp = 0.2, life = 3.4 })
+		return { disc = disc, rim = rim, pos = pos, r = 0 }
+	end
+	local function draw(h, t)
+		local r = h.r
+		h.disc.Size = Vector3.new(0.2, r * 2, r * 2)
+		h.disc.CFrame = CFrame.new(h.pos + UP * 0.12) * CFrame.Angles(0, t * 3, math.pi / 2)
+		h.rim.Size = Vector3.new(0.15, r * 2 + 0.8, r * 2 + 0.8)
+		h.rim.CFrame = CFrame.new(h.pos + UP * 0.08) * CFrame.Angles(0, -t * 5, math.pi / 2)
+	end
+	local function move(t, p)
+		if t.isNpc then
+			t.pos = S.ground(p)
+		elseif t.root then
+			t.root.CFrame = CFrame.new(S.ground(p) + UP * 3)
+		end
+	end
+
+	return {
+		route = "custom",
+		custom = function(rec, spot, dir)
+			local u = S.owner(rec)
+			local item = rec.item
+			rec.life = 2.8
+			rec.expires = G.now() + 2.8
+			if not (u and u.alive and u.root) then
+				return
+			end
+			local k = S.mul(item)
+			local c = G.fxColor(item.fx, item.colors[1] or PURPLE)
+			local c2 = item.colors[2] or CYAN
+			local start = S.ground(G.pos(u))
+			local a = hole(start, c)
+			local b
+			local size = 1
+			S.loop(function(dt, t)
+				if not S.alive(rec) or t > 3.3 then
+					return false
+				end
+				a.r = 2.6 * size * math.min(1, t * 4)
+				draw(a, t)
+				if b then
+					b.r = 3 * size * math.min(1, t * 4)
+					draw(b, t)
+				end
+				return true
+			end, 3.4)
+			S.say(u.model, "CI VEDIAMO DI LA'!", c2, 0.9)
+			S.show("glitch", u, { c = c, dur = 0.8 })
+			S.seq({
+				-- l'uscita si apre sotto il nemico (scelta dopo un attimo e bloccata) e comincia a risucchiare
+				{ 0.25, function()
+					if not (S.alive(rec) and u.alive) then
+						return
+					end
+					local e = S.enemy(u, 60)
+					local exit = e and S.ground(G.pos(e)) or S.ground(start + dir * 35)
+					b = hole(exit, c)
+					S.warn(exit, 8, 0.8, c)
+					S.warn(exit, 3.5, 0.8, c2)
+					S.fx("line", { from = start + UP * 0.3, to = exit + UP * 0.3, c = c2, w = 0.3 })
+					S.fx("vortex", { pos = exit, r = 8, c = c, time = 0.8 })
+					S.anim(0.75, function(x, dt)
+						local list = S.targets(u.team, exit, 9)
+						for i = 1, #list do
+							local o = list[i].u
+							local d = Vector3.new(exit.X - G.pos(o).X, 0, exit.Z - G.pos(o).Z)
+							if d.Magnitude > 0.6 then
+								G.pull(o, d.Unit * math.min(d.Magnitude, 10 * (dt or 0.03)) + d.Unit:Cross(UP) * 4 * (dt or 0.03))
+							end
+						end
+					end)
+				end },
+				-- SLURP: scambio di posto. Chi e' al centro fa il viaggio al contrario, tu sbuchi dall'uscita
+				{ 1.05, function()
+					if not (b and S.alive(rec) and u.alive) then
+						return
+					end
+					S.show("label", b.pos + UP * 4, { tx = "SLURP!", c = c })
+					local n, list = S.hit(u, b.pos, 3.5, 8 * k, { knock = 5, fx = item.fx, bag = rec })
+					local inside = {}
+					for i = 1, #list do
+						inside[list[i].u] = true
+					end
+					-- chi era solo vicino viene sbalzato via dal risucchio che si chiude
+					S.hit(u, b.pos, 8, 3 * k, { knock = 35, fx = item.fx, bag = rec, skip = inside })
+					for i = 1, #list do
+						local o = list[i].u
+						if o.alive then
+							move(o, start + G.flatDir(b.pos, start) * 2)
+							G.knock(o, G.flatDir(b.pos, start) * 30 + UP * 45)
+							S.status(o, "confuse", 1.2, 1, u)
+							S.say(start + UP * 4, "PLOP!", c2, 0.9)
+							S.fx("poof", { pos = start + UP, r = 3, c = c })
+						end
+					end
+					if u.root then
+						local out = S.ground(b.pos + G.flatDir(start, b.pos) * 2)
+						S.fx("blink", { c = c, from = G.pos(u), to = out + UP * 3 })
+						u.root.CFrame = CFrame.lookAt(out + UP * 3.5, out + UP * 3.5 + G.flatDir(b.pos, start))
+						S.flash(out + UP * 2, c2, 6)
+						S.say(u.model, "SCAMBIO!", c2, 0.8)
+					end
+				end },
+				-- i buchi si richiudono
+				{ 1.8, function()
+					S.anim(0.6, function(x)
+						size = 1 - x
+					end)
+				end },
+			})
+		end,
+	}
+end

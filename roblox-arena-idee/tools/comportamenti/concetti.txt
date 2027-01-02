@@ -1,0 +1,1054 @@
+# CONCETTI: comportamento per parola chiave (vedi genera.py). Il PRIMO concetto che combacia vince:
+# metti le parole piu' specifiche (es. "fire frog", "vending machine") prima di quelle generiche.
+# chiave ; movimento ; azioni ; TITOLO ; etichette ; suono@intonazione ; passive
+#
+# ============================================================ ESEMPI VOLUTI DALL'UTENTE
+vending machine|distributore automatico|distributore ; shake ; spew n=6 d=5 heal=4 | lob look=coin n=3 d=6 r=4 ; SNACK ATTACK ; metal,vending,electric,machine ; can@1.1 ; death act=spew n=8 d=4
+fire frog|rana di fuoco|rana infuocata ; hop ; leap d=12 r=6 fx=fire z=fire | breath d=8 rg=12 fx=fire ; BLAZING HOP ; frog,fire,animal,hot ; fire@1.2 ; trail z=fire
+#
+# ============================================================ ANIMALI
+frog\w*|toad\w*|rana|rospo|ranocchi\w* ; hop ; pull d=6 rg=16 st=slow | leap d=10 r=6 ; TONGUE LASH ; frog,animal,water ; swing@1.4
+axolotl|axolot\w* ; swim ; heal amt=10 | proj d=5 n=3 look=bubble ; REGROW ; animal,water,cute ; pop@1.3 ; tough k=1.4
+salamander|salamandra ; crawl ; breath d=7 rg=10 fx=fire | zone z=fire r=4 ; EMBER CRAWL ; animal,fire ; fire@1.3 ; trail z=fire
+kitten|cat|kitty|gatto|gattino|micio ; pounce ; leap d=10 r=4 | spin d=7 r=4 t=0.6 ; NINE LIVES ; cat,animal,fur ; slap@1.5 ; dodge n=1
+tiger|tigre ; pounce ; leap d=14 r=5 | blink d=12 ; TIGER POUNCE ; cat,animal,big ; bigExplosion@1.5
+lion|leone ; stomp ; roar r=11 st=stun stt=0.7 | leap d=13 r=6 ; KING ROAR ; cat,animal,king ; bigExplosion@1.2
+cheetah|ghepardo ; gallop ; dash d=12 sp=95 t=0.5 | blink d=9 ; SPRINT ; cat,animal,fast ; dash@1.4 ; fast k=1.5
+leopard|panther|jaguar|leopardo|pantera|giaguaro ; creep ; vanish t=1.2 d=12 r=5 | leap d=11 r=4 ; NIGHT STALK ; cat,animal,dark ; shimmer@0.8
+lynx|lince ; pounce ; blink d=10 | pull d=5 rg=12 ; LYNX EYES ; cat,animal ; slap@1.3
+puppy|dog|doggo|cane|cagnolino|cucciolo ; gallop ; pull d=6 rg=9 | roar r=6 st=slow stt=1 ; FETCH! ; dog,animal,fur ; slap@1.2
+wolf|lupo ; pounce ; roar r=9 st=slow | summon n=2 hp=25 t=6 ; PACK HOWL ; dog,wolf,animal ; bigExplosion@1.6
+fox|volpe ; zigzag ; blink d=9 | mimic d=4 ; FOX TRICK ; dog,animal,trick ; shimmer@1.4 ; dodge n=1
+hyena|iena ; strut ; mimic d=4 stt=1.2 | leap d=8 r=4 ; CACKLE ; dog,animal ; bass@1.6
+bear|orso ; stomp ; nova d=13 r=7 kb=70 | spin d=9 r=5 t=0.6 ; BEAR HUG ; bear,animal,big ; quake@0.9 ; tough k=1.3
+polar bear|orso polare ; stomp ; nova d=12 r=7 fx=ice | wave d=10 n=4 fx=ice ; ICE SLAM ; bear,animal,cold,ice ; ice@0.8 ; trail z=ice
+panda ; rock ; heal amt=12 | lob look=ball d=8 r=4 ; BAMBOO MUNCH ; bear,animal,cute,plant ; pop@0.8 ; tough k=1.3
+koala ; sway ; hex st=sleep stt=1.6 | heal amt=8 ; EUCALYPTUS NAP ; animal,cute,sleep ; shimmer@0.7
+sloth|bradipo ; sway ; zone z=sleep r=6 t=4 | hex st=slow stt=3 ; SLOOOW ; animal,sleep ; bass@0.5 ; tough k=1.5
+elephant|elefante ; stomp ; spray look=water d=10 n=6 fx=water | nova d=14 r=8 ; TRUNK BLAST ; animal,big,water ; quake@0.7 ; tough k=1.4
+rhino|rinoceronte ; stomp ; dash d=16 t=0.7 kb=85 | nova d=10 r=6 ; HORN CHARGE ; animal,big ; dash@0.8 ; tough k=1.3
+hippo|ippopotamo ; stomp ; pull d=7 rg=10 | zone z=mud r=6 t=5 ; MUD CHOMP ; animal,big,water ; body@0.7
+giraffe|giraffa ; sway ; push d=6 rg=14 pw=80 | lob look=seed n=3 d=6 r=3 ; NECK SWING ; animal,tall ; swing@0.8
+zebra ; gallop ; dash d=12 | mimic d=4 stt=1.5 ; DAZZLE STRIPES ; animal,horse ; dash@1.2
+horse|pony|cavallo|puledro ; gallop ; dash d=13 t=0.6 | push d=6 rg=8 pw=90 ; BUCK KICK ; horse,animal,vehicle ; dash@1.1
+unicorn|unicorno ; gallop ; dash d=12 fx=holy z=heal | beam d=12 rg=28 fx=holy ; RAINBOW HORN ; horse,holy,magic,animal ; ding@1.2 ; trail z=heal
+pegasus|pegaso ; flap ; strike d=12 r=5 fx=wind | push d=5 rg=14 ; SKY STOMP ; horse,wind,holy,animal ; whoosh@1.1
+deer|reindeer|moose|cervo|renna|alce ; gallop ; dash d=12 | push d=6 rg=10 pw=85 ; ANTLER TOSS ; animal,deer ; dash@1.2
+camel|cammello ; march ; proj look=goo d=6 fx=slow arc=true | zone z=mud r=5 ; SPIT ; animal,sand ; pop@0.8 ; tough k=1.3
+llama|alpaca|lama\b ; strut ; proj look=goo d=6 n=2 st=slow | push d=4 rg=8 ; SPIT STORM ; animal,fur ; pop@1.1
+cow|mucca|vacca ; stomp ; lob look=ball d=10 r=5 fx=knock | heal amt=10 ; MOO-SPLOSION ; cow,animal,milk,farm ; bass@0.8
+bull|toro ; stomp ; dash d=16 t=0.7 kb=90 | rage amt=1.5 t=4 ; RED RAGE ; animal,bull,farm ; bigExplosion@0.9
+ox|bue ; stomp ; wave d=10 n=4 | nova d=10 r=6 ; PLOW ; animal,farm ; quake@0.8 ; tough k=1.4
+pig|piglet|maiale|maialino|porco ; waddle ; zone z=mud r=5 t=5 | dash d=9 t=0.4 ; MUD ROLL ; animal,farm,food ; bass@1.4
+boar|cinghiale ; stomp ; dash d=14 t=0.5 | nova d=8 r=5 ; TUSK RUSH ; animal ; dash@0.9
+sheep|lamb|pecora|agnello ; bounce ; shield amt=1.8 t=4 | hex st=sleep stt=1.5 ; WOOL CLOUD ; sheep,animal,farm,fur ; pop@1.2
+ram|goat|capra|caprone|montone|stambecco ; march ; dash d=13 t=0.4 st=stun stt=0.6 | leap d=9 r=4 ; HEADBUTT ; animal,farm ; body@1.1
+chicken|hen|gallina|pollo ; peck ; lob look=ball d=7 n=3 r=3 | bounce d=5 n=3 ; EGG BARRAGE ; bird,animal,farm,egg ; pop@1.5
+rooster|gallo ; strut ; roar r=10 st=stun stt=0.6 fx=sound | leap d=8 r=4 ; DAWN CALL ; bird,animal,farm,sound ; bass@1.7
+chick|pulcino|pulcini ; hop ; summon n=3 hp=10 sp=22 scale=0.3 | bounce d=3 n=4 ; PEEP SWARM ; bird,animal,baby ; pop@1.8
+duck|duckling|anatra|papera|anatroccolo ; waddle ; proj look=bubble d=5 n=3 | push d=4 rg=8 ; QUACK WAVE ; bird,animal,water ; pop@1.4
+goose|oca ; strut ; dash d=11 t=0.5 st=stun stt=0.6 | roar r=7 ; HONK CHASE ; bird,animal ; bass@1.5 ; tough k=1.2
+turkey|tacchino ; strut ; roar r=8 st=confuse | dash d=9 ; GOBBLE ; bird,animal,food ; bass@1.3
+donkey|mule|asino|mulo|somaro ; stomp ; push d=8 rg=8 pw=100 | roar r=7 st=slow ; MULE KICK ; animal,farm ; body@0.9
+ostrich|struzzo ; gallop ; dash d=12 sp=90 | vanish t=1 ; HEAD IN SAND ; bird,animal,fast ; dash@1.3
+eagle|hawk|falcon|aquila|falco ; glide ; strike d=13 r=4 | pull d=6 rg=20 ; TALON DIVE ; bird,animal,sky ; whoosh@1.3
+owl|gufo|civetta ; glide ; hex st=sleep stt=1.5 | blink d=9 ; NIGHT WATCH ; bird,animal,dark,sleep ; shimmer@0.9
+crow|raven|corvo ; glide ; summon n=3 hp=10 atk=fly | hex st=blind stt=1.5 ; MURDER OF CROWS ; bird,animal,dark ; shimmer@1.2
+pigeon|piccione ; peck ; lob look=goo d=6 n=3 r=3 st=slow | push d=4 rg=8 ; SPLAT SQUAD ; bird,animal,city ; pop@1.2
+seagull|gabbiano ; glide ; pull d=6 rg=14 | lob look=goo d=6 n=2 r=3 ; CHIP THIEF ; bird,animal,beach ; pop@1.4
+vulture|avvoltoio ; glide ; drain d=8 k=0.6 | hex st=slow stt=2 ; CIRCLE OF DOOM ; bird,animal,dark ; shimmer@0.7
+peacock|pavone ; strut ; mimic d=4 stt=1.5 | ring d=4 n=10 look=star ; FEATHER FAN ; bird,animal,pretty ; ding2@1.1
+flamingo|fenicottero ; strut ; spin d=8 r=5 t=0.8 | push d=4 rg=10 ; PINK PIROUETTE ; bird,animal,pretty ; whoosh@1.2
+swan|cigno ; glide ; push d=6 rg=12 | shield amt=1.5 ; ANGRY WINGS ; bird,animal,water ; whoosh@1.0
+hummingbird|colibri ; flap ; proj d=4 n=5 burst=true look=dart | blink d=6 ; NEEDLE BEAK ; bird,animal,fast ; swish@1.8 ; fast k=1.5
+toucan|tucano ; flap ; lob look=seed d=6 n=4 r=3 | proj d=5 look=ball ; FRUIT TOSS ; bird,animal,food ; pop@1.3
+pelican|pellicano ; glide ; pull d=7 rg=12 | lob look=water d=8 r=5 ; BEAK SCOOP ; bird,animal,water ; splash@1.1
+woodpecker|picchio ; peck ; proj d=4 n=6 burst=true look=dart | drop_on d=10 ; DRILL BEAK ; bird,animal,wood ; clank@1.6
+stork|cicogna ; glide ; drop_on d=10 st=stun | heal amt=8 ; SPECIAL DELIVERY ; bird,animal,baby ; whoosh@1.0
+penguin|pinguino ; waddle ; dash d=11 t=0.6 fx=ice z=ice | proj look=ice d=5 n=3 ; BELLY SLIDE ; bird,animal,cold,ice ; ice@1.3 ; trail z=ice
+dodo ; waddle ; vanish t=1.4 | lob look=ball d=7 r=4 ; EXTINCT? ; bird,animal,funny ; pop@0.9
+parrot|macaw|pappagallo|ara\b ; flap ; mimic d=5 stt=1.5 | proj look=note d=5 n=3 fx=sound ; COPYCAT ; bird,animal,sound ; ding2@1.5
+canary|canarino ; flap ; proj look=note d=5 n=4 fx=sound | heal amt=6 ; SONGBIRD ; bird,animal,sound ; ding@1.7
+bat|pipistrello ; flap ; drain d=6 k=0.7 | proj look=note d=4 n=3 fx=confuse ; ECHO SCREECH ; animal,dark,night ; shimmer@1.6
+squirrel|scoiattolo ; hop ; lob look=seed d=6 n=4 r=3 | vanish t=1 ; NUT STASH ; animal,plant ; pop@1.6
+hedgehog|porcupine|riccio|porcospino|istrice ; tumble ; ring d=5 n=10 look=nail | dash d=8 ; QUILL BURST ; animal,pin ; casings@1.3
+mole|talpa ; sink ; vanish t=1.5 d=11 r=5 | geyser d=9 r=4 ; DIG UP ; animal,earth ; quake@1.2
+badger|tasso ; crawl ; rage amt=1.6 t=4 | spin d=8 r=4 ; NO FEAR ; animal ; bass@1.0 ; tough k=1.3
+otter|lontra ; swim ; proj look=water d=5 n=3 | dash d=8 ; OTTER SLIDE ; animal,water,cute ; splash@1.4
+beaver|castoro ; waddle ; drop_on d=10 | wave d=8 n=4 ; TIMBER! ; animal,wood,water ; clank@0.9
+capybara ; rock ; aura z=heal r=8 t=5 | hex st=sleep stt=1.2 ; CHILL VIBES ; animal,cute,water ; ding@0.8 ; tough k=1.4
+kangaroo|canguro ; hop ; bounce d=8 n=3 | push d=8 rg=6 pw=100 ; BOXING HOP ; animal,jump ; body@1.2
+rabbit|bunny|hare|coniglio|lepre ; hop ; summon n=3 hp=12 sp=26 scale=0.35 | bounce d=4 n=4 ; MULTIPLY ; rabbit,animal,cute ; pop@1.6
+mouse|mice|topo|topolino ; scuttle ; summon n=3 hp=10 sp=26 scale=0.3 | mimic d=3 stt=1.5 ; SQUEAK SQUAD ; mouse,animal,small ; pop@2.0
+rat|ratto|pantegana ; scuttle ; summon n=3 hp=12 fx=poison scale=0.35 | zone z=poison r=4 ; PLAGUE PACK ; mouse,animal,poison,city ; pop@1.6
+hamster|criceto|guinea pig|cavia ; tumble ; dash d=7 t=0.8 | heal amt=8 ; HAMSTER BALL ; mouse,animal,cute ; pop@1.8
+ferret|furetto ; zigzag ; blink d=7 | dash d=7 ; WAR DANCE ; animal ; pop@1.5 ; fast k=1.3
+raccoon|procione ; creep ; pull d=4 rg=14 | lob look=coin d=6 n=3 r=3 ; TRASH PANDA ; animal,city,trick ; clank@1.3
+skunk|puzzola ; waddle ; zone z=poison r=7 t=5 | push d=3 rg=10 fx=poison ; STINK BOMB ; animal,poison ; pop@0.7
+monkey|scimmia|chimpanzee|scimpanze ; dance ; lob look=seed d=7 n=3 r=3 | bounce d=6 n=3 ; BANANA BARRAGE ; monkey,animal,banana ; bass@1.6
+gorilla ; stomp ; nova d=14 r=7 | roar r=10 st=stun stt=0.7 ; CHEST POUND ; monkey,animal,big ; bigExplosion@0.8 ; tough k=1.3
+orangutan|orango ; sway ; pull d=7 rg=14 | lob look=ball d=9 r=4 ; LONG ARMS ; monkey,animal ; body@0.9
+armadillo ; tumble ; dash d=10 t=0.8 | shield amt=2 t=3 ; ROLL UP ; animal,armor ; clank@1.2 ; tough k=1.4
+meerkat|suricato ; peck ; summon n=2 hp=12 scale=0.35 | vanish t=1 ; LOOKOUT ; animal,sand ; pop@1.7
+anteater|formichiere ; crawl ; pull d=6 rg=16 | drain d=6 ; LONG TONGUE ; animal ; swing@1.0
+bison|buffalo|bisonte|bufalo ; stomp ; dash d=15 t=0.7 | wave d=10 n=5 ; STAMPEDE ; animal,big ; quake@0.8 ; tough k=1.3
+mammoth|mammut ; stomp ; nova d=14 r=8 fx=ice | spray look=ice d=10 n=5 fx=ice ; ICE AGE ; animal,big,cold,ice ; quake@0.6 ; tough k=1.5
+sabertooth|smilodonte|tigre dai denti ; pounce ; leap d=15 r=5 | roar r=9 ; SABER BITE ; cat,animal,ice ; bigExplosion@1.1
+# rettili e anfibi
+crocodile|alligator|coccodrillo|alligatore ; crawl ; pull d=9 rg=10 st=stun stt=0.6 | spin d=10 r=4 t=0.7 ; DEATH ROLL ; animal,reptile,water ; body@0.8 ; tough k=1.3
+cobra ; slither ; proj look=goo d=7 n=2 fx=poison | hex st=blind stt=1.5 ; VENOM SPIT ; snake,animal,poison ; pop@1.2
+rattlesnake|crotalo|serpente a sonagli ; slither ; roar r=7 st=stun stt=0.5 fx=sound | blink d=10 fx=poison ; RATTLE ; snake,animal,poison,sound ; casings@1.6
+python|anaconda|pitone|boa ; slither ; pull d=8 rg=10 st=stun stt=0.8 | spin d=8 r=4 t=1 ; SQUEEZE ; snake,animal,big ; body@0.7 ; tough k=1.3
+viper|vipera|aspide ; slither ; blink d=11 fx=poison | zone z=poison r=4 ; FANG STRIKE ; snake,animal,poison ; pop@1.4
+snake|serpent|serpente|biscia ; slither ; blink d=9 fx=poison | hex st=slow stt=2 ; SLITHER BITE ; snake,animal,poison ; pop@1.1
+chameleon|camaleonte ; creep ; vanish t=1.5 d=9 r=4 | pull d=5 rg=16 ; COLOR SHIFT ; animal,reptile,trick ; shimmer@1.3 ; dodge n=1
+iguana|lizard|gecko|lucertola|geco|geco ; crawl ; blink d=7 | proj d=5 n=2 look=dart ; WALL CRAWL ; animal,reptile ; pop@1.5
+komodo ; crawl ; drain d=8 fx=poison | dash d=10 ; TOXIC BITE ; animal,reptile,poison,dragon ; body@0.8
+tortoise|turtle|tartaruga|testuggine ; crawl ; shield amt=2 t=4 | dash d=10 ; SHELL SPIN ; animal,reptile,water,armor ; clank@0.8 ; tough k=1.6
+# mare
+megalodon ; swim ; geyser d=16 r=7 up=80 fx=water | dash d=14 ; JAWS OF THE DEEP ; shark,fish,water,big ; splash@0.6 ; tough k=1.4
+hammerhead|squalo martello ; swim ; dash d=13 st=stun stt=0.6 | geyser d=10 r=5 ; HAMMER RAM ; shark,fish,water ; splash@0.8
+shark|squalo ; swim ; geyser d=14 r=5 up=70 fx=water | dash d=12 ; FIN STRIKE ; shark,fish,water ; splash@0.8
+orca|killer whale ; swim ; dash d=14 | geyser d=12 r=6 fx=water ; BREACH ; fish,water,big ; splash@0.7 ; tough k=1.3
+whale|balena ; swim ; geyser d=12 r=8 up=90 fx=water | rain look=water d=4 n=8 fx=water ; BLOWHOLE ; fish,water,big ; splash@0.5 ; tough k=1.5
+narwhal|narvalo ; swim ; dash d=13 fx=ice | proj look=ice d=8 pierce=true sp=120 ; HORN LANCE ; fish,water,cold,magic ; ice@1.1
+dolphin|beluga|delfino ; swim ; bounce d=6 n=3 | proj look=note d=5 n=3 fx=sound ; SONAR ; fish,water,sound,cute ; ding@1.5
+piranha ; swim ; summon n=3 hp=10 sp=26 scale=0.3 | drain d=6 ; FEEDING FRENZY ; fish,water,small ; pop@1.6
+pufferfish|pesce palla ; pulse ; ring d=5 n=10 look=nail fx=poison | nova d=10 r=6 fx=poison ; PUFF UP ; fish,water,poison,pin ; pop@0.9
+swordfish|pesce spada ; swim ; dash d=13 sp=90 | proj look=laser d=9 pierce=true ; SWORD DIVE ; fish,water,sword ; swish@1.2
+clownfish|pesce pagliaccio ; swim ; mimic d=4 stt=1.5 | heal amt=8 ; ANEMONE HOME ; fish,water,cute ; ding2@1.4
+electric eel|eel|anguilla|murena|moray ; slither ; chain d=9 n=4 fx=shock | aura z=shock r=5 t=3 ; ZAP COIL ; fish,water,electric,shock ; zap@1.2
+manta|stingray|razza ; glide ; push d=6 rg=14 | zone z=shock r=4 ; STING GLIDE ; fish,water,shock ; whoosh@0.9
+seahorse|cavalluccio ; float ; proj look=bubble d=5 n=3 | heal amt=6 ; BUBBLE CURL ; fish,water,cute ; pop@1.6
+salmon|tuna|salmone|tonno|merluzzo|sardine|sardina ; swim ; bounce d=6 n=3 | proj look=water d=5 n=2 ; UPSTREAM LEAP ; fish,water,food ; splash@1.3
+anglerfish|rana pescatrice ; swim ; pull d=7 rg=18 | hex st=charm stt=1.2 ; LURE LIGHT ; fish,water,dark,light ; shimmer@0.8
+goldfish|pesce rosso ; swim ; proj look=bubble d=5 n=4 | mimic d=3 stt=1 ; 3-SECOND MEMORY ; fish,water,gold ; pop@1.8
+octopus|polpo|piovra ; crawl ; hex st=blind stt=1.8 | pull d=7 rg=14 ; INK CLOUD ; ink,animal,water,sea ; splash@0.8 ; death act=zone z=dark r=6
+squid|calamaro|seppia ; swim ; zone z=dark r=6 t=4 | pull d=6 rg=14 ; INK JET ; ink,animal,water ; splash@0.9
+kraken|leviathan|leviatano ; crawl ; pull d=10 rg=20 | geyser d=14 r=8 up=80 fx=water ; RELEASE ; ink,monster,water,big ; splash@0.4 ; tough k=1.5
+crab|hermit crab|granchio|paguro ; scuttle ; pull d=6 rg=8 st=stun stt=0.6 | spin d=7 r=4 ; PINCH! ; animal,water,sea,armor ; clank@1.5
+lobster|astice|aragosta ; scuttle ; pull d=8 rg=9 | nova d=8 r=5 ; CLAW SNAP ; animal,water,sea,food ; clank@1.2
+mantis shrimp|canocchia ; scuttle ; drop_on d=14 st=stun | nova d=10 r=5 ; SUPER PUNCH ; animal,water,sea ; body@1.4
+shrimp|gambero|gamberetto ; scuttle ; summon n=3 hp=8 scale=0.3 | proj look=bubble d=4 n=3 ; SHRIMP SWARM ; animal,water,sea,food ; pop@1.9
+jellyfish|medusa ; drift ; aura z=shock r=6 t=4 | chain d=7 n=3 ; STINGING VEIL ; animal,water,sea,shock ; zap@1.4
+starfish|stella marina ; spin ; ring d=5 n=5 look=star | heal amt=8 ; STAR SPIN ; animal,water,sea,star ; ding@1.2
+oyster|ostrica|clam|vongola ; pulse ; shield amt=2 t=3 | proj look=ball d=10 sp=70 ; PEARL SHOT ; animal,water,sea,gold ; ding@1.6
+sea urchin|riccio di mare ; boil ; mine d=10 n=4 r=5 | ring d=5 n=8 look=nail ; SPIKE FIELD ; animal,water,sea,pin ; casings@1.4
+snail|slug|lumaca|chiocciola ; crawl ; zone z=slip r=4 t=6 | shield amt=2 t=4 ; SLIME TRAIL ; animal,slow,sticky ; pop@0.6 ; trail z=slip
+seal|walrus|foca|tricheco ; waddle ; lob look=ball d=8 r=4 | dash d=10 fx=ice ; BEACH BALL BOP ; animal,water,cold ; bass@1.1
+manatee|lamantino|dugongo ; swim ; heal amt=10 | aura z=heal r=7 t=4 ; GENTLE GIANT ; animal,water,cute ; ding@0.7 ; tough k=1.5
+# insetti
+beehive|alveare ; vibrate ; summon n=3 hp=8 atk=fly sp=24 scale=0.25 fx=poison | drop amt=8 n=2 ; HIVE MIND ; bee,bug,honey,sweet ; zap@1.8
+bee|ape|bumblebee|bombo ; flap ; proj look=dart d=6 n=3 fx=poison | summon n=2 hp=8 atk=fly scale=0.25 ; STING SWARM ; bee,bug,honey ; zap@1.9
+wasp|hornet|vespa|calabrone ; flap ; blink d=10 fx=poison | proj look=dart d=7 n=2 burst=true fx=poison ; ANGRY BUZZ ; bee,bug,poison ; zap@1.7
+ant|formica|formiche ; scuttle ; summon n=3 hp=10 sp=20 scale=0.3 | drop_on d=10 ; COLONY ; bug,ant,small ; pop@2.0
+tarantula|tarantola ; scuttle ; proj look=goo d=5 n=3 st=glue | leap d=10 r=4 fx=poison ; HAIRY LEAP ; spider,bug,poison ; casings@1.0
+spider|ragno ; scuttle ; hex st=glue stt=1.6 | mine d=8 n=3 st=glue ; WEB TRAP ; spider,bug,sticky ; casings@1.2
+scorpion|scorpione ; scuttle ; pull d=7 rg=8 | blink d=11 fx=poison ; TAIL STING ; bug,poison,sand ; casings@0.9
+butterfly|farfalla ; flap ; zone z=sleep r=6 t=4 | heal amt=8 ; DREAM DUST ; bug,pretty,sleep ; ding@1.6
+moth|falena|tarma ; flap ; hex st=blind stt=1.5 | zone z=confuse r=5 ; DUSTY WINGS ; bug,dark,light ; shimmer@1.5
+ladybug|coccinella ; flap ; heal amt=8 | proj look=ball d=5 n=3 ; LUCKY SPOTS ; bug,cute,luck ; ding@1.4
+firefly|lucciola ; flap ; hex st=blind stt=1.2 | orbit look=star n=3 d=4 ; GLOW SWARM ; bug,light ; ding@1.9
+mosquito|zanzara ; zigzag ; drain d=6 k=0.8 | summon n=2 hp=6 atk=fly scale=0.2 ; BLOOD SIP ; bug,drain ; zap@2.0 ; dodge n=1
+fly|mosca|flies|mosche ; zigzag ; summon n=3 hp=6 atk=fly scale=0.2 | mimic d=3 stt=1.2 ; BUZZ OFF ; fly,bug,poison ; zap@2.1 ; dodge n=1
+dragonfly|libellula ; glide ; blink d=8 | proj look=dart d=5 n=4 burst=true ; HOVER STRIKE ; bug,water,fast ; swish@1.7
+grasshopper|cricket|locust|cavalletta|grillo|locusta ; hop ; bounce d=6 n=4 | summon n=3 hp=8 scale=0.25 ; PLAGUE HOP ; bug,plant,jump ; pop@1.8
+cockroach|scarafaggio|blatta ; scuttle ; summon n=3 hp=8 scale=0.25 | vanish t=1.2 ; UNKILLABLE ; bug,dirty ; pop@1.5 ; death act=summon n=2
+scarab|beetle|scarabeo|cervo volante|stag beetle ; scuttle ; dash d=11 | shield amt=1.8 ; HORN FLIP ; bug,armor ; clank@1.3 ; tough k=1.3
+mantis|mantide ; creep ; blink d=12 | spin d=9 r=4 t=0.6 ; PRAYING SLASH ; bug,ninja ; swish@1.4
+caterpillar|bruco ; crawl ; proj look=goo d=5 n=3 st=glue | heal amt=10 ; COCOON ; bug,plant,cute ; pop@1.2 ; death act=summon n=1 atk=fly
+worm|earthworm|verme|lombrico ; slither ; vanish t=1.4 d=8 r=4 | geyser d=8 r=4 ; WIGGLE DIG ; bug,earth ; pop@1.0
+centipede|millepiedi|scolopendra ; slither ; dash d=10 fx=poison | proj look=dart d=5 n=4 fx=poison ; HUNDRED LEGS ; bug,poison ; casings@1.1
+tick|zecca|flea|pulce ; hop ; drain d=6 k=0.8 | hex st=slow stt=2 ; LATCH ON ; bug,drain,small ; pop@2.0
+# preistoria
+t rex|tyrannosaur\w*|tirannosauro ; stomp ; roar r=12 st=stun stt=0.8 | dash d=16 t=0.6 ; APEX ROAR ; dino,animal,big ; bigExplosion@0.6 ; tough k=1.4
+velociraptor|raptor ; pounce ; leap d=12 r=4 | summon n=2 hp=25 sp=26 scale=0.6 ; CLEVER GIRL ; dino,animal,fast ; slap@1.3 ; fast k=1.3
+triceratops ; stomp ; dash d=15 t=0.7 kb=90 | shield amt=1.8 ; TRIPLE HORN ; dino,animal,big,armor ; quake@0.8 ; tough k=1.4
+brachiosaurus|brontosaur\w*|diplodoc\w* ; stomp ; nova d=14 r=10 | push d=6 rg=16 pw=90 ; TAIL SWEEP ; dino,animal,big ; quake@0.5 ; tough k=1.6
+stegosaurus|stegosauro ; stomp ; spin d=11 r=6 | ring d=5 n=8 look=nail ; SPIKE TAIL ; dino,animal,pin ; quake@0.9
+ankylosaurus|anchilosauro ; stomp ; spin d=12 r=5 | shield amt=2.2 t=4 ; CLUB TAIL ; dino,animal,armor ; clank@0.7 ; tough k=1.6
+spinosaurus|spinosauro ; swim ; geyser d=13 r=6 fx=water | dash d=13 ; RIVER KING ; dino,animal,water,big ; splash@0.7
+pterodactyl|pteranodon|pterodattilo ; glide ; strike d=12 r=4 | pull d=6 rg=18 ; SKY SNATCH ; dino,animal,bird ; whoosh@1.0
+dinosaur|dino|dinosauro ; stomp ; roar r=10 | nova d=12 r=7 ; JURASSIC STOMP ; dino,animal,big ; quake@0.8
+#
+# ============================================================ FANTASY E MOSTRI
+baby dragon|draghetto|cucciolo di drago ; flap ; proj look=flame d=6 n=3 fx=fire | bounce d=5 n=3 ; LIL' SPARK ; dragon,baby,fire,cute ; fire@1.6 ; trail z=fire
+bone dragon|drago di ossa|drago scheletro ; glide ; breath d=10 rg=16 fx=dark | summon n=2 hp=20 ; DEATH BREATH ; dragon,undead,dark,bone ; shimmer@0.6
+ice dragon|frost dragon|drago di ghiaccio ; glide ; breath d=10 rg=16 fx=ice z=ice | strike d=10 n=3 r=4 fx=ice ; BLIZZARD BREATH ; dragon,ice,cold ; ice@0.7
+chinese dragon|eastern dragon|drago cinese|dragon dance ; slither ; orbit look=flame n=4 d=5 fx=fire | strike d=12 r=6 fx=shock ; CLOUD DANCE ; dragon,luck,fire ; thunder@1.2
+dragon|drago|drake ; glide ; breath d=10 rg=18 fx=fire z=fire | strike d=12 r=6 fx=fire ; DRAGON FIRE ; dragon,fire,big,monster ; fire@0.7
+wyvern|viverna ; glide ; strike d=11 r=5 fx=poison | breath d=8 rg=14 fx=poison ; VENOM DIVE ; dragon,poison,monster ; fire@0.9
+hydra|idra ; slither ; breath d=8 rg=14 fx=poison | summon n=2 hp=30 ; MORE HEADS ; dragon,poison,monster,big ; bigExplosion@0.8 ; death act=summon n=2
+phoenix|fenice ; glide ; strike d=12 r=6 fx=fire z=fire | heal amt=14 ; REBIRTH FLAME ; bird,fire,holy,magic ; fire@1.3 ; death act=nova d=12 r=8 fx=fire
+griffin|grifone|hippogriff|ippogrifo ; glide ; strike d=13 r=5 | dash d=12 ; ROYAL TALONS ; bird,animal,magic ; whoosh@0.9
+thunderbird|uccello del tuono ; glide ; strike d=13 r=6 fx=shock | chain d=9 n=4 ; STORM WINGS ; bird,shock,lightning ; thunder@1.1
+harpy|arpia ; glide ; pull d=7 rg=18 | roar r=8 st=confuse fx=sound ; SHRIEK ; bird,monster,sound ; shimmer@1.6
+minotaur|minotauro ; stomp ; dash d=16 t=0.8 kb=90 | spin d=10 r=6 ; LABYRINTH RUSH ; monster,bull,big ; bigExplosion@0.7 ; tough k=1.3
+cyclops|ciclope ; stomp ; beam d=14 rg=34 wd=1.5 | lob look=ball d=12 r=6 ; ONE-EYE BEAM ; monster,giant,big ; laser@0.7
+cerberus|cerbero ; gallop ; breath d=9 rg=14 fx=fire | summon n=2 hp=25 ; THREE BITES ; dog,monster,fire,dark ; bigExplosion@1.0
+chimera|chimera ; stomp ; breath d=9 rg=14 fx=fire | blink d=10 fx=poison ; TRIPLE BEAST ; monster,fire,poison ; bigExplosion@0.9
+manticore|manticora ; pounce ; ring d=5 n=8 look=nail fx=poison | leap d=12 r=5 ; TAIL VOLLEY ; monster,cat,poison ; casings@1.0
+sphinx|sfinge ; float ; hex st=confuse stt=2 | beam d=12 rg=28 fx=holy ; RIDDLE ; monster,cat,sand,magic ; shimmer@0.9
+kitsune ; drift ; orbit look=flame n=5 d=4 fx=fire | mimic d=5 stt=1.5 ; FOXFIRE ; dog,fire,magic,trick ; shimmer@1.4 ; dodge n=1
+basilisk|basilisco ; slither ; hex st=freeze stt=1.2 | blink d=11 fx=poison ; STONE GAZE ; snake,monster,poison ; shimmer@0.6
+chupacabra ; creep ; drain d=9 k=0.7 | leap d=10 r=4 ; NIGHT DRAIN ; monster,drain,dark ; shimmer@1.1
+yeti|bigfoot|sasquatch ; stomp ; lob look=ball d=11 r=6 fx=ice | roar r=10 st=slow ; SNOWBALL CANNON ; monster,cold,ice,big ; bigExplosion@0.9 ; trail z=ice
+wendigo ; creep ; drain d=10 k=0.7 fx=ice | roar r=9 st=freeze stt=0.8 ; HUNGER ; monster,cold,dark ; shimmer@0.5
+valkyrie|valchiria ; glide ; strike d=13 r=5 fx=holy | heal amt=12 ; CHOOSER OF THE SLAIN ; holy,knight,wings ; ding@1.0
+paladin|paladino ; march ; nova d=11 r=7 fx=holy | heal amt=12 ; HOLY BASTION ; holy,knight,metal ; ding@0.9 ; tough k=1.3
+centaur|centauro ; gallop ; proj look=arrow d=8 n=3 spr=20 | dash d=12 ; GALLOP ARCHERY ; horse,monster,archer ; swish@1.1
+mermaid|sirena|siren\b ; swim ; hex st=charm stt=1.4 | geyser d=10 r=5 fx=water ; SIREN SONG ; water,sea,magic,sound ; ding2@1.2
+gorgon|medusa gorgone|gorgone ; slither ; hex st=freeze stt=1.4 | proj look=goo d=6 n=3 fx=poison ; PETRIFY ; snake,monster,poison,rock ; shimmer@0.7
+vampire bat|pipistrello vampiro ; flap ; drain d=7 k=0.8 | summon n=2 hp=8 atk=fly scale=0.25 ; BLOOD FLOCK ; bat,undead,drain,dark ; shimmer@1.7
+vampire|vampiro|dracula ; drift ; drain d=10 k=0.8 | summon n=2 hp=10 atk=fly scale=0.3 ; BLOOD FEAST ; undead,monster,dark,drain ; shimmer@0.7 ; dodge n=1
+werewolf|lupo mannaro|licantropo ; pounce ; rage amt=1.6 t=4 | leap d=13 r=5 ; FULL MOON ; dog,wolf,monster,moon ; bigExplosion@1.0
+zombie|zombi|zombie ; creep ; summon n=2 hp=20 sp=10 | drain d=6 ; BRAINS... ; undead,monster ; bass@0.6 ; death act=summon n=1
+mummy|mummia ; creep ; pull d=7 rg=14 st=glue | zone z=dark r=5 ; CURSED WRAP ; undead,monster,sand,paper ; shimmer@0.6
+skeleton|scheletro ; march ; proj look=nail d=6 n=3 | vanish t=1.5 d=8 r=5 ; BONE TOSS ; undead,bone,monster ; casings@1.1
+necromanc\w*|negromante ; levitate ; summon n=3 hp=20 atk=bite | drain d=8 ; RAISE DEAD ; undead,wizard,dark ; shimmer@0.5
+grim reaper|reaper|mietitore|morte ; drift ; drain d=12 k=0.6 | spin d=11 r=6 fx=dark ; SOUL HARVEST ; undead,dark,death ; shimmer@0.4
+golem ; stomp ; wave d=13 n=5 fx=earth | nova d=12 r=8 ; EARTHSHAKER ; rock,monster,big,earth ; quake@0.6 ; tough k=1.6
+treant|ent\b|albero vivente ; stomp ; geyser d=11 r=5 look=spikes st=glue | heal amt=10 ; ROOT GRASP ; wood,plant,monster,big ; quake@0.8 ; tough k=1.5
+elemental|elementale ; float ; nova d=11 r=8 | orbit n=4 d=5 ; ELEMENT STORM ; magic ; shimmer@1.0
+slime|melma ; bounce ; bounce d=6 n=3 fx=sticky | zone z=sticky r=5 ; SLIME SPLIT ; slime,sticky,monster ; pop@0.8 ; death act=summon n=2 scale=0.3
+troll ; stomp ; lob look=ball d=12 r=6 | heal amt=12 ; ROCK HURL ; monster,big,rock ; quake@0.8 ; tough k=1.4
+ogre|orco|orc ; stomp ; drop_on d=13 | nova d=12 r=7 ; CLUB SMASH ; monster,big ; quake@0.7 ; tough k=1.3
+goblin|folletto ; zigzag ; lob look=ball d=8 n=2 r=4 | pull d=4 rg=14 ; SNEAKY BOMB ; monster,small,trick ; pop@1.5 ; dodge n=1
+imp|diavoletto ; zigzag ; proj look=flame d=6 n=3 fx=fire | blink d=7 ; IMP PRANK ; monster,fire,demon,small ; fire@1.5
+demon|devil|demone|diavolo ; stomp ; breath d=10 rg=16 fx=fire z=fire | drain d=9 ; HELLFIRE ; monster,demon,fire,dark ; fire@0.6
+angel|angelo ; glide ; heal amt=14 | strike d=12 r=6 fx=holy ; DIVINE LIGHT ; holy,wings,light ; ding@1.0
+fairy|fata|fatina|sprite|pixie ; flap ; heal amt=10 | hex st=sleep stt=1.4 ; PIXIE DUST ; magic,holy,small,pretty ; ding@1.8
+leprechaun ; dance ; spew look=coin n=6 d=4 | blink d=8 ; POT O' GOLD ; gold,coin,luck,trick ; coin@1.3
+genie|genio ; levitate ; summon n=2 hp=20 | spew n=5 d=5 ; THREE WISHES ; magic,lamp,gold ; shimmer@1.1
+boogeyman|uomo nero|babau ; creep ; vanish t=1.6 d=12 r=5 | hex st=blind stt=1.6 ; UNDER THE BED ; monster,dark,night ; shimmer@0.5
+floating eye|occhio fluttuante|eye ; levitate ; beam d=12 rg=30 | hex st=confuse stt=1.5 ; GAZE BEAM ; monster,magic ; laser@1.2
+eldritch|tentacle|tentacolo|cthulhu|orrore ; boil ; pull d=8 rg=18 | hex st=confuse stt=2 ; MADNESS ; monster,dark,ink ; shimmer@0.4
+will o wisp|fuoco fatuo ; drift ; hex st=confuse stt=1.6 | orbit look=star n=3 d=4 fx=holy ; LOST LIGHT ; ghost,light,magic ; ding@1.5
+poltergeist ; jitter ; spew n=5 d=5 | push d=5 rg=12 ; THROW STUFF ; ghost,undead,trick ; shimmer@1.2
+banshee ; drift ; roar r=11 st=stun stt=0.7 fx=sound | drain d=7 ; WAIL ; ghost,undead,sound ; shimmer@1.8
+gargoyle|gargoyle|doccione ; sink ; vanish t=1.2 d=12 r=5 | strike d=11 r=5 ; STONE AWAKEN ; rock,monster,building ; quake@1.0 ; tough k=1.5
+mimic|forziere mimetico ; hop ; pull d=9 rg=10 | spew look=coin n=5 d=4 ; SURPRISE! ; monster,chest,gold,trick ; clank@0.8
+ghost|fantasma|spirit|spirito|spettro ; drift ; vanish t=1.5 d=9 r=5 | hex st=confuse stt=1.6 ; BOO! ; ghost,undead ; shimmer@1.3 ; dodge n=1
+witch|strega ; levitate ; lob look=goo d=8 n=2 r=5 z=poison | hex st=slow stt=2.5 ; CAULDRON CURSE ; wizard,magic,poison,dark ; pop@0.8
+wizard|mago|sorcerer|stregone|warlock ; levitate ; strike d=12 r=5 fx=shock | orbit look=star n=4 d=4 ; ARCANE BOLT ; wizard,magic ; zap@1.0
+druid|druido ; sway ; geyser d=10 r=5 look=spikes st=glue | heal amt=12 ; WILD GROWTH ; wizard,plant,magic ; ding@0.8
+#
+# ============================================================ ARMI
+lightsaber|laser sword|spada laser|energy sword|plasma sword ; twirl ; proj look=laser d=10 pierce=true sp=80 | spin d=10 r=6 fx=shock ; PLASMA ARC ; sword,electric,laser ; laser@1.2
+katana ; twirl ; blink d=12 | wave d=11 n=5 ; IAI DRAW ; sword,metal,ninja ; swish@1.3
+greatsword|claymore|spadone|zweihander ; twirl ; nova d=13 r=8 | wave d=13 n=6 ; GIANT CLEAVE ; sword,metal,big ; swish@0.7
+rapier|stocco|fioretto|saber|sciabola|sabre ; twirl ; blink d=10 | proj look=laser d=8 n=3 spr=15 ; FLURRY THRUST ; sword,metal ; swish@1.5
+sword|spada|blade|lama|gladius ; twirl ; proj look=laser d=10 pierce=true sp=70 | spin d=9 r=6 ; SWORD WAVE ; sword,metal ; swish@1.0
+machete|cleaver|mannaia ; twirl ; spin d=10 r=5 | boomerang d=9 look=card ; CHOP CHOP ; knife,metal ; swish@1.1
+knife|coltello|dagger|pugnale|kunai|stiletto ; twirl ; proj look=dart d=7 n=3 spr=18 | blink d=10 ; BACKSTAB ; knife,metal,ninja ; swish@1.6
+butterfly knife|coltello a farfalla|balisong ; spin ; spin d=8 r=4 t=0.8 | proj look=dart d=6 n=2 ; FLIP TRICK ; knife,metal,trick ; swish@1.7
+scythe|falce|sickle|falcetto ; twirl ; spin d=11 r=7 fx=dark | pull d=7 rg=12 ; HARVEST ; dark,metal,death ; swish@0.8
+kusarigama ; spin ; pull d=8 rg=16 | spin d=9 r=7 ; CHAIN SICKLE ; metal,ninja ; swish@1.2
+battle axe|ascia da battaglia|ascia bipenne ; twirl ; nova d=13 r=7 | boomerang d=11 look=card ; BERSERK ; metal,wood,knight ; swish@0.8
+ice axe|piccozza ; twirl ; geyser d=10 r=4 look=spikes fx=ice | pull d=6 rg=10 ; CLIMB HOOK ; metal,ice,cold ; ice@1.2
+tomahawk ; spin ; boomerang d=10 look=card | proj look=dart d=8 arc=true ; RETURN THROW ; metal,wood ; swish@1.1
+axe|ascia|scure|accetta ; twirl ; drop_on d=12 | boomerang d=10 look=card ; TIMBER CHOP ; metal,wood ; swish@0.9
+thunder hammer|martello del tuono|mjolnir ; twirl ; strike d=13 r=6 fx=shock n=2 | boomerang d=11 look=ball fx=shock ; THUNDER CALL ; hammer,metal,lightning,shock ; thunder@1.0
+warhammer|martello da guerra|maul ; twirl ; nova d=13 r=8 kb=80 | wave d=12 n=5 ; GROUND POUND ; hammer,metal ; quake@0.7
+hammer|martello|mallet|maglio ; twirl ; nova d=12 r=6 st=stun stt=0.6 | drop_on d=12 ; BONK ; hammer,metal,tool ; clank@0.9
+morning star|mazza ferrata|flail|mace|mazza ; spin ; spin d=11 r=6 | nova d=11 r=6 ; SPIKED WHIRL ; metal,pin ; clank@0.8
+baseball bat|mazza da baseball|nail bat ; twirl ; push d=8 rg=8 pw=110 | lob look=ball d=10 r=4 ; HOME RUN ; wood,sports,ball ; body@1.1
+club|clava|kanabo|randello ; twirl ; nova d=12 r=6 | drop_on d=11 ; CAVE BONK ; wood ; body@0.8
+baton|manganello|cattle prod|pungolo ; twirl ; hex st=stun stt=0.7 fx=shock | chain d=7 n=2 ; ZAP STICK ; electric,shock,police ; zap@1.3
+bo staff|bastone bo|staff ; spin ; spin d=9 r=6 t=1 | push d=6 rg=10 ; STAFF SPIN ; wood ; swish@1.0
+brass knuckles|tirapugni|boxing glove|guantone ; twirl ; push d=9 rg=6 pw=120 | proj look=ball d=8 sp=80 ; HAYMAKER ; metal,sports ; body@1.2
+claws|artigli|gauntlet|guanto d'arme ; twirl ; spin d=9 r=4 t=0.6 | blink d=10 ; RIP & TEAR ; metal,beast ; swish@1.4
+nunchaku|nunchuck ; spin ; spin d=9 r=5 t=1 | proj look=ball d=7 n=2 ; DRAGON WHIRL ; wood,ninja ; swish@1.6
+whip|frusta ; sway ; pull d=8 rg=18 | proj look=laser d=7 pierce=true sp=60 ; CRACK! ; whip,leather ; swish@1.5
+shuriken|stella ninja ; spin ; proj look=star d=6 n=5 spr=50 | ring d=4 n=8 look=star ; STAR STORM ; ninja,metal,star ; swish@1.8
+throwing knife|coltello da lancio|darts|freccette ; spin ; proj look=dart d=7 n=4 spr=25 | proj look=dart d=6 n=3 burst=true ; FAN OF KNIVES ; knife,metal ; swish@1.7
+caltrops|triboli ; spin ; mine d=8 n=5 r=6 st=slow | ring d=4 n=6 look=nail ; SPIKE SCATTER ; metal,pin,trap ; casings@1.2
+blowgun|cerbottana ; tilt ; hex st=sleep stt=1.4 | proj look=dart d=6 fx=poison sp=140 ; DART NAP ; ninja,poison,sleep ; swish@1.9
+chakram ; spin ; boomerang d=10 look=coin | ring d=5 n=6 look=coin ; DISC RETURN ; metal,ring ; swish@1.3
+boomerang ; spin ; boomerang d=10 look=card | proj look=card d=6 n=3 back=true ; COMEBACK ; wood,trick ; swish@1.2
+bolas ; spin ; hex st=glue stt=1.5 | proj look=ball d=6 n=2 ; LEG TANGLE ; rope ; swish@1.0
+javelin|giavellotto ; twirl ; proj look=arrow d=12 pierce=true sp=110 | strike d=10 r=4 ; SKY JAVELIN ; wood,metal,sports ; swish@0.9
+trident|tridente ; twirl ; geyser d=12 r=5 fx=water | proj look=arrow d=8 n=3 spr=20 ; TIDE FORK ; metal,water,sea ; splash@1.0
+spear|lancia|lance|halberd|alabarda|naginata|picca ; twirl ; proj look=arrow d=11 pierce=true sp=100 | push d=6 rg=10 ; PIERCING LUNGE ; metal,wood,knight ; lunge@1.0
+harpoon|arpione ; tilt ; pull d=9 rg=24 | proj look=arrow d=9 sp=110 ; REEL IN ; metal,water,sea,rope ; swing@0.9
+crossbow|balestra ; tilt ; proj look=arrow d=9 n=3 burst=true | proj look=arrow d=10 pierce=true sp=150 ; BOLT VOLLEY ; wood,metal ; swish@1.0
+longbow|bow|arco ; tilt ; rain look=arrow d=5 n=8 | proj look=arrow d=9 n=3 spr=18 ; ARROW RAIN ; wood ; swish@1.1
+slingshot|sling|fionda ; tilt ; proj look=ball d=8 bounce=2 | lob look=ball d=7 n=3 r=3 ; RICOCHET ; wood,rubber ; pop@1.3
+flintlock|musket|moschetto|blunderbuss|trombone\b|archibugio ; tilt ; proj look=ball d=12 n=4 spr=30 | nova d=8 r=5 ; BLACK POWDER ; metal,wood,pirate ; explosion@1.2
+revolver|pistola|pistol|handgun ; tilt ; proj look=bullet d=7 n=6 burst=true | proj look=bullet d=8 bounce=1 ; FAN THE HAMMER ; metal,gun ; shoot@1.0
+flare gun|pistola lanciarazzi ; tilt ; proj look=flame d=8 fx=fire | strike d=10 r=6 fx=fire ; SIGNAL FLARE ; metal,fire,light ; fire@1.3
+ray gun|pistola a raggi|blaster|plasma rifle ; jitter ; proj look=laser d=8 n=3 spr=15 fx=shock | beam d=11 rg=30 ; ZAP ZAP ; metal,electric,laser,space ; laser@1.4
+stun gun|taser|storditore ; vibrate ; hex st=stun stt=0.8 fx=shock | chain d=7 n=3 ; TASE ; electric,shock,police ; zap@1.4
+nail gun|sparachiodi ; vibrate ; proj look=nail d=5 n=6 burst=true | mine d=6 n=4 look=nail ; NAIL STORM ; metal,tool,nail ; casings@1.3
+cap gun|bb gun|toy gun|pistola giocattolo ; tilt ; proj look=bullet d=5 n=5 burst=true | mimic d=3 ; BANG! (FAKE) ; toy,plastic ; pop@1.6
+sniper|cecchino|railgun|fucile di precisione ; tilt ; proj look=laser d=16 pierce=true sp=220 | beam d=14 rg=60 wd=0.6 ; ONE SHOT ; metal,gun ; laser@0.8
+rifle|fucile|assault rifle|smg|mitra ; tilt ; proj look=bullet d=6 n=5 burst=true | proj look=bullet d=7 n=3 spr=12 ; FULL AUTO ; metal,gun ; shoot@1.1
+minigun|gatling|machine gun|mitragliatrice ; vibrate ; spray look=bullet d=14 n=10 sp=140 | proj look=bullet d=5 n=6 burst=true ; BRRRRT ; metal,gun,big ; casings@1.0
+shotgun|fucile a pompa|sawed off|canne mozze ; tilt ; proj look=bullet d=12 n=6 spr=40 | push d=5 rg=10 pw=90 ; BUCKSHOT ; metal,gun ; explosion@1.3
+tranquilizer|tranquillante|sonnifero ; tilt ; hex st=sleep stt=1.8 | proj look=dart d=5 n=2 ; SLEEPY DART ; sleep,gun ; swish@1.6
+water gun|pistola ad acqua|super soaker|squirt ; tilt ; spray look=water d=10 n=8 fx=water | zone z=water r=5 ; SOAKER ; water,toy,plastic ; splash@1.3
+bubble gun|sparabolle ; tilt ; proj look=bubble d=5 n=5 spr=40 | zone z=sleep r=4 ; BUBBLE BURST ; soap,toy,bubble ; pop@1.6
+paintball ; tilt ; proj look=ball d=6 n=4 burst=true st=blind | zone z=confuse r=4 ; PAINT SPLAT ; toy,paint ; pop@1.2
+freeze ray|raggio congelante|cryo ; jitter ; beam d=10 rg=30 fx=ice | hex st=freeze stt=1.2 ; DEEP FREEZE ; ice,cold,laser,space ; ice@1.0
+gravity gun|pistola gravitazionale|tractor beam|raggio traente ; hover ; lift d=8 up=60 | pull d=6 rg=25 ; GRAVITY GRAB ; gravity,space,laser ; zap@0.8
+sonic cannon|cannone sonico ; vibrate ; push d=6 rg=20 pw=90 fx=sound | roar r=9 st=stun fx=sound ; SONIC BOOM ; sound,metal ; bass@0.7
+flamethrower|lanciafiamme ; vibrate ; breath d=12 rg=16 fx=fire z=fire | spray look=flame d=12 n=8 fx=fire ; INFERNO ; fire,metal,hot ; fire@0.9
+water cannon|idrante|cannone ad acqua ; vibrate ; spray look=water d=12 n=8 fx=water pw=60 | push d=6 rg=18 pw=100 fx=water ; WATER WALL ; water,metal ; splash@0.8
+pepper spray|spray al peperoncino ; tilt ; push d=4 rg=10 st=blind fx=fire | zone z=fire r=4 ; SPICY MIST ; fire,spicy ; pop@1.3
+bazooka|missile launcher|lanciamissili|lanciarazzi|rpg ; tilt ; lob look=rocket d=14 r=8 | meteor d=16 r=9 ; BIG BOOM ; metal,bomb,explosive ; bigExplosion@1.0
+grenade launcher|lanciagranate ; tilt ; lob look=ball d=9 n=3 r=5 | mine d=10 n=3 ; TUBE BOMBS ; metal,bomb ; explosion@1.1
+cannon|cannone ; tilt ; lob look=ball d=14 r=7 kb=80 | proj look=ball d=12 bounce=2 sp=80 ; CANNONBALL ; metal,pirate,bomb ; bigExplosion@1.1
+net gun|sparareti|rete ; tilt ; hex st=glue stt=1.8 | proj look=ball d=4 n=3 st=slow ; NET TRAP ; rope,trap ; swish@1.0
+firework|fuoco d'artificio|fuochi d'artificio|petardo|firecracker ; spin ; ring d=5 n=10 look=star fx=fire | strike d=8 n=3 r=4 fx=fire ; GRAND FINALE ; fire,party,light,explosive ; explosion@1.4
+catapult|catapulta|trebuchet|trabucco|ballista|balista ; rock ; lob look=ball d=13 r=7 | meteor d=16 r=9 ; SIEGE SHOT ; wood,castle ; quake@1.0
+turret|torretta ; jitter ; proj look=bullet d=6 n=4 burst=true | ring d=4 n=8 look=bullet ; SENTRY ; metal,robot,electric ; shoot@1.2
+dynamite|dinamite|tnt|c4 ; shake ; meteor d=18 r=10 | mine d=12 n=3 ; KABOOM ; bomb,explosive,fire ; bigExplosion@1.0
+sticky grenade|granata adesiva ; shake ; mine d=12 n=2 st=glue | lob look=goo d=10 r=5 st=glue ; STICK & BOOM ; bomb,sticky ; explosion@1.2
+molotov ; shake ; lob look=flame d=8 r=6 fx=fire z=fire | zone z=fire r=6 t=5 ; FIRE BOTTLE ; bomb,fire,glass ; fire@1.0
+cluster bomb|bomba a grappolo ; shake ; lob look=ball d=7 n=5 r=4 | ring d=5 n=10 ; SCATTERSHOT ; bomb,explosive ; explosion@1.3
+smoke bomb|fumogeno|bomba fumogena ; shake ; zone z=confuse r=8 t=5 | vanish t=1.5 ; SMOKESCREEN ; bomb,ninja,trick ; pop@0.7
+flashbang|granata accecante ; shake ; nova d=5 r=9 st=blind stt=2 | roar r=8 st=stun fx=sound ; BLIND FLASH ; bomb,light,sound ; explosion@1.5
+cryo grenade|granata criogenica ; shake ; nova d=8 r=8 fx=ice st=freeze stt=1 | zone z=ice r=7 ; CRYO BURST ; bomb,ice,cold ; ice@1.1
+emp ; vibrate ; nova d=8 r=10 fx=shock st=stun | chain d=8 n=4 ; SHORT CIRCUIT ; bomb,electric,shock ; zap@0.8
+stink bomb|bomba puzzolente ; shake ; zone z=poison r=8 t=5 | push d=3 rg=12 fx=poison ; STINKY ; bomb,poison,funny ; pop@0.6
+time bomb|bomba a orologeria ; tilt ; meteor d=20 r=11 | mine d=10 n=2 ; TICK TOCK ; bomb,clock ; beep@1.0
+landmine|mina antiuomo|mina\b ; sink ; mine d=14 n=3 | geyser d=12 r=5 ; HIDDEN MINE ; bomb,trap ; explosion@1.0
+grenade|granata|bomb|bomba ; shake ; lob look=ball d=10 n=2 r=6 | nova d=12 r=8 ; FUSE BLAST ; bomb,explosive ; explosion@1.0
+riot shield|scudo antisommossa|tower shield|scudo torre ; tilt ; push d=7 rg=10 pw=100 | shield amt=2.2 t=4 ; SHIELD WALL ; shield,metal ; clank@0.8
+mirror shield|scudo specchio ; tilt ; beam d=12 rg=26 fx=holy | shield amt=1.8 ; REFLECT ; shield,mirror,glass,light ; ding@1.1
+energy shield|scudo energetico|dome shield|scudo a cupola|force field|campo di forza ; pulse ; shield amt=2 t=4 | nova d=9 r=7 fx=shock ; OVERLOAD ; shield,electric,space ; zap@1.0
+shield|scudo|buckler|kite shield ; tilt ; shield amt=1.8 t=4 | push d=8 rg=8 pw=100 ; SHIELD BASH ; shield,metal,wood ; clank@1.0
+armor|armour|armatura|chainmail|cotta|bulletproof|giubbotto|helm|elmo ; stomp ; shield amt=2 t=5 | nova d=8 r=6 ; IRON SKIN ; metal,armor,knight ; clank@0.8
+#
+# ============================================================ VEICOLI
+ice cream truck|furgone dei gelati ; roll ; spew look=ball n=6 d=4 fx=ice | dash d=12 z=ice ; FREE SCOOPS ; vehicle,metal,sweet,cold ; ding@1.4
+fire truck|camion dei pompieri|autopompa ; roll ; spray look=water d=12 n=8 fx=water | dash d=13 ; SIREN RUSH ; vehicle,metal,water ; bass@1.3
+ambulance|ambulanza ; roll ; heal amt=14 | dash d=11 ; CODE RED ; vehicle,metal,medical ; bass@1.4
+police car|police van|volante|auto della polizia|camionetta ; roll ; dash d=13 st=stun stt=0.5 | roar r=9 st=stun fx=sound ; PURSUIT ; vehicle,metal,police ; bass@1.5
+taxi ; roll ; dash d=12 | spew look=coin n=4 d=4 ; HONK HONK ; vehicle,metal,city ; bass@1.6
+race car|formula|auto da corsa|sports car|auto sportiva|hot rod|kart|go kart ; roll ; dash d=14 sp=100 t=0.6 z=fire | mine d=8 n=2 ; NITRO ; vehicle,metal,fast ; dash@1.5 ; fast k=1.4
+monster truck ; roll ; leap d=14 r=7 | dash d=14 ; CRUSH JUMP ; vehicle,metal,big ; quake@0.8 ; tough k=1.4
+bumper car|autoscontro ; roll ; dash d=9 kb=100 | bounce d=6 n=3 ; BUMP! ; vehicle,metal,funny ; body@1.3
+hearse|carro funebre ; roll ; summon n=2 hp=15 | zone z=dark r=6 ; LAST RIDE ; vehicle,metal,undead ; shimmer@0.6
+time machine|macchina del tempo ; roll ; blink d=10 | hex st=slow stt=2.5 ; TIME SKIP ; vehicle,metal,time,electric ; zap@0.7
+flying car|auto volante|hoverbike ; hover ; dash d=12 | strike d=10 r=5 ; SKY DRIVE ; vehicle,metal,space ; whoosh@1.2
+moon rover|rover ; roll ; proj look=laser d=7 n=2 | mine d=8 n=2 ; MOON TRACKS ; vehicle,metal,space,moon ; zap@1.0
+golf cart|golf ; roll ; lob look=ball d=8 n=3 r=3 | dash d=10 ; FORE! ; vehicle,sports,ball ; body@1.4
+armored truck|portavalori|furgone blindato ; roll ; spew look=coin n=6 d=5 | dash d=14 ; CASH DROP ; vehicle,metal,coin ; coin@1.0 ; tough k=1.4
+tow truck|carro attrezzi ; roll ; pull d=8 rg=20 | dash d=12 ; HOOK & HAUL ; vehicle,metal,rope ; clank@0.9
+school bus|scuolabus|bus|autobus|pullman ; roll ; summon n=3 hp=15 | dash d=14 ; NEXT STOP ; vehicle,metal,big ; bass@1.1
+garbage truck|camion della spazzatura|camion dei rifiuti ; roll ; spew n=6 d=5 look=ball fx=poison | dash d=13 ; TRASH DAY ; vehicle,metal,dirty ; can@0.7
+tractor|trattore ; roll ; wave d=10 n=5 | lob look=seed n=4 d=5 r=3 ; PLOW LINE ; vehicle,metal,farm ; quake@1.0
+combine harvester|mietitrebbia ; roll ; spin d=11 r=6 | dash d=12 ; HARVEST TIME ; vehicle,metal,farm ; clank@0.8
+bulldozer|ruspa|wheel loader|pala gommata ; roll ; push d=8 rg=12 pw=120 | wave d=11 n=5 ; DOZE ; vehicle,metal,big ; quake@0.9 ; tough k=1.4
+excavator|escavatore ; roll ; geyser d=12 r=5 | pull d=8 rg=14 ; SCOOP ; vehicle,metal,earth ; quake@0.9
+crane|gru ; tilt ; drop_on d=14 | pull d=7 rg=20 ; WRECKING BALL ; vehicle,metal,big ; clank@0.7
+cement mixer|betoniera ; roll ; zone z=glue r=6 t=5 | lob look=ball d=10 r=5 st=glue ; CONCRETE ; vehicle,metal,rock ; quake@1.0
+steamroller|rullo compressore|schiacciasassi ; roll ; dash d=15 t=0.9 st=stun | wave d=10 n=4 ; FLATTEN ; vehicle,metal,big ; quake@0.7 ; tough k=1.5
+forklift|muletto ; roll ; lift d=8 up=50 | dash d=10 ; LIFT & DROP ; vehicle,metal ; clank@1.2
+snowplow|spazzaneve|snowmobile|motoslitta ; roll ; push d=6 rg=14 pw=100 fx=ice | dash d=12 z=ice ; SNOW SPRAY ; vehicle,metal,cold,ice ; ice@1.0
+tanker truck|autocisterna|oil tanker ; roll ; zone z=slip r=7 t=5 | meteor d=16 r=9 fx=fire ; SPILL ; vehicle,metal,oil ; explosion@0.9
+dump truck|camion ribaltabile|autocarro ; roll ; drop_on d=13 | lob look=ball d=8 n=4 r=4 ; DUMP ; vehicle,metal,rock ; quake@0.9
+truck|camion|lorry|tir ; roll ; dash d=14 t=0.7 | push d=6 rg=10 pw=110 ; ROAD RAGE ; vehicle,metal,big ; bass@0.9 ; tough k=1.3
+van|furgone|camper ; roll ; summon n=2 hp=15 | dash d=12 ; VAN BURST ; vehicle,metal ; bass@1.0
+tank|carro armato|panzer|apc|artillery|artiglieria ; roll ; lob look=rocket d=14 r=8 | proj look=bullet d=6 n=4 burst=true ; MAIN GUN ; vehicle,metal,big,bomb ; bigExplosion@0.9 ; tough k=1.5
+mech walker|mech|robottone ; stomp ; lob look=rocket d=10 n=3 r=5 | beam d=12 rg=30 ; MISSILE POD ; robot,metal,big,electric ; scifi@0.9 ; tough k=1.4
+bullet train|treno proiettile|shinkansen ; roll ; dash d=16 sp=110 t=0.8 | beam d=12 rg=40 ; MAGLEV ; vehicle,metal,train,fast ; dash@1.4
+steam train|locomotiva|treno a vapore ; roll ; dash d=15 t=0.9 | zone z=confuse r=6 ; FULL STEAM ; vehicle,metal,train,fire ; bass@0.8
+mine cart|carrello da miniera ; roll ; dash d=12 | spew look=ball n=4 d=5 ; CART CRASH ; vehicle,metal,rock ; clank@1.1
+train|treno|subway|metro|tram ; roll ; dash d=15 t=0.8 | push d=6 rg=12 ; ALL ABOARD ; vehicle,metal,train,big ; bass@0.8
+cable car|funivia ; drift ; drop_on d=12 | rain look=ball d=4 n=5 ; CABLE DROP ; vehicle,metal,mountain ; clank@1.0
+bmx|bicycle|bike|bicicletta|bici|tandem|tricycle|triciclo ; roll ; dash d=10 sp=80 | leap d=9 r=4 ; BUNNY HOP ; vehicle,metal ; ding@1.5
+motorcycle|moto|motorbike|dirt bike|moped|motorino|scooter|vespa\b ; roll ; dash d=13 sp=95 z=fire | leap d=11 r=5 ; WHEELIE ; vehicle,metal,fast ; dash@1.2
+skateboard|skate ; roll ; leap d=8 r=4 flip=true | dash d=9 ; KICKFLIP ; vehicle,wood,sports ; pop@1.3
+hoverboard ; hover ; dash d=10 | leap d=8 r=4 flip=true ; HOVER TRICK ; vehicle,electric ; whoosh@1.4
+roller skates|pattini|ice skates|pattini da ghiaccio ; roll ; dash d=9 z=slip | spin d=7 r=4 ; GLIDE SPIN ; vehicle,sports ; whoosh@1.5
+unicycle|monociclo ; wobble ; spin d=8 r=4 | bounce d=6 n=3 ; BALANCE ACT ; vehicle,circus,funny ; ding2@1.4
+wheelchair|sedia a rotelle|stroller|passeggino|shopping cart|carrello|wheelbarrow|carriola ; roll ; dash d=10 | spew n=4 d=4 ; CART RAMPAGE ; vehicle,metal ; clank@1.2
+sled|bobsled|slitta|bob\b ; roll ; dash d=11 fx=ice z=ice | push d=5 rg=10 fx=ice ; SNOW DASH ; vehicle,wood,cold,ice ; ice@1.2
+chariot|biga|carriage|carrozza|covered wagon|carro ; roll ; dash d=13 | spin d=9 r=6 ; SCYTHED WHEELS ; vehicle,wood,horse ; dash@0.9
+pirate ship|nave pirata|galeone|galleon ; rock ; lob look=ball d=12 n=3 r=5 | summon n=2 hp=20 ; BROADSIDE ; vehicle,wood,pirate,water,big ; bigExplosion@1.0
+viking ship|drakkar ; rock ; summon n=2 hp=25 | lob look=ball d=10 r=5 ; RAIDERS ; vehicle,wood,knight,water ; bass@0.8
+submarine|sottomarino|sommergibile|bathyscaphe ; sink ; lob look=rocket d=12 r=6 | geyser d=12 r=6 fx=water ; TORPEDO ; vehicle,metal,water ; splash@0.7
+aircraft carrier|portaerei|battleship|corazzata ; rock ; lob look=rocket d=12 n=3 r=6 | summon n=2 hp=20 atk=fly ; FLEET ; vehicle,metal,water,big ; bigExplosion@0.8 ; tough k=1.5
+speedboat|motoscafo|jet ski|moto d'acqua ; rock ; dash d=12 sp=90 z=water | spray look=water d=10 n=6 ; WAKE ; vehicle,water,fast ; splash@1.3
+canoe|kayak|raft|zattera|rubber boat|gommone|pedal boat|pedalo|gondola ; rock ; spray look=water d=8 n=6 | dash d=9 ; PADDLE SPLASH ; vehicle,wood,water ; splash@1.2
+sailboat|barca a vela|yacht ; rock ; push d=5 rg=16 pw=90 fx=wind | dash d=11 ; FULL SAIL ; vehicle,wood,water,wind ; whoosh@1.0
+hovercraft|icebreaker|rompighiaccio|cruise ship|nave da crociera|ship|nave|boat|barca ; rock ; dash d=12 | spray look=water d=10 n=6 ; BOW WAVE ; vehicle,water ; splash@0.9
+fighter jet|caccia|jet ; glide ; strike d=11 n=3 r=4 | proj look=bullet d=6 n=5 burst=true ; STRAFING RUN ; vehicle,metal,sky,fast ; whoosh@1.3
+bomber|bombardiere ; glide ; rain look=ball d=6 n=6 | meteor d=16 r=9 ; CARPET BOMB ; vehicle,metal,sky,bomb ; bigExplosion@0.9
+biplane|biplano|seaplane|idrovolante|glider|aliante ; glide ; proj look=bullet d=5 n=4 burst=true | strike d=9 r=4 ; LOOP DE LOOP ; vehicle,wood,sky ; whoosh@1.1
+attack helicopter|elicottero d'attacco|helicopter|elicottero ; hover ; push d=5 rg=16 pw=80 fx=wind | lob look=rocket d=10 n=2 r=5 ; ROTOR WASH ; vehicle,metal,sky,wind ; whoosh@0.8
+blimp|dirigibile|zeppelin ; drift ; rain look=ball d=5 n=6 | summon n=2 hp=15 ; SLOW SHADOW ; vehicle,sky,balloon ; bass@0.6
+hot air balloon|mongolfiera ; drift ; drop_on d=11 | rain look=ball d=4 n=6 ; SANDBAG DROP ; vehicle,sky,balloon,fire ; whoosh@0.7
+military drone|drone militare|drone ; hover ; proj look=laser d=6 n=3 | strike d=10 r=4 ; DRONE STRIKE ; robot,metal,electric,sky ; scifi@1.3
+airplane|aereo|aeroplano|plane ; glide ; strike d=10 n=2 r=4 | dash d=11 ; FLYBY ; vehicle,metal,sky ; whoosh@1.0
+ufo|disco volante|flying saucer ; float ; lift d=8 up=70 | beam d=12 rg=30 fx=shock ; ABDUCTION ; alien,space,metal ; scifi@1.0
+spaceship|astronave|space shuttle|navetta|space rocket|star fighter|caccia stellare ; hover ; proj look=laser d=7 n=4 spr=20 | meteor d=14 r=8 ; HYPERDRIVE ; vehicle,metal,space ; scifi@1.1
+magic carpet|tappeto volante ; glide ; dash d=10 | push d=5 rg=14 fx=wind ; CARPET RIDE ; magic,cloth,wind ; whoosh@1.3
+flying broom|scopa volante|racing broom|enchanted broom ; glide ; dash d=10 | lob look=star d=7 n=3 r=4 ; BROOM DIVE ; magic,wood,witchbroom ; whoosh@1.5
+car|auto|automobile|macchina|jeep|convertible|limousine|limo|compact car ; roll ; dash d=13 t=0.6 | push d=6 rg=10 pw=100 ; HIGHWAY RUSH ; vehicle,metal ; dash@1.0
+#
+# ============================================================ ELEMENTI E NATURA
+volcano|vulcano ; boil ; meteor d=16 r=9 fx=fire z=lava | rain look=flame d=5 n=8 fx=fire ; ERUPTION ; volcano,fire,hot,rock,big ; bigExplosion@0.7
+lava|magma ; boil ; zone z=lava r=6 t=5 | lob look=flame d=10 n=3 r=4 fx=fire z=fire ; LAVA BURST ; fire,hot,rock ; fire@0.7
+meteor|meteora|meteorite|asteroid|asteroide ; tumble ; meteor d=18 r=10 fx=fire | rain look=ball d=5 n=6 fx=fire ; IMPACT ; space,rock,fire ; bigExplosion@0.8
+tornado|twister|whirlwind|turbine|tromba d'aria ; spin ; vortex d=3 r=10 lift=true fx=wind | push d=5 rg=16 pw=90 ; TWISTER ; tornado,wind,storm ; whoosh@0.8
+hurricane|uragano|cyclone|ciclone ; spin ; vortex d=4 r=12 lift=true fx=wind | rain look=water d=4 n=8 ; EYE OF THE STORM ; tornado,wind,water,storm ; whoosh@0.6
+thundercloud|thunderstorm|temporale|nube temporalesca ; drift ; strike d=13 n=3 r=4 fx=shock | rain look=water d=3 n=8 ; THUNDERSTORM ; cloud,rain,lightning,shock ; thunder@0.9
+raincloud|rain cloud|nuvola di pioggia|pioggia|rain ; drift ; rain look=water d=4 n=8 fx=water | zone z=water r=6 ; DOWNPOUR ; cloud,rain,water ; splash@1.0
+living cloud|nuvola vivente|cloud|nuvola|nube ; drift ; rain look=water d=3 n=6 | hex st=blind stt=1.2 ; CLOUD COVER ; cloud,wind,sky ; whoosh@0.9
+ball lightning|fulmine globulare ; float ; chain d=9 n=4 fx=shock | orbit look=bolt n=3 d=5 fx=shock ; STATIC ORB ; lightning,electric,shock ; zap@1.2
+lightning|thunder|fulmine|saetta|tuono ; jitter ; strike d=14 r=5 fx=shock | chain d=10 n=4 fx=shock ; THUNDERBOLT ; lightning,electric,shock,sky ; thunder@1.0
+fireball|palla di fuoco ; pulse ; lob look=flame d=12 r=6 fx=fire z=fire | proj look=flame d=8 n=3 fx=fire ; FIREBALL ; fire,hot,magic ; fire@1.0
+little flame|fiammella|spark|scintilla|ember|brace ; boil ; proj look=flame d=5 n=3 fx=fire | zone z=fire r=3 ; KINDLE ; fire,hot,small ; fire@1.6
+fire|flame|fuoco|fiamma|falo|bonfire ; boil ; zone z=fire r=6 t=5 | breath d=9 rg=12 fx=fire ; WILDFIRE ; fire,hot ; fire@1.0
+frost nova|nova di gelo ; pulse ; nova d=10 r=10 fx=ice st=freeze stt=1 | zone z=ice r=8 ; FROST NOVA ; ice,cold,magic ; ice@0.9
+frost ray|raggio di gelo ; jitter ; beam d=11 rg=30 fx=ice | hex st=freeze stt=1 ; FROST RAY ; ice,cold,magic ; ice@1.1
+blizzard|tormenta|bufera di neve ; spin ; rain look=ice d=4 n=10 fx=ice | vortex d=2 r=10 fx=ice ; WHITEOUT ; ice,cold,wind,storm ; ice@0.7
+snowflake|fiocco di neve ; twirl ; ring d=4 n=6 look=ice fx=ice | hex st=slow stt=2 ; SIX-POINT FROST ; ice,cold,snow ; ice@1.6
+snowball|palla di neve ; tumble ; lob look=ball d=9 r=4 fx=ice | proj look=ball d=6 n=3 fx=ice ; SNOWBALL FIGHT ; ice,cold,snow ; ice@1.3
+snowman|pupazzo di neve ; wobble ; lob look=ball d=8 n=3 r=4 fx=ice | zone z=ice r=6 ; FROSTY ; ice,cold,snow,santa ; ice@1.0 ; trail z=ice
+snow|neve ; drift ; zone z=ice r=7 t=5 | rain look=ice d=3 n=8 fx=ice ; SNOWFALL ; ice,cold,snow ; ice@1.2
+hailstone|grandine|chicco di grandine ; tumble ; rain look=ice d=5 n=10 fx=ice | strike d=8 n=3 r=3 ; HAILSTORM ; ice,cold,storm ; ice@0.9
+iceberg|ice sheet|banchisa|lastra di ghiaccio ; sink ; geyser d=12 r=6 look=spikes fx=ice | zone z=ice r=8 ; TITANIC ; ice,cold,water,big ; ice@0.6
+icicle|stalattite di ghiaccio ; tilt ; strike d=11 n=3 r=3 fx=ice | proj look=ice d=8 pierce=true ; ICICLE DROP ; ice,cold ; ice@1.4
+ice|ghiaccio ; pulse ; geyser d=11 r=5 look=spikes fx=ice | zone z=ice r=6 ; ICE SPIKES ; ice,cold ; ice@1.0
+tsunami|maremoto ; sway ; wave d=13 n=7 fx=water r=5 kb=60 | rain look=water d=4 n=8 ; TIDAL WAVE ; water,sea,big ; splash@0.6
+whirlpool|gorgo|vortice|maelstrom ; spin ; vortex d=4 r=10 fx=water | geyser d=10 r=5 fx=water ; WHIRLPOOL ; water,sea ; splash@0.8
+waterfall|cascata ; sway ; rain look=water d=4 n=10 fx=water | push d=6 rg=14 fx=water pw=90 ; FALLS ; water ; splash@0.8
+geyser ; pulse ; geyser d=12 r=6 up=85 fx=water | rain look=water d=3 n=6 ; OLD FAITHFUL ; water,hot ; splash@0.9
+wave|onda|ondata ; sway ; wave d=11 n=6 fx=water | push d=6 rg=14 fx=water ; SURF'S UP ; water,sea ; splash@1.0
+river|fiume|stream|torrente ; slither ; wave d=9 n=6 fx=water | zone z=water r=6 ; CURRENT ; water ; splash@1.1
+puddle|pozzanghera ; sink ; zone z=slip r=6 t=6 | geyser d=8 r=4 fx=water ; SPLASH TRAP ; water,trap ; splash@1.5
+bubble|bolla|bollicina ; float ; proj look=bubble d=5 n=4 st=slow | zone z=sleep r=4 ; BUBBLE PRISON ; soap,water,bubble ; pop@1.7
+droplet|goccia|drop of water ; bounce ; proj look=water d=5 n=3 fx=water | heal amt=6 ; DRIP ; water,small ; splash@1.8
+steam|vapore ; drift ; zone z=fire r=6 t=4 | hex st=blind stt=1.3 ; SCALDING STEAM ; water,hot,cloud ; fire@1.5
+fog|nebbia|mist|foschia ; drift ; zone z=confuse r=8 t=5 | vanish t=1.5 ; LOST IN FOG ; cloud,wind,dark ; whoosh@0.6
+wind|vento|breeze|brezza|gust|raffica ; drift ; push d=5 rg=18 pw=95 fx=wind | lift d=6 up=50 ; GALE FORCE ; wind,sky ; whoosh@1.0
+rainbow|arcobaleno ; float ; beam d=11 rg=34 wd=2 | heal amt=10 ; PRISM ; light,holy,pretty,rain ; ding@1.3
+aurora|aurora boreale ; drift ; hex st=charm stt=1.3 | heal amt=10 ; NORTHERN LIGHTS ; light,cold,pretty ; ding@0.9
+sunbeam|raggio di sole|sunlight ; float ; beam d=12 rg=34 fx=fire | heal amt=8 ; SOLAR RAY ; sun,light,hot ; ding@1.2
+sun|sole ; pulse ; nova d=12 r=10 fx=fire | beam d=12 rg=34 fx=fire ; SOLAR FLARE ; sun,light,hot,fire,space ; fire@0.8
+blood moon|luna di sangue|luna rossa ; float ; drain d=10 | zone z=dark r=8 ; CRIMSON NIGHT ; moon,dark,drain,space ; shimmer@0.5
+moon|luna ; float ; lift d=8 up=55 | zone z=gravity r=7 ; MOON PULL ; moon,space,night,gravity ; shimmer@0.7
+shooting star|stella cadente ; glide ; strike d=12 r=5 fx=holy | heal amt=8 ; MAKE A WISH ; star,space,light,luck ; ding@1.5
+star|stella|stellina ; twirl ; ring d=5 n=5 look=star | strike d=10 r=4 fx=holy ; STARFALL ; star,space,light ; ding@1.3
+black hole|buco nero|event horizon|orizzonte degli eventi ; spin ; vortex d=5 r=13 pw=2 | nova d=12 r=8 fx=gravity ; SINGULARITY ; space,gravity,dark,big ; portal@0.4
+white hole|buco bianco|quasar|pulsar|magnetar ; pulse ; push d=8 rg=20 pw=110 | nova d=12 r=10 fx=holy ; COSMIC BURST ; space,light ; zap@0.6
+wormhole|cunicolo spaziale|portal|portale|teleport|teletrasport\w* ; spin ; blink d=10 | vortex d=3 r=8 ; WARP ; space,magic,portal ; portal@1.0
+galaxy|galassia|nebula|nebulosa ; orbit ; orbit look=star n=6 d=4 r=7 | vortex d=3 r=10 ; SPIRAL ARMS ; space,star ; shimmer@0.7
+planet|pianeta|saturn|saturno|jupiter|giove|mars|marte|venus|venere|mercury|mercurio|neptune|nettuno|uranus|urano|pluto|plutone ; orbit ; orbit look=ball n=3 d=6 r=6 | lift d=8 up=50 ; ORBITAL PULL ; planet,space,gravity,big ; portal@0.6
+comet|cometa ; glide ; meteor d=15 r=8 fx=ice | proj look=ice d=7 n=3 ; ICY TAIL ; space,ice,star ; ice@0.8
+eclipse|eclissi ; pulse ; hex st=blind stt=2 | zone z=dark r=9 ; TOTAL DARKNESS ; space,dark,sun,moon ; shimmer@0.4
+earthquake|terremoto|quake|rockslide|frana ; shake ; wave d=13 n=7 fx=earth | nova d=12 r=10 ; FAULT LINE ; earth,rock ; quake@0.7
+sandstorm|tempesta di sabbia ; spin ; zone z=confuse r=9 t=5 | vortex d=3 r=10 fx=earth ; DUST DEVIL ; sand,wind,earth ; whoosh@0.7
+quicksand|sabbie mobili|sinkhole|voragine ; sink ; zone z=gravity r=7 t=5 | geyser d=8 r=6 st=glue ; SINKING SANDS ; sand,earth,trap ; quake@1.1
+sand|sabbia ; drift ; zone z=confuse r=6 t=4 | push d=4 rg=12 st=blind ; SAND BLAST ; sand,earth ; whoosh@1.1
+mud|fango|clay|argilla|clod|zolla ; boil ; zone z=mud r=6 t=5 | lob look=goo d=8 r=4 st=slow ; MUD PIE ; earth,dirty ; pop@0.8
+boulder|macigno|rolling boulder|masso ; tumble ; dash d=15 t=0.9 kb=90 | lob look=ball d=12 r=6 ; ROLLING STONE ; rock,earth,big ; quake@0.8
+pebble|sassolino|ciottolo ; tumble ; proj look=ball d=6 n=4 spr=30 bounce=1 | lob look=ball d=6 n=3 r=3 ; SKIPPING STONES ; rock,earth,small ; clank@1.6
+rock|stone|roccia|pietra|sasso|granite|granito ; tumble ; lob look=ball d=10 r=5 | wave d=10 n=4 fx=earth ; ROCK SOLID ; rock,earth ; quake@1.0 ; tough k=1.3
+crystal|cristallo|geode|gem\b|gemma|amethyst|ametista|quartz|quarzo ; twirl ; ring d=5 n=6 look=ice | beam d=11 rg=28 ; PRISM SHARDS ; crystal,glass,magic,light ; ding@1.4
+obsidian|ossidiana|lava rock|roccia lavica ; tumble ; proj look=ice d=8 n=3 fx=fire | geyser d=10 r=5 look=spikes ; GLASS EDGE ; rock,fire,glass ; clank@0.9
+coal|carbone ; boil ; lob look=ball d=8 r=4 fx=fire z=fire | zone z=fire r=4 ; HOT COALS ; rock,fire,dirty ; fire@0.8
+sulfur|zolfo ; boil ; zone z=poison r=7 t=5 | nova d=9 r=7 fx=fire ; BRIMSTONE ; rock,poison,fire ; pop@0.6
+amber|ambra ; pulse ; hex st=freeze stt=1.4 | shield amt=1.6 ; AMBER PRISON ; crystal,gold,sticky ; ding@0.9
+stalactite|stalagmite|stalattite ; tilt ; strike d=12 n=2 r=3 | geyser d=10 r=4 look=spikes ; CAVE SPIKES ; rock,earth,cave ; clank@1.1
+cliff|scogliera|mountain|montagna|hill|collina ; sway ; wave d=12 n=6 fx=earth | lob look=ball d=10 n=3 r=5 ; LANDSLIDE ; rock,earth,big ; quake@0.6 ; tough k=1.5
+cave|grotta|caverna ; sink ; summon n=3 hp=10 atk=fly scale=0.25 | vanish t=1.5 ; ECHO CAVE ; rock,earth,bat,dark ; shimmer@0.7
+swamp|palude ; boil ; zone z=poison r=8 t=6 | summon n=2 hp=15 ; BOG ; water,poison,plant ; pop@0.7
+oil|petrol|crude oil|petrolio|olio ; boil ; zone z=slip r=7 t=6 | lob look=goo d=8 r=5 st=slow ; OIL SLICK ; oil,dirty,fire ; pop@0.6
+acid|acido ; boil ; zone z=poison r=6 t=5 | spray look=goo d=12 n=6 fx=poison ; ACID SPLASH ; poison,toxic ; pop@1.0
+smoke|fumo ; drift ; zone z=confuse r=7 t=5 | hex st=blind stt=1.5 ; SMOKE SIGNAL ; fire,cloud,dark ; whoosh@0.7
+dust|polvere|ash|cenere ; drift ; hex st=blind stt=1.5 | zone z=confuse r=6 ; DUST CLOUD ; earth,dirty ; whoosh@0.9
+day|giorno|summer|estate|springtime|primavera ; float ; heal amt=12 | aura z=heal r=8 t=5 ; GOOD MORNING ; sun,light,holy ; ding@1.2
+night|notte ; drift ; zone z=sleep r=8 t=5 | vanish t=1.5 ; NIGHTFALL ; dark,moon,sleep ; shimmer@0.6
+autumn|autunno ; drift ; rain look=seed d=4 n=8 | zone z=slip r=6 ; FALLING LEAVES ; plant,wind ; whoosh@1.0
+winter|inverno ; drift ; zone z=ice r=8 t=5 | rain look=ice d=4 n=8 fx=ice ; DEEP WINTER ; ice,cold,snow ; ice@0.8
+sunset|tramonto ; float ; beam d=10 rg=30 fx=fire | hex st=sleep stt=1.3 ; GOLDEN HOUR ; sun,light,pretty ; ding@0.8
+# piante
+carnivorous plant|venus flytrap|pianta carnivora|dionea ; sway ; pull d=9 rg=12 st=stun stt=0.7 | proj look=goo d=6 n=2 fx=poison ; SNAP TRAP ; plant,monster,poison ; body@1.0
+cactus ; sway ; ring d=5 n=10 look=nail | mine d=8 n=3 look=nail ; NEEDLE BURST ; plant,pin,sand ; casings@1.3 ; tough k=1.3
+rose|rosa ; sway ; ring d=5 n=6 look=nail | hex st=charm stt=1.3 ; THORNY LOVE ; plant,love,pretty,pin ; ding2@1.3
+sunflower|girasole ; sway ; beam d=11 rg=30 fx=fire | heal amt=10 ; SOLAR PETALS ; plant,sun,light ; ding@1.1
+four leaf clover|quadrifoglio ; float ; heal amt=12 | spew look=coin n=4 d=4 ; LUCKY! ; plant,luck,gold ; ding@1.6
+dandelion|soffione|tarassaco ; sway ; proj look=seed d=4 n=6 spr=60 | zone z=sleep r=5 ; WISH SEEDS ; plant,seed,wind ; whoosh@1.6
+bamboo|bambu ; sway ; geyser d=10 r=4 look=spikes | proj look=arrow d=8 n=3 ; BAMBOO SPIKES ; plant,wood ; clank@1.3
+vines|liana|rampicante|ivy|edera|bramble|rovo|root|radice|radici ; sway ; pull d=7 rg=16 st=glue | geyser d=9 r=5 look=spikes st=glue ; ENTANGLE ; plant,wood ; swing@0.9
+nettle|ortica|poison ivy ; sway ; zone z=poison r=5 t=5 | hex st=slow stt=2 ; ITCHY ; plant,poison ; pop@1.3
+seaweed|alga|alghe ; sway ; pull d=5 rg=12 st=slow | heal amt=8 ; KELP WRAP ; plant,water,sea ; splash@1.2
+coral|corallo ; sway ; ring d=5 n=8 look=nail | heal amt=8 ; REEF ; plant,water,sea,rock ; ding@1.0
+glowing mushroom|fungo luminoso ; pulse ; hex st=confuse stt=1.6 | orbit look=star n=3 d=4 ; GLOW SPORES ; plant,light,mushroom ; ding@1.5
+bounce mushroom|fungo trampolino ; bounce ; push d=5 rg=8 pw=120 | lift d=6 up=80 ; BOING! ; plant,mushroom,jump ; pop@1.0
+walking mushroom|fungo che cammina ; waddle ; zone z=poison r=5 | summon n=2 hp=10 scale=0.3 ; SPORE WALK ; plant,mushroom,poison ; pop@1.2
+spores|spore ; drift ; zone z=sleep r=7 t=5 | zone z=poison r=5 t=4 ; SPORE CLOUD ; plant,mushroom,poison ; pop@0.9
+mushroom|fungo|porcini|toadstool ; bounce ; zone z=confuse r=5 t=4 | proj look=ball d=5 n=3 fx=poison ; SPORE POP ; plant,mushroom ; pop@1.1
+pinecone|pigna|acorn|ghianda|chestnut|castagna|walnut|noce ; tumble ; lob look=seed d=7 n=4 r=3 | proj look=seed d=5 n=3 bounce=1 ; NUT DROP ; plant,wood,seed ; clank@1.5
+sequoia|pine|pino|palm|palma|willow|salice|baobab|oak|quercia|tree|albero|cherry blossom|ciliegio ; sway ; lob look=seed d=8 n=4 r=3 | geyser d=10 r=5 look=spikes ; ROOT ERUPTION ; wood,plant,tree,big ; quake@0.9 ; tough k=1.3
+dead tree|albero morto ; sway ; summon n=3 hp=10 atk=fly scale=0.25 | geyser d=10 r=5 look=spikes fx=dark ; HAUNTED BARK ; wood,plant,dark,undead ; shimmer@0.7
+bonsai ; sway ; heal amt=10 | hex st=slow stt=2 ; ZEN ; plant,wood,small ; ding@1.2
+log|tronco|branch|ramo|stick|bastone ; tumble ; dash d=11 t=0.7 | lob look=ball d=8 r=4 ; LOG ROLL ; wood,plant ; clank@0.9
+flower|fiore|tulip|tulipano|lotus|loto|daisy|margherita ; sway ; heal amt=10 | zone z=sleep r=5 ; POLLEN DREAM ; plant,pretty ; ding@1.4
+leaf|foglia|foglie ; glide ; proj look=card d=5 n=5 spr=40 | push d=4 rg=12 fx=wind ; LEAF BLADE ; plant,wind ; swish@1.5
+seed|seme|semi|pollen|polline ; tumble ; mine d=8 n=4 | proj look=seed d=4 n=5 spr=40 ; SPROUT MINES ; plant,seed ; pop@1.6
+grass|erba|prato|moss|muschio|hedge|siepe|bush|cespuglio ; sway ; pull d=5 rg=12 st=glue | heal amt=8 ; GREEN GRIP ; plant,grass ; whoosh@1.2
+forest|foresta|bosco|jungle|giungla ; sway ; summon n=3 hp=15 | geyser d=10 r=6 look=spikes st=glue ; CALL OF THE WILD ; plant,wood,animal,big ; quake@0.8
+aloe ; sway ; heal amt=14 | aura z=heal r=6 ; SOOTHING GEL ; plant,medical ; ding@1.3
+#
+# ============================================================ CIBO
+pizza ; spin ; ring d=5 n=8 look=card | heal amt=12 ; SLICE STORM ; food,cheese,italian ; pop@1.1
+calzone|panzerotto ; wobble ; lob look=ball d=10 r=5 fx=fire z=fire | heal amt=10 ; HOT POCKET ; food,cheese,italian,hot ; pop@0.9
+lasagna|lasagne ; wobble ; zone z=sticky r=6 t=5 | heal amt=12 ; LAYERS ; food,cheese,italian ; pop@0.8 ; tough k=1.3
+spaghetti|pasta|tagliatelle|noodles|ramen ; wobble ; pull d=6 rg=14 st=glue | heal amt=10 ; NOODLE WHIP ; food,italian ; swing@1.3
+gnocchi|meatball|polpetta|polpette ; bounce ; bounce d=6 n=4 | lob look=ball d=7 n=3 r=3 ; BOUNCY BITES ; food,italian,meat ; pop@1.3
+risotto|soup|zuppa|minestra|brodo|stew|stufato ; boil ; zone z=fire r=6 t=4 | heal amt=12 ; HOT BOWL ; food,hot ; splash@1.0
+arancini|arancino|supplì ; tumble ; lob look=ball d=9 r=5 fx=fire | heal amt=8 ; RICE BOMB ; food,italian,cheese ; pop@1.0
+mozzarella|parmesan|parmigiano|blue cheese|gorgonzola|cheese|formaggio ; wobble ; zone z=sticky r=6 | lob look=ball d=8 n=2 r=4 st=glue ; CHEESY ; cheese,food,mouse ; pop@0.9
+tiramisu|panettone|pandoro|colomba ; wobble ; heal amt=14 | hex st=sleep stt=1.4 ; SUGAR COMA ; food,sweet,italian,cake ; ding@1.1
+cannoli|cannolo|cream doughnut|bombolone ; wobble ; proj look=ball d=6 n=3 | heal amt=10 ; CREAM SHOT ; food,sweet,italian ; pop@1.4
+slushie|granita|ice cream|gelato|popsicle|ghiacciolo ; wobble ; proj look=ice d=6 n=3 fx=ice | zone z=ice r=5 ; BRAIN FREEZE ; food,sweet,cold,ice ; ice@1.5
+steak|bistecca|cutlet|cotoletta|ossobuco|chicken leg|coscia di pollo|ham|prosciutto|salami|salame|mortadella|sausage|salsiccia|skewer|spiedino ; wobble ; heal amt=14 | lob look=ball d=8 r=4 ; MEAT FEAST ; food,meat ; body@1.0
+sushi|maki|onigiri|wasabi ; spin ; proj look=card d=6 n=4 spr=30 | heal amt=10 ; ROLL OUT ; food,fish,japan ; swish@1.4
+rotten egg|uovo marcio ; wobble ; zone z=poison r=7 t=5 | lob look=ball d=6 n=3 r=4 fx=poison ; STINK EGG ; food,egg,poison ; pop@0.8
+egg|uovo|uova ; wobble ; lob look=ball d=7 n=3 r=3 st=blind | summon n=1 hp=15 scale=0.4 ; CRACK! ; egg,food ; pop@1.3
+bread|pane|baguette|breadstick|grissino|toast|focaccia|piadina|croissant|cornetto ; wobble ; heal amt=10 | proj look=ball d=6 n=3 ; CARB LOAD ; food,bread,wood ; pop@1.0
+sandwich|panino|hamburger|burger|cheeseburger ; wobble ; heal amt=12 | lob look=ball d=7 n=3 r=3 ; COMBO MEAL ; food,meat,bread ; pop@1.0
+pancake|crepe|waffle ; flip ; lob look=coin d=7 n=3 r=4 | heal amt=10 ; FLIP STACK ; food,sweet ; pop@1.2
+fries|patatine|chips|crisps|popcorn ; shake ; proj look=dart d=4 n=6 spr=40 | spew look=ball n=5 d=4 ; SALTY SPRAY ; food,salt ; pop@1.6
+hot dog|hotdog|wurstel ; wobble ; proj look=ball d=7 n=2 | heal amt=10 ; MUSTARD SHOT ; food,meat ; pop@1.2
+taco|burrito|nachos ; wobble ; spew look=ball n=5 d=5 fx=fire | zone z=fire r=4 ; SPICY SPILL ; food,mexican,hot ; pop@1.1
+donut|doughnut|ciambella ; tumble ; boomerang d=8 look=coin | heal amt=8 ; SPRINKLE RING ; food,sweet ; pop@1.3
+pie|crostata|torta di mele ; spin ; lob look=ball d=8 r=5 st=blind | heal amt=10 ; PIE IN THE FACE ; food,sweet,funny ; pop@1.0
+cupcake|muffin|cake|torta|birthday cake|tiered cake ; wobble ; heal amt=12 | lob look=ball d=7 n=3 r=4 st=blind ; FROSTING SPLAT ; food,sweet,cake,party ; pop@1.2
+cookie|biscotto|biscotti|fortune cookie|biscotto della fortuna ; spin ; proj look=coin d=6 n=4 spr=30 | heal amt=8 ; CRUMBLE ; cookie,food,sweet ; pop@1.4
+gingerbread|pan di zenzero|omino di pan di zenzero ; march ; summon n=2 hp=15 scale=0.4 | proj look=coin d=5 n=3 ; RUN RUN RUN ; cookie,food,sweet,santa ; pop@1.5 ; fast k=1.3
+candy cane|bastoncino di zucchero|lollipop|lecca lecca|leccalecca ; twirl ; pull d=6 rg=14 | spin d=8 r=5 ; SWEET HOOK ; food,sweet,candy,santa ; ding2@1.4
+cotton candy|zucchero filato ; drift ; zone z=sticky r=6 t=5 | hex st=glue stt=1.5 ; FLUFF TRAP ; food,sweet,candy,sticky ; pop@1.5
+marshmallow ; bounce ; bounce d=5 n=4 | shield amt=1.6 ; SQUISH ; food,sweet,candy ; pop@1.4 ; tough k=1.3
+chocolate|cioccolato|cioccolata|praline|pralina|chocolate bar|tavoletta ; wobble ; heal amt=12 | zone z=sticky r=6 ; MELTDOWN ; food,sweet,chocolate ; pop@0.9
+gummy bear|orsetto gommoso|gummy worms|vermi gommosi|gummy|caramella gommosa ; bounce ; summon n=3 hp=10 scale=0.3 | bounce d=5 n=3 ; GUMMY ARMY ; food,sweet,candy,sticky ; pop@1.7
+candy|caramella|caramelle|toffee|mou|licorice|liquirizia|nougat|torrone|popping candy ; bounce ; spew look=star n=6 d=4 | hex st=glue stt=1.3 ; SUGAR RUSH ; food,sweet,candy ; pop@1.5
+whipped cream|panna montata ; boil ; zone z=slip r=6 | proj look=ball d=5 n=3 st=blind ; WHIP IT ; food,sweet,milk ; pop@1.2
+jam|marmellata|honey|miele ; boil ; zone z=sticky r=6 t=5 | lob look=goo d=7 r=4 st=glue ; STICKY TRAP ; food,sweet,honey,sticky ; pop@0.9
+flour|farina ; drift ; hex st=blind stt=1.5 | zone z=confuse r=6 ; FLOUR BOMB ; food,dust ; whoosh@1.1
+sugar cube|zolletta|sugar|zucchero ; bounce ; buff stat=speed amt=1.4 t=4 | proj look=ice d=5 n=3 ; SUGAR HIGH ; food,sweet ; ding@1.6
+salt|sale ; drift ; ring d=4 n=8 look=seed | zone z=slip r=5 ; SALT RING ; food,salt ; pop@1.6
+pepper|pepe|chili|peperoncino|habanero|jalapeno ; boil ; breath d=9 rg=12 fx=fire | zone z=fire r=5 ; SPICY BREATH ; food,hot,fire,spicy ; fire@1.4
+butter|burro ; wobble ; zone z=slip r=7 t=6 | heal amt=8 ; BUTTER FINGERS ; food,milk,oil ; pop@0.9
+olive oil|olio d'oliva|vinegar|aceto ; boil ; zone z=slip r=6 t=6 | proj look=goo d=6 n=2 ; DRESSING ; food,oil ; pop@0.8
+ketchup|mayonnaise|maionese|mustard|senape ; tilt ; spray look=goo d=10 n=6 st=blind | zone z=sticky r=5 ; SQUIRT ; food,sauce ; pop@1.3
+coffee|caffe|espresso|moka ; vibrate ; buff stat=speed amt=1.5 t=5 | spray look=water d=8 n=5 fx=fire ; ESPRESSO RUSH ; drink,hot ; ding@1.4
+energy drink|bevanda energetica ; vibrate ; buff stat=speed amt=1.6 t=4 | dash d=10 ; HYPER MODE ; drink,electric,can ; zap@1.4
+tea|te\b|chamomile|camomilla ; boil ; heal amt=12 | zone z=sleep r=6 ; TEA TIME ; drink,hot,sleep ; ding@1.0
+milk|latte|hot chocolate|cioccolata calda ; wobble ; heal amt=14 | shield amt=1.5 ; CALCIUM BOOST ; drink,milk,cow ; ding@1.1
+juice|succo|smoothie|frullato|milkshake|frappe ; wobble ; heal amt=12 | buff stat=speed amt=1.3 t=4 ; VITAMIN SHOT ; drink,fruit ; ding@1.3
+cola and mints|mentos|coca e mentos ; shake ; geyser d=12 r=5 up=90 | spray look=water d=10 n=8 ; FIZZ GEYSER ; drink,explosive,funny ; pop@1.2
+soda|cola|bibita|sparkling water|acqua frizzante|bubble tea ; shake ; spray look=bubble d=10 n=6 | geyser d=9 r=4 ; FIZZ BLAST ; drink,can,soda ; pop@1.3
+water bottle|bottiglia d'acqua|borraccia ; tilt ; heal amt=10 | spray look=water d=8 n=5 fx=water ; HYDRATE ; drink,water,plastic ; splash@1.3
+watermelon|anguria|cocomero|melon|melone ; tumble ; lob look=ball d=10 r=6 | proj look=seed d=4 n=6 spr=40 ; SEED SPIT ; fruit,food ; pop@0.9
+coconut|cocco ; tumble ; drop_on d=12 | heal amt=8 ; COCO BONK ; fruit,food,beach,wood ; clank@1.0
+pineapple|ananas ; tumble ; ring d=5 n=8 look=nail | lob look=ball d=9 r=5 ; SPIKY FRUIT ; fruit,food,pin ; pop@1.0
+lemon|limone|lime|orange|arancia|tangerine|mandarino ; tumble ; spray look=water d=8 n=5 st=blind | heal amt=8 ; CITRUS SQUIRT ; fruit,food,sour ; pop@1.4
+grape|uva|cherry|ciliegia|strawberry|fragola|blueberry|mirtillo|plum|prugna ; bounce ; proj look=ball d=5 n=4 spr=30 | heal amt=8 ; BERRY BLAST ; fruit,food,small ; pop@1.6
+pomegranate|melograno ; pulse ; ring d=5 n=10 look=seed | heal amt=8 ; SEED BURST ; fruit,food,seed ; pop@1.3
+peach|pesca|apricot|albicocca|pear|pera|kiwi|mango|papaya ; bounce ; lob look=ball d=7 r=4 | heal amt=10 ; JUICY BOP ; fruit,food ; pop@1.2
+avocado ; wobble ; lob look=ball d=8 r=4 | shield amt=1.5 ; GUAC SHIELD ; fruit,food ; pop@1.0
+olive|oliva ; bounce ; proj look=ball d=5 n=4 bounce=1 | zone z=slip r=4 ; OLIVE PIT ; fruit,food,oil,italian ; pop@1.5
+truffle|tartufo ; sink ; vanish t=1.2 d=8 r=4 | heal amt=10 ; BURIED TREASURE ; food,gold,mushroom ; ding@0.9
+tomato|pomodoro ; bounce ; lob look=ball d=8 n=3 r=4 st=blind | zone z=sticky r=4 ; SPLAT! ; fruit,food,italian ; pop@1.1
+carrot|carota ; twirl ; proj look=arrow d=8 n=2 | heal amt=8 ; CARROT DART ; carrot,food,plant ; pop@1.4
+onion|cipolla|garlic|aglio ; wobble ; zone z=poison r=6 t=4 | hex st=blind stt=1.5 ; TEARJERKER ; food,plant,poison ; pop@0.9
+eggplant|melanzana|leek|porro|celery|sedano|cucumber|cetriolo|zucchini|zucchina ; wobble ; push d=6 rg=8 pw=90 | heal amt=8 ; VEGGIE SMACK ; food,plant ; body@1.1
+corn|mais|pannocchia ; shake ; spew look=seed n=6 d=4 | proj look=seed d=4 n=5 burst=true ; POP CORN ; food,plant,seed ; pop@1.6
+potato|patata ; tumble ; lob look=ball d=8 r=4 | summon n=2 hp=15 scale=0.4 ; SPUD SPLIT ; food,plant,earth ; body@0.9
+pumpkin|zucca ; tumble ; lob look=ball d=10 r=6 fx=fire | summon n=2 hp=12 scale=0.35 ; PUMPKIN SMASH ; pumpkin,food,plant,halloween ; pop@0.8
+broccoli|spinach|spinaci|salad|insalata|cabbage|cavolo|lettuce|lattuga ; sway ; heal amt=12 | buff stat=power amt=1.3 t=4 ; GREEN POWER ; food,plant ; ding@1.1
+beans|fagioli|peas|piselli ; shake ; proj look=seed d=4 n=6 spr=40 | zone z=poison r=5 ; BEAN BLAST ; food,plant,seed,funny ; pop@1.4
+artichoke|carciofo ; pulse ; ring d=4 n=8 look=card | shield amt=1.6 ; LEAF ARMOR ; food,plant ; pop@1.0
+apple|mela ; bounce ; heal amt=10 | lob look=ball d=7 n=2 r=3 ; AN APPLE A DAY ; fruit,food,apple ; pop@1.3
+banana ; spin ; mine d=8 n=3 st=slow | boomerang d=7 look=card ; SLIPPERY PEEL ; banana,fruit,food,funny ; pop@1.3
+#
+# ============================================================ CASA E OGGETTI
+rocking chair|sedia a dondolo ; rock ; hex st=sleep stt=1.3 | lob look=ball d=7 r=4 ; LULLABY ROCK ; wood,furniture,sleep ; bass@0.6
+office chair|sedia da ufficio|sedia girevole ; spin ; spin d=8 r=5 t=1 | dash d=10 ; SWIVEL SPIN ; furniture,metal,office ; whoosh@1.3
+chair|sedia|stool|sgabello|deck chair|sdraio ; hop ; drop_on d=10 | push d=6 rg=8 ; CHAIR SLAM ; wood,furniture ; clank@1.0
+picnic table|tavolo da picnic|coffee table|tavolino|table|tavolo|desk|scrivania ; waddle ; drop_on d=12 | lob look=card d=6 n=4 r=3 ; TABLE FLIP ; wood,furniture ; clank@0.9
+bunk bed|letto a castello|crib|culla|bed|letto|mattress|materasso ; rock ; zone z=sleep r=7 t=5 | push d=5 rg=10 pw=110 ; BEDTIME ; furniture,sleep,cloth ; bass@0.6
+hammock|amaca ; rock ; hex st=sleep stt=1.6 | heal amt=10 ; SWAY TO SLEEP ; cloth,sleep,beach ; whoosh@0.7
+pillow|cuscino|blanket|coperta|duvet|piumone ; float ; push d=4 rg=10 pw=80 st=sleep | shield amt=1.6 ; PILLOW FIGHT ; cloth,sleep,soft ; pop@0.9
+sofa bed|divano letto|sofa|divano|couch|armchair|poltrona|pouf ; waddle ; drop_on d=11 st=sleep | shield amt=1.8 ; COUCH POTATO ; furniture,cloth,sleep ; bass@0.7 ; tough k=1.4
+wardrobe|armadio|locker|armadietto|cupboard|credenza|closet ; waddle ; spew n=6 d=5 | vanish t=1.5 ; WARDROBE DUMP ; wood,furniture ; clank@0.8
+bookshelf|libreria|scaffale ; waddle ; proj look=card d=6 n=5 spr=40 | drop_on d=12 ; BOOK AVALANCHE ; wood,furniture,paper ; clank@0.9
+nightstand|comodino|drawer|cassetto|blanket chest|cassapanca ; hop ; pull d=6 rg=10 | spew n=4 d=4 ; SNAP DRAWER ; wood,furniture ; clank@1.1
+rug|tappeto|doormat|zerbino|carpet ; drift ; zone z=slip r=7 t=5 | pull d=5 rg=12 ; RUG PULL ; cloth,trap ; whoosh@1.0
+curtain|tenda|tende ; sway ; vanish t=1.5 | hex st=blind stt=1.5 ; CURTAIN CALL ; cloth ; whoosh@0.9
+magic mirror|specchio magico|haunted mirror|specchio stregato|mirror|specchio ; tilt ; mimic d=6 stt=1.6 | beam d=11 rg=28 fx=holy ; REFLECTION ; mirror,glass,magic,light ; ding@1.2
+coat hanger|gruccia|appendiabiti ; spin ; boomerang d=7 look=card | pull d=5 rg=12 ; HOOKED ; metal,wood ; swish@1.4
+chandelier|lampadario ; sway ; drop_on d=14 | ring d=5 n=8 look=star ; CRYSTAL CRASH ; glass,light,metal ; clank@1.2
+light bulb|lampadina ; pulse ; hex st=blind stt=1.5 | chain d=7 n=3 fx=shock ; BRIGHT IDEA ; light,electric,glass ; zap@1.5
+lamp|lampada|lantern|lanterna|flashlight|torcia elettrica ; sway ; beam d=10 rg=28 st=blind | hex st=blind stt=1.4 ; SPOTLIGHT ; light,electric ; zap@1.3
+candelabra|candelabro|candle|candela ; sway ; proj look=flame d=6 n=3 fx=fire | zone z=fire r=4 ; WAX DRIP ; candle,fire,light ; fire@1.4
+fireplace|camino|stove heater|stufa ; boil ; breath d=9 rg=12 fx=fire z=fire | heal amt=10 ; COZY FIRE ; fire,hot,rock ; fire@0.9
+vase|vaso|flower pot|houseplant|pianta da appartamento ; wobble ; drop_on d=11 | heal amt=8 ; FRAGILE! ; glass,plant ; clank@1.4
+alarm clock|sveglia ; shake ; roar r=10 st=stun stt=0.6 fx=sound | buff stat=speed amt=1.3 t=4 ; WAKE UP! ; clock,metal,sound ; beep@1.2
+grandfather clock|pendolo|orologio a pendolo|cuckoo clock|orologio a cucu ; rock ; hex st=slow stt=2.5 | summon n=1 hp=10 atk=fly scale=0.3 ; CUCKOO! ; clock,wood,time ; beep@0.8
+hourglass|clessidra ; flip ; hex st=slow stt=3 | zone z=sleep r=6 ; SANDS OF TIME ; time,glass,sand ; shimmer@0.8
+clock|orologio|watch ; tilt ; hex st=slow stt=2.5 | blink d=8 ; TIME WARP ; clock,time,metal ; beep@1.0
+painting|quadro|haunted painting|dipinto ; tilt ; mimic d=5 stt=1.5 | hex st=confuse stt=1.5 ; ART ATTACK ; art,paper,wood ; shimmer@1.1
+piggy bank|salvadanaio ; hop ; spew look=coin n=7 d=4 | shield amt=1.5 ; SAVINGS BURST ; coin,gold,pig,glass ; coin@1.2 ; death act=spew look=coin n=8 d=4
+aquarium|acquario|fishbowl|boccia ; wobble ; geyser d=10 r=5 fx=water | summon n=2 hp=10 scale=0.3 ; FISH TANK BREAK ; glass,water,fish ; splash@1.1
+door|porta|gate|cancello ; rock ; push d=7 rg=8 pw=120 | blink d=8 ; SLAM! ; wood,metal,door ; clank@0.9
+window|finestra|roller shutter|tapparella ; tilt ; push d=5 rg=12 fx=wind | proj look=ice d=6 n=4 spr=40 ; SHATTER ; glass ; clank@1.5
+stairs|scala|scale|ladder ; tilt ; drop_on d=10 | bounce d=5 n=3 ; STAIR TUMBLE ; wood ; clank@1.0
+doorbell|campanello ; vibrate ; roar r=8 st=stun fx=sound | summon n=2 hp=12 scale=0.4 ; DING DONG ; sound,metal ; ding2@1.3
+mousetrap|trappola per topi ; sink ; mine d=12 n=3 st=stun | pull d=6 rg=10 ; SNAP! ; trap,wood,mouse,metal ; clank@1.4
+fridge|frigorifero|frigo|freezer|congelatore ; vibrate ; spray look=ice d=10 n=6 fx=ice | spew look=ball n=5 d=4 ; ICE BOX ; metal,electric,cold,ice ; ice@0.9
+oven|forno|stove|fornello|cucina ; vibrate ; breath d=10 rg=12 fx=fire | lob look=ball d=8 n=2 r=4 fx=fire ; PREHEATED ; metal,fire,hot,electric ; fire@0.9
+microwave|microonde ; vibrate ; aura z=fire r=6 t=3 | hex st=confuse stt=1.5 ; DING! ; metal,electric,hot ; ding@1.2
+toaster|tostapane ; shake ; proj look=card d=7 n=2 arc=true fx=fire | chain d=7 n=2 fx=shock ; TOAST POP ; metal,electric,hot,bread ; pop@1.2
+blender|frullatore|hand mixer|sbattitore ; vibrate ; spin d=10 r=5 t=1.2 | vortex d=3 r=7 ; PUREE ; metal,electric,kitchen ; zap@1.6
+kettle|bollitore|teapot|teiera|moka pot|caffettiera ; boil ; spray look=water d=10 n=6 fx=fire | zone z=fire r=5 ; BOILING POINT ; metal,hot,water,kitchen ; fire@1.3
+deep fryer|friggitrice|pressure cooker|pentola a pressione ; shake ; nova d=11 r=7 fx=fire | spray look=goo d=10 n=6 fx=fire ; HOT OIL ; metal,hot,oil,kitchen ; fire@1.0
+frying pan|padella ; twirl ; drop_on d=12 st=stun | lob look=ball d=7 n=3 r=3 fx=fire ; PAN BONK ; metal,kitchen ; clank@1.0
+pot|pentola|cauldron|calderone ; boil ; lob look=goo d=8 n=3 r=4 | zone z=poison r=6 ; BUBBLE TROUBLE ; metal,kitchen,magic ; pop@0.8
+ladle|mestolo|spoon|cucchiaio|fork|forchetta|cutlery|posate ; twirl ; proj look=nail d=6 n=3 spr=20 | spin d=7 r=4 ; DINNER RUSH ; metal,kitchen ; clank@1.5
+plate|piatto|dish|glass\b|bicchiere ; spin ; boomerang d=8 look=coin | ring d=4 n=6 look=card ; SHATTER PLATE ; glass,kitchen ; clank@1.6
+rolling pin|mattarello ; tumble ; dash d=9 | drop_on d=11 ; FLATTEN ; wood,kitchen ; clank@0.9
+cheese grater|grattugia ; vibrate ; spray look=nail d=10 n=6 | zone z=slip r=4 ; GRATE ; metal,kitchen,cheese ; casings@1.4
+colander|scolapasta|cutting board|tagliere|lid|coperchio ; spin ; boomerang d=8 look=coin | shield amt=1.5 ; KITCHEN DISC ; metal,kitchen ; clank@1.3
+dishwasher|lavastoviglie|washing machine|lavatrice|tumble dryer|asciugatrice ; vibrate ; spray look=bubble d=10 n=6 fx=water | vortex d=3 r=7 ; SPIN CYCLE ; metal,electric,water,soap ; splash@1.0
+pepper grinder|macinapepe ; spin ; push d=4 rg=10 st=blind fx=fire | ring d=4 n=6 look=seed ; SNEEZE CLOUD ; kitchen,spicy ; pop@1.3
+oven mitt|presina|toothpick|stuzzicadenti ; twirl ; proj look=dart d=5 n=3 | shield amt=1.4 ; HOT HANDS ; kitchen,cloth ; pop@1.2
+boiler|caldaia|radiator|termosifone|heater ; vibrate ; aura z=fire r=6 t=4 | nova d=9 r=6 fx=fire ; HEAT WAVE ; metal,hot ; fire@0.8
+porta potty|bagno chimico|toilet|water closet|gabinetto|wc ; hop ; geyser d=10 r=5 fx=water | zone z=poison r=5 ; FLUSH! ; toilet,water,funny,dirty ; splash@0.8
+bathtub|vasca da bagno|bubble bath|bagnoschiuma ; rock ; zone z=water r=7 t=5 | proj look=bubble d=5 n=5 ; BATH TIME ; water,soap,bubble ; splash@1.0
+sink|lavandino|lavabo|bidet|shower|doccia ; tilt ; spray look=water d=10 n=6 fx=water | zone z=slip r=5 ; DRAIN SWIRL ; water,metal ; splash@1.1
+toilet paper|carta igienica ; tumble ; pull d=5 rg=16 st=glue | proj look=card d=4 n=5 spr=40 ; TP ATTACK ; paper,funny,toilet ; whoosh@1.3
+plunger|sturalavandini ; twirl ; pull d=8 rg=14 | drop_on d=10 ; SUCTION ; toilet,rubber,funny ; pop@0.8
+toilet brush|scopino ; twirl ; push d=5 rg=8 fx=poison | spin d=7 r=4 ; SCRUB-A-DUB ; toilet,dirty ; whoosh@1.2
+toothbrush|spazzolino|toothpaste|dentifricio ; twirl ; spray look=goo d=8 n=5 st=blind | heal amt=8 ; MINTY FRESH ; soap,clean ; pop@1.5
+soap|sapone|shampoo|detergent|detersivo ; bounce ; zone z=slip r=6 t=5 | proj look=bubble d=5 n=4 ; SUDS ; soap,bubble,clean ; pop@1.4
+hairdryer|asciugacapelli|phon|fon|hair straightener|piastra ; vibrate ; push d=5 rg=14 pw=80 fx=fire | aura z=fire r=5 ; HOT AIR ; electric,hot,wind ; whoosh@1.4
+shaver|rasoio ; vibrate ; spin d=8 r=4 | proj look=dart d=5 n=4 burst=true ; CLOSE SHAVE ; electric,metal ; zap@1.7
+towel|asciugamano|beach towel|telo mare ; twirl ; pull d=5 rg=10 | push d=5 rg=8 ; TOWEL SNAP ; cloth ; swish@1.3
+perfume|profumo|cologne|deodorant|deodorante ; tilt ; push d=4 rg=12 st=charm stt=1.2 | zone z=love r=5 ; SIGNATURE SCENT ; glass,love,pretty ; ding2@1.5
+diaper|pannolino ; wobble ; zone z=poison r=6 t=5 | lob look=ball d=6 r=4 fx=poison ; CODE BROWN ; baby,funny,dirty ; pop@0.7
+baby bottle|biberon|pacifier|ciuccio|rattle|sonaglio ; wobble ; heal amt=10 | roar r=8 st=stun fx=sound ; WAAAH! ; baby,plastic ; ding2@1.8
+hot water bottle|borsa dell'acqua calda ; wobble ; heal amt=10 | aura z=heal r=5 ; WARM HUG ; rubber,hot ; ding@1.0
+broom|scopa ; twirl ; push d=6 rg=10 pw=90 | dash d=9 ; SWEEP ; wood,witchbroom,clean ; whoosh@1.1
+mop|mocio|straccio|sponge|spugna|bucket|secchio ; twirl ; zone z=slip r=6 t=5 | spray look=water d=8 n=5 ; WET FLOOR ; water,clean ; splash@1.2
+vacuum cleaner|robot vacuum|aspirapolvere|ghost vacuum ; vibrate ; vortex d=3 r=8 pw=1.8 | pull d=6 rg=16 ; SUCK IT UP ; vacuum,electric,metal,clean ; zap@0.9
+floor polisher|lucidatrice|carpet beater|battitappeto|feather duster|piumino ; vibrate ; spin d=8 r=5 | zone z=slip r=5 ; SHINE ; clean,electric ; whoosh@1.3
+clothes iron|ferro da stiro|ironing board|asse da stiro ; tilt ; drop_on d=12 fx=fire | dash d=9 z=fire ; STEAM PRESS ; metal,electric,hot ; fire@1.1
+clothespin|molletta|drying rack|stendino ; spin ; hex st=glue stt=1.3 | proj look=dart d=5 n=4 ; PINCH LINE ; wood,cloth ; clank@1.5
+trash bag|sacco della spazzatura|trash can|bidone|pattumiera|dumpster|cassonetto|litter box|lettiera ; shake ; spew n=6 d=5 fx=poison | zone z=poison r=5 ; GARBAGE DAY ; dirty,trash,plastic ; can@0.8
+bug spray|insetticida ; tilt ; zone z=poison r=7 t=4 | push d=4 rg=12 fx=poison ; PEST CONTROL ; poison,can ; pop@1.1
+television|tv|televisore|monitor ; jitter ; beam d=11 rg=28 st=confuse | hex st=sleep stt=1.4 ; CHANNEL SURF ; electric,screen,tech ; zap@1.1
+remote control|telecomando|controller|joystick|game console|console ; jitter ; hex st=confuse stt=1.6 | summon n=2 hp=12 scale=0.4 ; PAUSE BUTTON ; electric,tech,game ; ding@1.5
+cellphone|smartphone|phone|telefono|landline|telefono fisso ; vibrate ; roar r=8 st=stun fx=sound | chain d=7 n=3 fx=shock ; RINGTONE ; phone,electric,tech ; ding2@1.5
+laptop|portatile|computer|pc|tablet ; jitter ; summon n=2 hp=12 atk=fly scale=0.3 | beam d=10 rg=28 fx=shock ; POP-UP ADS ; electric,tech,screen ; scifi@1.2
+speaker|cassa|altoparlante|subwoofer|radio|stereo ; pulse ; push d=6 rg=16 pw=90 fx=sound | roar r=9 st=stun fx=sound ; BASS DROP ; music,electric,sound ; bass@0.8
+printer|stampante|3d printer|stampante 3d|scanner ; jitter ; proj look=card d=6 n=5 spr=30 | summon n=2 hp=12 scale=0.35 ; PAPER JAM ; electric,tech,paper ; casings@1.2
+sewing machine|macchina da cucire ; vibrate ; proj look=nail d=5 n=6 burst=true | hex st=glue stt=1.4 ; STITCH UP ; metal,cloth,electric ; casings@1.5
+fan|ventilatore|air conditioner|condizionatore ; spin ; push d=5 rg=18 pw=95 fx=wind | zone z=ice r=6 ; COOL BREEZE ; fan,electric,wind ; whoosh@1.1
+power strip|ciabatta|power cable|cavo|power bank|battery|batteria|pila ; jitter ; chain d=8 n=4 fx=shock | aura z=shock r=5 ; SHORT CIRCUIT ; electric,shock ; zap@1.3
+fire extinguisher|estintore ; tilt ; spray look=bubble d=10 n=8 st=slow | zone z=ice r=6 ; FOAM BLAST ; metal,water,cold ; whoosh@0.9
+lawn mower|tosaerba|tagliaerba|hedge trimmer|tagliasiepi|string trimmer|decespugliatore ; vibrate ; dash d=12 | spin d=10 r=5 ; MOW DOWN ; metal,garden,electric ; zap@0.9
+leaf blower|soffiatore ; vibrate ; push d=5 rg=18 pw=100 fx=wind | proj look=card d=4 n=6 spr=40 ; LEAF STORM ; metal,garden,wind ; whoosh@0.9
+garden hose|tubo da giardino|sprinkler|irrigatore|watering can|annaffiatoio ; spin ; spray look=water d=10 n=7 fx=water | ring d=4 n=8 look=water ; SPRINKLE ; water,garden,plant ; splash@1.2
+rake|rastrello|pitchfork|forcone|shovel|pala|badile|vanga|hoe|zappa ; twirl ; push d=7 rg=8 pw=100 | wave d=9 n=4 fx=earth ; GARDEN SMACK ; wood,metal,garden,tool ; clank@1.0
+barbecue|bbq|grill|griglia ; boil ; breath d=9 rg=12 fx=fire z=fire | heal amt=12 ; COOKOUT ; metal,fire,hot,food ; fire@1.0
+garden gnome|nano da giardino|gnomo ; strut ; mimic d=5 stt=1.5 | drop_on d=10 ; GNOME AMBUSH ; garden,funny,rock ; pop@1.4 ; dodge n=1
+kiddie pool|piscinetta|piscina gonfiabile|swim ring|ciambella gonfiabile|life ring|salvagente ; bounce ; zone z=water r=7 t=5 | shield amt=1.6 ; POOL PARTY ; water,plastic,beach ; splash@1.2
+inflatable|gonfiabile|air mattress|materassino|water wings|braccioli ; bounce ; bounce d=5 n=4 | shield amt=1.5 ; FLOATIE BOUNCE ; plastic,beach,water ; pop@1.4
+wrench|chiave inglese|screwdriver|cacciavite|pliers|pinze ; twirl ; boomerang d=8 look=nail | pull d=6 rg=10 ; TIGHTEN UP ; metal,tool ; clank@1.2
+saw|sega|chainsaw|motosega ; vibrate ; spin d=11 r=5 t=1 | dash d=10 ; BUZZSAW ; metal,tool,wood ; zap@0.9
+drill|trapano|jackhammer|martello pneumatico ; vibrate ; geyser d=11 r=4 | proj look=nail d=6 n=4 burst=true ; DRILL DOWN ; metal,tool,electric ; zap@1.1
+crowbar|piede di porco|piede di porco ; twirl ; drop_on d=12 | pull d=6 rg=8 ; PRY OPEN ; metal,tool ; clank@0.9
+blowtorch|cannello|lighter|accendino|match|fiammifero ; tilt ; breath d=9 rg=10 fx=fire | proj look=flame d=6 n=3 fx=fire ; FLICK OF FLAME ; fire,metal,tool ; fire@1.3
+duct tape|nastro adesivo|glue|colla|scotch ; spin ; hex st=glue stt=1.6 | zone z=glue r=5 ; STUCK! ; sticky,tool ; pop@1.0
+rope|corda|lasso|chain|catena ; sway ; pull d=8 rg=20 | hex st=glue stt=1.4 ; LASSO ; rope,metal ; swing@1.0
+toolbox|cassetta degli attrezzi ; shake ; spew look=nail n=6 d=5 | heal amt=8 ; FIX IT ; metal,tool ; clank@1.0
+magnifying glass|lente d'ingrandimento ; tilt ; beam d=12 rg=26 fx=fire | hex st=blind stt=1.4 ; SUN FOCUS ; glass,light,sun ; fire@1.4
+megaphone|megafono ; vibrate ; push d=5 rg=16 pw=90 fx=sound | roar r=10 st=stun fx=sound ; LOUD & CLEAR ; sound,plastic ; bass@1.2
+pencil|matita|pen|penna|crayon|pastello|highlighter|evidenziatore|marker|pennarello ; twirl ; proj look=arrow d=6 n=3 spr=20 | zone z=confuse r=4 ; SCRIBBLE ; paper,wood,school ; swish@1.5
+eraser|gomma|gomma da cancellare ; bounce ; hex st=blind stt=1.4 | bounce d=5 n=3 ; ERASE ; school,rubber ; pop@1.3
+ruler|righello|drawing compass|compasso ; spin ; boomerang d=7 look=card | spin d=7 r=5 ; MEASURED STRIKE ; school,wood ; swish@1.4
+scissors|forbici ; spin ; proj look=card d=7 n=3 spr=20 | spin d=8 r=4 ; SNIP SNIP ; metal,school,paper ; swish@1.6
+stapler|spillatrice|thumbtack|puntina|paper clip|graffetta ; vibrate ; proj look=nail d=5 n=5 burst=true | mine d=6 n=4 look=nail ; STAPLE STORM ; metal,school,office ; casings@1.5
+backpack|zaino|pencil case|astuccio|suitcase|valigia|handbag|borsa ; hop ; spew n=6 d=4 | shield amt=1.5 ; UNPACK ; cloth,school,travel ; clank@1.1
+notebook|quaderno|book|libro|encyclopedia|enciclopedia|grimoire|cursed book|forbidden book ; flip ; proj look=card d=6 n=5 spr=40 | drop_on d=11 ; PAGE STORM ; paper,book,school ; whoosh@1.3
+globe|mappamondo|map|mappa|compass|bussola ; spin ; blink d=8 | dash d=9 ; WORLD TOUR ; paper,travel ; whoosh@1.0
+calculator|calcolatrice|abacus|abaco ; jitter ; hex st=confuse stt=1.6 | proj look=card d=5 n=4 ; DO THE MATH ; school,electric ; beep@1.4
+chalk|gesso|blackboard|lavagna ; tilt ; roar r=8 st=stun fx=sound | hex st=blind stt=1.3 ; NAILS ON CHALKBOARD ; school,sound ; shimmer@1.8
+paper plane|aeroplanino di carta|aeroplano di carta ; glide ; proj look=card d=6 n=3 spr=25 | strike d=8 r=3 ; PAPER SQUADRON ; paper,sky ; whoosh@1.6
+rubber stamp|timbro ; hop ; drop_on d=11 st=stun | mine d=7 n=3 ; APPROVED! ; school,office,rubber ; body@1.0
+#
+# ============================================================ MODA
+top hat|cilindro ; twirl ; summon n=2 hp=12 scale=0.35 | blink d=8 ; PULL A RABBIT ; hat,magic,cloth ; shimmer@1.2
+party hat|cappellino da festa|cappello da festa ; twirl ; ring d=4 n=8 look=star | buff stat=speed amt=1.3 ; PARTY TIME ; hat,party ; ding2@1.4
+witch hat|cappello da strega|wizard hat|cappello da mago ; twirl ; strike d=10 r=5 fx=dark | hex st=slow stt=2 ; HEX HAT ; hat,wizard,magic ; shimmer@1.0
+crown|corona|tiara|diadem ; levitate ; summon n=2 hp=25 | hex st=charm stt=1.3 ; ROYAL DECREE ; king,gold,metal ; ding@1.0
+helmet|casco|elmetto|football helmet ; tilt ; dash d=10 st=stun stt=0.5 | shield amt=1.8 ; HEADBUTT ; metal,armor,sports ; clank@1.0
+hat|cappello|cap|berretto|beanie ; twirl ; boomerang d=7 look=coin | hex st=blind stt=1.2 ; HAT TRICK ; hat,cloth ; swish@1.3
+sunglasses|occhiali da sole ; tilt ; beam d=10 rg=26 st=blind | buff stat=speed amt=1.25 ; TOO COOL ; glass,cool ; ding@1.3
+glasses|occhiali ; tilt ; beam d=9 rg=24 | hex st=confuse stt=1.3 ; FOCUS ; glass,school ; ding@1.4
+gas mask|maschera antigas ; tilt ; zone z=poison r=7 t=5 | shield amt=1.6 ; GAS ZONE ; mask,poison ; pop@0.8
+skull mask|monster mask|maschera|mask ; tilt ; roar r=9 st=stun | mimic d=4 ; SCARE FACE ; mask,halloween ; shimmer@1.0
+cape|mantello|cloak|invisibility cloak|mantello dell'invisibilita|vampire cape ; float ; vanish t=1.8 d=9 r=5 | push d=5 rg=10 ; CLOAK SWIRL ; cloth,magic,hero ; whoosh@1.0 ; dodge n=1
+scarf|sciarpa|mittens|guanti|gloves|muffole ; sway ; pull d=5 rg=12 | shield amt=1.5 fx=ice ; WARM WRAP ; cloth,cold ; whoosh@1.1
+boots|stivali|sneakers|scarpe|scarpe da ginnastica|slipper|pantofola|high heels|tacchi|shoe|scarpa ; march ; dash d=9 | drop_on d=10 ; STOMP STEP ; shoe,cloth ; body@1.2
+sock|calzino|calzini|underpants|mutande|stocking|calza ; float ; zone z=poison r=5 | proj look=ball d=5 n=3 fx=poison ; STINKY SOCK ; cloth,funny,dirty ; pop@1.0
+belt|cintura|tie|cravatta ; sway ; pull d=6 rg=12 | spin d=7 r=4 ; WHIP IT ; cloth,leather ; swish@1.2
+finger ring|anello|pearl necklace|collana|necklace|bracelet|braccialetto|earring|orecchino ; twirl ; orbit look=coin n=3 d=4 | hex st=charm stt=1.3 ; BLING ; gold,metal,pretty,coin ; ding@1.5
+umbrella|ombrello|parasole|beach umbrella ; float ; shield amt=1.8 t=4 | push d=5 rg=10 pw=90 fx=wind ; UMBRELLA GUARD ; umbrella,cloth ; whoosh@1.1
+wallet|portafoglio|credit card|carta di credito|banknote|banconota|money bag|sacco di soldi ; hop ; spew look=coin n=6 d=4 | buff stat=power amt=1.25 ; PAY UP ; coin,gold,paper ; coin@1.1
+hand fan|ventaglio ; twirl ; push d=5 rg=12 pw=80 fx=wind | proj look=card d=5 n=4 spr=40 ; ELEGANT GUST ; wind,cloth,pretty ; whoosh@1.4
+selfie stick|bastone da selfie ; twirl ; hex st=blind stt=1.4 | push d=5 rg=10 ; SAY CHEESE ; phone,metal ; ding@1.6
+wig|parrucca|hair|capelli ; float ; mimic d=4 stt=1.4 | pull d=5 rg=10 ; BAD HAIR DAY ; cloth,funny ; whoosh@1.3
+#
+# ============================================================ TESORI E GIOCHI
+treasure chest|forziere|scrigno|chest ; hop ; spew look=coin n=7 d=4 | pull d=6 rg=10 ; LOOT DROP ; chest,gold,coin,wood ; coin@1.0
+gold bar|lingotto|lingotto d'oro|gold\b|oro\b ; tumble ; drop_on d=12 | spew look=coin n=5 d=4 ; GOLD RUSH ; gold,coin,metal ; coin@0.9
+coin|moneta|monetina ; spin ; proj look=coin d=6 n=4 spr=30 | buff stat=power amt=1.2 ; COIN TOSS ; coin,gold,metal ; coin@1.4
+diamond|diamante|ruby|rubino|emerald|smeraldo|sapphire|zaffiro ; twirl ; ring d=5 n=8 look=ice | beam d=12 rg=28 ; GEM BEAM ; crystal,gold,glass,pretty ; ding@1.6
+trophy|trofeo|medal|medaglia ; levitate ; buff stat=power amt=1.3 t=5 | ring d=5 n=6 look=star ; CHAMPION ; gold,metal,sports ; victory@1.0
+lottery ticket|gratta e vinci|biglietto della lotteria ; flip ; spew look=coin n=6 d=4 | hex st=confuse stt=1.2 ; JACKPOT? ; paper,gold,luck ; coin@1.3
+teddy bear|orsacchiotto|stitched teddy|valentine teddy ; waddle ; heal amt=12 | drop_on d=10 ; BEAR HUG ; toy,cloth,cute,bear ; pop@1.0 ; tough k=1.3
+rubber duck|paperella|paperella di gomma|inflatable duck ; bounce ; proj look=bubble d=5 n=4 | bounce d=5 n=3 ; SQUEAK SQUAD ; toy,rubber,duck,water ; pop@1.8
+yo-yo|yoyo|yo yo ; bounce ; boomerang d=7 look=ball | pull d=5 rg=12 ; WALK THE DOG ; toy,rope ; swish@1.5
+dice|dado|dadi ; tumble ; spew look=card n=6 d=4 | hex st=confuse stt=1.4 ; ROLL THE DICE ; toy,game,luck ; clank@1.4
+water balloon|gavettone|palloncino d'acqua ; bounce ; lob look=water d=8 n=3 r=4 fx=water | zone z=water r=5 ; SPLASH BOMB ; balloon,water,toy ; splash@1.4
+helium balloon|palloncino all'elio|heart balloon|balloon dog|cagnolino di palloncino|balloon|palloncino ; float ; lift d=6 up=60 | proj look=bubble d=5 n=3 ; POP! ; balloon,rubber,party ; pop@1.5
+kite|aquilone ; glide ; pull d=5 rg=18 | push d=5 rg=14 fx=wind ; KITE STRING ; paper,wind,sky ; whoosh@1.3
+spinning top|trottola|ground spinner ; spin ; spin d=9 r=5 t=1.5 | dash d=9 ; LET IT RIP ; toy,wood ; whoosh@1.6
+puzzle cube|cubo di rubik|cubo|jigsaw puzzle|puzzle ; spin ; hex st=confuse stt=1.8 | ring d=4 n=6 look=card ; SCRAMBLE ; toy,game ; clank@1.3
+rainbow spring|molla arcobaleno|slinky|molla ; bounce ; bounce d=5 n=4 | push d=6 rg=8 pw=120 ; SPRING LOADED ; toy,metal ; pop@1.2
+marbles|biglie|biglia ; tumble ; mine d=6 n=5 st=slow | proj look=ball d=5 n=5 spr=50 bounce=2 ; MARBLE MADNESS ; toy,glass ; clank@1.7
+confetti|coriandoli|party popper|spara coriandoli|party horn|trombetta|party string|stelle filanti ; shake ; ring d=4 n=10 look=star st=confuse | zone z=confuse r=6 ; CELEBRATE! ; party,paper ; pop@1.5
+pinata|pignatta|pentolaccia ; wobble ; spew look=star n=8 d=4 heal=4 | bounce d=5 n=3 ; CANDY BURST ; party,paper,sweet ; pop@1.2 ; death act=spew look=star n=10 d=4
+doll|bambola|cursed doll|bambola maledetta|voodoo doll|bambola voodoo ; creep ; drain d=8 | hex st=slow stt=2 ; PIN CURSE ; toy,cloth,dark,trick ; shimmer@1.1
+toy robot|robot giocattolo|building blocks|mattoncini|lego ; march ; proj look=laser d=5 n=3 | summon n=2 hp=10 scale=0.3 ; BEEP BOOP ; toy,plastic,robot ; scifi@1.6
+bubble wand|bacchetta per bolle ; twirl ; proj look=bubble d=5 n=6 spr=50 | zone z=sleep r=5 ; BUBBLE STREAM ; toy,soap,bubble ; pop@1.6
+jack in the box|scatola a sorpresa ; hop ; vanish t=1 d=10 r=5 | push d=6 rg=6 pw=130 ; SURPRISE! ; toy,box,funny ; pop@1.0
+whoopee cushion|cuscino delle scoregge|cuscino scorreggione ; bounce ; zone z=poison r=6 t=4 | roar r=8 st=confuse fx=sound ; PFFFT ; toy,funny,rubber ; bass@1.4
+music box|carillon|cursed music box ; spin ; hex st=sleep stt=1.6 | orbit look=note n=4 d=4 fx=sound ; LULLABY ; music,toy,sleep ; ding@1.2
+false teeth|dentiera ; hop ; pull d=7 rg=8 | bounce d=6 n=3 ; CHATTER CHOMP ; funny,teeth ; clank@1.6
+ball of yarn|gomitolo ; tumble ; hex st=glue stt=1.4 | dash d=7 ; TANGLE ; cloth,cat ; pop@1.2
+hula hoop|cerchio ; spin ; spin d=8 r=6 t=1.4 | boomerang d=7 look=coin ; HOOP SPIN ; toy,plastic ; whoosh@1.4
+snow globe|palla di neve con neve|sfera di neve ; wobble ; zone z=ice r=7 t=5 | hex st=freeze stt=1 ; SHAKE IT ; glass,toy,cold,snow ; ice@1.5
+jump rope|corda per saltare ; spin ; spin d=8 r=6 t=1.2 | pull d=5 rg=12 ; DOUBLE DUTCH ; toy,rope ; swish@1.4
+chewing gum|gomma da masticare|bubble gum ; bounce ; zone z=glue r=5 t=6 | hex st=glue stt=1.6 ; GUM TRAP ; sweet,sticky,funny ; pop@1.5
+stickers|adesivi|sticker ; float ; hex st=glue stt=1.3 | proj look=card d=4 n=5 spr=40 ; STICKER BOMB ; paper,sticky ; pop@1.6
+gift|regalo|present|pacco regalo ; hop ; spew n=6 d=4 heal=4 | vanish t=1 d=12 r=5 ; UNWRAP! ; gift,santa,party,paper ; pop@1.3
+walking stick|bastone da passeggio|crutch|stampella ; tilt ; push d=6 rg=8 pw=90 | drop_on d=9 ; CANE SWAT ; wood,medical ; clank@1.0
+medkit|kit medico|bandage|benda|cerotto|first aid ; pulse ; heal amt=16 | aura z=heal r=7 t=4 ; PATCH UP ; medical,heal ; heal@1.2
+pill|pillola|cough syrup|sciroppo|syringe|siringa|thermometer|termometro ; pulse ; heal amt=12 | proj look=dart d=6 n=3 ; MEDICINE ; medical,heal ; heal@1.4
+defibrillator|defibrillatore ; vibrate ; chain d=9 n=3 fx=shock | heal amt=14 ; CLEAR! ; medical,electric,shock ; zap@1.0
+key|chiave|padlock|lucchetto ; twirl ; hex st=glue stt=1.4 | boomerang d=7 look=coin ; LOCKDOWN ; key,metal ; clank@1.5
+bell|campana|campanella|jingle bells ; rock ; roar r=10 st=stun stt=0.6 fx=sound | nova d=9 r=7 fx=sound ; DONG! ; bell,metal,sound ; ding@0.8
+flag|bandiera|moon flag ; sway ; buff stat=power amt=1.3 t=5 | summon n=2 hp=15 ; RALLY ; cloth,team ; ding@1.0
+message in a bottle|messaggio in bottiglia|letter|lettera|greeting card|biglietto d'auguri ; flip ; hex st=charm stt=1.3 | proj look=card d=5 n=3 ; YOU'VE GOT MAIL ; paper,love ; ding2@1.3
+anchor|ancora ; tilt ; drop_on d=14 st=stun | pull d=8 rg=18 ; DROP ANCHOR ; metal,sea,pirate ; clank@0.7
+net|rete|fishing net ; sway ; hex st=glue stt=1.6 | pull d=6 rg=14 ; CAST NET ; rope,sea,trap ; swing@1.1
+cage|gabbia ; tilt ; drop_on d=10 st=stun stt=1.4 | hex st=glue stt=1.6 ; CAGED ; metal,trap ; clank@0.9
+safe|cassaforte ; tilt ; drop_on d=15 st=stun | spew look=coin n=5 d=4 ; HEAVY VAULT ; metal,gold,coin ; clank@0.7 ; tough k=1.5
+anvil|incudine ; tilt ; drop_on d=16 st=stun | nova d=11 r=6 ; ANVIL DROP ; metal,heavy ; clank@0.6 ; tough k=1.4
+tire|pneumatico|ruota|wheel ; tumble ; dash d=11 t=0.8 | bounce d=6 n=3 ; TIRE ROLL ; rubber,vehicle ; body@1.0
+cardboard box|scatola|scatolone|box ; hop ; vanish t=1.6 d=9 r=4 | spew n=5 d=4 ; SNEAKY BOX ; paper,box ; pop@1.1
+# sport
+basketball|pallacanestro|basketball hoop|canestro ; bounce ; lob look=ball d=10 r=4 | bounce d=6 n=3 ; SLAM DUNK ; ball,sports,rubber ; body@1.0
+tennis ball|pallina da tennis|tennis racket|racchetta ; bounce ; proj look=ball d=6 n=3 bounce=2 sp=110 | boomerang d=6 look=ball ; ACE SERVE ; ball,sports ; pop@1.4
+bowling ball|palla da bowling|bowling pin|birillo|birilli ; tumble ; dash d=14 t=0.8 kb=90 | summon n=3 hp=10 scale=0.35 ; STRIKE! ; ball,sports,heavy ; clank@0.8
+volleyball|pallavolo|beach ball|pallone da spiaggia|volleyball net ; bounce ; lob look=ball d=9 r=5 | push d=6 rg=8 pw=110 ; SPIKE ; ball,sports,beach ; pop@1.2
+rugby|american football|football americano|pallone ovale ; tumble ; dash d=13 t=0.6 | lob look=ball d=9 r=4 ; TOUCHDOWN ; ball,sports ; body@1.0
+billiard|pool cue|biliardo|stecca ; tumble ; proj look=ball d=7 n=3 spr=30 bounce=3 | push d=6 rg=8 pw=110 ; TRICK SHOT ; ball,sports,wood ; clank@1.4
+baseball|palla da baseball ; tumble ; proj look=ball d=9 sp=130 | lob look=ball d=7 n=3 r=3 ; FASTBALL ; ball,sports ; body@1.3
+golf ball|pallina da golf|golf club|mazza da golf ; tumble ; proj look=ball d=8 arc=true bounce=1 | lob look=ball d=7 n=3 r=3 ; HOLE IN ONE ; ball,sports ; body@1.5
+hockey stick|bastone da hockey|hockey puck|disco da hockey|puck ; tumble ; proj look=coin d=9 sp=120 bounce=2 | dash d=10 z=ice ; SLAPSHOT ; sports,ice,cold ; clank@1.3
+dodgeball|palla avvelenata|medicine ball|palla medica ; bounce ; proj look=ball d=9 n=2 bounce=2 | lob look=ball d=10 r=5 ; DODGE THIS ; ball,sports ; body@1.1
+bocce|bocce|pinball|flipper|ping pong|ping-pong ; tumble ; proj look=ball d=7 n=3 bounce=3 | lob look=ball d=7 r=4 ; RICOCHET ; ball,sports,game ; clank@1.5
+shuttlecock|volano|badminton ; glide ; proj look=ball d=6 n=3 arc=true | strike d=8 r=3 ; FEATHER SMASH ; sports ; whoosh@1.5
+dartboard|bersaglio|freccetta ; spin ; proj look=dart d=7 n=3 spr=15 | hex st=slow stt=2 ; BULLSEYE ; sports,game,wood ; swish@1.6
+frisbee|discus|disco ; spin ; boomerang d=9 look=coin | proj look=coin d=7 n=2 ; FLYING DISC ; sports,plastic ; whoosh@1.4
+shot put|peso|dumbbell|manubrio|kettlebell|barbell|bilanciere ; tumble ; drop_on d=13 | buff stat=power amt=1.3 t=4 ; HEAVY LIFT ; metal,sports,heavy ; clank@0.7
+pole vault|salto con l'asta ; tilt ; leap d=10 r=5 | push d=6 rg=8 ; VAULT ; sports,wood ; whoosh@1.2
+skis|sci|snowboard ; roll ; dash d=11 z=ice | leap d=9 r=4 flip=true ; SLALOM ; sports,cold,snow ; ice@1.3
+surfboard|tavola da surf|bodyboard|kitesurf|windsurf ; rock ; wave d=10 n=5 fx=water | dash d=10 ; RIDE THE WAVE ; sports,water,beach ; splash@1.2
+punching bag|sacco da boxe|boxing ring|ring ; rock ; push d=7 rg=8 pw=110 | shield amt=1.8 ; SWING BACK ; sports,leather ; body@0.9 ; tough k=1.5
+treadmill|tapis roulant ; vibrate ; buff stat=speed amt=1.5 t=5 | push d=5 rg=10 ; CARDIO ; sports,electric ; zap@1.0
+goalkeeper|portiere|soccer goal|porta da calcio ; tilt ; shield amt=1.8 | push d=6 rg=10 pw=110 ; SAVE! ; sports,ball ; body@1.0
+whistle|fischietto|red card|cartellino rosso|yellow card|cartellino giallo ; tilt ; hex st=stun stt=0.8 | roar r=9 st=stun fx=sound ; FOUL! ; sports,sound ; ding2@1.8
+football|soccer|calcio|pallone|ball|palla ; bounce ; proj look=ball d=8 bounce=2 sp=100 | lob look=ball d=8 r=4 ; BICYCLE KICK ; ball,sports ; body@1.2
+trampoline|tappeto elastico ; bounce ; lift d=6 up=80 | push d=5 rg=8 pw=130 ; SKY BOUNCE ; sports,rubber,jump ; pop@1.0
+chess|scacchi|pawn|pedone|bishop|alfiere|rook|torre degli scacchi|queen chess|regina degli scacchi ; march ; blink d=10 | summon n=2 hp=15 scale=0.4 ; CHECKMATE ; game,wood ; clank@1.2
+playing cards|carte da gioco|carte|tarot|tarocchi ; flip ; proj look=card d=6 n=5 spr=40 | hex st=confuse stt=1.4 ; 52 PICKUP ; paper,game,magic ; swish@1.6
+roulette ; spin ; spew look=coin n=6 d=5 | hex st=confuse stt=1.5 ; ALL ON RED ; game,gold,luck ; coin@1.2
+pixel|pixel art ; jitter ; ring d=4 n=8 look=card | blink d=8 ; 8-BIT BLAST ; game,tech ; beep@1.6
+# musica
+electric guitar|chitarra elettrica|bass guitar|basso elettrico ; dance ; push d=6 rg=16 pw=90 fx=sound | chain d=8 n=3 fx=shock ; POWER CHORD ; music,electric,sound ; bass@1.0
+guitar|chitarra|ukulele ; dance ; proj look=note d=6 n=4 spr=40 fx=sound | heal amt=8 ; STRUM ; music,wood,sound ; ding2@1.1
+violin|violino|cello|violoncello|harp|arpa ; sway ; hex st=sleep stt=1.4 | proj look=note d=6 n=3 fx=sound ; SAD SONG ; music,wood,sound ; ding@0.9
+piano|pianoforte|keyboard|tastiera|pipe organ|organo|ghost piano ; rock ; drop_on d=14 | orbit look=note n=4 d=4 fx=sound ; GRAND FINALE ; music,wood,sound,heavy ; bass@0.7
+drum kit|batteria|drum|tamburo|bongos|drumsticks|bacchette|tambourine|tamburello ; pulse ; nova d=9 r=8 fx=sound | roar r=8 st=stun fx=sound ; DRUM ROLL ; music,sound ; bass@1.0
+trumpet|tromba|trombone|tuba|saxophone|sassofono|sax|clarinet|clarinetto|bagpipes|cornamusa ; sway ; push d=6 rg=16 pw=90 fx=sound | roar r=9 st=stun fx=sound ; BRASS BLAST ; music,metal,sound ; bass@1.2
+flute|flauto|pan flute|flauto di pan|recorder|kazoo|harmonica|armonica ; sway ; hex st=charm stt=1.3 | proj look=note d=5 n=4 fx=sound ; PIED PIPER ; music,sound ; ding@1.5
+accordion|fisarmonica ; wobble ; push d=6 rg=12 fx=sound | proj look=note d=5 n=5 spr=40 ; SQUEEZEBOX ; music,sound ; bass@1.3
+triangle|triangolo|xylophone|xilofono|gong|maracas|castanets|nacchere|tuning fork|diapason|metronome|metronomo ; vibrate ; roar r=8 st=stun fx=sound | orbit look=note n=3 d=4 fx=sound ; RESONANCE ; music,metal,sound ; ding@1.3
+microphone|microfono|karaoke ; tilt ; push d=6 rg=16 pw=90 fx=sound | hex st=charm stt=1.3 ; MIC DROP ; music,sound,electric ; bass@1.1
+turntable|giradischi|vinyl record|disco in vinile|jukebox|disc jockey|dj ; spin ; boomerang d=8 look=coin | ring d=5 n=8 look=note fx=sound ; DROP THE BEAT ; music,sound,electric ; bass@0.9
+headphones|cuffie ; pulse ; hex st=confuse stt=1.5 | aura z=sound r=6 ; NOISE CANCEL ; music,electric,sound ; bass@1.4
+orchestra|music note|nota musicale ; dance ; orbit look=note n=5 d=4 fx=sound | proj look=note d=5 n=5 spr=50 fx=sound ; SYMPHONY ; music,sound ; ding@1.0
+paintbrush|pennello|paint bucket|secchio di vernice|spray paint|bomboletta|palette|tavolozza|easel|cavalletto|crayon ; tilt ; spray look=goo d=9 n=6 st=blind | zone z=confuse r=5 ; PAINT SPLASH ; art,paint ; pop@1.3
+sculpture|scultura|statue|statua|modeling clay|plastilina ; sink ; vanish t=1.3 d=11 r=5 | drop_on d=12 ; LIVING STATUE ; art,rock ; quake@1.0 ; tough k=1.4
+glitter|brillantini ; drift ; hex st=blind stt=1.3 | ring d=4 n=10 look=star ; SPARKLE ; art,pretty,light ; ding@1.8
+# tecnologia
+robot dog|cane robot ; gallop ; proj look=laser d=6 n=2 | leap d=9 r=4 ; GOOD BOT ; robot,dog,metal,electric ; scifi@1.4
+robot spider|ragno robot ; scuttle ; hex st=glue stt=1.4 | proj look=laser d=5 n=4 burst=true ; SPIDER BOT ; robot,spider,metal,electric ; scifi@1.6
+robot arm|braccio robotico|power glove|guanto potenziato|bionic arm|braccio bionico ; tilt ; pull d=8 rg=14 | drop_on d=12 ; GRAPPLE ARM ; robot,metal,electric ; scifi@1.0
+nanobots|nanorobot ; jitter ; summon n=3 hp=8 scale=0.2 | aura z=heal r=6 ; NANO SWARM ; robot,electric,small ; scifi@1.8
+hologram|ologramma|holo decoy|esca olografica ; jitter ; mimic d=5 stt=1.5 | vanish t=1.5 ; FAKE OUT ; electric,light,trick,tech ; scifi@1.3
+cloning machine|clonatrice|doppelganger|sosia ; vibrate ; summon n=2 hp=20 | mimic d=4 stt=1.3 ; CLONE ; electric,tech,trick ; scifi@1.0
+teleporter|teletrasporto ; pulse ; blink d=10 | vortex d=3 r=7 ; BEAM ME OUT ; electric,space,portal ; portal@1.2
+portal gun|pistola portale ; tilt ; blink d=9 | vortex d=3 r=6 ; NOW YOU'RE THINKING ; space,portal,gun ; portal@1.4
+jetpack|zaino a reazione|rocket boots|stivali razzo|thruster|propulsore ; hover ; dash d=10 z=fire | strike d=10 r=5 fx=fire ; LIFTOFF ; fire,metal,space ; fire@1.2
+shrink ray|raggio rimpicciolente ; jitter ; hex st=shrink stt=3 | beam d=8 rg=28 ; HONEY I SHRANK ; laser,space,electric ; zap@1.8
+growth ray|raggio ingrandente ; jitter ; buff stat=giant amt=1 t=5 | beam d=10 rg=28 ; SUPERSIZE ; laser,space,electric ; zap@0.6
+magnet gun|pistola magnetica|magnet|calamita|magnete|electromagnet ; hover ; pull d=7 rg=22 | vortex d=3 r=9 pw=1.8 ; MAGNETIC PULL ; magnet,metal,electric ; zap@0.8
+laser trap|trappola laser ; jitter ; beam d=12 rg=30 | mine d=10 n=3 ; LASER GRID ; laser,electric,trap ; laser@1.2
+tesla coil|bobina di tesla|reactor|reattore|portable reactor|generator|generatore ; vibrate ; chain d=10 n=5 fx=shock | aura z=shock r=7 ; ARC STORM ; electric,shock,metal ; zap@0.9
+plasma ball|sfera al plasma|plasma ; pulse ; chain d=9 n=4 fx=shock | orbit look=bolt n=3 d=5 fx=shock ; PLASMA TENDRILS ; electric,shock,light ; zap@1.1
+solar panel|pannello solare ; tilt ; beam d=11 rg=30 fx=fire | heal amt=10 ; SUN POWER ; electric,sun,light ; zap@1.0
+satellite|satellite|antenna|radar|radio telescope|radiotelescopio ; spin ; strike d=12 r=5 | hex st=confuse stt=1.5 ; ORBITAL STRIKE ; electric,space,metal ; scifi@0.9
+microchip|chip|usb|usb stick|chiavetta|smartwatch|neural chip ; jitter ; hex st=stun stt=0.8 fx=shock | buff stat=speed amt=1.3 ; OVERCLOCK ; electric,tech ; beep@1.5
+camera|fotocamera|macchina fotografica|photographer ; tilt ; hex st=blind stt=1.6 | nova d=6 r=7 st=blind ; FLASH ; electric,light,tech ; ding@1.6
+vr headset|visore vr|visore ; jitter ; hex st=confuse stt=2 | mimic d=4 ; VIRTUAL TRAP ; electric,tech,game ; scifi@1.3
+artificial intelligence|intelligenza artificiale|ai\b ; levitate ; summon n=2 hp=15 | hex st=confuse stt=1.6 ; SKYNET LITE ; robot,electric,tech ; scifi@0.8
+computer virus|virus informatico|malware ; jitter ; hex st=confuse stt=2 | summon n=3 hp=8 scale=0.2 ; CORRUPT ; tech,poison,electric ; beep@0.8 ; death act=summon n=2
+antivirus|firewall ; pulse ; shield amt=1.8 | zone z=fire r=6 ; PROTECTED ; tech,shield,electric ; ding@1.0
+wifi|router|internet|signal|segnale|cloud computing ; pulse ; chain d=8 n=4 fx=shock | hex st=confuse stt=1.5 ; LAG SPIKE ; wifi,electric,tech ; beep@1.2
+# spazio
+alien queen|regina aliena|alien egg|uovo alieno ; boil ; summon n=3 hp=15 scale=0.4 | proj look=goo d=7 n=3 fx=poison ; HIVE QUEEN ; alien,egg,space,monster ; shimmer@0.6
+alien|extraterrestre|alieno|grey alien|tentacle alien|space worm|alien bug|alien blob|alien parasite ; levitate ; proj look=laser d=6 n=3 fx=shock | lift d=8 up=60 ; PROBE ; alien,space,monster ; scifi@1.2
+astronaut|astronauta|spacesuit|tuta spaziale|space helmet|casco spaziale|lunar boots|stivali lunari ; float ; lift d=6 up=50 | zone z=gravity r=6 ; LOW GRAVITY ; space,metal ; whoosh@0.8
+space station|stazione spaziale|mothership|nave madre|space freighter|moon base|base lunare ; float ; summon n=2 hp=15 atk=fly | strike d=12 n=3 r=4 ; ORBITAL DROP ; space,metal,big ; scifi@0.8
+escape pod|capsula di salvataggio|space probe|sonda|sputnik|lunar module|modulo lunare|space junk|rottami spaziali ; tumble ; meteor d=14 r=7 | ring d=5 n=6 look=nail ; RE-ENTRY ; space,metal ; bigExplosion@1.0
+#
+# ============================================================ EDIFICI E CITTA'
+haunted house|casa infestata|casa stregata ; vibrate ; summon n=3 hp=12 atk=fly scale=0.3 | zone z=dark r=8 ; HAUNTING ; building,undead,ghost,wood ; shimmer@0.6
+gingerbread house|casa di marzapane|casetta di pan di zenzero ; bob ; spew look=star n=6 d=4 heal=4 | heal amt=10 ; SWEET HOME ; building,food,sweet,cookie ; ding@1.2
+igloo ; bob ; zone z=ice r=8 t=6 | shield amt=1.8 ; ICE HOUSE ; building,ice,cold,snow ; ice@0.8
+treehouse|casa sull'albero ; sway ; proj look=seed d=5 n=4 | summon n=2 hp=12 scale=0.35 ; FORT HQ ; building,wood,tree ; pop@1.2
+tent|tenda da campeggio ; bob ; heal amt=12 | vanish t=1.5 ; CAMP OUT ; building,cloth ; whoosh@0.9
+kennel|cuccia|chicken coop|pollaio|birdhouse|casetta per uccelli|barn|fienile|stable|stalla ; bob ; summon n=3 hp=15 scale=0.4 | heal amt=8 ; RELEASE THE PETS ; building,wood,animal,farm ; pop@1.3
+skyscraper|grattacielo|apartment|condominio|hotel|albergo|office|ufficio ; vibrate ; drop_on d=14 | rain look=card d=4 n=8 ; TOWER DROP ; building,metal,glass,city,big ; quake@0.6
+hospital|ospedale|pharmacy|farmacia ; bob ; heal amt=16 | aura z=heal r=9 t=5 ; EMERGENCY ROOM ; building,medical ; heal@1.0
+school|scuola ; bob ; summon n=3 hp=12 scale=0.4 | hex st=sleep stt=1.4 ; RECESS ; building,school ; ding2@1.0
+factory|fabbrica|smokestack|ciminiera|power plant|centrale ; vibrate ; zone z=poison r=8 t=5 | lob look=ball d=9 n=3 r=4 ; SMOG ; building,metal,poison ; bass@0.6
+shop|negozio|supermarket|supermercato|mall|centro commerciale|market stall|bancarella ; bob ; spew n=7 d=4 heal=4 | buff stat=speed amt=1.3 ; SALE! ; building,coin,city ; coin@1.0
+bank|banca ; bob ; spew look=coin n=8 d=4 | shield amt=1.8 ; INTEREST ; building,gold,coin,city ; coin@0.9
+ice cream shop|gelateria ; bob ; spew look=ball n=6 d=4 fx=ice | zone z=ice r=6 ; FREE SAMPLES ; building,sweet,cold ; ding@1.3
+gas station|benzinaio|distributore di benzina ; bob ; zone z=slip r=8 t=6 | meteor d=16 r=9 fx=fire ; FILL 'ER UP ; building,oil,fire ; explosion@0.9
+police station|questura|commissariato|prison|prigione|carcere ; bob ; summon n=2 hp=20 | hex st=glue stt=1.6 ; LOCKUP ; building,police,metal ; bass@1.3
+fire station|caserma dei pompieri ; bob ; spray look=water d=12 n=8 fx=water | summon n=2 hp=20 ; ALARM BELL ; building,water ; ding@0.7
+stadium|stadio|arena|colosseum|colosseo ; vibrate ; roar r=12 st=stun fx=sound | summon n=3 hp=20 ; CROWD ROAR ; building,sports,big,sound ; bass@0.8
+museum|museo|library|biblioteca|courthouse|tribunale ; bob ; hex st=sleep stt=1.4 | proj look=card d=5 n=5 ; SHHH! ; building,paper,quiet ; shimmer@0.9
+cinema|nightclub|discoteca|theater|teatro|stage|palco ; pulse ; hex st=confuse stt=1.6 | push d=5 rg=14 fx=sound ; SHOWTIME ; building,music,light ; bass@1.0
+gym|palestra|spa ; bob ; buff stat=power amt=1.3 | heal amt=12 ; PUMP UP ; building,sports ; ding@1.0
+observatory|osservatorio ; spin ; strike d=12 r=5 fx=holy | beam d=11 rg=34 ; STARGAZE ; building,space,star ; ding@0.9
+lighthouse|faro ; spin ; beam d=12 rg=40 st=blind | hex st=blind stt=1.5 ; BEACON ; building,light,sea ; ding@0.8
+windmill|mulino a vento|mulino ; spin ; push d=5 rg=18 pw=95 fx=wind | spin d=9 r=7 ; WINDMILL SPIN ; building,wood,wind,farm ; whoosh@0.8
+leaning tower|torre pendente|torre di pisa ; tilt ; drop_on d=15 | wave d=10 n=5 ; TIPPING POINT ; building,rock,italian ; quake@0.7
+eiffel tower|torre eiffel|radio tower|traliccio ; vibrate ; chain d=9 n=4 fx=shock | strike d=12 r=5 fx=shock ; LIGHTNING ROD ; building,metal,electric ; thunder@1.0
+clock tower|torre dell'orologio|bell tower|campanile|big ben ; rock ; roar r=11 st=stun fx=sound | hex st=slow stt=2.5 ; MIDNIGHT TOLL ; building,clock,bell,sound ; ding@0.6
+water tower|torre dell'acqua|serbatoio ; bob ; geyser d=11 r=6 fx=water | rain look=water d=4 n=8 ; WATER RELEASE ; building,water,metal ; splash@0.7
+wizard tower|torre del mago ; levitate ; strike d=12 n=3 r=4 fx=shock | orbit look=star n=4 d=5 ; ARCANE SPIRE ; building,wizard,magic ; zap@0.9
+watchtower|torre di guardia|tower|torre|minaret|minareto|nuraghe ; bob ; proj look=arrow d=7 n=3 spr=20 | rain look=arrow d=4 n=8 ; ARROW SLITS ; building,rock ; swish@1.0
+castle|castello|fort|forte|fortezza|bunker|palace|palazzo ; bob ; lob look=ball d=11 n=3 r=5 | summon n=2 hp=25 ; SIEGE DEFENSE ; building,castle,rock,big ; bigExplosion@0.8
+maze|labirinto ; bob ; hex st=confuse stt=2 | vanish t=1.5 ; LOST! ; building,hedge,trick ; shimmer@0.9
+temple|tempio|church|chiesa|cathedral|cattedrale|pagoda|mausoleum|mausoleo ; bob ; heal amt=14 | strike d=12 r=6 fx=holy ; SACRED GROUND ; building,holy,rock ; ding@0.7
+pyramid|piramide|aztec temple|tempio azteco ; bob ; summon n=2 hp=20 | zone z=dark r=8 ; PHARAOH'S CURSE ; building,sand,undead,rock ; shimmer@0.6
+graveyard|cimitero|catacombs|catacombe|tomba|grave|tombstone|lapide|open grave|fossa|coffin|bara ; sink ; summon n=3 hp=15 | zone z=dark r=7 ; RISE! ; undead,grave,dark ; shimmer@0.5
+ruins|rovine|stonehenge|moai|obelisk|obelisco|totem|column|colonna|triumphal arch|arco di trionfo ; sink ; wave d=11 n=5 fx=earth | drop_on d=12 ; ANCIENT POWER ; rock,building,magic ; quake@0.8
+sandcastle|castello di sabbia ; bob ; zone z=confuse r=6 | lob look=ball d=7 n=3 r=3 ; SAND FORT ; building,sand,beach ; whoosh@1.1
+house of cards|castello di carte ; wobble ; proj look=card d=6 n=8 spr=60 | ring d=4 n=10 look=card ; COLLAPSE ; paper,game ; swish@1.5
+bouncy castle|castello gonfiabile ; bounce ; lift d=6 up=80 | bounce d=5 n=4 ; BOUNCE HOUSE ; building,rubber,party ; pop@1.0
+statue of liberty|statua della liberta ; bob ; beam d=12 rg=34 fx=fire | strike d=11 r=5 ; TORCH OF FREEDOM ; building,metal,light ; fire@0.8
+bridge|ponte|drawbridge|ponte levatoio|great wall|grande muraglia|dam|diga ; bob ; wave d=11 n=6 | shield amt=1.8 ; HOLD THE LINE ; building,rock,wood,big ; quake@0.8
+picket fence|staccionata|steccato|barbed wire|filo spinato|road barrier|transenna|fence|recinto|wall|muro ; bob ; mine d=8 n=4 r=5 st=slow | shield amt=1.8 ; BARRICADE ; wood,metal,building ; clank@0.9
+moat|fossato|tunnel|galleria ; sink ; zone z=water r=8 t=6 | vanish t=1.5 ; DEEP MOAT ; water,building ; splash@0.8
+elevator|ascensore|escalator|scala mobile ; bob ; lift d=8 up=70 | drop_on d=11 ; GOING UP ; building,metal,electric ; ding@1.0
+gazebo|fountain|fontana|well|pozzo|oil well|pozzo di petrolio|manhole|tombino ; bob ; geyser d=10 r=5 fx=water | heal amt=10 ; WISHING WELL ; building,water,rock ; splash@1.0
+ferris wheel|ruota panoramica|carousel|giostra|merry go round ; spin ; spin d=9 r=8 t=1.5 | orbit look=star n=4 d=4 ; ROUND AND ROUND ; building,metal,party ; ding2@1.0
+rollercoaster|roller coaster|montagne russe|roller coaster car ; roll ; dash d=14 sp=100 t=0.8 | lift d=7 up=70 ; LOOP THE LOOP ; vehicle,metal,party ; dash@1.4
+slide|scivolo|swing|altalena|seesaw|altalena a bilico ; rock ; push d=6 rg=10 pw=110 | lift d=6 up=60 ; PLAYGROUND ; toy,metal,wood ; whoosh@1.3
+hall of mirrors|casa degli specchi ; vibrate ; mimic d=6 stt=1.6 | hex st=confuse stt=2 ; INFINITE YOU ; mirror,glass,trick ; shimmer@1.2
+circus|circo|big top|tendone ; pulse ; summon n=3 hp=12 scale=0.4 | ring d=4 n=8 look=star ; GREATEST SHOW ; circus,party,cloth ; ding2@1.0
+ice rink|pista di pattinaggio ; bob ; zone z=ice r=9 t=6 | zone z=slip r=7 t=5 ; SLIPPERY ICE ; ice,cold,sports ; ice@1.1
+lamppost|lampione|traffic light|semaforo ; tilt ; hex st=stun stt=0.8 | beam d=10 rg=26 st=blind ; RED LIGHT ; metal,light,city,electric ; beep@1.2
+bench|panchina|phone booth|cabina telefonica|mailbox|cassetta delle lettere|parking meter|parchimetro|bus stop|fermata ; hop ; drop_on d=11 | spew n=4 d=4 ; STREET FURNITURE ; metal,city ; clank@1.0
+fire hydrant|idrante antincendio ; tilt ; geyser d=10 r=5 fx=water | spray look=water d=10 n=6 fx=water ; HYDRANT BURST ; metal,water,city ; splash@1.0
+billboard|cartellone|newsstand|edicola|sign|cartello ; tilt ; drop_on d=12 | hex st=confuse stt=1.4 ; ADVERTISEMENT ; paper,metal,city ; clank@1.0
+village|villaggio|farm|fattoria ; bob ; summon n=3 hp=15 | heal amt=10 ; VILLAGERS ; building,farm,wood ; pop@1.0
+mansion|villa|villa|cottage|cabin|baita|hut|capanna|trullo|house|casa ; bob ; drop_on d=14 | summon n=1 hp=20 ; HOME SWEET HOME ; building,wood,house ; quake@0.9 ; tough k=1.3
+#
+# ============================================================ PERSONE, EROI, MESTIERI
+superhero|supereroe|hero|eroe ; hover ; dash d=13 sp=90 | push d=7 rg=10 pw=110 ; HEROIC LANDING ; hero,human ; whoosh@1.0
+supervillain|supercattivo|villain|cattivo|henchman|scagnozzo ; strut ; summon n=2 hp=20 | beam d=12 rg=30 fx=dark ; EVIL PLAN ; villain,human,dark ; shimmer@0.8
+knight|cavaliere|royal guard|guardia reale ; march ; dash d=12 | shield amt=1.8 ; CHARGE! ; knight,metal,human ; clank@0.9
+samurai ; creep ; blink d=13 | wave d=11 n=5 ; BUSHIDO ; knight,sword,human,japan ; swish@1.1
+shadow ninja|ninja ombra|ninja ; creep ; blink d=11 | proj look=star d=6 n=4 spr=40 ; SHADOW STEP ; ninja,human,dark ; swish@1.6 ; dodge n=1
+pirate captain|capitano pirata|pirate|pirata ; strut ; lob look=ball d=10 r=5 | pull d=7 rg=14 ; ARRR! ; pirate,human,sea ; bass@1.0
+viking|vichingo|barbarian|barbaro ; stomp ; rage amt=1.5 t=4 | boomerang d=10 look=card ; BERSERKER ; knight,human ; bigExplosion@1.0
+gladiator|gladiatore|legionary|legionario|spartan|spartano ; march ; push d=8 rg=8 pw=110 | proj look=arrow d=10 sp=110 ; THIS IS SPARTA ; knight,human,metal ; bigExplosion@1.1
+musketeer|moschettiere ; strut ; blink d=11 | proj look=ball d=9 n=2 ; EN GARDE ; knight,human,sword ; swish@1.4
+archer|arciere ; strut ; rain look=arrow d=4 n=8 | proj look=arrow d=9 n=3 spr=15 ; VOLLEY ; human,archer,wood ; swish@1.1
+caveman|uomo delle caverne|cavernicolo ; stomp ; drop_on d=12 | lob look=ball d=9 r=5 ; UGH SMASH ; human,rock ; body@0.8
+shaolin|monk|monaco|karate master|maestro di karate|black belt|cintura nera ; dance ; spin d=10 r=5 | push d=8 rg=8 pw=110 ; KUNG FU ; human,martial ; body@1.3
+soldier|soldato|general|generale|paratrooper|paracadutista ; march ; proj look=bullet d=6 n=4 burst=true | lob look=ball d=10 r=5 ; COVER FIRE ; human,metal,gun ; shoot@1.0
+police officer|poliziotto|sheriff|sceriffo|traffic warden|vigile|prison guard|guardia carceraria|bouncer|buttafuori ; march ; hex st=stun stt=0.8 | pull d=6 rg=12 ; FREEZE! ; police,human ; bass@1.4
+judge|giudice|lawyer|avvocato ; strut ; drop_on d=12 st=stun | hex st=slow stt=2 ; ORDER! ; human,wood ; clank@1.0
+detective|investigatore|spy|spia ; creep ; hex st=confuse stt=1.5 | vanish t=1.5 ; UNDERCOVER ; human,trick ; shimmer@1.2 ; dodge n=1
+thief|ladro|robber|rapinatore ; creep ; pull d=5 rg=14 | vanish t=1.5 d=9 r=4 ; YOINK ; human,trick,ninja ; shimmer@1.4 ; dodge n=1
+hacker ; jitter ; hex st=confuse stt=1.8 | chain d=8 n=3 fx=shock ; HACKED ; human,tech,electric ; beep@1.0
+firefighter|pompiere|vigile del fuoco ; march ; spray look=water d=12 n=7 fx=water | heal amt=10 ; HOSE DOWN ; human,water ; splash@1.0
+doctor|dottore|medico|nurse|infermiera|infermiere|surgeon|chirurgo|paramedic|paramedico|vet|veterinario|pharmacist|farmacista|dentist|dentista ; march ; heal amt=14 | proj look=dart d=6 n=3 st=sleep ; HOUSE CALL ; human,medical,heal ; heal@1.1
+lifeguard|bagnino|lifeguard tower ; march ; pull d=6 rg=18 | heal amt=12 ; RESCUE ; human,water,beach ; ding2@1.9
+chef|cuoco|pizza maker|pizzaiolo|pastry chef|pasticcere|baker|panettiere|butcher|macellaio|fishmonger|pescivendolo|greengrocer|fruttivendolo ; strut ; spew look=ball n=6 d=5 heal=4 | lob look=ball d=8 n=3 r=4 fx=fire ; ORDER UP ; human,food,kitchen ; pop@1.1
+waiter|cameriere|barista|butler|maggiordomo ; strut ; spew look=coin n=5 d=4 | heal amt=10 ; AT YOUR SERVICE ; human,food ; ding@1.2
+banker|bancario ; strut ; spew look=coin n=7 d=4 | shield amt=1.5 ; MAKE IT RAIN ; human,coin,gold ; coin@1.0
+builder|muratore|carpenter|falegname|architect|architetto|engineer|ingegnere|plumber|idraulico|electrician|elettricista|mechanic|meccanico ; march ; drop_on d=11 | mine d=8 n=3 look=nail ; UNDER CONSTRUCTION ; human,tool,metal ; clank@1.0
+inventor|inventore|scientist|scienziato|mad scientist|scienziato pazzo ; jitter ; lob look=goo d=8 n=3 r=4 fx=poison | chain d=8 n=3 fx=shock ; EUREKA! ; human,science,electric ; zap@1.1
+programmer|programmatore|office worker|impiegato|gamer ; jitter ; hex st=sleep stt=1.4 | proj look=card d=5 n=4 ; DEADLINE ; human,tech,office ; beep@1.1
+janitor|bidello|garbage man|spazzino|netturbino ; march ; zone z=slip r=6 | push d=6 rg=10 ; CLEAN SWEEP ; human,clean ; whoosh@1.1
+mailman|postino|delivery guy|fattorino|corriere ; march ; proj look=card d=6 n=4 spr=30 | dash d=10 ; SPECIAL DELIVERY ; human,paper ; whoosh@1.2
+tailor|sarto|hairdresser|parrucchiere ; strut ; hex st=glue stt=1.4 | spin d=8 r=4 ; SNIP & STITCH ; human,cloth ; swish@1.4
+farmer|contadino|agricoltore|shepherd|pastore|gardener|giardiniere ; march ; summon n=3 hp=12 scale=0.4 | lob look=seed d=6 n=4 r=3 ; HARVEST HELP ; human,farm,plant ; pop@1.0
+lumberjack|taglialegna|boscaiolo ; march ; drop_on d=13 | boomerang d=10 look=card ; TIMBER! ; human,wood,tool ; clank@0.9
+miner|minatore ; march ; geyser d=11 r=5 | lob look=ball d=8 n=3 r=4 ; STRIKE GOLD ; human,rock,gold ; clank@1.0
+fisherman|pescatore|hunter|cacciatore|beekeeper|apicoltore|zookeeper|guardiano dello zoo|ranger ; march ; pull d=7 rg=20 | summon n=2 hp=12 scale=0.4 ; CATCH! ; human,animal,rope ; swing@1.0
+lion tamer|domatore ; strut ; summon n=1 hp=40 | push d=6 rg=10 ; CRACK THE WHIP ; human,circus,cat ; swish@1.2
+diver|sub|sommozzatore|sailor|marinaio ; swim ; geyser d=10 r=5 fx=water | pull d=6 rg=14 ; DEEP DIVE ; human,water,sea ; splash@1.0
+pilot|pilota|race driver|taxi driver|trucker|camionista|bus driver|autista|train driver|macchinista|stuntman|stuntman ; strut ; dash d=12 sp=90 | leap d=10 r=5 ; FULL THROTTLE ; human,vehicle ; dash@1.2
+explorer|esploratore|climber|scalatore|archaeologist|archeologo ; march ; pull d=6 rg=18 | drop amt=8 n=2 ; ADVENTURE ; human,travel ; swing@1.0
+bodybuilder|culturista|boxer|pugile|wrestler|lottatore|sumo wrestler|lottatore di sumo ; stomp ; push d=9 rg=8 pw=120 | nova d=11 r=6 ; FLEX ; human,sports,strong ; body@0.9 ; tough k=1.3
+football player|calciatore|american football player|basketball player|cestista|tennis player|tennista|golfer|golfista ; strut ; proj look=ball d=8 bounce=2 | dash d=10 ; GAME WINNER ; human,sports,ball ; body@1.1
+cheerleader|supporter|tifoso|mascot|mascotte ; dance ; buff stat=power amt=1.3 | roar r=8 st=confuse fx=sound ; GO TEAM! ; human,sports,party ; ding2@1.3
+sprinter|velocista|acrobat|acrobata|skater|cyclist|ciclista|skier|sciatore ; strut ; dash d=11 sp=95 | leap d=8 r=4 flip=true ; GOLD MEDAL ; human,sports,fast ; whoosh@1.3
+bullfighter|torero ; strut ; mimic d=5 stt=1.5 | blink d=10 ; OLE! ; human,cloth ; swish@1.3
+clown|pagliaccio|creepy clown|pagliaccio inquietante ; dance ; spew look=ball n=5 d=5 | lob look=ball d=7 r=4 st=blind ; HONK HONK ; human,circus,funny ; pop@1.4
+mime|mimo ; creep ; mimic d=5 stt=1.6 | hex st=glue stt=1.4 ; INVISIBLE WALL ; human,trick ; shimmer@1.5
+jester|giullare|harlequin|arlecchino|punchinello|pulcinella ; dance ; hex st=confuse stt=1.6 | spew look=star n=5 d=4 ; FOOL'S PARADE ; human,funny,party ; ding2@1.5
+juggler|giocoliere ; dance ; orbit look=ball n=4 d=5 | proj look=ball d=6 n=3 ; JUGGLE ; human,circus ; pop@1.4
+magician|prestigiatore|illusionist|illusionista ; levitate ; summon n=2 hp=10 scale=0.35 | vanish t=1.5 d=9 r=5 ; TA-DA! ; human,magic,trick ; shimmer@1.3
+hypnotist|ipnotizzatore|hypnosis|ipnosi|hypno ray ; sway ; hex st=charm stt=1.6 | hex st=sleep stt=1.4 ; YOU ARE SLEEPY ; human,magic,sleep ; shimmer@0.9
+fortune teller|indovina|chiromante|crystal ball|sfera di cristallo|precognition|precognizione ; levitate ; hex st=confuse stt=1.5 | strike d=11 r=5 ; FORESEEN ; magic,crystal ; shimmer@1.0
+fire breather|mangiafuoco ; strut ; breath d=10 rg=14 fx=fire z=fire | proj look=flame d=6 n=3 fx=fire ; FLAME SHOW ; human,fire,circus ; fire@1.0
+fakir|fachiro ; levitate ; mine d=8 n=4 look=nail | shield amt=1.8 ; BED OF NAILS ; human,pin,magic ; casings@1.0
+dancer|ballerino|ballerina ; dance ; spin d=9 r=5 t=1.2 | hex st=charm stt=1.3 ; DANCE BATTLE ; human,music ; ding2@1.2
+guitarist|chitarrista|songwriter|cantautore|opera singer|cantante lirica|soprano|rapper ; dance ; push d=6 rg=16 pw=90 fx=sound | proj look=note d=6 n=4 fx=sound ; ENCORE ; human,music,sound ; bass@1.1
+painter|pittore|house painter|imbianchino ; tilt ; spray look=goo d=9 n=6 st=blind | zone z=confuse r=5 ; MASTERPIECE ; human,art,paint ; pop@1.2
+influencer|youtuber|streamer ; dance ; hex st=blind stt=1.4 | summon n=3 hp=10 scale=0.35 ; LIKE & SUBSCRIBE ; human,phone,tech ; ding@1.6
+hippie|hippy ; sway ; hex st=charm stt=1.4 | heal amt=10 ; PEACE & LOVE ; human,love,plant ; ding@1.0
+king|re\b|emperor|imperatore ; strut ; summon n=2 hp=25 | hex st=charm stt=1.3 ; BY ROYAL DECREE ; king,human,gold ; ding@0.9
+queen|regina|empress|imperatrice ; strut ; hex st=charm stt=1.5 | summon n=2 hp=20 ; LONG LIVE THE QUEEN ; king,human,gold ; ding@1.0
+prince|principe|princess|principessa ; strut ; heal amt=12 | hex st=charm stt=1.4 ; ROYAL CHARM ; king,human,love ; ding2@1.2
+pharaoh|faraone ; levitate ; summon n=2 hp=20 | zone z=dark r=7 ; PHARAOH'S WRATH ; king,human,sand,undead ; shimmer@0.7
+bride|sposa|groom|sposo ; strut ; hex st=charm stt=1.4 | proj look=star d=5 n=5 spr=40 ; BOUQUET TOSS ; human,love,party ; ding2@1.3
+teacher|insegnante|maestra|maestro|professore|principal|preside|librarian|bibliotecaria ; strut ; hex st=sleep stt=1.4 | proj look=card d=6 n=4 ; POP QUIZ ; human,school,paper ; ding2@0.9
+student|studente|kid|bambino|bambina|baby|neonato|bebe ; hop ; summon n=2 hp=10 scale=0.35 | roar r=8 st=stun fx=sound ; TANTRUM ; human,baby,school ; ding2@1.8
+grandma|nonna|grandpa|nonno ; rock ; heal amt=14 | lob look=coin d=6 n=3 r=3 ; GRANDMA'S COOKIES ; human,family,cookie ; ding@0.9
+mom|mamma|dad|papa|brother|fratello|sister|sorella|uncle|zio|cousin|cugino|family|famiglia ; march ; heal amt=12 | summon n=2 hp=15 scale=0.5 ; FAMILY REUNION ; human,family ; ding@1.0
+crowd|folla|tourist|turista ; march ; summon n=3 hp=12 scale=0.45 | roar r=9 st=confuse fx=sound ; MOB RUSH ; human,crowd ; bass@1.0
+#
+# ============================================================ POTERI E AZIONI
+anti gravity|antigravita|levitation|levitazione|gravity|gravita ; levitate ; lift d=8 up=60 | zone z=gravity r=8 ; ZERO-G ; gravity,magic ; zap@0.7
+super speed|supervelocita|run|corsa|dash|scatto|sprint ; zigzag ; buff stat=speed amt=1.6 t=4 | wave d=9 n=5 ; SONIC DASH ; fast,wind ; whoosh@1.4
+super jump|supersalto|jump|salto|parkour ; hop ; leap d=11 r=6 | buff stat=jump amt=1.8 t=5 ; MOON JUMP ; jump,sports ; whoosh@1.2
+dodge roll|capriola|schivata|dodge|roll ; tumble ; buff stat=speed amt=1.4 t=3 | vanish t=1 ; EVASION ; fast,trick ; whoosh@1.5
+vanish|sparire|invisibility|invisibilita ; drift ; vanish t=2 d=10 r=5 | hex st=confuse stt=1.3 ; NOW YOU DON'T ; trick,magic ; shimmer@1.3
+grow|crescere|ingrandirsi|giant|gigante ; stomp ; buff stat=giant amt=1 t=6 | nova d=12 r=8 ; GIGANTIFY ; magic,big ; quake@0.6
+get smaller|rimpicciolire|shrink|tiny|minuscolo ; hop ; buff stat=tiny amt=1 t=6 | blink d=8 ; ANT MODE ; magic,small ; pop@2.0
+climb|arrampicata|swim|nuotare|nuoto ; crawl ; buff stat=speed amt=1.3 | pull d=6 rg=16 ; GRIP ; human,sports ; swing@1.1
+hiccup|singhiozzo|burp|rutto|fart|scoreggia|sneeze|starnuto ; shake ; push d=5 rg=12 pw=90 fx=poison | roar r=8 st=confuse fx=sound ; EXCUSE ME ; funny,body ; bass@1.5
+punch|pugno|rocket punch|pugno a razzo ; tilt ; push d=9 rg=8 pw=120 | proj look=ball d=10 sp=90 ; FALCON PUNCH ; body,martial ; body@1.0
+combo|kick|calcio volante|spinning kick|calcio rotante|headbutt|testata|slap|schiaffo|elbow|gomitata|karate chop|crane style|judo|wrestling|suplex|stomp|pestone|shoulder charge|spallata|sliding|scivolata|trip|sgambetto ; tilt ; spin d=10 r=5 | push d=8 rg=8 pw=120 ; FLURRY ; body,martial ; body@1.2
+pirouette|piroetta|dance|ballo|danza ; dance ; spin d=9 r=5 t=1.2 | hex st=charm stt=1.3 ; DANCE OFF ; music,body ; ding2@1.3
+secret move|mossa segreta ; jitter ; blink d=12 | nova d=12 r=8 ; ??? ; trick,martial ; shimmer@1.0
+bite|morso|scratch|graffio|pinch|pizzicotto ; tilt ; drain d=7 | pull d=6 rg=8 ; CHOMP ; body,animal ; slap@1.3
+finger snap|schiocco di dita|clap|applauso ; tilt ; roar r=9 st=stun fx=sound | nova d=9 r=7 fx=sound ; SNAP! ; body,sound ; slap@1.6
+eye poke|tickle|solletico|hug|abbraccio ; tilt ; hex st=stun stt=0.8 | heal amt=10 ; GOTCHA ; body,funny ; slap@1.4
+tongue out|linguaccia|spit|sputo ; tilt ; proj look=goo d=5 n=3 st=slow | hex st=confuse stt=1.2 ; BLEH! ; body,funny ; pop@1.4
+scream|urlo|roar|ruggito|sing|cantare|music|musica|sound wave|onda sonora ; pulse ; roar r=11 st=stun stt=0.7 fx=sound | push d=6 rg=16 pw=90 fx=sound ; SHOCKWAVE ; sound,body ; bass@0.9
+laugh|risata|yawn|sbadiglio|cry|pianto|sadness|tristezza ; pulse ; hex st=sleep stt=1.4 | zone z=water r=6 ; CONTAGIOUS ; body,funny ; ding@1.0
+rage|rabbia|fear|paura|courage|coraggio ; shake ; buff stat=power amt=1.4 t=5 | roar r=10 st=stun ; EMOTIONAL DAMAGE ; body,magic ; bigExplosion@1.0
+love|amore|kiss|bacio|happiness|felicita|friendship|amicizia|cupid|cupido|cupid's arrow ; pulse ; hex st=charm stt=1.6 | heal amt=12 ; LOVE STRUCK ; love,pretty ; ding2@1.3
+hunger|fame ; boil ; drain d=9 k=0.8 | pull d=6 rg=14 ; FAMISHED ; body,food ; bass@0.8
+help|aiuto|prayer|preghiera|miracle|miracolo|karma ; levitate ; heal amt=16 | strike d=12 r=6 fx=holy ; DIVINE HELP ; holy,light ; ding@0.9
+luck|fortuna|bad luck|sfortuna ; tumble ; spew look=coin n=5 d=4 | hex st=confuse stt=1.5 ; FATE ROLL ; luck,magic ; coin@1.3
+abracadabra|magic power|potere magico|magia|magic|magico|spell|incantesimo ; levitate ; orbit look=star n=4 d=5 | strike d=11 r=5 fx=holy ; SHAZAM ; magic,wizard ; shimmer@1.1
+telekinesis|telecinesi|telepathy|telepatia ; levitate ; lift d=8 up=60 | push d=6 rg=16 pw=100 ; MIND OVER MATTER ; magic,mind ; zap@0.8
+meditation|meditazione|yoga|zen ; levitate ; heal amt=14 | shield amt=1.6 ; INNER PEACE ; magic,mind,holy ; ding@0.8
+energy ball|sfera di energia|energy wave|onda di energia|energy|energia ; pulse ; proj look=ball d=11 sp=80 fx=shock | beam d=13 rg=34 wd=2 ; KAME-BLAST ; magic,energy,light ; zap@1.0
+laser eyes|occhi laser|x ray vision|vista a raggi x ; tilt ; beam d=13 rg=34 | hex st=blind stt=1.3 ; EYE BEAMS ; laser,body ; laser@1.1
+electricity|elettricita ; jitter ; chain d=10 n=4 fx=shock | aura z=shock r=6 ; LIVE WIRE ; electric,shock ; zap@1.0
+blinding light|luce accecante|light beam|raggio di luce|light|luce ; pulse ; nova d=7 r=9 st=blind stt=1.5 | beam d=12 rg=34 fx=holy ; FLASHBANG ; light,holy ; ding@1.2
+darkness|oscurita|shadow|ombra ; drift ; zone z=dark r=8 t=5 | vanish t=1.5 d=10 r=5 ; SHADOW REALM ; dark,shadow ; shimmer@0.6
+nature|natura ; sway ; geyser d=10 r=5 look=spikes st=glue | heal amt=12 ; GAIA ; plant,earth ; ding@0.9
+toxic cloud|nube tossica|poison cloud ; drift ; zone z=poison r=9 t=6 | push d=4 rg=12 fx=poison ; MIASMA ; poison,cloud ; pop@0.6
+blow|soffio ; drift ; push d=5 rg=16 pw=100 fx=wind | lift d=6 up=50 ; HUFF & PUFF ; wind ; whoosh@1.2
+fire breath|soffio di fuoco ; pulse ; breath d=11 rg=16 fx=fire z=fire | proj look=flame d=7 n=3 fx=fire ; DRAGON BREATH ; fire,body ; fire@0.9
+ice breath|soffio di ghiaccio ; pulse ; breath d=10 rg=16 fx=ice z=ice | hex st=freeze stt=1 ; FROST BREATH ; ice,cold,body ; ice@0.9
+heat|calore|caldo ; boil ; aura z=fire r=7 t=4 | nova d=9 r=8 fx=fire ; HEATWAVE ; fire,hot ; fire@0.8
+hibernation|letargo|sleep|sonno|dormire|sleep spell|incantesimo del sonno ; sink ; zone z=sleep r=8 t=5 | heal amt=14 ; DEEP SLEEP ; sleep,magic ; shimmer@0.6
+dive|tuffo ; flip ; leap d=11 r=6 fx=water | geyser d=9 r=4 fx=water ; CANNONBALL! ; water,jump ; splash@1.0
+parry|parata|defense|difesa|invulnerability|invulnerabilita|metal body|corpo di metallo ; tilt ; shield amt=2.2 t=4 | push d=7 rg=8 pw=110 ; COUNTER ; shield,metal,martial ; clank@1.1
+melt|sciogliersi|flame body|corpo di fuoco ; boil ; aura z=fire r=6 t=4 | zone z=slip r=6 ; MELTDOWN ; fire,liquid ; fire@1.0
+beast mode|modalita bestia|strength|forza|strength potion|pozione di forza ; stomp ; buff stat=power amt=1.5 t=5 | nova d=12 r=7 ; BEAST MODE ; strong,magic ; bigExplosion@0.9
+heal|cura|healing spell|incantesimo di cura|regeneration|rigenerazione|extra life|vita extra ; pulse ; heal amt=18 | aura z=heal r=8 t=5 ; RESTORE ; heal,holy,magic ; heal@1.0
+slow motion|rallentatore|time stop|ferma tempo|rewind|riavvolgi|time bubble|bolla temporale|time paradox|paradosso ; pulse ; hex st=slow stt=3 | zone z=sleep r=8 ; TIME FREEZE ; time,magic ; shimmer@0.5
+illusion|illusione|polymorph|polimorfia|mimic spell ; jitter ; mimic d=6 stt=1.7 | hex st=confuse stt=1.5 ; MIRAGE ; magic,trick ; shimmer@1.2
+push|spinta|spingere ; tilt ; push d=7 rg=14 pw=120 | nova d=8 r=6 kb=90 ; FORCE PUSH ; magic,wind ; whoosh@1.0
+curse|maledizione|hex|malocchio ; drift ; hex st=slow stt=3 | drain d=8 ; HEX ; dark,magic ; shimmer@0.7
+exorcism|esorcismo|holy water|acqua santa|divine judgment|giudizio divino|wrath of zeus|ira di zeus ; levitate ; strike d=14 n=2 r=6 fx=holy | nova d=10 r=8 fx=holy ; SMITE ; holy,light,magic ; thunder@0.9
+nightmare|incubo ; drift ; hex st=sleep stt=1.4 | drain d=9 ; BAD DREAM ; dark,sleep,magic ; shimmer@0.5
+soul drain|risucchio d'anima ; drift ; drain d=12 k=0.8 | hex st=slow stt=2 ; SOUL SIPHON ; dark,drain,magic ; shimmer@0.5
+potion|pozione|bubbling potion|love potion|pozione d'amore|speed potion|pozione di velocita|poison vial|fiala di veleno|elixir|elisir|ambrosia ; wobble ; lob look=goo d=8 r=5 z=poison | heal amt=12 ; DRINK ME ; glass,magic,potion ; pop@1.2
+#
+# ============================================================ FESTE E HORROR
+jack o lantern|jack o' lantern|lanterna di zucca|pumpkin head|testa di zucca ; wobble ; proj look=flame d=7 n=3 fx=fire | summon n=2 hp=10 scale=0.3 ; SPOOKY GLOW ; pumpkin,halloween,fire,light ; shimmer@1.1
+pumpkin bomb|bomba zucca|rolling pumpkin ; tumble ; lob look=ball d=10 n=2 r=6 fx=fire | dash d=11 ; GOURD BOOM ; pumpkin,halloween,bomb ; explosion@1.1
+candy bucket|secchiello|trick or treat|dolcetto o scherzetto|candy bag|sacchetto di caramelle ; hop ; spew look=star n=7 d=4 heal=4 | hex st=confuse stt=1.3 ; TRICK OR TREAT ; halloween,sweet,candy ; pop@1.3
+headless horseman|cavaliere senza testa ; gallop ; lob look=flame d=11 r=6 fx=fire | dash d=14 ; PUMPKIN TOSS ; undead,horse,halloween,pumpkin ; bigExplosion@0.9
+frankenstein|mostro di frankenstein ; stomp ; chain d=10 n=3 fx=shock | nova d=11 r=6 ; IT'S ALIVE! ; monster,undead,electric ; thunder@0.9
+ghoul|ghoul|dancing skeleton|scheletro danzante ; dance ; summon n=2 hp=12 | hex st=confuse stt=1.4 ; SPOOKY DANCE ; undead,bone,music ; casings@1.2
+black cat|gatto nero ; pounce ; hex st=confuse stt=1.6 | leap d=9 r=4 ; BAD LUCK ; cat,animal,dark,luck,halloween ; shimmer@1.4 ; dodge n=1
+scarecrow|spaventapasseri ; sway ; roar r=10 st=stun | summon n=3 hp=8 atk=fly scale=0.25 ; CROW CALL ; halloween,farm,cloth ; shimmer@0.8
+closet monster|mostro dell'armadio|swamp monster|mostro della palude ; creep ; pull d=8 rg=14 | vanish t=1.5 d=10 r=5 ; GRAB FROM THE DARK ; monster,dark ; shimmer@0.6
+christmas tree|albero di natale ; sway ; spew n=7 d=4 heal=4 | ring d=5 n=8 look=star ; PRESENTS! ; santa,plant,light,wood ; ding@1.1
+christmas ornament|pallina di natale|christmas lights|luci di natale|christmas star|stella di natale ; twirl ; chain d=8 n=4 fx=shock | ring d=4 n=8 look=star ; TWINKLE ; santa,light,glass ; ding@1.5
+santa sleigh|slitta di babbo natale|flying reindeer|renna volante ; glide ; rain look=ball d=5 n=8 | dash d=12 ; GIFT DROP ; santa,vehicle,sky ; ding@1.2
+santa|babbo natale|father christmas|santa sack|sacco di babbo natale ; strut ; spew n=8 d=4 heal=4 | summon n=2 hp=12 scale=0.4 ; HO HO HO ; santa,human,gift ; ding@0.7
+christmas elf|elfo di natale|elf|elfo ; hop ; spew n=5 d=4 | blink d=8 ; TOY FACTORY ; santa,magic,small ; ding@1.6
+nutcracker|schiaccianoci ; march ; drop_on d=11 st=stun | proj look=seed d=5 n=4 ; CRACK! ; santa,wood,toy ; clank@1.2
+befana ; glide ; lob look=coin d=6 n=4 r=3 | hex st=confuse stt=1.4 ; COAL OR CANDY ; witchbroom,santa,magic ; shimmer@1.0
+mistletoe|vischio|holly|agrifoglio|christmas wreath|ghirlanda ; sway ; hex st=charm stt=1.5 | ring d=4 n=8 look=nail ; UNDER THE MISTLETOE ; santa,plant,love ; ding2@1.2
+advent calendar|calendario dell'avvento|christmas stocking|calza della befana|christmas sweater|maglione di natale ; hop ; spew n=6 d=4 heal=4 | shield amt=1.5 ; DAILY SURPRISE ; santa,paper,cloth ; pop@1.2
+milk and cookies|latte e biscotti|christmas cookies|biscotti di natale|yule log|tronchetto ; wobble ; heal amt=16 | drop amt=10 n=2 ; SNACK FOR SANTA ; santa,food,sweet,cookie,milk ; ding@1.0
+sparkler|stellina scintillante|new year rocket|razzo di capodanno|firework fountain|fontana pirotecnica|firework show|spettacolo pirotecnico|sky lantern|lanterna volante ; spin ; ring d=5 n=10 look=star fx=fire | strike d=9 n=3 r=4 fx=fire ; HAPPY NEW YEAR ; fire,party,light ; explosion@1.3
+countdown|conto alla rovescia|new year|capodanno|cheers|brindisi|bubbly|spumante ; shake ; meteor d=14 r=8 | spray look=bubble d=10 n=6 ; 3... 2... 1... ; party,glass,clock ; beep@1.3
+carnival float|carro allegorico|carnival|carnevale|stilts|trampoli ; dance ; spew look=star n=7 d=4 | summon n=2 hp=12 scale=0.4 ; PARADE ; party,carnival ; ding2@1.1
+carnival fritters|frittelle|carnival doughnut balls|castagnole|chiacchiere|bugie ; bounce ; spew look=ball n=6 d=4 heal=4 | heal amt=8 ; FRIED TREATS ; food,sweet,carnival ; pop@1.3
+easter egg|uovo di pasqua|painted egg|uovo dipinto|egg hunt|caccia alle uova ; wobble ; spew look=ball n=6 d=4 | vanish t=1.4 d=10 r=5 ; EGG HUNT ; egg,easter,sweet,chocolate ; pop@1.3
+easter bunny|coniglio pasquale|chocolate bunny|coniglio di cioccolato ; hop ; spew look=ball n=6 d=4 | bounce d=5 n=4 ; HOP HOP HOORAY ; rabbit,easter,sweet,chocolate ; pop@1.5
+birthday candles|candeline|birthday|compleanno|surprise party|festa a sorpresa|musical chairs|gioco delle sedie|bunting|festoni ; dance ; ring d=4 n=8 look=star | buff stat=power amt=1.3 ; PARTY TIME ; party,cake,fire ; ding2@1.3
+box of chocolates|scatola di cioccolatini|bouquet|mazzo di fiori ; hop ; hex st=charm stt=1.5 | heal amt=12 ; SWEET NOTHINGS ; love,sweet,plant ; ding2@1.4
+broken heart|cuore spezzato|valentine|san valentino ; pulse ; drain d=9 | hex st=charm stt=1.4 ; HEARTBREAK ; love,dark ; ding2@0.8
+#
+# ============================================================ MARE E VACANZE
+bucket and spade|secchiello e paletta|beach spade|paletta|sand molds|formine ; hop ; lob look=ball d=6 n=3 r=3 | zone z=confuse r=5 ; SAND TOSS ; beach,sand,toy ; pop@1.3
+sunscreen|crema solare|after sun|doposole ; tilt ; shield amt=1.6 | zone z=slip r=5 ; SPF 50 ; beach,cream ; pop@1.3
+surf leash|guinzaglio da surf|banana boat|hole in the sand|buca nella sabbia ; rock ; pull d=6 rg=14 | zone z=gravity r=6 ; WIPEOUT ; beach,water ; splash@1.3
+conch|conchiglia|nautilus|ammonite|shell ; spin ; push d=6 rg=16 pw=90 fx=sound | ring d=4 n=6 look=coin ; OCEAN CALL ; sea,water,sound ; bass@1.1
+sea anemone|anemone|sea sponge|spugna di mare ; sway ; hex st=stun stt=0.7 | heal amt=10 ; STINGING HUG ; sea,water,plant ; splash@1.3
