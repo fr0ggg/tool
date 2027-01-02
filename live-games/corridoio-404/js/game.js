@@ -394,7 +394,7 @@ function onButton(pos) {
 // ---------- eventi LIVE ----------
 function normUser(u) {
   u = u && typeof u === 'object' ? u : {};
-  const name = String(u.name || u.id || 'anonimo').slice(0, 26);
+  const name = String(u.name || u.id || 'guest').slice(0, 26);
   return { id: String(u.id || name), name: name, avatar: typeof u.avatar === 'string' && /^(https?:|data:image)/.test(u.avatar) ? u.avatar : '' };
 }
 function avatarOf(u) {

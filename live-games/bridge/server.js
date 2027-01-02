@@ -78,7 +78,7 @@ function toUser(u) {
   const handle = String(u.displayId || u.uniqueId || '').replace(/^@/, '');
   return {
     id: String(u.id || u.userId || handle || 'anon'),
-    name: handle ? `@${handle}` : String(u.nickname || 'anonimo'),
+    name: handle ? `@${handle}` : String(u.nickname || 'guest'),
     avatar: (Array.isArray(urls) ? urls[0] : urls) || '',
   };
 }

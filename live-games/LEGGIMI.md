@@ -47,6 +47,9 @@ Se un dono qui sotto da te non esiste, viene sostituito con quello più vicino d
 | 29999 | Leone | il mostro raro | l'evento più raro |
 | 5000+ | qualsiasi altro | il mostro raro | l'evento più raro |
 
+Sotto ogni dono c'è scritto in inglese cosa fa. Nella Veglia la chat vota scrivendo `open` o `close` (oppure `apri` / `chiudi`),
+nel Corridoio `left` / `right` o `1` / `2`.
+
 Gli altri doni valgono come l'ultima riga che raggiungono con le monete. Per cambiare doni o effetti
 modifica `doni.json` e riapri il gioco.
 

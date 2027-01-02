@@ -530,7 +530,7 @@
   function cleanUser(u) {
     u = u && typeof u === 'object' ? u : {};
     let name = String(u.name == null ? '' : u.name).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 26);
-    if (!name) name = 'anonimo';
+    if (!name) name = 'guest';
     const avatar = typeof u.avatar === 'string' && /^(https?:\/\/|data:image\/)/i.test(u.avatar) ? u.avatar : null;
     return { id: String(u.id == null ? name : u.id).slice(0, 64), name, avatar, real: true };
   }
@@ -568,7 +568,7 @@
           enqueue(u);
           const text = String(evt.text || '').toLowerCase();
           if (S.phase === 'decide' && !S.votes.users.has(u.id)) {
-            const a = /\bapr[ia]/.test(text), c = /chiud|sbarr/.test(text);
+            const a = /\bapr[ia]|\bopen\b/.test(text), c = /chiud|sbarr|\bclose\b|\block\b/.test(text);
             if (a !== c) { S.votes.users.add(u.id); if (a) S.votes.a++; else S.votes.c++; }
           }
           break;
@@ -852,7 +852,7 @@
   function ico(name, x, y, s, alpha) { ctx.save(); ctx.globalAlpha = alpha; Art.iconC(ctx, name, x, y, s, INK); ctx.restore(); }
   function drawTitle() {
     dimAll(0.35);
-    spaced('LA VEGLIA', W / 2 + 10, 560 + MV.oy, MOB ? 92 : 84, 0.78, 20); if (MOB) drawMute();
+    spaced('THE VIGIL', W / 2 + 10, 560 + MV.oy, MOB ? 92 : 84, 0.78, 20); if (MOB) drawMute();
     const p = (S.time * 0.8) % 1, ty = MOB ? H - 300 - MV.sab : 1560;
     ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.globalAlpha = 0.5 * (1 - p); ctx.beginPath(); ctx.arc(W / 2, ty, 22 + p * 46, 0, Math.PI * 2); ctx.stroke();
     ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.arc(W / 2, ty, 9, 0, Math.PI * 2); ctx.fillStyle = INK; ctx.fill(); ctx.restore();

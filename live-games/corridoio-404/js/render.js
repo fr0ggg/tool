@@ -113,7 +113,7 @@ function render() {
   if (ky !== 1) ctx.restore();
 
   if (st === 'title') {
-    txt('CORRIDOIO 404', 540, 250 * ky, 40, 0.5, 'center', 14);
+    txt('CORRIDOR 404', 540, 250 * ky, 40, 0.5, 'center', 14);
     if (!window.MOB) {
     const k = (S.time * 0.7) % 1, ry = 1620;                                  // tocco: un piccolo anello che pulsa
     ctx.strokeStyle = INK + (0.4 * (1 - k)) + ')'; ctx.lineWidth = 2; circle(540, ry, 14 + k * 26); ctx.stroke();
