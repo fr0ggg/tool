@@ -140,16 +140,16 @@ export function createScares({ THREE, creatures, K, mod, cam }) {
     P.set(sx + (fx - sx) * q, 0, sz + (fz - sz) * q);
     c.group.position.copy(P); c.group.rotation.set(0, rot, flip ? Math.PI : 0, 'YXZ'); c.group.visible = vis;
     if (flip) { c.group.position.y = HH; c.aim(-fr.side, HH - 1.5 - fr.up, 1.25); } else c.aim(fr.side, 1.5 + fr.up, 1.25);      // gli occhi di chi guarda nel punto d'arrivo
-    c.dist = Math.max(0.5, Math.abs(P.z - ez)); c.pan = pan();
+    c.dist = Math.max(0.5, Math.abs(P.z - ez)); c.pan = pan(); c.rate = rate;
     c.update(t >= tL && /^lunge/.test(stName) ? T0 + (T - T0) * rate : T);
     c.face(F); if (fr.aim && t > tA) F.set(fx - sgn * fr.aim[0], 1.5 + fr.aim[1], fz - sgn * 1.0); mod.glowFig += 0.62 * sm((t - tA) / 0.35) * (1 - 0.5 * sm((t - tX) / 0.4));
     // suono di spavento: l'audio fa il vuoto prima del colpo, quindi parte in anticipo
     const sType = kind === 'drop' ? 'top' : kind === 'blink' || kind === 'behind' ? 'still' : LOW.includes(c.id) ? 'crawl' : 'rush';
-    if (t >= hT - LEAD[sType]) once('lead', () => { if (typeof Snd !== 'undefined') Snd.scare(sType, { lead: true }); });
+    if (t >= hT - LEAD[sType]) once('lead', () => { if (typeof Snd !== 'undefined') Snd.scare(sType, { lead: true, mon: c.id, st: v ? 'lunge2' : 'lunge' }); });
     // se per mezzo secondo non si vede niente, qualcosa si deve sentire
     const seenNow = vis && !mod.black && K.inView(F);
     offT = seenNow ? 0 : offT + dt;
-    if (offT > 0.45 && t < hT - 0.55) { offT = -0.35; snd(LOW.includes(c.id) ? 'drag' : 'mHand', { vol: 0.8, pan: pan(), dist: 1.6, rate: 0.9 }); }
+    if (offT > 0.45 && t < hT - 0.55) { offT = -0.35; if (typeof Snd !== 'undefined') Snd.monster(c.id, LOW.includes(c.id) ? 'drag' : 'hand', { vol: 0.85, pan: pan(), dist: 1.6, rate: 0.9 }); }
     look = 0.3 * sm((t - tL) / 0.5); if (LOW.includes(c.id) && kind !== 'case') look = Math.max(look, 0.6 * sm((t - 0.5) / 0.5));
     if (rot) look = Math.max(look, (c.id === 'parete' ? 0.8 : 0.45) * sm((t - 0.75) / 0.3));
     if (t > tA) look = Math.max(look, 0.3 + 0.6 * sm((t - tA) / Math.max(0.15, hT - tA)));

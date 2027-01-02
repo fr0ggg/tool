@@ -58,7 +58,7 @@ export async function createCreatures({ scene, kit, door, room, warm }) {
     const meta = mod.MONSTERS[id], slice = sliced && mod.PAINT;      // telefono: la pittura si fa un po' per fotogramma (vedi paint)
     if (slice) mod.PAINT.defer = [];
     const m = mod.buildMonster(id, kit, { door: { hw: door.hw, h: door.h, z: 0.12 }, room: { hw: wide ? room.hw : 0.6, h: room.h }, side, shadow: false,
-      onEvent: (name) => { if (self && self.group.visible && typeof Snd !== 'undefined') Snd.monster(id, name, { pan: self.pan || 0, dist: self.dist == null ? 3 : self.dist }); } });
+      onEvent: (name) => { if (self && self.group.visible && typeof Snd !== 'undefined') { const w = m.tempi && m.tempi[m.state]; Snd.monster(id, name, { pan: self.pan || 0, dist: self.dist == null ? 3 : self.dist, st: m.state, wait: w ? (w.hold - w.attack) / (self.rate || 1) : 0 }); } } });
     const jobs = slice ? mod.PAINT.defer : null; if (slice) mod.PAINT.defer = null;
     return self = {
       jobs, m, id, monster: true, ev: true, gait: meta.gait, durations: meta.durations, tempi: ['lunge', 'lunge2'].map(k => Object.assign({}, TEMPI0, (meta.tempi || {})[k], (m.tempi || {})[k])), kinds: KINDS[id] || ANY,

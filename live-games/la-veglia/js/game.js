@@ -101,7 +101,7 @@
     if (NEWAU()) { for (let i = 0; i < n; i++) sfx(heavy ? 'knockHard' : 'knock', { delay: i * (heavy ? 0.24 : 0.19), pan: -0.05, dist: 1, rate: 0.96 + Math.random() * 0.08 }); }
     else opt('knock', n, heavy);
   }
-  function auScare(kind) { try { if (typeof Au.scare === 'function') Au.scare({ rush: 'rush', glass: 'still', empty: 'still', morph: 'crawl', inside: 'top' }[kind] || 'rush'); } catch (e) { /* ignora */ } }
+  function auScare(kind) { const v = S.visitor, id = window.VScene && window.VScene.monsterId && v ? window.VScene.monsterId(v) : null; try { if (typeof Au.scare === 'function') Au.scare({ rush: 'rush', glass: 'still', empty: 'still', morph: 'crawl', inside: 'top' }[kind] || 'rush', { mon: id, st: S.scare && S.scare.var }); } catch (e) { /* ignora */ } }
   function auMon(ev, o) { const v = S.visitor, id = window.VScene && window.VScene.monsterId && v ? window.VScene.monsterId(v) : null; try { if (id && typeof Au.monster === 'function') Au.monster(id, ev, o || {}); } catch (e) { /* ignora */ } }
   // azioni ritardate (coreografie, colpi di martello)
   function later(sec, fn) { S.cues.push({ at: S.time + sec, fn, run: S.runs, seq: S.seq }); }
@@ -406,7 +406,7 @@
     const sc = S.scare = { kind, hit, att, lead, k: L0 > 0 ? lead / L0 : 1, L0, var: vi ? 'lunge2' : 'lunge', skip, dur: mon ? hit + tail : 0.95, timeout, mon, beat: mon ? { start: Math.max(0, L0), windup: L0 + T.windup - skip, beat: L0 + T.beat - skip, attack: L0 + T.attack - skip } : null };
     setPhase('scare', sc.dur); S.atmo = null;
     if (v.scn) S.act = null; else if (!timeout) openDoor(); else sfx('doorShake', { vol: 0.9 });
-    const hitFx = () => { buzz([90, 40, 220]); auScare(kind); S.shake = 1.2; S.hitFx = 0.3; later(0.7, () => sfx('breathClose', { vol: 0.7 })); };
+    const hitFx = () => { buzz([90, 40, 220]); auScare(kind); S.shake = 1.2; S.hitFx = 0.3; if (!((Au.sfx && Au.sfx.own) || []).includes(f.id)) later(0.7, () => sfx('breathClose', { vol: 0.7 })); };
     if (!mon) { opt('scare'); S.shake = 1.2; return; }
     S.shake = 0.3;
     if (kind === 'scn') { sfx('reverse', { vol: 0.6, rate: 0.85 }); later(Math.max(0, sc.hit - sc.att - 0.3), () => { sfx('doorSlam', { vol: 0.7 }, 'slam'); auMon('reveal'); S.shake = Math.max(S.shake, 0.3); }); }
@@ -733,7 +733,7 @@
       scn: sOn ? { id: v.scn, on: true, s: v.t - D.cut, ph: S.phase, pt: S.pt, knock: S.scnKn || 0, out: S.phase === 'result' ? (v.outcome === 'saved' ? 'saved' : v.outcome === 'repelled' ? 'repelled' : 'lost') : null, k: S.phase === 'result' ? clamp(S.pt / (S.pdur - 0.3), 0, 1) : 0 } : null, rare: rr, title: S.phase === 'title', bossCalm: S.phase !== 'decide'
     });
     for (const ev of A.ev || []) {          // cose che succedono nella scena e fanno rumore
-      if (ev.mon) { try { if (typeof Au.monster === 'function') Au.monster(ev.mon, ev.n, { pan: 0, dist: S.phase === 'scare' ? 1 : 1.6, rate: ev.d && ev.d.heavy ? 0.9 : 1 }); } catch (e) { /* audio non critico */ } if ((ev.n === 'hand' || ev.n === 'step') && v && v.boss) S.shake = Math.max(S.shake, ev.n === 'hand' ? 0.16 : 0.1); continue; }
+      if (ev.mon) { try { if (typeof Au.monster === 'function') Au.monster(ev.mon, ev.n, { pan: 0, dist: S.phase === 'scare' ? 1 : 1.6, rate: ev.d && ev.d.heavy ? 0.9 : 1, st: ev.st, wait: ev.wait }); } catch (e) { /* audio non critico */ } if ((ev.n === 'hand' || ev.n === 'step') && v && v.boss) S.shake = Math.max(S.shake, ev.n === 'hand' ? 0.16 : 0.1); continue; }
       const far = v && v.arr != null ? 1 - v.arr : 0.5;
       if (ev === 'stair') sfx('stairs', { pan: 0.25, dist: 2 + far * 3, vol: 0.7 }); else if (ev === 'step') sfx('stepStone', { pan: 0.1, dist: 1 + far * 2, vol: 0.7 });
       else if (ev === 'stepIn') sfx('stepWood', { pan: 0.2, vol: 0.7 }); else if (ev === 'knock' || ev === 'knockHard') { buzz(ev === 'knock' ? 18 : 40); sfx(ev, { pan: -0.05, dist: 1, rate: 0.96 + Math.random() * 0.08 }); S.shake = Math.max(S.shake, ev === 'knock' ? 0.04 : 0.12); } else if (ev === 'hand') { sfx('glassHand', { pan: (Math.random() - 0.5) * 0.6 }); auMon('hand'); S.shake = Math.max(S.shake, 0.16); }

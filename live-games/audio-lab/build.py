@@ -241,11 +241,146 @@ put('scareCrawl', [room(ser([(sn[0], 0, .9), (sn[3], .03, .8), (kick(2, .7), 0, 
 put('scareTopPre', [fade(unit(rate(short, .9)), .03, .05)[:n(.42)]], -23, b=.03)
 put('scareTop', [room(ser([(unit(S(MW + 'wood_breaking_01')), 0, .7), (kick(3, .55), .02, 1), (screamlow(roar6, .8, 3600), .03, .7), (whisperize(rate(scr, .8)), .03, .5), (unit(lp(S(MW + 'wood_falling_04'), 4000, 1)), .35, .3)]), 1, .25, 2000)], -8, maxlen=2.6, b=1)
 
+# ------------------------------------------------------------------ i sette abomini: a ognuno il suo corpo
+# breath/idle = presenza, step/hand/drag/cloth/crack = movimento, windup = carica, attack = parte, hit = arriva addosso, hold = ti sta davanti, eye = apre gli occhi, exit = se ne va
+def own(m, ev, sounds, db, **k): put('a_%s_%s' % (m, ev), sounds, db, **dict({'q': 2}, **k))
+def seq(x, ts, v=1, g=.9): return [(x[i % len(x)], t, v * g ** i) for i, t in enumerate(ts)]
+def hd(x, t, e=.14): return fade(x[:n(t)], .002, e)
+def swell(x, t, p=1.6): x = fit(x, t); return x * np.linspace(.04, 1, len(x)) ** p
+def fit(x, t): return np.tile(x, int(np.ceil(n(t) / len(x))))[:n(t)]
+RP = G + 'rpg-audio/'
+ck3 = [denoise(S(RP + 'creak%d.mp3' % i), 1.2) for i in (1, 2, 3)]
+tired = S('breathing tired.wav'); tired = denoise(tired, 2.2); ya = denoise(S('Human/yawn2.wav'), 2)
+tir = [cut(tired, .1, .62), cut(tired, 1.28, 1.85), cut(tired, 2.42, 3.1)]
+sn1, sn2 = S(G + 'freesound/snore-1.mp3'), S(G + 'freesound/snore-2.mp3')
+flap = S(G + 'opengameart/wing_flap-2.mp3'); bl5 = denoise(S('__owlstorm__blanket-movement-5.wav'), 1.4)
+lq, lq1, sq = S(T + 'quiver-leather-squeeze-02.wav'), S(T + 'quiver-leather-squeeze-01.wav'), S(T + 'sheath-squeeze-01.wav')
+hl = [S(RP + 'handleSmallLeather%s.mp3' % i) for i in ('', '2')]; dl = S(RP + 'dropLeather.mp3')
+dro, drc = S(T + 'drawer-open-01.wav'), S(T + 'drawer-close-01.wav'); fcr = S(T + 'floor-creak-01.wav')
+a1, a2 = S(V2 + 'air_01.ogg'), S(V2 + 'air_02.ogg'); clap = [S(G + 'opengameart/clap-%d.mp3' % i) for i in (1, 2, 3)]
+wf = [S(MW + 'wood_falling_0%d' % i) for i in (1, 3, 4)]; hitw = [S(MW + 'wood_hit_0%d' % i) for i in (5, 7, 9)]
+def tock(i, r=1): return mix((unit(lp(rate(hitw[i % 3], r), 3200, 1)), 0, .8), (unit(rate(c_(i), r * .9)), .012, .35))
+def c_(i): return fade(ck3[i % 3][:n(.3)], .004, .1)
+def puff(x, r, t=3000): return bp(fade(rate(x, r), .04, .15), 260, t, 1)
+
+# 1 compasso: sedia a sdraio di carne. Snodi di legno, cerniera, fiato strizzato fuori
+jnt = [mix((tock(i, r), 0, .8), (unit(rate(ck3[(i + 1) % 3], q)), .02, .6)) for i, (r, q) in enumerate(((1.1, .8), (.95, .7), (1.2, .9), (1, .62)))]
+own('compasso', 'step', [lp(mix((tock(i, r), 0, .9), (slap[i], .004, .45), (kick(i, 1.3), 0, .35)), 3600, 1) for i, r in enumerate((1.25, 1.1, 1.35))], -18, maxlen=.35, b=.1)
+own('compasso', 'hand', [mix((unit(fade(slap[i + 1], .001, .1)), 0, .8), (tock(i, 1.5), .015, .4)) for i in range(2)], -19, maxlen=.3, b=.1)
+own('compasso', 'crack', [lp(x, 5000, 1) for x in jnt], -19, maxlen=.75, b=.15)
+own('compasso', 'breath', [ser([(puff(cut(fb, .2, .7), .62), 0, .9), (unit(rate(ck3[2], .55)), .5, .3)]), ser([(puff(cut(bf2, 1.72, 2.3), .8, 2200), 0, .9), (unit(rate(ck3[0], .5)), .3, .28)])], -22, b=.25, maxlen=1.6)
+own('compasso', 'reveal', [ser([(fade(rate(c1, np.linspace(.6, .95, n(1.1))), .05, .2), 0, .6)] + [(tock(k, 1 + .07 * k), t, .5 + .1 * k) for k, t in enumerate((.1, .42, .66, .83, .95))] + [(puff(cut(fb, .2, .7), .55), .9, .5)])], -19, maxlen=2, b=.3)
+own('compasso', 'windup', [ser([(fade(rate(c1 if i else c3, np.linspace(.95, .55, n(.75))), .03, .1), 0, .6)] + [(tock(k + i, 1.2 - .09 * k), t, .45 + .07 * k) for k, t in enumerate((0, .17, .32, .45, .56))] + [(rev(puff(cut(fb, .2, .6), .7)), .1, .6)]) for i in range(2)], -18, maxlen=.85, b=.1)
+own('compasso', 'attack', [ser([(tock(k, 1 + .12 * k), t, .5 + .12 * k) for k, t in enumerate((0, .09, .16, .21, .25))] + [(fade(rate(c2, 1.5), .01, .1), 0, .5), (swell(lp(unit(flap), 2500), .3), 0, .5)])], -15, maxlen=.55, b=.12)
+own('compasso', 'hit', [room(ser([(unit(lp(rate(sl[i], .95), 4500, 1)), 0, .8), (kick(i, .6), 0, 1), (sn[i], .01, .7), (tock(2, .7), .015, .8), (hd(bp(screamlow(scf, .62 - .06 * i, 3000), 300, 3000, 1), 1.3, .5), .05, .5), (puff(cut(fb, .2, .7), .5, 3500), .04, .9), (jnt[3], .5, .25), (jnt[1], .9, .18)]), .7, .18, 2200) for i in range(2)], -9, maxlen=2.1, b=.6)
+own('compasso', 'hold', [ser([(unit(rate(c3, .6)), 0, .35), (puff(cut(fb, .2, .7), .48), .15, .8), (jnt[0], .55, .35), (puff(cut(bf2, 1.72, 2.3), .7), .95, .6)])], -19, maxlen=1.9, b=.4)
+own('compasso', 'exit', [ser([(tock(k, 1.15 - .1 * k), t, .8 - .1 * k) for k, t in enumerate((0, .13, .3, .5))] + [(fade(rate(rev(c1), 1.2), .05, .2), 0, .5)])], -20, maxlen=1.1, b=.3)
+
+# 2 colonna: piu' busti uno sull'altro, tante vecchie stanche che respirano fuori tempo, stoffa, una caduta pesante
+olds = [lp(unit(x), 3600, 1) for x in (rate(tir[0], .78), rate(tir[1], .7), rate(tir[2], .74), rate(cut(ya, 1.35, 2.6), .82), rate(tir[1], .95), rate(tir[2], .6))]
+own('colonna', 'breath', [ser([(olds[a], 0, .8), (olds[b], .22, .55), (olds[c], .5, .42)]) for a, b, c in ((0, 4, 2), (1, 2, 5), (2, 0, 4))], -21, maxlen=1.9, b=.35)
+own('colonna', 'cloth', [lp(mix((unit(x), 0, .8), (unit(rate(hl[i % 2], .6)), .1, .25), (kick(i, .9), .16, .3)), 3600, 1) for i, x in enumerate((rate(cut(bl5, .2, 1), .85), rate(cut(bl[0], .6, 1.3), .8), rate(cut(bl5, 3.3, 4), .85)))], -22, maxlen=.9, b=.25)
+own('colonna', 'crack', [mix((snap(bones[i], t, .68, .22), 0, .9), (unit(rate(dl, .7)), .01, .3)) for i, t in ((3, .2), (4, .43), (6, .37))], -19, maxlen=.5, b=.12)
+own('colonna', 'hand', [mix((unit(slap[i]), 0, .8), (kick(i, .8), 0, .7)) for i in (1, 3)], -17, maxlen=.4, b=.12)
+own('colonna', 'reveal', [ser([(olds[3], 0, .7), (olds[0], .35, .5), (hd(rate(gm[2], 1.1), 1.6, .4), .1, .4), (wsp[3], .5, .3), (unit(rate(cut(bl5, .2, 1), .7)), 0, .35)])], -19, maxlen=2.3, b=.5)
+own('colonna', 'windup', [ser([(rev(olds[k]), t, .5) for k, t in ((0, 0), (1, .06), (4, .2), (2, .1))] + [(unit(rate(cut(bl5, 3.3, 4.2), .8)), .05, .35), (sn[4], .4, .3)])], -18, maxlen=.9, b=.12)
+own('colonna', 'attack', [ser([(swell(lp(unit(rate(cut(bl5, .2, 2.2), .9)), 2600, 1), .55, 1.2), 0, .9), (hd(fade(unit(rate(cut(ya, 1.4, 2.2), 1.15)), .05, .1), .5), 0, .5), (sn[2], .03, .45), (sn[3], .16, .4)])], -16, maxlen=.65, b=.1)
+own('colonna', 'hit', [room(ser([(kick(0, .5), 0, 1), (unit(rate(dl, .55)), 0, .6), (kick(1, .6), .11, .8), (kick(2, .65), .21, .65), (kick(3, .7), .34, .45), (unit(rate(cut(bl[1], .1, 1), .7)), .02, .5), (screamlow(ya[n(1.35):n(2.9)], .74 + .1 * i, 3000), .03, .75), (screamlow(hd(rate(gm[5], 1.1), 1.5, .5), .8, 2400, 7), .1, .5), (olds[3], .25, .35)]), .8, .2, 1800) for i in range(2)], -9, maxlen=2.4, b=.7)
+own('colonna', 'hold', [ser([(olds[2], 0, .7), (olds[0], .3, .55), (wsp[0], .15, .4), (olds[5], .6, .6), (olds[1], .95, .5)])], -19, maxlen=2, b=.5)
+own('colonna', 'exit', [ser([(unit(rate(cut(bl5, 1.3, 3), .9)), 0, .6), (olds[3], .05, .5), (olds[4], .5, .3), (snap(bones[3], .2, .7, .2), .3, .3)])], -21, maxlen=1.6, b=.5)
+
+# 3 groviglio: una ruota di braccia, palmi sul pavimento, e in mezzo uno che dorme
+palm = [mix((unit(fade(rate(towel[i % 4], r)[:n(.22)], .001, .08)), 0, .8), (unit(lp(rate(clap[i % 3], .5), 2600, 1)), 0, .35), (kick(i % 4, 1.5), 0, .35)) for i, r in enumerate((1.05, .92, 1.15, 1, .85, 1.1))]
+inh = lambda r: lp(fade(rate(cut(sn1, 2.3, 4.5), r), .25, .3), 2200, 1); exh = lambda r, k=0: lp(fade(rate(tir[k], r), .12, .3), 1700, 1)
+own('groviglio', 'hand', palm[:4], -18, maxlen=.28, b=.08)
+own('groviglio', 'cloth', [lp(ser([(palm[(i + j) % 6], t, v) for j, (t, v) in enumerate(p)]), 3600, 1) for i, p in enumerate((((0, .9), (.13, .5), (.3, .7)), ((0, .7), (.1, .9), (.21, .45)), ((0, .9), (.17, .6)), ((0, .6), (.08, .7), (.25, .8))))], -18, maxlen=.5, b=.08)
+own('groviglio', 'crack', [ser([(snap(bones[a], t, 1.15), 0, .8), (snap(bones[b], u, 1.25), .07, .6), (snap(bones[a], t, 1.35), .16, .4)]) for a, t, b, u in ((1, .13, 2, .30), (6, .37, 9, .24))], -20, maxlen=.4)
+own('groviglio', 'breath', [ser([(inh(r), 0, .6), (exh(r * .55, k), 2.0 / r * .95, .9)]) for r, k in ((1, 0), (.9, 1))], -22, maxlen=3.3, b=.5)
+own('groviglio', 'windup', [ser([(fade(rate(cut(sn1, 2.5, 3.5), 1), .1, .1), 0, .7)] + [(snap(bones[1], .13, 1.1 + .06 * k), t, .35) for k, t in enumerate((.1, .24, .33, .47, .55))] + [(palm[2], .4, .3), (palm[3], .6, .35)])], -19, maxlen=.85, b=.06)
+own('groviglio', 'attack', [ser([(palm[k % 6], t, .4 + .07 * k) for k, t in enumerate((0, .09, .16, .22, .27, .31, .34))])], -14, maxlen=.5, b=.08)
+own('groviglio', 'hit', [room(ser([(palm[k % 6], t, v) for k, (t, v) in enumerate(((0, 1), (.012, .9), (.03, .8), (.05, .8), (.09, .6), (.15, .5), (.24, .4)))] + [(kick(i, .55), 0, 1), (unit(lp(S(MW + 'wood_hit_05'), 1500)), 0, .5), (unit(lp(rate(gmid[1], .4), 900)), 0, .35), (rev(air(cut(gs, 1.15, 1.75), .55, 3500)), .3, .55)]), .9, .22, 2000) for i in range(2)], -10, maxlen=1.6, b=.5)
+own('groviglio', 'hold', [fade(ser([(exh(.72, 2), .05, .9), (inh(1.3), .75, .4)]), .05, .2)], -19, maxlen=1.9, b=.3)
+own('groviglio', 'eye', [ser([(air(cut(gs, .1, .5), 1, 5000)[:n(.32)], 0, 1), (snap(bones[9], .24, 1.1), .02, .5)]), ser([(air(S(G + 'freesound/gasp-1.mp3', .03, .45), .9, 5000)[:n(.34)], 0, 1), (snap(bones[2], .30, 1.1), .02, .5)])], -14, maxlen=.42, b=.05)
+own('groviglio', 'exit', [lp(ser([(palm[k % 6], t, .85 * .87 ** k) for k, t in enumerate((0, .12, .27, .38, .55, .69, .9))]), 3000, 1)], -20, maxlen=1.3, b=.2)
+
+# 4 sfasato: davanti e dietro fuori tempo. Ogni suono torna in ritardo, piu' spento
+def late(x, d=.19, v=.62, r=.93): return mix((unit(x), 0, .9), (unit(lp(rate(x, r), 1700, 1)), d, v))
+foot = [step(ow[i], carpet[i % 3], .9 + .05 * i, .4) for i in range(4)]
+own('sfasato', 'step', [late(mix((unit(foot[i]), 0, .9), (slap[i], .004, .3), (kick(i, 1), .002, .4)), d) for i, d in enumerate((.17, .2, .15, .22))], -17, maxlen=.6, b=.12)
+own('sfasato', 'hand', [late(unit(slap[i]), .18) for i in (0, 2)], -19, maxlen=.5, b=.1)
+own('sfasato', 'crack', [late(mix((snap(bones[i], t, .8, .2), 0, .9), (unit(rate(hl[k], .7)), 0, .4)), .2, .55) for k, (i, t) in enumerate(((2, .30), (4, .43)))], -19, maxlen=.6, b=.12)
+own('sfasato', 'breath', [late(breaths[1], .33, .7, .86), late(rasp[2], .3, .7, .88)], -22, maxlen=1.9, b=.35)
+own('sfasato', 'windup', [ser([(rev(breaths[1]), 0, .6), (rev(rate(breaths[3], .85)), .2, .6), (unit(rate(lq1, .6)), .1, .3), (unit(rate(lq1, .5)), .32, .3)])], -18, maxlen=.95, b=.1)
+own('sfasato', 'attack', [ser([(swell(lp(unit(rate(flap, .8)), 2600, 1), .3), 0, .7), (foot[1], .02, .5), (foot[2], .2, .6), (swell(lp(unit(rate(flap, .7)), 1800, 1), .28), .17, .5)])], -16, maxlen=.55, b=.1)
+halves = lambda i, r: mix((unit(lp(rate(clap[i], r), 4500, 1)), 0, .8), (hd(unit(rate(towel[i], .8)), .3), 0, .7), (kick(i, .65), 0, .9))
+own('sfasato', 'hit', [room(ser([(halves(a, .62), 0, 1), (halves(b, .55), .23, .7), (hd(screamlow(s, r, 3600), 1.3, .7), .02, .4), (hd(lp(screamlow(s, r * .9, 2200, 9), 1800, 1), 1.2, .6), .26, .33)]), .8, .2, 2000) for a, b, s, r in ((2, 1, scf, .66), (1, 2, scr, .58))], -9, maxlen=2.3, b=.7)
+own('sfasato', 'hold', [ser([(late(breaths[2], .36, .7, .85), 0, .8), (late(wsp[4], .4, .6, .85), .1, .45), (late(breaths[0], .3, .7, .85), 1.0, .6)])], -19, maxlen=2.1, b=.5)
+own('sfasato', 'exit', [ser([(halves(2, .8), 0, .5), (halves(1, .7), .2, .4), (late(unit(foot[3]), .2), .5, .5)])], -20, maxlen=1.1, b=.3)
+
+# 5 cappotto: vuoto che si gonfia. Stoffa che sbatte, aria che entra da un mantice, cuoio, poi si sgonfia
+ain = lambda r, t: lp(fade(unit(rate(cut(dro, .45, 1.05), r)), .15, .12), t, 1); pumpa = S('sfx_loops/pump_01.ogg', .2, 2.9)
+fill = lambda s, a, b: mix((unit(bp(rate(pumpa, np.linspace(a, b, n(s))), 250, 3000, 1) * np.linspace(.15, 1, n(s)) ** 1.2), 0, .6), (unit(fit(air(ghost, 1, 3500), s) * np.linspace(.2, 1, n(s))), 0, .5))
+empty = lambda s, a, b: lp(unit(rate(cut(a1, .05, 2.4), np.linspace(a, b, n(s))) * np.linspace(1, .05, n(s)) ** 1.1), 2800, 1)
+own('cappotto', 'breath', [fade(x, .08, .15) for x in (fill(.75, .5, .8), empty(.7, .5, .32), fill(.85, .45, .7), empty(.8, .45, .3))], -23, maxlen=.95, b=.15)
+own('cappotto', 'step', [lp(mix((hd(unit(rate(cl[i], .9)), .3), 0, .8), (kick(i, 1.1), 0, .5)), 2600, 1) for i in range(3)], -20, maxlen=.35, b=.1)
+own('cappotto', 'cloth', [lp(mix((unit(rate(flap, r)), 0, .8), (unit(rate(cut(bl5, t, t + .7), .9)), .05, .5)), 3800, 1) for r, t in ((.62, .2), (.75, 1.3), (.55, 3.3))], -20, maxlen=.85, b=.2)
+own('cappotto', 'crack', [lp(unit(rate(x, .6)), 3600, 1) for x in (lq1, cut(sq, .1, .55), cut(lq, .1, .5))], -21, maxlen=.75, b=.15)
+own('cappotto', 'hand', [lp(mix((unit(cl[1]), 0, .5), (unit(hl[0]), 0, .7)), 3500, 1)], -20, maxlen=.35, b=.1)
+own('cappotto', 'reveal', [ser([(fill(1.6, .35, .75), 0, .8), (unit(rate(lq, .8)), .5, .3)])], -19, maxlen=2, b=.2)
+own('cappotto', 'windup', [ser([(fill(.85, .4, 1.0), 0, .9), (unit(rate(lq, 1.6)), .05, .35)])], -17, maxlen=.9, b=.05)
+own('cappotto', 'attack', [ser([(lp(unit(rate(flap, 1 + .08 * k)), 3500, 1), t, .5 + .08 * k) for k, t in enumerate((0, .11, .2, .28))] + [(swell(lp(unit(wg[n(6.8):n(8)]), 1800, 1), .45), 0, .4)])], -15, maxlen=.55, b=.1)
+own('cappotto', 'hit', [room(ser([(kick(i, .5), 0, 1), (unit(lp(rate(flap, .5), 3500, 1)), 0, .9), (unit(lp(rate(a2, .5), 2800, 1)), .01, .6), (lp(whisperize(rate(roar4, .62), 700), 3000, 1), .02, .65), (screamlow(roar6, .6, 2200), .02, .28), (unit(rate(cut(bl5, 3.3, 4.2), .8)), .3, .3)]), .7, .18, 2000) for i in (1, 3)], -9, maxlen=2, b=.6)
+own('cappotto', 'hold', [ser([(unit(rate(lq, .62)), 0, .6), (lp(unit(rate(cut(a1, .1, 1.5), .5)), 1800, 1), 0, .22), (unit(rate(sq, .55)), .9, .5)])], -20, maxlen=2, b=.5)
+own('cappotto', 'exit', [ser([(empty(1.2, .8, .22), 0, .9), (unit(rate(cut(bl5, .2, 1.2), .8)), .5, .5), (kick(2, .9), 1.05, .25)])], -18, maxlen=1.5, b=.3)
+
+# 6 sedia: uomo e sedia insieme. Gambe di legno che strisciano e battono, lo schienale che cigola, un lamento basso
+leg = [mix((unit(lp(rate(hitw[i % 3], r), 3000, 1)), 0, .8), (unit(rate(thud[(i + 1) % 3], .75)), .004, .5), (kick(i, 1), 0, .5)) for i, r in enumerate((.8, .72, .9, .76))]
+scrw = [s12[0], s12[1], sc[0], sc[2]]
+own('sedia', 'step', [lp(ser([(leg[i], 0, .9), (leg[(i + 1) % 4], d, .35)]), 3600, 1) for i, d in enumerate((.05, .07, .04, .08))], -16, maxlen=.4, b=.1)
+own('sedia', 'drag', [fade(lp(mix((unit(rate(scrw[i], r)), 0, .9), (unit(rate(ck3[i % 3], .6)), .05, .3)), 2800, 1), .03, .15)[:n(.8)] for i, r in enumerate((.8, .75, .55, .6))], -19, maxlen=.75, b=.2)
+own('sedia', 'crack', [lp(unit(rate(x, r)), 4200, 1) for x, r in ((ck3[1], .6), (cut(tree, .1, .6), .9), (fcr, .7), (ck3[0], .55))], -20, maxlen=1.1, b=.2)
+own('sedia', 'hand', [mix((unit(slap[1]), 0, .7), (leg[2], .01, .4))], -19, maxlen=.35, b=.1)
+man = [warm(lp(fade(x, .15, .35), 1700, 1), .6) for x in (rate(gr9, .62), hd(rate(zm[1], .55), 1.6, .4), rate(mo12, .55), rate(cut(gm[4], .2, 1.8), .62))]
+own('sedia', 'breath', [ser([(man[0], 0, .8), (unit(rate(ck3[2], .5)), .4, .25)]), ser([(man[1], 0, .8), (unit(rate(ck3[0], .5)), .7, .2)])], -21, maxlen=1.9, b=.35)
+own('sedia', 'reveal', [ser([(unit(rate(cut(tree, 2.7, 4), .7)), 0, .5), (man[3], .3, .8), (leg[1], 1.25, .4)])], -19, maxlen=2.3, b=.4)
+own('sedia', 'windup', [ser([(unit(rate(cut(tree, .1, 1.2), np.linspace(1.1, .7, n(.8)))), 0, .7), (rev(man[2])[-n(.7):], .08, .6), (leg[3], .55, .3)])], -18, maxlen=.9, b=.08)
+own('sedia', 'attack', [ser([(swell(lp(unit(rate(s12[0], .9)), 2600, 1), .4, 1), 0, .8), (leg[0], .03, .5), (leg[1], .15, .6), (leg[2], .24, .7)])], -15, maxlen=.6, b=.12)
+own('sedia', 'hit', [room(ser([(unit(lp(rate(sl[2], .8), 4200, 1)), 0, .9), (kick(i, .55), 0, 1), (leg[i], .09, .6), (unit(lp(rate(wf[i], .8), 3200, 1)), .12, .4), (warm(screamlow(x, r, 2400, 4 + i), .7, 200, 1600), .02, .62), (man[3], .5, .35), (leg[3], .62, .25)]), .7, .18, 1900) for i, (x, r) in enumerate(((roar6, .5), (roar4, .52)))], -9, maxlen=2.2, b=.7)
+own('sedia', 'hold', [ser([(man[1], .05, .8), (unit(rate(ck3[1], .5)), .2, .4), (unit(rate(ck3[0], .45)), 1, .35), (man[0], 1.1, .5)])], -19, maxlen=2.1, b=.5)
+own('sedia', 'exit', [ser([(hd(unit(lp(rate(s12[1], .7), 2400, 1)), .7, .25), 0, .6), (leg[0], .35, .6), (leg[2], .62, .4), (leg[1], .95, .25)])], -20, maxlen=1.3, b=.25)
+
+# 7 padrone: enorme e lento. Un solo respiro grande come la stanza, pelle che si tende; prima dell'occhio quasi niente. Non urla mai
+def huge(x, r, t, c=900): return warm(lp(fade(rate(x, r)[:n(t)], .35, .7), c, 1), .45, 120, 800)
+skin = lambda x, r, c=800: unit(limit(unit(lp(rate(x, r), c, 2)) * 2.2, .9))      # cuoio rallentato, senza schiocchi: pelle grossa che si tende
+gin, gout = huge(rev(cut(bf2, .88, 1.5)), .24, 2), huge(cut(fb, .18, .75), .22, 2.4, 750)
+rum = unit(lp(fade(cut(td, 4, 8), .6, 1.5), 160, 2))
+own('padrone', 'breath', [ser([(gin, 0, .7), (gout, 1.75, .9), (rum, .8, .25)]), ser([(gout, 0, .9), (huge(mo7, .3, 2, 420), .1, .35), (rum, 0, .2)])], -19, maxlen=4, b=.9)
+own('padrone', 'cloth', [fade(skin(lq, .36), .15, .5), fade(skin(sq, .33), .15, .5)], -21, maxlen=2.4, b=.5)
+own('padrone', 'crack', [fade(skin(cut(lq, .1, .75), .42), .05, .4), skin(snap(bones[3], .2, .6, .3), .7, 900)], -19, maxlen=1.5, b=.3)
+own('padrone', 'hand', [warm(mix((kick(i, .42), 0, 1), (skin(towel[i], .45, 900), 0, .6), (skin(dl, .45, 900), .03, .4)), .9, 150, 900) for i in (0, 2)], -15, maxlen=1.1, b=.4)
+own('padrone', 'step', [warm(mix((kick(i, .45), 0, 1), (skin(dl, .5, 700), .03, .4)), .9, 150, 900) for i in (1, 3)], -16, maxlen=1, b=.4)
+own('padrone', 'reveal', [ser([(gin, 0, .6), (skin(lq, .34), .5, .5), (gout, 2, .7)])], -19, maxlen=3.8, b=.8)
+own('padrone', 'windup', [ser([(gin, 0, .9), (skin(sq, .4), .1, .45)])], -18, maxlen=1.15, b=.25)
+own('padrone', 'attack', [fade(ser([(swell(rum, 1.1, 1.4), 0, .9), (swell(skin(lq, .38, 800), 1.1, 1), 0, .45)]), .2, .05)], -18, maxlen=1.15, b=.12)
+own('padrone', 'hit', [room(ser([(gout, .02, 1), (huge(rate(mo12, .7), .4, 2.3, 600), 0, .7), (kick(1, .36), 0, .7), (rum, 0, .4)]), 1.5, .3, 600)], -11, maxlen=3, b=1.2)
+own('padrone', 'hold', [fade(unit(lp(rate(cut(bf2, .5, .85), .3), 500)), .3, .4)], -30, maxlen=1.3, b=.4)
+own('padrone', 'eye', [room(ser([(fade(skin(cut(sq, .1, .5), .5, 2200), .01, .3), 0, .6), (lp(unit(rate(S(T + 'water-drop-02'), .4)), 1300, 1), .1, .25), (kick(3, .34), .22, 1), (rum, .15, .5), (gout, .55, .5)]), 1.4, .3, 700)], -12, maxlen=2.8, b=1)
+own('padrone', 'exit', [ser([(gout, 0, .9), (skin(lq, .33), .2, .35), (rum, 0, .25)])], -19, maxlen=3, b=1)
+
 # ------------------------------------------------------------------ scrittura
+# i file gia' presenti con lo stesso suono non si toccano: cosi' cambiano solo quelli davvero nuovi
+import tempfile
+TMP = tempfile.mkdtemp()
+with ThreadPoolExecutor(4) as ex: list(ex.map(lambda f: save(f[0], os.path.join(TMP, f[1]), f[2]), FILES))
+def same(a, b):
+    if not os.path.exists(b): return False
+    x, y = load(a), load(b); return len(x) == len(y) and np.abs(x - y).max() < 2e-3
 for d in (OUT, OUT2):
-    os.makedirs(d, exist_ok=True)
-    for f in glob.glob(d + '/*.ogg'): os.remove(f)
-with ThreadPoolExecutor(4) as ex: list(ex.map(lambda f: save(f[0], os.path.join(OUT, f[1]), f[2]), FILES))
+    os.makedirs(d, exist_ok=True); new = {f[1] for f in FILES}
+    for f in glob.glob(d + '/*.ogg'):
+        if os.path.basename(f) not in new: os.remove(f)
+    for f in new:
+        if not same(os.path.join(TMP, f), os.path.join(d, f)): shutil.copy(os.path.join(TMP, f) if d == OUT else os.path.join(OUT, f), d)
+shutil.rmtree(TMP)
 json.dump(MAN, open(os.path.join(HERE, 'manifest.json'), 'w'), separators=(',', ':'))
-for f in glob.glob(OUT + '/*.ogg'): shutil.copy(f, OUT2)
 print(len(FILES), 'file,', round(sum(os.path.getsize(f) for f in glob.glob(OUT + '/*.ogg')) / 1e6, 2), 'MB per gioco,', len(MAN), 'nomi')

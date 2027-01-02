@@ -54,7 +54,7 @@
     braccio: { tier: 'r', dur: 7.0, key: true, go(p) { p('crack', { delay: 0.5, rate: 0.6 }); p('crack', { delay: 1.5, rate: 0.7 }); p('crack', { delay: 2.6, rate: 0.65 }); p('crack', { delay: 3.7, rate: 0.6 }); p('breath', { delay: 1.0, vol: 0.6 }); }, fx(g, pressed) { if (!pressed) g.candle(-1); else g.light(10); } },
     lanterna: { tier: 'r', dur: 7.5, go(p) { p('candleOut', { vol: 0.8 }); for (let i = 0; i < 5; i++) p('stepWood', { delay: 1.1 + i * 0.55, dist: 3 - i * 0.5, vol: 0.5, rate: 0.85 }); p('matchLight', { delay: 2.0, vol: 0.8 }); p('metal', { delay: 5.7, vol: 0.4 }); }, fx(g) { g.light(100); } },
     alba: { tier: 'r', dur: 9.5, go(p) { p('dawn', { delay: 0.4, vol: 0.8 }); p('reverse', { delay: 7.2, vol: 0.9, rate: 0.7 }); p('powerDown', { delay: 8.3 }); }, fx(g) { g.candle(1); g.light(40); } },
-    rara: { tier: 'u', dur: 10, go(p) { p('powerDown', {}); p('boom', { delay: 1.3, rate: 0.5, vol: 0.5 }); p('riser', { delay: 2.5, vol: 0.35, rate: 0.6 }); p('breathClose', { delay: 5.2, rate: 0.6, vol: 0.9 }); }, fx(g) { g.candle(3); g.light(100); } }
+    rara: { tier: 'u', dur: 10, go(p) { p('powerDown', {}); p('boom', { delay: 1.3, rate: 0.5, vol: 0.5 }); p('riser', { delay: 2.5, vol: 0.35, rate: 0.6 }); }, fx(g) { g.candle(3); g.light(100); } }
   };
   const RATE = { c: 1 / 15, r: 1 / 40, u: 1 / 150 };
 

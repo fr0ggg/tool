@@ -106,7 +106,7 @@ function makeSfx(cfg) {
     if (b) return start(name, b, o);
     // non ancora pronto: aspetta un attimo, poi ripiega sul vecchio suono sintetico
     const t1 = Date.now(); let h = null, dead = false, done = false;
-    const go = x => { if (done || dead) return; done = true; if (x) h = start(name, x, o, (Date.now() - t1) / 1000); else if (cfg.synth) { try { cfg.synth(name, o); } catch (e) { /* audio non critico */ } } };
+    const go = x => { if (done || dead) return; done = true; if (x) h = start(name, x, o, (Date.now() - t1) / 1000); else if (cfg.synth && (!/^a_/.test(name) || /_hit$/.test(name) && !/padrone/.test(name))) { try { cfg.synth(name.replace(/^a_.*/, 'scareRush'), o); } catch (e) { /* audio non critico */ } } };
     need(f).then(go); setTimeout(go, 350);
     return { dur: 0, stop(x) { dead = true; if (h) h.stop(x); } };
   };
@@ -128,24 +128,67 @@ function makeSfx(cfg) {
   };
 
   // ---- mostri: ogni id ha una famiglia di voce e una sua intonazione fissa
-  const FAM = { lungo: 'low', senzavolto: 'breath', piegato: 'dry', doppio: 'many', bocca: 'breath', cucito: 'dry', mani: 'many', stirato: 'low', soffitto: 'dry', lenzuolo: 'many', tremito: 'whisper' };
+  const FAM = { lungo: 'low', senzavolto: 'breath', piegato: 'dry', doppio: 'many', bocca: 'breath', cucito: 'dry', mani: 'many', stirato: 'low', soffitto: 'dry', lenzuolo: 'many', tremito: 'whisper', torto: 'dry', rovescio: 'breath', portatesta: 'whisper', parete: 'low', strascico: 'breath', valigia: 'dry', tre: 'many' };
   const FAMS = ['dry', 'breath', 'low', 'whisper', 'many'], BODY = { dry: [1.12, 0.8], breath: [1, 0.9], low: [0.8, 1.15], whisper: [1.08, 0.55], many: [0.95, 1] };
   function hash(s) { let h = 2166136261; s = String(s); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
-  X.family = id => FAM[id] || FAMS[hash(id) % 5];
+  X.family = id => (OWN[id] ? id : FAM[id] || FAMS[hash(id) % 5]);
+  // chi ha campioni tutti suoi (a_<id>_<evento>): millisecondi minimi tra due suoni uguali e sostituti per gli eventi senza campione
+  const OWN = {
+    compasso: { gap: {}, as: { drag: 'crack', cloth: 'crack' } },
+    colonna: { gap: { cloth: 330 }, as: { step: 'hand', drag: 'cloth' } },
+    groviglio: { gap: { cloth: 150 }, as: { step: 'hand', drag: 'cloth' } },
+    sfasato: { gap: { step: 130 }, as: { drag: 'crack', cloth: 'crack' } },
+    cappotto: { gap: { breath: 620 }, as: { drag: 'cloth' } },
+    sedia: { gap: { drag: 330, step: 70 }, as: { cloth: 'crack' } },
+    padrone: { gap: { breath: 2600, cloth: 1500 }, as: { drag: 'cloth' } }
+  };
+  const GAP = { step: 90, hand: 60, drag: 600, crack: 150, cloth: 300, breath: 900, reveal: 1200, idle: 2500 }, VOICE = { breath: 1, idle: 1, reveal: 1, windup: 1, hold: 1, eye: 1, exit: 1 };
+  const say = {}, phase = {};                                              // la voce in corso e l'ultima fase della recita, per ogni mostro
+  const hush = (id, f) => { if (say[id]) { say[id].stop(f); say[id] = null; } };
+  // o.st = stato ('lunge', 'lunge2', 'reveal'...), o.wait = secondi tra attack e hold: li passano i giochi
+  function own(id, ev, o) {
+    const W = OWN[id], now = Date.now(), K = id + ev, ph = phase[id] || { n: '', t: 0 }, since = now - ph.t, lunge = /^lunge/.test(o.st || '');
+    if (ev === 'retreat') ev = 'exit'; if (ev === 'idle') ev = 'breath';
+    if (ev === 'windup' || ev === 'beat' || ev === 'attack' || ev === 'hold' || ev === 'exit') phase[id] = { n: ev, t: now };
+    if (ev === 'beat') { hush(id, 0.22); return NONE; }                       // il tempo falso: smette perfino di respirare
+    if (ev === 'breath') {
+      if (ph.n === 'windup' && since < 700 || ph.n === 'beat' && since < 900 || ph.n === 'attack' && since < 900 || ph.n === 'exit' && since < 1200) return NONE;      // la carica ha gia' il suo fiato
+      // groviglio e padrone: quel "breath" e' il momento in cui si apre l'occhio
+      if (id === 'groviglio' && (o.st === 'reveal' || ph.n === 'hold' && since < 1400) || id === 'padrone' && o.st === 'lunge' && ph.n === 'hold' && since < 1600) ev = 'eye';
+      else if (ph.n === 'hold' && since < 1200) return NONE;
+    }
+    let n = 'a_' + id + '_' + ev; if (!MAN[n]) n = 'a_' + id + '_' + (W.as[ev] || 'breath');
+    if (ev === 'hold' && (id === 'groviglio' && o.st === 'lunge2')) { ev = 'eye'; n = 'a_groviglio_eye'; o.delay = num(o.delay, 0) + 0.16; }      // qui gli occhi sono gia' aperti quando arriva
+    else if (ev === 'hold') o.delay = num(o.delay, 0) + (id === 'padrone' ? 0 : id === 'groviglio' ? 0.06 : 0.3);
+    if (ev === 'hold' && id === 'padrone' && o.st === 'lunge2') return NONE;
+    const at = now + num(o.delay, 0) * 1000; if (at < (busy[K] || 0)) return NONE; busy[K] = at + num(W.gap[ev], GAP[ev] || 400);
+    if (ev === 'attack') { hush(id, 0.1); X.duck(id === 'padrone' ? 0.05 : 0.15, num(o.wait, 0.3) + 0.9, 2.6); o.top = 1; }
+    if (VOICE[ev]) hush(id, ev === 'eye' ? 0.04 : 0.15);
+    const pre = lunge || ev === 'eye' ? 1 : 0, h = X.play(n, Object.assign({}, o, pre ? { top: 1 } : null));
+    if (VOICE[ev]) say[id] = h; return h;
+  }
   X.monster = function (id, ev, o) {
     o = Object.assign({}, o); if (!canPlay()) return NONE;
-    const f = X.family(id), b = BODY[f], own = 0.93 + (hash(id + '#') % 100) / 100 * 0.14, r = num(o.rate, 1), v = num(o.vol, 1), P = (n, vol, rate, x) => X.play(n, Object.assign({}, o, { vol: v * vol, rate: r * rate }, x));
-    const now = Date.now(), K = id + ev;
+    // la musica resta com'e' durante la carica (richiesta esplicita): si abbassa solo sul colpo. I versi della carica salgono un po' per farsi sentire.
+    if (/^lunge/.test(o.st || '') && ev === 'windup') o.vol = num(o.vol, 1) * 1.5;
+    if (OWN[id]) return own(id, ev, o);
+    const f = X.family(id), b = BODY[f], mine = 0.93 + (hash(id + '#') % 100) / 100 * 0.14, r = num(o.rate, 1), v = num(o.vol, 1), P = (n, vol, rate, x) => X.play(n, Object.assign({}, o, { vol: v * vol, rate: r * rate }, x));
+    const now = Date.now() + num(o.delay, 0) * 1000, K = id + ev, wait = num(o.wait, 0);
     if (now < (busy[K] || 0)) return NONE;                                // niente voci accavallate dello stesso mostro
     switch (ev) {
-      case 'step': busy[K] = now + 90; if (f === 'dry' && Math.random() < 0.35) P('crack', 0.35, 1.1, { delay: num(o.delay, 0) + 0.04 }); if (f === 'many') P('mStep', 0.55, b[0] * 1.1, { delay: num(o.delay, 0) + rnd(0.05, 0.12) }); return P('mStep', b[1], b[0] * own);
-      case 'hand': busy[K] = now + 60; return P('mHand', 0.9 * b[1], b[0] * own);
-      case 'drag': busy[K] = now + 700; return P('drag', 0.9, b[0] * own);
-      case 'crack': busy[K] = now + 70; return P('crack', f === 'dry' ? 1 : 0.75, own * (f === 'low' ? 0.8 : 1));
-      case 'cloth': busy[K] = now + 250; return P('cloth', 0.9, own);
-      case 'attack': busy[K] = now + 500; X.duck(0.12, 0.9, 2.4); return P('v_' + f + '_attack', 1, own, { top: 1 });
-      case 'hold': case 'reveal': { const h = P('v_' + f + '_' + ev, 1, own); busy[K] = now + Math.max(600, h.dur * 700); return h; }
-      case 'breath': case 'idle': { const h = P('v_' + f + '_' + ev, 0.9, own); busy[K] = now + Math.max(500, h.dur * 900); return h; }
+      case 'step': busy[K] = now + 90; if (f === 'dry' && Math.random() < 0.35) P('crack', 0.35, 1.1, { delay: num(o.delay, 0) + 0.04 }); if (f === 'many') P('mStep', 0.55, b[0] * 1.1, { delay: num(o.delay, 0) + rnd(0.05, 0.12) }); return P('mStep', b[1], b[0] * mine);
+      case 'hand': busy[K] = now + 60; return P('mHand', 0.9 * b[1], b[0] * mine);
+      case 'drag': busy[K] = now + 700; return P('drag', 0.9, b[0] * mine);
+      case 'crack': busy[K] = now + 70; return P('crack', f === 'dry' ? 1 : 0.75, mine * (f === 'low' ? 0.8 : 1));
+      case 'cloth': busy[K] = now + 250; return P('cloth', 0.9, mine);
+      // la recita lunga: carica (prende fiato di nuovo), tempo falso (silenzio), scatto, arrivo, uscita
+      case 'windup': busy[K] = now + 500; busy[id + 'breath'] = 0; hush(id, 0.12); return P('cloth', 0.55, 0.85 * mine);
+      case 'beat': hush(id, 0.2); busy[id + 'breath'] = now + 400; return NONE;
+      // scatto lento: l'urlo aspetta che arrivi addosso, prima si sente solo il corpo che parte
+      case 'attack': busy[K] = now + 500; hush(id, 0.1); X.duck(0.12, 0.9 + wait, 2.4); if (wait > 0.42) { P('cloth', 1.2, 0.75 * mine); P('drag', 0.6, 1.25); } return P('v_' + f + '_attack', 1, mine, { top: 1, delay: wait > 0.42 ? wait - 0.08 : 0 });
+      case 'exit': case 'retreat': busy[K] = now + 800; hush(id, 0.35); P('cloth', 0.6, 0.8 * mine); return NONE;
+      case 'hold': case 'reveal': { const h = P('v_' + f + '_' + ev, 1, mine); say[id] = h; busy[K] = now + Math.max(600, h.dur * 700); return h; }
+      case 'breath': case 'idle': { const h = P('v_' + f + '_' + ev, 0.9, mine); say[id] = h; busy[K] = now + Math.max(500, h.dur * 900); return h; }
       default: return NONE;
     }
   };
@@ -156,6 +199,12 @@ function makeSfx(cfg) {
     o = o || {}; if (!SC[kind]) kind = Object.keys(SC)[Math.floor(Math.random() * 4)];
     const hit = o.lead ? X.scareLead[kind] : 0, now = Date.now();
     if (!canPlay() || now - scareT < 350) return { hit, kind }; scareT = now;
+    // {mon, st}: chi ha una voce sua colpisce con il suo corpo, non con l'urlo generico. Il padrone che apre l'occhio arriva nel silenzio.
+    if (OWN[o.mon]) {
+      const shy = o.mon === 'padrone' && o.st !== 'lunge2'; X.duck(0.02, hit + (o.mon === 'padrone' ? 2.6 : 1.3), 3.2);
+      if (!shy) X.play('a_' + o.mon + '_hit', { vol: num(o.vol, 1) * 1.05, pan: num(o.pan, 0) * 0.4, delay: hit, fixed: 1, top: 1, dry: 1 });
+      return { hit, kind };
+    }
     X.duck(0.02, hit + 1.1, 3.2);
     if (hit) X.play(SC[kind] + 'Pre', { vol: 1, fixed: 1, top: 1 });
     X.play(SC[kind], { vol: num(o.vol, 1) * 1.05, pan: num(o.pan, 0) * 0.4, delay: hit, fixed: 1, top: 1, dry: 1 });
@@ -193,7 +242,7 @@ function makeSfx(cfg) {
     if (canPlay() && !muted && !document.hidden && Date.now() - scareT > 5000) X.ambienceOnce();
     ambTimer = setTimeout(tick, rnd(7000, 19000));
   }
-  X.names = () => Object.keys(MAN);
+  X.own = Object.keys(OWN); X.names = () => Object.keys(MAN);
   X.state = () => ({ loaded: Object.keys(bufs).filter(k => bufs[k]).length, total: all().length, live: live.size, errors: X.errors.slice() });
   return X;
 }

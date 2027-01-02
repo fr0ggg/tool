@@ -35,6 +35,7 @@ srv.listen(0, '127.0.0.1', async () => {
       console.log(g, 'musica: rms', a.rms.toFixed(5), 'vs', c.rms.toFixed(5), '| differenza massima', m.toExponential(2)); if (m > 1e-4) bad++;
     }
     for (const k of ['rush', 'still', 'crawl', 'top']) { const r = await offline(nu, n, 5, 'A.scare("' + k + '")'); console.log(g, 'spavento', k, 'picco', r.pk.toFixed(3), 'rms/0.5s', r.w.join(' ')); if (r.pk > 0.98) bad++; }
+    for (const m of ['compasso', 'colonna', 'groviglio', 'sfasato', 'cappotto', 'sedia', 'padrone']) { const r = await offline(nu, n, 5, 'A.monster("' + m + '","attack",{st:"lunge2"});A.scare("rush",{mon:"' + m + '",st:"lunge2"});A.monster("' + m + '","hold",{st:"lunge2"})'); console.log(g, m, 'picco', r.pk.toFixed(3), 'rms/0.5s', r.w.join(' ')); if (r.pk > 0.98) bad++; }
     const r = await offline(nu, n, 4, 'A.scare("rush");A.monster("mani","attack");A.monster("lungo","attack");A.play("doorSlam");A.play("thunder");A.play("boom");A.play("knockHard");A.play("step",{delay:3})'); console.log(g, 'folla: picco', r.pk.toFixed(3)); if (r.pk > 0.98) bad++;
     const s = await offline(nu, n, 4, '["step","knock","heart","whisper","breath","doorCreak","v_dry_idle"].forEach((x,i)=>A.play(x,{delay:i*0.5}))'); console.log(g, 'sequenza normale rms/0.5s', s.w.join(' '));
   }
@@ -48,7 +49,7 @@ srv.listen(0, '127.0.0.1', async () => {
       const w = ms => new Promise(r => setTimeout(r, ms)); let silent = [];
       for (const x of have) { let h; T(x, () => { h = A.play(x, { pan: 0.5, vol: 0.5, rate: 1.1, delay: 0.01, dist: 3 }); }); if (!h || !(h.dur > 0)) silent.push(x); await w(25); if (h) h.stop(0.02); }
       const L = []; T('loop', () => { ['breath', 'buzz', 'clock', 'wind', 'flies', 'drag'].forEach(x => { const h = A.loop(x, { vol: 0.4, pan: 0 }); h.set({ vol: 0.2, pan: 0.5, rate: 0.9 }); L.push(h); }); }); await w(200); L.forEach(h => h.stop(0.1));
-      for (const id of ['lungo', 'piegato', 'doppio', 'bocca', 'tremito', 'inventato', undefined]) for (const ev of ['step', 'hand', 'drag', 'crack', 'breath', 'cloth', 'attack', 'hold', 'idle', 'reveal', 'boh']) T('monster ' + ev, () => A.monster(id, ev, { pan: -0.3, dist: 2 }));
+      for (const id of ['lungo', 'piegato', 'doppio', 'bocca', 'tremito', 'inventato', undefined, ...A.sfx.own]) for (const ev of ['step', 'hand', 'drag', 'crack', 'breath', 'cloth', 'windup', 'beat', 'attack', 'hold', 'exit', 'retreat', 'idle', 'reveal', 'boh']) { T('monster ' + ev, () => A.monster(id, ev, { pan: -0.3, dist: 2, st: 'lunge', wait: 0.5 })); await w(4); }
       await w(500); for (const k of ['rush', 'still', 'crawl', 'top', undefined]) { T('scare', () => A.scare(k)); await w(380); } T('scare lead', () => A.scare('still', { lead: true }));
       for (const t of ['hotel', 'ospedale', 'scuola', 'cantina', 'casa', 'scale', 'UFFICI', null, 'hotel']) { T('amb', () => A.ambience(t)); if (t) T('amb1', () => A.sfx.ambienceOnce()); await w(40); }
       const legacy = n === 'AudioSys' ? { step: [], creak: [], knock: [-0.8], heart: [0.7], sting: [], buzzErr: [], chime: [], note: [2], gift: [], tick: [], chaseBeat: [4], thunder: [], setTension: [0.5], tone: [120, 0.16, { vol: 0.8, to: 55, pan: 0.85, at: 0.25 }], noise: [0.5, { ft: 'bandpass', f: 400, fto: 1200, vol: 0.3 }], setBuzz: [true] }

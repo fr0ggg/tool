@@ -423,7 +423,7 @@ if (pipe) {
     let mo = cast.get(id); if (mo) { mo.used = ++castN; if (!lazy) finishPaint(mo); return mo; }
     if (MOB) { trimCast(); MON.lib.PAINT.defer = []; }
     const m = MON.lib.buildMonster(id, { M, T: world.T, noND: world.noND, mats: world.mats }, { shadow: false, door: { hw: DW / 2, h: DH, z: 0.14 }, room: { hw: id === 'parete' ? 0.5 : HW, h: RHGT }, target: [0, CAMY, L + 0.14],
-      onEvent: (n, d) => { if (mo && mo.m.group.visible) out.ev.push({ mon: id, n, d }); } });
+      onEvent: (n, d) => { if (mo && mo.m.group.visible) { const w = mo.m.tempi && mo.m.tempi[mo.m.state]; out.ev.push({ mon: id, n, d, st: mo.m.state, wait: w ? w.hold - w.attack : 0 }); } } });
     world.setTex('px'); order(m.group, -6); m.group.visible = false; const h = new THREE.Group(); h.add(m.group); h.userData.mon = m.group; h.userData.rig = m.rig; chars.add(h); mo = { m, h, state: null, used: ++castN, jobs: MOB ? MON.lib.PAINT.defer : null }; cast.set(id, mo);
     const tx = m.material.uniforms && m.material.uniforms.map; if (!MOB && tx && tx.value) pipe.renderer.initTexture(tx.value);
     if (MOB) { MON.lib.PAINT.defer = null; if (!lazy) finishPaint(mo); }
