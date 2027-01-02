@@ -12,10 +12,11 @@ import { HUMAN_BASE } from '../lab/src/human-base.js';
 
 // ?low=1: 360x640 per computer lenti; ?low=0: sempre 480x854. Senza parametro decide il gioco: se sulla schermata
 // iniziale gli fps restano sotto 24 lo ricorda (localStorage) e riparte a 360x640.
-const QSP = new URLSearchParams(location.search), LOWQ = QSP.get('low'), LOWKEY = 'laVeglia.low';
+const MOB = !!window.MOBILE;         // pagina per telefono: vista a tutto schermo e risoluzione variabile (setView)
+const QSP = new URLSearchParams((() => { try { return MOB ? '' : location.search; } catch (e) { return ''; } })()), LOWQ = QSP.get('low'), LOWKEY = 'laVeglia.low';
 let lowStored = null; try { lowStored = localStorage.getItem(LOWKEY); } catch (e) { /* ignora */ }
-const LOW = LOWQ === '1' || (LOWQ !== '0' && lowStored === '1');
-const RW = LOW ? 360 : 480, RH = LOW ? 640 : 854;          // lato PS2 dell'ibrido: più risoluzione, grana più fine
+const LOW = MOB || LOWQ === '1' || (LOWQ !== '0' && lowStored === '1');
+let RW = LOW ? 360 : 480, RH = LOW ? 640 : 854;          // lato PS2 dell'ibrido: più risoluzione, grana più fine
 const canvas = document.getElementById('gl');
 let pipe = null;
 try { pipe = createPipeline(canvas, { outW: RW, outH: RH }); } catch (e) { console.warn('WebGL non disponibile: ' + e.message); }
@@ -30,7 +31,7 @@ if (pipe) {
   G.uRoom.value.set(HW, RHGT, L);
 
   // ---- camera: occhi a 1.45 m; orizzonte un po' sopra il centro (lens shift), verticali dritte ----
-  const QS = RW / 480, FULL_H = 1140 * QS, F = 741 * QS, PPY = 287 * QS;          // F = focale in pixel -> 285 px per metro sulla porta
+  let QS = RW / 480, FULL_H = 1140 * QS, F = 741 * QS, PPY = 287 * QS;          // F = focale in pixel -> 285 px per metro sulla porta
   camera.fov = 2 * Math.atan(FULL_H / 2 / F) * 180 / Math.PI; camera.aspect = RW / FULL_H;
   camera.setViewOffset(RW, FULL_H, 0, FULL_H / 2 - PPY, RW, RH); camera.updateProjectionMatrix();
   const CAMY = 1.45;
@@ -419,13 +420,25 @@ if (pipe) {
   if (MON.on) import('../lab/src/monsters.js').then((m) => { MON.lib = m; }).catch((e) => console.warn('mostri non disponibili', e));
   const cast = new Map(), used = {};                 // un esemplare per mostro, costruito una volta sola (0,2-0,4 s)
   // mo.h = dove sta; m.group si muove solo quando cammina davvero (il passo conta i metri)
-  function getMonster(id) {
-    let mo = cast.get(id); if (mo) return mo;
+  function getMonster(id, lazy) {
+    let mo = cast.get(id); if (mo) { mo.used = ++castN; if (!lazy) finishPaint(mo); return mo; }
+    if (MOB) { trimCast(); MON.lib.PAINT.defer = []; }
     const m = MON.lib.buildMonster(id, { M, T: world.T, noND: world.noND, mats: world.mats }, { shadow: false, door: { hw: DW / 2, h: DH, z: 0.14 }, room: { hw: HW, h: RHGT }, target: [0, CAMY, L + 0.14],
       onEvent: (n, d) => { if (mo && mo.m.group.visible) out.ev.push({ mon: id, n, d }); } });
-    world.setTex('px'); order(m.group, -6); m.group.visible = false; const h = new THREE.Group(); h.add(m.group); h.userData.mon = m.group; h.userData.rig = m.rig; chars.add(h); mo = { m, h, state: null }; cast.set(id, mo);
-    const tx = m.material.uniforms && m.material.uniforms.map; if (tx && tx.value) pipe.renderer.initTexture(tx.value);
+    world.setTex('px'); order(m.group, -6); m.group.visible = false; const h = new THREE.Group(); h.add(m.group); h.userData.mon = m.group; h.userData.rig = m.rig; chars.add(h); mo = { m, h, state: null, used: ++castN, jobs: MOB ? MON.lib.PAINT.defer : null }; cast.set(id, mo);
+    const tx = m.material.uniforms && m.material.uniforms.map; if (!MOB && tx && tx.value) pipe.renderer.initTexture(tx.value);
+    if (MOB) { MON.lib.PAINT.defer = null; if (!lazy) finishPaint(mo); }
     return mo;
+  }
+  // telefono: la pittura dei vestiti (due terzi del lavoro) si fa a fettine di pochi millisecondi mentre il visitatore sale le scale; in memoria pochi mostri
+  let castN = 0;
+  function paintSlice(mo, ms) {
+    const t0 = performance.now(), J = mo.jobs; while (J && J.length) { const j = J[0]; while (j.i < j.n) { j.fn(j.i++); if ((j.i & 7) === 0 && performance.now() - t0 > ms) return false; } J.shift(); }
+    if (J) { mo.jobs = null; mo.m.rig.repaint(); const u = mo.m.material.uniforms.map; if (u && u.value) pipe.renderer.initTexture(u.value); } return true;
+  }
+  const finishPaint = (mo) => { if (mo.jobs) paintSlice(mo, 1e9); };
+  function trimCast() {
+    while (cast.size >= 7) { const keep = frameSt && frameSt.visitor && frameSt.visitor.look.monster; const prep = frameSt && frameSt.prep; let old = null; for (const [k, mo] of cast) if (k !== keep && k !== prep && !BOSSES.includes(k) && !mo.m.group.visible && (!old || mo.used < old[1].used)) old = [k, mo]; if (!old) return; old[1].m.dispose(); old[1].h.removeFromParent(); cast.delete(old[0]); }
   }
   function prebuild() {           // nei momenti fermi (titolo, ora, fine partita): uno alla volta
     if (!MON.lib) return false; const id = BOSSES.concat(Object.keys(MON.lib.MONSTERS)).find((k) => !cast.has(k)); if (!id) return false; getMonster(id); return true;
@@ -552,10 +565,12 @@ if (pipe) {
 
   // disegno: come pipe.render, ma il passaggio dei contorni riusa la profondità già calcolata e ridisegna solo i personaggi
   // (prima ridisegnava tutta la stanza). Così si rifà a ogni fotogramma e le linee non restano mai indietro rispetto ai corpi.
+  let resizeRT = null;
   const draw = (() => {
     const R = pipe.renderer, near = { depthBuffer: true, generateMipmaps: false, magFilter: THREE.NearestFilter, minFilter: THREE.NearestFilter };
     const dt1 = new THREE.DepthTexture(RW, RH), dt2 = dt1, rtC = new THREE.WebGLRenderTarget(RW, RH, { ...near, depthTexture: dt1 }), rtN = new THREE.WebGLRenderTarget(RW, RH, { ...near, depthTexture: dt2 });
     const u = pipe.post.u, far = new THREE.Color(0, 0, 1), black = new THREE.Color(0); u.tColor.value = rtC.texture; u.tND.value = rtN.texture;
+    resizeRT = (w, h) => { rtC.setSize(w, h); rtN.setSize(w, h); };
     return (a, t) => {
       const s = pipe.cfg; world.update(a, s); world.setNDPass(false);
       R.setRenderTarget(rtC); R.setClearColor(black, 1); R.render(scene, camera);
@@ -565,6 +580,29 @@ if (pipe) {
       pipe.bloom.render(R, rtC.texture, s.w, s.h); u.uTime.value = t; R.setRenderTarget(null); R.render(pipe.post.scene, pipe.post.camera);
     };
   })();
+
+  // ---------- telefono: stessa larghezza di scena a ogni formato; sopra e sotto si vede più soffitto e più pavimento ----------
+  // ratio = altezza/larghezza, top = unità di scena (su 480) aggiunte sopra
+  const LEVELS = [288, 360, 432, 480], Q = { i: 1, max: 3, good: 0, bad: 0, t0: 0, n: 0, want: 1, busy: 0, ratio: 0, top: 0, tries: 0 };
+  function setView(ratio, top) {
+    const lw = LEVELS[Q.i]; if (ratio === Q.ratio && top === Q.top && lw === RW) return; Q.ratio = ratio; Q.top = top; Q.busy = 3;
+    RW = lw; RH = Math.round(lw * ratio / 2) * 2; QS = RW / 480; FULL_H = 1140 * QS; F = 741 * QS; PPY = (287 + top) * QS;
+    pipe.cfg.w = RW; pipe.cfg.h = RH; pipe.cfg.snap = [RW, RH]; G.uSnap.value.set(RW, RH); pipe.post.u.uRes.value.set(RW, RH); pipe.post.u.uOut.value.set(RW, RH);
+    pipe.renderer.setSize(RW, RH, false); resizeRT(RW, RH);
+    camera.aspect = RW / FULL_H; camera.setViewOffset(RW, FULL_H, 0, FULL_H / 2 - PPY, RW, RH); camera.updateProjectionMatrix();
+  }
+  // qualità: si misura ogni 2 s; scende se non regge i 30, risale piano e non riprova il livello che ha fallito. Mai durante uno spavento
+  function autoQ(now, st) {
+    if (Q.busy > 0) { Q.busy--; Q.n = 0; Q.t0 = now; return; }
+    Q.n++; const d = now - Q.t0; if (d >= 2000) {
+      const f = Q.n * 1000 / d; Q.n = 0; Q.t0 = now;
+      if (f < 24) { Q.good = 0; if (++Q.bad >= 2 && Q.i > 0) { Q.max = Q.i - 1; Q.want = Q.i - 1; } } else { Q.bad = 0; Q.good = f > 28 ? Q.good + 1 : 0; if (Q.good >= 5 && Q.i < Q.max) Q.want = Q.i + 1; else if (Q.good >= 15 && Q.i < 3 && Q.tries < 2) { Q.tries++; Q.good = 0; Q.max = Q.want = Q.i + 1; } }
+    }
+    if (Q.want !== Q.i && !st.scare) { Q.i = Q.want; Q.good = Q.bad = 0; setView(Q.ratio, Q.top); }
+  }
+  let glLost = false;
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); glLost = true; });
+  canvas.addEventListener('webglcontextrestored', () => { glLost = false; Q.busy = 10; });
 
   // dopo l'aggiornamento della libreria (camera, luci) si applicano i valori del gioco
   let frameSt = null; const FX = { amb: 1, bolt: 0, swing: 0, sv: 0 };
@@ -848,17 +886,22 @@ if (pipe) {
     { const p0 = proj(tmpW.set(-GW / 2, GY1, -L).clone(), 0), p1 = proj(tmpW.set(GW / 2, GY0, -L).clone(), 0); out.glass = [p0[0], p0[1], p1[0] - p0[0], p1[1] - p0[1]]; }
 
     VScene.rig.draw(a, t);
-    if (MON.lib && st.visitor && st.visitor.form && !cast.has(st.visitor.form.id) && !st.scare) getMonster(st.visitor.form.id);      // mai durante lo spavento: si costruisce mentre è ancora sulle scale
-    if (st.quiet && MON.lib && t - (render.pb || 0) > 0.12) { render.pb = t; if (prebuild()) { frames = 0; fpsT0 = fpsMark = performance.now(); slow = 0; } }
+    if (MON.lib && st.visitor && st.visitor.form && !cast.has(st.visitor.form.id) && !st.scare) { getMonster(st.visitor.form.id, MOB); Q.busy = 3; }      // mai durante lo spavento: si costruisce mentre è ancora sulle scale
+    if (MOB) {
+      if (MON.lib && st.prep && !cast.has(st.prep)) { getMonster(st.prep, true); Q.busy = 3; }
+      for (const mo of cast.values()) if (mo.jobs && !st.scare) { paintSlice(mo, 5); break; }
+      if (st.quiet && MON.lib && cast.size < 3 && t > 0.6 && t - (render.pb || 0) > 1.2 && ![...cast.values()].some((q) => q.jobs)) { render.pb = t; const id = ['mani', 'tre', 'torto'].find((k) => !cast.has(k)); if (id) { getMonster(id, true); Q.busy = 3; } }
+    } else if (st.quiet && MON.lib && t - (render.pb || 0) > 0.12) { render.pb = t; if (prebuild()) { frames = 0; fpsT0 = fpsMark = performance.now(); slow = 0; } }
     frames++; const now = performance.now();
     if (now - fpsT0 >= 1000) { fps = frames * 1000 / (now - fpsT0); frames = 0; fpsT0 = now; }
     out.fps = fps;
-    if (fps > 0 && now - fpsMark >= 1000) {       // qualità automatica
+    if (MOB) autoQ(now, st);
+    else if (fps > 0 && now - fpsMark >= 1000) {       // qualità automatica
       fpsMark = now; slow = fps < 24 ? slow + 1 : 0;
       if (!LOW && LOWQ === null && slow >= 4) { try { localStorage.setItem(LOWKEY, '1'); } catch (e) { slow = -1e9; } if (st.title && slow > 0) location.reload(); }
     }
     return out;
   }
 
-  window.VScene = { pickMonster, get cast() { return cast.size; }, dbg: { land, world, people, chars }, monsterId(v) { return v.look.monster || null; }, get monsters() { return !!MON.lib; }, get monsterIds() { return MON.lib ? Object.keys(MON.lib.MONSTERS) : []; }, low: LOW, monsterReveal: MON.REVEAL, render, RW, RH, pipe, rig: { draw }, get fps() { return fps; }, info: () => pipe.renderer.info.render };
+  window.VScene = { pickMonster, get cast() { return cast.size; }, dbg: { land, world, people, chars }, monsterId(v) { return v.look.monster || null; }, get monsters() { return !!MON.lib; }, get monsterIds() { return MON.lib ? Object.keys(MON.lib.MONSTERS) : []; }, low: LOW, monsterReveal: MON.REVEAL, render, get RW() { return RW; }, get RH() { return RH; }, setView: MOB ? setView : null, get lost() { return glLost; }, quality: Q, pipe, rig: { draw }, get fps() { return fps; }, info: () => pipe.renderer.info.render };
 }

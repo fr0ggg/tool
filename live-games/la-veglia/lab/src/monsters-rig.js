@@ -86,6 +86,11 @@ const AW = 712, AHT = 874;
 // head chart: the face gets more pixels than the nape
 const headU = (x, z) => { const a = Math.atan2(x, z - 0.04) / Math.PI, m = Math.abs(a); return 0.5 + 0.5 * Math.sign(a) * (1 - (1 - m) ** 1.4); };
 
+// Painting an atlas is most of the build time. With PAINT.defer = [] the painting is queued as { n, fn(i) } jobs instead of run at once:
+// the caller runs them in order, a few per frame, then calls rig.repaint(). Default (null): everything at once, as before.
+export const PAINT = { defer: null };
+const paintJob = (n, fn) => { if (PAINT.defer) PAINT.defer.push({ n, fn, i: 0 }); else for (let i = 0; i < n; i++) fn(i); };
+
 // ------------------------------------------------------------------ rig container
 export function createRig(sets = 1) {
   const W = AW * sets, H = AHT, data = new Uint8ClampedArray(W * H * 4), mask = new Uint8Array(W * H);
@@ -117,6 +122,7 @@ export function createRig(sets = 1) {
     texture() {
       const t = canvasTexture(W, (c) => c.putImageData(new ImageData(data, W, H), 0, 0), H);
       t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.needsUpdate = true;
+      rig.repaint = () => { t.image.getContext('2d').putImageData(new ImageData(data, W, H), 0, 0); t.needsUpdate = true; };
       return t;
     },
     snapshot() { if (rig.pos) { rig.prev = rig.prev || new Float32Array(rig.pos.length); rig.prev.set(rig.pos); } },
@@ -269,11 +275,11 @@ export function makeBody(rig, cfg = {}) {
   // ---- paint the atlas
   if (c.paint && !c.noPaint && !c.hidden) {
     const s = { x: 0, y: 0, z: 0, nx: 0, ny: 0, nz: 0, cav: 0, w: new Float32Array(7), eye: 0, mouth: 0, px: 0, py: 0, side: 0 };
-    for (let t = 0; t < tris.length * 3 / 3; t += 3) {
+    paintJob(Math.ceil(tris.length / 3), (ti) => { const t = ti * 3;
       const d0 = bidx[t], d1 = bidx[t + 1], d2 = bidx[t + 2], i0 = dupOrig[d0], i1 = dupOrig[d1], i2 = dupOrig[d2];
       const x0 = ptx[d0 * 2], y0 = ptx[d0 * 2 + 1], x1 = ptx[d1 * 2], y1 = ptx[d1 * 2 + 1], x2 = ptx[d2 * 2], y2 = ptx[d2 * 2 + 1];
-      const area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0); if (Math.abs(area) < 1e-6) continue;
-      if (HB.eye[i0] && HB.eye[i1] && HB.eye[i2] && P0[i0 * 3 + 2] + P0[i1 * 3 + 2] + P0[i2 * 3 + 2] < 0.1316 * 3) continue;   // back of the eyeball
+      const area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0); if (Math.abs(area) < 1e-6) return;
+      if (HB.eye[i0] && HB.eye[i1] && HB.eye[i2] && P0[i0 * 3 + 2] + P0[i1 * 3 + 2] + P0[i2 * 3 + 2] < 0.1316 * 3) return;   // back of the eyeball
       const pad = 1.3 * Math.max(Math.hypot(x1 - x0, y1 - y0), Math.hypot(x2 - x1, y2 - y1), Math.hypot(x0 - x2, y0 - y2)) / Math.abs(area);
       const mnx = Math.floor(Math.min(x0, x1, x2) - 1), mxx = Math.ceil(Math.max(x0, x1, x2) + 1), mny = Math.floor(Math.min(y0, y1, y2) - 1), mxy = Math.ceil(Math.max(y0, y1, y2) + 1);
       for (let py = mny; py <= mxy; py++) for (let px = mnx; px <= mxx; px++) {
@@ -290,7 +296,7 @@ export function makeBody(rig, cfg = {}) {
         s.px = px; s.py = py; s.side = s.x >= 0 ? 1 : -1;
         rig.put(px + ox, py, c.paint(s), soft);
       }
-    }
+    });
   }
   // ---- skeleton state
   const Qw = HB.bones.map(() => new THREE.Quaternion()), Pw = HB.bones.map((_, i) => N[i].clone()), ql = HB.bones.map(() => new THREE.Quaternion());
@@ -463,7 +469,7 @@ export function makeBody(rig, cfg = {}) {
 // paint(u, v, px, py) -> [r,g,b]; u around (0.5 = front), v along (0 = first row)
 export function makeGrid(rig, rows, cols, tw, thh, paint, closed = true) {
   const nc = closed ? cols + 1 : cols, base = rig.alloc(rows * nc), r = rig.rect(tw, thh);
-  for (let y = 0; y < thh; y++) for (let x = 0; x < tw; x++) rig.put(r.x + x, r.y + y, paint((x + 0.5) / tw, (y + 0.5) / thh, x, y));
+  paintJob(thh, (y) => { for (let x = 0; x < tw; x++) rig.put(r.x + x, r.y + y, paint((x + 0.5) / tw, (y + 0.5) / thh, x, y)); });
   for (let i = 0; i < rows; i++) for (let j = 0; j < nc; j++) rig.uv.push((r.x + 0.5 + (j / (nc - 1)) * (tw - 1)) / rig.W, 1 - (r.y + 0.5 + (i / (rows - 1)) * (thh - 1)) / rig.H);
   for (let i = 0; i < rows - 1; i++) for (let j = 0; j < nc - 1; j++) { const a = base + i * nc + j, b = a + 1, c = a + nc, d = c + 1; rig.idx.push(a, b, c, b, d, c); }
   const L = new Float32Array(rows * nc * 3);

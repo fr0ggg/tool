@@ -2,9 +2,17 @@
 (function () {
   'use strict';
   const C = window.CONFIG, Art = window.VArt, Au = window.VAudio;
-  const W = C.W, H = C.H;
+  // ---------- telefono: la pagina imposta window.MOBILE prima degli script. Una persona sola, a tutto schermo, niente diretta ----------
+  const MOB = !!window.MOBILE;
+  const W = C.W; let H = C.H;
+  const MV = { scale: 1, oy: 0, top: 0, ratio: C.H / C.W, sat: 0, sab: 0, css: 1, dirty: true, paused: false, lastTap: -1e9 };      // oy = quanto scende la scena (unità 2D) sugli schermi alti
+  if (MOB) {
+    Object.assign(C.lantern, { start: 85, decayPerSec: 0.8, correctBonus: 14, gust: 22, wrong: 6, floor: 12 });
+    Object.assign(C.timer, { base: 10, perHour: 0.55, perNight: 0.6, min: 4.5, boss: 14, lineup: 4.6, doubleFactor: 0.65 });
+  }
+  const buzz = (p) => { if (MOB) try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* non supportato */ } };
   const canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams((() => { try { return MOB ? '' : location.search; } catch (e) { return ''; } })());
   const SPEED = Math.min(20, Math.max(0.25, parseFloat(params.get('speed')) || 1));
   const AUTOPLAY = params.get('autoplay') === '1';
   const DEMO = params.get('demo') === '1';
@@ -45,6 +53,7 @@
     const raw = JSON.parse(localStorage.getItem(C.storageKey) || 'null');
     if (raw && typeof raw === 'object') {
       if (raw.record && typeof raw.record.souls === 'number') store.record = raw.record;
+      if (typeof raw.best === 'number') store.best = raw.best;
       if (raw.saved && typeof raw.saved === 'object') store.saved = raw.saved;
       if (raw.gifters && typeof raw.gifters === 'object') store.gifters = raw.gifters;
     }
@@ -87,6 +96,7 @@
   function sfx(name, o, old) { try { if (NEWAU()) Au.play(name, o || {}); else if (old && typeof Au[old] === 'function') Au[old](); } catch (e) { /* ignora */ } }
   function knockAt(v, heavy) { if (window.VScene && !v.boss) { v.knockN = (v.knockN || 0) + 1; v.knockHard = !!heavy; } else knocks(v.boss ? 3 : 2, heavy); }      // il suono parte quando il pugno tocca la porta
   function knocks(n, heavy) {
+    buzz(heavy ? [45, 120, 45, 120, 45].slice(0, n * 2 - 1) : [20, 110, 20].slice(0, n * 2 - 1));
     if (NEWAU()) { for (let i = 0; i < n; i++) sfx(heavy ? 'knockHard' : 'knock', { delay: i * (heavy ? 0.24 : 0.19), pan: -0.05, dist: 1, rate: 0.96 + Math.random() * 0.08 }); }
     else opt('knock', n, heavy);
   }
@@ -104,6 +114,7 @@
 
   // banner: avatar + nome + icone (niente frasi)
   function banner(user, icons, kind) {
+    if (MOB) return;
     S.bannerQueue.push({ user, icons, kind: kind || 'info', t: 0 });
     if (S.bannerQueue.length > 10) S.bannerQueue.shift();
   }
@@ -113,7 +124,30 @@
     S.special = []; S.seq = 0; S.hourShown = -1; S.visitor = null; S.flashT = 0; S.halveNext = false;
     S.history = []; S.lineup = null; S.planks = []; S.runSaved = 0; S.over = null; S.cues = []; S.act = null; S.atmo = null; S.atmoNext = S.time + rnd(12, 18); S.scare = null; S.crack = 0; S.lulled = false;
   }
-  function startRun() { resetRun(); S.runs++; nextStep(); }
+  function startRun() { resetRun(); S.runs++; if (MOB) soloPlan(); nextStep(); }
+
+  // ---------- da soli: la notte ha un suo copione (sabotaggi, qualcuno di troppo in casa, il boss), con tempi sempre diversi ----------
+  function soloPlan() {
+    const n = S.night, j = (a, b) => Math.floor(rnd(a, b + 1)); S.pendingLineup = null;
+    S.plan = { sab: [j(4, 6), j(9, 11), j(15, 17), j(20, 22)], sneak: [j(7, 9)].concat(n > 1 ? [j(17, 19)] : []), boss: (n > 1 ? [j(5, 8)] : []).concat([j(13, 14), j(21, 22)]) };
+  }
+  function soloStep() {         // vero = il passo è già stato preso
+    if (S.pendingLineup) { const m = S.pendingLineup; S.pendingLineup = null; if (S.roster.includes(m) && souls() >= 1) { startLineup(m); return true; } S.roster = S.roster.filter((x) => x !== m); }
+    if (!S.plan) soloPlan();
+    const P = S.plan, due = (l) => l.length && l[0] <= S.done && l.shift() != null;
+    if (S.special.length) return false;
+    if (due(P.boss)) {          // prima il silenzio, poi sale qualcosa di pesante
+      S.special.push({ boss: true }); S.visitor = null; S.lulled = true; startAtmo('upstairs'); setPhase('lull', 4.4);
+      later(2.9, () => { sfx('boom', { vol: 0.55, rate: 0.8 }); S.shake = 0.35; buzz(60); }); return true;
+    }
+    if (souls() >= 2 && !S.roster.some((m) => m.mimic) && due(P.sneak)) {       // va via la luce, la porta cigola, e in casa c'è una persona in più
+      const v = makeVisitor({ forcedMimic: true }), m = member(v); S.history.pop(); m.seq = S.seq - 9; S.roster.push(m); S.pendingLineup = m; S.visitor = null; S.lulled = true;
+      startAtmo('power'); setPhase('lull', 5.9); later(1.1, () => sfx('handle', { vol: 0.8 })); later(1.7, () => sfx('doorCreak', { vol: 0.7 })); for (let i = 0; i < 4; i++) later(2.7 + i * 0.55, () => { sfx('stepWood', { pan: -0.1 - i * 0.2, vol: 0.5 + i * 0.1 }); buzz(12); });
+      later(5.0, () => sfx('breathClose', { vol: 0.5, pan: -0.6 })); return true;
+    }
+    if (due(P.sab)) { let k = pick(['gust', 'halve', 'double'].filter((x) => x !== S.lastSab)); S.lastSab = k; applySabotage(k); if (k !== 'double') { S.visitor = null; S.lulled = true; startAtmo(k === 'gust' ? 'candle' : 'clock'); setPhase('lull', 2.6); return true; } }
+    return false;
+  }
 
   // ---------- visitatori ----------
   function inRoster(id) { return S.roster.some(m => m.user.id === id); }
@@ -139,6 +173,9 @@
     while (!user && S.queue.length) { const u = S.queue.shift(); if (!inRoster(u.id)) user = u; }
     if (!user) user = poolUser();
     let mimic;
+    if (MOB && S.night === 1 && !spec.boss && !spec.forcedMimic && !spec.double && !S.force && S.done < 2 && !store.record.souls) {      // la primissima volta: prima una persona vera, poi un mimic evidente
+      S.force = S.done ? 'mimic' : 'human'; if (S.done) spec = { tell: pick(['smile', 'tilt', 'neck']) };
+    }
     if (spec.forcedMimic) S.force = 'mimic';
     if (spec.boss) mimic = true;
     else {
@@ -209,6 +246,7 @@ v.arrived = false; setPhase('arrive', 3);
     if (S.lives <= 0) return gameOver();
     if (!S.lulled && lullDue()) return;
     S.lulled = false;
+    if (MOB && S.lives > 0 && soloStep()) return;
     if (S.special.length) return spawn(S.special.shift());
     if (S.done >= C.hours * C.visitorsPerHour) return dawn();
     const hour = Math.floor(S.done / C.visitorsPerHour);
@@ -269,7 +307,7 @@ v.arrived = false; setPhase('arrive', 3);
     if (v.boss) {
       if (kind === 'apri') return resolve('apri');
       if (slipActive(v)) {
-        v.hits++; sfx('boardHit', {}, 'slam'); sfx('boardHit', { delay: 0.18, vol: 0.8 }); S.shake = 0.6; S.hitFx = 0.35; auMon('retreat');
+        v.hits++; buzz([35, 60, 35]); sfx('boardHit', {}, 'slam'); sfx('boardHit', { delay: 0.18, vol: 0.8 }); S.shake = 0.6; S.hitFx = 0.35; auMon('retreat');
         v.slipAt = S.pt + rnd(0.9, 1.6);
         S.planks.push({ t: 0, h: [1.1, 1.3, 1.87][(v.hits - 1) % 3] });
         if (v.hits >= C.bossHits) resolve('sbarra');
@@ -283,7 +321,7 @@ v.arrived = false; setPhase('arrive', 3);
   function barDoor() {        // asse sollevata, appoggiata, inchiodata
     S.planks.push({ t: 0 }); S.act = { kind: 'sbarra', t: 0 };
     if (NEWAU()) { sfx('cloth', { vol: 0.4 }); sfx('boardDrop', { delay: 0.42 }); sfx('boardHit', { delay: 0.64 }); sfx('boardHit', { delay: 0.86, rate: 0.94 }); } else opt('slam');
-    later(0.42, () => { S.shake = Math.max(S.shake, 0.35); }); later(0.64, () => { S.shake = Math.max(S.shake, 0.5); }); later(0.86, () => { S.shake = Math.max(S.shake, 0.55); });
+    later(0.42, () => { S.shake = Math.max(S.shake, 0.35); }); later(0.64, () => { buzz(30); S.shake = Math.max(S.shake, 0.5); }); later(0.86, () => { buzz(30); S.shake = Math.max(S.shake, 0.55); });
   }
   function openDoor() {       // maniglia, catenella, anta
     S.act = { kind: 'apri', t: 0 }; later(0.25, () => opt('ambience', 'scale'));
@@ -304,7 +342,7 @@ v.arrived = false; setPhase('arrive', 3);
     const sc = S.scare = { kind, hit, att, var: vi ? 'lunge2' : 'lunge', dur: mon ? hit + clamp(f.dur[vi] - att - 0.6, 1.1, 1.7) : 0.95, timeout, mon };
     setPhase('scare', sc.dur); S.atmo = null;
     if (!timeout) openDoor(); else sfx('doorShake', { vol: 0.9 });
-    const hitFx = () => { auScare(kind); S.shake = 1.2; S.hitFx = 0.3; later(0.7, () => sfx('breathClose', { vol: 0.7 })); };
+    const hitFx = () => { buzz([90, 40, 220]); auScare(kind); S.shake = 1.2; S.hitFx = 0.3; later(0.7, () => sfx('breathClose', { vol: 0.7 })); };
     if (!mon) { opt('scare'); S.shake = 1.2; return; }
     S.shake = 0.3;
     if (kind === 'rush') { sfx('reverse', { vol: 0.7 }); if (timeout) later(Math.max(0, sc.hit - sc.att - 0.05), () => sfx('doorSlam', {}, 'slam')); }
@@ -322,7 +360,7 @@ v.arrived = false; setPhase('arrive', 3);
     if (v.mimic) {
       if (kind === 'sbarra') {
         r = { type: 'repelled', who: 'mask', good: true };
-        if (!v.boss) barDoor();
+        if (!v.boss) barDoor(); else if (MOB) { S.lantern = clamp(S.lantern + 20, 0, 100); S.lives = Math.min(C.lives, S.lives + 1); }      // respinto il boss: una candela torna accesa
         v.leaveKind = v.boss ? 'back' : pick(['still', 'back', 'drop', 'walk', 'back', 'drop']);
         if (S.forceLeave && !v.boss) v.leaveKind = S.forceLeave;
         S.lantern = clamp(S.lantern + C.lantern.correctBonus, 0, 100);
@@ -330,7 +368,7 @@ v.arrived = false; setPhase('arrive', 3);
         if (v.leaveKind === 'still' || v.leaveKind === 'back') later(2.75, () => sfx('switch', { vol: 0.7 }));
       } else {
         r = { type: 'breach', who: 'mask', good: false, timeout: kind === 'timeout' };
-        S.lives--; S.roster.push(member(v));
+        S.lives--; S.roster.push(member(v)); if (MOB) S.lantern = clamp(S.lantern - C.lantern.wrong, 0, 100);
         S.result = r; v.outcome = r.type; startScare(v, kind === 'timeout'); return;
       }
     } else {
@@ -345,6 +383,7 @@ v.arrived = false; setPhase('arrive', 3);
         r = { type: kind === 'timeout' ? 'left' : 'lost', who: 'broken', good: false, timeout: kind === 'timeout' };
         if (kind === 'sbarra') barDoor();
         v.leaveKind = 'walk';
+        if (MOB) S.lantern = clamp(S.lantern - C.lantern.wrong, 0, 100);
         S.lives--; later(kind === 'sbarra' ? 1.0 : 0.2, () => sfx('candleOut', {}, 'sting')); S.shake = 0.5;
       }
     }
@@ -408,6 +447,7 @@ v.arrived = false; setPhase('arrive', 3);
   }
   function gameOver() {
     S.over = { clock: clockStr(), night: S.night, souls: souls(), saved: S.runSaved };
+    if (MOB && S.runSaved > (store.best || 0)) { store.best = S.runSaved; persist(); }
     S.visitor = null; S.lineup = null; opt('setBreath', 0); opt('setTension', 0); sfx('candleOut', {}, 'sting');
     flushStore(); setPhase('gameover', C.restartSec);
   }
@@ -435,6 +475,7 @@ v.arrived = false; setPhase('arrive', 3);
     S.special.push({ double: true }); knocks(2); return 'double';
   }
   function handleLiveEvent(evt) {
+    if (MOB) return;
     try {
       if (!evt || typeof evt !== 'object' || typeof evt.type !== 'string') return;
       const u = cleanUser(evt.user);
@@ -489,7 +530,7 @@ v.arrived = false; setPhase('arrive', 3);
     if (S.cues.length) { const due = S.cues.filter(c => c.at <= S.time); if (due.length) { S.cues = S.cues.filter(c => c.at > S.time); for (const c of due) if (c.run === S.runs && c.seq === S.seq) c.fn(); } }
     atmoTick(dt);
     const active = ['arrive', 'lull', 'knock', 'decide', 'result', 'lineup', 'lineupResult', 'hour', 'scare'].includes(S.phase);
-    if (active) S.lantern = clamp(S.lantern - C.lantern.decayPerSec * dt, 0, 100);
+    if (active) S.lantern = clamp(S.lantern - C.lantern.decayPerSec * (MOB ? 1 + 0.1 * curHour() + 0.12 * (S.night - 1) : 1) * dt, MOB ? C.lantern.floor : 0, 100);
     const v = S.visitor;
     if (v) v.t += dt;
     if (S.lineup && S.lineup.fig) { S.lineup.fig.t += dt; if (S.lineup.prev) S.lineup.prev.t += dt; }
@@ -531,9 +572,9 @@ v.arrived = false; setPhase('arrive', 3);
       }
       case 'lineupResult': if (S.pt >= S.pdur) { S.lineup = null; nextStep(); } break;
       case 'dawn':
-        if (S.pt >= S.pdur) { S.night++; S.done = 0; S.hourShown = -1; S.lives = Math.min(C.lives, S.lives + 1); S.history = []; nextStep(); }
+        if (S.pt >= S.pdur) { S.night++; S.done = 0; S.hourShown = -1; S.lives = Math.min(C.lives, S.lives + 1); S.history = []; if (MOB) soloPlan(); nextStep(); }
         break;
-      case 'gameover': if (S.pt >= S.pdur) startRun(); break;
+      case 'gameover': if (S.pt >= S.pdur && !MOB) startRun(); break;
     }
   }
 
@@ -604,6 +645,7 @@ v.arrived = false; setPhase('arrive', 3);
       doorSlam: !!SC && (SC.timeout || SC.kind === 'glass'), doorShake: SC && SC.timeout && S.pt < (SC.kind === 'glass' ? SC.hit - 0.14 : SC.hit - SC.att - 0.05) ? 1 : (v && v.boss && S.phase === 'decide' ? 0.25 : 0),
       planks: S.planks, scare: SC ? clamp(S.pt / 0.28, 0.01, 1) : 0, scareT: S.pt, scareKind: SC ? SC.kind : null, scareShut: !!SC && (SC.timeout || SC.kind === 'glass'), scareHit: SC ? SC.hit : 0, scareAtt: SC ? SC.att : 0, scareVar: SC ? SC.var : null, quiet: ['title', 'hour', 'gameover', 'dawn'].includes(S.phase),
       scareLamp: SC && S.pt < SC.hit ? ({ empty: 0.8, morph: 0.6, glass: 0.45, inside: 0.75 }[SC.kind] || 0.55) : 0.5,
+      prep: MOB ? ((S.lineup && S.lineup.mimic) || S.pendingLineup || { look: {} }).look.monster : null,
       act: S.act, atmo: S.atmo, dark, lampOff: !!still, crack: S.crack,
       lurker: S.atmo && S.atmo.kind === 'lurker' && S.atmo.t > 0.12 && S.atmo.dur - S.atmo.t > 0.12 ? S.roster.find(m => m.mimic) : null,
       coatNew: S.phase === 'result' && v && v.outcome === 'saved' ? S.pt - 1.6 : null,
@@ -614,7 +656,7 @@ v.arrived = false; setPhase('arrive', 3);
       if (ev.mon) { try { if (typeof Au.monster === 'function') Au.monster(ev.mon, ev.n, { pan: 0, dist: S.phase === 'scare' ? 1 : 1.6, rate: ev.d && ev.d.heavy ? 0.9 : 1 }); } catch (e) { /* audio non critico */ } if ((ev.n === 'hand' || ev.n === 'step') && v && v.boss) S.shake = Math.max(S.shake, ev.n === 'hand' ? 0.16 : 0.1); continue; }
       const far = v && v.arr != null ? 1 - v.arr : 0.5;
       if (ev === 'stair') sfx('stairs', { pan: 0.25, dist: 2 + far * 3, vol: 0.7 }); else if (ev === 'step') sfx('stepStone', { pan: 0.1, dist: 1 + far * 2, vol: 0.7 });
-      else if (ev === 'stepIn') sfx('stepWood', { pan: 0.2, vol: 0.7 }); else if (ev === 'knock' || ev === 'knockHard') { sfx(ev, { pan: -0.05, dist: 1, rate: 0.96 + Math.random() * 0.08 }); S.shake = Math.max(S.shake, ev === 'knock' ? 0.04 : 0.12); } else if (ev === 'hand') { sfx('glassHand', { pan: (Math.random() - 0.5) * 0.6 }); auMon('hand'); S.shake = Math.max(S.shake, 0.16); }
+      else if (ev === 'stepIn') sfx('stepWood', { pan: 0.2, vol: 0.7 }); else if (ev === 'knock' || ev === 'knockHard') { buzz(ev === 'knock' ? 18 : 40); sfx(ev, { pan: -0.05, dist: 1, rate: 0.96 + Math.random() * 0.08 }); S.shake = Math.max(S.shake, ev === 'knock' ? 0.04 : 0.12); } else if (ev === 'hand') { sfx('glassHand', { pan: (Math.random() - 0.5) * 0.6 }); auMon('hand'); S.shake = Math.max(S.shake, 0.16); }
       else if (ev === 'handle') { sfx('handle', {}); sfx('doorShake', { delay: 0.12, vol: 0.5 }); } else if (ev === 'shut') sfx('doorClose', { vol: 0.5 }); else if (ev === 'bang') sfx('doorSlam', { vol: 0.5 });
     }
     const r3 = (z) => z && [z[0] * K, z[1] * K, z[2] * K];
@@ -633,6 +675,7 @@ v.arrived = false; setPhase('arrive', 3);
   }
   function nameLine(user, label, alpha, res) {
     const p = (A && A.name) || DEF.name, x = p[0] * K, y = p[1] * K;
+    if (MOB) { if (res != null) { ctx.save(); ctx.translate(x, y); ctx.scale(1.7, 1.7); mark(0, 0, res, alpha * 0.85); ctx.restore(); } return; }      // niente nomi finti: resta solo l'esito
     ctx.save(); ctx.font = `300 40px ${FONT}`; const w = Math.min(520, ctx.measureText(label).width * 0.9); ctx.restore();
     const tot = 44 + 14 + w, x0 = x - tot / 2;
     avatar(user, x0 + 22, y, 22, alpha * 0.9);
@@ -643,7 +686,28 @@ v.arrived = false; setPhase('arrive', 3);
   function vignette(extra) {
     const o = clamp(0.3 + extra, 0, 0.92).toFixed(2); if (vig && o !== vigO) { vigO = o; vig.style.opacity = o; }      // livello CSS: niente da ridisegnare a ogni fotogramma
   }
+  // telefono: i due glifi restano sempre, tenui; le prime volte si illuminano a turno con un cerchio che si allarga, come un dito che tocca
+  function glyph(kind, x, y, k, a) {
+    const P = kind === 'sbarra' ? [[[-22, -36], [22, -36], [22, 36], [-22, 36], [-22, -36]], [[-38, -12], [38, -12]], [[-38, 14], [38, 14]]] : [[[-22, -36], [22, -36], [22, 36], [-22, 36], [-22, -36]], [[-22, -36], [4, -24], [4, 48], [-22, 36]], [[-4, 6], [-4, 14]]];
+    for (const dark of [1, 0]) P.forEach((l, i) => line(l.map((p) => [x + p[0] * k, y + p[1] * k]), a * (dark ? 0.5 : 1), (i && kind === 'sbarra' ? 5 : 3) * k + (dark ? 7 : 0), dark ? '#000' : INK));
+  }
+  const tapRing = (x, y, p, a) => { ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.globalAlpha = Math.max(0, a * (1 - p)); ctx.beginPath(); ctx.arc(x, y, 60 + p * 90, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); };
+  function touchHints() {
+    const boss = S.phase === 'decide' && S.visitor && S.visitor.boss, on = S.phase === 'decide' || S.phase === 'lineup';
+    hintA += ((on ? 1 : 0) - hintA) * 0.12; if (hintA < 0.02 || darkNow > 0.2) return;
+    const y = H - 165 - MV.sab, learn = S.phase === 'lineup' ? hintLineup > 0 : hintDecide > 0 && !boss, cyc = S.pt / 0.95, turn = Math.floor(cyc) % 2, p = cyc % 1;
+    let L = 0.5, Rr = 0.5; if (learn) { L = turn ? 0.5 : 1; Rr = turn ? 1 : 0.5; } if (boss) { Rr = 0.12; L = slipActive(S.visitor) ? 1 : 0.34; }
+    glyph('sbarra', 180, y, 1.75, L * hintA * 0.95); glyph('apri', W - 180, y, 1.75, Rr * hintA * 0.95);
+    if (learn && on) tapRing(turn ? W - 180 : 180, y, p, 0.8 * hintA); if (boss && slipActive(S.visitor)) tapRing(180, y, ((S.pt - S.visitor.slipAt) / 0.45) % 1, 0.9);
+  }
+  function muteSpot() { return [100, 96 + MV.sat]; }
+  function drawMute() {       // altoparlante piccolo, solo nel titolo
+    const [x, y] = muteSpot(), a = 0.62; line([[x - 30, y - 11], [x - 16, y - 11], [x + 2, y - 27], [x + 2, y + 27], [x - 16, y + 11], [x - 30, y + 11], [x - 30, y - 11]], a, 4);
+    if (Au.muted) { line([[x + 15, y - 11], [x + 35, y + 11]], a, 4); line([[x + 35, y - 11], [x + 15, y + 11]], a, 4); }
+    else { ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.lineCap = 'round'; for (const r of [14, 27]) { ctx.beginPath(); ctx.arc(x + 6, y, r, -0.85, 0.85); ctx.stroke(); } ctx.restore(); }
+  }
   function hints() {      // due glifi piccoli, senza cornice, solo nei primi turni
+    if (MOB) return touchHints();
     const act = (S.phase === 'decide' && hintDecide > 0) || (S.phase === 'lineup' && hintLineup > 0) || (S.phase === 'decide' && S.visitor && S.visitor.boss && S.visitor.hits === 0);
     hintA += ((act ? 0.42 : 0) - hintA) * 0.08;
     if (hintA < 0.01 || darkNow > 0.2) return;
@@ -676,10 +740,11 @@ v.arrived = false; setPhase('arrive', 3);
       nameLine(v.user, v.user.name, a * (1 - darkness() * 0.25), S.phase === 'result' && S.result ? S.result.good : null);
     }
     if (insp && S.phase === 'lineup') nameLine(insp.user, insp.user.name, ease((S.pt - 0.5) / 0.3), null);
-    if (S.phase === 'lineupResult' && S.lineup && S.lineup.res && S.lineup.res.user) { const r = S.lineup.res, y = H * 0.5; avatar(r.user, W / 2 - 40, y, 26, 0.75, { invert: r.ok, flip: r.ok }); mark(W / 2 + 30, y, r.ok, 0.8); }
-    if (S.phase === 'result' && v && v.outcome === 'breach') { avatar(v.user, W / 2 - 40, H * 0.5, 26, 0.75, { invert: true, flip: true }); mark(W / 2 + 30, H * 0.5, false, 0.8); }
+    if (MOB) { const no = S.phase === 'result' && v && v.outcome === 'breach', r = S.phase === 'lineupResult' && S.lineup && S.lineup.res; if (no || r) { ctx.save(); ctx.translate(W / 2, H * 0.5); ctx.scale(2, 2); mark(0, 0, !no && r.ok, 0.8); ctx.restore(); } }
+    else if (S.phase === 'lineupResult' && S.lineup && S.lineup.res && S.lineup.res.user) { const r = S.lineup.res, y = H * 0.5; avatar(r.user, W / 2 - 40, y, 26, 0.75, { invert: r.ok, flip: r.ok }); mark(W / 2 + 30, y, r.ok, 0.8); }
+    if (!MOB && S.phase === 'result' && v && v.outcome === 'breach') { avatar(v.user, W / 2 - 40, H * 0.5, 26, 0.75, { invert: true, flip: true }); mark(W / 2 + 30, H * 0.5, false, 0.8); }
     const n = souls(), sp = (A && A.souls) || DEF.souls;
-    if (n > 0) txt(String(n), sp[0] * K, sp[1] * K, 34, 0.42);
+    if (n > 0) txt(String(n), sp[0] * K, sp[1] * K, MOB ? 50 : 34, MOB ? 0.62 : 0.42);
   }
   function drawNotices() {      // regali, follow, share: una riga piccola che svanisce in un angolo; l'effetto si vede nel mondo
     S.banners.forEach((b, i) => {
@@ -688,23 +753,30 @@ v.arrived = false; setPhase('arrive', 3);
       txt(b.user.name, 92, y + 2, 34, a * 0.66, 'left', b.kind === 'boss' ? '#e6c4b4' : INK, 420);
     });
   }
-  function dimAll(a) { ctx.fillStyle = `rgba(4,4,5,${a})`; ctx.fillRect(0, 0, W, H); }
+  function dimAll(a) { ctx.fillStyle = `rgba(4,4,5,${a})`; ctx.fillRect(0, 0, W, H + 4); }
   function spaced(s, x, y, size, alpha, sp) { ctx.save(); try { ctx.letterSpacing = sp + 'px'; } catch (e) { /* non supportato */ } txt(s, x, y, size, alpha); ctx.restore(); }
   function ico(name, x, y, s, alpha) { ctx.save(); ctx.globalAlpha = alpha; Art.iconC(ctx, name, x, y, s, INK); ctx.restore(); }
   function drawTitle() {
     dimAll(0.35);
-    spaced('LA VEGLIA', W / 2 + 10, 560, 84, 0.78, 20);
-    const p = (S.time * 0.8) % 1;
-    ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.globalAlpha = 0.5 * (1 - p); ctx.beginPath(); ctx.arc(W / 2, 1560, 22 + p * 46, 0, Math.PI * 2); ctx.stroke();
-    ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.arc(W / 2, 1560, 9, 0, Math.PI * 2); ctx.fillStyle = INK; ctx.fill(); ctx.restore();
+    spaced('LA VEGLIA', W / 2 + 10, 560 + MV.oy, MOB ? 92 : 84, 0.78, 20); if (MOB) drawMute();
+    const p = (S.time * 0.8) % 1, ty = MOB ? H - 300 - MV.sab : 1560;
+    ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.globalAlpha = 0.5 * (1 - p); ctx.beginPath(); ctx.arc(W / 2, ty, 22 + p * 46, 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.arc(W / 2, ty, 9, 0, Math.PI * 2); ctx.fillStyle = INK; ctx.fill(); ctx.restore();
   }
   function drawHour() {
     const a = Math.min(ease(S.pt / 0.3), ease((S.pdur - S.pt) / 0.4));
-    spaced(String(S.hourInfo.hour).padStart(2, '0') + ':00', W / 2 + 5, 400, 120, a * 0.62, 10);
-    for (let i = 0; i < Math.min(S.night, 9); i++) { ctx.save(); ctx.globalAlpha = a * 0.45; ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(W / 2 - (Math.min(S.night, 9) - 1) * 14 + i * 28, 500, 5, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+    spaced(String(S.hourInfo.hour).padStart(2, '0') + ':00', W / 2 + 5, 400 + MV.oy, 120, a * 0.62, 10);
+    for (let i = 0; i < Math.min(S.night, 9); i++) { ctx.save(); ctx.globalAlpha = a * 0.45; ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(W / 2 - (Math.min(S.night, 9) - 1) * 14 + i * 28, 500 + MV.oy, 5, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
   }
   function drawGameOver() {
     const o = S.over, a = ease(S.pt / 0.8); dimAll(0.8 * a);
+    if (MOB) {       // tempo resistito, persone salvate, record: nient'altro. Un tocco e si ricomincia
+      const y = H * 0.36, n = Math.min(o.night - 1, 9); spaced(o.clock, W / 2 + 6, y, 190, 0.85 * a, 12);
+      for (let i = 0; i < n; i++) ico('moon', W / 2 - (n - 1) * 40 + i * 80, y - 180, 4, 0.5 * a);
+      [['heart', o.saved], ['crown', Math.max(o.saved, store.best || 0)]].forEach((r, i) => { const x = W / 2 + (i ? 150 : -210); ico(r[0], x, y + 230, 5, 0.55 * a); txt(String(r[1]), x + 62, y + 233, 78, 0.78 * a, 'left'); });
+      if (S.pt > 1.3) { const q = (S.pt * 0.8) % 1, yy = H - 300 - MV.sab; ctx.save(); ctx.fillStyle = INK; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.arc(W / 2, yy, 9, 0, Math.PI * 2); ctx.fill(); ctx.restore(); tapRing(W / 2, yy, q, 0.5); }
+      return;
+    }
     spaced(o.clock, W / 2 + 6, 400, 150, 0.8 * a, 12);
     const row = [['moon', o.night], ['heart', o.souls], ['crown', store.record.souls]];
     row.forEach((r, i) => { const x = 270 + i * 270; ico(r[0], x - 44, 580, 4, 0.5 * a); txt(String(r[1]), x + 4, 582, 56, 0.72 * a, 'left'); });
@@ -718,15 +790,16 @@ v.arrived = false; setPhase('arrive', 3);
   }
   function drawDawn() {
     const a = Math.min(ease((S.pt - 0.6) / 1.2), ease((S.pdur - S.pt) / 0.6));
-    spaced('06:00', W / 2 + 5, 400, 130, 0.7 * a, 10);
-    ico('heart', W / 2 - 50, 560, 4, 0.5 * a); txt(String(souls()), W / 2 + 4, 562, 60, 0.72 * a, 'left');
+    spaced('06:00', W / 2 + 5, 400 + MV.oy, 130, 0.7 * a, 10);
+    ico('heart', W / 2 - 50, 560 + MV.oy, 4, 0.5 * a); txt(String(souls()), W / 2 + 4, 562 + MV.oy, 60, 0.72 * a, 'left');
   }
 
   function draw() {
-    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, W, H);
+    ctx.setTransform(MV.scale, 0, 0, MV.scale, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, W, H + 4);
+    if (MOB && window.VScene && window.VScene.setView) { if (window.VScene.lost) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H + 4); return; } window.VScene.setView(MV.ratio, MV.top); }
     renderScene();                                   // scena 3D (canvas WebGL sotto)
-    if (!A) { ctx.fillStyle = '#0b0a09'; ctx.fillRect(0, 0, W, H); }
-    if (darkNow > 0) { ctx.fillStyle = `rgba(0,0,0,${darkNow})`; ctx.fillRect(0, 0, W, H); }
+    if (!A) { ctx.fillStyle = '#0b0a09'; ctx.fillRect(0, 0, W, H + 4); }
+    if (darkNow > 0) { ctx.fillStyle = `rgba(0,0,0,${darkNow})`; ctx.fillRect(0, 0, W, H + 4); }
     if (S.phase === 'scare') return vignette(-0.3);
     const u = urgency();
     vignette(u * u * 0.5 + (S.early > 0 ? S.early * 0.5 : 0));
@@ -740,11 +813,14 @@ v.arrived = false; setPhase('arrive', 3);
 
   // ---------- loop ----------
   // 30 disegni al secondo: bastano per lo stile, per la diretta (30 fps) e dimezzano il lavoro sugli schermi a 60 Hz. ?fps=60 toglie il limite
-  const STEP = 1000 / (Number(new URLSearchParams(location.search).get('fps')) || 30) - 6;
-  let last = performance.now();
+  const STEP = 1000 / (Number(params.get('fps')) || 30) - 6;
+  let last = performance.now(); MV.looping = true;
   function loop(nowMs) {
+    if (MV.paused) { MV.looping = false; return; }
+    if (MV.dirty && MOB) fitPhone();
     if (nowMs - last < STEP) return requestAnimationFrame(loop);
     let dt = Math.min(0.1, (nowMs - last) / 1000) * SPEED; last = nowMs;
+    if (MOB && window.VScene && window.VScene.lost) dt = 0;
     while (dt > 0) { const st = Math.min(0.04, dt); update(st); dt -= st; }
     S.frame++; draw();
     requestAnimationFrame(loop);
@@ -755,7 +831,45 @@ v.arrived = false; setPhase('arrive', 3);
     const sw = window.innerWidth, sh = window.innerHeight, k = Math.min(sw / W, sh / H);
     const wrap = canvas.parentNode; wrap.style.width = Math.floor(W * k) + 'px'; wrap.style.height = Math.floor(H * k) + 'px';
   }
-  window.addEventListener('resize', fit); fit();
+  if (MOB) phonePage(); else { window.addEventListener('resize', fit); fit(); }
+
+  // ---------- telefono: pagina, misure, pausa ----------
+  function phonePage() {
+    const st = document.createElement('style'), stage = document.getElementById('stage') || canvas.parentNode.parentNode;
+    st.textContent = 'html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;background:#000}' +
+      '*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}' +
+      '#stage{position:fixed;left:0;top:0;right:auto;bottom:auto;width:100%;height:100%;overflow:hidden}#wrap{overflow:hidden;flex:none}#game{image-rendering:auto}#debug{display:none!important}' +
+      '#safe{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px) 0}';
+    document.head.appendChild(st);
+    const sp = document.createElement('div'); sp.id = 'safe'; document.body.appendChild(sp); MV.safe = sp; MV.stage = stage;
+    let m = document.querySelector('meta[name=viewport]'); if (!m) { m = document.createElement('meta'); m.name = 'viewport'; document.head.appendChild(m); }
+    m.content = 'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';
+    const d = () => { MV.dirty = true; }; window.addEventListener('resize', d); window.addEventListener('orientationchange', () => { d(); setTimeout(d, 350); });
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', d); try { new ResizeObserver(d).observe(stage); } catch (e) { /* basta resize */ }
+    fitPhone();
+    try { if (localStorage.getItem('laVeglia.mute') === '1') opt('setMuted', true); } catch (e) { /* ignora */ }
+    const no = (e) => { if (e.cancelable) e.preventDefault(); };
+    for (const t of ['contextmenu', 'selectstart', 'dragstart', 'gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(t, no);
+    document.addEventListener('touchmove', no, { passive: false });
+    // l'audio si sblocca solo dentro un gesto completo (iOS: alla fine del tocco)
+    const wake = () => { opt('init'); audioOn(); }; for (const t of ['pointerup', 'touchend', 'click']) document.addEventListener(t, wake, { passive: true });
+    window.addEventListener('pointerdown', (e) => { if (e.isPrimary === false || e.button > 0) return; pointer(e); });
+    const sleep = () => { MV.paused = true; buzz(0); try { if (Au.ctx && Au.ctx.state === 'running') Au.ctx.suspend().catch(() => {}); } catch (e) { /* ignora */ } };
+    const rise = () => { if (document.hidden || !MV.paused) return; MV.paused = false; MV.dirty = true; last = performance.now(); audioOn(); if (!MV.looping) { MV.looping = true; requestAnimationFrame(loop); } };
+    document.addEventListener('visibilitychange', () => (document.hidden ? sleep() : rise())); window.addEventListener('pagehide', sleep); window.addEventListener('pageshow', rise);
+  }
+  function audioOn() { try { const c = Au.ctx; if (c && c.state !== 'running' && c.state !== 'closed' && !MV.paused) c.resume().catch(() => {}); } catch (e) { /* ignora */ } }
+  function fitPhone() {
+    MV.dirty = false; const vv = window.visualViewport, st = MV.stage; let sw = window.innerWidth || st.clientWidth, sh = window.innerHeight || st.clientHeight;
+    if (vv && Math.abs(vv.scale - 1) < 0.02 && vv.height > 50) { sw = Math.min(sw, vv.width); sh = Math.min(sh, vv.height); } if (!(sw > 20 && sh > 20)) { MV.dirty = true; return; }
+    st.style.height = sh + 'px'; st.style.width = sw + 'px';
+    const r = sh / sw, q = r < 1 ? 16 / 9 : clamp(r, 1.25, 2.5), w = Math.min(sw, sh / q), h = w * q, wrap = canvas.parentNode;
+    wrap.style.width = (r >= 1.25 && r <= 2.5 ? sw : w) + 'px'; wrap.style.height = (r >= 1.25 && r <= 2.5 ? sh : h) + 'px';
+    const extra = 480 * q - 854; MV.top = Math.round(extra > 0 ? extra * 0.42 : extra * 0.19); MV.oy = MV.top * W / 480; MV.ratio = q; MV.css = w / W;
+    H = Math.round(W * q); const cw = Math.round(Math.min(W, Math.max(540, w * Math.min(2, window.devicePixelRatio || 1)))); MV.scale = cw / W; const ch = Math.round(H * MV.scale);
+    if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+    const cs = getComputedStyle(MV.safe), full = h >= sh - 1; MV.sat = full ? (parseFloat(cs.paddingTop) || 0) / MV.css : 0; MV.sab = full ? (parseFloat(cs.paddingBottom) || 0) / MV.css : 0;
+  }
 
   function press(kind) {
     pressFx[kind] = 1;
@@ -766,11 +880,19 @@ v.arrived = false; setPhase('arrive', 3);
     opt('init');
     const r = canvas.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width;
+    if (MOB) {          // un dito alla volta; un doppio tocco involontario conta come uno solo
+      const now = performance.now(); if (now - MV.lastTap < 320) return; MV.lastTap = now;
+      if (S.phase === 'title') { const [mx, my] = muteSpot(), k = MV.css, half = Math.max(26, 60 * k); if (Math.abs(e.clientX - r.left - mx * k) < half && Math.abs(e.clientY - r.top - my * k) < half) { opt('setMuted', !Au.muted); try { localStorage.setItem('laVeglia.mute', Au.muted ? '1' : '0'); } catch (q) { /* ignora */ } return; } return startRun(); }
+      if (S.phase === 'gameover') { if (S.pt > 1.3) startRun(); return; }
+      if (S.phase === 'lineup' && S.pt < 0.45) return;
+      return press(x >= 0.5 ? 'apri' : 'sbarra');
+    }
     if (S.phase === 'title') return startRun();
     press(x >= 0.5 ? 'apri' : 'sbarra');     // il mondo è il comando: lato maniglia = apri, lato spranga = sbarra
   }
-  canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); pointer(e); });
+  if (!MOB) canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); pointer(e); });
   window.addEventListener('keydown', (e) => {
+    if (MOB && !e.key) return;
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key.toLowerCase();
     if (k === 'd') return;                       // gestito dal pannello debug
@@ -799,6 +921,7 @@ v.arrived = false; setPhase('arrive', 3);
       };
     },
     debug: {
+      plan(p) { if (p) S.plan = p; return S.plan; }, size: () => Object.assign({ H }, MV, { safe: null, stage: null }),
       force(kind) { S.force = kind; },
       forceMonster(id) { S.forceMon = id || null; },
       forceVar(n) { S.forceVar = n; },

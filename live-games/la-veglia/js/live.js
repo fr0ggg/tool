@@ -1,6 +1,7 @@
 // La Veglia — collegamento al bridge WebSocket, modalità demo, pannello debug.
 (function () {
   'use strict';
+  if (window.MOBILE) return;             // sul telefono si gioca da soli: niente rete, spettatori finti o pannello debug
   const C = window.CONFIG, V = window.Veglia;
   const params = new URLSearchParams(location.search);
 

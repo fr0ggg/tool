@@ -110,3 +110,4 @@ export function buildMonster(id, kit, opts = {}) {
   api.update({ time: 0 }); t0 = null; lastTick = null; prevTs = null; nTick = 0; skipC = true; lastTq = null; D = 0; Dw = 0; lastPos = null; trav = 0; tickTrav = 0;
   return api;
 }
+export { PAINT } from './monsters-rig.js';      // see monsters-rig.js: lets a game paint a new monster a few rows per frame

@@ -91,6 +91,16 @@ occhi gialli a fessura che sbattono di lato · il fiato non appanna il vetro · 
 Le soglie (diamanti x quantità) e tutti i numeri del gioco sono in `js/config.js` (`CONFIG.gifts`, ecc.).
 Niente dipende da tempi stretti della chat: gli eventi possono arrivare in ritardo.
 
+## Sul telefono, da soli
+
+Se la pagina imposta `window.MOBILE = true` prima degli script, il gioco diventa per una persona sola:
+
+- tutto schermo in verticale (da 4:5 a 1:2,5: sui telefoni alti si vede più soffitto e più pavimento); in orizzontale la scena resta centrata;
+- tocco a destra = apri, tocco a sinistra = sbarra; nel titolo un tocco comincia, l'altoparlante in alto a sinistra toglie l'audio;
+- niente rete, nomi, voti o classifiche; sabotaggi, intruso in casa e boss arrivano da soli (`soloPlan` in `js/game.js`);
+- la lanterna cala piano, si riaccende con le scelte giuste e non si spegne mai del tutto; respingere il boss ridà una candela;
+- 30 fps, risoluzione che si adatta da sola (larghezza 288-480), pausa quando la pagina è nascosta.
+
 ## Parametri URL
 
 - `?ws=ws://host:porta` — indirizzo del bridge (default `ws://localhost:8787`; `?ws=off` lo disattiva). Riconnessione silenziosa ogni 3 s; senza server il gioco funziona lo stesso.
@@ -120,4 +130,4 @@ Un'unica funzione `handleLiveEvent(evt)` (globale), chiamata dal WebSocket (un J
 - `js/config.js` — tutti i numeri. `js/game.js` — regole, stato, segni 2D. `js/live.js` — WebSocket, demo, pannello debug.
 - `js/audio.js` e `sfx/` — suoni. `js/art.js` — avatar e piccole icone della schermata finale.
 - `js/scene3d.js` — l'ingresso dell'appartamento, la porta, candele, orologio, cappotti, i visitatori 3D e i loro dettagli sbagliati.
-- `lab/` — copia **non modificata** di `style-lab/src`, `style-lab/vendor` e `style-lab/assets` (pipeline "PSX ibrido", materiali, texture, `buildFigure`, `buildMonster`, clip di movimento `motion-data.js`). Per aggiornare basta ricopiare quelle cartelle. I corpi usano la mesh base di MakeHuman (CC0): i movimenti vengono dal database CMU Mocap: crediti e licenze in `lab/assets/CREDITS.md` e `lab/assets/makehuman/`.
+- `lab/` — copia di `style-lab/src`, `style-lab/vendor` e `style-lab/assets` (pipeline "PSX ibrido", materiali, texture, `buildFigure`, `buildMonster`, clip di movimento `motion-data.js`). Uniche differenze: `PAINT` in `src/monsters-rig.js` ed esportato da `monsters-core.js` (pittura dei mostri a fettine, usata solo sul telefono): va rimesso se si ricopiano quelle cartelle. I corpi usano la mesh base di MakeHuman (CC0): i movimenti vengono dal database CMU Mocap: crediti e licenze in `lab/assets/CREDITS.md` e `lab/assets/makehuman/`.
