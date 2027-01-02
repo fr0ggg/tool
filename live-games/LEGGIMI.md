@@ -53,4 +53,15 @@ nel Corridoio `left` / `right` o `1` / `2`.
 Gli altri doni valgono come l'ultima riga che raggiungono con le monete. Per cambiare doni o effetti
 modifica `doni.json` e riapri il gioco.
 
+## Cosa succede in live
+
+- **Il mostro con il nome di chi dona:** chi manda la Galassia dà nome e foto al mostro che insegue (Corridor) o al boss alla porta (Vigil).
+- **Top gifter:** ogni tanto, per pochi secondi, compare chi ha donato di più nella serata. Si azzera dopo 4 ore di pausa.
+- **Linea dei like:** sta sotto la legenda. Quando è piena arriva un evento raro. L'obiettivo si adatta da solo al ritmo della chat.
+- **Chi indovina:** 3, 5, 10... voti giusti di fila e il nome compare per un momento.
+- **La sfida di tutta la chat:** ogni 10 minuti circa. Barra rossa da svuotare in 32 secondi con like e voti
+  (Corridor: `1` o `2`, la porta giusta; Vigil: `close`). Se si vince tornano le vite, se si perde ne va via una.
+
+In `doni.json`, alla voce `regole`, puoi cambiare like da raggiungere e minuti tra una sfida e l'altra, o spegnere il top gifter.
+
 Se qualcosa non parte, il motivo è scritto in `bridge/ultimo-avvio.log`.

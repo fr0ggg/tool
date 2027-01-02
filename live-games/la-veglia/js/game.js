@@ -239,7 +239,7 @@
       S.force = null;
       S.history.push(mimic);
     }
-    const v = { user, mimic, boss: !!spec.boss, extra: !!spec.boss || !!spec.double || !!spec.forcedMimic, double: !!spec.double, tell: null,
+    const v = { user, mimic, boss: !!spec.boss, clou: !!spec.clou, dono: !!spec.boss && !!user.real, extra: !!spec.boss || !!spec.double || !!spec.forcedMimic, double: !!spec.double, tell: null,
       look: Art.randomLook(), t: 0, cardName: user.name, seq: S.seq, zones: null, hits: 0, slipAt: 1.3, slipDur: 0, knockAnim: 1 };
     if (S.forceMon) v.look.monster = S.forceMon; if (spec.scn) v.scn = spec.scn;
     if (v.boss) { v.tell = 'boss'; v.look.hat = 1; v.look.coat = '#2a2026'; v.look.bw = 235; v.look.headR = 128; v.look.h = 20; v.look.scarf = '#7a1e1e'; }
@@ -270,7 +270,7 @@
     S.crack = 0; S.scare = null;
     v.arrived = false; setPhase('arrive', v.scn ? VE.SCN[v.scn].arrive : 3); S.atmo = v.scn ? null : S.atmo;
     if (v.scn) { const D = VE.SCN[v.scn]; D.start(play1); later(D.cut, () => beds(D.beds)); }
-    if (v.boss) { sfx('boom', { vol: 0.8 }, 'boom'); S.shake = 0.6; banner(v.user, ['boss'], 'boss'); }
+    if (v.boss) { sfx('boom', { vol: 0.8 }, 'boom'); S.shake = 0.6; if (!v.clou && !v.dono) banner(v.user, ['boss'], 'boss'); }
   }
   function scnKnock(v, heavy) { v.knockN = (v.knockN || 0) + 1; v.knockHard = heavy; S.scnKn = 1; buzz(heavy ? [40, 90, 40] : [18, 110, 18]); VE.SCN[v.scn].knock(play1, heavy); S.shake = Math.max(S.shake, heavy ? 0.12 : 0.05); }
   function beginKnock() {
@@ -281,7 +281,7 @@
   }
   function beginDecide() {
     const v = S.visitor;
-    let tm = v.boss ? C.timer.boss : baseTimer();
+    let tm = v.clou ? 32 : v.boss ? C.timer.boss : baseTimer(); if (v.clou) window.DoniLive.clou.start('LIKE + TYPE CLOSE');
     if (v.double) tm = Math.max(3, tm * C.timer.doubleFactor);
     if (S.halveNext && !v.boss) { tm = Math.max(2.5, tm / 2); S.halveNext = false; v.halved = true; }
     if (v.scn) tm += VE.SCN[v.scn].extra * (S.night > 1 ? 0.7 : 1);
@@ -304,6 +304,7 @@
     if (!S.lulled && lullDue()) return;
     S.lulled = false;
     if (MOB && S.lives > 0 && soloStep()) return;
+    if (!MOB && window.DoniLive && window.DoniLive.clou.due()) return spawn({ boss: true, clou: true, user: { id: 'clou', name: 'clou', avatar: null, real: false } });      // la sfida di tutta la chat
     if (S.special.length) return spawn(S.special.shift());
     { const id = S.done < C.hours * C.visitorsPerHour ? rareDue() : null; if (id) return startRare(id); }
     if (S.done >= C.hours * C.visitorsPerHour) return dawn();
@@ -369,8 +370,8 @@
       if (slipActive(v)) {
         v.hits++; buzz([35, 60, 35]); sfx('boardHit', {}, 'slam'); sfx('boardHit', { delay: 0.18, vol: 0.8 }); S.shake = 0.6; S.hitFx = 0.35; auMon('retreat');
         v.slipAt = S.pt + rnd(0.9, 1.6);
-        S.planks.push({ t: 0, h: [1.1, 1.3, 1.87][(v.hits - 1) % 3] });
-        if (v.hits >= C.bossHits) resolve('sbarra');
+        if (v.hits <= 3) S.planks.push({ t: 0, h: [1.1, 1.3, 1.87][(v.hits - 1) % 3] });
+        if (v.clou) window.DoniLive.clou.pct(0.05); else if (v.hits >= C.bossHits) resolve('sbarra');
       } else { S.timer = Math.max(0.05, S.timer - 1.2); S.early = 0.6; sfx('doorShake', { vol: 0.8 }, 'tick'); S.shake = 0.25; }
       return;
     }
@@ -424,6 +425,8 @@
     const v = S.visitor; let r;
     opt('setBreath', 0); opt('setTension', 0);
     v.leaveT0 = v.t; if (v.scn) beds(null);
+    if (v.clou) { window.DoniLive.clou.end(); if (kind === 'sbarra') { S.lives = C.lives; S.lantern = 100; } }
+    else if (!v.boss && window.DoniLive && S.votes.pick) window.DoniLive.votes(S.votes.pick.map((p) => ({ u: p.u, ok: p.a === !v.mimic })));
     if (v.scn === 'ritorno' && !v.mimic) {       // il falso era quello in casa
       S.roster = S.roster.filter((m) => m !== v.of);
       if (kind === 'apri') { S.roster.push(v.of); S.lives = Math.min(C.lives, S.lives + 1); S.lantern = clamp(S.lantern + 25, 0, 100); openDoor(); later(0.55, () => { auMon('reveal'); S.shake = 0.3; }); later(1.9, () => { sfx('doorClose', {}); opt('ambience', 'casa'); }); S.result = { type: 'saved', who: 'heart', good: true }; v.outcome = 'saved'; return setPhase('result', 3.3); }
@@ -440,7 +443,7 @@
         if (v.leaveKind === 'still' || v.leaveKind === 'back') later(2.75, () => sfx('switch', { vol: 0.7 }));
       } else {
         r = { type: 'breach', who: 'mask', good: false, timeout: kind === 'timeout' };
-        S.lives--; S.roster.push(member(v)); if (MOB) S.lantern = clamp(S.lantern - C.lantern.wrong, 0, 100);
+        S.lives--; if (!v.clou) S.roster.push(member(v)); if (MOB) S.lantern = clamp(S.lantern - C.lantern.wrong, 0, 100);
         S.result = r; v.outcome = r.type; startScare(v, kind === 'timeout'); return;
       }
     } else {
@@ -567,16 +570,22 @@
         case 'comment': {
           enqueue(u);
           const text = String(evt.text || '').toLowerCase();
-          if (S.phase === 'decide' && !S.votes.users.has(u.id)) {
+          if (window.DoniLive) window.DoniLive.voice(u);
+          if (S.phase === 'decide' && S.visitor && S.visitor.clou) {      // nella sfida ogni 'close' e' un colpo, al massimo uno ogni 2 secondi a testa
+            const m = S.visitor.colpi = S.visitor.colpi || {};
+            if (/chiud|sbarr|\bclose\b|\block\b/.test(text) && !(S.time - m[u.id] < 2)) { m[u.id] = S.time; window.DoniLive.clou.hit(5); S.shake = Math.max(S.shake, 0.12); }
+          } else if (S.phase === 'decide' && !S.votes.users.has(u.id)) {
             const a = /\bapr[ia]|\bopen\b/.test(text), c = /chiud|sbarr|\bclose\b|\block\b/.test(text);
-            if (a !== c) { S.votes.users.add(u.id); if (a) S.votes.a++; else S.votes.c++; }
+            if (a !== c) { S.votes.users.add(u.id); (S.votes.pick = S.votes.pick || []).push({ u, a }); if (a) S.votes.a++; else S.votes.c++; }
           }
           break;
         }
         case 'like': {
           const n = clamp(Number(evt.count) || 1, 1, 100000);
           S.lantern = clamp(S.lantern + Math.min(C.lantern.maxPerLikeEvent, n * C.lantern.perLike), 0, 100);
-          S.likePulse = 1; break;
+          S.likePulse = 1;
+          if (window.DoniLive && window.DoniLive.like(n) && S.rariDono.length < 2) { S.rariDono.push('raro'); S.rareSeq = -1; sfx('gift', { vol: 0.6 }, 'blip'); }
+          break;
         }
         case 'gift': {
           const total = clamp(Math.round((Number(evt.diamonds) || 0) * (Number(evt.count) || 1)), 0, 1e7);
@@ -605,6 +614,12 @@
   // ---------- update ----------
   function update(dt) {
     S.time += dt; S.pt += dt;
+    if (window.DoniLive && !MOB) {
+      const D = window.DoniLive, b = S.visitor; D.buio(/^(scare|hour|dawn|gameover)$/.test(S.phase));      // spaventi e orologio a schermo pulito
+      
+      if (D.clou.on && S.phase !== 'decide') D.clou.end();
+      if (b && b.dono && /^(knock|decide)$/.test(S.phase)) D.tag(b.user, 0.5 + Math.sin(b.t * 1.25) * 0.03, 0.455, 1.25);      // il boss porta nome e foto di chi l'ha mandato
+    }
     const fast = S.bannerQueue.length > 0;                 // al massimo 2 banner; se altri aspettano durano meno
     for (const b of S.banners) { b.t += dt; if (fast && b.t > 2.0 && b.t < 4.2) b.t = 4.2; }
     S.banners = S.banners.filter(b => b.t < 3.2);
@@ -630,7 +645,7 @@
       case 'lull': if (S.pt >= S.pdur) nextStep(); break;
       case 'knock': v.knockAnim = Math.max(0, 1 - S.pt / S.pdur); if (S.pt >= S.pdur) beginDecide(); break;
       case 'decide': {
-        S.timer -= dt;
+        S.timer -= dt; if (v.clou && window.DoniLive.clou.hp <= 0) { resolve('sbarra'); break; }
         const f = 1 - S.timer / S.timerMax; opt('setTension', f);
         if (f > 0.3 && S.time >= S.hbNext) { sfx('heart', { vol: 0.35 + 0.65 * f }, null); if (!NEWAU()) opt('heartbeat', f); S.hbNext = S.time + (1.05 - 0.72 * f); }
         if (!v.boss && S.pt >= S.knockNext) { if (v.scn) scnKnock(v, f > 0.7); else knockAt(v, f > 0.7); S.knockNext = S.pt + (4.6 - 2.2 * f); }
@@ -768,6 +783,7 @@
     else { line([[x - 12, y - 12], [x + 12, y + 12]], alpha, 3, '#e0b4a4'); line([[x + 12, y - 12], [x - 12, y + 12]], alpha, 3, '#e0b4a4'); }
   }
   function nameLine(user, label, alpha, res) {
+    if (S.visitor && !S.lineup && (S.visitor.clou || S.visitor.dono)) return;      // il boss porta gia' il nome addosso
     const p = (A && A.name) || DEF.name, x = p[0] * K, y = p[1] * K;
     if (MOB) { if (res != null) { ctx.save(); ctx.translate(x, y); ctx.scale(1.7, 1.7); mark(0, 0, res, alpha * 0.85); ctx.restore(); } return; }      // niente nomi finti: resta solo l'esito
     ctx.save(); ctx.font = `300 40px ${FONT}`; const w = Math.min(520, ctx.measureText(label).width * 0.9); ctx.restore();

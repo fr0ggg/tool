@@ -27,7 +27,7 @@ for (const [g, c] of Object.entries(GAMES)) {
   fs.writeFileSync(a, 'const TAB = ' + JSON.stringify(TAB) + ';\n' + s.replace(old, () => PACK));
   fs.mkdirSync(path.join(to, 'sfx')); fs.writeFileSync(path.join(to, 'sfx/suoni.mp3'), Buffer.concat(parts));
   let h = fs.readFileSync(path.join(from, 'index.html'), 'utf8');
-  h = h.replace(/<script src="\.\.\/live-kit[^\n]*\n/, '');        // la legenda dei doni serve solo in live
+  h = h.replace(/<script src="\.\.\/live-kit[^\n]*\n/g, '');        // la legenda dei doni serve solo in live
   h = h.replace('</title>', '</title>\n<meta name="claude:search" content="' + c.search + '">\n<script>window.MOBILE = true;</script>');
   fs.writeFileSync(path.join(to, 'index.html'), h);
   const list = []; (function w(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); e.isDirectory() ? w(p) : list.push(p); } })(to);

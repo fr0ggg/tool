@@ -30,7 +30,7 @@ wss.on('connection', (c) => {
   console.log(`[ponte] gioco collegato (${wss.clients.size})`);
   c.send(JSON.stringify(setup()));
 });
-function setup() { return { type: 'setup', stato, legenda: doni.legend }; }
+function setup() { return { type: 'setup', stato, legenda: doni.legend, regole: doni.regole }; }
 doni.refresh().then((nuova) => { if (nuova && stato !== 'live') send(setup()); });
 function setStato(s) { if (s !== stato) { stato = s; send(setup()); } }
 function send(evt) {

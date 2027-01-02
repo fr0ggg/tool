@@ -176,6 +176,31 @@ function genBoss(n) {
   return room;
 }
 
+// La sfida di tutta la chat: lui ti corre dietro e si ferma solo se like e voti giusti svuotano la barra in tempo.
+function genClou(n) {
+  const room = baseRoom(n); fillDoors(room, 'strong');
+  room.boss = { type: 'fuga', clou: true, lvl: 0, phase: 'intro', pt: 0, time: CONFIG.boss.clouTime, timeMax: CONFIG.boss.clouTime, turno: 0, lit: -1, litT: 0, bonus: 0, total: 1, r: 0 };
+  return room;
+}
+function clouDoors() {
+  const b = S.room.boss; S.votes = {}; S.voteCounts = [0, 0]; S.chosen = -1; b.turno = 0;
+  S.room.doors = newDoors(); S.room.glow = 0; fillDoors(S.room, 'strong');
+}
+function clouKey(pos) {        // il giocatore aiuta: porta giusta = un colpo, sbagliata = meno tempo
+  const b = S.room.boss; if (b.phase !== 'pick') return; S.btnFlash[pos] = 1;
+  if (S.room.doors[pos].creature) { b.time -= 3; S.shake = Math.max(S.shake, 0.6); Snd.play('thunder', { vol: 0.5 }); }
+  else { DoniLive.clou.pct(0.06); Snd.play('doorClose', { vol: 0.7 }); }
+  bossPhase(b, 'gap');
+}
+function updateClou(b, dt) {
+  const C = DoniLive.clou;
+  if (b.phase === 'gap') { if (b.pt > 0.45) { clouDoors(); bossPhase(b, 'pick'); } }
+  else if (b.phase === 'pick') { b.turno += dt; if (b.turno > 8) bossPhase(b, 'gap'); }
+  b.time -= dt;
+  if (C.hp <= 0) { C.end(); S.amulets = CONFIG.amulet.max; S.lives = Math.min(CONFIG.lives, S.lives + 1); bossEnd(true); }
+  else if (b.time <= 0) { C.end(); S.chosen = -1; bossEnd(false); }
+}
+
 // ---------- flusso ----------
 function startGame() {
   resetRun();
@@ -186,13 +211,14 @@ function startGame() {
 }
 function nextRoom() {
   if (S.caccia.left > 0 && S.room) {
-    if (S.caccia.fresh) S.caccia.fresh = false; else S.caccia.left--;
+    if (S.caccia.fresh) S.caccia.fresh = false; else { S.caccia.left--; const q = S.caccia.coda; if (q && q.length > 1 && --q[0].n <= 0) q.shift(); }
   }
   if (S.cacciaDopo) { S.caccia = S.cacciaDopo; S.cacciaDopo = null; }
   S.roomN++;
   if (S.roomN > S.record) { S.record = S.roomN; S.newRecord = true; Store.set('record', S.record); }
   S.theme = themeFor(S.roomN);
-  S.room = S.roomN % CONFIG.boss.every === 0 ? genBoss(S.roomN) : genRoom(S.roomN);
+  const clou = window.DoniLive && !window.MOB && !(S.caccia.left > 0) && DoniLive.clou.due();
+  S.room = clou ? genClou(S.roomN) : S.roomN % CONFIG.boss.every === 0 ? genBoss(S.roomN) : genRoom(S.roomN);
   S.votes = {}; S.voteCounts = [0, 0]; S.chosen = -1; S.scare = null; S.ai = null; S.plan = makePlan(-1, true);
   S.stepAcc = 0; S.knockAcc = 0;
   setState('walk');
@@ -224,6 +250,7 @@ function topVoted() {
 }
 function creditVotes() {
   let any = false;
+  if (window.DoniLive) DoniLive.votes(Object.values(S.votes).map(v => ({ u: v.u, ok: !S.room.doors[v.pos].creature })));
   Object.keys(S.votes).forEach(id => {
     const v = S.votes[id];
     if (!S.room.doors[v.pos].creature) { lbAdd('votes', v.u, 1); any = true; }
@@ -345,6 +372,7 @@ function fugaRound(b) {
 }
 function bossKey(pos) {
   const b = S.room.boss;
+  if (b.clou) return clouKey(pos);
   if (b.type === 'rito' && b.phase === 'input') {
     S.btnFlash[pos] = 1;
     bossFlash(b, pos);
@@ -364,9 +392,10 @@ function updateBoss(dt) {
   b.pt += dt; room.t += dt;
   if (b.litT > 0) { b.litT -= dt; if (b.litT <= 0) b.lit = -1; }
   if (b.phase === 'intro') {
-    if (b.pt > DUR.bossIntro) { if (b.type === 'rito') bossPhase(b, 'show'); else fugaRound(b); }
+    if (b.pt > DUR.bossIntro) { if (b.clou) { DoniLive.clou.start('LIKE + TYPE 1 OR 2'); bossPhase(b, 'pick'); } else if (b.type === 'rito') bossPhase(b, 'show'); else fugaRound(b); }
     return;
   }
+  if (b.clou) return updateClou(b, dt);
   if (b.type === 'rito') {
     if (b.phase === 'show') {
       const step = 0.75;
@@ -436,11 +465,14 @@ function onComment(u, text) {
   if (!votable) return;
   const prev = S.votes[u.id];
   if (prev) S.voteCounts[prev.pos]--;
+  if (b && b.clou && !prev && !S.room.doors[v].creature) DoniLive.clou.hit(5);
+  if (window.DoniLive) DoniLive.voice(u);
   S.votes[u.id] = { pos: v, u: u };
   S.voteCounts[v]++;
 }
 function onLike(u, count) {
   count = clamp(count | 0, 1, 500);
+  if (window.DoniLive && DoniLive.like(count) && S.rariDono.length < 2) { S.rariDono.push('raro'); if (S.state === 'room' && S.timer > 3) raroDono(S.room, true); Snd.play('gift'); }
   S.light = clamp(S.light + CONFIG.light.perLike * count, 0, 1);
   for (let i = 0; i < Math.min(6, count); i++) S.hearts.push({ x: rnd(900, 1000), y: rnd(1722, 1748), vy: rnd(-12, 12), t: 0 });
   if (S.hearts.length > 60) S.hearts.splice(0, S.hearts.length - 60);
@@ -492,8 +524,9 @@ function applyDono(u, fx, count) {
     if (S.state === 'room' && S.timer > 3) raroDono(S.room, true);
     S.shake = Math.max(S.shake, 0.3); Snd.play('gift');
   } else {                                                // caccia: chi la manda da' il nome all'inseguitore; un'altra la allunga
-    if (S.caccia.left > 0) S.caccia.left = Math.min(15, S.caccia.left + CONFIG.caccia.rooms * count);
-    else S.caccia = { left: Math.min(15, CONFIG.caccia.rooms * count), name: u.name, fresh: true };
+    const c = S.caccia, more = c.left > 0, n = Math.min(15, (more ? 3 : CONFIG.caccia.rooms) + CONFIG.caccia.rooms * (count - 1));      // ognuno ha il suo turno: nome e foto addosso al mostro
+    if (!more) S.caccia = { left: n, name: u.name, fresh: true, coda: [{ u: u, n: n }] };
+    else if (c.left < 40) { c.left += n; (c.coda = c.coda || []).push({ u: u, n: n }); }
     S.shake = 1; Snd.play('riser');
   }
 }
@@ -538,6 +571,7 @@ window.handleLiveEvent = handleLiveEvent;
 // ---------- update ----------
 function update(dt) {
   S.time += dt; S.t += dt;
+  if (window.DoniLive) { DoniLive.buio(S.state === 'scare'); if (DoniLive.clou.on && S.state !== 'boss') DoniLive.clou.end(); }
   if (S.shake > 0) S.shake = Math.max(0, S.shake - dt * 1.6);
   if (S.flash > 0) S.flash = Math.max(0, S.flash - dt * 5);
   if (S.amuletFx > 0) S.amuletFx = Math.max(0, S.amuletFx - dt * 0.7);

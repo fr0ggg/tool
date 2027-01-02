@@ -474,7 +474,7 @@ function render() {
     if (snap) {
       if (st !== 'title') creatures.newRoom();
       scares.prepare(S, room, scenari.def(room));
-      if (S.caccia.left > 0) { if (!chaseWho) chaseWho = creatures.chaseId(Math.max(1, S.roomN)); creatures.want(chaseWho, 1, true); } else chaseWho = '';
+      if (S.caccia.left > 0 || (b && b.clou)) { if (!chaseWho) chaseWho = creatures.chaseId(Math.max(1, S.roomN)); creatures.want(chaseWho, 1, true); } else chaseWho = '';
       farWho = creatures.walkers.includes(scares.next.id) && !scares.next.wide ? '' : creatures.walkerId(Math.max(1, S.roomN));
       scares.next.fakeId = farWho || scares.next.id; if (S.roomN >= 3) creatures.want(scares.next.fakeId, 1, false);
     }
@@ -494,7 +494,7 @@ function render() {
   if (slamAt >= 0 && st === 'walk' && S.t >= slamAt) { slamAt = -1; slamK = 1; Snd.play('doorSlam', { dist: 3, vol: 0.9 }); }
   slamK *= Math.exp(-dt * 6); mod.shake = slamK * 0.35;
   const keep = [scares.cur, chaser, far, scenari.actor, rari.actor];
-  const chaseOn = S.caccia.left > 0 && !room.scena;
+  const chaseOn = S.caccia.left > 0 && !room.scena, clouOn = !!(b && b.clou && st === 'boss' && b.phase !== 'intro' && b.phase !== 'done');
   // ----- percorso base della camera
   let tx = 0, tz = CAM_Z, snapCam = false, dark = 0, baseYaw = 0, fadeMin = 0;
   const dx = S.chosen >= 0 ? DXm[S.chosen] : 0;
@@ -541,7 +541,7 @@ function render() {
   const w = walker.o;
   camS.bx = cam.x; camS.bz = cam.z;
   // ----- sguardo: deriva lenta, rollio del passo, spaventi
-  if (chaseGl.t >= 0 && st === 'room') { const g = smooth(chaseGl.t / 0.24) * (1 - smooth((chaseGl.t - 0.95) / 0.26)); mod.yaw += chaseGl.side * Math.PI * 0.97 * g; mod.glance = g; mod.torch = 1 + 1.5 * g; }
+  if (chaseGl.t >= 0 && (st === 'room' || clouOn)) { const g = smooth(chaseGl.t / 0.24) * (1 - smooth((chaseGl.t - 0.95) / 0.26)); mod.yaw += chaseGl.side * Math.PI * 0.97 * g; mod.glance = g; mod.torch = 1 + 1.5 * g; }
   else if (chaseOn && st === 'walk') mod.glance = clampf(baseYaw / Math.PI, 0, 1);
   let yaw = baseYaw + mod.yaw - cam.x * 0.05 + 0.016 * Math.sin(T * 0.23) + 0.01 * Math.sin(T * 0.61 + 1.3);
   let pitch = PITCH + mod.pitch + w.pitch + 0.01 * Math.sin(T * 0.31 + 2) + (st === 'safe' ? 0.05 * clampf(S.t * 2, 0, 1) : 0);
@@ -617,16 +617,17 @@ function render() {
   // ----- la caccia: chi ti segue corre davvero, col suo passo, e si avvicina mentre il tempo finisce.
   // Lo vedi quando ti volti entrando, e in due occhiate alle spalle mentre scegli (a 60% e a 28% del tempo).
   let showChaser = false;
-  if (chaseOn && (st === 'walk' || st === 'room')) {
+  if ((chaseOn && (st === 'walk' || st === 'room')) || clouOn) {
     if (!chaseWho) { chaseWho = creatures.chaseId(Math.max(1, S.roomN)); }
     const cid = chaseWho;
     if (!chaser || chaser.id !== cid) { chaser = creatures.get(cid, 1, keep, true); creatures.note(cid); chaserState = ''; }
     let D, looking;
     if (st === 'walk') { const p = clampf(S.t / walkDur(), 0, 1); looking = p > 0.15 && p < 0.97; chaseZ = BACK - 0.6 - chaser.gait.runSpeed * Math.max(0, S.t - 0.2 * walkDur()); D = chaseZ - cam.z; }
     else { looking = chaseGl.t >= 0; D = looking ? chaseZ - cam.z : 1.7 + 4.6 * tf; }
-    if (st === 'room') {
+    if (st === 'room' || clouOn) {
       if (room !== chaseGl.room) { chaseGl.room = room; chaseGl.n = 0; chaseGl.t = -1; }
-      if (chaseGl.t < 0 && ((chaseGl.n === 0 && tf < 0.6) || (chaseGl.n === 1 && tf < 0.28))) { chaseGl.n++; chaseGl.t = 0; chaseZ = cam.z + (chaseGl.n === 1 ? 6.0 : 4.2); chaseGl.side = chaseGl.n % 2 ? 1 : -1; }
+      if (clouOn) { if (chaseGl.t < 0 && chaseGl.n < 4 && tf < [0.96, 0.7, 0.42, 0.18][chaseGl.n]) { chaseGl.n++; chaseGl.t = 0; chaseZ = cam.z + 7 - chaseGl.n; chaseGl.side = chaseGl.n % 2 ? 1 : -1; } }
+      else if (chaseGl.t < 0 && ((chaseGl.n === 0 && tf < 0.6) || (chaseGl.n === 1 && tf < 0.28))) { chaseGl.n++; chaseGl.t = 0; chaseZ = cam.z + (chaseGl.n === 1 ? 6.0 : 4.2); chaseGl.side = chaseGl.n % 2 ? 1 : -1; }
       if (chaseGl.t >= 0) { chaseGl.t += dt; chaseZ = Math.max(cam.z + 1.7, chaseZ - chaser.gait.runSpeed * dt); D = chaseZ - cam.z; looking = true; if (chaseGl.t > 1.22) chaseGl.t = -1; }
     }
     showChaser = looking;
@@ -636,6 +637,11 @@ function render() {
     chaser.group.rotation.y = Math.PI;
     chaser.dist = D; chaser.pan = 0;
     if (looking) chaser.update(T);
+    const who = S.caccia.coda && S.caccia.coda[0];
+    if (looking && who && window.DoniLive && mod.glance > 0.75) {      // nome e foto di chi l'ha mandato, sopra la testa
+      camera.updateMatrixWorld(); tmpV.set(0, (chaser.height || 1.9) + 0.22, cam.z + D).project(camera);
+      if (tmpV.z < 1 && Math.abs(tmpV.x) < 1.1) window.DoniLive.tag(who.u, 0.5 + tmpV.x / 2, clampf(0.5 - tmpV.y / 2, 0.3, 0.7), clampf(4.5 / Math.max(1, D), 0.75, 1.5));
+    }
     // i suoi passi si sentono sempre, piu' forti da vicino (se il mostro non li segnala da solo)
     chaseStep -= dt;
     if (chaseStep <= 0) { chaseStep = 0.26 + 0.12 * clampf(D / 6, 0, 1); if (!looking) Snd.monster(cid, 'step', { dist: D, pan: 0 }); }

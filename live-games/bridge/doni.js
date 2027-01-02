@@ -70,6 +70,7 @@ module.exports = function createDoni(file, log) {
       } catch (e) { log(`elenco doni non scaricato: ${e.message}`); return false; }
     },
     get legend() { return legend; },
+    get regole() { return conf.regole || {}; },
     get size() { return list.size; },
     image,
     // un dono visto passare: serve se l'elenco non e' arrivato

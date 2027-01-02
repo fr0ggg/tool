@@ -31,7 +31,7 @@ const CONFIG = {
   amulet: { max: 2, dropChance: 0.08 },   // amuleti: automatici, assorbono un incontro
   lightDropChance: 0.15,
   revealSecs: 3,          // durata del bagliore sulla porta sicura
-  boss: { every: 10, likeTime: 0.04 },   // secondi aggiunti per ogni like durante un boss
+  boss: { every: 10, likeTime: 0.04, clouTime: 32 },   // secondi aggiunti per ogni like durante un boss
   // scenari unici (js3d/scenari.js): uno ogni 4-6 stanze, mai lo stesso finche' non si sono visti tutti (ricordato anche tra una partita e l'altra)
   scene: {
     first: [3, 5], every: [4, 6], extraTime: 3,
