@@ -16,6 +16,7 @@ const OPT = {
   skill: Q.has('skill') ? clamp(parseFloat(Q.get('skill')) || 0, 0, 1) : 0.8,
   startRoom: Math.max(1, parseInt(Q.get('room'), 10) || 1),
   ws: Q.get('ws') || CONFIG.ws,
+  scena: Q.get('scena') || '', raro: Q.get('raro') || '',      // prove: ?scena=<id> / ?raro=<id> in ogni stanza, 'no' = mai
   scare: Q.get('scare') || '', door: Q.get('door') || '', safe: Q.get('safe') || ''      // solo per le prove
 };
 
@@ -79,7 +80,7 @@ function resetRun() {
   Object.assign(S, {
     roomN: OPT.startRoom - 1, lives: CONFIG.lives, light: CONFIG.light.start, amulets: 0,
     room: null, theme: null, votes: {}, voteCounts: [0, 0], timer: 0, timerMax: 1,
-    caccia: { left: 0, name: '', fresh: false }, pendingSab: [], pendingReveal: false,
+    caccia: { left: 0, name: '', fresh: false }, nextScena: undefined, cacciaDopo: null, pendingSab: [], pendingReveal: false,
     chosen: -1, scare: null, shake: 0, flash: 0, amuletFx: 0,
     heartAcc: 0, stepAcc: 0, beatAcc: 0, beatI: 0, knockAcc: 0, newRecord: false, ai: null
   });
@@ -124,12 +125,12 @@ function roomTimer(n) {
   if (S.caccia.left > 0) t = Math.max(2.5, t * CONFIG.timer.cacciaMul);
   return t;
 }
-function unlockedTypes(n) { return DANGER.slice(0, Math.min(DANGER.length, 3 + Math.floor((n - 1) / 2))); }
+function unlockedTypes(n, only) { if (only) return only; return DANGER.slice(0, Math.min(DANGER.length, 3 + Math.floor((n - 1) / 2))); }
 function addClue(door, type, weak, fake) { door.clues.push({ type: type, ph: rnd(10), weak: !!weak, fake: !!fake }); }
 function fillDoors(room, mode) {
   const ci = rint(2), cr = room.doors[ci], sf = room.doors[1 - ci];
   cr.creature = true;
-  const types = unlockedTypes(room.n);
+  const types = unlockedTypes(room.n, room.only);
   room.mode = mode;
   if (mode === 'safe') addClue(sf, 'calda');
   else if (mode === 'brief') { room.brief = true; if (Math.random() < 0.3) addClue(sf, 'calda'); else addClue(cr, pick(types)); }
@@ -187,6 +188,7 @@ function nextRoom() {
   if (S.caccia.left > 0 && S.room) {
     if (S.caccia.fresh) S.caccia.fresh = false; else S.caccia.left--;
   }
+  if (S.cacciaDopo) { S.caccia = S.cacciaDopo; S.cacciaDopo = null; }
   S.roomN++;
   if (S.roomN > S.record) { S.record = S.roomN; S.newRecord = true; Store.set('record', S.record); }
   S.theme = themeFor(S.roomN);
@@ -195,15 +197,16 @@ function nextRoom() {
   S.stepAcc = 0; S.knockAcc = 0;
   setState('walk');
   if (window.MOB) MOB.onRoom();
+  dressRoom(S.room);
 }
 function beginRoom() {
   const room = S.room;
   room.t = 0;
   if (room.boss) { room.boss.phase = 'intro'; room.boss.pt = 0; setState('boss'); Snd.play('thunder', { vol: 0.7 }); return; }
-  S.timerMax = S.timer = roomTimer(room.n);
+  S.timerMax = S.timer = roomTimer(room.n) + (room.scena ? CONFIG.scene.extraTime : 0);
   setState('room');
   if (S.pendingReveal) { S.pendingReveal = false; room.glow = CONFIG.revealSecs; }
-  if (S.pendingSab.length) applySab(S.pendingSab.shift(), true);
+  if (S.pendingSab.length && !room.scena && !room.raro) applySab(S.pendingSab.shift(), true);
 }
 function timerFrac() {
   if (S.state === 'room') return clamp(S.timer / S.timerMax, 0, 1);
@@ -231,6 +234,37 @@ function creditVotes() {
 // ---------- il "copione" di ogni porta aperta ----------
 // Come si apre la porta NON dipende da cosa c'e' dietro: stessa attesa per la porta giusta e per quella sbagliata
 // (ogni tanto un'attesa lunga anche su quella giusta). I tempi sono qui, la messa in scena e' in js3d/.
+// ---------- scenari unici ed eventi rari ----------
+function dressRoom(room) {      // dopo che si sa se c'e' la caccia
+  const C = CONFIG.scene, n = S.roomN;
+  if (room.boss || S.caccia.left > 0) return;
+  if (S.nextScena === undefined) S.nextScena = n - 1 + C.first[0] + rint(C.first[1] - C.first[0] + 1);
+  let id = C.ids.includes(OPT.scena) ? OPT.scena : '';
+  if (!id && !OPT.scena && n >= S.nextScena && !OPT.raro) {
+    let seen = Store.get('scene', []); if (!Array.isArray(seen)) seen = [];
+    let left = C.ids.filter(x => !seen.includes(x));
+    if (!left.length) { const last = seen[seen.length - 1]; seen = []; left = C.ids.filter(x => x !== last); }
+    id = pick(left); seen.push(id); Store.set('scene', seen);
+  }
+  if (id) {
+    S.nextScena = n + C.every[0] + rint(C.every[1] - C.every[0] + 1);
+    const item = room.doors.map(d => d.item).find(x => x) || null;
+    room.scena = id; room.flick = null; room.brief = false; room.only = C.clues[id] || null; room.doors = newDoors();
+    fillDoors(room, 'strong').item = item; return;
+  }
+  const R = CONFIG.rari, all = [].concat(R.ids.comune, R.ids.raro, R.ids.unico);
+  if (all.includes(OPT.raro)) { room.raro = OPT.raro; return; }
+  if (n < R.from || OPT.raro) return;
+  const r = Math.random(), c = R.chance, tier = r < c.unico ? 'unico' : r < c.unico + c.raro ? 'raro' : r < c.unico + c.raro + c.comune ? 'comune' : '';
+  if (tier) room.raro = pickRaro(tier);
+}
+function pickRaro(tier, easy) {      // prima quelli visti meno volte
+  const m = Store.get('rari', {}) || {}, can = window.Scene3D ? Scene3D.rari.can : () => false;
+  const l = CONFIG.rari.ids[tier].filter(id => can(id, easy)); if (!l.length) return null;
+  const k = Math.min(...l.map(id => m[id] || 0)); return pick(l.filter(id => (m[id] || 0) === k));
+}
+function seenRaro(id) { const m = Store.get('rari', {}) || {}; m[id] = (m[id] || 0) + 1; Store.set('rari', m); }
+
 const DOOR_KINDS = { normal: { d: 1.7, w: 40 }, creak: { d: 2.7, w: 20 }, stuck: { d: 2.6, w: 15 }, pushed: { d: 1.6, w: 10 }, long: { d: 3.5, w: 15 } };
 // Quale spavento e quanto dura lo decide js3d/scares.js insieme al mostro (S.plan.scareDur si aggiorna quando comincia).
 function makePlan(pos, quick) {
@@ -436,7 +470,10 @@ function applyGift(u, total) {
     banner(u, kind, 'bad');
     S.shake = Math.max(S.shake, 0.4);
   } else {
-    S.caccia = { left: CONFIG.caccia.rooms, name: u.name, fresh: true };
+    const hunt = { left: CONFIG.caccia.rooms, name: u.name, fresh: true };
+    // ogni tanto un regalo grande fa succedere subito qualcosa di raro, e la caccia parte dalla stanza dopo
+    const r = S.state === 'room' && !S.room.scena && !S.room.raro && !(S.caccia.left > 0) && Math.random() < CONFIG.rari.bigGift ? pickRaro(Math.random() < 0.5 ? 'raro' : 'comune', true) : null;
+    if (r) { S.room.raro = r; S.room.raroNow = true; hunt.fresh = false; S.cacciaDopo = hunt; } else S.caccia = hunt;
     banner(u, 'caccia', 'bad');
     S.shake = 1; Snd.play('riser');
   }
@@ -503,7 +540,7 @@ function update(dt) {
     case 'room': {
       room.t += dt;
       const mul = S.light <= 0 ? CONFIG.timer.zeroLightSpeed : 1, cue = window.MOB ? MOB.slow() : 1;
-      S.timer -= dt * mul * cue;
+      S.timer -= dt * mul * cue * (room.slow || 1);      // uno scenario o un evento raro rallenta il tempo mentre ti fa voltare
       if (room.shuffleAt >= 0 && room.t >= room.shuffleAt) { room.shuffleAt = -1; doShuffle(room); }
       S.knockAcc -= dt;
       if (S.knockAcc <= 0) {

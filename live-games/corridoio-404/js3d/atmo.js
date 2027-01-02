@@ -194,5 +194,6 @@ export function createAtmo({ THREE, M, box, plane, K, mod, creatures, noND }) {
       }
     }
   }
-  return { build, dispose, update, get event() { return ev && ev.t >= 0 ? ev.name : ''; }, get still() { return still; }, get walkerOn() { return !!walker && walker.group.visible; } };
+  function idle(seg) { ev = null; walker = null; lastRoom = null; if (A) { A.mist.visible = false; A.tile.visible = A.gap.visible = false; } seg.doors.forEach(d => { d.atmoLev = 0; d.atmoJolt = 0; d.atmoSh = null; }); }      // negli scenari e durante un evento raro qui non succede niente
+  return { build, dispose, update, idle, get event() { return ev && ev.t >= 0 ? ev.name : ''; }, get still() { return still; }, get walkerOn() { return !!walker && walker.group.visible; } };
 }

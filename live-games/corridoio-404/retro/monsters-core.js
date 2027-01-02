@@ -6,27 +6,32 @@
 //   m.update(idle(t));                        // every frame
 //   m.facePoint(v)                            // world position of the face, for the camera
 import * as THREE from '../vendor/three.module.js';
-import { createRig, V } from './monsters-rig.js';
+import { createRig, V, hash } from './monsters-rig.js';
 import { OLD } from './monsters-vecchi.js';
 import * as NV from './monsters-nuovi.js';
+import { ABOMINI } from './monsters-abomini.js';
+import { SCENE } from './monsters-scene.js';
 
-const DEFS = { ...OLD, ...(NV.NUOVI || NV.NEW || {}) };
+const DEFS = { ...OLD, ...(NV.NUOVI || NV.NEW || {}), ...ABOMINI };
 const LOCO = { walk: 1, approach: 1, run: 1, retreat: -1 };
 export const MONSTER_STATES = ['idle', 'approach', 'walk', 'run', 'turn', 'unfold', 'retreat', 'reveal', 'peek', 'lunge', 'lunge2'];
 export const MONSTERS = {};
+// pace of the scares: the scenes are written a little slower than they are played
+const PASSO = 0.84, passo = (d) => (d.meta && d.meta.rara ? 1 : PASSO), R3 = (v) => +v.toFixed(3);
 for (const id in DEFS) {
   const d = DEFS[id];
-  MONSTERS[id] = { ...d.meta, stati: d.states.slice(), gait: { speed: d.speed, runSpeed: d.runSpeed }, scare: d.scare.slice(), durations: { ...d.durations } };
+  MONSTERS[id] = { scena: SCENE[id] || '', rara: false, ...d.meta, stati: d.states.slice(), gait: { speed: d.speed, runSpeed: d.runSpeed }, scare: d.scare.slice(), durations: Object.fromEntries(Object.entries(d.durations).map(([k, v]) => [k, /^lunge/.test(k) ? R3(v * passo(d)) : v])), tempi: Object.fromEntries(Object.entries(d.tempi || {}).map(([k, t]) => [k, Object.fromEntries(Object.entries(t).map(([e, v]) => [e, R3(v * passo(d))]))])) };
 }
 
 let uid = 0;
 // opts: { fps, scale, shadow, side (+1/-1 jamb for 'peek'), glow (hex), door:{hw,h,z}, room:{hw,h}, target:[x,y,z] (viewer's eyes in
-//         the monster's own space for the lunges), onEvent(name, data) }
+//         the monster's own space for the lunges), scareScale (> 1 = slower lunges; monster.durations / monster.tempi give the real times),
+//         onEvent(name, data) }
 export function buildMonster(id, kit, opts = {}) {
   const def = DEFS[id];
   if (!def) throw new Error(`unknown monster "${id}" (have: ${Object.keys(DEFS).join(', ')})`);
   const meta = MONSTERS[id];
-  const o = { fps: def.fps, scale: 1, shadow: true, side: 1, glow: 0x191919, ...opts };
+  const o = { fps: def.fps, scale: 1, shadow: true, side: 1, glow: 0x191919, scareScale: 1, ...opts };
   const door = { hw: 0.55, h: 2.1, z: 0.12, ...(opts.door || {}) }, room = { hw: 0.8, h: 2.6, ...(opts.room || {}) };
   const target = V(0, 1.5, 1.25); if (opts.target) target.set(...opts.target);
   const rig = createRig(def.sets || 1); rig.bodies = [];
@@ -55,9 +60,11 @@ export function buildMonster(id, kit, opts = {}) {
     P(period, name, data, phase = 0) { if (prevTs != null && Math.floor((c.ts - phase) / period) !== Math.floor((prevTs - phase) / period)) fire(name, data); },
     ev: fire,
   };
+  const sc = Math.max(0.25, o.scareScale || 1), durate = { ...meta.durations }, tempi = {};
+  for (const k of meta.scare) { durate[k] = +(durate[k] * sc).toFixed(3); tempi[k] = {}; for (const e in meta.tempi[k] || {}) tempi[k][e] = +(meta.tempi[k][e] * sc).toFixed(3); }
   const allContacts = () => { const out = []; for (const B of rig.bodies) for (const k in B.contacts) { const x = B.contacts[k]; x.name = x.name || k; out.push(x); } for (const x of ctx.contacts) out.push(x); return out; };
   const api = {
-    id, group: root, rig, height: meta.altezza * o.scale, meta, states: meta.stati.slice(), target, material: mat,
+    id, group: root, rig, height: meta.altezza * o.scale, meta, durations: durate, tempi, states: meta.stati.slice(), target, material: mat,
     get state() { return state; },
     get stateTime() { return t0 === null ? 0 : lastT - t0; },
     // at: clock value (same units as idleState.time) at which the state begins; default = now
@@ -79,12 +86,14 @@ export function buildMonster(id, kit, opts = {}) {
       const tick = Math.floor(t * o.fps + 1e-4);
       if (tick !== lastTick || dirty) {
         lastTick = tick; dirty = false;
-        const tq = tick / o.fps, ts = Math.max(0, Math.floor((t - t0) * o.fps + 1e-4) / o.fps), dTr = trav - tickTrav, dt = lastTq == null ? ts : Math.max(0, tq - lastTq);
+        const tq = tick / o.fps, ts = Math.max(0, Math.floor((t - t0) * o.fps + 1e-4) / o.fps) / (/^lunge/.test(state) ? sc * passo(def) : 1), dTr = trav - tickTrav, dt = lastTq == null ? ts : Math.max(0, tq - lastTq);
         if (Math.abs(dTr) > 1e-6) D += dTr; else if (LOCO[state]) D += LOCO[state] * (state === 'run' ? def.runSpeed : def.speed) * dt;
         tickTrav = trav; lastTq = tq;
         Dw = def.warp ? def.warp(D, tq, state) : D;
-        c.st = state; c.t = tq; c.ts = ts; c.d = Dw; c.dt = dt; c.raw = t; c.n = nTick;
+        c.st = state; c.t = tq; c.ts = ts; c.d = Dw; c.dt = dt; c.raw = t; c.n = nTick; c.sguardo = null;
         pose(c);
+        // the eyes are never quite still: small jumps, then back on you
+        { const n = Math.floor(tq * 1.4), g = c.sguardo || (hash(n) > 0.55 ? [(hash(n + 5) - 0.5) * 1.1, (hash(n + 11) - 0.5) * 0.4] : [0, 0]); for (const B of rig.bodies) if (B.morphs.occhiX) { B.m.occhiX = g[0]; B.m.occhiY = g[1]; } }
         rig.flush(nTick < blendN ? (nTick + 1) / (blendN + 1) : 1);
         for (const x of allContacts()) {
           const was = prevC.get(x); prevC.set(x, x.planted);
@@ -110,3 +119,4 @@ export function buildMonster(id, kit, opts = {}) {
   api.update({ time: 0 }); t0 = null; lastTick = null; prevTs = null; nTick = 0; skipC = true; lastTq = null; D = 0; Dw = 0; lastPos = null; trav = 0; tickTrav = 0;
   return api;
 }
+export { PAINT } from './monsters-rig.js';      // see monsters-rig.js: lets a game paint a new monster a few rows per frame

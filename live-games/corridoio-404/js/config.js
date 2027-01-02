@@ -32,6 +32,18 @@ const CONFIG = {
   lightDropChance: 0.15,
   revealSecs: 3,          // durata del bagliore sulla porta sicura
   boss: { every: 10, likeTime: 0.04 },   // secondi aggiunti per ogni like durante un boss
+  // scenari unici (js3d/scenari.js): uno ogni 4-6 stanze, mai lo stesso finche' non si sono visti tutti (ricordato anche tra una partita e l'altra)
+  scene: {
+    first: [3, 5], every: [4, 6], extraTime: 3,
+    ids: ['acqua', 'sottosopra', 'ascensore', 'torre', 'corsia', 'armadi', 'allunga', 'specchio', 'tavola'],
+    // indizi che si vedono bene in ogni scenario (dove manca, vanno bene tutti)
+    clues: { tavola: ['graffi', 'luce', 'colpi', 'mosche', 'respiro', 'gelo', 'targa'], corsia: ['ombra', 'graffi', 'mosche', 'gelo', 'liquido'], acqua: ['graffi', 'mosche', 'gelo', 'ombra', 'colpi'], allunga: ['graffi', 'ombra', 'gelo', 'mosche', 'luce'], armadi: ['graffi', 'mosche', 'gelo', 'targa', 'colpi'], ascensore: ['graffi', 'gelo', 'mosche', 'ombra', 'respiro'], sottosopra: ['graffi', 'liquido', 'ombra', 'gelo', 'mosche'] }
+  },
+  // eventi rari (js3d/rari.js): probabilita' per stanza; prima quelli mai visti
+  rari: {
+    from: 3, chance: { comune: 1 / 15, raro: 1 / 40, unico: 1 / 150 }, bigGift: 0.35,
+    ids: { comune: ['treno', 'orme', 'sedia', 'falene', 'neve', 'lumini'], raro: ['folla', 'occhio', 'sopra', 'dono', 'botola'], unico: ['rara'] }
+  },
   themeEvery: 10,
   restartDelay: 8,        // secondi di game over prima del riavvio automatico
   animeMax: 8             // avatar degli spettatori mostrati

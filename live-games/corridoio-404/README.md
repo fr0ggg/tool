@@ -61,14 +61,40 @@ e cambia l'ambiente: hotel, ospedale, scuola, cantina, poi varianti.
 
 ## Chi c'è dietro la porta sbagliata
 
-Non una persona: una delle 18 aberrazioni di `retro/monsters.js`. Ognuna ha due scatti diversi, che si alternano. Niente sangue: fanno paura la forma e il movimento.
+Non una persona: una delle 24 aberrazioni (più una, rarissima) di `retro/monsters.js`. Ognuna ha due scatti diversi, che si alternano. Niente sangue: fanno paura la forma e il movimento.
 
-- Più vai avanti, peggiori sono. Dalla stanza 1: Senza Volto, La Bocca, Il Torto, Il Rovescio, Il Lungo. Dalla 4: Portatesta, Sotto il Lenzuolo, Il Piegato. Dalla 8: Il Doppio, Il Cucito, Il Tremito. Dalla 13: Lo Stirato, La Valigia, La Parete, Quello sul Soffitto. Dalla 20: Le Mani, Lo Strascico, I Tre.
+- Più vai avanti, peggiori sono. Dalla stanza 1: Senza Volto, La Bocca, Il Torto, Il Rovescio, Il Lungo. Dalla 3: Portatesta, Lenzuolo, Piegato, Cappotto. Dalla 6: Doppio, Cucito, Tremito, Sfasato, Sedia. Dalla 10: Stirato, Valigia, Parete, Soffitto, Compasso. Dalla 15: Mani, Strascico, I Tre, Groviglio, Colonna.
 - Lo stesso mostro non torna prima di circa 6 stanze.
-- Prove ogni 10 stanze: uno dei più forti (Le Mani, I Tre, Lo Strascico, Il Soffitto, Lo Stirato).
+- Prove ogni 10 stanze: uno dei più forti (Mani, Groviglio, Tre, Colonna, Strascico, Soffitto, Compasso).
 - La Caccia: chi ti segue corre davvero, con il suo passo, ed è lo stesso per tutta la caccia.
 - I mostri si costruiscono solo mentre lo schermo è nero, così il gioco non scatta.
 - Chi esce, quando, da dove e con quale inquadratura si cambia in cima a `js3d/creature.js` (`PLAN`, `KINDS`, `FRAME`). La messa in scena è in `js3d/scares.js`.
+
+- Ogni scatto è una piccola scena (ti nota, carica, si ferma, attacca, faccia, se ne va). I tempi li dice la libreria (`tempi`); camera, luce e suono li seguono. Tutto lo spavento dura al massimo 4,3 secondi.
+
+## Stanze uniche
+
+Ogni 4-6 stanze (la prima tra la 3 e la 5) il corridoio non è più un corridoio. La scelta resta: sinistra o destra. Nessuna torna prima di aver visto le altre. Codice: `js3d/scenari.js`, regole in `CONFIG.scene`.
+
+| `scena=` | Cosa succede |
+|---|---|
+| `acqua` | Il corridoio è allagato e riflette qualcuno che non c'è |
+| `sottosopra` | Cammini sul soffitto |
+| `ascensore` | Dentro una cabina con due porte d'acciaio; qualcosa apre la botola |
+| `torre` | Tromba delle scale vista dal fondo, qualcuno scende |
+| `corsia` | Dormitorio: sotto un lenzuolo c'è qualcosa |
+| `armadi` | Sei a letto, due armadi |
+| `allunga` | Il corridoio si allunga mentre guardi |
+| `specchio` | Bagno: nello specchio non sei solo |
+| `tavola` | Una cena di invitati fermi |
+
+## Eventi rari
+
+Comuni (circa 1 stanza su 15), rari (1 su 40), rarissimo (1 su 150). Prima escono quelli mai visti. Un regalo da 200+ diamanti ne fa partire uno 35 volte su 100, e la Caccia comincia dalla stanza dopo. Codice: `js3d/rari.js`, regole in `CONFIG.rari`.
+
+- Comuni: `treno`, `orme`, `sedia`, `falene`, `neve` (il tempo si ferma), `lumini`.
+- Rari: `folla`, `occhio` (guarda la porta sbagliata), `sopra`, `dono` e `botola` (regalano qualcosa).
+- Rarissimo: `rara`, il Padrone. Si vede solo qui.
 
 ## Sul telefono, da soli
 
@@ -92,7 +118,9 @@ Non una persona: una delle 18 aberrazioni di `retro/monsters.js`. Ognuna ha due 
 | `room=N` | Parte dalla stanza N |
 | `res=360` | Forza la risoluzione interna bassa (360x640). Di default è 480x854 e scende da sola se il PC è lento |
 | `res=480` | Blocca la risoluzione a 480x854 (niente discesa automatica) |
-| `mon=<id>` | Solo per le prove: dietro la porta sbagliata c'è sempre quel mostro (`senzavolto`, `bocca`, `torto`, `rovescio`, `lungo`, `portatesta`, `lenzuolo`, `piegato`, `doppio`, `cucito`, `tremito`, `stirato`, `valigia`, `parete`, `soffitto`, `mani`, `strascico`, `tre`) |
+| `mon=<id>` | Solo per le prove: dietro la porta sbagliata c'è sempre quel mostro (`senzavolto`, `bocca`, `torto`, `rovescio`, `lungo`, `portatesta`, `lenzuolo`, `piegato`, `doppio`, `cucito`, `tremito`, `stirato`, `valigia`, `parete`, `soffitto`, `compasso`, `groviglio`, `colonna`, `cappotto`, `sfasato`, `sedia`, `mani`, `strascico`, `tre`) |
+| `scena=<id>` | Solo per le prove: ogni stanza è quella stanza unica. `no` = mai |
+| `raro=<id>` | Solo per le prove: ogni stanza ha quell'evento raro. `no` = mai |
 | `sight=1` | Solo per le prove: l'avvistamento lontano oltre la porta giusta a ogni stanza |
 
 ## Eventi in ingresso

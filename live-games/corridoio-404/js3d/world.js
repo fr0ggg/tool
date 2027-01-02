@@ -11,6 +11,8 @@ import { createCreatures } from './creature.js';
 import { createWalker } from './walk.js';
 import { createScares } from './scares.js';
 import { createAtmo } from './atmo.js';
+import { createScenari } from './scenari.js';
+import { createRari } from './rari.js';
 import { PSX_IBRIDO } from '../retro/pipeline.js';
 import { createMaterials, quality } from './material.js';
 import { makeGameTextures, makePlate } from './tex.js';
@@ -42,9 +44,11 @@ const camera = new THREE.PerspectiveCamera(FOV, 9 / 16, 0.06, 16);
 // stessa vista in orizzontale qualunque sia l'altezza (sugli schermi corti si allarga un poco, cosi' restano pavimento e soffitto)
 function fitCamera() {
   const a = MB.ratio, half = Math.tan(FOV * Math.PI / 360) * (9 / 16) / a * (a > 9 / 16 ? Math.sqrt(a * 16 / 9) : 1);
-  camera.aspect = a; camera.fov = Math.atan(half) * 360 / Math.PI; camera.updateProjectionMatrix();
+  camera.aspect = a; camera.fov = Math.atan(half) * 360 / Math.PI; camera.updateProjectionMatrix(); fov0 = camera.fov;
 }
+let fov0 = camera.fov;
 if (MB) { fitCamera(); MB.watch(glc); }
+const baseFov = () => fov0;
 scene.add(camera);
 
 const THEMES3D = [
@@ -94,11 +98,12 @@ function decal(g, w, h, x, y, z, tex, o, floor) {
 }
 function buildDoor(i, th, g) {
   const dir = i === 0 ? 1 : -1;
-  const pivot = new THREE.Group(); pivot.position.set(DXm[i] - dir * E, 0, -L + 0.012); g.add(pivot);
+  const rootG = new THREE.Group(); rootG.position.set(DXm[i], 0, -L); g.add(rootG);      // gli scenari spostano questo
+  const pivot = new THREE.Group(); pivot.position.set(-dir * E, 0, 0.012); rootG.add(pivot);
   const leafG = new THREE.Group(); leafG.position.x = dir * E; pivot.add(leafG);
   const leafMat = M(th.door, [1, 1, 1], { side: THREE.DoubleSide, vlit: true });
   const leaf = new THREE.Mesh(new THREE.PlaneGeometry(DWm, DHm, 8, 16), leafMat); leaf.position.y = DHm / 2; leafG.add(leaf);
-  const d = { dir, pivot, leafG, leaf, leafMat, base: leaf.geometry.attributes.position.array.slice(), open: 0, bulged: false };
+  const d = { dir, root: rootG, pivot, leafG, leaf, leafMat, base: leaf.geometry.attributes.position.array.slice(), open: 0, bulged: false };
   const brass = M('white', [0.75, 0.6, 0.3]);
   box(leafG, 0.05, 0.16, 0.02, dir * 0.33, 1.0, 0.012, brass); d.lever = new THREE.Group(); d.lever.position.set(dir * 0.33, 1.02, 0.045); leafG.add(d.lever); box(d.lever, 0.14, 0.028, 0.03, -dir * 0.055, 0, 0, brass);
   d.ang = 0; d.vel = 0; d.tO = -1; d.fl = {};
@@ -123,7 +128,7 @@ function buildDoor(i, th, g) {
   // cio' che e' montato sull'anta segue il rigonfiamento quando la porta "respira"
   d.hw = leafG.children.filter(o => o !== leaf).map(o => { const lx = o.position.x, ly = o.position.y - DHm / 2; return { o, z0: o.position.z, f: Math.max(0, Math.cos(lx / DWm * Math.PI) * Math.cos(ly / DHm * Math.PI)) }; });
   // indizi davanti alla porta (non ruotano con l'anta)
-  const f = new THREE.Group(); f.position.set(DXm[i], 0, -L); g.add(f); d.front = f;
+  const f = new THREE.Group(); rootG.add(f); d.front = f;
   box(f, 0.18, 0.09, 0.1, 0, 2.3, 0.06, M('white', [0.1, 0.09, 0.08]));
   d.bulbMat = M('white', [0.3, 0.28, 0.24], { emissive: [1, 0.8, 0.5], fog: 0.2 });
   box(f, 0.13, 0.05, 0.08, 0, 2.235, 0.07, d.bulbMat);
@@ -176,6 +181,7 @@ const shadowTex = (() => {
 })();
 function buildSegment(ti) {
   if (seg) {
+    scenari.leave(seg); rari.leave();
     scene.remove(seg.group);
     seg.group.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.dispose) o.material.dispose(); });
     seg.doors.forEach(d => d.plate.tex.dispose());
@@ -184,101 +190,103 @@ function buildSegment(ti) {
   }
   const th = THEMES3D[ti % THEMES3D.length], tint = TINTS[Math.floor(ti / THEMES3D.length) % TINTS.length];
   const g = new THREE.Group(); scene.add(g);
+  // pezzi separati, cosi' uno scenario (js3d/scenari.js) puo' tenerne alcuni e sostituire gli altri
+  const sub = () => { const q = new THREE.Group(); g.add(q); return q; }, gF = sub(), gS = sub(), gW = sub(), gL = sub(), gA = sub(), gC = sub();      // pavimento, guscio, parete delle porte, candele, atmosfera, amuleti
   const mWall = M(th.wall, tint), mFloor = M(th.floor, tint), mCeil = M(th.ceil, tint.map(v => v * 0.9));
   const mTrim = M('wood', th.trim.map(v => v * 1.7)), mDark = M('white', [0.06, 0.06, 0.06]);
   const wallUV = (a, b) => [a, b / HH], wallUVz = (a, b) => [-a, b / HH];
   const fr = th.floor === 'carpet' ? 2 : 1;
   const floorUV = (a, b) => [(a + HW) / (2 * HW) * fr, b / (2 * HW) * fr];
   // guscio del corridoio (continua oltre le porte: e' il prossimo tratto)
-  rect(g, 'yf', 0, -HW, HW, -BACK, L + DEEP, mFloor, floorUV);
-  rect(g, 'yc', HH, -HW, HW, -BACK, L + DEEP, mCeil, (a, b) => [a + HW, b]);
-  side.walls(g, mWall, mFloor, mCeil, mTrim, mDark, L + DEEP, wallUVz, wallUV, floorUV);      // pareti laterali, ognuna con un passaggio chiuso da una tenda
-  rect(g, 'z', -L - DEEP, -HW, HW, 0, HH, mDark, wallUV);
-  const bw = rect(g, 'z', BACK, -HW, HW, 0, HH, mWall, wallUV); bw.rotation.y = Math.PI;      // fondo del corridoio alle tue spalle
+  rect(gF, 'yf', 0, -HW, HW, -BACK, L + DEEP, mFloor, floorUV);
+  rect(gS, 'yc', HH, -HW, HW, -BACK, L + DEEP, mCeil, (a, b) => [a + HW, b]);
+  side.walls(gS, mWall, mFloor, mCeil, mTrim, mDark, L + DEEP, wallUVz, wallUV, floorUV);      // pareti laterali, ognuna con un passaggio chiuso da una tenda
+  rect(gW, 'z', -L - DEEP, -HW, HW, 0, HH, mDark, wallUV);
+  const bw = rect(gS, 'z', BACK, -HW, HW, 0, HH, mWall, wallUV); bw.rotation.y = Math.PI;      // fondo del corridoio alle tue spalle
   // parete di fondo con i due vani
-  rect(g, 'z', -L, -HW, DXm[0] - E, 0, HH, mWall, wallUV);
-  rect(g, 'z', -L, DXm[0] + E, DXm[1] - E, 0, HH, mWall, wallUV);
-  rect(g, 'z', -L, DXm[1] + E, HW, 0, HH, mWall, wallUV);
-  rect(g, 'z', -L, DXm[0] - E, DXm[0] + E, DHm, HH, mWall, wallUV);
-  rect(g, 'z', -L, DXm[1] - E, DXm[1] + E, DHm, HH, mWall, wallUV);
-  rect(g, 'xr', -0.05, L, L + DEEP, 0, HH, mWall, wallUV); rect(g, 'xl', 0.05, L, L + DEEP, 0, HH, mWall, wallUVz);      // divisorio: parete vera da tutte e due le parti
+  rect(gW, 'z', -L, -HW, DXm[0] - E, 0, HH, mWall, wallUV);
+  rect(gW, 'z', -L, DXm[0] + E, DXm[1] - E, 0, HH, mWall, wallUV);
+  rect(gW, 'z', -L, DXm[1] + E, HW, 0, HH, mWall, wallUV);
+  rect(gW, 'z', -L, DXm[0] - E, DXm[0] + E, DHm, HH, mWall, wallUV);
+  rect(gW, 'z', -L, DXm[1] - E, DXm[1] + E, DHm, HH, mWall, wallUV);
+  rect(gW, 'xr', -0.05, L, L + DEEP, 0, HH, mWall, wallUV); rect(gW, 'xl', 0.05, L, L + DEEP, 0, HH, mWall, wallUVz);      // divisorio: parete vera da tutte e due le parti
   const mFix = M('white', [0.2, 0.2, 0.19]), mFar = M('white', [0, 0, 0], { emissive: [0.55, 0.45, 0.28], fog: 0.75 });
   DXm.forEach(x => {
-    box(g, 0.42, 0.04, 0.15, x * 1.05, HH - 0.02, -L - 2.1, mFix); box(g, 0.36, 0.03, 0.1, x * 1.05, HH - 0.05, -L - 2.1, M('white', [0.16, 0.16, 0.15]));      // lampada morta
-    box(g, 0.3, 0.025, 0.08, x * 1.05, HH - 0.05, -L - 6.6, mFar);                                                                                    // un lume in fondo, mangiato dalla nebbia
-    box(g, 0.05, 0.12, L * 0.0 + DEEP - 0.3, x * 2.02, 0.06, -L - DEEP / 2, mTrim);                                                                   // battiscopa
+    box(gW, 0.42, 0.04, 0.15, x * 1.05, HH - 0.02, -L - 2.1, mFix); box(gW, 0.36, 0.03, 0.1, x * 1.05, HH - 0.05, -L - 2.1, M('white', [0.16, 0.16, 0.15]));      // lampada morta
+    box(gW, 0.3, 0.025, 0.08, x * 1.05, HH - 0.05, -L - 6.6, mFar);                                                                                    // un lume in fondo, mangiato dalla nebbia
+    box(gW, 0.05, 0.12, L * 0.0 + DEEP - 0.3, x * 2.02, 0.06, -L - DEEP / 2, mTrim);                                                                   // battiscopa
   });
-  box(g, 2 * HW, HH, 0.08, 0, HH / 2 + DHm, -L - 0.05, mDark).scale.y = 0.001;
+  box(gW, 2 * HW, HH, 0.08, 0, HH / 2 + DHm, -L - 0.05, mDark).scale.y = 0.001;
   // stipiti
   DXm.forEach(x => {
-    box(g, 0.07, DHm + 0.07, 0.08, x - E - 0.035, (DHm + 0.07) / 2, -L + 0.03, mTrim);
-    box(g, 0.07, DHm + 0.07, 0.08, x + E + 0.035, (DHm + 0.07) / 2, -L + 0.03, mTrim);
-    box(g, DWm + 0.14, 0.07, 0.08, x, DHm + 0.035, -L + 0.03, mTrim);
+    box(gW, 0.07, DHm + 0.07, 0.08, x - E - 0.035, (DHm + 0.07) / 2, -L + 0.03, mTrim);
+    box(gW, 0.07, DHm + 0.07, 0.08, x + E + 0.035, (DHm + 0.07) / 2, -L + 0.03, mTrim);
+    box(gW, DWm + 0.14, 0.07, 0.08, x, DHm + 0.035, -L + 0.03, mTrim);
   });
   // lampada a soffitto
   const lampMat = M('white', [0.5, 0.5, 0.45], { emissive: [0.9, 0.85, 0.7], fog: 0.3 });
-  if (th.ceil === 'ceilCellar') { box(g, 0.012, 0.35, 0.012, 0, HH - 0.175, -3.4, mDark); const b = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 5), lampMat); b.position.set(0, HH - 0.38, -3.4); g.add(b); }
-  else { box(g, 0.5, 0.04, 0.16, 0, HH - 0.02, -3.4, M('white', [0.3, 0.3, 0.28])); box(g, 0.44, 0.03, 0.1, 0, HH - 0.05, -3.4, lampMat); }
+  if (th.ceil === 'ceilCellar') { box(gS, 0.012, 0.35, 0.012, 0, HH - 0.175, -3.4, mDark); const b = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 5), lampMat); b.position.set(0, HH - 0.38, -3.4); gS.add(b); }
+  else { box(gS, 0.5, 0.04, 0.16, 0, HH - 0.02, -3.4, M('white', [0.3, 0.3, 0.28])); box(gS, 0.44, 0.03, 0.1, 0, HH - 0.05, -3.4, lampMat); }
   // uscita di sicurezza (solo pittogramma) sopra il pilastro centrale
   const exitMat = M('exit', [0.3, 0.3, 0.3], { emissive: [0.75, 0.95, 0.8], fog: 0.3 });
-  box(g, 0.3, 0.16, 0.05, 0, 2.32, -L + 0.04, M('white', [0.1, 0.25, 0.14]));
-  rect(g, 'z', -L + 0.067, -0.14, 0.14, 2.25, 2.39, exitMat, (a, b) => [(a + 0.14) / 0.28, (b - 2.25) / 0.14 * 0.82 + 0.09]);
+  box(gW, 0.3, 0.16, 0.05, 0, 2.32, -L + 0.04, M('white', [0.1, 0.25, 0.14]));
+  rect(gW, 'z', -L + 0.067, -0.14, 0.14, 2.25, 2.39, exitMat, (a, b) => [(a + 0.14) / 0.28, (b - 2.25) / 0.14 * 0.82 + 0.09]);
   // oggetti di scena
   let painting = null;
   const P = th.props, red = M('white', [0.75, 0.1, 0.08]), grey = M('white', [0.72, 0.7, 0.62]);
   if (P.includes('estintore')) {
-    const ex = new THREE.Group(); ex.position.set(HW - 0.1, 0, -4.1); g.add(ex);
+    const ex = new THREE.Group(); ex.position.set(HW - 0.1, 0, -4.1); gS.add(ex);
     const c = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.42, 7), red); c.position.y = 0.98; ex.add(c);
     box(ex, 0.05, 0.09, 0.05, 0, 1.24, 0, mDark); box(ex, 0.03, 0.02, 0.13, 0, 1.3, 0.03, mDark); box(ex, 0.02, 0.26, 0.02, -0.05, 1.1, 0.085, mDark);
     box(ex, 0.02, 0.2, 0.2, 0.09, 1.55, 0, red);
   }
   if (P.includes('termosifone')) {
-    const rad = new THREE.Group(); rad.position.set(-HW + 0.06, 0, -3.9); g.add(rad);
+    const rad = new THREE.Group(); rad.position.set(-HW + 0.06, 0, -3.9); gS.add(rad);
     for (let k = 0; k < 8; k++) box(rad, 0.09, 0.55, 0.055, 0, 0.47, -0.28 + k * 0.08, grey);
     box(rad, 0.03, 0.03, 0.78, 0, 0.16, 0, grey);
   }
   if (P.includes('quadro')) {
-    const q = plane(g, 0.7, 0.7, HW - 0.02, 1.55, -4.2, M('painting', [1, 1, 1], { side: THREE.DoubleSide })); q.rotation.y = -Math.PI / 2; painting = q;
-    box(g, 0.3, 0.75, 0.9, HW - 0.16, 0.375, -2.7, mTrim);      // consolle
-    box(g, 0.1, 0.22, 0.1, HW - 0.16, 0.86, -2.7, M('white', [0.45, 0.16, 0.14]));
+    const q = plane(gS, 0.7, 0.7, HW - 0.02, 1.55, -4.2, M('painting', [1, 1, 1], { side: THREE.DoubleSide })); q.rotation.y = -Math.PI / 2; painting = q;
+    box(gS, 0.3, 0.75, 0.9, HW - 0.16, 0.375, -2.7, mTrim);      // consolle
+    box(gS, 0.1, 0.22, 0.1, HW - 0.16, 0.86, -2.7, M('white', [0.45, 0.16, 0.14]));
   }
-  if (P.includes('orologio')) { const q = plane(g, 0.42, 0.42, -HW + 0.02, 2.0, -4.3, M('clock', [1, 1, 1], { transparent: true })); q.rotation.y = Math.PI / 2; noND.push(q); }
-  if (P.includes('corrimano')) [-1, 1].forEach(sd => box(g, 0.05, 0.05, SIDE.a0 - 0.06 + BACK, sd * (HW - 0.07), 0.92, (BACK - SIDE.a0 + 0.06) / 2, grey));
+  if (P.includes('orologio')) { const q = plane(gS, 0.42, 0.42, -HW + 0.02, 2.0, -4.3, M('clock', [1, 1, 1], { transparent: true })); q.rotation.y = Math.PI / 2; noND.push(q); }
+  if (P.includes('corrimano')) [-1, 1].forEach(sd => box(gS, 0.05, 0.05, SIDE.a0 - 0.06 + BACK, sd * (HW - 0.07), 0.92, (BACK - SIDE.a0 + 0.06) / 2, grey));
   if (P.includes('armadietti')) for (let k = 0; k < 4; k++) {
-    const q = plane(g, 0.62, 1.85, -HW + 0.31, 0.925, -2.6 - k * 0.63, M('locker', [1, 1, 1])); q.rotation.y = Math.PI / 2;
-    box(g, 0.3, 1.85, 0.62, -HW + 0.15, 0.925, -2.6 - k * 0.63, M('white', [0.22, 0.31, 0.39])).position.x = -HW + 0.14;
+    const q = plane(gS, 0.62, 1.85, -HW + 0.31, 0.925, -2.6 - k * 0.63, M('locker', [1, 1, 1])); q.rotation.y = Math.PI / 2;
+    box(gS, 0.3, 1.85, 0.62, -HW + 0.15, 0.925, -2.6 - k * 0.63, M('white', [0.22, 0.31, 0.39])).position.x = -HW + 0.14;
     q.position.x = -HW + 0.295;
   }
   if (P.includes('tubi')) {
-    [[-0.9, 0.06], [-0.72, 0.035], [1.0, 0.05]].forEach(q => { const c = new THREE.Mesh(new THREE.CylinderGeometry(q[1], q[1], L + BACK, 6), M('white', [0.32, 0.3, 0.28])); c.rotation.x = Math.PI / 2; c.position.set(q[0], HH - 0.14, (BACK - L) / 2); g.add(c); });
+    [[-0.9, 0.06], [-0.72, 0.035], [1.0, 0.05]].forEach(q => { const c = new THREE.Mesh(new THREE.CylinderGeometry(q[1], q[1], L + BACK, 6), M('white', [0.32, 0.3, 0.28])); c.rotation.x = Math.PI / 2; c.position.set(q[0], HH - 0.14, (BACK - L) / 2); gS.add(c); });
   }
-  if (P.includes('quadroElettrico')) { box(g, 0.1, 0.6, 0.45, HW - 0.05, 1.5, -4.0, M('white', [0.4, 0.42, 0.4])); box(g, 0.03, 1.0, 0.03, HW - 0.03, 2.1, -4.0, mDark); box(g, 0.02, 0.05, 0.05, HW - 0.11, 1.32, -3.9, M('white', [0, 0, 0], { emissive: [1, 0.15, 0.1] })); }
+  if (P.includes('quadroElettrico')) { box(gS, 0.1, 0.6, 0.45, HW - 0.05, 1.5, -4.0, M('white', [0.4, 0.42, 0.4])); box(gS, 0.03, 1.0, 0.03, HW - 0.03, 2.1, -4.0, mDark); box(gS, 0.02, 0.05, 0.05, HW - 0.11, 1.32, -3.9, M('white', [0, 0, 0], { emissive: [1, 0.15, 0.1] })); }
   // le vite: tre candele vere su una mensola tra le due porte
-  box(g, 0.2, 0.018, 0.1, 0, 1.12, -L + 0.06, mTrim);
+  box(gL, 0.2, 0.018, 0.1, 0, 1.12, -L + 0.06, mTrim);
   const wax = M('white', [0.78, 0.74, 0.62], { emissive: [0.05, 0.045, 0.03] });
   const candles = [-0.065, 0, 0.065].map((x, n) => {
     const h = 0.15 - n * 0.02;
-    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.019, h, 8), wax); c.position.set(x, 1.13 + h / 2, -L + 0.06); g.add(c);
-    box(g, 0.004, 0.014, 0.004, x, 1.13 + h + 0.007, -L + 0.06, mDark);
-    const fl = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.045, 6), M('white', [0, 0, 0], { emissive: [2.2, 1.5, 0.6], fog: 0 })); fl.position.set(x, 1.13 + h + 0.034, -L + 0.06); g.add(fl);
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.019, h, 8), wax); c.position.set(x, 1.13 + h / 2, -L + 0.06); gL.add(c);
+    box(gL, 0.004, 0.014, 0.004, x, 1.13 + h + 0.007, -L + 0.06, mDark);
+    const fl = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.045, 6), M('white', [0, 0, 0], { emissive: [2.2, 1.5, 0.6], fog: 0 })); fl.position.set(x, 1.13 + h + 0.034, -L + 0.06); gL.add(fl);
     return fl;
   });
   // amuleti: ciondoli appesi alla lampada, si spezzano al posto tuo
   const charms = [-0.13, 0.13].map(x => {
-    const c = new THREE.Group(); c.position.set(x, HH - 0.05, -3.4); g.add(c);
+    const c = new THREE.Group(); c.position.set(x, HH - 0.05, -3.4); gC.add(c);
     box(c, 0.004, 0.42, 0.004, 0, -0.21, 0, mDark);
     const o = new THREE.Mesh(new THREE.OctahedronGeometry(0.045), M('white', [0.8, 0.62, 0.25], { emissive: [0.25, 0.18, 0.06] })); o.position.y = -0.46; o.scale.y = 1.4; c.add(o);
     c.visible = false; return c;
   });
   // interruttore
-  box(g, 0.075, 0.075, 0.012, HW - 0.12, 1.2, -L + 0.006, M('white', [0.7, 0.68, 0.58])); box(g, 0.02, 0.03, 0.008, HW - 0.12, 1.2, -L + 0.016, M('white', [0.35, 0.33, 0.28]));
+  box(gW, 0.075, 0.075, 0.012, HW - 0.12, 1.2, -L + 0.006, M('white', [0.7, 0.68, 0.58])); box(gW, 0.02, 0.03, 0.008, HW - 0.12, 1.2, -L + 0.016, M('white', [0.35, 0.33, 0.28]));
   // ombra di qualcuno alle tue spalle (caccia / boss)
   const shadow = plane(g, 1.3, 3.2, 0, 0.011, -3.6, M(shadowTex, [0, 0, 0], { transparent: true, opacity: 0.5, fog: 0 }), true);
   shadow.visible = false; shadow.renderOrder = 2; noND.push(shadow);
-  const sd = side.build(g, ti, th, mWall, mTrim, lampMat); sd.curtains.forEach(c => { c.m.userData.dyn = true; });
-  mergeStatic(g); mergeStatic(sd.back);
-  atmo.build(g, th, mCeil, camera);
-  seg = { group: g, themeIdx: ti, th, painting, pictureDown: false, lampMat, exitMat, shadow, candles, charms, doors: [buildDoor(0, th, g), buildDoor(1, th, g)] };
+  const sd = side.build(gS, ti, th, mWall, mTrim, lampMat); sd.curtains.forEach(c => { c.m.userData.dyn = true; });
+  [gF, gS, gW, gL].forEach(mergeStatic); mergeStatic(sd.back);
+  atmo.build(gA, th, mCeil, camera);
+  seg = { group: g, floorG: gF, shell: gS, wallG: gW, livesG: gL, atmoG: gA, charmsG: gC, themeIdx: ti, th, painting, pictureDown: false, lampMat, exitMat, shadow, candles, charms, doors: [buildDoor(0, th, g), buildDoor(1, th, g)] };
 }
 
 // ---------- la creatura: una persona qualunque con qualcosa di sbagliato (retro/figure.js) ----------
@@ -294,12 +302,15 @@ const mod = {};
 function resetMod() {
   mod.dz = 0; mod.back = 0; mod.yaw = 0; mod.pitch = 0; mod.roll = 0; mod.black = 0; mod.torch = 1; mod.shake = 0;
   mod.look = 0; mod.lookAt = null; mod.dark = 0; mod.hit = 0; mod.hitDone = true; mod.lamp = 1; mod.sc = [1, 1]; mod.amb = 0; mod.run = false; mod.wind = 0; mod.cross = null; mod.backAng = 0.02; mod.glance = 0; mod.glowFig = 0;
+  mod.dy = 0; mod.fov = 1; mod.fog = 1; mod.sweep = 0; mod.hush = 0; mod.slow = 1; mod.glowDoor = null;
 }
 const camS = { bx: 0, bz: CAM_Z, eye: new THREE.Vector3(0, CAM_Y, CAM_Z) };
 const stepName = () => { const f = seg ? seg.th.floor : 'carpet'; return f === 'carpet' ? 'step' : /School/.test(f) ? 'stepWood' : 'stepStone'; };
 const walker = createWalker((side, amp, run) => Snd.play(run ? 'stepRun' : stepName(), { vol: 0.4 + 0.5 * amp, pan: side * 0.12 }));
 const atmo = createAtmo({ THREE, M, box, plane, K: { HW, HH, L, DXm, stain: stainTex }, mod, creatures, noND });
-const scares = createScares({ THREE, creatures, K: { L, DXm, DEEP, inView: (p) => { tmpV.copy(p).project(camera); return tmpV.z < 1 && Math.abs(tmpV.x) < 0.95 && Math.abs(tmpV.y) < 0.95; } }, mod, cam: camS });
+const scares = createScares({ THREE, creatures, K: { HH, L, DXm, DEEP, inView: (p) => { tmpV.copy(p).project(camera); return tmpV.z < 1 && Math.abs(tmpV.x) < 0.95 && Math.abs(tmpV.y) < 0.95; } }, mod, cam: camS });
+const kit3 = { THREE, M, box, rect, plane, noND, mergeStatic, texOf, makePlate, setEm: (a, b, c) => setEm(a, b, c), mod, creatures, scene, G, side, K: { HW, HH, L, DXm, DEEP, DWm, DHm, E, CAM_Y, CAM_Z, BACK } };
+const scenari = createScenari(kit3), rari = createRari(kit3);
 let chaser = null, chaserState = '', chaseWho = '', farWho = '', chaseZ = 0, far = null, farRoom = -1, wasScare = false, hitFlash = 0, lagYaw = 0, lagPitch = 0, prevX = 0, prevZ = CAM_Z;
 const QS = new URLSearchParams(location.search);
 const SIGHT = QS.get('sight') === '1';      // solo per le prove: avvistamento a ogni stanza
@@ -358,7 +369,8 @@ function doorMotion(d, i, isOpen, dt, T) {
     d.lever.rotation.z = -d.dir * 0.6 * lev;
   }
   d.open = clampf(d.ang / 1.5, 0, 1);
-  d.pivot.rotation.y = d.dir * d.ang;
+  if (d.slide) { d.pivot.rotation.y = 0; d.leafG.position.x = d.dir * (E - 0.86 * smooth(d.ang / 1.5)); }      // porta scorrevole
+  else { d.pivot.rotation.y = d.dir * (d.ang + (d.atmoAng || 0)); d.leafG.position.x = d.dir * E; }
 }
 
 function updateDoor(d, i, room, dt, lit, T) {
@@ -452,7 +464,7 @@ function render() {
       if (slowSecs >= 6) { quality.vlit = true; seg.group.traverse(o => { const m = o.material; if (m && m.defines && !m.defines.VLIT) { m.defines.VLIT = 1; m.needsUpdate = true; } }); }
     }
   }
-  const room = S.room, st = S.state, T = S.time, b = room.boss, plan = S.plan;
+  const room = S.room, st = S.state, sc = () => scenari.cur, T = S.time, b = room.boss, plan = S.plan;
   if (!seg || seg.themeIdx !== S.theme.idx) { buildSegment(S.theme.idx); Snd.ambience(S.theme.nome || null); }
   let teleport = false;
   if (room !== lastRoom || room.doors !== lastDoors) {
@@ -461,26 +473,28 @@ function render() {
     seg.doors.forEach((d, i) => { d.plate.set(room.plates[i]); d.open = 0; d.ang = 0; d.vel = 0; d.tO = -1; d.fl = {}; });
     if (snap) {
       if (st !== 'title') creatures.newRoom();
-      scares.prepare(S, room);
+      scares.prepare(S, room, scenari.def(room));
       if (S.caccia.left > 0) { if (!chaseWho) chaseWho = creatures.chaseId(Math.max(1, S.roomN)); creatures.want(chaseWho, 1, true); } else chaseWho = '';
       farWho = creatures.walkers.includes(scares.next.id) && !scares.next.wide ? '' : creatures.walkerId(Math.max(1, S.roomN));
       scares.next.fakeId = farWho || scares.next.id; if (S.roomN >= 3) creatures.want(scares.next.fakeId, 1, false);
     }
+    if (snap) { scenari.leave(seg); rari.leave(); if (room.scena) scenari.enter(S, room, seg, scares.next); else if (room.raro) rari.enter(S, room, seg); }
     if (snap) { cam.x = 0; cam.z = 1.6; teleport = true; slamAt = (st === 'walk' && !(S.caccia.left > 0) && S.roomN > 1 && Math.random() < 0.3) ? 0.3 : -1; }
   }
   resetMod();
   // lo stesso mostro puo' fare piu' parti (attraversa, insegue, aspetta dietro la porta): a inizio fotogramma sono tutti nascosti, poi chi lo usa lo mostra
-  for (const c of creatures.cache.values()) c.group.visible = false;
+  for (const c of creatures.cache.values()) { c.group.visible = false; c.group.rotation.x = c.group.rotation.z = 0; }
   // un mostro per fotogramma, finche' e' buio (titolo, inizio del tratto nuovo, fine partita)
   if (st === 'title' || st === 'gameover' || (st === 'walk' && S.t / walkDur() < (S.caccia.left > 0 ? 0.1 : 0.2))) {
-    const keep = [scares.cur, chaser, far], late = st === 'walk' && S.t / walkDur() > (S.caccia.left > 0 ? 0.05 : 0.1);      // verso la fine del buio si costruisce tutto quello che resta
+    const keep = [scares.cur, chaser, far, scenari.actor, rari.actor], late = st === 'walk' && S.t / walkDur() > (S.caccia.left > 0 ? 0.05 : 0.1);      // verso la fine del buio si costruisce tutto quello che resta
     while (creatures.pump(keep) && late);
   }
+  creatures.paint(st === 'room' ? 3 : st === 'walk' || st === 'title' ? 9 : 5);      // telefono: la pittura dei mostri nuovi, a fette
   // ogni tanto la porta da cui sei passato si richiude di schianto alle tue spalle
   if (slamAt >= 0 && st === 'walk' && S.t >= slamAt) { slamAt = -1; slamK = 1; Snd.play('doorSlam', { dist: 3, vol: 0.9 }); }
   slamK *= Math.exp(-dt * 6); mod.shake = slamK * 0.35;
-  const keep = [scares.cur, chaser, far];
-  const chaseOn = S.caccia.left > 0;
+  const keep = [scares.cur, chaser, far, scenari.actor, rari.actor];
+  const chaseOn = S.caccia.left > 0 && !room.scena;
   // ----- percorso base della camera
   let tx = 0, tz = CAM_Z, snapCam = false, dark = 0, baseYaw = 0, fadeMin = 0;
   const dx = S.chosen >= 0 ? DXm[S.chosen] : 0;
@@ -513,7 +527,12 @@ function render() {
   else if (st === 'gameover') fadeMin = 0.55;
   if (st !== 'safe' || plan.safe !== 'false' || S.t > 1.95) scares.hideFake();
   wasScare = st === 'scare';
-  atmo.update(S, room, seg, st, T, dt, cam.x, cam.z, keep);
+  if (!sc() && !room.raro) atmo.update(S, room, seg, st, T, dt, cam.x, cam.z, keep); else atmo.idle(seg);
+  // scenario: quando scegli, e' il mondo che gira attorno a te finche' la porta scelta non e' davanti, come in ogni altra stanza
+  const qd = S.chosen >= 0 && !b ? (st === 'reveal' ? smooth(S.t / 0.85) : st === 'safe' || st === 'scare' || st === 'gameover' ? 1 : 0) : 0;
+  if (sc()) scenari.update({ S, room, seg, st, T, dt, q: qd, keep, next: scares.next, lives: S.lives }); else if (room.raro) rari.update({ S, room, seg, st, T, dt, keep });
+  room.slow = mod.slow;
+  seg.group.updateMatrixWorld(true);
   const kc = snapCam ? 1 : 1 - Math.exp(-dt * 10);
   cam.x += (tx - cam.x) * kc; cam.z += (tz - cam.z) * kc;
   const moved = teleport ? 0.03 : Math.hypot(cam.x - prevX, cam.z + mod.dz - prevZ);
@@ -530,13 +549,14 @@ function render() {
   const sh = S.shake * 0.05 + mod.shake * 0.06;
   camera.position.set(
     cam.x + w.x * Math.cos(yaw) + Math.sin(yaw) * mod.back + (Math.random() - 0.5) * sh,
-    CAM_Y + w.y + Math.sin(T * 1.15) * 0.008 + (Math.random() - 0.5) * sh,
+    CAM_Y + mod.dy + w.y + Math.sin(T * 1.15) * 0.008 + (Math.random() - 0.5) * sh,
     cam.z + mod.dz - w.x * Math.sin(yaw) + Math.cos(yaw) * mod.back);
   if (mod.look > 0 && mod.lookAt) {
     const ax = mod.lookAt.x - camera.position.x, ay = mod.lookAt.y - camera.position.y, az = mod.lookAt.z - camera.position.z;
     yaw += angDiff(Math.atan2(-ax, -az), yaw) * mod.look;
     pitch += (clampf(Math.atan2(ay, Math.hypot(ax, az)), -0.7, 0.8) - pitch) * mod.look;
   }
+  const fv = baseFov() * mod.fov; if (Math.abs(camera.fov - fv) > 0.01) { camera.fov = fv; camera.updateProjectionMatrix(); }
   const backView = Math.abs(angDiff(yaw, 0)) > Math.PI / 2;      // guardi dietro: la lampada che conta e' l'altra, a specchio
   camera.rotation.order = 'YXZ';
   camera.rotation.set(pitch, yaw, roll);
@@ -544,7 +564,7 @@ function render() {
   camS.eye.copy(camera.position);
   // la torcia e' in mano: segue lo sguardo con un attimo di ritardo e dondola col passo
   lagYaw += angDiff(yaw, lagYaw) * (1 - Math.exp(-dt * 7)); lagPitch += (pitch - lagPitch) * (1 - Math.exp(-dt * 7));
-  G.uTorchDir.value.set(Math.sin(clampf(angDiff(yaw, lagYaw), -0.6, 0.6)) + w.hx, -(pitch - lagPitch) - w.hy, -1).normalize();
+  G.uTorchDir.value.set(Math.sin(clampf(angDiff(yaw, lagYaw), -0.6, 0.6)) + w.hx + mod.sweep, -(pitch - lagPitch) - w.hy, -1).normalize();
   // ----- luci
   const inPlay = st === 'room' || st === 'reveal';
   const lit = lightOn(room) || !inPlay;
@@ -564,29 +584,30 @@ function render() {
   figMul.value = 0.5 + 0.4 * mod.glance + mod.glowFig;
   fx.vig = ur * ur * (1 - 0.85 * mod.glance);
   const chase = chaseOn || !!(b && b.type === 'fuga' && st === 'boss');
-  const lc0 = seg.th.lamp, lc = chase ? [lc0[0] * 1.15, lc0[1] * 0.55, lc0[2] * 0.45] : lc0;
+  const lc0 = (sc() && sc().lamp) || seg.th.lamp, lc = chase ? [lc0[0] * 1.15, lc0[1] * 0.55, lc0[2] * 0.45] : lc0;
   const li = 0.78 * LI * k * dim * (0.45 + 0.55 * light) * lampK;
-  G.uLPos.value[1].set(0, HH - 0.25, backView ? (st === 'scare' ? cam.z + 0.45 : 0.4) : -3.4).applyMatrix4(camera.matrixWorldInverse); G.uLCol.value[1].setRGB(lc[0] * li, lc[1] * li, lc[2] * li);
+  if (sc() && !(backView && sc().shellKept)) G.uLPos.value[1].copy(sc().lampAt(tmpV)).applyMatrix4(camera.matrixWorldInverse); else G.uLPos.value[1].set(0, HH - 0.25, backView ? (st === 'scare' ? cam.z + 0.45 : 0.4) : -3.4).applyMatrix4(camera.matrixWorldInverse); G.uLCol.value[1].setRGB(lc[0] * li, lc[1] * li, lc[2] * li);
   setEm(seg.lampMat, [0.9 * lc[0], 0.9 * lc[1], 0.9 * lc[2]], k * lampK);
-  G.uDownVS.value.set(0, -1, 0).transformDirection(camera.matrixWorldInverse);
+  G.uDownVS.value.set(0, sc() && sc().flip ? 1 : -1, 0).transformDirection(camera.matrixWorldInverse);
   const nl = st === 'title' ? CONFIG.lives : S.lives + (st === 'scare' && !mod.hitDone && S.scare && !S.scare.saved ? 1 : 0);
   seg.candles.forEach((c, n) => { c.visible = n < nl; c.scale.y = 0.85 + 0.2 * Math.sin(T * 9 + n * 2.1); });
+  if (sc()) sc().after && sc().after(nl);
   seg.charms.forEach((c, n) => { c.visible = st !== 'title' && n < S.amulets; c.rotation.z = Math.sin(T * 1.3 + n) * 0.06; });
   setEm(seg.exitMat, [0.75, 0.95, 0.8], (lit ? 1 : 0.5) * (0.25 + 0.75 * blackK));
   side.update(T, dt, mod.wind, mod.cross, { show: backView && !chaseOn, ang: mod.backAng });
-  loops.update({ st, t: S.t - (st === 'scare' ? 1.5 : 0), hit: mod.hitDone, theme: seg.themeIdx % 4, hum: k * lampK, tf, chase, wind: mod.wind, depth: Math.min(1, room.n / 40), light });
+  loops.update({ st, t: S.t - (st === 'scare' ? 1.5 : 0), hit: mod.hitDone, theme: seg.themeIdx % 4, hum: k * lampK, tf, chase, wind: mod.wind, depth: Math.min(1, room.n / 40), light, hush: mod.hush, bed: sc() && sc().bed });
   seg.doors.forEach((d, i) => {
     const on = updateDoor(d, i, room, dt, lit, T) * k * dim * mod.sc[i] * blackK * darkK;
     if (mod.sc[i] * blackK < 0.5) setEm(d.bulbMat, [1, 0.8, 0.5], 0.03);
-    G.uLPos.value[2 + i].set(DXm[i], 2.15, -L + 0.35).applyMatrix4(camera.matrixWorldInverse);
+    G.uLPos.value[2 + i].set(0, 2.15, 0.35).applyMatrix4(d.root.matrixWorld).applyMatrix4(camera.matrixWorldInverse);
     G.uLCol.value[2 + i].setRGB(0.8 * on, 0.6 * on, 0.34 * on);
   });
   const roomL = 0.3 + 0.7 * Math.min(1, mod.lamp) * (0.5 + 0.25 * (mod.sc[0] + mod.sc[1]));      // se le lampade muoiono, resta solo la torcia
   const amb = k * (0.45 + 0.55 * light) * dim * blackK * darkK * roomL;
   G.uAmbient.value.setRGB(LOOK.amb[0] * amb * 0.6 + mod.amb * 0.55, LOOK.amb[1] * amb * 0.6 + mod.amb * 0.62, LOOK.amb[2] * amb * 0.6 + mod.amb * 0.8);
-  const fg = seg.th.fog;
+  const fg = (sc() && sc().fog) || seg.th.fog;
   const fk = (lit ? 1 : 0.2) * (0.35 + 0.65 * light) * blackK * darkK * roomL;
-  G.uFogDen.value = LOOK.fog[0] + room.dark * 0.1 + (1 - light) * 0.03 + dark * dark * 3.2;
+  G.uFogDen.value = (LOOK.fog[0] + room.dark * 0.1 + (1 - light) * 0.03) * mod.fog + dark * dark * 3.2;
   G.uFogCol.value.setRGB((fg[0] + (chase ? 0.05 : 0)) * fk, fg[1] * fk, fg[2] * fk);
   // ombra alle spalle
   const sw = chase && mod.glance < 0.05 && (st === 'room' || st === 'boss');
@@ -621,14 +642,14 @@ function render() {
   } else { chaseGl.t = -1; chaserState = ''; }      // intanto puo' averlo usato uno spavento: alla prossima riparte di corsa
   if (showChaser && chaser && !(chaser === scares.cur && st === 'scare')) chaser.group.visible = true;
   // avvistamento lontano: ogni tanto, oltre la porta giusta, in fondo al buio c'e' qualcuno fermo
-  const sightRoom = creatures.hasMonsters && st === 'safe' && plan.safe !== 'false' && S.chosen >= 0 && !chaseOn && !b
+  const sightRoom = creatures.hasMonsters && st === 'safe' && plan.safe !== 'false' && S.chosen >= 0 && !chaseOn && !b && !sc()
     && (SIGHT || (S.roomN >= 4 && ((S.roomN * 7919) % 9) === 0));
   if (sightRoom) {
     if (farRoom !== S.roomN) { farRoom = S.roomN; far = creatures.get(scares.next.fakeId, 1, keep); creatures.note(far.id); far.setState((S.roomN >> 1) % 2 ? 'idle' : 'walk', T); }
     far.group.position.set(DXm[S.chosen], 0, -L - 5.2 + ((S.roomN >> 1) % 2 ? 0 : S.t * far.gait.speed)); far.group.rotation.y = 0; far.group.visible = true;
     far.update(T);
   }
-  const anyone = (scares.cur && scares.cur.group.visible) || (chaser && chaser.group.visible) || (far && far.group.visible) || atmo.walkerOn;
+  const anyone = (scares.cur && scares.cur.group.visible) || (chaser && chaser.group.visible) || (far && far.group.visible) || atmo.walkerOn || scenari.on || rari.on;
 
   // ----- passate: scena -> normali/profondita' (contorno solo sulle creature, foschia) -> bloom -> post
   G.uPass.value = 0;
@@ -658,4 +679,4 @@ function render() {
 }
 let calls = 0, lastT = 0, frameN = 0, slamAt = -1, slamK = 0;
 
-window.Scene3D = { quality, render, side, loops, chaseGl, fx, G, post, creatures, scares, atmo, get chaseN() { return chaseGl.n; }, mod, dbg, get calls() { return calls; }, get creature() { return scares.cur; }, get chaser() { return chaser; }, get fps() { return fps; }, get res() { return IW + 'x' + IH; }, renderer };
+window.Scene3D = { quality, render, side, loops, chaseGl, fx, G, post, creatures, scares, atmo, scenari, rari, get chaseN() { return chaseGl.n; }, mod, dbg, get calls() { return calls; }, get creature() { return scares.cur; }, get chaser() { return chaser; }, get fps() { return fps; }, get res() { return IW + 'x' + IH; }, renderer };
