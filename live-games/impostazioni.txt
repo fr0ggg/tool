@@ -3,3 +3,6 @@ username=
 
 # Gioco da aprire subito: corridoio-404 oppure la-veglia. Lascia vuoto per il menu.
 gioco=
+
+# Legenda dei doni sopra al gioco: si oppure no. (Durante il gioco: tasto L per mostrarla o nasconderla.)
+legenda=si

@@ -70,7 +70,7 @@ function drawAvatar(u, x, y, r, alpha) {
     ctx.save(); circle(x, y, r); ctx.clip();
     try { ctx.drawImage(a.img, x - r, y - r, r * 2, r * 2); } catch (e) { a.img = null; }
     ctx.restore();
-  } else { ctx.globalAlpha = alpha * 0.8; txt(u.name.charAt(0).toUpperCase(), x, y + r * 0.36, r * 1.05, 0.9, 'center'); }
+  } else { ctx.globalAlpha = alpha * 0.8; txt(u.name.replace('@', '').charAt(0).toUpperCase(), x, y + r * 0.36, r * 1.05, 0.9, 'center'); }
   ctx.restore();
 }
 

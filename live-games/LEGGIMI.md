@@ -17,10 +17,37 @@ Apri `impostazioni.txt`:
 
 - `username=` il tuo nome utente TikTok, senza @. Vuoto = modalità di prova con eventi finti.
 - `gioco=` `corridoio-404` oppure `la-veglia` per aprirlo subito. Vuoto = menu di scelta.
+- `legenda=` `si` o `no`: la fila dei doni in alto. Durante il gioco la accendi e spegni con il tasto **L**.
 
-## In live
+## Andare in live, passo per passo
 
-Avvia la live, poi `Gioca.vbs`, e cattura la finestra del gioco con TikTok LIVE Studio
-in formato verticale.
+1. Scrivi il tuo nome utente in `impostazioni.txt` e salva.
+2. Avvia la live con TikTok LIVE Studio, in verticale.
+3. Fai doppio clic su `Gioca.vbs` e cattura quella finestra.
+4. Guarda il puntino in basso al centro: **verde** = collegato alla tua live, **rosso** = non ancora
+   (riprova da solo), **giallo** = modalità di prova.
+5. Fatti mandare una rosa: in alto compaiono l'@utente di chi dona, il dono e l'effetto.
+
+La prima volta fai una live breve di prova. Il collegamento usa una libreria non ufficiale:
+se TikTok cambia qualcosa può smettere di funzionare finché non viene aggiornata.
+
+## Doni
+
+Nomi, prezzi e immagini originali vengono scaricati da TikTok all'avvio (serve internet), anche in modalità di prova.
+Se un dono qui sotto da te non esiste, viene sostituito con quello più vicino di prezzo.
+
+| Monete | Dono | Corridoio 404 | La Veglia |
+|---|---|---|---|
+| 1 | Rosa | luce | olio per la lanterna |
+| 5 | Cuore con le dita | luce sotto la porta giusta | lampo: si vede chi c'è davvero |
+| 30 | Ciambella | amuleto, salva da un mostro | una candela (vita) |
+| 100 | Festoni | sabotaggio | sabotaggio |
+| 299 | Corgi | evento raro | evento raro |
+| 1000 | Galassia | la caccia | arriva il boss |
+| 29999 | Leone | il mostro raro | l'evento più raro |
+| 5000+ | qualsiasi altro | il mostro raro | l'evento più raro |
+
+Gli altri doni valgono come l'ultima riga che raggiungono con le monete. Per cambiare doni o effetti
+modifica `doni.json` e riapri il gioco.
 
 Se qualcosa non parte, il motivo è scritto in `bridge/ultimo-avvio.log`.

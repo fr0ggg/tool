@@ -85,7 +85,7 @@
     phase: 'title', pt: 0, pdur: 0, time: 0, frame: 0,
     night: 1, done: 0, lives: C.lives, roster: [], lantern: C.lantern.start,
     visitor: null, timer: 0, timerMax: 1, seq: 0, hourShown: -1,
-    queue: [], special: [], banners: [], bannerQueue: [], votes: { a: 0, c: 0, users: new Set() },
+    queue: [], special: [], rariDono: [], banners: [], bannerQueue: [], votes: { a: 0, c: 0, users: new Set() },
     flashT: 0, halveNext: false, shake: 0, history: [], lastTell: null,
     lineup: null, scareVar: {}, result: null, cues: [], act: null, atmo: null, atmoNext: 20, scare: null, crack: 0, force: null, forceSabotage: null, likePulse: 0, planks: [], openFx: 0,
     ai: null, hbNext: 0, runSaved: 0, runs: 0, over: null, hourInfo: null, early: 0
@@ -125,7 +125,8 @@
     S.special = []; S.seq = 0; S.hourShown = -1; S.visitor = null; S.flashT = 0; S.halveNext = false;
     S.history = []; S.lineup = null; S.planks = []; S.runSaved = 0; S.over = null; S.cues = []; S.act = null; S.atmo = null; S.atmoNext = S.time + rnd(12, 18); S.scare = null; S.crack = 0; S.lulled = false; S.rare = null; S.veil = 0; S.checks = 0; S.streak = 0; S.rareSeq = -1; beds(null);
   }
-  function startRun() { resetRun(); S.runs++; planScenari(); if (MOB) soloPlan(); nextStep(); }
+  function startRun() { resetRun(); S.runs++; planScenari(); if (MOB) soloPlan(); for (const g of donoPend.splice(0)) applyDono(g.u, g.fx, g.n); nextStep(); }
+  const donoPend = [];          // doni arrivati sul titolo o a fine partita: valgono dalla partita dopo
 
   // ---------- da soli: la notte ha un suo copione (sabotaggi, qualcuno di troppo in casa, il boss), con tempi sempre diversi ----------
   function soloPlan() {
@@ -182,7 +183,8 @@
   function rareDue() {
     if (!sceneReady() || S.rareSeq === S.seq || S.special.length) return null; S.rareSeq = S.seq;
     if (FORCE.rare.length) { const id = FORCE.rare[0]; FORCE.rare.push(FORCE.rare.shift()); return id; }
-    if (!S.wantRare && S.runs < 2 && S.night === 1 && S.done < 3) return null;
+    if (!S.wantRare && !S.rariDono.length && S.runs < 2 && S.night === 1 && S.done < 3) return null;
+    if (S.rariDono.length) { const k = S.rariDono.shift(), id = VE.least(Object.keys(VE.RARE).filter((q) => VE.RARE[q].tier === (k === 'padrone' ? 'u' : Math.random() < 0.6 ? 'r' : 'c')), store.rare, S.lastRare); if (id) return id; }
     const r = Math.random(), R = VE.RATE, t = r < R.u ? 'u' : r < R.u + R.r ? 'r' : r < R.u + R.r + R.c ? 'c' : S.wantRare ? (Math.random() < 0.3 ? 'r' : 'c') : null; S.wantRare = false;
     return t && VE.least(Object.keys(VE.RARE).filter((k) => VE.RARE[k].tier === t), store.rare, S.lastRare);
   }
@@ -527,7 +529,7 @@
   // ---------- eventi live ----------
   function cleanUser(u) {
     u = u && typeof u === 'object' ? u : {};
-    let name = String(u.name == null ? '' : u.name).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 16);
+    let name = String(u.name == null ? '' : u.name).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 26);
     if (!name) name = 'anonimo';
     const avatar = typeof u.avatar === 'string' && /^(https?:\/\/|data:image\/)/i.test(u.avatar) ? u.avatar : null;
     return { id: String(u.id == null ? name : u.id).slice(0, 64), name, avatar, real: true };
@@ -546,10 +548,20 @@
     }
     S.special.push({ double: true }); knocks(2); return 'double';
   }
+  // doni collegati a un effetto preciso (doni.json, tramite il ponte); il cartellino con chi l'ha mandato lo mostra live-kit/doni.js
+  function applyDono(u, fx, n) {
+    if (fx === 'candela' && S.lives < C.lives) { S.lives = Math.min(C.lives, S.lives + n); sfx('matchLight', { pan: 0.5 }, 'blip'); }
+    else if (fx === 'olio' || fx === 'candela') { S.lantern = clamp(S.lantern + C.lantern.oil * n, 0, 100); sfx('gift', { vol: 0.6 }, 'blip'); }
+    else if (fx === 'lampo') { S.flashT = C.flashSec; sfx('switch', {}, 'flash'); }
+    else if (fx === 'sabotaggio') { applySabotage(S.forceSabotage || pick(['gust', 'halve', 'double'])); S.forceSabotage = null; }
+    else if (fx === 'raro' || fx === 'padrone') { for (let i = 0; i < Math.min(3, n); i++) S.rariDono.push(fx); S.rareSeq = -1; S.shake = Math.max(S.shake, 0.3); sfx('gift', { vol: 0.6 }, 'blip'); }
+    else { S.special.unshift({ boss: true, user: u }); if (S.special.length > 12) S.special.length = 12; sfx('boom', {}, 'boom'); }
+  }
   function handleLiveEvent(evt) {
     if (MOB) return;
     try {
       if (!evt || typeof evt !== 'object' || typeof evt.type !== 'string') return;
+      if (evt.type === 'setup') { if (window.DoniLive) window.DoniLive.setup(evt); return; }
       const u = cleanUser(evt.user);
       switch (evt.type) {
         case 'comment': {
@@ -570,6 +582,8 @@
           const total = clamp(Math.round((Number(evt.diamonds) || 0) * (Number(evt.count) || 1)), 0, 1e7);
           if (total < C.gifts.oilMin) break;
           bump(store.gifters, u, total);
+          const dono = window.DoniLive ? window.DoniLive.gift(evt) : '', n = Math.max(1, Number(evt.count) | 0);
+          if (dono) { if (S.phase === 'title' || S.phase === 'gameover') { donoPend.push({ u, fx: dono, n }); if (donoPend.length > 40) donoPend.shift(); } else applyDono(u, dono, n); break; }
           let fx, kind = 'gift';
           if (total >= C.gifts.bossMin) { S.special.unshift({ boss: true, user: u }); fx = 'boss'; kind = 'boss'; sfx('boom', {}, 'boom'); }
           else if (total >= C.gifts.sabotageMin) { fx = applySabotage(S.forceSabotage || pick(['gust', 'halve', 'double'])); kind = 'boss'; }

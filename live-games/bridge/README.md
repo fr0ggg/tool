@@ -37,6 +37,8 @@ e cattura quella finestra con TikTok LIVE Studio o OBS in formato verticale 9:16
   ha limiti di utilizzo gratuiti.
 - Il collegamento a una live vera non è stato provato in fase di sviluppo: è stata
   verificata solo la modalità demo.
-- I regali "a serie" (es. tante rose di fila) vengono contati una volta sola, a fine
-  serie, con il totale dei diamanti.
+- I regali "a serie" (es. tante rose di fila) hanno effetto subito: a ogni aggiornamento si
+  conta solo la differenza.
+- `doni.js` scarica elenco e immagini dei doni da TikTok e li tiene in `cache/`; `../doni.json`
+  dice quale dono fa cosa.
 - Porte: WebSocket `8787`, pagina web `8080` (modificabili con `WS_PORT` e `HTTP_PORT`).

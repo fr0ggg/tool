@@ -13,7 +13,7 @@ const log = (m) => { try { fs.appendFileSync(LOG, `${new Date().toISOString()} $
 try { fs.writeFileSync(LOG, ''); } catch (_) {}
 
 function readConfig() {
-  const cfg = { username: '', gioco: '' };
+  const cfg = { username: '', gioco: '', legenda: 'si' };
   try {
     for (const line of fs.readFileSync(path.join(ROOT, 'impostazioni.txt'), 'utf8').split(/\r?\n/)) {
       const m = line.match(/^\s*([a-z_]+)\s*=\s*(.*?)\s*$/i);
@@ -57,8 +57,9 @@ function freePort(start) {
 }
 
 (async () => {
+  if (Number(process.versions.node.split('.')[0]) < 20) log(`Node ${process.versions.node} e' vecchio: per le live serve la versione 20 o piu' recente (nodejs.org)`);
   // 1. Dipendenze (solo la prima volta)
-  if (!fs.existsSync(path.join(HERE, 'node_modules', 'ws'))) {
+  if (!['ws', 'tiktok-live-connector'].every((m) => fs.existsSync(path.join(HERE, 'node_modules', m, 'package.json')))) {
     log('installo le dipendenze');
     const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
     const r = spawnSync(npm, ['install', '--no-audit', '--no-fund'], { cwd: HERE, shell: process.platform === 'win32', windowsHide: true });
@@ -84,7 +85,7 @@ function freePort(start) {
 
   // 3. Finestra di gioco senza barra degli indirizzi
   const page = cfg.gioco ? `${cfg.gioco.replace(/[^a-z0-9-]/gi, '')}/` : '';
-  const url = `http://localhost:${httpPort}/${page}?ws=ws://localhost:${wsPort}`;
+  const url = `http://localhost:${httpPort}/${page}?ws=ws://localhost:${wsPort}${/^no$/i.test(cfg.legenda) ? '&legenda=no' : ''}`;
   const browser = findBrowser();
   if (!browser) {
     log('nessun browser Chrome/Edge trovato: apri a mano ' + url);

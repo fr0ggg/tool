@@ -73,7 +73,7 @@ const S = {
   state: 'title', t: 0, time: 0,
   record: Store.get('record', 0),
   lb: Store.get('lb2', { votes: {}, gifts: {} }),
-  banners: [], anime: [], hearts: [], pendingGifts: [], avatars: {},
+  banners: [], anime: [], hearts: [], pendingGifts: [], rariDono: [], avatars: {},
   games: 0, btnFlash: [0, 0]
 };
 function resetRun() {
@@ -182,7 +182,7 @@ function startGame() {
   S.games++;
   const pg = S.pendingGifts; S.pendingGifts = [];
   nextRoom();
-  pg.forEach(g => applyGift(g.u, g.total));
+  pg.forEach(g => (g.fx ? applyDono(g.u, g.fx, g.count) : applyGift(g.u, g.total)));
 }
 function nextRoom() {
   if (S.caccia.left > 0 && S.room) {
@@ -238,6 +238,7 @@ function creditVotes() {
 function dressRoom(room) {      // dopo che si sa se c'e' la caccia
   const C = CONFIG.scene, n = S.roomN;
   if (room.boss || S.caccia.left > 0) return;
+  raroDono(room, false); if (room.raro) return;
   if (S.nextScena === undefined) S.nextScena = n - 1 + C.first[0] + rint(C.first[1] - C.first[0] + 1);
   let id = C.ids.includes(OPT.scena) ? OPT.scena : '';
   if (!id && !OPT.scena && n >= S.nextScena && !OPT.raro) {
@@ -393,7 +394,7 @@ function onButton(pos) {
 // ---------- eventi LIVE ----------
 function normUser(u) {
   u = u && typeof u === 'object' ? u : {};
-  const name = String(u.name || u.id || 'anonimo').slice(0, 18);
+  const name = String(u.name || u.id || 'anonimo').slice(0, 26);
   return { id: String(u.id || name), name: name, avatar: typeof u.avatar === 'string' && /^(https?:|data:image)/.test(u.avatar) ? u.avatar : '' };
 }
 function avatarOf(u) {
@@ -480,26 +481,51 @@ function applyGift(u, total) {
   if (tier !== 'big') Snd.play('gift');
   return tier;
 }
-function onGift(u, name, diamonds, count) {
+// Doni collegati a un effetto preciso (doni.json, tramite il ponte). Il cartellino con chi l'ha mandato lo mostra live-kit/doni.js.
+function applyDono(u, fx, count) {
+  if (fx === 'luce') { S.light = clamp(S.light + CONFIG.light.cheapGift * count, 0, 1); Snd.play('gift'); }
+  else if (fx === 'amuleto' && S.amulets < CONFIG.amulet.max) { S.amulets = Math.min(CONFIG.amulet.max, S.amulets + count); Snd.play('gift'); }
+  else if (fx === 'occhio' || fx === 'amuleto') { if (S.state === 'room') S.room.glow = CONFIG.revealSecs; else S.pendingReveal = true; Snd.play('gift'); }
+  else if (fx === 'sabotaggio') { for (let i = 0; i < Math.min(3, count); i++) applySab(pick(SABOTAGES), false); S.shake = Math.max(S.shake, 0.4); Snd.play('gift'); }
+  else if (fx === 'raro' || fx === 'padrone') {
+    for (let i = 0; i < Math.min(3, count); i++) S.rariDono.push(fx);
+    if (S.state === 'room' && S.timer > 3) raroDono(S.room, true);
+    S.shake = Math.max(S.shake, 0.3); Snd.play('gift');
+  } else {                                                // caccia: chi la manda da' il nome all'inseguitore; un'altra la allunga
+    if (S.caccia.left > 0) S.caccia.left = Math.min(15, S.caccia.left + CONFIG.caccia.rooms * count);
+    else S.caccia = { left: Math.min(15, CONFIG.caccia.rooms * count), name: u.name, fresh: true };
+    S.shake = 1; Snd.play('riser');
+  }
+}
+// l'evento raro pagato con un dono: subito se la stanza lo permette, altrimenti nella prima stanza adatta
+function raroDono(room, now) {
+  if (!S.rariDono.length || !room || room.boss || room.scena || room.raro || S.caccia.left > 0) return;
+  const id = S.rariDono[0] === 'padrone' ? pickRaro('unico', now) : pickRaro(Math.random() < 0.6 ? 'raro' : 'comune', now) || pickRaro('comune', now);
+  if (!id) return;
+  S.rariDono.shift(); room.raro = id; if (now) room.raroNow = true;
+}
+function onGift(u, name, diamonds, count, fx) {
   count = Math.max(1, count | 0); diamonds = Math.max(1, diamonds | 0);
   const total = diamonds * count;
   lbAdd('gifts', u, total); lbSave();
   if (S.state === 'title' || S.state === 'gameover') {
-    S.pendingGifts.push({ u: u, total: total });
-    banner(u, 'regalo', 'ok');
+    S.pendingGifts.push({ u: u, total: total, fx: fx, count: count }); if (S.pendingGifts.length > 40) S.pendingGifts.shift();
+    if (!fx) banner(u, 'regalo', 'ok');
     return;
   }
+  if (fx) return applyDono(u, fx, count);
   applyGift(u, total);
 }
 function handleLiveEvent(evt) {
   if (!evt || typeof evt !== 'object') return;
   if (Array.isArray(evt)) { evt.forEach(handleLiveEvent); return; }
+  if (evt.type === 'setup') { if (window.DoniLive) DoniLive.setup(evt); return; }
   const u = normUser(evt.user);
   touchUser(u);
   switch (evt.type) {
     case 'comment': onComment(u, String(evt.text == null ? '' : evt.text)); break;
     case 'like': onLike(u, evt.count); break;
-    case 'gift': onGift(u, evt.giftName, evt.diamonds, evt.count); break;
+    case 'gift': onGift(u, evt.giftName, evt.diamonds, evt.count, window.DoniLive ? DoniLive.gift(evt) : ''); break;
     case 'follow':
       S.light = clamp(S.light + CONFIG.light.follow, 0, 1); banner(u, 'luce', 'ok'); break;
     case 'share':
