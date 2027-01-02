@@ -19,6 +19,8 @@ import { makeGameTextures, makePlate } from './tex.js';
 // se il computer non regge (meno di ~24 fps per qualche secondo) scende da sola a 360x640.
 const RES_Q = +(new URLSearchParams(location.search).get('res') || 0);
 let IW = RES_Q === 360 ? 360 : 480, IH = RES_Q === 360 ? 640 : 854;
+const MB = window.MOB || null;      // telefono: larghezza fissa, altezza secondo lo schermo
+if (MB) { IW = RES_Q || MB.resW(); IH = Math.round(IW / MB.ratio); }
 const HW = 1.3, HH = 2.6, L = 6, BACK = 7.5, DEEP = 8;
 const CAM_Y = 1.5, CAM_Z = -1.5, PITCH = -0.07, FOV = 62;
 const DXm = [-0.62, 0.62], DWm = 0.88, DHm = 2.05, E = DWm / 2;
@@ -37,6 +39,12 @@ G.uTone.value = LOOK.tone; G.uAO.value = LOOK.ao; G.uRoom.value.set(HW, HH, L);
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(FOV, 9 / 16, 0.06, 16);
+// stessa vista in orizzontale qualunque sia l'altezza (sugli schermi corti si allarga un poco, cosi' restano pavimento e soffitto)
+function fitCamera() {
+  const a = MB.ratio, half = Math.tan(FOV * Math.PI / 360) * (9 / 16) / a * (a > 9 / 16 ? Math.sqrt(a * 16 / 9) : 1);
+  camera.aspect = a; camera.fov = Math.atan(half) * 360 / Math.PI; camera.updateProjectionMatrix();
+}
+if (MB) { fitCamera(); MB.watch(glc); }
 scene.add(camera);
 
 const THEMES3D = [
@@ -311,7 +319,9 @@ function setRes(w, h) {
   renderer.setSize(w, h, false); rtColor.setSize(w, h); rtND.setSize(w, h);
   G.uSnap.value.set(w, h); post.u.uRes.value.set(w, h); post.u.uOut.value.set(w, h);
 }
-let slowSecs = 0, fpsSecs = 0;
+let slowSecs = 0, fpsSecs = 0, viewVer = -1;
+function allVlit() { quality.vlit = true; if (seg) seg.group.traverse(o => { const m = o.material; if (m && m.defines && !m.defines.VLIT) { m.defines.VLIT = 1; m.needsUpdate = true; } }); }
+function refit() { viewVer = MB.ver; fitCamera(); const w = RES_Q || MB.resW(); setRes(w, Math.round(w / MB.ratio)); }
 const ndClear = new THREE.Color().setRGB(0, 0, 1);
 const fx = { fade: 0, red: 0, flash: 0, vig: 0 };      // dissolvenze: le disegna l'HUD 2D sopra la scena
 
@@ -431,10 +441,12 @@ let frames = 0, fpsT = performance.now(), fps = 0;
 function render() {
   const now = performance.now(); lastNow = now;
   const dt = clampf(S.time - lastT, 0, 0.1); lastT = S.time;      // tempo di gioco (segue ?speed=)
+  if (MB && viewVer !== MB.ver) refit();
   frames++;
   if (now - fpsT >= 1000) {
     fps = frames * 1000 / (now - fpsT); frames = 0; fpsT = now; fpsSecs++;
-    if (!RES_Q && IW > 360 && fpsSecs > 2 && !document.hidden) { slowSecs = fps < 24 ? slowSecs + 1 : 0; if (slowSecs >= 3) setRes(360, 640); }
+    if (MB) { if (!RES_Q && !document.hidden) { const q = MB.tune(fps, S.state === 'walk' || S.state === 'title'); if (q === 'res') refit(); else if (q === 'vlit') allVlit(); } }
+    else if (!RES_Q && IW > 360 && fpsSecs > 2 && !document.hidden) { slowSecs = fps < 24 ? slowSecs + 1 : 0; if (slowSecs >= 3) setRes(360, 640); }
     else if (!RES_Q && !quality.vlit && fpsSecs > 2 && !document.hidden) {      // ancora lento a 360: luci per vertice ovunque (quasi identico, un decimo in meno di lavoro)
       slowSecs = fps < 24 ? slowSecs + 1 : 0;
       if (slowSecs >= 6) { quality.vlit = true; seg.group.traverse(o => { const m = o.material; if (m && m.defines && !m.defines.VLIT) { m.defines.VLIT = 1; m.needsUpdate = true; } }); }
@@ -638,7 +650,7 @@ function render() {
   post.u.uTime.value = T;
   renderer.setRenderTarget(null);
   renderer.render(post.scene, post.camera);
-  if (mod.hit) hitFlash = 1;
+  if (mod.hit) { hitFlash = 1; if (MB) MB.vib([70, 40, 160]); }
   hitFlash = Math.max(0, hitFlash - dt * 3.2);
   fx.fade = clampf(Math.max(fadeMin, smooth((dark - 0.72) / 0.28), mod.black * 0.9), 0, 1);
   fx.red = chase && st !== 'gameover' && st !== 'scare' ? (0.16 + 0.06 * Math.sin(T * 5)) * (1 - 0.7 * mod.glance) : 0;

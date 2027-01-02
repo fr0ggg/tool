@@ -19,6 +19,8 @@ const OPT = {
   scare: Q.get('scare') || '', door: Q.get('door') || '', safe: Q.get('safe') || ''      // solo per le prove
 };
 
+if (window.MOB) { OPT.ws = 'off'; OPT.demo = false; }      // telefono: si gioca da soli, nessun collegamento
+
 const Store = {
   get(k, d) { try { const v = localStorage.getItem('c404_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('c404_' + k, JSON.stringify(v)); } catch (e) { /* storage non disponibile */ } }
@@ -166,7 +168,7 @@ function genBoss(n) {
     b.seq = []; for (let i = 0; i < Math.min(8, 4 + lvl); i++) b.seq.push(rint(2));
     b.i = 0; b.input = 0; b.total = b.seq.length;
   } else {
-    b.total = Math.min(5, 3 + lvl); b.r = 0; b.win = Math.max(1.8, 2.8 - lvl * 0.25);
+    b.total = Math.min(5, 3 + lvl); b.r = 0; b.win = Math.max(window.MOB ? 2.5 : 1.8, (CONFIG.boss.fugaWin || 2.8) - lvl * 0.25);
     fillDoors(room, 'strong');
   }
   room.boss = b;
@@ -192,6 +194,7 @@ function nextRoom() {
   S.votes = {}; S.voteCounts = [0, 0]; S.chosen = -1; S.scare = null; S.ai = null; S.plan = makePlan(-1, true);
   S.stepAcc = 0; S.knockAcc = 0;
   setState('walk');
+  if (window.MOB) MOB.onRoom();
 }
 function beginRoom() {
   const room = S.room;
@@ -212,6 +215,7 @@ function timerFrac() {
   return S.state === 'walk' ? 1 : 0;
 }
 function topVoted() {
+  if (window.MOB) return S.room.doors.findIndex(d => d.creature);      // da soli: se il tempo finisce, ti trova lui
   if (S.voteCounts[0] === S.voteCounts[1]) return rint(2);
   return S.voteCounts[0] > S.voteCounts[1] ? 0 : 1;
 }
@@ -250,6 +254,7 @@ function choose(pos) {
 function revealDur() { return S.plan ? S.plan.reveal : DUR.reveal; }
 function startScare() {
   const saved = S.amulets > 0;
+  if (window.MOB) S.light = Math.max(0.12, S.light - CONFIG.light.hit);
   if (saved) { S.amulets--; S.amuletFx = 1; } else S.lives--;
   S.scare = { saved: saved, name: S.caccia.left > 0 ? S.caccia.name : '' };
   if (S.state !== 'reveal') S.plan = makePlan(S.chosen, true);      // prove: nessuna attesa davanti alla porta
@@ -314,7 +319,7 @@ function bossKey(pos) {
     S.btnFlash[pos] = 1; S.chosen = pos;
     creditVotes();
     if (S.room.doors[pos].creature) { bossEnd(false); return; }
-    b.r++; Snd.play('doorClose', { vol: 0.7 });
+    b.r++; if (window.MOB) S.light = Math.min(1, S.light + CONFIG.light.correct); Snd.play('doorClose', { vol: 0.7 });
     S.chosen = -1;
     if (b.r >= b.total) bossEnd(true); else bossPhase(b, 'gap');
   }
@@ -497,8 +502,8 @@ function update(dt) {
       break;
     case 'room': {
       room.t += dt;
-      const mul = S.light <= 0 ? CONFIG.timer.zeroLightSpeed : 1;
-      S.timer -= dt * mul;
+      const mul = S.light <= 0 ? CONFIG.timer.zeroLightSpeed : 1, cue = window.MOB ? MOB.slow() : 1;
+      S.timer -= dt * mul * cue;
       if (room.shuffleAt >= 0 && room.t >= room.shuffleAt) { room.shuffleAt = -1; doShuffle(room); }
       S.knockAcc -= dt;
       if (S.knockAcc <= 0) {
@@ -510,7 +515,7 @@ function update(dt) {
       const fr = timerFrac();
       if (fr < 0.6) {
         S.heartAcc -= dt;
-        if (S.heartAcc <= 0) { S.heartAcc = 0.38 + fr * 1.1; Snd.play('heart', { vol: 1 - fr * 0.8 }); }
+        if (S.heartAcc <= 0) { S.heartAcc = 0.38 + fr * 1.1; Snd.play('heart', { vol: 1 - fr * 0.8 }); if (window.MOB) MOB.vib(fr < 0.3 ? 28 : 16); }
       }
       Snd.call('setTension', 1 - fr);
       if (S.timer <= 0) choose(topVoted());
@@ -526,6 +531,7 @@ function update(dt) {
         if (d.creature) startScare();
         else {
           setState('safe');
+          if (window.MOB) S.light = Math.min(1, S.light + CONFIG.light.correct);
           if (d.item === 'amuleto' && S.amulets < CONFIG.amulet.max) S.amulets++;
           else if (d.item) S.light = clamp(S.light + CONFIG.light.found, 0, 1);
         }
@@ -551,6 +557,7 @@ function update(dt) {
     const flies = (S.state === 'room' || S.state === 'boss') && room.doors.some(d => d.clues.some(c => c.type === 'mosche'));
     if (flies !== S.buzzOn) { S.buzzOn = flies; Snd.call('setBuzz', flies); }
   }
+  if (window.MOB) MOB.tick(dt);
   if (typeof liveUpdate === 'function') liveUpdate(dt);
 }
 

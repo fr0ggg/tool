@@ -70,11 +70,22 @@ Non una persona: una delle 18 aberrazioni di `retro/monsters.js`. Ognuna ha due 
 - I mostri si costruiscono solo mentre lo schermo è nero, così il gioco non scatta.
 - Chi esce, quando, da dove e con quale inquadratura si cambia in cima a `js3d/creature.js` (`PLAN`, `KINDS`, `FRAME`). La messa in scena è in `js3d/scares.js`.
 
+## Sul telefono, da soli
+
+`js/mobile.js` si accende solo con `window.MOBILE = true` messo prima degli script del gioco (oppure `?mobile=1` per provarlo). Senza, non cambia nulla.
+
+- Schermo pieno in verticale da 3:4 a 9:22,5: la larghezza della vista resta quella, cambia l'altezza. Di traverso il riquadro sta al centro.
+- Tocco: metà sinistra o destra. La prima volta due tocchi pulsano sulle porte. Icona del muto solo sul titolo.
+- Nessuna chat e nessun collegamento: la luce cala in 35 secondi e si riguadagna a ogni porta giusta; caccia e sabotaggi arrivano da soli. Se il tempo finisce, si apre la porta sbagliata. Dopo la fine si riparte con un tocco.
+- 30 fotogrammi al secondo, risoluzione 360 di larghezza che sale a 480 o scende a 300 da sola, pausa quando la pagina non si vede.
+- Le regole si cambiano in cima a `js/mobile.js`.
+
 ## Parametri URL
 
 | Parametro | Significato |
 |---|---|
 | `ws=ws://host:porta` | Sorgente eventi (default `ws://localhost:8787`, riprova ogni 3 s). `ws=off` la disattiva |
+| `mobile=1` | Modo telefono (vedi sopra) |
 | `demo=1` | Spettatori finti (voti, like, regali) |
 | `autoplay=1` | Gioca da solo (`skill=0..1` quanto è bravo, default 0.8) |
 | `speed=N` | Velocità del tempo di gioco (per i test) |

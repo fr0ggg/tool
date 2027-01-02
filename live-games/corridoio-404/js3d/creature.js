@@ -92,7 +92,7 @@ export async function createCreatures({ scene, kit, door, room, warm }) {
     };
   }
   const keyOf = (id, side, wide) => id + (side < 0 ? '-' : '+') + (wide ? 'w' : 'n');
-  const MAX = 9;      // costruirne uno costa 0,1-0,4 s: si tengono gli ultimi e si costruisce solo al buio (vedi pump)
+  const MAX = typeof window !== 'undefined' && window.MOB ? 6 : 9;      // costruirne uno costa 0,1-0,4 s: si tengono gli ultimi e si costruisce solo al buio (vedi pump)
   const builds = [];
   function get(id, side = 1, keep = [], wide = false) {
     const key = keyOf(id, side, wide);

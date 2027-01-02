@@ -114,9 +114,9 @@ function buildDebug() {
   });
   const pre = document.createElement('pre'); pre.id = 'dbgInfo'; dbg.appendChild(pre);
 }
-buildDebug();
+if (!window.MOB) buildDebug();
 function dbgInfo() {
-  if (!dbg.classList.contains('on')) return;
+  if (window.MOB || !dbg.classList.contains('on')) return;
   const r = S.room;
   document.getElementById('dbgInfo').textContent =
     'stato: ' + S.state + '  stanza: ' + S.roomN + '  tema: ' + S.theme.nome +
@@ -130,7 +130,8 @@ function canvasPos(e) {
   const r = cv.getBoundingClientRect();
   return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H };
 }
-cv.addEventListener('pointerdown', e => {
+if (window.MOB) MOB.attach();
+else cv.addEventListener('pointerdown', e => {
   e.preventDefault();
   const p = canvasPos(e);
   if (S.state === 'title') { onButton(0); return; }
@@ -140,7 +141,8 @@ cv.addEventListener('pointerdown', e => {
 window.addEventListener('keydown', e => {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key.toLowerCase();
-  if (k === '`' || k === '\\' || k === 'f2') { dbg.classList.toggle('on'); e.preventDefault(); return; }
+  if (window.MOB && (S.state === 'title' || S.state === 'gameover') && (k === ' ' || k === 'enter')) { MOB.unlock(); if (window.Scene3D) startGame(); return; }
+  if (!window.MOB) if (k === '`' || k === '\\' || k === 'f2') { dbg.classList.toggle('on'); e.preventDefault(); return; }
   if (k === 'm') { AudioSys.toggleMute(); return; }
   if (k === 'arrowleft' || k === 'a' || k === '1') { onButton(0); e.preventDefault(); return; }
   if (k === 'arrowright' || k === 'd' || k === '2') { onButton(1); e.preventDefault(); return; }
@@ -150,6 +152,7 @@ window.addEventListener('keydown', e => {
 // ---------- ciclo principale ----------
 let lastT = performance.now(), dbgAcc = 0;
 function frame(now) {
+  if (window.MOB && MOB.skip(now)) { if (MOB.held) { lastT = now; MOB.held = false; } requestAnimationFrame(frame); return; }
   const real = Math.min(0.1, Math.max(0, (now - lastT) / 1000)); lastT = now;
   let g = real * OPT.speed;
   while (g > 1e-6) { const st = Math.min(0.04, g); update(st); g -= st; }

@@ -5,11 +5,19 @@
 
 const cv = document.getElementById('c');
 const ctx = cv.getContext('2d');
-let RS = 1;
+let RS = 1, VH = H;      // VH = altezza disegnata: 1920 sempre, tranne sul telefono (segue lo schermo)
 const FONT = '"Helvetica Neue","Segoe UI","Roboto",Arial,sans-serif';
 const INK = 'rgba(232,226,210,';     // bianco sporco, sempre a bassa opacita'
 
 function resize() {
+  if (window.MOB) {
+    const m = MOB.measure(), gl = document.getElementById('gl');
+    VH = W / m.ratio;
+    const bw = Math.max(1, Math.round(m.w * Math.min(window.devicePixelRatio || 1, 1.5, 720 / m.w))), bh = Math.max(1, Math.round(bw / m.ratio));
+    if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
+    [cv, gl].forEach(e => { if (e) { e.style.left = m.left + 'px'; e.style.top = m.top + 'px'; e.style.width = m.w + 'px'; e.style.height = m.h + 'px'; } });
+    RS = bw / W; return;
+  }
   const ww = window.innerWidth, wh = window.innerHeight;
   const s = Math.min(ww / W, wh / H);
   const cw = Math.max(1, Math.floor(W * s)), ch = Math.max(1, Math.floor(H * s));
@@ -20,7 +28,7 @@ function resize() {
   const gl = document.getElementById('gl'); if (gl) { gl.style.width = cw + 'px'; gl.style.height = ch + 'px'; }
   RS = bw / W;
 }
-window.addEventListener('resize', resize);
+if (!window.MOB) window.addEventListener('resize', resize);
 resize();
 
 // testo sottile, neutro, leggermente condensato
@@ -87,11 +95,13 @@ function drawGiftLine() {
 function render() {
   ctx.setTransform(RS, 0, 0, RS, 0, 0);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-  ctx.clearRect(0, 0, W, H);
+  ctx.clearRect(0, 0, W, VH + 2);
+  const ky = VH / H;      // 1 su PC
   const st = S.state;
   let fx = { fade: 0, red: 0, flash: 0, vig: 0 };
   if (window.Scene3D) { window.Scene3D.render(); fx = window.Scene3D.fx; }       // la scena e' sul canvas WebGL sotto a questo
 
+  if (ky !== 1) { ctx.save(); ctx.scale(1, ky); }
   // vignetta: si chiude piano mentre il tempo finisce (non c'e' nessuna barra)
   const v = 0.5 + 0.45 * clamp(fx.vig, 0, 1);
   const g = ctx.createRadialGradient(540, 900, 980 - 520 * clamp(fx.vig, 0, 1), 540, 900, 1250);
@@ -100,20 +110,25 @@ function render() {
   if (fx.red > 0) { const r = ctx.createRadialGradient(540, 900, 380, 540, 900, 1150); r.addColorStop(0, 'rgba(90,0,6,0)'); r.addColorStop(1, 'rgba(90,0,6,' + fx.red + ')'); ctx.fillStyle = r; ctx.fillRect(0, 0, W, H); }
   if (fx.fade > 0) { ctx.fillStyle = 'rgba(0,0,0,' + fx.fade + ')'; ctx.fillRect(0, 0, W, H); }
   if (fx.flash > 0) { ctx.fillStyle = 'rgba(255,236,200,' + Math.min(1, fx.flash) + ')'; ctx.fillRect(0, 0, W, H); }
+  if (ky !== 1) ctx.restore();
 
   if (st === 'title') {
-    txt('CORRIDOIO 404', 540, 250, 40, 0.5, 'center', 14);
-    const k = (S.time * 0.7) % 1;                                  // tocco: un piccolo anello che pulsa
-    ctx.strokeStyle = INK + (0.4 * (1 - k)) + ')'; ctx.lineWidth = 2; circle(540, 1620, 14 + k * 26); ctx.stroke();
-    ctx.fillStyle = INK + '.35)'; circle(540, 1620, 7); ctx.fill();
+    txt('CORRIDOIO 404', 540, 250 * ky, 40, 0.5, 'center', 14);
+    if (!window.MOB) {
+    const k = (S.time * 0.7) % 1, ry = 1620;                                  // tocco: un piccolo anello che pulsa
+    ctx.strokeStyle = INK + (0.4 * (1 - k)) + ')'; ctx.lineWidth = 2; circle(540, ry, 14 + k * 26); ctx.stroke();
+    ctx.fillStyle = INK + '.35)'; circle(540, ry, 7); ctx.fill();
+    }
   } else if (st === 'gameover') {
     const p = easeOut(S.t / 1.2);
-    ctx.fillStyle = 'rgba(0,0,0,' + 0.93 * p + ')'; ctx.fillRect(0, 0, W, H);
-    txt(pad3(S.roomN), 540, 930, 120, 0.7 * p, 'center', 10);
-    ctx.fillStyle = INK + (0.25 * p) + ')'; ctx.fillRect(500, 975, 80, 1.5);
-    txt(pad3(S.record), 540, 1040, 44, (S.newRecord ? 0.7 : 0.38) * p, 'center', 6);
+    ctx.fillStyle = 'rgba(0,0,0,' + 0.93 * p + ')'; ctx.fillRect(0, 0, W, VH + 2);
+    const gy = (VH - H) / 2;
+    txt(pad3(S.roomN), 540, 930 + gy, 120, 0.7 * p, 'center', 10);
+    ctx.fillStyle = INK + (0.25 * p) + ')'; ctx.fillRect(500, 975 + gy, 80, 1.5);
+    txt(pad3(S.record), 540, 1040 + gy, 44, (S.newRecord ? 0.7 : 0.38) * p, 'center', 6);
   } else {
-    txt(pad3(Math.max(0, S.roomN)), 48, 92, 46, 0.42, 'left', 4);
+    const sf = window.MOB ? MOB.safe : null, su = sf ? W / MOB.w : 0;
+    txt(pad3(Math.max(0, S.roomN)), 48 + (sf ? sf.l * su : 0), 92 + (sf ? sf.t * su : 0), 46, 0.42, 'left', 4);
   }
-  if (st !== 'gameover') drawGiftLine();
+  if (window.MOB) MOB.draw(ctx, VH); else if (st !== 'gameover') drawGiftLine();
 }
