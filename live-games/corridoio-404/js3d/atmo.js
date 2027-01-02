@@ -34,7 +34,7 @@ export function createAtmo({ THREE, M, box, plane, K, mod, creatures, noND }) {
     for (let i = 0; i < 8; i++) {
       const onFloor = i % 3 === 0, sd = i % 2 ? 1 : -1, z = -2.3 - hash(i * 3.1) * (onFloor ? 3.1 : 2.0);      // mai accanto alla camera: voltandosi si vedrebbero i pixel
       const q = plane(g, 0.7 + hash(i) * 0.6, 0.6 + hash(i + 9) * 0.7, onFloor ? sd * hash(i + 4) * 0.8 : sd * (HW - 0.006), onFloor ? 0.006 : 0.5 + hash(i + 2) * 1.6, z,
-        M('puddle', [0.1, 0.09, 0.07], { transparent: true, opacity: 0.55, fog: 1 }), onFloor);
+        M(K.stain, [0.3, 0.26, 0.2], { transparent: true, opacity: 0.3, fog: 1 }), onFloor);
       if (!onFloor) q.rotation.y = -sd * Math.PI / 2;
       q.visible = false; q.renderOrder = 1; noND.push(q); a.stains.push(q);
     }
@@ -91,15 +91,18 @@ export function createAtmo({ THREE, M, box, plane, K, mod, creatures, noND }) {
       A.tile.position.x = 0.45; A.tile.rotation.y = 0; A.tile.visible = A.gap.visible = false;
       room.atmoPending = true;
     }
-    if (room.atmoPending && st === 'room') { room.atmoPending = false; schedule(S, room, seg); }
+    if (room.atmoPending) {      // si decide subito: se serve qualcuno, si costruisce mentre e' buio
+      room.atmoPending = false; schedule(S, room, seg);
+      if (ev && creatures.hasMonsters && (ev.name === 'crossing' || (ev.name === 'doorBehind' && room.n >= 6 && (ev.r * 10) % 1 < 0.6))) { ev.who = creatures.walkerId(room.n); ev.run = (ev.r * 7) % 1 < 0.4; creatures.want(ev.who, 1, false); }
+    }
     ambient(S, room, seg, T, dt, cx, cz);
     const doors = seg.doors;
     doors.forEach(d => { d.atmoLev = 0; d.atmoJolt = 0; d.atmoSh = null; });
     A.mist.visible = false; A.dust.forEach(q => { q.visible = false; });
-    if (walker && !(ev && (ev.name === 'crossing' || ev.name === 'doorBehind') && ev.t >= 0)) walker.group.visible = false;
+    if (!(ev && (ev.name === 'crossing' || ev.name === 'doorBehind') && ev.t >= 0)) walker = null;      // ha finito: da qui lo stesso mostro puo' servire ad altri
     if (!ev || st !== 'room') { if (ev && ev.t >= 0) ev = null; return; }
     if (ev.t < 0) { if (room.t < ev.at) return; ev.t = 0; } else ev.t += dt;
-    const t = ev.t, dur = EVENTS[ev.name];
+    const t = ev.t, dur = ev.dur || EVENTS[ev.name];
     if (t > dur) { ev = null; return; }
     switch (ev.name) {
       case 'lampDie': {              // la lampada muore, resta il buio, poi riparte a fatica
@@ -128,24 +131,24 @@ export function createAtmo({ THREE, M, box, plane, K, mod, creatures, noND }) {
         mod.yaw += sd * Math.PI * 0.985 * g; mod.pitch += 0.03 * g; mod.torch = 1 + 0.9 * g;
         if (t > 1.52) mod.shake = Math.max(mod.shake, 0.3 * Math.exp(-(t - 1.52) * 7));
         // piu' avanti, nello spiraglio c'e' qualcuno
-        if (room.n >= 6 && creatures.hasMonsters && (ev.r * 10) % 1 < 0.6) {
-          if (!ev.f.w) { ev.f.w = 1; walker = creatures.get(creatures.pickId(room.n, { maxH: 2.0 }), 1, keep); walker.setState('idle', T); }
+        if (ev.who) {
+          if (!ev.f.w) { ev.f.w = 1; walker = creatures.get(ev.who, 1, keep); creatures.note(ev.who); walker.setState('idle', T); }
           walker.group.visible = t > 0.3 && t < 1.53; walker.group.position.set(-0.16, 0, BACKDOOR_Z + 1.05); walker.group.rotation.y = Math.PI;
           if (walker.group.visible) { walker.dist = 5; walker.update(T); }
         }
         break;
       }
       case 'crossing': {             // la luce cala: qualcosa esce da una tenda laterale ed entra nell'altra
-        if (!ev.f.w) { ev.f.w = 1; walker = creatures.get(creatures.pickId(room.n + 3, { maxH: 2.0 }), 1, keep); walker.setState(walker.states.includes('walk') ? 'walk' : 'approach', T); snd('powerDown', { vol: 0.5 }); }
-        const k = bump(t, 0.0, 3.5, 0.3), dir = ev.r < 0.5 ? 1 : -1, x = dir * (-2.45 + 4.9 * (t - 0.35) / 3.0);
+        if (!ev.f.w) { ev.f.w = 1; walker = creatures.get(ev.who, 1, keep); creatures.note(ev.who); ev.v = ev.run ? walker.gait.runSpeed * 0.9 : walker.gait.speed * 1.7; ev.dur = 1.0 + 3.9 / ev.v; walker.setState(ev.run ? 'run' : 'walk', T); snd('powerDown', { vol: 0.5 }); }
+        const end = ev.dur - 0.4, k = bump(t, 0.0, end, 0.3), dir = ev.r < 0.5 ? 1 : -1, x = dir * (-1.95 + ev.v * (t - 0.4));      // col suo passo
         mod.lamp = 1 - 0.62 * k; mod.torch = 1 - 0.25 * k; mod.glowFig = 0.35 * k;
         mod.yaw += -x * 0.075 * k;                                  // lo segui con gli occhi
-        once('c1', 0.7, () => snd('cloth', { pan: -dir * 0.8, dist: 4 })); once('c2', 2.45, () => snd('cloth', { pan: dir * 0.8, dist: 4 }));
-        walker.group.visible = Math.abs(x) < 2.4;
+        once('c1', 0.4 + 0.25 / ev.v, () => snd('cloth', { pan: -dir * 0.8, dist: 4 })); once('c2', 0.4 + 2.75 / ev.v, () => snd('cloth', { pan: dir * 0.8, dist: 4 }));
+        walker.group.visible = Math.abs(x) < 1.97;
         walker.group.position.set(x, 0, -SIDE.mid); walker.group.rotation.y = dir * Math.PI / 2;
         mod.cross = { x, dir };
         if (walker.group.visible) { walker.dist = 4.2; walker.pan = Math.max(-0.8, Math.min(0.8, x * 0.5)); walker.update(T); }
-        once('z', 3.4, () => snd('powerUp', { vol: 0.5 }));
+        once('z', end, () => snd('powerUp', { vol: 0.5 }));
         break;
       }
       case 'underDoor': {            // un'ombra passa sotto la porta sbagliata

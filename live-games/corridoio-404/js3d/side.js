@@ -25,6 +25,18 @@ export function makeFeetTex(THREE) {
   x.putImageData(im, 0, 0); return new THREE.CanvasTexture(c);
 }
 
+// macchia d'umido: alone irregolare, orlo appena piu' scuro, centro quasi trasparente (mai una chiazza nera)
+export function makeStainTex(THREE, full = 0.5) {
+  const N = 128, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), im = x.createImageData(N, N);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const u = i / (N - 1) * 2 - 1, v = j / (N - 1) * 2 - 1, a = Math.atan2(v, u), r = Math.hypot(u, v);
+    const R = 0.72 + 0.09 * Math.sin(a * 3 + 1) + 0.06 * Math.sin(a * 5 + 2.3) + 0.03 * Math.sin(a * 11), q = r / R;
+    const g = Math.sin(i * 127.1 + j * 311.7) * 43758.5453, n = g - Math.floor(g), rim = Math.exp(-Math.pow((q - 0.93) / 0.06, 2)), body = sm((1.02 - q) / 0.14);
+    const k = (j * N + i) * 4; im.data[k] = im.data[k + 1] = im.data[k + 2] = 215 + 40 * n; im.data[k + 3] = 255 * Math.min(1, body * (full + 0.12 * Math.sin(u * 7 + v * 5) + 0.1 * n) + 0.35 * rim);
+  }
+  x.putImageData(im, 0, 0); return new THREE.CanvasTexture(c);
+}
+
 function clothTex(THREE) {
   const W = 64, H = 128, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), im = x.createImageData(W, H);
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {

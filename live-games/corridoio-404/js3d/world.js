@@ -3,7 +3,7 @@
 // camera, porte, indizi, luci e creatura. Look: stile 8 "PSX ibrido" di style-lab (copie non modificate in retro/):
 // scena 360x640 -> passata normali/profondita' -> bloom -> retro/post.js (uStyle 8) -> upscale nearest.
 import * as THREE from '../vendor/three.module.js';
-import { createSide, makeFeetTex, dip, SIDE, BACKDOOR_Z } from './side.js';
+import { createSide, makeFeetTex, makeStainTex, dip, SIDE, BACKDOOR_Z } from './side.js';
 import { createLoops } from './loops.js';
 import { makeTextures } from '../retro/textures.js';
 import { createPost, createBloom } from '../retro/post.js';
@@ -74,7 +74,9 @@ const smooth = (p) => { p = clampf(p, 0, 1); return p * p * (3 - 2 * p); };
 
 // ---------- segmento di corridoio + porte (ricostruito a ogni cambio tema) ----------
 let seg = null;
-const side = createSide({ THREE, M, box, rect, plane, K: { HW, HH, DHm, BACK, L } }), loops = createLoops(), feetTex = makeFeetTex(THREE);
+const side = createSide({ THREE, M, box, rect, plane, K: { HW, HH, DHm, BACK, L } }), loops = createLoops(), feetTex = makeFeetTex(THREE), stainTex = makeStainTex(THREE), wetTex = makeStainTex(THREE, 0.78);
+// l'acqua che esce da sotto la porta: sulla moquette riflette, sui pavimenti chiari li scurisce
+const WET = [[[0.3, 0.28, 0.25], [0.026, 0.027, 0.028]], [[0.18, 0.2, 0.18], [0.012, 0.014, 0.014]], [[0.15, 0.145, 0.13], [0.014, 0.014, 0.014]], [[0.34, 0.35, 0.34], [0.026, 0.029, 0.031]]];
 const noND = [];
 function decal(g, w, h, x, y, z, tex, o, floor) {
   const m = plane(g, w, h, x, y, z, M(tex, o.color || [0, 0, 0], { transparent: true, decal: true, emissive: o.emissive || [0, 0, 0], side: THREE.DoubleSide, fog: o.fog == null ? 0.6 : o.fog }), floor);
@@ -117,7 +119,7 @@ function buildDoor(i, th, g) {
   box(f, 0.18, 0.09, 0.1, 0, 2.3, 0.06, M('white', [0.1, 0.09, 0.08]));
   d.bulbMat = M('white', [0.3, 0.28, 0.24], { emissive: [1, 0.8, 0.5], fog: 0.2 });
   box(f, 0.13, 0.05, 0.08, 0, 2.235, 0.07, d.bulbMat);
-  d.puddle = decal(f, 1.2, 1.05, 0, 0.007, 0.44, 'puddle', { color: [0.6, 0.6, 0.7], emissive: [0.05, 0.04, 0.09] }, true);
+  d.puddle = decal(f, 1.2, 1.05, 0, 0.007, 0.44, wetTex, { color: WET[S.theme.idx % 4][0], emissive: WET[S.theme.idx % 4][1] }, true);
   d.gap = plane(f, 0.84, 0.07, 0, 0.035, 0.02, M('white', [0, 0, 0], { emissive: [1, 1, 1], fog: 0.1 })); d.gap.visible = false;
   d.glow = decal(f, 1.05, 1.0, 0, 0.009, 0.5, 'glow', { emissive: [1, 1, 1], fog: 0.2 }, true);
   d.glow.material.uniforms.uOpacity.value = 0.75;
@@ -276,7 +278,8 @@ const figND = [];                    // pezzi delle creature da nascondere nella
 const figMul = { value: 0.5 };       // la creatura resta piu' scura dell'ambiente, in parte in ombra
 const figKit = { M: (tex, color, o) => { const m = M(tex, color, Object.assign({ vlit: true }, o || {})); if (o && o.fig) m.uniforms.uMul = figMul; return m; }, T: T0, noND: figND };
 // tutte le creature passano dall'adattatore js3d/creature.js (mostri di monsters.js oppure segnaposto)
-const creatures = await createCreatures({ scene, kit: figKit, door: { hw: E, h: DHm }, room: { hw: HW, h: HH } });
+const creatures = await createCreatures({ scene, kit: figKit, door: { hw: E, h: DHm }, room: { hw: HW, h: HH },
+  warm: (m) => renderer.initTexture(m.uniforms.map.value) });      // la texture va subito alla scheda video, non al primo sguardo
 let torchK = 1;
 // tutto cio' che in un frame sposta la camera o le luci oltre al percorso base (spaventi, atmosfera)
 const mod = {};
@@ -287,9 +290,9 @@ function resetMod() {
 const camS = { bx: 0, bz: CAM_Z, eye: new THREE.Vector3(0, CAM_Y, CAM_Z) };
 const stepName = () => { const f = seg ? seg.th.floor : 'carpet'; return f === 'carpet' ? 'step' : /School/.test(f) ? 'stepWood' : 'stepStone'; };
 const walker = createWalker((side, amp, run) => Snd.play(run ? 'stepRun' : stepName(), { vol: 0.4 + 0.5 * amp, pan: side * 0.12 }));
-const atmo = createAtmo({ THREE, M, box, plane, K: { HW, HH, L, DXm }, mod, creatures, noND });
-const scares = createScares({ THREE, creatures, K: { L, DXm, DEEP }, mod, cam: camS });
-let chaser = null, chaserState = '', far = null, farRoom = -1, wasScare = false, hitFlash = 0, lagYaw = 0, lagPitch = 0, prevX = 0, prevZ = CAM_Z;
+const atmo = createAtmo({ THREE, M, box, plane, K: { HW, HH, L, DXm, stain: stainTex }, mod, creatures, noND });
+const scares = createScares({ THREE, creatures, K: { L, DXm, DEEP, inView: (p) => { tmpV.copy(p).project(camera); return tmpV.z < 1 && Math.abs(tmpV.x) < 0.95 && Math.abs(tmpV.y) < 0.95; } }, mod, cam: camS });
+let chaser = null, chaserState = '', chaseWho = '', farWho = '', chaseZ = 0, far = null, farRoom = -1, wasScare = false, hitFlash = 0, lagYaw = 0, lagPitch = 0, prevX = 0, prevZ = CAM_Z;
 const QS = new URLSearchParams(location.search);
 const SIGHT = QS.get('sight') === '1';      // solo per le prove: avvistamento a ogni stanza
 const angDiff = (a, b) => { let d = (a - b) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
@@ -444,9 +447,23 @@ function render() {
     const snap = room !== lastRoom;
     lastRoom = room; lastDoors = room.doors;
     seg.doors.forEach((d, i) => { d.plate.set(room.plates[i]); d.open = 0; d.ang = 0; d.vel = 0; d.tO = -1; d.fl = {}; });
+    if (snap) {
+      if (st !== 'title') creatures.newRoom();
+      scares.prepare(S, room);
+      if (S.caccia.left > 0) { if (!chaseWho) chaseWho = creatures.chaseId(Math.max(1, S.roomN)); creatures.want(chaseWho, 1, true); } else chaseWho = '';
+      farWho = creatures.walkers.includes(scares.next.id) && !scares.next.wide ? '' : creatures.walkerId(Math.max(1, S.roomN));
+      scares.next.fakeId = farWho || scares.next.id; if (S.roomN >= 3) creatures.want(scares.next.fakeId, 1, false);
+    }
     if (snap) { cam.x = 0; cam.z = 1.6; teleport = true; slamAt = (st === 'walk' && !(S.caccia.left > 0) && S.roomN > 1 && Math.random() < 0.3) ? 0.3 : -1; }
   }
   resetMod();
+  // lo stesso mostro puo' fare piu' parti (attraversa, insegue, aspetta dietro la porta): a inizio fotogramma sono tutti nascosti, poi chi lo usa lo mostra
+  for (const c of creatures.cache.values()) c.group.visible = false;
+  // un mostro per fotogramma, finche' e' buio (titolo, inizio del tratto nuovo, fine partita)
+  if (st === 'title' || st === 'gameover' || (st === 'walk' && S.t / walkDur() < (S.caccia.left > 0 ? 0.1 : 0.2))) {
+    const keep = [scares.cur, chaser, far], late = st === 'walk' && S.t / walkDur() > (S.caccia.left > 0 ? 0.05 : 0.1);      // verso la fine del buio si costruisce tutto quello che resta
+    while (creatures.pump(keep) && late);
+  }
   // ogni tanto la porta da cui sei passato si richiude di schianto alle tue spalle
   if (slamAt >= 0 && st === 'walk' && S.t >= slamAt) { slamAt = -1; slamK = 1; Snd.play('doorSlam', { dist: 3, vol: 0.9 }); }
   slamK *= Math.exp(-dt * 6); mod.shake = slamK * 0.35;
@@ -482,7 +499,6 @@ function render() {
     dark = mod.dark;
   } else if (b && b.phase === 'gap') { const p = clampf(b.pt / 0.45, 0, 1); tz = CAM_Z - 1.4 * p; dark = p; }
   else if (st === 'gameover') fadeMin = 0.55;
-  if (st !== 'scare' && scares.cur) scares.cur.group.visible = false;
   if (st !== 'safe' || plan.safe !== 'false' || S.t > 1.95) scares.hideFake();
   wasScare = st === 'scare';
   atmo.update(S, room, seg, st, T, dt, cam.x, cam.z, keep);
@@ -569,36 +585,37 @@ function render() {
   // Lo vedi quando ti volti entrando, e in due occhiate alle spalle mentre scegli (a 60% e a 28% del tempo).
   let showChaser = false;
   if (chaseOn && (st === 'walk' || st === 'room')) {
-    const cid = creatures.chaseId(Math.max(1, S.roomN));
-    if (!chaser || chaser.id !== cid) { if (chaser && chaser !== scares.cur) chaser.group.visible = false; chaser = creatures.get(cid, 1, keep); chaserState = ''; }
+    if (!chaseWho) { chaseWho = creatures.chaseId(Math.max(1, S.roomN)); }
+    const cid = chaseWho;
+    if (!chaser || chaser.id !== cid) { chaser = creatures.get(cid, 1, keep, true); creatures.note(cid); chaserState = ''; }
     let D, looking;
-    if (st === 'walk') { const p = clampf(S.t / walkDur(), 0, 1); D = 5.4 - 2.2 * p; looking = p > 0.15 && p < 0.97; }
-    else { D = 1.7 + 4.6 * tf; looking = chaseGl.t >= 0; }
+    if (st === 'walk') { const p = clampf(S.t / walkDur(), 0, 1); looking = p > 0.15 && p < 0.97; chaseZ = BACK - 0.6 - chaser.gait.runSpeed * Math.max(0, S.t - 0.2 * walkDur()); D = chaseZ - cam.z; }
+    else { looking = chaseGl.t >= 0; D = looking ? chaseZ - cam.z : 1.7 + 4.6 * tf; }
     if (st === 'room') {
       if (room !== chaseGl.room) { chaseGl.room = room; chaseGl.n = 0; chaseGl.t = -1; }
-      if (chaseGl.t < 0 && ((chaseGl.n === 0 && tf < 0.6) || (chaseGl.n === 1 && tf < 0.28))) { chaseGl.n++; chaseGl.t = 0; chaseGl.side = chaseGl.n % 2 ? 1 : -1; }
-      if (chaseGl.t >= 0) { chaseGl.t += dt; if (chaseGl.t > 1.22) chaseGl.t = -1; }
+      if (chaseGl.t < 0 && ((chaseGl.n === 0 && tf < 0.6) || (chaseGl.n === 1 && tf < 0.28))) { chaseGl.n++; chaseGl.t = 0; chaseZ = cam.z + (chaseGl.n === 1 ? 6.0 : 4.2); chaseGl.side = chaseGl.n % 2 ? 1 : -1; }
+      if (chaseGl.t >= 0) { chaseGl.t += dt; chaseZ = Math.max(cam.z + 1.7, chaseZ - chaser.gait.runSpeed * dt); D = chaseZ - cam.z; looking = true; if (chaseGl.t > 1.22) chaseGl.t = -1; }
     }
     showChaser = looking;
-    const stn = chaser.states.includes('run') ? 'run' : 'approach';
+    const stn = 'run';
     if (chaserState !== stn) { chaserState = stn; chaser.setState(stn, T); }
-    chaser.group.position.set(Math.sin(T * 0.7) * 0.12, 0, cam.z + D);
+    chaser.group.position.set(0, 0, cam.z + D);
     chaser.group.rotation.y = Math.PI;
     chaser.dist = D; chaser.pan = 0;
     if (looking) chaser.update(T);
     // i suoi passi si sentono sempre, piu' forti da vicino (se il mostro non li segnala da solo)
     chaseStep -= dt;
-    if (chaseStep <= 0) { chaseStep = 0.26 + 0.12 * clampf(D / 6, 0, 1); if (!chaser.ev) Snd.monster(cid, 'step', { dist: D, pan: 0 }); }
-  } else chaseGl.t = -1;
-  if (chaser && !(chaser === scares.cur && st === 'scare')) chaser.group.visible = showChaser;
+    if (chaseStep <= 0) { chaseStep = 0.26 + 0.12 * clampf(D / 6, 0, 1); if (!looking) Snd.monster(cid, 'step', { dist: D, pan: 0 }); }
+  } else { chaseGl.t = -1; chaserState = ''; }      // intanto puo' averlo usato uno spavento: alla prossima riparte di corsa
+  if (showChaser && chaser && !(chaser === scares.cur && st === 'scare')) chaser.group.visible = true;
   // avvistamento lontano: ogni tanto, oltre la porta giusta, in fondo al buio c'e' qualcuno fermo
   const sightRoom = creatures.hasMonsters && st === 'safe' && plan.safe !== 'false' && S.chosen >= 0 && !chaseOn && !b
     && (SIGHT || (S.roomN >= 4 && ((S.roomN * 7919) % 9) === 0));
   if (sightRoom) {
-    if (farRoom !== S.roomN) { farRoom = S.roomN; far = creatures.get(creatures.chaseId(S.roomN >> 1), 1, keep); far.setState('idle', T); }
-    far.group.position.set(DXm[S.chosen], 0, -L - 5.2); far.group.rotation.y = 0; far.group.visible = true;
+    if (farRoom !== S.roomN) { farRoom = S.roomN; far = creatures.get(scares.next.fakeId, 1, keep); creatures.note(far.id); far.setState((S.roomN >> 1) % 2 ? 'idle' : 'walk', T); }
+    far.group.position.set(DXm[S.chosen], 0, -L - 5.2 + ((S.roomN >> 1) % 2 ? 0 : S.t * far.gait.speed)); far.group.rotation.y = 0; far.group.visible = true;
     far.update(T);
-  } else if (far && !(st === 'safe' && plan.safe === 'false' && S.t < 1.95) && !(far === scares.cur && st === 'scare') && !(far === chaser && showChaser)) far.group.visible = false;
+  }
   const anyone = (scares.cur && scares.cur.group.visible) || (chaser && chaser.group.visible) || (far && far.group.visible) || atmo.walkerOn;
 
   // ----- passate: scena -> normali/profondita' (contorno solo sulle creature, foschia) -> bloom -> post

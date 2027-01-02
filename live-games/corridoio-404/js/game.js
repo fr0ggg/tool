@@ -228,24 +228,16 @@ function creditVotes() {
 // Come si apre la porta NON dipende da cosa c'e' dietro: stessa attesa per la porta giusta e per quella sbagliata
 // (ogni tanto un'attesa lunga anche su quella giusta). I tempi sono qui, la messa in scena e' in js3d/.
 const DOOR_KINDS = { normal: { d: 1.7, w: 40 }, creak: { d: 2.7, w: 20 }, stuck: { d: 2.6, w: 15 }, pushed: { d: 1.6, w: 10 }, long: { d: 3.5, w: 15 } };
-const SCARE_KINDS = { rush: 3.0, behind: 4.2, blink: 4.6, drop: 3.6, sprint: 4.4, grab: 3.6, corridor: 2.8 };
-const SCARE_BAG = ['rush', 'behind', 'blink', 'drop', 'sprint', 'grab'];
-let scareBag = [];
-function nextScare() {
-  if (SCARE_KINDS[OPT.scare]) return OPT.scare;
-  if (!scareBag.length) { scareBag = SCARE_BAG.slice(); shuffle(scareBag); }      // tutte e sei prima di ripetersi
-  return scareBag.pop();
-}
+// Quale spavento e quanto dura lo decide js3d/scares.js insieme al mostro (S.plan.scareDur si aggiorna quando comincia).
 function makePlan(pos, quick) {
   let door = 'normal';
   if (DOOR_KINDS[OPT.door]) door = OPT.door;
   else if (quick) door = 'pushed';
   else { let r = Math.random() * 100; for (const k in DOOR_KINDS) { r -= DOOR_KINDS[k].w; if (r < 0) { door = k; break; } } }
   const bad = pos >= 0 && S.room.doors[pos].creature;
-  const scare = pos < 0 ? (OPT.scare === 'behind' || (!OPT.scare && Math.random() < 0.5) ? 'behind' : 'corridor') : quick ? 'rush' : nextScare();
   // falso spavento: ogni tanto, oltre la porta giusta, qualcosa c'e'... e se ne va
   const fake = !bad && pos >= 0 && !quick && (OPT.safe === 'false' || (!OPT.safe && S.roomN >= 3 && Math.random() < 0.12));
-  return { door: door, reveal: quick ? 0 : DOOR_KINDS[door].d, scare: scare, scareDur: SCARE_KINDS[scare], safe: fake ? 'false' : 'walk', safeDur: fake ? 3.6 : 1.7 };
+  return { door: door, reveal: quick ? 0 : DOOR_KINDS[door].d, scare: '', scareDur: 4.5, safe: fake ? 'false' : 'walk', safeDur: fake ? 3.6 : 1.7 };
 }
 function walkDur() { return S.caccia.left > 0 ? 2.6 : DUR.walk; }
 function choose(pos) {

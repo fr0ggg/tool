@@ -78,6 +78,11 @@ void main(){
   vec3 light = mix(lightAt(vP, n), vL, uVertexLit);
   #endif
   if (uAO > 0.0) light *= roomAO(vW, normalize(vNW));
+  if (uIsChar > 0.5) {                                                   // pelle vicino alle lampade: la luce si comprime, il rilievo del viso resta
+    light *= uMul; float m = max(light.r, max(light.g, light.b)) + 1e-4, lim = mix(0.74, 1.0, smoothstep(0.7, 2.6, length(vP)));
+    if (m > lim * 0.6) light *= (lim * 0.6 + (lim * 0.4) * (1.0 - exp(-(m - lim * 0.6) / (lim * 0.8)))) / m;
+    light /= max(uMul, 0.001);
+  }
   vec3 c = tex.rgb * (uColor * light + uEmissive) * uMul;
   if (uTone > 0.0) c = 1.0 - exp(-c * uTone);
   float dist = length(vP);
