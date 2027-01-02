@@ -211,7 +211,7 @@ function startGame() {
 }
 function nextRoom() {
   if (S.caccia.left > 0 && S.room) {
-    if (S.caccia.fresh) S.caccia.fresh = false; else { S.caccia.left--; const q = S.caccia.coda; if (q && q.length > 1 && --q[0].n <= 0) q.shift(); }
+    if (S.caccia.fresh) S.caccia.fresh = false; else S.caccia.left--;
   }
   if (S.cacciaDopo) { S.caccia = S.cacciaDopo; S.cacciaDopo = null; }
   S.roomN++;
@@ -523,10 +523,10 @@ function applyDono(u, fx, count) {
     for (let i = 0; i < Math.min(3, count); i++) S.rariDono.push(fx);
     if (S.state === 'room' && S.timer > 3) raroDono(S.room, true);
     S.shake = Math.max(S.shake, 0.3); Snd.play('gift');
-  } else {                                                // caccia: chi la manda da' il nome all'inseguitore; un'altra la allunga
-    const c = S.caccia, more = c.left > 0, n = Math.min(15, (more ? 3 : CONFIG.caccia.rooms) + CONFIG.caccia.rooms * (count - 1));      // ognuno ha il suo turno: nome e foto addosso al mostro
-    if (!more) S.caccia = { left: n, name: u.name, fresh: true, coda: [{ u: u, n: n }] };
-    else if (c.left < 40) { c.left += n; (c.coda = c.coda || []).push({ u: u, n: n }); }
+  } else {                                                // caccia; un'altra la allunga
+    const c = S.caccia, more = c.left > 0, n = Math.min(15, (more ? 3 : CONFIG.caccia.rooms) + CONFIG.caccia.rooms * (count - 1));
+    if (!more) S.caccia = { left: n, name: u.name, fresh: true };
+    else if (c.left < 40) c.left += n;
     S.shake = 1; Snd.play('riser');
   }
 }

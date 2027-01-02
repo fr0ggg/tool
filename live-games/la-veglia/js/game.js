@@ -222,7 +222,6 @@
   function makeVisitor(spec) {
     spec = spec || {};
     let user = spec.user;
-    while (!user && S.queue.length) { const u = S.queue.shift(); if (!inRoster(u.id)) user = u; }
     if (!user) user = poolUser();
     let mimic;
     if (MOB && S.night === 1 && !spec.boss && !spec.forcedMimic && !spec.double && !S.force && S.done < 2 && !store.record.souls) {      // la primissima volta: prima una persona vera, poi un mimic evidente
@@ -239,7 +238,7 @@
       S.force = null;
       S.history.push(mimic);
     }
-    const v = { user, mimic, boss: !!spec.boss, clou: !!spec.clou, dono: !!spec.boss && !!user.real, extra: !!spec.boss || !!spec.double || !!spec.forcedMimic, double: !!spec.double, tell: null,
+    const v = { user, mimic, boss: !!spec.boss, clou: !!spec.clou, extra: !!spec.boss || !!spec.double || !!spec.forcedMimic, double: !!spec.double, tell: null,
       look: Art.randomLook(), t: 0, cardName: user.name, seq: S.seq, zones: null, hits: 0, slipAt: 1.3, slipDur: 0, knockAnim: 1 };
     if (S.forceMon) v.look.monster = S.forceMon; if (spec.scn) v.scn = spec.scn;
     if (v.boss) { v.tell = 'boss'; v.look.hat = 1; v.look.coat = '#2a2026'; v.look.bw = 235; v.look.headR = 128; v.look.h = 20; v.look.scarf = '#7a1e1e'; }
@@ -247,7 +246,7 @@
       let pool = tellPool(curHour(), S.night);
       if (spec.tell && TELLS[spec.tell] && spec.tell !== 'boss') pool = [spec.tell];
       if (pool.length > 1) pool = pool.filter(k => k !== S.lastTell);
-      if (user.name.length < 4) pool = pool.filter(k => k !== 'typo');
+      pool = pool.filter(k => k !== 'typo');      // i nomi non si vedono: un nome sbagliato non sarebbe un indizio
       v.tell = pick(pool.length ? pool : ['smile']); S.lastTell = v.tell;
       if (v.tell === 'typo') v.cardName = typo(user.name);
       if (v.tell === 'tilt' && Math.abs(v.look.tilt) < 0.03) v.look.tilt = 0.05;
@@ -270,7 +269,7 @@
     S.crack = 0; S.scare = null;
     v.arrived = false; setPhase('arrive', v.scn ? VE.SCN[v.scn].arrive : 3); S.atmo = v.scn ? null : S.atmo;
     if (v.scn) { const D = VE.SCN[v.scn]; D.start(play1); later(D.cut, () => beds(D.beds)); }
-    if (v.boss) { sfx('boom', { vol: 0.8 }, 'boom'); S.shake = 0.6; if (!v.clou && !v.dono) banner(v.user, ['boss'], 'boss'); }
+    if (v.boss) { sfx('boom', { vol: 0.8 }, 'boom'); S.shake = 0.6; }
   }
   function scnKnock(v, heavy) { v.knockN = (v.knockN || 0) + 1; v.knockHard = heavy; S.scnKn = 1; buzz(heavy ? [40, 90, 40] : [18, 110, 18]); VE.SCN[v.scn].knock(play1, heavy); S.shake = Math.max(S.shake, heavy ? 0.12 : 0.05); }
   function beginKnock() {
@@ -452,7 +451,6 @@
         S.roster.push(member(v)); S.runSaved++; if (v.scn === 'coppia') { S.roster.push(member(Object.assign({}, v, { user: v.twin.user, look: v.twin.look, cardName: v.twin.user.name }))); S.runSaved++; }
         S.openFx = 1; openDoor(); S.lantern = clamp(S.lantern + C.lantern.correctBonus, 0, 100);
         later(1.75, () => { sfx('doorClose', {}); opt('ambience', 'casa'); }); later(1.6, () => sfx('cloth', { pan: -0.5 }));
-        if (v.user.real) bump(store.saved, v.user, 1);
         if (souls() > store.record.souls) { store.record = { souls: souls(), night: S.night, clock: clockStr() }; persist(); }
       } else {
         r = { type: kind === 'timeout' ? 'left' : 'lost', who: 'broken', good: false, timeout: kind === 'timeout' };
@@ -537,11 +535,6 @@
     const avatar = typeof u.avatar === 'string' && /^(https?:\/\/|data:image\/)/i.test(u.avatar) ? u.avatar : null;
     return { id: String(u.id == null ? name : u.id).slice(0, 64), name, avatar, real: true };
   }
-  function enqueue(u) {
-    if (S.queue.length >= C.queueMax || inRoster(u.id)) return;
-    if (S.queue.some(q => q.id === u.id) || (S.visitor && S.visitor.user.id === u.id)) return;
-    S.queue.push(u);
-  }
   function applySabotage(kind) {
     if (kind === 'gust') { S.lantern = clamp(S.lantern - C.lantern.gust, 0, 100); sfx('wind', {}, 'gust'); S.shake = 0.4; return 'wind'; }
     if (kind === 'halve') {
@@ -558,7 +551,7 @@
     else if (fx === 'lampo') { S.flashT = C.flashSec; sfx('switch', {}, 'flash'); }
     else if (fx === 'sabotaggio') { applySabotage(S.forceSabotage || pick(['gust', 'halve', 'double'])); S.forceSabotage = null; }
     else if (fx === 'raro' || fx === 'padrone') { for (let i = 0; i < Math.min(3, n); i++) S.rariDono.push(fx); S.rareSeq = -1; S.shake = Math.max(S.shake, 0.3); sfx('gift', { vol: 0.6 }, 'blip'); }
-    else { S.special.unshift({ boss: true, user: u }); if (S.special.length > 12) S.special.length = 12; sfx('boom', {}, 'boom'); }
+    else { S.special.unshift({ boss: true }); if (S.special.length > 12) S.special.length = 12; sfx('boom', {}, 'boom'); }
   }
   function handleLiveEvent(evt) {
     if (MOB) return;
@@ -568,7 +561,6 @@
       const u = cleanUser(evt.user);
       switch (evt.type) {
         case 'comment': {
-          enqueue(u);
           const text = String(evt.text || '').toLowerCase();
           if (window.DoniLive) window.DoniLive.voice(u);
           if (S.phase === 'decide' && S.visitor && S.visitor.clou) {      // nella sfida ogni 'close' e' un colpo, al massimo uno ogni 2 secondi a testa
@@ -594,7 +586,7 @@
           const dono = window.DoniLive ? window.DoniLive.gift(evt) : '', n = Math.max(1, Number(evt.count) | 0);
           if (dono) { if (S.phase === 'title' || S.phase === 'gameover') { donoPend.push({ u, fx: dono, n }); if (donoPend.length > 40) donoPend.shift(); } else applyDono(u, dono, n); break; }
           let fx, kind = 'gift';
-          if (total >= C.gifts.bossMin) { S.special.unshift({ boss: true, user: u }); fx = 'boss'; kind = 'boss'; sfx('boom', {}, 'boom'); }
+          if (total >= C.gifts.bossMin) { S.special.unshift({ boss: true }); fx = 'boss'; kind = 'boss'; sfx('boom', {}, 'boom'); }
           else if (total >= C.gifts.sabotageMin) { fx = applySabotage(S.forceSabotage || pick(['gust', 'halve', 'double'])); kind = 'boss'; }
           else if (total >= C.gifts.flashMin) { S.flashT = C.flashSec; fx = 'bolt'; sfx('switch', {}, 'flash'); }
           else { S.lantern = clamp(S.lantern + C.lantern.oil, 0, 100); fx = 'drop'; sfx('gift', { vol: 0.6 }, 'blip'); }
@@ -615,10 +607,9 @@
   function update(dt) {
     S.time += dt; S.pt += dt;
     if (window.DoniLive && !MOB) {
-      const D = window.DoniLive, b = S.visitor; D.buio(/^(scare|hour|dawn|gameover)$/.test(S.phase));      // spaventi e orologio a schermo pulito
+      const D = window.DoniLive; D.buio(/^(scare|hour|dawn|gameover)$/.test(S.phase));      // spaventi e orologio a schermo pulito
       
       if (D.clou.on && S.phase !== 'decide') D.clou.end();
-      if (b && b.dono && /^(knock|decide)$/.test(S.phase)) D.tag(b.user, 0.5 + Math.sin(b.t * 1.25) * 0.03, 0.455, 1.25);      // il boss porta nome e foto di chi l'ha mandato
     }
     const fast = S.bannerQueue.length > 0;                 // al massimo 2 banner; se altri aspettano durano meno
     for (const b of S.banners) { b.t += dt; if (fast && b.t > 2.0 && b.t < 4.2) b.t = 4.2; }
@@ -783,14 +774,8 @@
     else { line([[x - 12, y - 12], [x + 12, y + 12]], alpha, 3, '#e0b4a4'); line([[x + 12, y - 12], [x - 12, y + 12]], alpha, 3, '#e0b4a4'); }
   }
   function nameLine(user, label, alpha, res) {
-    if (S.visitor && !S.lineup && (S.visitor.clou || S.visitor.dono)) return;      // il boss porta gia' il nome addosso
     const p = (A && A.name) || DEF.name, x = p[0] * K, y = p[1] * K;
-    if (MOB) { if (res != null) { ctx.save(); ctx.translate(x, y); ctx.scale(1.7, 1.7); mark(0, 0, res, alpha * 0.85); ctx.restore(); } return; }      // niente nomi finti: resta solo l'esito
-    ctx.save(); ctx.font = `300 40px ${FONT}`; const w = Math.min(520, ctx.measureText(label).width * 0.9); ctx.restore();
-    const tot = 44 + 14 + w, x0 = x - tot / 2;
-    avatar(user, x0 + 22, y, 22, alpha * 0.9);
-    txt(label, x0 + 58, y + 2, 40, alpha * 0.86, 'left', INK, 520);
-    if (res != null) mark(x0 + tot + 34, y, res, alpha * 0.8);
+    if (res != null) { ctx.save(); ctx.translate(x, y); const k = MOB ? 1.7 : 1.2; ctx.scale(k, k); mark(0, 0, res, alpha * 0.85); ctx.restore(); }      // mai nomi sui personaggi: resta solo l'esito
   }
   const vig = document.getElementById('vig'); let vigO = '';
   function vignette(extra) {
@@ -890,9 +875,9 @@
     spaced(o.clock, W / 2 + 6, 400, 150, 0.8 * a, 12);
     const row = [['moon', o.night], ['heart', o.souls], ['crown', store.record.souls]];
     row.forEach((r, i) => { const x = 270 + i * 270; ico(r[0], x - 44, 580, 4, 0.5 * a); txt(String(r[1]), x + 4, 582, 56, 0.72 * a, 'left'); });
-    const cols = [top5(store.saved), top5(store.gifters)];
+    const cols = [[], top5(store.gifters)];
     cols.forEach((list, k) => {
-      const x0 = 80 + k * 500;
+      const x0 = 315;
       if (list.length) ico(k ? 'gift' : 'heart', x0 + 22, 760, 3, 0.4 * a);
       list.forEach((e, i) => { const y = 850 + i * 84; avatar(e.user, x0 + 24, y, 24, 0.75 * a); txt(e.user.name, x0 + 66, y + 2, 34, 0.66 * a, 'left', INK, 270); txt(String(e.n), x0 + 430, y + 2, 34, 0.6 * a, 'right'); });
     });

@@ -637,11 +637,6 @@ function render() {
     chaser.group.rotation.y = Math.PI;
     chaser.dist = D; chaser.pan = 0;
     if (looking) chaser.update(T);
-    const who = S.caccia.coda && S.caccia.coda[0];
-    if (looking && who && window.DoniLive && mod.glance > 0.75) {      // nome e foto di chi l'ha mandato, sopra la testa
-      camera.updateMatrixWorld(); tmpV.set(0, (chaser.height || 1.9) + 0.22, cam.z + D).project(camera);
-      if (tmpV.z < 1 && Math.abs(tmpV.x) < 1.1) window.DoniLive.tag(who.u, 0.5 + tmpV.x / 2, clampf(0.5 - tmpV.y / 2, 0.3, 0.7), clampf(4.5 / Math.max(1, D), 0.75, 1.5));
-    }
     // i suoi passi si sentono sempre, piu' forti da vicino (se il mostro non li segnala da solo)
     chaseStep -= dt;
     if (chaseStep <= 0) { chaseStep = 0.26 + 0.12 * clampf(D / 6, 0, 1); if (!looking) Snd.monster(cid, 'step', { dist: D, pan: 0 }); }

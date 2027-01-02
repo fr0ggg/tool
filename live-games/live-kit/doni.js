@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const P = new URLSearchParams(location.search), game = document.currentScript.dataset.gioco;
-  let canvas = null, list = [], strip = null, card = null, dot = null, bar = null, call = null, tag = null, queue = [], busy = false, visible = P.get('legenda') !== 'no';
+  let canvas = null, list = [], strip = null, card = null, dot = null, bar = null, call = null, queue = [], busy = false, visible = P.get('legenda') !== 'no';
   const TXT = { luce: 'LIGHT', olio: 'LIGHT', occhio: 'SAFE DOOR', lampo: 'REVEAL', amuleto: 'EXTRA LIFE', candela: 'EXTRA LIFE', sabotaggio: 'HARDER', raro: 'RARE EVENT',
     caccia: 'MONSTER CHASE', boss: 'BOSS FIGHT', padrone: game === 'la-veglia' ? 'SECRET EVENT' : 'SECRET MONSTER' };
   const BAD = { sabotaggio: 1, caccia: 1, boss: 1, padrone: 1, raro: 1 };
@@ -19,7 +19,7 @@
   // quanto e' viva la chat nell'ultimo minuto: serve a dare alla sfida una forza giusta per 10 o per 10000 spettatori
   const bucket = new Array(12).fill(0), voci = new Map(); let bNow = 0;
   setInterval(() => { bNow = (bNow + 1) % 12; bucket[bNow] = 0; const t = Date.now(); for (const [k, v] of voci) if (t - v > 60000) voci.delete(k); }, 5000);
-  let regole = {}, stato = '', off = false, tagT = 0;
+  let regole = {}, stato = '', off = false;
   const goal = { n: 0, max: 500, t0: Date.now() };
   const clou = { on: false, hp: 0, max: 1, last: Date.now() };
 
@@ -33,7 +33,7 @@
   }
   function best() { let b = null; for (const k in sera.u) if (!b || sera.u[k].n > b.n) b = Object.assign({ uid: k }, sera.u[k]); return b; }
   function topTick() {         // ogni tanto, e solo se il posto e' libero
-    if (regole.migliore === false || busy || queue.length || off || clou.on || Date.now() - tagT < 2000 || Date.now() < topAt) return;
+    if (regole.migliore === false || busy || queue.length || off || clou.on || Date.now() < topAt) return;
     const b = best(); if (!b) return; topAt = Date.now() + 45000;
     show({ tipo: 'top', uid: b.uid, gid: 'top', name: b.name, avatar: b.avatar, n: 1, txt: 'TOP GIFTER', dur: 5 });
   }
@@ -53,9 +53,9 @@
   function place() {
     if (!canvas) return; const r = canvas.getBoundingClientRect(), w = r.width;
     for (const e of [strip, card, bar, call]) { e.style.left = r.left + 'px'; e.style.width = w + 'px'; e.style.fontSize = w / (e === card ? 118 : 100) + 'px'; }
-    // sotto la testata di TikTok e sopra la chat: la fascia che negli schermi verticali resta libera
-    strip.style.top = r.top + r.height * 0.1 + 'px'; card.style.top = r.top + r.height * (visible && list.length ? 0.221 : 0.118) + 'px';
-    bar.style.top = r.top + r.height * (clou.on ? 0.115 : visible && list.length ? 0.207 : 0.1) + 'px'; call.style.top = r.top + r.height * 0.13 + 'px';
+    // in alto, sopra la scena; si sposta con 'legenda_alto' in doni.json (percentuale dall'alto)
+    const h = Math.max(0, Math.min(60, regole.legenda_alto == null ? 5.5 : Number(regole.legenda_alto) || 0)) / 100, L = visible && list.length, y = (v) => r.top + r.height * (h + v) + 'px';
+    strip.style.top = y(0); bar.style.top = y(clou.on ? 0.01 : L ? 0.085 : 0); card.style.top = y(L ? 0.094 : 0.012); call.style.top = y(0.026);
     dot.style.left = r.left + w * 0.5 + 'px'; dot.style.top = r.top + r.height * 0.985 + 'px';
   }
   function start() {
@@ -63,9 +63,9 @@
     const st = document.createElement('style');
     st.textContent = `.dl{position:fixed;z-index:5;pointer-events:none;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#eadfc6;box-sizing:border-box}
 .dl-strip{display:flex;justify-content:center;gap:1em;transition:opacity .5s}
-.dl-row{width:12.4em;display:flex;flex-direction:column;align-items:center;gap:.5em;padding:.9em 0 .8em;border-radius:1.8em;background:rgba(8,7,6,.5);transition:background .3s,transform .3s}
+.dl-row{width:12.4em;display:flex;flex-direction:column;align-items:center;gap:.25em;padding:.5em 0 .55em;border-radius:1.5em;background:rgba(8,7,6,.5);transition:background .3s,transform .3s}
 .dl-row.on{transform:scale(1.14);background:rgba(8,7,6,.85)}
-.dl-pic{display:block;width:8em;height:8em}.dl-pic img{width:100%;height:100%;object-fit:contain;display:block}.dl-pic svg{width:100%;height:100%;opacity:.55}
+.dl-pic{display:block;width:6.4em;height:6.4em}.dl-pic img{width:100%;height:100%;object-fit:contain;display:block}.dl-pic svg{width:100%;height:100%;opacity:.55}
 .dl-txt{padding:0 .25em;font-size:2.15em;font-weight:700;line-height:1.08;height:2.2em;display:flex;align-items:center;text-align:center;color:#f4cf80}.dl-what{font-size:3.1em;font-weight:700;color:#f4cf80;line-height:1.05;max-width:5.5em}.dl .dl-bad{color:#ff8f78}
 .dl-eur{font-size:2.3em;font-weight:500;line-height:1;opacity:.85}.dl-eur::before{content:'';display:inline-block;width:.62em;height:.62em;border-radius:50%;background:#e9b53c;margin-right:.28em}
 .dl-card{display:flex;justify-content:center;opacity:0;transform:translateY(-1.5em);transition:opacity .25s,transform .25s}.dl-card.on{opacity:1;transform:none}
@@ -78,12 +78,11 @@
 .dl-bar.clou>i{width:80em;height:2.2em;background:rgba(8,7,6,.75)}.dl-bar.clou>i>i{background:#d3321f}
 .dl-call{text-align:center;opacity:0;transition:opacity .4s}.dl-call b{font-size:5em;font-weight:800;letter-spacing:.03em;color:#fff;text-shadow:0 0 .5em #000,0 0 .2em #000}
 .dl .dl-una{white-space:nowrap;max-width:none}
-.dl-clou .dl-strip{opacity:0!important}.dl-clou .dl-call{opacity:1}.dl-off .dl-strip,.dl-off .dl-card,.dl-off .dl-bar,.dl-off .dl-call,.dl-off .dl-tag{opacity:0!important}
-.dl-tag{display:flex;align-items:center;gap:.35em;transform:translate(-50%,-50%);transition:opacity .2s;opacity:0;white-space:nowrap;text-shadow:0 0 .4em #000,0 0 .15em #000}.dl-tag .dl-av{width:1.9em;height:1.9em;border-radius:50%;overflow:hidden;background:#3a1a14;border:.1em solid #ff8f78;display:grid;place-items:center}.dl-tag .dl-av i{font-size:1em}.dl-tag b{font-weight:700;color:#ffd9cf}`;
+.dl-clou .dl-strip{opacity:0!important}.dl-clou .dl-call{opacity:1}.dl-off .dl-strip,.dl-off .dl-card,.dl-off .dl-bar,.dl-off .dl-call{opacity:0!important}`;
     document.head.appendChild(st);
     strip = el('div', 'dl dl-strip', document.body); card = el('div', 'dl dl-card', document.body); dot = el('div', 'dl dl-dot', document.body);
-    bar = el('div', 'dl dl-bar', document.body); el('i', '', el('i', '', bar)); call = el('div', 'dl dl-call', document.body); el('b', '', call); tag = el('div', 'dl dl-tag', document.body);
-    setInterval(() => { topTick(); if (Date.now() - tagT > 120) tag.style.opacity = 0; }, 200); setInterval(paint, 250);
+    bar = el('div', 'dl dl-bar', document.body); el('i', '', el('i', '', bar)); call = el('div', 'dl dl-call', document.body); el('b', '', call);
+    setInterval(() => { topTick(); }, 200); setInterval(paint, 250);
     window.addEventListener('resize', place); setInterval(place, 1000);
     window.addEventListener('keydown', (e) => { if ((e.key === 'l' || e.key === 'L') && !e.ctrlKey && !e.metaKey) { visible = !visible; strip.style.opacity = visible ? 1 : 0; place(); } });
   }
@@ -136,12 +135,6 @@
       if (b && canvas) setTimeout(() => show({ tipo: 'serie', uid: String(b.u.id), gid: 'serie', name: String(b.u.name).slice(0, 30), avatar: safe(b.u.avatar), n: 1, txt: b.n + ' RIGHT IN A ROW' }), 4200);
     },
     buio(x) { if (off !== !!x) { off = !!x; paint(); } },          // durante gli spaventi lo schermo resta pulito
-    // nome e foto addosso a un mostro; x, y da 0 a 1, k = grandezza. Va richiamata a ogni fotogramma
-    tag(u, x, y, k) {
-      if (!canvas || !tag) return; const r = canvas.getBoundingClientRect(); tagT = Date.now();
-      if (tag.dataset.id !== String(u.id)) { tag.dataset.id = String(u.id); tag.textContent = ''; face({ avatar: safe(u.avatar), name: String(u.name) }, tag); el('b', '', tag).textContent = String(u.name).slice(0, 26); }
-      tag.style.left = r.left + r.width * Math.max(0.24, Math.min(0.76, x)) + 'px'; tag.style.top = r.top + r.height * y + 'px'; tag.style.fontSize = r.width * 0.036 * k + 'px'; tag.style.opacity = 1;
-    },
     // la sfida di tutta la chat
     clou: {
       get on() { return clou.on; }, get hp() { return clou.hp; }, get max() { return clou.max; },

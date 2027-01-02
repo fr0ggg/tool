@@ -2,8 +2,8 @@
   "_come_si_usa": "Ogni riga e' un dono nella legenda. 'id' e 'nome' sono quelli di TikTok; se quel dono non esiste nel tuo paese si usa da solo il piu' vicino per 'monete'. 'effetto' dice cosa succede nel gioco. Gli altri doni valgono come la riga piu' alta che possono permettersi.",
   "_effetti_corridoio-404": "luce, occhio (mostra la porta giusta), amuleto (salva da un mostro), sabotaggio, raro (evento raro), caccia (inseguimento), padrone (il mostro raro)",
   "_effetti_la-veglia": "olio (luce), lampo (mostra chi c'e' davvero), candela (una vita), sabotaggio, raro, boss, padrone",
-  "_regole": "like_obiettivo: like per un evento raro (si adatta da solo al ritmo della chat). minuti_boss: ogni quanto arriva la sfida di tutta la chat, 0 = mai. migliore: mostra ogni tanto chi ha donato di piu'.",
-  "regole": { "like_obiettivo": 500, "minuti_boss": 10, "migliore": true },
+  "_regole": "like_obiettivo: like per un evento raro (si adatta da solo al ritmo della chat). minuti_boss: ogni quanto arriva la sfida di tutta la chat, 0 = mai. legenda_alto: distanza della legenda dal bordo in alto, in percentuale. migliore: mostra ogni tanto chi ha donato di piu'.",
+  "regole": { "like_obiettivo": 500, "minuti_boss": 10, "migliore": true, "legenda_alto": 5.5 },
   "segreto": { "monete": 5000, "effetto": "padrone" },
   "corridoio-404": [
     { "id": "5655",  "nome": "Rosa",              "monete": 1,    "effetto": "luce" },
